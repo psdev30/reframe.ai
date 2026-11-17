@@ -36,10 +36,17 @@ Project restarted from scratch on 2026-11-17. Nothing from earlier designs carri
 
 A backend is required: API keys can't ship in an extension, and the creator cache should be shared across users.
 
+## Code status
+
+- **Stack:** TypeScript on Node, run with `tsx`. Claude API via `@anthropic-ai/sdk` (model `claude-opus-5-5`).
+- **Built:** creator lookup prototype (pipeline step 3) in `src/lookup/`, run with `npm run lookup -- <handle>`. Research call (web search + fetch) → extraction call (structured output, no tools) → source check in code that drops any stake whose URL the tools did not actually return. File cache in `.cache/creators/`.
+- **Not yet run against the live API** — no API key was available when it was written. First thing to do with a key: run it on ~20 real wellness creators and check (a) stakes found vs. known, (b) how many real stakes the source check wrongly drops.
+- `npm test` and `npm run typecheck` must pass before committing.
+
 ## Open questions
 
 - Audio capture: tab audio capture vs. fetching the reel's media URL
 - Creator lookup: LLM + web search only, or seeded with a curated list of top creators in the domain
 - Narrative detection: fixed list of known narratives vs. open-ended clustering per session
 - When the feed summary appears (end of session, daily, on demand) and how confident a narrative must be to show
-- Tech stack for extension and backend
+- Where the backend runs and what stores the shared creator cache
