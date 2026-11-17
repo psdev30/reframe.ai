@@ -1,3 +1,5 @@
 node_modules/
 .cache/
+.data/
 .env
+e2e/output/

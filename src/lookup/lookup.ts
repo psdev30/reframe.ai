@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { fallbackParams, makeClient, modelFor } from "../claude.ts";
+import { fallbackParams, makeClient, modelFor, recordUsage } from "../claude.ts";
 import { normalizeHandle } from "../handle.ts";
 import type { ProfileCache } from "./cache.ts";
 import { Extraction, type CreatorInput, type CreatorProfile } from "./schema.ts";
@@ -98,6 +98,7 @@ async function research(
       })
       .finalMessage();
 
+    recordUsage("research", model, response.usage);
     collectSeenUrls(response.content, seenUrls);
 
     if (response.stop_reason === "refusal") {
@@ -133,6 +134,7 @@ async function extract(client: Anthropic, handle: string, notes: string): Promis
     messages: [{ role: "user", content: `Instagram handle: @${handle}\n\nResearch notes:\n\n${notes}` }],
   });
 
+  recordUsage("extract", model, response.usage);
   if (response.stop_reason === "refusal") {
     throw new Error(`Extraction was declined for @${handle}: ${response.stop_details?.explanation ?? "no reason given"}`);
   }

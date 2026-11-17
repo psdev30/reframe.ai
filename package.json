@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "server": "tsx src/server/main.ts",
     "lookup": "tsx src/cli.ts",
     "signals": "tsx src/signals-cli.ts",
-    "test": "tsx --test test/*.test.ts",
+    "test": "tsx --test --test-timeout=20000 test/*.test.ts",
+    "e2e": "tsx e2e/run.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

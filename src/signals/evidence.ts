@@ -1,3 +1,4 @@
+import { containsQuote } from "../quote.ts";
 import type { Stake } from "../stake.ts";
 import { describeLink } from "./links.ts";
 import type { PageSignals, SignalStake } from "./schema.ts";
@@ -62,19 +63,6 @@ export function renderEvidence(items: EvidenceItem[]): string {
     .join("\n\n");
 }
 
-/** Lowercase, straighten quotes and collapse whitespace so harmless copying differences still match. */
-function normalizeText(text: string): string {
-  return text
-    .normalize("NFKC")
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
-
-const MIN_QUOTE_LENGTH = 4;
-
 /**
  * "No quote, no claim": keep a stake only if its quote really appears in the item it
  * cites, so every stake shown rests on the creator's own words.
@@ -88,8 +76,7 @@ export function splitByQuote(
 
   for (const stake of proposed) {
     const item = items.find((candidate) => candidate.kind === stake.found_in && candidate.number === stake.item);
-    const quote = normalizeText(stake.quote);
-    if (!item || quote.length < MIN_QUOTE_LENGTH || !normalizeText(item.text).includes(quote)) {
+    if (!item || !containsQuote(item.text, stake.quote)) {
       dropped.push(stake);
       continue;
     }

@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { fallbackParams, makeClient, modelFor } from "../claude.ts";
+import { fallbackParams, makeClient, modelFor, recordUsage } from "../claude.ts";
 import { normalizeHandle } from "../handle.ts";
 import { buildEvidence, renderEvidence, splitByQuote } from "./evidence.ts";
 import { SignalExtraction, type PageSignals, type SignalsResult } from "./schema.ts";
@@ -43,6 +43,7 @@ export async function readPageSignals(signals: PageSignals, client: Anthropic = 
     messages: [{ role: "user", content: `${header}\n\n${renderEvidence(items)}` }],
   });
 
+  recordUsage("signals", model, response.usage);
   if (response.stop_reason === "refusal") {
     throw new Error(`Reading @${handle}'s page was declined: ${response.stop_details?.explanation ?? "no reason given"}`);
   }
