@@ -42,7 +42,9 @@ export async function lookupCreator(input: CreatorInput, options: LookupOptions 
   const cached = await cache?.get(handle, maxAgeDays);
   if (cached) return cached;
 
-  const client = options.client ?? new Anthropic();
+  // REFRAME_ANTHROPIC_API_KEY lets the key live beside other tools that read ANTHROPIC_API_KEY
+  // for themselves; when it is unset the SDK falls back to its usual credential lookup.
+  const client = options.client ?? new Anthropic({ apiKey: process.env.REFRAME_ANTHROPIC_API_KEY });
   const { notes, seenUrls } = await research(client, { ...input, handle });
   const extraction = await extract(client, handle, notes);
 

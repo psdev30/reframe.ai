@@ -8,7 +8,7 @@ Given an Instagram handle, finds the creator's commercial stakes (companies, spo
 
 ```bash
 npm install
-export ANTHROPIC_API_KEY=...   # a Claude API key
+export ANTHROPIC_API_KEY=...   # a Claude API key (REFRAME_ANTHROPIC_API_KEY also works and takes priority)
 npm run lookup -- <handle>
 ```
 
