@@ -38,10 +38,12 @@ A backend is required: API keys can't ship in an extension, and the creator cach
 
 ## Code status
 
-- **Stack:** TypeScript on Node, run with `tsx`. Claude API via `@anthropic-ai/sdk` (model `claude-opus-5-5`).
+- **Stack:** TypeScript on Node, run with `tsx`. Claude API via `@anthropic-ai/sdk`.
+- **Models:** Opus 5.5 by default for now. Prateek intends to move lookups and reel analysis to cheaper models eventually (said 2026-11-17), so every model call must stay configurable per step (`REFRAME_RESEARCH_MODEL`, `REFRAME_EXTRACT_MODEL`) and any model switch should be judged on a fixed test set of creators, not by feel.
 - **Built:** creator lookup prototype (pipeline step 3) in `src/lookup/`, run with `npm run lookup -- <handle>`. Research call (web search + fetch) → extraction call (structured output, no tools) → source check in code that drops any stake whose URL the tools did not actually return. File cache in `.cache/creators/`.
 - **Not yet run against the live API** — no API key was available when it was written. First thing to do with a key: run it on ~20 real wellness creators and check (a) stakes found vs. known, (b) how many real stakes the source check wrongly drops.
 - **Approach check (2026-11-17, by hand, not through the code):** one web search each on five large wellness creators (hubermanlab, garybrecka, glucosegoddess, paulsaladinomd, flavcity) surfaced ownership and sponsorship ties with links every time. Results also included aggregator pages and Wikipedia mirrors, one with a co-ownership claim the main sources don't make — so source quality needs ranking, not just presence. Small creators are untested.
+- **Small-creator check (2026-11-17, by hand):** same test on four creators with roughly 35k–100k followers. Web search found at most the creator's own openly sold products (cookbook, course, coaching, app); it found no sponsors or affiliate deals for any of them, nothing at all for one, and for one it surfaced a different person with the same first name. Conclusion: for the long tail, web search is a weak source. Sponsorships and affiliate ties for small creators live on Instagram itself — paid-partnership labels, discount codes in captions, the link-in-bio page — so signals captured by the extension must be the primary source, with web search as a supplement that mostly pays off for large creators.
 - **API key:** the code reads `REFRAME_ANTHROPIC_API_KEY`, then `ANTHROPIC_API_KEY`. Claude Code cloud sessions won't store a Claude API key as a network secret; use the `REFRAME_ANTHROPIC_API_KEY` environment variable on the `reframe.ai` cloud environment, or run locally.
 - `npm test` and `npm run typecheck` must pass before committing.
 

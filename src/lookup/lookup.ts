@@ -4,9 +4,19 @@ import { normalizeHandle, ProfileCache } from "./cache.ts";
 import { Extraction, type CreatorInput, type CreatorProfile } from "./schema.ts";
 import { collectSeenUrls, splitBySource } from "./sources.ts";
 
-const MODEL = "claude-opus-5-5";
-// If the model declines a request, the API retries it on a fallback model in the same call.
-const BETAS = ["server-side-fallback-2026-07-01"];
+// Each step's model can be changed without touching code. Research is the expensive step
+// (it reads search results); extraction is a simple job that suits a smaller model.
+const RESEARCH_MODEL = process.env.REFRAME_RESEARCH_MODEL ?? "claude-opus-5-5";
+const EXTRACT_MODEL = process.env.REFRAME_EXTRACT_MODEL ?? "claude-opus-5-5";
+
+/**
+ * If the model declines a request, the API retries it on a fallback model in the same call.
+ * Haiku models have no server-side fallback, so the option is left off for them.
+ */
+function fallbackParams(model: string) {
+  if (model.startsWith("claude-haiku")) return {};
+  return { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
+}
 const MAX_CONTINUATIONS = 5;
 
 const RESEARCH_SYSTEM = `You research the commercial interests of social media creators for a media literacy tool. The tool shows viewers a short, sourced note about what a creator stands to gain, so viewers can weigh the creator's advice themselves.
@@ -86,10 +96,9 @@ async function research(
   for (let turn = 0; turn <= MAX_CONTINUATIONS; turn++) {
     const response = await client.beta.messages
       .stream({
-        model: MODEL,
+        model: RESEARCH_MODEL,
         max_tokens: 32000,
-        betas: BETAS,
-        fallbacks: "default",
+        ...fallbackParams(RESEARCH_MODEL),
         output_config: { effort: "medium" },
         system: RESEARCH_SYSTEM,
         tools: [
@@ -126,10 +135,9 @@ async function research(
 /** Step 2: turn the notes into a structured record. No tools, so it can only use what step 1 found. */
 async function extract(client: Anthropic, handle: string, notes: string): Promise<Extraction> {
   const response = await client.beta.messages.parse({
-    model: MODEL,
+    model: EXTRACT_MODEL,
     max_tokens: 16000,
-    betas: BETAS,
-    fallbacks: "default",
+    ...fallbackParams(EXTRACT_MODEL),
     output_config: { effort: "low", format: betaZodOutputFormat(Extraction) },
     system: EXTRACT_SYSTEM,
     messages: [{ role: "user", content: `Instagram handle: @${handle}\n\nResearch notes:\n\n${notes}` }],

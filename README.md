@@ -20,6 +20,8 @@ Options:
 
 Results are cached per creator in `.cache/creators/` for 30 days.
 
+Both steps use Claude Opus 5.5 by default. To try a cheaper model, set `REFRAME_RESEARCH_MODEL` and/or `REFRAME_EXTRACT_MODEL` (for example `claude-sonnet-5-5` or `claude-haiku-5-5`).
+
 How it works (`src/lookup/`):
 
 1. **Research** — Claude searches the web and writes notes on the creator's stakes, with the URL supporting each.
