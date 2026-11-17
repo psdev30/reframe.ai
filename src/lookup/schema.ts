@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { StakeFields, type Stake } from "../stake.ts";
 
 /** What we know about a creator before searching. The extension will fill these from the page. */
 export interface CreatorInput {
@@ -9,24 +10,11 @@ export interface CreatorInput {
   links?: string[];
 }
 
-export const StakeKind = z.enum([
-  "ownership", // founded, co-founded or owns the company
-  "employment", // works for or is an officer / advisor of the company
-  "sponsorship", // paid partnership or brand ambassador
-  "affiliate", // discount codes, affiliate links, commission
-  "own_product", // sells their own course, program, book, app, supplement line
-  "investment", // holds equity without running the company
-]);
-
-export const Stake = z.object({
-  kind: StakeKind,
-  entity: z.string().describe("Company, brand or product the creator benefits from"),
-  sells: z.string().describe("What that entity sells, in a few words, e.g. 'greens powder supplements'"),
-  description: z.string().describe("One neutral, factual sentence a viewer could read on a card"),
+/** A stake found by web research, as the model returns it. */
+export const WebStake = StakeFields.extend({
   source_url: z.string().describe("URL from the research notes that supports this stake, copied exactly"),
   source_title: z.string(),
 });
-export type Stake = z.infer<typeof Stake>;
 
 /** What the model returns from the extraction step. */
 export const Extraction = z.object({
@@ -36,7 +24,7 @@ export const Extraction = z.object({
   name: z.string().nullable(),
   summary: z.string().describe("One or two neutral sentences on who this creator is"),
   topics: z.array(z.string()).describe("Subjects they post about"),
-  stakes: z.array(Stake),
+  stakes: z.array(WebStake),
 });
 export type Extraction = z.infer<typeof Extraction>;
 

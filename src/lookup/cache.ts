@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { normalizeHandle } from "../handle.ts";
 import type { CreatorProfile } from "./schema.ts";
 
 /** One JSON file per creator. Stands in for the shared backend store until there is one. */
@@ -26,11 +27,4 @@ export class ProfileCache {
     await fs.mkdir(this.dir, { recursive: true });
     await fs.writeFile(this.file(profile.handle), JSON.stringify(profile, null, 2) + "\n");
   }
-}
-
-/** "@Some.Creator " -> "some.creator". Rejects anything that is not a valid Instagram handle. */
-export function normalizeHandle(handle: string): string {
-  const cleaned = handle.trim().replace(/^@/, "").toLowerCase();
-  if (!/^[a-z0-9._]{1,30}$/.test(cleaned)) throw new Error(`Not a valid Instagram handle: ${handle}`);
-  return cleaned;
 }

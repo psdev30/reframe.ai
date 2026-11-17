@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeHandle } from "../src/lookup/cache.ts";
-import type { Stake } from "../src/lookup/schema.ts";
+import { normalizeHandle } from "../src/handle.ts";
+import type { Stake } from "../src/stake.ts";
 import { collectSeenUrls, normalizeUrl, splitBySource } from "../src/lookup/sources.ts";
 
 const stake = (source_url: string): Stake => ({

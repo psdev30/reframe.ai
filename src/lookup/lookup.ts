@@ -1,22 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { normalizeHandle, ProfileCache } from "./cache.ts";
+import { fallbackParams, makeClient, modelFor } from "../claude.ts";
+import { normalizeHandle } from "../handle.ts";
+import type { ProfileCache } from "./cache.ts";
 import { Extraction, type CreatorInput, type CreatorProfile } from "./schema.ts";
 import { collectSeenUrls, splitBySource } from "./sources.ts";
 
-// Each step's model can be changed without touching code. Research is the expensive step
-// (it reads search results); extraction is a simple job that suits a smaller model.
-const RESEARCH_MODEL = process.env.REFRAME_RESEARCH_MODEL ?? "claude-opus-5-5";
-const EXTRACT_MODEL = process.env.REFRAME_EXTRACT_MODEL ?? "claude-opus-5-5";
-
-/**
- * If the model declines a request, the API retries it on a fallback model in the same call.
- * Haiku models have no server-side fallback, so the option is left off for them.
- */
-function fallbackParams(model: string) {
-  if (model.startsWith("claude-haiku")) return {};
-  return { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
-}
 const MAX_CONTINUATIONS = 5;
 
 const RESEARCH_SYSTEM = `You research the commercial interests of social media creators for a media literacy tool. The tool shows viewers a short, sourced note about what a creator stands to gain, so viewers can weigh the creator's advice themselves.
@@ -52,9 +41,7 @@ export async function lookupCreator(input: CreatorInput, options: LookupOptions 
   const cached = await cache?.get(handle, maxAgeDays);
   if (cached) return cached;
 
-  // REFRAME_ANTHROPIC_API_KEY lets the key live beside other tools that read ANTHROPIC_API_KEY
-  // for themselves; when it is unset the SDK falls back to its usual credential lookup.
-  const client = options.client ?? new Anthropic({ apiKey: process.env.REFRAME_ANTHROPIC_API_KEY });
+  const client = options.client ?? makeClient();
   const { notes, seenUrls } = await research(client, { ...input, handle });
   const extraction = await extract(client, handle, notes);
 
@@ -92,13 +79,15 @@ async function research(
     { role: "user", content: `Research this creator's commercial interests.\n\n${known.join("\n")}` },
   ];
   const seenUrls = new Set<string>();
+  // Research is the expensive step: the model reads every search result.
+  const model = modelFor("research");
 
   for (let turn = 0; turn <= MAX_CONTINUATIONS; turn++) {
     const response = await client.beta.messages
       .stream({
-        model: RESEARCH_MODEL,
+        model,
         max_tokens: 32000,
-        ...fallbackParams(RESEARCH_MODEL),
+        ...fallbackParams(model),
         output_config: { effort: "medium" },
         system: RESEARCH_SYSTEM,
         tools: [
@@ -134,10 +123,11 @@ async function research(
 
 /** Step 2: turn the notes into a structured record. No tools, so it can only use what step 1 found. */
 async function extract(client: Anthropic, handle: string, notes: string): Promise<Extraction> {
+  const model = modelFor("extract");
   const response = await client.beta.messages.parse({
-    model: EXTRACT_MODEL,
+    model,
     max_tokens: 16000,
-    ...fallbackParams(EXTRACT_MODEL),
+    ...fallbackParams(model),
     output_config: { effort: "low", format: betaZodOutputFormat(Extraction) },
     system: EXTRACT_SYSTEM,
     messages: [{ role: "user", content: `Instagram handle: @${handle}\n\nResearch notes:\n\n${notes}` }],

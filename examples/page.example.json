@@ -1,0 +1,26 @@
+{
+  "handle": "example.wellness.coach",
+  "displayName": "Sam | Energy & Hormone Coach",
+  "bio": "Helping tired women get their energy back ⚡ Founder @brightroot.co 🌱 Code SAM15 for 15% off",
+  "links": [
+    { "label": "My 6-week Energy Reset program", "url": "https://example-coach.test/energy-reset" },
+    { "label": "Shop Brightroot adaptogens", "url": "https://brightroot.test/discount/SAM15" },
+    { "label": "My Amazon favorites", "url": "https://amzn.to/3abcdEF" },
+    { "label": "Podcast", "url": "https://podcasts.test/the-energy-hour" }
+  ],
+  "captions": [
+    {
+      "url": "https://www.instagram.com/reel/EXAMPLE1/",
+      "text": "If you're sleeping 8 hours and STILL exhausted, sleep isn't your problem. Your cortisol is. Here's what I take every morning 👇 #hormonehealth"
+    },
+    {
+      "url": "https://www.instagram.com/reel/EXAMPLE2/",
+      "paidPartnership": "Lumen Sleep",
+      "text": "The mattress topper that finally fixed my 3am wakeups. Link in bio!"
+    },
+    {
+      "url": "https://www.instagram.com/reel/EXAMPLE3/",
+      "text": "Honestly obsessed with the new matcha place downtown. Go try it."
+    }
+  ]
+}

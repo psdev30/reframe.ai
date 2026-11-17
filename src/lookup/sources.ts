@@ -1,4 +1,4 @@
-import type { Stake } from "./schema.ts";
+import type { Stake } from "../stake.ts";
 
 const TRACKING_PARAMS = /^(utm_|fbclid$|gclid$|igshid$|ref$|ref_src$)/i;
 

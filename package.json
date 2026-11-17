@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "lookup": "tsx src/cli.ts",
+    "signals": "tsx src/signals-cli.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

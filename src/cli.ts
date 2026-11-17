@@ -1,5 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { parseArgs } from "node:util";
+import { describeError } from "./claude.ts";
 import { ProfileCache } from "./lookup/cache.ts";
 import { lookupCreator } from "./lookup/lookup.ts";
 
@@ -51,14 +51,6 @@ try {
     }
   }
 } catch (error) {
-  if (error instanceof Anthropic.AuthenticationError) {
-    console.error("The Claude API rejected the credentials. Set ANTHROPIC_API_KEY and try again.");
-  } else if (error instanceof Anthropic.RateLimitError) {
-    console.error("Rate limited by the Claude API. Wait a moment and try again.");
-  } else if (error instanceof Anthropic.APIError) {
-    console.error(`Claude API error ${error.status}: ${error.message}`);
-  } else {
-    console.error(error instanceof Error ? error.message : error);
-  }
+  console.error(describeError(error));
   process.exit(1);
 }
