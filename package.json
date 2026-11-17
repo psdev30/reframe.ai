@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "server": "tsx src/server/main.ts",
-    "lookup": "tsx src/cli.ts",
-    "signals": "tsx src/signals-cli.ts",
+    "server": "tsx --env-file-if-exists=.env src/server/main.ts",
+    "lookup": "tsx --env-file-if-exists=.env src/cli.ts",
+    "signals": "tsx --env-file-if-exists=.env src/signals-cli.ts",
     "test": "tsx --test --test-timeout=20000 test/*.test.ts",
     "e2e": "tsx e2e/run.ts",
     "typecheck": "tsc --noEmit"

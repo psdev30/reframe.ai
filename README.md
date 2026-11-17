@@ -1,55 +1,95 @@
 # Reframe
 
-A layer over short-form video feeds that shows who each creator is and what they gain, and what your feed as a whole is pushing. See `CLAUDE.md` for the product definition.
+A layer over Instagram Reels that shows who each creator is and what they gain, and what your feed as a whole kept pushing. See `CLAUDE.md` for the product definition and the decisions behind it.
 
-## Creator lookup (prototype)
+Two things appear to the viewer:
 
-Given an Instagram handle, finds the creator's commercial stakes (companies, sponsorships, affiliate deals, products they sell), each with a source link.
+- **A card on a reel**, only when its creator gains from that reel's message: a sponsor, a discount code, or a company they own whose products the reel points toward.
+- **A session summary** in the extension popup: the ideas that came up three or more times, with counts, and the creators whose reels got cards.
+
+![Card on a reel](docs/screenshots/card-indirect.png)
+
+The screenshots in `docs/screenshots/` come from the end-to-end test: a stand-in Reels page with made-up creators and fixed answers in place of the model.
+
+## Status
+
+| Part | State |
+|---|---|
+| Extension, server, card, popup wired together | Works end to end in Chromium on a stand-in Reels page (`npm run e2e`) |
+| Reading a reel off the **real** Instagram page | Not yet tried. Written against an assumed page layout |
+| Every step that calls Claude | Not yet run. No API key was available while building |
+| What is said in a reel (audio) | Not captured. Analysis sees the caption only |
+| Firefox, mobile | Not supported. Chrome only |
+
+## Try it
+
+You need Node 22+, Chrome, and a Claude API key. API use is billed per call to the key's owner, separately from a Claude subscription.
 
 ```bash
 npm install
-export ANTHROPIC_API_KEY=...   # a Claude API key (REFRAME_ANTHROPIC_API_KEY also works and takes priority)
-npm run lookup -- <handle>
+cp .env.example .env      # then put your key in .env
+npm run server            # leave running; listens on http://127.0.0.1:8787
 ```
 
-Options:
+Then load the extension: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and pick the `extension/` folder. Open `https://www.instagram.com/reels/` and scroll. Stay on a reel for two seconds for it to count.
 
-- `--name`, `--bio`, `--link` (repeatable): what the profile page shows, to help identify the right person
-- `--refresh`: ignore the cached result
-- `--json`: print the raw profile
+**First thing to check:** click the Reframe icon and tick **Show what Reframe captured on each reel**. Every reel without a card then gets a dashed panel with the handle and caption it read. If those are wrong or missing, the capture in `extension/capture.js` needs adjusting to Instagram's real page; nothing else will work until it is right.
 
-Results are cached per creator in `.cache/creators/` for 30 days.
+### What it costs
 
-Both steps use Claude Opus 5.5 by default. To try a cheaper model, set `REFRAME_RESEARCH_MODEL` and/or `REFRAME_EXTRACT_MODEL` (for example `claude-sonnet-5-5` or `claude-haiku-5-5`).
+Unmeasured, so treat these as rough. With the default model (Claude Opus 5.5):
 
-How it works (`src/lookup/`):
+- about a cent per reel watched, two if its caption shows a sign of money;
+- roughly $0.30 to $1 each time a creator is researched on the web. This happens once per creator, only after two of their reels have been seen, and at most 5 times a day.
 
-1. **Research** — Claude searches the web and writes notes on the creator's stakes, with the URL supporting each.
-2. **Extract** — a second call, with no web access, turns the notes into a structured record.
-3. **Source check** — a stake is kept only if its source URL is one the search or fetch tool actually returned. Anything else is dropped, so a made-up link can never reach a card.
+`GET http://127.0.0.1:8787/v1/usage` shows the tokens used per step since the server started. Every step's model can be changed in `.env`; `claude-haiku-5-5` is far cheaper for the per-reel steps. Set `REFRAME_WEB_LOOKUP=off` to skip web research entirely.
 
-## Page-signal reader (prototype)
+## How it works
 
-Reads a creator's commercial ties off their own Instagram page: the bio, the links in it, and recent captions. This is the main source for smaller creators, whose sponsorships and discount codes rarely show up in a web search.
-
-```bash
-npm run signals -- examples/page.example.json --show-input   # what the model will be shown; no API key needed
-npm run signals -- examples/page.example.json                # run it (needs an API key)
+```
+extension/                 Chrome extension (plain JavaScript, no build step)
+  capture.js               reads handle, caption, paid-partnership label from the reel on screen
+  content.js               watches which reel is on screen; draws the card
+  background.js            talks to the server; keeps the session id
+  popup.*                  the session summary
+src/server/                local server the extension talks to
+  pipeline.ts              the steps below, in order, for each reel
+src/signals/               ties shown on the creator's own page (labels, codes, affiliate links)
+src/reel/                  what a reel pushes, and whether it points at something its creator gains from
+src/lookup/                web research on a creator's companies and sponsors
+src/session/               grouping a session's reels into themes
 ```
 
-The input is a JSON file in the shape of `examples/page.example.json` (a made-up creator). Until the extension exists, paste the text in by hand.
+For each reel the viewer stays on:
 
-How it works (`src/signals/`):
+1. **Capture** (extension): handle, caption, paid-partnership label.
+2. **Ties in this reel** (`signals`, one Claude call, skipped when the caption shows no sign of money): sponsorships, discount codes, products for sale.
+3. **Analysis** (`reel`, one Claude call): what the reel wants the viewer to believe or do, and whether that points toward anything the creator is known to gain from, by name or indirectly.
+4. **Card**: shown only if step 3 found such a connection, or step 2 found a sponsorship or code in this very reel.
+5. **Web research** (`lookup`, background, once per repeat creator): companies, sponsors and products, added to what is known about the creator for later reels.
 
-1. **Link check, no model** — each link is checked for affiliate networks (Amazon, LTK, ShopMy...), discount-code links and tracking parameters.
-2. **Read** — one Claude call reads the numbered items and returns each tie with the exact words that show it.
-3. **Quote check** — a tie is kept only if its quote really appears in the item it cites. Mentioning a brand is not enough; there has to be a label, a disclosure, a code, an affiliate link, or the creator selling it.
+The summary groups the session's persuasive reels by the idea they push (`session`, one Claude call when the popup opens).
 
-Set `REFRAME_SIGNALS_MODEL` to try a cheaper model for this step.
+### Nothing is shown on the model's word alone
 
-## Development
+Each claim has to pass a check in code before it can reach a card:
+
+- **A tie read off Instagram** must quote words that really appear in the caption, bio or link it cites.
+- **A stake found by web research** must cite a page the search tool really returned.
+- **A connection between a reel and a stake** must name a stake already on file and quote words the reel really contains.
+- **A theme's count** is computed in code from reels that exist; each reel counts once.
+
+Anything that fails is dropped and never shown.
+
+## Other commands
 
 ```bash
-npm test          # unit tests for the source check and cache
+npm run lookup -- <handle>                    # web research on one creator (needs a key)
+npm run signals -- examples/page.example.json # ties on a creator's page (needs a key)
+npm run signals -- examples/page.example.json --show-input   # what the model would be shown; no key needed
+npm test                                      # unit tests, model steps replaced with stand-ins
 npm run typecheck
+npm run e2e                                   # extension + server in Chromium; needs Playwright installed
 ```
+
+Data is stored as JSON files under `.data/` (creators and sessions) and `.cache/` (the lookup command).

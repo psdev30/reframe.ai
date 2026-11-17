@@ -22,37 +22,42 @@ Project restarted from scratch on 2026-11-17. Nothing from earlier designs carri
 ## Working assumptions (Claude's proposals, not yet confirmed)
 
 - **Form:** browser extension on Instagram Reels in desktop Chrome — the fastest way to get a working pipeline. Mobile later.
+- **Card timing:** shown after the viewer has stayed on a reel for 2 seconds; a theme needs 3 reels in a session to be reported; a new session starts after 30 minutes without scrolling.
 - **Starting domain:** health & wellness, English only — there is a money trail to follow and concrete harm.
 - **Stake definition, to start:** ownership, sponsorship and affiliate codes, shown only when the reel's message points toward them.
 
-## Pipeline sketch (not final)
+## Pipeline (as built)
 
-1. **Capture** (content script): detect the reel in view; read creator handle, caption, hashtags, paid-partnership label from the DOM; get the audio.
-2. **Transcribe**: speech-to-text on the reel audio; on-screen text later.
-3. **Creator lookup** (backend, cached per handle): web search + LLM to extract affiliations, companies, products sold, sponsorships — each with a source URL. Feeds repeat creators, so most lookups are cache hits; this is what makes a live card affordable.
-4. **Reel analysis** (backend): from transcript + caption, extract the narrative the reel pushes and whether it steers toward the creator's known interests.
-5. **Card**: show only if step 3 found a sourced stake relevant to this reel.
-6. **Feed summary**: cluster the per-reel narratives across a session and report the dominant ones.
+For each reel the viewer stays on for 2 seconds:
 
-A backend is required: API keys can't ship in an extension, and the creator cache should be shared across users.
+1. **Capture** (extension content script): handle, caption, paid-partnership label. No audio yet.
+2. **Ties in this reel** (`src/signals`, skipped when the caption shows no sign of money): sponsorships, discount codes, own products, each backed by a verbatim quote.
+3. **Reel analysis** (`src/reel`): what the reel pushes (kind, message, theme) and whether it steers toward a known stake — `direct` (names it) or `indirect` (pushes the need the stake's products answer, the original supplement example).
+4. **Card**: shown only if step 3 found a steer, or step 2 found a sponsorship/affiliate tie in this very reel.
+5. **Web lookup** (`src/lookup`, background): once per creator, after 2 of their reels, max 5 per day. Adds stakes for later reels.
+6. **Session summary** (`src/session`, on popup open): groups persuasive reels by idea; a theme needs 3+ reels; counts computed in code.
+
+The server (`src/server`) is local-only for now (`127.0.0.1:8787`, JSON files in `.data/`). A hosted backend with a creator store shared across users is still needed for a real product.
+
+**Rule for all model output: nothing reaches a card on the model's word alone.** Ties must quote the page verbatim; web stakes must cite a URL the search tool returned; steers must name a stake on file and quote the reel; theme counts are computed in code. Keep this rule when adding steps.
 
 ## Code status
 
-- **Stack:** TypeScript on Node, run with `tsx`. Claude API via `@anthropic-ai/sdk`.
-- **Models:** Opus 5.5 by default for now. Prateek intends to move lookups and reel analysis to cheaper models eventually (said 2026-11-17), so every model call must stay configurable per step (`REFRAME_RESEARCH_MODEL`, `REFRAME_EXTRACT_MODEL`, `REFRAME_SIGNALS_MODEL`; see `src/claude.ts`) and any model switch should be judged on a fixed test set of creators, not by feel.
-- **Built:** creator lookup prototype (pipeline step 3) in `src/lookup/`, run with `npm run lookup -- <handle>`. Research call (web search + fetch) → extraction call (structured output, no tools) → source check in code that drops any stake whose URL the tools did not actually return. File cache in `.cache/creators/`.
-- **Built:** page-signal reader in `src/signals/`, run with `npm run signals -- <page.json>` (format: `examples/page.example.json`). Deterministic link check (affiliate networks, discount-code links, tracking params) → one model call over numbered bio/link/caption items → quote check in code that drops any stake whose quote is not verbatim in the item it cites. This is the primary source for small creators; it will be fed by the extension.
-- **Not built:** merging web-lookup stakes and page-signal stakes into one creator profile; fetching a link-in-bio page (Linktree etc.) from its URL; anything in the browser.
-- **Not yet run against the live API** — no API key was available when it was written. This applies to both the lookup and the signal reader. First thing to do with a key: run the lookup on ~20 real wellness creators and check (a) stakes found vs. known, (b) how many real stakes the source check wrongly drops.
+- **Stack:** TypeScript on Node, run with `tsx`; extension is plain JavaScript with no build step. Claude API via `@anthropic-ai/sdk`.
+- **Models:** Opus 5.5 by default for now. Prateek intends to move lookups and reel analysis to cheaper models eventually (said 2026-11-17), so every model call must stay configurable per step (`REFRAME_*_MODEL`; see `src/claude.ts` and `.env.example`) and any model switch should be judged on a fixed test set, not by feel. Prateek is cost-sensitive about API usage: keep web lookups capped and say what a change costs.
+- **Built and tested with stand-in model steps:** everything in the pipeline above, the Chrome extension (card overlay, popup summary, debug mode), `npm run lookup`, `npm run signals`. `npm test` (22 unit tests) and `npm run e2e` (extension + server in Chromium against `e2e/fixture/reels.html`) pass.
+- **Not verified — the two big unknowns:**
+  1. **Capture on live Instagram.** `extension/capture.js` was written against an assumed layout (handle and caption drawn over the video; URL shows the reel id). It has never run on the real page. Check first, using the popup's "Show what Reframe captured" toggle.
+  2. **Every model step.** No API key was available, so no prompt has run: lookup, signals, reel analysis, theme grouping. Quality, cost and whether the checks drop too much are all unknown. In particular the lookup's source check may wrongly drop real stakes if the search tool returns results in a shape `collectSeenUrls` doesn't see.
+- **Known gaps:** no audio transcript, so analysis sees only the caption, which Instagram truncates ("… more") until expanded — many reels' real message is spoken; no link-in-bio fetching and no bio capture (the reels feed doesn't show the bio); Chrome only; no hosted backend.
 - **Approach check (2026-11-17, by hand, not through the code):** one web search each on five large wellness creators (hubermanlab, garybrecka, glucosegoddess, paulsaladinomd, flavcity) surfaced ownership and sponsorship ties with links every time. Results also included aggregator pages and Wikipedia mirrors, one with a co-ownership claim the main sources don't make — so source quality needs ranking, not just presence. Small creators are untested.
 - **Small-creator check (2026-11-17, by hand):** same test on four creators with roughly 35k–100k followers. Web search found at most the creator's own openly sold products (cookbook, course, coaching, app); it found no sponsors or affiliate deals for any of them, nothing at all for one, and for one it surfaced a different person with the same first name. Conclusion: for the long tail, web search is a weak source. Sponsorships and affiliate ties for small creators live on Instagram itself — paid-partnership labels, discount codes in captions, the link-in-bio page — so signals captured by the extension must be the primary source, with web search as a supplement that mostly pays off for large creators.
-- **API key:** the code reads `REFRAME_ANTHROPIC_API_KEY`, then `ANTHROPIC_API_KEY`. Claude Code cloud sessions won't store a Claude API key as a network secret; use the `REFRAME_ANTHROPIC_API_KEY` environment variable on the `reframe.ai` cloud environment, or run locally.
-- `npm test` and `npm run typecheck` must pass before committing.
+- **API key:** the code reads `REFRAME_ANTHROPIC_API_KEY`, then `ANTHROPIC_API_KEY`; npm scripts load `.env` if present. Claude Code cloud sessions refuse to store a Claude API key as a network secret; use the `REFRAME_ANTHROPIC_API_KEY` environment variable on the `reframe.ai` cloud environment, or run locally.
+- `npm test` and `npm run typecheck` must pass before committing; run `npm run e2e` after touching `extension/` or `src/server/`.
 
 ## Open questions
 
-- Audio capture: tab audio capture vs. fetching the reel's media URL
+- Audio capture: tab audio capture vs. fetching the reel's media URL vs. Instagram's own auto-captions — the biggest gap in analysis quality
 - Creator lookup: LLM + web search only, or seeded with a curated list of top creators in the domain
-- Narrative detection: fixed list of known narratives vs. open-ended clustering per session
-- When the feed summary appears (end of session, daily, on demand) and how confident a narrative must be to show
+- When the feed summary appears (currently on demand in the popup; no notification) and whether 3 reels is the right bar for a theme
 - Where the backend runs and what stores the shared creator cache

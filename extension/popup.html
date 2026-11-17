@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reframe</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Reframe</h1>
+      <p id="status" role="status">Loading…</p>
+    </header>
+
+    <main id="summary" hidden>
+      <section>
+        <h2>What your feed kept pushing</h2>
+        <ul id="themes" class="list"></ul>
+        <p id="no-themes" class="quiet" hidden></p>
+      </section>
+      <section>
+        <h2>Creators who gain from their own reels</h2>
+        <ul id="creators" class="list"></ul>
+        <p id="no-creators" class="quiet" hidden>None this session.</p>
+      </section>
+    </main>
+
+    <footer>
+      <label><input type="checkbox" id="debug" /> Show what Reframe captured on each reel</label>
+      <p class="quiet">Reels you watch are sent to the Reframe server on this computer, and from there to the Claude API for analysis.</p>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

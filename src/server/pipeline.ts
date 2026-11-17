@@ -71,7 +71,7 @@ export interface PipelineConfig {
 export const DEFAULT_CONFIG: PipelineConfig = {
   webLookup: true,
   lookupAfterReels: 2,
-  maxLookupsPerDay: 10,
+  maxLookupsPerDay: 5,
   minThemeReels: 3,
 };
 
