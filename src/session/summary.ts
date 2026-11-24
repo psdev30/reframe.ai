@@ -9,6 +9,8 @@ export interface SessionReel {
   url?: string;
   handle: string;
   watchedAt: string;
+  /** Only sports reels count toward themes. Missing on sessions saved before this field existed. */
+  sports?: boolean;
   kind: "persuasive" | "informational" | "entertainment" | "unclear";
   message: string;
   theme: string;
@@ -33,12 +35,12 @@ export interface Theme {
   reels: { id: string; url?: string; handle: string }[];
 }
 
-const SYSTEM = `You group short videos by the idea they push, for a media literacy tool that shows a viewer what their feed kept telling them during one scrolling session.
+const SYSTEM = `You group short sports videos by the claim they push, for a media literacy tool that shows a viewer which narratives about players and teams their feed kept pushing during one scrolling session.
 
-You are given a numbered list. Each entry is one reel's message: what it wanted the viewer to believe or do. Group the reels that push the same underlying idea, even when they use different words or come at it from different angles.
+You are given a numbered list. Each entry is one reel's message: what it wanted the viewer to believe or do. Group the reels that push the same underlying claim about the same player or team, even when they use different words or come at it from different angles, such as one reel citing playoff stats and another mocking a missed shot to say the same player is not clutch.
 
-- State each group's idea as one plain, neutral sentence in the reels' own terms, such as "You need supplements to have energy." Do not judge whether it is true.
-- Group by the belief or behaviour being pushed, not by broad subject. Two reels about food that push opposite ideas do not belong together.
+- State each group's idea as one plain, neutral sentence in the reels' own terms, naming its subject, such as "Jalen Cross can't be trusted in big games." Do not judge whether it is true.
+- Group by the claim being pushed, not by broad subject. Two reels about the same team that push opposite claims do not belong together, and the same claim about two different players is two groups.
 - Put each reel in at most one group. Leave a reel out if it shares its idea with no other reel.
 - Only list groups of two or more reels.`;
 

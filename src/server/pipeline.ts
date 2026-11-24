@@ -3,7 +3,7 @@ import { normalizeHandle } from "../handle.ts";
 import type { CreatorInput, CreatorProfile } from "../lookup/schema.ts";
 import { buildCard } from "../reel/analyze.ts";
 import type { Card, Reel, ReelAnalysis, Steer } from "../reel/schema.ts";
-import { hasMoneySignal } from "../reel/text.ts";
+import { hasTieSignal } from "../reel/text.ts";
 import { countThemes, type SessionReel, type Theme, type ThemeGrouping } from "../session/summary.ts";
 import type { PageSignals, SignalsResult } from "../signals/schema.ts";
 import type { Stake } from "../stake.ts";
@@ -168,9 +168,9 @@ export class Pipeline {
     };
     creator.reelsSeen += 1;
 
-    // Ties shown in this reel's own caption: a paid-partnership label, a discount code, a product for sale.
+    // Ties shown in this reel's own caption: a paid-partnership label, a promo code, paid picks, a declared team.
     let ownTies: Stake[] = [];
-    if (hasMoneySignal(reel)) {
+    if (hasTieSignal(reel)) {
       try {
         const signals = await this.steps.readSignals({
           handle: reel.handle,
@@ -197,6 +197,7 @@ export class Pipeline {
         url: reel.url,
         handle: reel.handle,
         watchedAt: new Date().toISOString(),
+        sports: analysis.sports,
         kind: analysis.kind,
         message: analysis.message,
         theme: analysis.theme,
@@ -250,7 +251,8 @@ export class Pipeline {
     const session = await this.sessions.get(sessionId);
     if (!session) return { sessionId, startedAt: null, reels: 0, persuasive: 0, themes: [], creators: [] };
 
-    const persuasive = session.reels.filter((reel) => reel.kind === "persuasive" && reel.message);
+    // The starting scope is sports: only sports narratives count toward themes.
+    const persuasive = session.reels.filter((reel) => reel.sports !== false && reel.kind === "persuasive" && reel.message);
     let themes: Theme[] = [];
     if (persuasive.length >= this.config.minThemeReels) {
       if (session.grouping?.persuasiveCount !== persuasive.length) {

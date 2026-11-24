@@ -14,12 +14,29 @@ export function reelText(reel: Reel): string {
 }
 
 const MONEY_WORDS =
-  /\b(code|coupon|discount|promo|% ?off|affiliate|commission|sponsor(ed|ship)?|partner(ed|ship)?|ambassador|gifted|link in (my )?bio|shop (my|the|now)|pre-?order|sign up|enroll|waitlist|my (course|program|book|ebook|guide|app|coaching|supplement|store|shop|brand|company))\b|#(ad|sponsored|partner|affiliate|collab|gifted)\b/i;
+  /\b(code|coupon|discount|promo|% ?off|affiliate|commission|sponsor(ed|ship)?|partner(ed|ship)?|ambassador|gifted|link in (my )?bio|shop (my|the|now)|pre-?order|sign up|enroll|waitlist|subscribe|discord|merch|my (course|program|book|app|picks|store|shop|brand|company|podcast))\b|#(ad|sponsored|partner|affiliate|collab|gifted)\b/i;
+
+/** Betting talk: a creator pushing a bet may earn on it. */
+const BETTING_WORDS =
+  /\b(bets?|betting|bettors?|parlays?|odds|spread|moneyline|over\/under|props?|picks?|locks?|units?|sportsbook|bonus bets|first bet|draftkings|fanduel|betmgm|caesars|espn ?bet|bet365|fanatics|prizepicks|underdog|hard rock bet|fliff)\b/i;
+
+/** A creator saying which side they are on. */
+const ALLEGIANCE_WORDS = /\b(fans?|fan page|fan account|fanbase|nation|die-?hard|season tickets?|my team|we (won|lost))\b/i;
+/** "Go Kings": capitalized, so "go home" does not count. */
+const CHEER = /\b[Gg]o [A-Z][a-z]+/;
 
 /**
- * A cheap test, with no model, for whether a caption could show a commercial tie.
+ * A cheap test, with no model, for whether a caption could show a tie: money, betting or a declared side.
  * It decides whether the page-signal reader is worth calling for this reel.
  */
-export function hasMoneySignal(reel: Reel): boolean {
-  return Boolean(reel.paidPartnership?.trim()) || MONEY_WORDS.test(reel.caption) || /https?:\/\//i.test(reel.caption);
+export function hasTieSignal(reel: Reel): boolean {
+  const caption = reel.caption;
+  return (
+    Boolean(reel.paidPartnership?.trim()) ||
+    MONEY_WORDS.test(caption) ||
+    BETTING_WORDS.test(caption) ||
+    ALLEGIANCE_WORDS.test(caption) ||
+    CHEER.test(caption) ||
+    /https?:\/\//i.test(caption)
+  );
 }

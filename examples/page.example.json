@@ -1,26 +1,26 @@
 {
-  "handle": "example.wellness.coach",
-  "displayName": "Sam | Energy & Hormone Coach",
-  "bio": "Helping tired women get their energy back ⚡ Founder @brightroot.co 🌱 Code SAM15 for 15% off",
+  "handle": "example.hoops.takes",
+  "displayName": "Dre | NBA takes & picks",
+  "bio": "Metro Kings fan since '01 👑 Daily NBA picks 🔒 New users: code DRE200 at Linebet for $200 in bonus bets",
   "links": [
-    { "label": "My 6-week Energy Reset program", "url": "https://example-coach.test/energy-reset" },
-    { "label": "Shop Brightroot adaptogens", "url": "https://brightroot.test/discount/SAM15" },
-    { "label": "My Amazon favorites", "url": "https://amzn.to/3abcdEF" },
-    { "label": "Podcast", "url": "https://podcasts.test/the-energy-hour" }
+    { "label": "My picks Discord ($19/mo)", "url": "https://picks.test/dre" },
+    { "label": "Linebet: $200 in bonus bets", "url": "https://linebet.test/join?ref=DRE200" },
+    { "label": "Dre merch: 15% off", "url": "https://dremerch.test/discount/HOOPS15" },
+    { "label": "Podcast", "url": "https://podcasts.test/dre-on-the-court" }
   ],
   "captions": [
     {
       "url": "https://www.instagram.com/reel/EXAMPLE1/",
-      "text": "If you're sleeping 8 hours and STILL exhausted, sleep isn't your problem. Your cortisol is. Here's what I take every morning 👇 #hormonehealth"
+      "text": "Cross disappears every 4th quarter. Not a closer. Never will be. Fade the Hawks tonight 🔒"
     },
     {
       "url": "https://www.instagram.com/reel/EXAMPLE2/",
-      "paidPartnership": "Lumen Sleep",
-      "text": "The mattress topper that finally fixed my 3am wakeups. Link in bio!"
+      "paidPartnership": "Linebet",
+      "text": "Lock of the night is live in the Discord. Tap in."
     },
     {
       "url": "https://www.instagram.com/reel/EXAMPLE3/",
-      "text": "Honestly obsessed with the new matcha place downtown. Go try it."
+      "text": "Best pizza in Metro City? Drop it below 👇"
     }
   ]
 }

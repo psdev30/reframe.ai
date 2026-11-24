@@ -7,24 +7,26 @@ import type { Stake } from "../stake.ts";
 import { ReelAnalysisOutput, type Card, type Reel, type ReelAnalysis, type Steer } from "./schema.ts";
 import { reelText } from "./text.ts";
 
-const SYSTEM = `You analyze one short social media video ("reel") for a media literacy tool. The tool helps viewers notice what their feed is nudging them to believe, and shows a note when a creator gains from the message of their own reel. It adds context; it never tells viewers a reel is false.
+const SYSTEM = `You analyze one short social media video ("reel") for a media literacy tool focused on sports. The tool helps viewers notice the narratives their feed keeps pushing about players and teams, and shows a note when a creator gains from, or is on a side of, the take in their own reel. It adds context; it never tells viewers a take is false.
 
-You are given the reel's caption, its transcript when available, and a numbered list of things the creator is known to gain from ("stakes"). Do two things.
+You are given the reel's caption, its transcript when available, and a numbered list of things the creator is known to gain from or side with ("stakes"). Do three things.
 
-1. Say what the reel pushes.
-- kind: "persuasive" if it tries to get the viewer to believe or do something; "informational" if it explains or reports without pushing a conclusion; "entertainment" for jokes, music, clips and personal moments; "unclear" if there is too little text to tell.
-- message: for a persuasive reel, the belief or behaviour it pushes, as one plain sentence stated the way the reel means it, such as "Feeling tired is caused by hormones, not by lack of sleep." Describe the underlying idea, not the surface topic.
-- theme: a 2-5 word label for that idea that would be the same for other reels pushing the same idea, such as "supplements over basics".
+1. Say whether the reel is about sports: players, teams, leagues, coaches, games, trades, betting on sports, or sports media.
+
+2. Say what the reel pushes.
+- kind: "persuasive" if it tries to get the viewer to believe or do something, such as a take on a player or team, or a bet; "informational" if it reports scores, news or highlights without pushing a conclusion; "entertainment" for jokes, music, clips and personal moments; "unclear" if there is too little text to tell.
+- message: for a persuasive reel, the belief or behaviour it pushes, as one plain sentence stated the way the reel means it, naming the player or team, such as "Jalen Cross can't be trusted in big games." Describe the underlying claim, not the surface topic.
+- theme: a 2-5 word label for that claim that other reels pushing the same claim would share, naming its subject, such as "Cross not clutch".
 - Leave message and theme empty when the reel is not persuasive.
 
-2. Say whether the reel steers the viewer toward any of the creator's stakes.
-- direct: the reel names, shows or links the brand or product.
-- indirect: the reel does not name it, but pushes a problem, fear or need that the stake's products are sold to answer. For example, a creator who owns a supplement company telling viewers that sleep and diet are not enough to fix their fatigue.
-- Only report a steer when there is a specific connection between this reel's words and what that stake sells. Posting about the same general subject as one's business is not enough.
+3. Say whether the reel's take serves any of the creator's stakes.
+- direct: the reel names, shows or links the brand, product or team, such as a bet pitched with the creator's sportsbook code, or a take promoting the team they support.
+- indirect: the reel does not name it, but its take serves it. For example, a creator with a sportsbook partnership urging viewers to bet against a team, a fan account for one team tearing down that team's rival, or a former player criticizing the team that traded him.
+- Only report a steer when there is a specific connection between this reel's words and that stake. Talking about the same sport is not enough.
 - For each steer, copy into quote the exact words from the reel that do it, character for character, and write how as one neutral sentence of fact.
 - If the stakes list is empty or nothing connects, return no steers.
 
-Use only the text you are given. Do not add anything you know or suspect about the creator from elsewhere.`;
+Do not add anything you know or suspect about the creator from elsewhere: their stakes are only the ones listed. You may use general sports knowledge, such as which team a player is on or which teams are rivals, but only when you are confident it is current, and say it plainly in how.`;
 
 /** Analyze one reel against what its creator is known to gain from. */
 export async function analyzeReel(reel: Reel, stakes: Stake[], client: Anthropic = makeClient()): Promise<ReelAnalysis> {
@@ -65,6 +67,7 @@ export function verifyAnalysis(output: z.infer<typeof ReelAnalysisOutput>, stake
   }
   const persuasive = output.kind === "persuasive";
   return {
+    sports: output.sports,
     kind: output.kind,
     message: persuasive ? output.message.trim() : "",
     theme: persuasive ? output.theme.trim() : "",

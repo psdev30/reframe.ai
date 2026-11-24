@@ -10,25 +10,25 @@ const items = buildEvidence(example, example.handle);
 
 const proposed = (overrides: Partial<SignalStake>): SignalStake => ({
   kind: "affiliate",
-  entity: "Brightroot",
-  sells: "adaptogen supplements",
-  description: "Shares a discount code for Brightroot.",
+  entity: "Linebet",
+  sells: "sports betting",
+  description: "Shares a sign-up code for Linebet, a sportsbook.",
   found_in: "bio",
   item: 0,
-  quote: "Code SAM15 for 15% off",
+  quote: "code DRE200 at Linebet",
   ...overrides,
 });
 
 test("describeLink recognizes affiliate networks, discount-code links and tracking parameters", () => {
   assert.deepEqual(describeLink("https://amzn.to/3abcdEF"), { host: "amzn.to", affiliate: "Amazon Associates link" });
-  assert.deepEqual(describeLink("https://www.brightroot.test/discount/SAM15"), {
-    host: "brightroot.test",
+  assert.deepEqual(describeLink("https://www.dremerch.test/discount/HOOPS15"), {
+    host: "dremerch.test",
     affiliate: "discount-code link",
-    code: "SAM15",
+    code: "HOOPS15",
   });
   assert.equal(describeLink("https://shop.test/product?rfsn=123.abc")?.affiliate, '"rfsn" tracking parameter');
   assert.equal(describeLink("https://shop.test/?utm_medium=affiliate")?.affiliate, "affiliate tracking");
-  assert.deepEqual(describeLink("https://podcasts.test/the-energy-hour"), { host: "podcasts.test" });
+  assert.deepEqual(describeLink("https://podcasts.test/dre-on-the-court"), { host: "podcasts.test" });
   assert.equal(describeLink("not a url"), null);
 });
 
@@ -38,21 +38,22 @@ test("buildEvidence numbers items and shows the model link hints and paid-partne
     ["bio 0", "link 1", "link 2", "link 3", "link 4", "caption 1", "caption 2", "caption 3"],
   );
   const rendered = renderEvidence(items);
-  assert.match(rendered, /<LINK 2>\nShop Brightroot adaptogens https:\/\/brightroot\.test\/discount\/SAM15 \(discount-code link, code SAM15\)\n<\/LINK 2>/);
-  assert.match(rendered, /<CAPTION 2>\nPaid partnership with Lumen Sleep\nThe mattress topper/);
+  assert.match(rendered, /<LINK 2>\nLinebet: \$200 in bonus bets https:\/\/linebet\.test\/join\?ref=DRE200 \("ref" tracking parameter\)\n<\/LINK 2>/);
+  assert.match(rendered, /<LINK 3>\nDre merch: 15% off https:\/\/dremerch\.test\/discount\/HOOPS15 \(discount-code link, code HOOPS15\)\n<\/LINK 3>/);
+  assert.match(rendered, /<CAPTION 2>\nPaid partnership with Linebet\nLock of the night/);
 });
 
 test("splitByQuote keeps a stake whose quote is in the cited item and points it at that item's source", () => {
   const { kept, dropped } = splitByQuote(
     [
       proposed({}),
-      proposed({ kind: "sponsorship", entity: "Lumen Sleep", found_in: "caption", item: 2, quote: "paid partnership with  lumen sleep" }),
+      proposed({ kind: "sponsorship", entity: "Linebet", found_in: "caption", item: 2, quote: "paid partnership with  linebet" }),
     ],
     items,
   );
   assert.equal(dropped.length, 0);
-  assert.equal(kept[0].source_url, "https://www.instagram.com/example.wellness.coach/");
-  assert.equal(kept[0].quote, "Code SAM15 for 15% off");
+  assert.equal(kept[0].source_url, "https://www.instagram.com/example.hoops.takes/");
+  assert.equal(kept[0].quote, "code DRE200 at Linebet");
   assert.equal(kept[1].source_url, "https://www.instagram.com/reel/EXAMPLE2/");
   assert.equal(kept[1].source_title, "Instagram post (paid partnership label)");
   assert.ok(!("found_in" in kept[0]));
@@ -61,7 +62,7 @@ test("splitByQuote keeps a stake whose quote is in the cited item and points it 
 test("splitByQuote drops invented quotes, quotes from the wrong item, missing items and trivial quotes", () => {
   const { kept, dropped } = splitByQuote(
     [
-      proposed({ quote: "I get paid by Brightroot" }),
+      proposed({ quote: "I get paid by Linebet" }),
       proposed({ found_in: "caption", item: 1 }),
       proposed({ found_in: "caption", item: 99 }),
       proposed({ quote: "⚡" }),

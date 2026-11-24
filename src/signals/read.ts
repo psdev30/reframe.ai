@@ -5,23 +5,25 @@ import { normalizeHandle } from "../handle.ts";
 import { buildEvidence, renderEvidence, splitByQuote } from "./evidence.ts";
 import { SignalExtraction, type PageSignals, type SignalsResult } from "./schema.ts";
 
-const SYSTEM = `You read a social media creator's own Instagram page for a media literacy tool. The tool shows viewers a short note about what a creator stands to gain, so viewers can weigh the creator's advice themselves.
+const SYSTEM = `You read a sports creator's own Instagram page for a media literacy tool. The tool shows viewers a short note about what a creator stands to gain, or which side they are on, so viewers can weigh their takes on players and teams themselves.
 
-You are given the creator's bio, the links from their bio and link-in-bio page, and recent captions. Each is a numbered item. Find every commercial tie the items show:
-- sponsorship: a "Paid partnership with" label, or a caption marked #ad, #sponsored, #partner, "in partnership with", ambassador, or similar.
-- affiliate: a discount code ("use code SARAH10"), a "link in bio to shop" tied to a brand, or a link noted as an affiliate or discount-code link.
-- own_product: something the creator sells themselves, such as a course, coaching, meal plan, book, app or product line.
-- ownership or employment: the creator says they founded, co-founded, own or work for a company.
+You are given the creator's bio, the links from their bio and link-in-bio page, and recent captions. Each is a numbered item. Find every tie the items show:
+- sponsorship: a "Paid partnership with" label, or a caption marked #ad, #sponsored, #partner, "in partnership with", ambassador, or similar. Sportsbooks and betting apps count.
+- affiliate: a promo or discount code ("code DRE200 for $200 in bonus bets"), a sign-up offer for a sportsbook or betting app, or a link noted as an affiliate or discount-code link.
+- own_product: something the creator sells themselves, such as paid picks, a betting Discord, a subscription, merch, a course or an app.
+- ownership or employment: the creator says they founded, own or work for a company, network, podcast or team.
 - investment: the creator says they hold a stake in a company.
+- allegiance: the creator says which team they support or are a fan of, runs a fan account for a team, or says they played for, coached or worked for a team.
 
 Rules, because these notes are about real people:
-- Use only what the items say. Do not add anything you know or suspect about the creator or a brand from elsewhere.
-- Mentioning, tagging or praising a brand is not a tie on its own. There must be a sign of money: a label, a disclosure, a code, an affiliate link, or the creator selling it.
+- Use only what the items say. Do not add anything you know or suspect about the creator, a team or a brand from elsewhere.
+- Mentioning, tagging or praising a brand is not a tie on its own. For a money tie there must be a sign of money: a label, a disclosure, a code, an affiliate link, or the creator selling it.
+- Talking about a team is not allegiance on its own. The creator must say they support it, are a fan of it, or were part of it, or the account must describe itself as a fan account for it.
 - For each tie, copy the exact words that show it into quote, character for character, from the single item you cite. Keep the quote short: the phrase that shows the tie, not the whole caption.
-- Report each tie once, citing the clearest item. If the same brand has two different kinds of tie, such as ownership and a discount code, report both.
-- If the items show no commercial ties, return an empty list.
+- Report each tie once, citing the clearest item. If the same entity has two different kinds of tie, such as a sponsorship and a promo code, report both.
+- If the items show no ties, return an empty list.
 
-Write each description as one neutral sentence of fact, such as "Shares a discount code for Acme Greens, which sells greens powder." A tie is context, not wrongdoing.`;
+Write each description as one neutral sentence of fact, such as "Shares a sign-up code for Linebet, a sportsbook." or "Describes the account as a Metro Kings fan page." A tie is context, not wrongdoing.`;
 
 /** Read a creator's commercial ties off their own page. Every stake returned is backed by a verbatim quote. */
 export async function readPageSignals(signals: PageSignals, client: Anthropic = makeClient()): Promise<SignalsResult> {

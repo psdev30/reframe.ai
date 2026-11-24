@@ -24,18 +24,19 @@ export const ReelKind = z.enum([
 
 /** What the model returns for one reel. */
 export const ReelAnalysisOutput = z.object({
+  sports: z.boolean().describe("True if the reel is about sports: players, teams, leagues, games, trades or betting on sports"),
   kind: ReelKind,
   message: z
     .string()
     .describe("One plain sentence: what the reel wants the viewer to believe or do. Empty if kind is not persuasive."),
-  theme: z.string().describe("A 2-5 word label for the underlying idea, e.g. 'supplements over basics'. Empty if not persuasive."),
+  theme: z.string().describe("A 2-5 word label for the underlying claim naming its subject, e.g. 'Cross not clutch'. Empty if not persuasive."),
   steers: z.array(
     z.object({
       stake: z.number().describe("The number of the creator's stake this reel points the viewer toward"),
       strength: z
         .enum(["direct", "indirect"])
-        .describe("direct: the reel names or shows the brand or product. indirect: it does not, but pushes a need that the brand's products fill."),
-      how: z.string().describe("One neutral sentence on how the reel's message points toward what this stake sells"),
+        .describe("direct: the reel names or shows the brand, product or team. indirect: it does not, but its take serves the stake."),
+      how: z.string().describe("One neutral sentence on how the reel's take serves this stake"),
       quote: z.string().describe("The exact words from the reel that do this, copied character for character"),
     }),
   ),
@@ -50,6 +51,8 @@ export interface Steer {
 }
 
 export interface ReelAnalysis {
+  /** Only sports reels count toward the session summary. */
+  sports: boolean;
   kind: z.infer<typeof ReelKind>;
   message: string;
   theme: string;

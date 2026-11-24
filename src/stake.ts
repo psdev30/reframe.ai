@@ -5,15 +5,16 @@ export const StakeKind = z.enum([
   "employment", // works for or is an officer / advisor of the company
   "sponsorship", // paid partnership or brand ambassador
   "affiliate", // discount codes, affiliate links, commission
-  "own_product", // sells their own course, program, book, app, supplement line
+  "own_product", // sells their own picks service, subscription, merch, course, app
   "investment", // holds equity without running the company
+  "allegiance", // openly supports, plays for, played for or works for a team; not a money tie, but a side
 ]);
 
 /** The part of a stake the model writes, whichever source it came from. */
 export const StakeFields = z.object({
   kind: StakeKind,
-  entity: z.string().describe("Company, brand or product the creator benefits from"),
-  sells: z.string().describe("What that entity sells, in a few words, e.g. 'greens powder supplements'"),
+  entity: z.string().describe("Company, brand, product or team the creator benefits from or sides with"),
+  sells: z.string().describe("What that entity sells or is, in a few words, e.g. 'sports betting' or 'NBA team'"),
   description: z.string().describe("One neutral, factual sentence a viewer could read on a card"),
 });
 
