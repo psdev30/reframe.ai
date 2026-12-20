@@ -4,7 +4,7 @@
 
 ---
 
-## 1. The 5 Hard Rules
+## 1. The 6 Hard Rules
 
 1. **Plain English first, receipts on tap.**
    - **Badge:** 2–4 words max (*`Paid promo`*, *`Pharma payments`*, *`Daily Wire host`*, *`Co-founder`*).
@@ -16,7 +16,7 @@
    - Never claim *why* a creator made a Reel unless the Reel itself explicitly says it's a paid ad.
 
 3. **Primary receipts only — no gossip.**
-   - **Allowed:** (1) Direct verifiable ties (filings, official bios, employers, Open Payments, FEC, Senate LDA, FARA, agency signings), and (2) direct, verifiable **first-party statements/appearances** from the creator themselves (their own posts, interviews, podcasts, rallies — linked directly).
+   - **Allowed:** (1) Direct verifiable ties (filings, official bios, employers, Open Payments, FEC, Senate LDA, FARA, agency signings), (2) **reputable, named-source journalism** (NYT, AP, Reuters, WSJ, Bloomberg, ProPublica, STAT, trade press reporting verifiable deals, filings, or appearances), and (3) direct, verifiable **first-party statements/appearances** from the creator themselves (their own posts, interviews, podcasts, rallies — linked directly).
    - **Banned:** Secondhand hearsay, Twitter/Reddit drama, *"people say..."*, *"allegedly"*, *"rumored"*.
 
 4. **Always include time & scale.**
@@ -26,6 +26,10 @@
 5. **Match phrasing strength to evidence strength — stay silent on Level 0.**
    - Don't force everything into "full label or silence." Use the 4-level scale below so a single verified appearance gets stated as a fact, material ties get framed as documented ties, and only weak/unverified stuff stays silent.
    - If the user taps manually when nothing is found: *"Nothing documented found in public records. This does not mean no ties exist."* Never say *"Clean"*, *"Independent"*, or *"No conflicts"*.
+
+6. **Claim & relevance gate — stay silent when nobody is peddling anything.**
+   - **Gate 1 (Claim / Persuasion):** Only trigger on Reels making a claim, taking a stance, framing news/policy, or pitching a product/service. Pure entertainment, banter, comedy, sports highlights, or music stays **100% silent** (skip cold lookups).
+   - **Gate 2 (Relevance):** A documented creator tie only surfaces if it connects to *what's being said* (e.g., pharma payments on a health/drug Reel, not a vacation clip; Disney ownership on a Disney/streaming Reel, not studio banter).
 
 ---
 
@@ -68,6 +72,7 @@
 | Think-tank analyst on energy policy | *"Funded by oil companies to deny climate change."* (Infers motive) | **`Think tank fellow`** — *Senior fellow at Org X; Org X spent \$380K lobbying Congress on energy policy (Senate LDA, 2025).* |
 | Creator rumored on Reddit to have a secret brand deal | *"Rumored to be secretly paid by Brand Y."* (Secondhand gossip) | *(No badge — Level 0, stay silent until primary receipt exists.)* |
 | Creator with no public ties found | *"Verified independent — no conflicts found."* (False reassurance) | *(No badge. On manual tap: "Nothing documented found in public records. This does not mean no ties exist.")* |
+| Sports desk banter on `@espn` | *"Disney-owned media — Owned 80% by Walt Disney Co."* (Noise / no claim being made) | *(No badge — Gate 1 silent: banter/entertainment, not making a claim or pitch.)* |
 
 ---
 
