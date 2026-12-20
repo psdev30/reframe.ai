@@ -393,5 +393,75 @@ class TestGroqClient(unittest.TestCase):
             self.assertIn("GROQ_API_KEY", str(ctx.exception))
 
 
+class TestStage2CompactionAndSocialBlock(unittest.TestCase):
+    def test_compact_evidence_preserves_valid_json_and_registry_urls(self) -> None:
+        import json
+        from stage2 import _compact_evidence_for_llm
+
+        reg_url = "https://en.wikipedia.org/wiki/Ben_Shapiro"
+        reg_bundle = {
+            "sources": {
+                "wikidata": {
+                    "status": "hit",
+                    "data": {
+                        "label": "Ben Shapiro",
+                        "description": "American conservative political commentator",
+                        "parties": ["Republican Party"],
+                        "founded_orgs": ["The Daily Wire"],
+                        "wikipedia_url": reg_url,
+                        "wikipedia_extract": "Short bio " * 40,
+                    },
+                }
+            }
+        }
+        long_web_results = [
+            {
+                "title": f"Long headline {i} " + ("word " * 20),
+                "publisher": "Example News",
+                "date": "2026-12-01",
+                "url": f"https://news.google.com/rss/articles/{i}/" + ("a" * 500),
+                "snippet": "Snippet text " * 20,
+            }
+            for i in range(6)
+        ]
+        allowed = {reg_url} | {r["url"] for r in long_web_results}
+        serialized = _compact_evidence_for_llm(reg_bundle, {"results": long_web_results}, allowed)
+        self.assertLessEqual(len(serialized), 6000)
+        parsed = json.loads(serialized)
+        self.assertIn(reg_url, parsed["allowed_urls"])
+        self.assertEqual(parsed["allowed_urls"][0], reg_url)
+
+    def test_facebook_and_threads_filtered_pre_llm(self) -> None:
+        from validator import is_banned_domain
+
+        for url in (
+            "https://www.facebook.com/reel/123",
+            "https://fb.com/watch/?v=123",
+            "https://www.threads.net/@user/post/abc",
+        ):
+            self.assertTrue(is_banned_domain(url), f"Expected banned: {url}")
+
+        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Hot take clip - Facebook</title>
+            <link>https://news.google.com/rss/articles/fb1</link>
+            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
+            <description>Social repost.</description>
+            <source url="https://www.facebook.com">Facebook</source>
+          </item>
+          <item>
+            <title>Verified filing report - AP News</title>
+            <link>https://news.google.com/rss/articles/ap2</link>
+            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
+            <description>Primary reporting.</description>
+            <source url="https://apnews.com">AP News</source>
+          </item>
+        </channel></rss>"""
+        results, filtered = parse_google_news_rss(rss_xml)
+        self.assertEqual(filtered, 1)
+        self.assertEqual([r["publisher"] for r in results], ["AP News"])
+
+
 if __name__ == "__main__":
     unittest.main()

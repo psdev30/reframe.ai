@@ -82,7 +82,7 @@ def _compact_evidence_for_llm(
     web_search: dict[str, Any],
     allowed_urls: set[str],
 ) -> str:
-    """Keep Stage 2 evidence compact (~5.5k chars max) to stay well under Groq's 8K TPM cap."""
+    """Keep Stage 2 evidence valid JSON (<=6000 chars) while preserving registry URLs."""
     sources = reg_bundle.get("sources", {})
     compact_regs: dict[str, Any] = {}
     for name, payload in sources.items():
@@ -103,29 +103,47 @@ def _compact_evidence_for_llm(
                 "owners": (data.get("owners") or [])[:3],
                 "founded_orgs": (data.get("founded_orgs") or [])[:4],
                 "affiliations": (data.get("affiliations") or [])[:4],
-                "wikipedia_extract": str(data.get("wikipedia_extract") or "")[:240],
+                "wikipedia_extract": str(data.get("wikipedia_extract") or "")[:300],
                 "url": data.get("wikipedia_url") or data.get("wikidata_url"),
             }
+        elif name in {"senate_lda", "fara"} and isinstance(data, list):
+            compact_regs[name] = {"status": "hit", "data": data[:3]}
         else:
             compact_regs[name] = {"status": "hit", "data": data}
 
+    registry_urls = sorted(_collect_allowed_urls_from_registries(reg_bundle))
     compact_web = [
         {
-            "title": str(r.get("title") or "")[:120],
+            "title": str(r.get("title") or "")[:100],
             "publisher": str(r.get("publisher") or ""),
             "date": str(r.get("date") or "")[:16],
             "url": str(r.get("url") or ""),
-            "snippet": str(r.get("snippet") or "")[:180],
+            "snippet": str(r.get("snippet") or "")[:140],
         }
-        for r in (web_search.get("results") or [])[:6]
+        for r in (web_search.get("results") or [])[:5]
         if r.get("url")
     ]
-    blob = {
-        "registries": compact_regs,
-        "web_search": compact_web,
-        "allowed_urls": sorted(allowed_urls)[:16],
-    }
-    return json.dumps(blob, ensure_ascii=False)[:5500]
+
+    def _build_blob(web_items: list[dict[str, str]]) -> str:
+        ordered_urls: list[str] = list(registry_urls)
+        seen = set(ordered_urls)
+        for item in web_items:
+            u = item["url"]
+            if u in allowed_urls and u not in seen:
+                seen.add(u)
+                ordered_urls.append(u)
+        blob = {
+            "registries": compact_regs,
+            "web_search": web_items,
+            "allowed_urls": ordered_urls,
+        }
+        return json.dumps(blob, ensure_ascii=False)
+
+    serialized = _build_blob(compact_web)
+    while len(serialized) > 6000 and compact_web:
+        compact_web.pop()
+        serialized = _build_blob(compact_web)
+    return serialized
 
 
 def _llm_synthesize(
@@ -142,16 +160,23 @@ def _llm_synthesize(
     system_rules = (
         "You are Reframe's evidence synthesizer. Strictly follow docs/wording-rules.md:\n"
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
-        "including a year/date (e.g. '2025', '2022-present', 'in this post').\n"
-        "2. State the tie — NEVER claim motive.\n"
-        "3. Primary receipts only — cite ONLY exact URLs from allowed_urls.\n"
-        "4. Match Evidence Strength Scale:\n"
-        "   - Level 0: weak/unverified/irrelevant to claim_query -> badge=null, receipts=[].\n"
-        "   - Level 1: single verified event/appearance -> state literally (no permanent label).\n"
-        "   - Level 2: multiple/material ties (FEC, LDA, CMS, repeated appearances).\n"
-        "   - Level 3: explicit paid role, ownership/co-founder, disclosed ad, repeated first-party advocacy.\n"
-        "5. Gate 2 relevance: if a tie does NOT relate to claim_query, return level=0.\n"
-        "6. BANNED words (never output): because, paid to say, paid off, shill, grifter, "
+        "including a year/date (e.g. '2025', '2022-present', '1973', 'in this post'). "
+        "Every receipt MUST also include a non-empty date/year.\n"
+        "2. State the documented tie — NEVER claim motive or guess why they posted.\n"
+        "3. Primary receipts only — cite ONLY exact URLs from allowed_urls (prefer registry/Wikipedia URLs over news links when both document the tie).\n"
+        "4. Evidence Strength Scale:\n"
+        "   - Level 0: weak/unverified/common-name mismatch/irrelevant to domain -> badge=null, receipts=[].\n"
+        "   - Level 1: single verified public event/appearance (e.g. campaign rally appearance) -> state literally, no permanent label.\n"
+        "   - Level 2: documented institutional/ideological/lobbying/donor/pharma tie (e.g. think tank, political strategist/commentator, Senate LDA filings, FEC donations, CMS Open Payments, relevant lawsuit).\n"
+        "   - Level 3: explicit paid role, product/brand co-founder or owner, political party/media network founder, disclosed ad, or repeated first-party advocacy.\n"
+        "5. Gate 2 relevance (domain-aware):\n"
+        "   - Structured creator affiliations from registries/Wikidata DO count when the Reel's domain matches: "
+        "partisan think tank, political party, political strategist, or partisan media founder/host on a politics_policy Reel; "
+        "brand owner/co-founder on a product_promo Reel about that product; pharma/device payments on a health_pharma Reel; lobbying org on a policy/health Reel.\n"
+        "   - News results: IGNORE articles that are only hot takes, opinion reactions, or generic topic coverage. "
+        "ONLY cite a news article if it documents an actual financial, ownership, employment, legal/lobbying, donor, or campaign tie.\n"
+        "   - If no verified tie relates to the Reel's domain/claim, or identity does not clearly match the creator, return level=0.\n"
+        "6. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
         "may have a material connection, potential affiliation, could be influenced by, "

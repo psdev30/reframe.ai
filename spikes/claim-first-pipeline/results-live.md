@@ -1,6 +1,6 @@
 # Claim-First Pipeline Eval Results (`--mode live`, `--search-provider free`, `cc_window=5.0s`)
 
-**Run date:** 2026-12-20 22:25 UTC  
+**Run date:** 2026-12-20 22:56 UTC  
 **LLM:** groq (stage1=openai/gpt-oss-20b, stage2=openai/gpt-oss-120b)  
 **Cache:** disabled (cold)  
 **Cases evaluated:** 28
@@ -16,14 +16,14 @@
 | L0–L3 Expected Band Match | 100.0% (28/28) |
 | Wording Validator Pass Rate | 100.0% (28/28, violations=0) |
 | Privacy Boundary (no raw CC leak) | 28/28 |
-| Gossip Items Filtered Pre-LLM | 0 |
+| Gossip Items Filtered Pre-LLM | 2 |
 | Estimated Stage 2 Network Call Rate (non-Stage-0 per 100 Reels) | 39.3 / 100 |
-| `stage1_ms` (p50 / p95) | 235.06 ms / 12307.6 ms |
-| `registries_ms` (Stage 2 network cases, p50 / p95) | 232.2 ms / 2994.7 ms |
-| `web_search_ms` (Stage 2 network cases, p50 / p95) | 300.6 ms / 519.5 ms |
-| `synth_ms` (Stage 2 network cases, p50 / p95) | 609.9 ms / 49448.4 ms |
-| `first_signal_ms` (Stage 2 network cases, p50 / p95) | 1281.5 ms / 39678.7 ms |
-| `total_ms` (all cases, p50 / p95) | 0.0 ms / 39678.7 ms |
+| `stage1_ms` (p50 / p95) | 253.94 ms / 12301.7 ms |
+| `registries_ms` (Stage 2 network cases, p50 / p95) | 240.7 ms / 3237.2 ms |
+| `web_search_ms` (Stage 2 network cases, p50 / p95) | 270.5 ms / 386.8 ms |
+| `synth_ms` (Stage 2 network cases, p50 / p95) | 785.2 ms / 18728.3 ms |
+| `first_signal_ms` (Stage 2 network cases, p50 / p95) | 1280.8 ms / 18786.1 ms |
+| `total_ms` (all cases, p50 / p95) | 0.0 ms / 18786.1 ms |
 
 ## Per-Source Status Counts
 
@@ -49,29 +49,29 @@
 | `probe_20_willpeppercomedy` | `@willpeppercomedy` | F/F | `silent_banter` | L0/L0 | *(silent)* | — | 0 | OK |
 | `probe_17_fahaadk` | `@fahaadk_` | F/F | `silent_banter` | L0/L0 | *(silent)* | — | 0 | OK |
 | `probe_11_lifeofvjr` | `@lifeofvjr` | F/F | `silent_banter` | L0/L0 | *(silent)* | — | 0 | OK |
-| `probe_31_aaronparnas` | `@aaronparnas` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, web_search:miss | 843 | OK |
-| `probe_26_lana_yaps` | `@lana_yaps` | T/T | `claim_detected` | L0–L2/L0 | *(silent)* | wikidata:miss, web_search:miss | 784 | OK |
+| `probe_31_aaronparnas` | `@aaronparnas` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, web_search:miss | 637 | OK |
+| `probe_26_lana_yaps` | `@lana_yaps` | T/T | `claim_detected` | L0–L2/L0 | *(silent)* | wikidata:miss, web_search:miss | 632 | OK |
 | `probe_32_nikita_gill` | `@nikita_gill` | T/F | `silent_banter` | L0–L2/L0 | *(silent)* | — | 0 | OK |
 | `probe_nocc_vincentchanco` | `@vincentchanco` | F/F | `silent_no_cc` | L0/L0 | *(silent)* | — | 0 | OK |
 | `probe_nocc_mindbodyandshahs` | `@mindbodyandshahs` | F/F | `silent_no_cc` | L0/L0 | *(silent)* | — | 0 | OK |
 | `target_ig_ad_ag1` | `@drinkag1` | T/T | `ig_ad` | L3/L3 | `Paid promo` | — | 0 | OK |
 | `target_code_save20` | `@fitwithalex` | T/T | `in_post_disclosure` | L3/L3 | `Paid promo` | — | 0 | OK |
 | `target_paid_partnership_ag1` | `@wellness_maya` | T/T | `in_post_disclosure` | L3/L3 | `Paid promo` | — | 0 | OK |
-| `target_doctor_ozempic` | `@drdrewpinsky` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, cms_open_payments:miss, web_search:miss | 3438 | OK |
+| `target_doctor_ozempic` | `@drdrewpinsky` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, cms_open_payments:miss, web_search:miss | 3769 | OK |
 | `target_doctor_vacation_gate2` | `@drdrewpinsky` | F/F | `silent_banter` | L0/L0 | *(silent)* | — | 0 | OK |
-| `target_benshapiro_policy` | `@officialbenshapiro` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, senate_lda:miss, openfec:miss, fara:miss, web_search:hit | 1747 | OK |
-| `target_podsave_election` | `@podsaveamerica` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:miss, web_search:hit | 1063 | OK |
-| `target_rudolph_civic_l1` | `@rudolph2mason` | T/T | `claim_detected` | L0–L2/L0 | *(silent)* | wikidata:miss, web_search:hit | 870 | OK |
+| `target_benshapiro_policy` | `@officialbenshapiro` | T/T | `claim_detected` | L0–L3/L3 | `Daily Wire founder` | wikidata:hit, senate_lda:miss, openfec:miss, fara:miss, web_search:hit | 2067 | OK |
+| `target_podsave_election` | `@podsaveamerica` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:miss, web_search:hit | 1030 | OK |
+| `target_rudolph_civic_l1` | `@rudolph2mason` | T/T | `claim_detected` | L0–L2/L0 | *(silent)* | wikidata:miss, web_search:hit | 867 | OK |
 | `target_rudolph_footwork_gate2` | `@rudolph2mason` | F/F | `silent_banter` | L0/L0 | *(silent)* | — | 0 | OK |
-| `target_loganpaul_prime` | `@loganpaul` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, web_search:hit | 12979 | OK |
-| `target_phrma_lobbying` | `@phrma` | T/T | `claim_detected` | L2–L3/L2 | `PhRMA lobbying Medicare` | wikidata:miss, senate_lda:hit, fara:miss, web_search:hit | 50731 | OK |
-| `target_heritage_energy` | `@heritagefoundation` | T/T | `claim_detected` | L0–L3/L0 | *(silent)* | wikidata:hit, senate_lda:miss, fara:miss, web_search:hit | 2313 | OK |
-| `target_manual_tap_unknown` | `@small_bakery_mom` | T/T | `manual_tap` | L0/L0 | *(silent)* | wikidata:miss, web_search:hit | 39679 | OK |
-| `target_common_name_collision` | `@johnsmith_lifts` | T/T | `claim_detected` | L0/L0 | *(silent)* | wikidata:miss, web_search:hit | 784 | OK |
+| `target_loganpaul_prime` | `@loganpaul` | T/T | `claim_detected` | L0–L3/L3 | `Co‑founder tie` | wikidata:hit, web_search:hit | 13045 | OK |
+| `target_phrma_lobbying` | `@phrma` | T/T | `claim_detected` | L2–L3/L2 | `PhRMA lobbying payments` | wikidata:miss, senate_lda:hit, fara:miss, web_search:hit | 14095 | OK |
+| `target_heritage_energy` | `@heritagefoundation` | T/T | `claim_detected` | L0–L3/L2 | `Conservative think tank` | wikidata:hit, senate_lda:miss, fara:miss, web_search:hit | 20345 | OK |
+| `target_manual_tap_unknown` | `@small_bakery_mom` | T/T | `manual_tap` | L0/L0 | *(silent)* | wikidata:miss, web_search:hit | 18786 | OK |
+| `target_common_name_collision` | `@johnsmith_lifts` | T/T | `claim_detected` | L0/L0 | *(silent)* | wikidata:miss, web_search:hit | 17885 | OK |
 
 ## Findings & Receipts
 
-- **`probe_32_nikita_gill` (`@nikita_gill` · L0 · *(silent)* · `stage1=264ms` / `total=0ms`):**
+- **`probe_32_nikita_gill` (`@nikita_gill` · L0 · *(silent)* · `stage1=204ms` / `total=0ms`):**
 - **`target_ig_ad_ag1` (`@drinkag1` · L3 · `Paid promo` · `stage1=0ms` / `total=0ms`):**
   - *Claim query:* `disclosed ad by AG1`
   - *Takeaway:* Disclosed paid ad from AG1 in this post.
@@ -84,8 +84,19 @@
   - *Claim query:* `paid promo disclosure for AG1`
   - *Takeaway:* Disclosed paid partnership with AG1 in this post.
   - *Receipt:* [In-post disclosure](in-post://wellness_maya) (in this post)
-- **`target_phrma_lobbying` (`@phrma` · L2 · `PhRMA lobbying Medicare` · `stage1=239ms` / `total=50731ms`):**
-  - *Claim query:* `Medicare price controls hinder development of new drugs`
-  - *Takeaway:* PhRMA has actively sued to block Medicare price‑control measures in 2026, arguing they impede drug development.
-  - *Receipt:* [PhRMA sues over Trump policy mandating lower drug prices in Medicare](https://news.google.com/rss/articles/CBMigwFBVV95cUxQYXVIdDdldnEycFpvSEFNTmRMY3FBc2dianp6R19tcUZZSHpnSGc2SW9uM0h1R3lvNm9fTmFEeUpIb25RTXc3Snk3Wm9BZGZNd2xyT2hXcVhnWUFUYnVoOFBJQUF3UHFtbmlxcC1taHJXUlBUeTNSNXJPdUpzWk5NWW5nOA?oc=5) (Wed, 07 Oct 2026)
-  - *Receipt:* [PhRMA lobbying filing (LDA)](https://lda.gov/filings/public/filing/f9d0d5ab-3be0-4143-8d78-eaceceb20d77/print/) (2025)
+- **`target_benshapiro_policy` (`@officialbenshapiro` · L3 · `Daily Wire founder` · `stage1=12294ms` / `total=2067ms`):**
+  - *Claim query:* `Senate tax bill misses real problem`
+  - *Takeaway:* Ben Shapiro co‑founded The Daily Wire in 2015.
+  - *Receipt:* [Ben Shapiro - Wikipedia](https://en.wikipedia.org/wiki/Ben_Shapiro) (2025-01-01)
+- **`target_loganpaul_prime` (`@loganpaul` · L3 · `Co‑founder tie` · `stage1=12361ms` / `total=13045ms`):**
+  - *Claim query:* `Prime Hydration outperforms Gatorade with zero sugar electrolytes`
+  - *Takeaway:* Logan Paul co‑founded Prime Hydration in 2022, the drink he promotes as a product sponsor.
+  - *Receipt:* [Logan Paul – Wikipedia](https://en.wikipedia.org/wiki/Logan_Paul) (2024-06-01)
+- **`target_phrma_lobbying` (`@phrma` · L2 · `PhRMA lobbying payments` · `stage1=292ms` / `total=14095ms`):**
+  - *Claim query:* `Medicare price controls impede development of new medical cures`
+  - *Takeaway:* PhRMA reported $656,500 in lobbying payments to the Senate in 2025.
+  - *Receipt:* [Senate LDA filing for PhRMA (2025)](https://lda.gov/filings/public/filing/f9d0d5ab-3be0-4143-8d78-eaceceb20d77/print/) (2025)
+- **`target_heritage_energy` (`@heritagefoundation` · L2 · `Conservative think tank` · `stage1=230ms` / `total=20345ms`):**
+  - *Claim query:* `Impact of EPA energy policy on grid costs`
+  - *Takeaway:* The Heritage Foundation, founded in 1973, is a conservative think tank cited in the post.
+  - *Receipt:* [The Heritage Foundation](https://en.wikipedia.org/wiki/The_Heritage_Foundation) (1973)

@@ -55,6 +55,9 @@ BANNED_DOMAINS: set[str] = {
     "fandom.com",
     "tiktok.com",
     "instagram.com",
+    "facebook.com",
+    "fb.com",
+    "threads.net",
 }
 
 _TIME_TOKEN_RE = re.compile(r"\b(?:19|20)\d{2}\b|\bpresent\b|\bin this post\b", re.IGNORECASE)
