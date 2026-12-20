@@ -1,0 +1,36 @@
+qwen3.5:4b 214
+50
+100
+150
+200
+qwen3.5:4b median 2.56 p90 4.27 json 213 / 214
+qwen3.5:9b 214
+50
+100
+150
+200
+qwen3.5:9b median 3.08 p90 4.87 json 214 / 214
+qwen3.5:2b 214
+50
+100
+150
+200
+qwen3.5:2b median 2.06 p90 3.56 json 213 / 214
+gemma3:4b 214
+50
+100
+150
+200
+gemma3:4b median 2.91 p90 3.66 json 214 / 214
+llama3.2:3b 214
+50
+100
+150
+200
+llama3.2:3b median 1.31 p90 1.87 json 214 / 214
+phi4-mini 214
+50
+100
+150
+200
+DONE

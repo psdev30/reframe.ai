@@ -1,0 +1,1928 @@
+[
+ {
+  "item": 0,
+  "tie": true,
+  "relationship": "affiliate",
+  "subject": "Alex Cooper",
+  "object": "Unwell",
+  "quote": "Use code CALLHERDADDY",
+  "confidence": "low"
+ },
+ {
+  "item": 1,
+  "tie": true,
+  "relationship": "endorsement_deal",
+  "subject": "Alex Cooper",
+  "object": "SiriusXM",
+  "quote": "Cooper signed a $125 million, three-year deal with SiriusXM which replaced Spotify as her distribution and advertising partner",
+  "confidence": "high"
+ },
+ {
+  "item": 2,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Alex Cooper",
+  "object": "Unwell Hydration",
+  "quote": "Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestlé",
+  "confidence": "high"
+ },
+ {
+  "item": 3,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Alex Cooper",
+  "object": "Unwell Creative Agency",
+  "quote": "Cooper launched Unwell Creative Agency, an advertising and creative agency operating under her media company, Unwell",
+  "confidence": "high"
+ },
+ {
+  "item": 4,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 5,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 6,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 7,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 8,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 9,
+  "tie": true,
+  "relationship": "endorsement_deal",
+  "subject": "Alex Cooper",
+  "object": "Spotify",
+  "quote": "Cooper signed a three-year exclusive deal with Spotify worth $60 million",
+  "confidence": "high"
+ },
+ {
+  "item": 10,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Rihanna",
+  "object": "Fenty Beauty",
+  "quote": "Rihanna created Fenty Beauty",
+  "confidence": "high"
+ },
+ {
+  "item": 11,
+  "tie": true,
+  "relationship": "parent_company",
+  "subject": "Rihanna / LVMH",
+  "object": "Fenty Beauty",
+  "quote": "Fenty Beauty LLC (stylized as FEИTY BEAUTY) is a cosmetics brand by singer Rihanna and luxury goods conglomerate LVMH",
+  "confidence": "high"
+ },
+ {
+  "item": 12,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Rihanna",
+  "object": "Fenty Beauty",
+  "quote": "She developed the line with luxury conglomerate Louis Vuitton Moët Hennessey (LVMH), signing a deal in 2016",
+  "confidence": "high"
+ },
+ {
+  "item": 13,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Rihanna",
+  "object": "Fenty Beauty",
+  "quote": "owned by: Rihanna; owned by: Coty; owned by: LVMH",
+  "confidence": "high"
+ },
+ {
+  "item": 14,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 15,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 16,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 17,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Rihanna",
+  "object": "Fenty Beauty",
+  "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty",
+  "confidence": "high"
+ },
+ {
+  "item": 18,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 19,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 20,
+  "tie": true,
+  "relationship": "endorsement_deal",
+  "subject": "Dunkin' Donuts",
+  "object": "Charli D'Amelio",
+  "quote": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio and based on her \"go-to\" order called \"The Charli\"",
+  "confidence": "medium"
+ },
+ {
+  "item": 21,
+  "tie": true,
+  "relationship": "brand_ambassador",
+  "subject": "D'Amelio family",
+  "object": "Lightricks",
+  "quote": "she and her family became brand ambassadors and advisors for software company Lightricks, under an equity deal",
+  "confidence": "high"
+ },
+ {
+  "item": 22,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 23,
+  "tie": true,
+  "relationship": "acquired_by",
+  "subject": "Dunkin' Donuts",
+  "object": "Allied-Lyons",
+  "quote": "In 1990, Allied-Lyons acquired Dunkin' Donuts and Mister Donut.",
+  "confidence": "medium"
+ },
+ {
+  "item": 24,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 25,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 26,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 27,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "medium"
+ },
+ {
+  "item": 28,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Phil Knight",
+  "object": "Nike",
+  "quote": "Nike, originally known as Blue Ribbon Sports (BRS), was founded by University of Oregon track athlete Phil Knight and his coach, Bill Bowerman",
+  "confidence": "medium"
+ },
+ {
+  "item": 29,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 30,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Emma Chamberlain",
+  "object": "Chamberlain Coffee",
+  "quote": "she launched her own online mail order coffee company, Chamberlain Coffee. She also has been an ambassador for Louis Vuitton since 2019 and Cartier since 2022.",
+  "confidence": "high"
+ },
+ {
+  "item": 31,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Emma Chamberlain",
+  "object": "Chamberlain Coffee",
+  "quote": "Chamberlain launched her own online mail order coffee company, Chamberlain Coffee.",
+  "confidence": "high"
+ },
+ {
+  "item": 32,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 33,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 34,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 35,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 36,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 37,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 38,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "George Clooney",
+  "object": "Casamigos",
+  "quote": "Clooney co-founded Casamigos Tequila with Rande Gerber and Michael Meldman. It was sold to Diageo for $700 million",
+  "confidence": "high"
+ },
+ {
+  "item": 39,
+  "tie": true,
+  "relationship": "parent_company",
+  "subject": "George Clooney",
+  "object": "Casamigos",
+  "quote": "owned by: Diageo; founded by: George Clooney",
+  "confidence": "high"
+ },
+ {
+  "item": 40,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "George Clooney",
+  "object": "Casamigos",
+  "quote": "founded by George Clooney, Rande Gerber and Mike Meldman. It has been owned by Diageo since 2017.",
+  "confidence": "high"
+ },
+ {
+  "item": 41,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "George Clooney",
+  "object": "Casamigos",
+  "quote": "founded by George Clooney, Rande Gerber and Mike",
+  "confidence": "high"
+ },
+ {
+  "item": 42,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 43,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 44,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 45,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 46,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Gwyneth Paltrow",
+  "object": "Goop",
+  "quote": "She is the founder and CEO of the lifestyle company Goop",
+  "confidence": "high"
+ },
+ {
+  "item": 47,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Gwyneth Paltrow",
+  "object": "Goop",
+  "quote": "Founded by Gwyneth Paltrow",
+  "confidence": "high"
+ },
+ {
+  "item": 48,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "medium"
+ },
+ {
+  "item": 49,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "medium"
+ },
+ {
+  "item": 50,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Gwyneth Paltrow",
+  "object": "Goop",
+  "quote": "Goop was founded in Paltrow's home in London",
+  "confidence": "high"
+ },
+ {
+  "item": 51,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Gwyneth Paltrow",
+  "object": "Goop",
+  "quote": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow",
+  "confidence": "high"
+ },
+ {
+  "item": 52,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Gwyneth Paltrow",
+  "object": "Goop",
+  "quote": "the board named Paltrow, who had previously announced in 2016 that she would be stepping away from Goop, to fill the post",
+  "confidence": "medium"
+ },
+ {
+  "item": 53,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "medium"
+ },
+ {
+  "item": 54,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 55,
+  "tie": true,
+  "relationship": "acquired_by",
+  "subject": "Rhode",
+  "object": "e.l.f. cosmetics",
+  "quote": "e.l.f. cosmetics announced its acquisition of Rhode for $1 billion",
+  "confidence": "high"
+ },
+ {
+  "item": 56,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Hailey Bieber",
+  "object": "Rhode",
+  "quote": "founded by model and entrepreneur Hailey Bieber, alongside Michael D. and Lauren Ratner, in 2022",
+  "confidence": "high"
+ },
+ {
+  "item": 57,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 58,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 59,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Hailey Bieber",
+  "object": "Rhode",
+  "quote": "Founder, Chief Creative Officer, and",
+  "confidence": "medium"
+ },
+ {
+  "item": 60,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Hailey Bieber",
+  "object": "Rhode",
+  "quote": "Founder, Chief Creative Officer,",
+  "confidence": "medium"
+ },
+ {
+  "item": 61,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 62,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Hailey Bieber",
+  "object": "Ford Models",
+  "quote": "The first modeling agency Bieber signed with was Ford Models",
+  "confidence": "low"
+ },
+ {
+  "item": 63,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Hank Green",
+  "object": "Complexly",
+  "quote": "made with support from Complexly.",
+  "confidence": "low"
+ },
+ {
+  "item": 64,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Hank Green",
+  "object": "Complexly",
+  "quote": "Complexly founders John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit",
+  "confidence": "high"
+ },
+ {
+  "item": 65,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Hank Green",
+  "object": "Complexly",
+  "quote": "it was founded by Hank Green to support his blog on environmental and science issues and was renamed in 2016",
+  "confidence": "high"
+ },
+ {
+  "item": 66,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Hank Green",
+  "object": "Complexly",
+  "quote": "founded by: Hank Green",
+  "confidence": "high"
+ },
+ {
+  "item": 67,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 68,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "medium"
+ },
+ {
+  "item": 69,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 70,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Hank and John Green",
+  "object": "Complexly",
+  "quote": "Founded in 2012 by Hank and John Green",
+  "confidence": "high"
+ },
+ {
+  "item": 71,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 72,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 73,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "AG1",
+  "object": "Huberman Lab",
+  "quote": "The Huberman Lab podcast has been sponsored by \"companies offering questionable products from the perspective of science-based medicine\", including AG1",
+  "confidence": "high"
+ },
+ {
+  "item": 74,
+  "tie": true,
+  "relationship": "equity_investor",
+  "subject": "Tim Ferriss",
+  "object": "AG1",
+  "quote": "Tim Ferriss was one of the first podcasters to promote the product and later became an investor in the company.",
+  "confidence": "low"
+ },
+ {
+  "item": 75,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "AG1",
+  "object": "Andrew Huberman",
+  "quote": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman.",
+  "confidence": "medium"
+ },
+ {
+  "item": 76,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Andrew Huberman",
+  "object": "Scicomm Media",
+  "quote": "Huberman and Mohr co-founded Scicomm Media",
+  "confidence": "medium"
+ },
+ {
+  "item": 77,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 78,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Jessica Alba",
+  "object": "The Honest Company",
+  "quote": "In 2011, Alba co-founded the Honest Company",
+  "confidence": "high"
+ },
+ {
+  "item": 79,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Jessica Alba",
+  "object": "The Honest Company",
+  "quote": "founded by actress Jessica Alba (listed in company records by her married name, Jessica Warren), Christopher Gavigan, and Brian Lee",
+  "confidence": "high"
+ },
+ {
+  "item": 80,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Jessica Alba",
+  "object": "The Honest Company",
+  "quote": "Alba stepped down from her role as Chief Creative Officer",
+  "confidence": "high"
+ },
+ {
+  "item": 81,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Jessica Alba",
+  "object": "The Honest Company",
+  "quote": "Alba and business partner Christopher Gavigan launched the Honest Company",
+  "confidence": "high"
+ },
+ {
+  "item": 82,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 83,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 84,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 85,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 86,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 87,
+  "tie": true,
+  "relationship": "endorsement_deal",
+  "subject": "Joe Rogan",
+  "object": "Spotify",
+  "quote": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million",
+  "confidence": "high"
+ },
+ {
+  "item": 88,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Joe Rogan",
+  "object": "Disney network",
+  "quote": "Rogan accepted a development deal with the Disney network",
+  "confidence": "low"
+ },
+ {
+  "item": 89,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 90,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "Surfshark",
+  "object": "Johnny Harris",
+  "quote": "brought to you by Surfshark",
+  "confidence": "high"
+ },
+ {
+  "item": 91,
+  "tie": true,
+  "relationship": "affiliate",
+  "subject": "Surfshark",
+  "object": "Johnny Harris",
+  "quote": "use code JOHNNY",
+  "confidence": "medium"
+ },
+ {
+  "item": 92,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 93,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 94,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 95,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 96,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Kevin Hart / Hartbeat",
+  "object": "SiriusXM",
+  "quote": "the company signed a new multi-year deal with global superstar Kevin Hart and his entertainment company Hartbeat",
+  "confidence": "high"
+ },
+ {
+  "item": 97,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kevin Hart",
+  "object": "Hartbeat Ventures I",
+  "quote": "MANAGING PARTNER OF THE ISSUER KEVIN HART",
+  "confidence": "medium"
+ },
+ {
+  "item": 98,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kevin Hart",
+  "object": "Hartbeat Ventures I",
+  "quote": "MANAGING PARTNER OF THE ISSUER KEVIN HART",
+  "confidence": "medium"
+ },
+ {
+  "item": 99,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 100,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 101,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 102,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 103,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Kevin Hart / LOL",
+  "object": "SiriusXM",
+  "quote": "In 2020, he extended his company's agreement with SiriusXM.",
+  "confidence": "medium"
+ },
+ {
+  "item": 104,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kim Kardashian",
+  "object": "SKIMS",
+  "quote": "She founded the shaping underwear and foundation garment company Skims in 2019",
+  "confidence": "high"
+ },
+ {
+  "item": 105,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Kim Kardashian",
+  "object": "SKIMS",
+  "quote": "co-founded by Kim Kardashian and Jens Grede",
+  "confidence": "high"
+ },
+ {
+  "item": 106,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kim Kardashian",
+  "object": "SKIMS",
+  "quote": "Skims, a shapewear and underwear line",
+  "confidence": "medium"
+ },
+ {
+  "item": 107,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 108,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 109,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Kim Kardashian",
+  "object": "SKIMS",
+  "quote": "originally named Kimono Intimates, by Kardashian and Jens Grede",
+  "confidence": "high"
+ },
+ {
+  "item": 110,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "low"
+ },
+ {
+  "item": 111,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 112,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 113,
+  "tie": true,
+  "relationship": "affiliate",
+  "subject": "Kourtney Kardashian",
+  "object": "Lemme",
+  "quote": "use code KOURT",
+  "confidence": "low"
+ },
+ {
+  "item": 114,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kourtney Kardashian",
+  "object": "Lemme",
+  "quote": "a new health brand Lemme in 2022",
+  "confidence": "high"
+ },
+ {
+  "item": 115,
+  "tie": true,
+  "relationship": "acquired_by",
+  "subject": "Lemme",
+  "object": "The Quality Group",
+  "quote": "Kourtney Kardashian’s Lemme supplement company was acquired by The Quality Group for $1 billion",
+  "confidence": "high"
+ },
+ {
+  "item": 116,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kourtney Kardashian",
+  "object": "Lemme",
+  "quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme",
+  "confidence": "high"
+ },
+ {
+  "item": 117,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kourtney Kardashian",
+  "object": "Lemme",
+  "quote": "@poosh @lemme",
+  "confidence": "low"
+ },
+ {
+  "item": 118,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 119,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 120,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "KSI",
+  "object": "Prime Hydration",
+  "quote": "co-owner of several businesses, including Prime Hydration and Lunchly",
+  "confidence": "high"
+ },
+ {
+  "item": 121,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "KSI and Logan Paul",
+  "object": "Prime",
+  "quote": "Prime, a range of energy and sports drinks by Olatunji and Paul",
+  "confidence": "high"
+ },
+ {
+  "item": 122,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 123,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 124,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "KSI",
+  "object": "Prime",
+  "quote": "Co-owner @daggersfcofficial Found @drinkprime @lunchly",
+  "confidence": "medium"
+ },
+ {
+  "item": 125,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 126,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 127,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kylie Jenner",
+  "object": "Kylie Cosmetics",
+  "quote": "She is the founder and owner of the cosmetics company Kylie Cosmetics",
+  "confidence": "high"
+ },
+ {
+  "item": 128,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kylie Jenner",
+  "object": "Kylie Cosmetics",
+  "quote": "an American cosmetics company founded by Kylie Jenner",
+  "confidence": "high"
+ },
+ {
+  "item": 129,
+  "tie": true,
+  "relationship": "parent_company",
+  "subject": "Coty",
+  "object": "Kylie Cosmetics",
+  "quote": "Coty bought a 51% controlling stake in the company for $600 million in November 2019",
+  "confidence": "high"
+ },
+ {
+  "item": 130,
+  "tie": true,
+  "relationship": "parent_company",
+  "subject": "Coty",
+  "object": "Kylie Cosmetics",
+  "quote": "owned by: Coty; parent organization: Coty",
+  "confidence": "high"
+ },
+ {
+  "item": 131,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Kylie Jenner",
+  "object": "Lemme",
+  "quote": "Jenner collaborated with Kourtney Kardashian Barker’s wellness brand Lemme",
+  "confidence": "medium"
+ },
+ {
+  "item": 132,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Kylie Cosmetics",
+  "object": "Kris Jenner",
+  "quote": "Kylie Cosmetics launched makeup line called Kris Cosmetics, in collaboration with her mother Kris Jenner",
+  "confidence": "medium"
+ },
+ {
+  "item": 133,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Kylie Jenner",
+  "object": "Kylie Skin",
+  "quote": "Jenner founded her own skincare brand Kylie Skin",
+  "confidence": "medium"
+ },
+ {
+  "item": 134,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 135,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 136,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 137,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "Eight Sleep",
+  "object": "Lex Fridman",
+  "quote": "brought to you by Eight Sleep",
+  "confidence": "high"
+ },
+ {
+  "item": 138,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 139,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 140,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Logan Paul",
+  "object": "Prime",
+  "quote": "He is the co-founder of beverage company Prime and snack brand Lunchly.",
+  "confidence": "high"
+ },
+ {
+  "item": 141,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Logan Paul and KSI",
+  "object": "Prime Hydration",
+  "quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji",
+  "confidence": "high"
+ },
+ {
+  "item": 142,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Logan Paul and KSI",
+  "object": "Prime Hydration",
+  "quote": "they had founded a new drinks company known as Prime Hydration",
+  "confidence": "high"
+ },
+ {
+  "item": 143,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 144,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "Prime",
+  "object": "WWE",
+  "quote": "Prime became the first center-ring mat sponsor of WWE, for which Paul performs",
+  "confidence": "high"
+ },
+ {
+  "item": 145,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 146,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 147,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 148,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 149,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Mark Wahlberg",
+  "object": "Performance Inspired Nutrition",
+  "quote": "Co-Founded by multiple time Oscar-award nominee, Mark Wahlberg, and retail health and wellness executive, Tom Dowd",
+  "confidence": "high"
+ },
+ {
+  "item": 150,
+  "tie": true,
+  "relationship": "endorsement_deal",
+  "subject": "Mark Wahlberg",
+  "object": "F45 Training",
+  "quote": "PROMOTIONAL AGREEMENT THIS PROMOTIONAL AGREEMENT (“ Agreement ”) is entered into this 15th day of March, 2019",
+  "confidence": "high"
+ },
+ {
+  "item": 151,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 152,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "Mark Wahlberg",
+  "object": "MUNICIPAL",
+  "quote": "our Co-Founder, Mark Wahlberg, was so insistent on starting MUNICIPAL",
+  "confidence": "medium"
+ },
+ {
+  "item": 153,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 154,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 155,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 156,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 157,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "Caption contains disclosure marker: #ad",
+  "confidence": "low"
+ },
+ {
+  "item": 158,
+  "tie": true,
+  "relationship": "affiliate",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "use code BEAST",
+  "confidence": "low"
+ },
+ {
+  "item": 159,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "He is the founder of Beast Industries, a conglomerate that holds various media channels, MrBeast Burger, Feastables, Lunchly, and more.",
+  "confidence": "high"
+ },
+ {
+  "item": 160,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "Together with MrBeast, we created delicious snacks",
+  "confidence": "medium"
+ },
+ {
+  "item": 161,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "owned by: MrBeast; founded by: MrBeast",
+  "confidence": "high"
+ },
+ {
+  "item": 162,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 163,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Feastables",
+  "object": "Turtle Beach Corporation",
+  "quote": "Feastables announced partnerships with Turtle Beach Corporation and Roccat",
+  "confidence": "medium"
+ },
+ {
+  "item": 164,
+  "tie": true,
+  "relationship": "cofounder",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust.",
+  "confidence": "medium"
+ },
+ {
+  "item": 165,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "MrBeast",
+  "object": "Feastables",
+  "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+  "confidence": "high"
+ },
+ {
+  "item": 166,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 167,
+  "tie": true,
+  "relationship": "other",
+  "subject": "MrBeast",
+  "object": "Whop",
+  "quote": "MrBeast 's business Vyro is powered by Whop",
+  "confidence": "medium"
+ },
+ {
+  "item": 168,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "unnamed sponsor",
+  "object": "PewDiePie",
+  "quote": "thanks to the sponsor of",
+  "confidence": "low"
+ },
+ {
+  "item": 169,
+  "tie": true,
+  "relationship": "affiliate",
+  "subject": "PewDiePie",
+  "object": "Incogni",
+  "quote": "Use code PEWDIEPIE at the link below to get an exclusive 60% off an annual Incogni plan",
+  "confidence": "medium"
+ },
+ {
+  "item": 170,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 171,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 172,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Selena Gomez",
+  "object": "Rare Beauty",
+  "quote": "She founded the cosmetic company Rare Beauty",
+  "confidence": "high"
+ },
+ {
+  "item": 173,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Selena Gomez",
+  "object": "Rare Beauty",
+  "quote": "Rare Beauty is an American cosmetics company founded by singer and actress Selena Gomez.",
+  "confidence": "high"
+ },
+ {
+  "item": 174,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Selena Gomez",
+  "object": "Rare Beauty",
+  "quote": "owned by: Selena Gomez; founded by: Selena Gomez",
+  "confidence": "high"
+ },
+ {
+  "item": 175,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Selena Gomez",
+  "object": "Rare Beauty",
+  "quote": "a percentage of all Rare Beauty sales, along with \"philanthropic foundations, corporate partners, and individuals in our community\" will be donated towards the fund",
+  "confidence": "low"
+ },
+ {
+  "item": 176,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 177,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Selena Gomez",
+  "object": "Rare Beauty",
+  "quote": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez.",
+  "confidence": "high"
+ },
+ {
+  "item": 178,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "low"
+ },
+ {
+  "item": 179,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 180,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 181,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "Solo Brands",
+  "object": "Snoop Dogg",
+  "quote": "increased brand awareness from campaigns in 2023 and 2024, such as the Snoop Dogg campaigns",
+  "confidence": "medium"
+ },
+ {
+  "item": 182,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 183,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 184,
+  "tie": true,
+  "relationship": "paid_sponsorship",
+  "subject": "Solo Brands",
+  "object": "Snoop Dogg",
+  "quote": "increased brand awareness from campaigns in 2023, such as Snoop Dogg and the Macy’s Day Parade",
+  "confidence": "medium"
+ },
+ {
+  "item": 185,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 186,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 187,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 188,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 189,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Dwayne Johnson",
+  "object": "Teremana",
+  "quote": "Dwayne \"The Rock\" Johnson's Teremana tequila",
+  "confidence": "low"
+ },
+ {
+  "item": 190,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 191,
+  "tie": true,
+  "relationship": "owner",
+  "subject": "Dwayne Johnson",
+  "object": "Teremana Tequila",
+  "quote": "licensing partnerships similar to Teremana Tequila and Dwayne Johnson (aka The Rock)",
+  "confidence": "low"
+ },
+ {
+  "item": 192,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 193,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 194,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 195,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 196,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 197,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 198,
+  "tie": true,
+  "relationship": "equity_investor",
+  "subject": "Ryan Reynolds",
+  "object": "Mint Mobile",
+  "quote": "Ryan Reynolds acquired 25% ownership in the company",
+  "confidence": "high"
+ },
+ {
+  "item": 199,
+  "tie": true,
+  "relationship": "acquired_by",
+  "subject": "Mint Mobile",
+  "object": "T-Mobile US",
+  "quote": "T-Mobile US acquired Mint Mobile for $1.3 billion in cash and stock. Reynolds received $300 million for his interest",
+  "confidence": "high"
+ },
+ {
+  "item": 200,
+  "tie": true,
+  "relationship": "parent_company",
+  "subject": "Mint Mobile",
+  "object": "T-Mobile US",
+  "quote": "owned by: T-Mobile US (from 2024-00-00)",
+  "confidence": "high"
+ },
+ {
+  "item": 201,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 202,
+  "tie": true,
+  "relationship": "endorsement_deal",
+  "subject": "Ryan Reynolds",
+  "object": "Mint Mobile",
+  "quote": "The company promoted the campaign with a commercial in which Ryan Reynolds “explicitly” explains the offer.",
+  "confidence": "medium"
+ },
+ {
+  "item": 203,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 204,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "low"
+ },
+ {
+  "item": 205,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 206,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 207,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 208,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 209,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 210,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 211,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 212,
+  "tie": false,
+  "relationship": "none",
+  "subject": "",
+  "object": "",
+  "quote": "",
+  "confidence": "high"
+ },
+ {
+  "item": 213,
+  "tie": true,
+  "relationship": "other",
+  "subject": "Michael Stevens",
+  "object": "Google",
+  "quote": "Stevens also began working as a content strategist for Google in London",
+  "confidence": "low"
+ }
+]

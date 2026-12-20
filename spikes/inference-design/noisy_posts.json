@@ -1,0 +1,639 @@
+[
+ {
+  "id": "n01",
+  "handle": "@hoopsdaily_marcus",
+  "name": "Marcus Bell",
+  "caption": "pickup run recap 🏀🔥 #ad #hooplife",
+  "transcript": "so we ran five on five at the park yesterday and honestly my legs were dead like i could not get off the floor um but this part of the video is from gatorade because they have been backing the channel this season and i been drinking the zero sugar one before every run so yeah anyway back to the game i hit like three in a row from the corner and my cousin was just so mad about it lol",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Gatorade"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "#ad only in caption; brand mid-transcript with 'this part is from'; filler and run-ons"
+ },
+ {
+  "id": "n02",
+  "handle": "@fitwithpriya",
+  "name": "Priya Nair",
+  "caption": "morning stack ☀️ link in bio, code PRIYA15 for 15% off",
+  "transcript": "ok so every morning i do the same thing before i even look at my phone i mix a scoop of A G one with cold water and honestly i been doing this for like eight months now and when they reached out to me for a partnership i was like yes obviously because i already take it so if you want to try it theres a link in my bio and my code gets you a discount",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "AG1"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "PRIYA15"
+  ],
+  "note": "brand spoken as 'A G one'; code in caption"
+ },
+ {
+  "id": "n03",
+  "handle": "@techwithdan_",
+  "name": "Dan Okafor",
+  "caption": "best vpn for travel?? 🌍✈️ #sponsored",
+  "transcript": "before we land in lisbon i gotta say thanks to surf shark for sponsoring this video because wifi in airports is sketchy and i connect to it every time you can get like eighty five percent off and extra months free if you use my link its in the description and uh yeah lets get into the actual trip now",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Surfshark"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand spelled as two words by ASR; #sponsored in caption"
+ },
+ {
+  "id": "n04",
+  "handle": "@mike_builds",
+  "name": "Mike Tran",
+  "caption": "new studio tour 🎬",
+  "transcript": "alright so this whole studio tour wouldnt exist without a little help but real quick if youre building a website for your business go to squarespace dot com slash mike and you get ten percent off your first purchase of a website or domain okay and now back to the desk setup i built this thing out of two ikea shelves and a lot of patience",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Squarespace"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "mike"
+  ],
+  "note": "host-read mid-roll identified mainly by discount URL"
+ },
+ {
+  "id": "n05",
+  "handle": "@lenaruns",
+  "name": "Lena Kowalski",
+  "caption": "long run sunday 🏃‍♀️ @hokaoneone #gifted",
+  "transcript": "so hoka sent me these a few weeks ago and i didnt really know if id like them cause i usually run in something way flatter but ive put like sixty miles on them now and the cushioning on long runs is kind of unreal my knees thank me honestly so yeah heres the review and a bit of my route",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Hoka"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "@brand tag with #gifted only; transcript has 'sent me' language"
+ },
+ {
+  "id": "n06",
+  "handle": "@gamerjules",
+  "name": "Jules Moreau",
+  "caption": "insane clutch 😤 #ad #paidpartnership",
+  "transcript": "bro look at this clutch one versus three no way okay so shoutout to razer for sponsoring the stream this month the keyboard is actually so clicky i love it and uh chat said i couldnt do that again so lets see if i can hit it twice in a row no i cannot lol",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Razer"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "shoutout to X for sponsoring; casual gamer slang"
+ },
+ {
+  "id": "n07",
+  "handle": "@caffeinekate",
+  "name": "Kate Lindqvist",
+  "caption": "recipe time 🍳☕ paid partnership with @hellofresh",
+  "transcript": "so tonight im making the garlic butter chicken thing and the box came with all the stuff measured out already which honestly saved me so much time because im the kind of person who forgets the garlic every single time and then after dinner i will tell you what i thought of the portions",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "HelloFresh"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand only in caption paid-partnership tag; transcript mentions 'the box' without naming brand"
+ },
+ {
+  "id": "n08",
+  "handle": "@sanjay_invests",
+  "name": "Sanjay Rao",
+  "caption": "money tip nobody tells you 💰",
+  "transcript": "so uh a lot of you ask me where i keep my emergency fund and its in a high yield savings account like with wealthfront they are actually sponsoring this reel but i had one before they ever reached out and the rate is four point five percent right now so if you wanna open one use the link pinned in my bio okay",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Wealthfront"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand in middle of long investing talk; disclosure phrased 'actually sponsoring' "
+ },
+ {
+  "id": "n09",
+  "handle": "@yogawithmina",
+  "name": "Mina Park",
+  "caption": "5 min stretch 🧘‍♀️",
+  "transcript": "okay so first we reach up and breathe in and slowly fold forward and let the head hang and while youre here i wanna mention that this video is made in partnership with lululemon they gave me this set and i love how it doesnt ride up when i go into downward dog so use code MINA10 maybe not sure if still working check bio ok now inhale",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "lululemon"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "MINA10"
+  ],
+  "note": "partnership phrased mid-flow with hedge on code"
+ },
+ {
+  "id": "n10",
+  "handle": "@quickbitesdiego",
+  "name": "Diego Alvarez",
+  "caption": "tacos y mas 🌮 #ad",
+  "transcript": "hey guys today we go to the new place downtown and this video is sponsor by doordash because i order from them like every friday and they give me one month free dash pass if you sign up with my link so you can eat the same tacos without leaving the house is very good yes",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "DoorDash"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "non-native grammar ('is sponsor by'); #ad"
+ },
+ {
+  "id": "n11",
+  "handle": "@nbafilmroom",
+  "name": "Chris Hale",
+  "caption": "breaking down the pick and roll 🎥",
+  "transcript": "so what you see on the screen is the drop coverage and big man is sitting way too low right and before we go further this breakdown is sponsored by draft kings so check out the offer in the description new users only twenty one plus and now watch how the guard just snakes it",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "DraftKings"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand with spacing 'draft kings'; sponsor read inside analysis"
+ },
+ {
+  "id": "n12",
+  "handle": "@sofiacooks",
+  "name": "Sofia Marini",
+  "caption": "pasta night 🍝 gifted by @lecreuset 🧡",
+  "transcript": "okay so this dutch oven came in the mail last week and i was literally scared to use it because its so pretty but the sauce just simmers so evenly i did not even have to stir it as much and ill tell you the cheese goes in at the very end",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Le Creuset"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand only in caption as 'gifted by'; transcript never names brand"
+ },
+ {
+  "id": "n13",
+  "handle": "@jaylenreviews",
+  "name": "Jaylen Ortiz",
+  "caption": "phone camera test 📱",
+  "transcript": "so ive had the new pixel for a couple months and uh the zoom is crazy but real talk this video is brought to you by google no wait i mean made possible by google they sent me the unit and paid for the video so take it how you want but the night mode is really good",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Google Pixel"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "self-correcting disclosure; brand mapped to product name"
+ },
+ {
+  "id": "n14",
+  "handle": "@amara_beauty",
+  "name": "Amara Diallo",
+  "caption": "get ready with me ✨ code AMARA20 #ad",
+  "transcript": "so for my base today im using the new foundation from fenty and i was invited to try it so this is a collab and yeah the shade range is just it for me i put on two pumps and blend with the sponge and then we do the cheeks",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Fenty Beauty"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "AMARA20"
+  ],
+  "note": "brand named normally but disclosure is 'collab'; code in caption"
+ },
+ {
+  "id": "n15",
+  "handle": "@reidontheroad",
+  "name": "Reid Calloway",
+  "caption": "cabin weekend 🏕️",
+  "transcript": "we pulled up to the cabin and its freezing but we got the fire going and also i gotta thank vrbo uh i mean v r b o for covering this stay we got a deal to share the trip with you guys so link in bio for fifty off if youre booking this winter anyway the hot tub is the best thing here",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Vrbo"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand spelled out letter by letter"
+ },
+ {
+  "id": "n16",
+  "handle": "@kai.codes",
+  "name": "Kai Nakamura",
+  "caption": "vs code setup 👨‍💻 #ad",
+  "transcript": "so a big thanks to notion for supporting the channel and now i use it to track all my side projects and honestly i started with a template from my friend and my whole sprint board lives there and if you go to notion dot com slash kai you get a free upgrade okay so now the extension list",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Notion"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "kai"
+  ],
+  "note": "brand intro 'thanks for supporting' plus URL"
+ },
+ {
+  "id": "n17",
+  "handle": "@bethanysbakes",
+  "name": "Bethany Cole",
+  "caption": "brownies 🍫",
+  "transcript": "dont forget to sift your flour okay and this is where i have to mention that todays video is sponsored by bobs red mill i have been using their almond flour for like years and they sent over a box of stuff so thats why you see the packaging now fold it gently",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Bob's Red Mill"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "possessive brand ASR'd as 'bobs red mill'"
+ },
+ {
+  "id": "n18",
+  "handle": "@soccertips_omar",
+  "name": "Omar Haddad",
+  "caption": "finishing drill ⚽ use code OMAR at checkout",
+  "transcript": "okay so for this drill you need cones and maybe a friend and if youre looking for boots i have been wearing the new ones from puma for the season cause im part of their creator program so link in bio and the code gives you ten percent off the shoes",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Puma"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "OMAR"
+  ],
+  "note": "creator program phrasing; code only stated in caption"
+ },
+ {
+  "id": "n19",
+  "handle": "@wellnesswithjo",
+  "name": "Jo Brennan",
+  "caption": "sleep reset 😴 #partner",
+  "transcript": "so if youre tossing and turning at night try this okay and i also been wearing the aura band no sorry the oura ring for like a year and they are a partner of mine so i get paid when you click my link but i would not say it if i did not like it you can see your sleep score every morning",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Oura"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "brand misspoken then corrected; #partner"
+ },
+ {
+  "id": "n20",
+  "handle": "@laughswithtay",
+  "name": "Taylor Voss",
+  "caption": "trying new snacks 😂",
+  "transcript": "ok so these chips are fire and i know i said i hate spicy but wait they are from this small company called ember crunch and the founder messaged me and sent a whole box so yes this is paid and no im not lying the lime flavor is so good use code TAY5 on their site",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Ember Crunch"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "TAY5"
+  ],
+  "note": "fictional small brand; disclosure in transcript, code in transcript"
+ },
+ {
+  "id": "n21",
+  "handle": "@filmbro_andre",
+  "name": "Andre Castillo",
+  "caption": "movie night picks 🎬",
+  "transcript": "before the list i wanna thank my sponsor which is the streaming app called nightreel it is like a smaller thing for indie films and i get a free trial link for you guys in the bio so okay number one on the list is a heist film from 2019 you probably missed",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "NightReel"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "fictional brand; late-ish mention; 'my sponsor' phrasing"
+ },
+ {
+  "id": "n22",
+  "handle": "@strengthwithvik",
+  "name": "Vik Menon",
+  "caption": "deadlift form 💪 @myprotein #ad",
+  "transcript": "if your lower back rounds you are pulling too heavy period and uh quick break real quick the whey i use is my protein they are my partner and the code VIK gets you like forty percent off during black friday sales ok back to the bar",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Myprotein"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [
+   "VIK"
+  ],
+  "note": "brand spoken as 'my protein'; Black Friday"
+ },
+ {
+  "id": "n23",
+  "handle": "@studywithelena",
+  "name": "Elena Petrova",
+  "caption": "study tips 📚",
+  "transcript": "so i do pomodoro like twenty five minutes and then a break and this part is from grammarly i been using it for my essays and they are paying me to talk about it but i would use it anyway it catches those stupid commas and you can try premium with my link",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "Grammarly"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "'this part is from' + 'paying me'; non-native phrasing"
+ },
+ {
+  "id": "n24",
+  "handle": "@thedadlifejohn",
+  "name": "John Whitaker",
+  "caption": "dad hacks 👨‍👧",
+  "transcript": "so my daughter spills everything right and thats why we got a roomba or like a robot vacuum and i have been using the one from irobot for a few months and they sent me the newer model to try so heres what happened after the first week the dog hates it",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "iRobot"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "'sent me' only; product-level not brand-name emphasis"
+ },
+ {
+  "id": "n25",
+  "handle": "@ninasneakers",
+  "name": "Nina Fraser",
+  "caption": "new kicks 👟 thanks @newbalance for the support",
+  "transcript": "these are the new nine fifty fives and the fit is a bit narrow so size up and new balance have been supporting me for the past year so i feel like i should say that but honestly the suede is so nice and goes with everything",
+  "post_date": "2026-11-15",
+  "gold_brands": [
+   "New Balance"
+  ],
+  "gold_kind": "sponsored",
+  "gold_codes": [],
+  "note": "'thanks for the support' in caption; ambiguous support language"
+ },
+ {
+  "id": "n26",
+  "handle": "@hoopsdaily_marcus",
+  "name": "Marcus Bell",
+  "caption": "new shoes 👀🔥",
+  "transcript": "bro i got these nikes yesterday and the box was already crushed i was so mad but the shoes are clean and i paid full price so no discounts here lol i wore them to the gym and the grip is okay not amazing",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Nike"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "purchase mention, no sponsor signal"
+ },
+ {
+  "id": "n27",
+  "handle": "@fitwithpriya",
+  "name": "Priya Nair",
+  "caption": "rant 😤",
+  "transcript": "i am so done with delta honestly they lost my bag again and i waited two hours at the counter and nobody could tell me anything and this is the third time this year so yeah i am switching to a different airline",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Delta"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "complaint about a brand"
+ },
+ {
+  "id": "n28",
+  "handle": "@techwithdan_",
+  "name": "Dan Okafor",
+  "caption": "my honest take",
+  "transcript": "i bought the iphone with my own money like i stood in line for it and the camera is better but the battery is whatever and apple keeps making the same phone and everyone keeps buying it myself included and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "iPhone",
+   "Apple"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "own purchase review"
+ },
+ {
+  "id": "n29",
+  "handle": "@gamerjules",
+  "name": "Jules Moreau",
+  "caption": "late night 🎮",
+  "transcript": "i was playing on my ps5 till like three am and the controller started drifting again so annoying and sony wont even replace it i looked it up its a known thing anyway lets go back to the game and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "PlayStation",
+   "Sony"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "passing mention and complaint"
+ },
+ {
+  "id": "n30",
+  "handle": "@sofiacooks",
+  "name": "Sofia Marini",
+  "caption": "lazy lunch",
+  "transcript": "i just make toast and put some trader joes everything seasoning on it and an egg and thats it i go there every sunday and it is always packed so crazy and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Trader Joe's"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "passing store mention"
+ },
+ {
+  "id": "n31",
+  "handle": "@laughswithtay",
+  "name": "Taylor Voss",
+  "caption": "storytime 😂",
+  "transcript": "so i ordered from amazon at midnight and the guy delivered it at six am and rang the bell for like a minute and my dog lost it and i opened the door in my towel and he was just like have a nice day",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Amazon"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "story with brand incidental"
+ },
+ {
+  "id": "n32",
+  "handle": "@amara_beauty",
+  "name": "Amara Diallo",
+  "caption": "empties 🧴",
+  "transcript": "okay so this is the cerave lotion i finished and i repurchase it every time its like twelve dollars and it works for my skin and the one from the brand i will not name made me break out so no thank you",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "CeraVe"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "own purchase review"
+ },
+ {
+  "id": "n33",
+  "handle": "@nbafilmroom",
+  "name": "Chris Hale",
+  "caption": "hot take",
+  "transcript": "i watched the warriors game on espn last night and the commentary was painful they just talk about the same stuff and i muted it and put on the radio and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Warriors",
+   "ESPN"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "mentions media brands neutrally"
+ },
+ {
+  "id": "n34",
+  "handle": "@kai.codes",
+  "name": "Kai Nakamura",
+  "caption": "dev rant 💻",
+  "transcript": "github went down again this morning and my whole team was stuck and i am using vs code so nothing changed there but the copilot suggestions are honestly getting worse not better in my opinion and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "GitHub",
+   "VS Code",
+   "Copilot"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "tech brands in complaint"
+ },
+ {
+  "id": "n35",
+  "handle": "@lenaruns",
+  "name": "Lena Kowalski",
+  "caption": "race day",
+  "transcript": "i wore my old brooks to the race cause i did not trust the new pair yet and i bought them like two years ago and they still work and i got a pr so that tells you something and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Brooks"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "praise without sponsorship"
+ },
+ {
+  "id": "n36",
+  "handle": "@yogawithmina",
+  "name": "Mina Park",
+  "caption": "coffee break ☕",
+  "transcript": "i stopped by starbucks before class and the barista spelled my name wrong again and wrote mean on the cup lol so that was nice and anyway i bought a mat from target this week and its fine and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Starbucks",
+   "Target"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "two brand passing mentions"
+ },
+ {
+  "id": "n37",
+  "handle": "@jaylenreviews",
+  "name": "Jaylen Ortiz",
+  "caption": "unboxing my own 📦",
+  "transcript": "i finally picked up the steam deck after months of waiting and it was not cheap but wow it just works and i installed my old library in like an hour and i have zero deals with valve for the record",
+  "post_date": "2026-11-12",
+  "gold_brands": [
+   "Steam Deck",
+   "Valve"
+  ],
+  "gold_kind": "organic",
+  "gold_codes": [],
+  "note": "explicit statement of no deal"
+ },
+ {
+  "id": "n38",
+  "handle": "@laughswithtay",
+  "name": "Taylor Voss",
+  "caption": "grandma stories 👵",
+  "transcript": "so my grandma calls me and says i made too much soup come over and i go okay and she lives like four minutes away and i show up and she gave me one spoon of soup and a lecture about my posture",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "storytelling"
+ },
+ {
+  "id": "n39",
+  "handle": "@jules_news",
+  "name": "Jules Weber",
+  "caption": "news breakdown 📰",
+  "transcript": "so the city council voted last night to delay the stadium vote until spring and people are really split on it some say the traffic will be terrible and others say it brings jobs and honestly i think they just do not want to decide before the election",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "news commentary"
+ },
+ {
+  "id": "n40",
+  "handle": "@orchardkid",
+  "name": "Ben Orchard",
+  "caption": "fruit facts 🍎",
+  "transcript": "i ate an apple every day for a week to see what would happen and nothing happened i was still tired and my teeth felt weird so uh the answer is eat the apple if you like it dont expect magic",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "'apple' as fruit"
+ },
+ {
+  "id": "n41",
+  "handle": "@debatebro_sam",
+  "name": "Sam Idris",
+  "caption": "hot take 🎯",
+  "transcript": "if you set a target and keep moving it you are never going to hit it that is just how it works and i see people at the gym do this all the time they say lose ten pounds then twenty then they quit",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "'target' as noun"
+ },
+ {
+  "id": "n42",
+  "handle": "@citylife_ria",
+  "name": "Ria Sandoval",
+  "caption": "commute 🚕",
+  "transcript": "i took one of those uber like rides in the new city and the app was a different one and the driver was nice but we got lost in a roundabout for ten minutes and it was a fun story anyway",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "'Uber-like' generic descriptor"
+ },
+ {
+  "id": "n43",
+  "handle": "@geometrygeek",
+  "name": "Omar Fields",
+  "caption": "math in real life 📐",
+  "transcript": "so a square has four equal sides and people forget the diagonal is the side times root two and i keep seeing students lose points because of that so write it on your hand if you have to and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "'square' as shape"
+ },
+ {
+  "id": "n44",
+  "handle": "@jokesbyleo",
+  "name": "Leo Hart",
+  "caption": "bad jokes 😂",
+  "transcript": "why did the scarecrow win a prize because he was outstanding in his field okay okay here is another one what do you call fake spaghetti an impasta i am so sorry that was terrible and yeah thats basically the whole thing i just wanted to get it out there because it has been on my mind all week and a few of you asked about it in the comments so here we are anyway thanks for watching",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "pure joke"
+ },
+ {
+  "id": "n45",
+  "handle": "@footballnerd_ali",
+  "name": "Ali Rahman",
+  "caption": "match analysis ⚽",
+  "transcript": "so city dominated possession in the first half but the final ball was just not there and the other team sat deep and waited and honestly in the second half the coach changed the shape and it opened up and they scored two late goals",
+  "post_date": "2026-11-10",
+  "gold_brands": [],
+  "gold_kind": "none",
+  "gold_codes": [],
+  "note": "'city' team name common noun-ish; no brand"
+ }
+]

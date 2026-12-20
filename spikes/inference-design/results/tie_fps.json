@@ -1,0 +1,1884 @@
+{
+ "gemma3_4b": [
+  {
+   "h": "alexcooper",
+   "id": "E40",
+   "quote": "Alex Cooper\" Unwell",
+   "rel": "other",
+   "subject": "Alex Cooper",
+   "object": "SIRIUS XM HOLDINGS INC."
+  },
+  {
+   "h": "alexcooper",
+   "id": "E38",
+   "quote": "Alex Cooper\" \"Unwell\"",
+   "rel": "other",
+   "subject": "Alex Cooper",
+   "object": "SIRIUS XM HOLDINGS INC."
+  },
+  {
+   "h": "alexcooper",
+   "id": "E39",
+   "quote": "Alex Cooper\" \"Unwell\"",
+   "rel": "other",
+   "subject": "Alex Cooper",
+   "object": "SIRIUS XM HOLDINGS INC."
+  },
+  {
+   "h": "alexcooper",
+   "id": "E41",
+   "quote": "Alex Cooper\" Unwell",
+   "rel": "other",
+   "subject": "Alex Cooper",
+   "object": "SIRIUS XM HOLDINGS INC."
+  },
+  {
+   "h": "alexcooper",
+   "id": "E3",
+   "quote": "Affiliate/tracking-style links: ['https://bingotingo.com/best-social-media-platforms/', 'https://bingotingo.com/best-social-media-platforms/']",
+   "rel": "affiliate",
+   "subject": "bingotingo.com",
+   "object": "alexcooper"
+  },
+  {
+   "h": "alexcooper",
+   "id": "E14",
+   "quote": "three-year exclusive deal worth $60 million",
+   "rel": "paid_sponsorship",
+   "subject": "Spotify",
+   "object": "Alex Cooper"
+  },
+  {
+   "h": "badgalriri",
+   "id": "E35",
+   "quote": "Rihanna\" Fenty Beauty\"",
+   "rel": "brand_ambassador",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "badgalriri",
+   "id": "E47",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty",
+   "rel": "businesswoman",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "charlidamelio",
+   "id": "E30",
+   "quote": "In 1990, Allied-Lyons acquired Dunkin' Donuts.",
+   "rel": "parent_company",
+   "subject": "Allied-Lyons",
+   "object": "Dunkin' Donuts"
+  },
+  {
+   "h": "cristiano",
+   "id": "E33",
+   "quote": "Cristiano Ronaldo\" Nike",
+   "rel": "brand_ambassador",
+   "subject": "Collectable Sports Assets, LLC",
+   "object": "Cristiano Ronaldo & Nike"
+  },
+  {
+   "h": "cristiano",
+   "id": "E34",
+   "quote": "Cristiano Ronaldo\" Nike",
+   "rel": "Nike",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo"
+  },
+  {
+   "h": "cristiano",
+   "id": "E49",
+   "quote": "Harry Kane and Cristiano Ronaldo leading the way.",
+   "rel": "brand_ambassador",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo"
+  },
+  {
+   "h": "cristiano",
+   "id": "E28",
+   "quote": "Nike Women 's Shoes, Clothing & Accessories. Nike.com",
+   "rel": "paid_sponsorship",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo"
+  },
+  {
+   "h": "emmachamberlain",
+   "id": "E7",
+   "quote": "Emma Chamberlain",
+   "rel": "owner",
+   "subject": "Chamberlain Coffee Inc.",
+   "object": "Emma Chamberlain"
+  },
+  {
+   "h": "emmachamberlain",
+   "id": "E9",
+   "quote": "Emma Chamberlain",
+   "rel": "other",
+   "subject": "Emma Chamberlain",
+   "object": "Spotify Technology S.A. (SPOT)"
+  },
+  {
+   "h": "emmachamberlain",
+   "id": "E26",
+   "quote": "Chamberlain and James Charles posted videos featuring each other on their respective YouTube channels, their first collaboration since the last round of Sister Squad videos",
+   "rel": "other",
+   "subject": "Emma Chamberlain",
+   "object": "James Charles"
+  },
+  {
+   "h": "emmachamberlain",
+   "id": "E5",
+   "quote": "consent to the following conditions",
+   "rel": "regulatory_action",
+   "subject": "you",
+   "object": "IS"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E26",
+   "quote": "founded by George Clooney, Rande Gerber and Mike Meldman",
+   "rel": "founder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E22",
+   "quote": "founded by George Clooney, Rande Gerber and Mike \u2026",
+   "rel": "founder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E31",
+   "quote": "George Clooney\" Casamigos\"",
+   "rel": "other",
+   "subject": "DIAGEO PLC",
+   "object": "George Clooney"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E33",
+   "quote": "George Clooney\" Casamigos\"",
+   "rel": "other",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E24",
+   "quote": "curated by gwyneth \u2026",
+   "rel": "brand_ambassador",
+   "subject": "Gwyneth",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E31",
+   "quote": "Goop was founded in Paltrow's home",
+   "rel": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E22",
+   "quote": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow.",
+   "rel": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E33",
+   "quote": "Paltrow named Goop to 'be its own stand-alone brand' and later stepped away to fill the CEO position",
+   "rel": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E20",
+   "quote": "goop\u00ae is a registered trademark of Goop, Inc.",
+   "rel": "registered_trademark",
+   "subject": "Goop, Inc.",
+   "object": "goop"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E32",
+   "quote": "Rhode (brand) filed a trademark infringement claim against Bieber, claiming her use of the name caused consumer confusion.",
+   "rel": "trademark_infringement",
+   "subject": "Rhode",
+   "object": "Hailey Bieber"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E29",
+   "quote": "In 2019, Hailey Bieber began conceptualizing a cosmetics brand",
+   "rel": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E10",
+   "quote": "Founder, Chief Creative Officer, and \u2026",
+   "rel": "founder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E2",
+   "quote": "Founder, Chief Creative Officer, \u2026",
+   "rel": "founder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E34",
+   "quote": "Hank and John Green answering questions e-mailed by listeners",
+   "rel": "brand_ambassador",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E20",
+   "quote": "Hosted by Green, the show features conversations with guests, largely internet personalities, including Michelle Khare and Jacob Collier.",
+   "rel": "brand_ambassador",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E37",
+   "quote": "Hank Green and Sarah Suta explore what makes an animal weird to us.",
+   "rel": "brand_ambassador",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E40",
+   "quote": "Founded in 2012 by Hank and John Green",
+   "rel": "founder",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E3",
+   "quote": "Hank Green",
+   "rel": "other",
+   "subject": "Hank Green",
+   "object": "TRI-CONTINENTAL CORP (TY, TY-P)"
+  },
+  {
+   "h": "hubermanlab",
+   "id": "E10",
+   "quote": "portion of the net proceeds from Huberman Lab's paid subscriptions was being donated to scientific research",
+   "rel": "donation",
+   "subject": "Huberman Lab",
+   "object": "Columbia University eating-disorders center"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E19",
+   "quote": "Jessica Alba and business partner Christopher Gavigan launched the Honest Company",
+   "rel": "cofounder",
+   "subject": "Jessica Alba",
+   "object": "Christopher Gavigan"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E31",
+   "quote": "In October 2017, The Honest Company closed a series E round of funding.",
+   "rel": "equity_investor",
+   "subject": "The Honest Company",
+   "object": "investors"
+  },
+  {
+   "h": "johnnyharris",
+   "id": "E31",
+   "quote": "A probe cannot show who is paid; a 200/redirect with a discount cookie only shows the code works on a Shopify-style store.",
+   "rel": "affiliate",
+   "subject": "Johnny Harris",
+   "object": "Surfshark"
+  },
+  {
+   "h": "johnnyharris",
+   "id": "E28",
+   "quote": "Surfshark co",
+   "rel": "other",
+   "subject": "Surfshark",
+   "object": "Johnny Harris"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E40",
+   "quote": "KEVIN HART Managing Partner of the Issuer",
+   "rel": "managing_partner",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I, LP"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E35",
+   "quote": "HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\"",
+   "rel": "other",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E36",
+   "quote": "SEC filing (form D, filed 2022-10-17) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\"",
+   "rel": "equity_investor",
+   "subject": "Hartbeat Ventures I, LP",
+   "object": "Kevin Hart"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E18",
+   "quote": "securing partnership deals with PlutoTV, Roku, Snap, Facebook, Peacock, and YouTube. In 2020, he extended his company's agreement with SiriusXM.",
+   "rel": "paid_sponsorship",
+   "subject": "Kevin Hart",
+   "object": "PlutoTV, Roku, Snap, Facebook, Peacock, YouTube, SiriusXM"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E34",
+   "quote": "Kim Kardashian \"SKIMS\"",
+   "rel": "other",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E33",
+   "quote": "Kim Kardashian\" SKIMS\"",
+   "rel": "brand_ambassador",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E41",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede.",
+   "rel": "founder",
+   "subject": "Kim Kardashian",
+   "object": "Skims"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E37",
+   "quote": "Kardashian's then-husband Kanye West was credited as being her \"Ghost Creative Director\"",
+   "rel": "Ghost Creative Director",
+   "subject": "Kanye West",
+   "object": "SKIMS"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E4",
+   "quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme, for a staggering sum.",
+   "rel": "sold",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E3",
+   "quote": "@poosh @lemme",
+   "rel": "brand_ambassador",
+   "subject": "Kourtney Kardashian Barker",
+   "object": "Lemme"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E18",
+   "quote": "Kardashian's mother acting as the executive producer.",
+   "rel": "executive_producer",
+   "subject": "Kris Jenner",
+   "object": "E! cable network"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E11",
+   "quote": "Kourtney Kardashian",
+   "rel": "other",
+   "subject": "Kourtney Kardashian",
+   "object": "BOLDFACE GROUP, INC."
+  },
+  {
+   "h": "ksi",
+   "id": "E5",
+   "quote": "Co-owner @daggersfcofficial Found @drinkprime @lunchly \u2026",
+   "rel": "cofounder",
+   "subject": "daggersfcofficial",
+   "object": "KSI"
+  },
+  {
+   "h": "ksi",
+   "id": "E2",
+   "quote": "KSI Auto Parts has been an industry leader",
+   "rel": "owner",
+   "subject": "KSI Auto Parts",
+   "object": "KSI"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E28",
+   "quote": "Kylie collaborated with Kourtney Kardashian Barker\u2019s wellness brand Lemme",
+   "rel": "paid_sponsorship",
+   "subject": "Kylie Cosmetics",
+   "object": "Lemme"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E19",
+   "quote": "Kylie Cosmetics launched makeup line called Kris Cosmetics, in collaboration with her mother Kris Jenner.",
+   "rel": "collaboration",
+   "subject": "Kylie Jenner",
+   "object": "Kris Jenner"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E20",
+   "quote": "Jenner and her half-sister Kim Kardashian's KKW Beauty teamed up to launch a new fragrance.",
+   "rel": "collaboration",
+   "subject": "Kylie Jenner",
+   "object": "Kim Kardashian's KKW Beauty"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E29",
+   "quote": "Kylie Cosmetics included eyeshadow palettes...",
+   "rel": "brand_ambassador",
+   "subject": "Kylie Cosmetics",
+   "object": "Kylie Jenner"
+  },
+  {
+   "h": "lewishamilton",
+   "id": "E19",
+   "quote": "Hamilton's maiden season in Formula One saw him partner two-time defending World Drivers' Champion Fernando Alonso at McLaren.",
+   "rel": "partner",
+   "subject": "Fernando Alonso",
+   "object": "Lewis Hamilton"
+  },
+  {
+   "h": "lexfridman",
+   "id": "E17",
+   "quote": "Spring Air has factories across the world.",
+   "rel": "licensee",
+   "subject": "Spring Air Company",
+   "object": "Eight Sleep"
+  },
+  {
+   "h": "loganpaul",
+   "id": "E33",
+   "quote": "Logan Paul\" Prime\"",
+   "rel": "other",
+   "subject": "Wells Fargo Commercial Mortgage Trust 2019-C53",
+   "object": "Logan Paul"
+  },
+  {
+   "h": "loganpaul",
+   "id": "E42",
+   "quote": "Prime became the first center-ring mat sponsor of WWE",
+   "rel": "paid_sponsorship",
+   "subject": "Prime",
+   "object": "WWE"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E33",
+   "quote": "Mark Wahlberg\" Performance Inspired\"",
+   "rel": "paid_sponsorship",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E7",
+   "quote": "Co-Founder, Mark Wahlberg",
+   "rel": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E31",
+   "quote": "Mark Wahlberg\" Performance Inspired\"",
+   "rel": "paid_sponsorship",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E20",
+   "quote": "The record, produced by brother Donnie, hit number one...",
+   "rel": "sibling",
+   "subject": "Donnie Wahlberg",
+   "object": "Mark Wahlberg"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E41",
+   "quote": "MrBeast Bar name was discontinued",
+   "rel": "brand_ambassador",
+   "subject": "MrBeast",
+   "object": "Feastables"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E37",
+   "quote": "Feastables announced partnerships with Turtle Beach Corporation and Roccat to provide prizes for the sweepstakes.",
+   "rel": "paid_sponsorship",
+   "subject": "Feastables",
+   "object": "Turtle Beach Corporation and Roccat"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E33",
+   "quote": "Together with MrBeast, we created delicious snacks",
+   "rel": "brand_ambassador",
+   "subject": "Feastables",
+   "object": "MrBeast"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E31",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+   "rel": "cofounder",
+   "subject": "James Donaldson",
+   "object": "Feastables Inc."
+  },
+  {
+   "h": "mrbeast",
+   "id": "E44",
+   "quote": "A probe cannot show who is paid; a 200/redirect with a discount cookie only shows the code works on a Shopify-style store.",
+   "rel": "affiliate",
+   "subject": "MrBeast",
+   "object": "Feastables"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E19",
+   "quote": "MrBeast 's business Vyro is powered by Whop.",
+   "rel": "other",
+   "subject": "MrBeast",
+   "object": "Whop"
+  },
+  {
+   "h": "pewdiepie",
+   "id": "E7",
+   "quote": "Affiliate/tracking-style links: none",
+   "rel": "affiliate",
+   "subject": "PewDiePie",
+   "object": "Notion"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E35",
+   "quote": "a percentage of all Rare Beauty sales will be donated towards the fund",
+   "rel": "philanthropic foundations",
+   "subject": "Rare Beauty",
+   "object": "young people gain access to mental health resources"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E34",
+   "quote": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez.",
+   "rel": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E38",
+   "quote": "Gomez attended a Rare Beauty event",
+   "rel": "paid_sponsorship",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E30",
+   "quote": "Solo Brands, Inc. (DTC) mentions \"Snoop Dogg\"",
+   "rel": "other",
+   "subject": "Solo Brands, Inc.",
+   "object": "Snoop Dogg"
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E29",
+   "quote": "mentions \"Snoop Dogg\" \"Solo Stove\"",
+   "rel": "other",
+   "subject": "Solo Brands, Inc.",
+   "object": "Snoop Dogg"
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E40",
+   "quote": "Snoop Dogg and the Macy\u2019s Day Parade",
+   "rel": "brand_ambassador",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc."
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E38",
+   "quote": "Affiliate/tracking-style links: none",
+   "rel": "affiliate",
+   "subject": "snoopdogg",
+   "object": "snoopdogg"
+  },
+  {
+   "h": "therock",
+   "id": "E29",
+   "quote": "Dwayne Johnson\" Teremana",
+   "rel": "other",
+   "subject": "Dwayne Johnson",
+   "object": "Teremana"
+  },
+  {
+   "h": "therock",
+   "id": "E24",
+   "quote": "Dwayne \"The Rock\" Johnson\u2019s Teremana tequila",
+   "rel": "brand_ambassador",
+   "subject": "Dwayne \"The Rock\" Johnson",
+   "object": "Teremana Tequila"
+  },
+  {
+   "h": "therock",
+   "id": "E27",
+   "quote": "Dwayne Johnson\" Teremana",
+   "rel": "other",
+   "subject": "Dwayne Johnson",
+   "object": "Teremana"
+  },
+  {
+   "h": "therock",
+   "id": "E38",
+   "quote": "similar to Teremana Tequila and Dwayne Johnson (aka The Rock)",
+   "rel": "licensing_partnership",
+   "subject": "Dwayne Johnson (aka The Rock)",
+   "object": "Teremana Tequila"
+  },
+  {
+   "h": "therock",
+   "id": "E18",
+   "quote": "Dwayne Johnson",
+   "rel": "other",
+   "subject": "Dwayne Johnson",
+   "object": "TKO Group Holdings, Inc."
+  },
+  {
+   "h": "tombrady",
+   "id": "E10",
+   "quote": "Tom Brady",
+   "rel": "other",
+   "subject": "Tom Brady",
+   "object": "Pioneer Exploration Inc."
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E34",
+   "quote": "Ryan Reynolds \u2018explicitly\u2019 explains the offer.",
+   "rel": "paid_sponsorship",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile"
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E38",
+   "quote": "Become A Partner",
+   "rel": "partner",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds"
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E35",
+   "quote": "Reynolds enlisted Tilley Norwood, a Mint customer, to help promote the new service.",
+   "rel": "brand_ambassador",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile"
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E40",
+   "quote": "Become A Partner",
+   "rel": "partner",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds"
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E32",
+   "quote": "Mint Mobile aired an ad featuring a fictional advertisement for 'chunky style milk'",
+   "rel": "paid_sponsorship",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds"
+  },
+  {
+   "h": "vsauce",
+   "id": "E14",
+   "quote": "Stevens published a video to Vsauce announcing that he and Savage would visit forty cities across the United States",
+   "rel": "brand_ambassador",
+   "subject": "Michael Stevens",
+   "object": "Vsauce"
+  },
+  {
+   "h": "vsauce",
+   "id": "E11",
+   "quote": "Stevens launched the Vsauce channel in 2010.",
+   "rel": "founder",
+   "subject": "Michael Stevens",
+   "object": "Vsauce"
+  },
+  {
+   "h": "vsauce",
+   "id": "E10",
+   "quote": "Michael Stevens (born January 23, 1986) is an American educator, public speaker, entertainer, and editor best known for creating and hosting the education YouTube channel Vsauce.",
+   "rel": "creator",
+   "subject": "Michael Stevens",
+   "object": "Vsauce"
+  },
+  {
+   "h": "vsauce",
+   "id": "E12",
+   "quote": "Stevens launched two related channels, named Vsauce2 and Vsauce3...",
+   "rel": "cofounder",
+   "subject": "Michael Stevens",
+   "object": "Vsauce2 and Vsauce3"
+  },
+  {
+   "h": "vsauce",
+   "id": "E13",
+   "quote": "In 2012, the year after Next New Networks was acquired by Google...",
+   "rel": "parent_company",
+   "subject": "Google",
+   "object": "Michael Stevens"
+  }
+ ],
+ "llama3.2_3b": [
+  {
+   "h": "alexcooper",
+   "id": "E39",
+   "quote": "Alex Cooper",
+   "rel": "brand_ambassador",
+   "subject": "SIRIUS XM HOLDINGS INC. (SIRI)",
+   "object": "Alex Cooper"
+  },
+  {
+   "h": "alexcooper",
+   "id": "E14",
+   "quote": "Cooper signed a three-year exclusive deal with Spotify worth $60 million.",
+   "rel": "exclusive deal",
+   "subject": "Alex Cooper",
+   "object": "Spotify"
+  },
+  {
+   "h": "badgalriri",
+   "id": "E35",
+   "quote": "Rihanna, Fenty Beauty",
+   "rel": "other",
+   "subject": "Belmond Ltd.",
+   "object": "Rihanna"
+  },
+  {
+   "h": "badgalriri",
+   "id": "E47",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty...",
+   "rel": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "cristiano",
+   "id": "E36",
+   "quote": "Cristiano Ronaldo",
+   "rel": "sponsored",
+   "subject": "REAES",
+   "object": "Nike"
+  },
+  {
+   "h": "cristiano",
+   "id": "E33",
+   "quote": "Cristiano Ronaldo",
+   "rel": "endorsement_deal",
+   "subject": "Collectable Sports Assets, LLC",
+   "object": "Nike"
+  },
+  {
+   "h": "cristiano",
+   "id": "E34",
+   "quote": "Cristiano Ronaldo",
+   "rel": "endorsement_deal",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo"
+  },
+  {
+   "h": "cristiano",
+   "id": "E49",
+   "quote": "With Harry Cane and Cristiano Ronaldo leading the way.",
+   "rel": "sponsored",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo"
+  },
+  {
+   "h": "emmachamberlain",
+   "id": "E7",
+   "quote": "Emma Chamberlain",
+   "rel": "owner",
+   "subject": "Chamberlain Coffee Inc.",
+   "object": "Emma Chamberlain"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E26",
+   "quote": "founded by George Clooney, Rande Gerber and Mike Meldman.",
+   "rel": "owner",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E22",
+   "quote": "founded by George Clooney",
+   "rel": "founder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E31",
+   "quote": "George Clooney Casamigos",
+   "rel": "other",
+   "subject": "DIAGEO PLC",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E33",
+   "quote": "George Clooney",
+   "rel": "other",
+   "subject": "FRESH PROMISE FOODS, INC.",
+   "object": "George Clooney"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E24",
+   "quote": "curated by gwyneth \u2026",
+   "rel": "owner",
+   "subject": "gwyneth paltrow",
+   "object": "goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E31",
+   "quote": "Goop was founded in Paltrow's home in London, beginning as a newsletter in 2008, with an editor's note in each email from Paltrow offering insight into her daily life.",
+   "rel": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E22",
+   "quote": "founded by American actress Gwyneth Paltrow",
+   "rel": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E33",
+   "quote": "be its own stand-alone brand",
+   "rel": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E20",
+   "quote": "goop\u00ae is a registered trademark of Goop, Inc.",
+   "rel": "trademark",
+   "subject": "Goop",
+   "object": "Goop, Inc."
+  },
+  {
+   "h": "haileybieber",
+   "id": "E32",
+   "quote": " trademark infringement claim against Bieber, claiming her use of the name caused consumer confusion.",
+   "rel": "other",
+   "subject": "Rhode",
+   "object": "Hailey Bieber"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E10",
+   "quote": "... and \u2026 Read more",
+   "rel": "founder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E2",
+   "quote": "Founder, Chief Creative Officer, \u2026",
+   "rel": "founder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "hubermanlab",
+   "id": "E10",
+   "quote": "AG1",
+   "rel": "parent_company",
+   "subject": "AG1",
+   "object": "Andrew Huberman"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E19",
+   "quote": "launched the Honest Company",
+   "rel": "founder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E25",
+   "quote": "Jessica Alba",
+   "rel": "owner",
+   "subject": "Honest Company, Inc.",
+   "object": "Jessica Alba"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E40",
+   "quote": null,
+   "rel": "owner",
+   "subject": "HARTBEAT VENTURES I LP",
+   "object": "KEVIN HART"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E35",
+   "quote": "I, LP (CIK 0001950228)",
+   "rel": "owner|none",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E36",
+   "quote": "HARTBEAT VENTURES I, LP (CIK 0001950228)",
+   "rel": "owner|none",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E34",
+   "quote": "Kim Kardashian",
+   "rel": "other",
+   "subject": "Bright Lights Acquisition Corp.",
+   "object": "Kim Kardashian"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E33",
+   "quote": "Kim Kardashian",
+   "rel": "other",
+   "subject": "Global-E Online Ltd.",
+   "object": "Kim Kardashian"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E41",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede.",
+   "rel": "founder",
+   "subject": "Kim Kardashian",
+   "object": "Skims"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E4",
+   "quote": "selling her wellness brand, Lemme, for a staggering sum.",
+   "rel": "owner",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme"
+  },
+  {
+   "h": "loganpaul",
+   "id": "E33",
+   "quote": "Logan Paul",
+   "rel": "endorsement_deal",
+   "subject": "Wells Fargo Commercial Mortgage Trust 2019-C53",
+   "object": "Logan Paul"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E33",
+   "quote": "Mark Wahlberg",
+   "rel": "owner",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E7",
+   "quote": "Co-Founder, Mark Wahlberg,",
+   "rel": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E31",
+   "quote": "Mark Wahlberg",
+   "rel": "affiliate",
+   "subject": "Novo Integrated Sciences, Inc.",
+   "object": "Mark Wahlberg"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E41",
+   "quote": "MrBeast Bar",
+   "rel": "sponsored_product",
+   "subject": "Feastables",
+   "object": "MrBeast"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E37",
+   "quote": "Feastables announced partnerships with Turtle Beach Corporation and Roccat to provide prizes for the sweepstakes.",
+   "rel": "sponsored product",
+   "subject": "Feastables",
+   "object": "MrBeast"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E33",
+   "quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust.",
+   "rel": "sponsored",
+   "subject": "Feastables",
+   "object": "MrBeast"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E31",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+   "rel": "owner",
+   "subject": "Feastables Inc.",
+   "object": "MrBeast"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E35",
+   "quote": "a percentage of all Rare Beauty sales, along with ",
+   "rel": "affiliate",
+   "subject": "Rare Beauty",
+   "object": "Selena Gomez"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E34",
+   "quote": "by American singer and actress Selena Gomez",
+   "rel": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E30",
+   "quote": "Snoop Dogg",
+   "rel": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc."
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E29",
+   "quote": "Snoop Dogg",
+   "rel": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc."
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E40",
+   "quote": "Snoop Dogg and the Macy\u2019s Day Parade",
+   "rel": "endorsement_deal",
+   "subject": "Solo Stove",
+   "object": "Snoop Dogg"
+  },
+  {
+   "h": "therock",
+   "id": "E29",
+   "quote": "Dwayne Johnson",
+   "rel": "brand_ambassador",
+   "subject": "LiveXLive Media, Inc.",
+   "object": "Dwayne Johnson"
+  },
+  {
+   "h": "therock",
+   "id": "E24",
+   "quote": "The Rock's Tequila ",
+   "rel": "brand_ambassador",
+   "subject": "Total Wine & More",
+   "object": "Teremana Tequila"
+  },
+  {
+   "h": "therock",
+   "id": "E27",
+   "quote": "Dwayne Johnson",
+   "rel": "brand_ambassador",
+   "subject": "TKO Group Holdings, Inc.",
+   "object": "Dwayne Johnson"
+  },
+  {
+   "h": "therock",
+   "id": "E38",
+   "quote": "similar to Teremana Tequila and Dwayne Johnson (aka The Rock)",
+   "rel": "brand_ambassador",
+   "subject": "Teremana Tequila",
+   "object": "Dwayne Johnson"
+  },
+  {
+   "h": "therock",
+   "id": "E18",
+   "quote": "Dwayne Johnson",
+   "rel": "owner",
+   "subject": "TKO Group Holdings, Inc.",
+   "object": "Dwayne Johnson"
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E34",
+   "quote": "explicitly explains the offer",
+   "rel": "paid_sponsorship",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds"
+  }
+ ],
+ "qwen3.5_2b": [
+  {
+   "h": "alexcooper",
+   "id": "E3",
+   "quote": "Affiliate/tracking-style links: ['https://bingotingo.com/best-social-media-platforms/', 'https://bingotingo.com/best-social-media-platforms/']",
+   "rel": "affiliate",
+   "subject": "@alexcooper",
+   "object": "bingotingo.com"
+  },
+  {
+   "h": "alexcooper",
+   "id": "E14",
+   "quote": "In June 2021, Cooper signed a three-year exclusive deal with Spotify worth $60 million.",
+   "rel": "paid_sponsorship",
+   "subject": "Alex Cooper",
+   "object": "Spotify"
+  },
+  {
+   "h": "badgalriri",
+   "id": "E47",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty...",
+   "rel": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E26",
+   "quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney, Rande Gerber and Mike Meldman.",
+   "rel": "owner",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E22",
+   "quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney",
+   "rel": "founded_by",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E31",
+   "quote": "Goop was founded in Paltrow's home in London",
+   "rel": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E22",
+   "quote": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow.",
+   "rel": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E10",
+   "quote": "Founder, Chief Creative Officer, and ...",
+   "rel": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E2",
+   "quote": "Founder, Chief Creative Officer",
+   "rel": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E40",
+   "quote": "Founded in 2012 by Hank and John Green",
+   "rel": "founder",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E19",
+   "quote": "In January 2012, Alba and business partner Christopher Gavigan launched the Honest Company...",
+   "rel": "cofounder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E40",
+   "quote": "MANAGING PARTNER OF THE ISSUER KEVIN HART",
+   "rel": "owner",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I LP"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E35",
+   "quote": "SEC EDGAR D/A HARTBEAT VENTURES I, LP (CIK 0001950228): SEC filing (form D/A, filed 2024-01-29) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\".",
+   "rel": "parent_company",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E36",
+   "quote": "SEC EDGAR D HARTBEAT VENTURES I, LP (CIK 0001950228): SEC filing (form D, filed 2022-10-17) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\".",
+   "rel": "parent_company",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E18",
+   "quote": "Hart has aggressively expanded LOL's reach since its founding, securing partnership deals with PlutoTV, Roku, Snap, Facebook, Peacock, and YouTube.",
+   "rel": "paid_sponsorship",
+   "subject": "Hart",
+   "object": "Hartbeat"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E41",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede.",
+   "rel": "parent_company",
+   "subject": "Kim Kardashian",
+   "object": "Skims"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E4",
+   "quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme",
+   "rel": "owner",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme"
+  },
+  {
+   "h": "ksi",
+   "id": "E5",
+   "quote": "Co-owner @daggersfcofficial Found @drinkprime @lunchly",
+   "rel": "owner",
+   "subject": "KSI",
+   "object": "@daggersfcofficial"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E19",
+   "quote": "On mother's day 2018, Kylie Cosmetics launched makeup line called Kris Cosmetics, in collaboration with her mother Kris Jenner.",
+   "rel": "cofounder",
+   "subject": "Kylie Jenner",
+   "object": "Kris Jenner"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E7",
+   "quote": "It's the main reason our Co-Founder, Mark Wahlberg, was so insistent on starting MUNICIPAL",
+   "rel": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E33",
+   "quote": "Together with MrBeast, we created delicious snacks",
+   "rel": "cofounder",
+   "subject": "MrBeast",
+   "object": "Feastables"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E31",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+   "rel": "creator",
+   "subject": "MrBeast",
+   "object": "Feastables Inc."
+  },
+  {
+   "h": "mrbeast",
+   "id": "E19",
+   "quote": "MrBeast 's business Vyro is powered by Whop.",
+   "rel": "parent_company",
+   "subject": "MrBeast",
+   "object": "Whop"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E35",
+   "quote": "Gomez created the Rare Impact Fund to help \"young people gain access to mental health resources\" and is committed to raising US$100 million over the next ten years. To achieve that goal, a percentage of all Rare Beauty sales...",
+   "rel": "equity_investor",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E34",
+   "quote": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez.",
+   "rel": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "snoopdogg",
+   "id": "E40",
+   "quote": "we have leveraged the expertise and enhanced penetration available through external marketing agencies, which led to increased brand awareness from campaigns in 2023, such as Snoop Dogg and the Macy's Day Parade.",
+   "rel": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc."
+  },
+  {
+   "h": "therock",
+   "id": "E24",
+   "quote": "Shop for Dwayne \"The Rock\" Johnson's Teremana tequila at Total Wine & More.",
+   "rel": "endorsement_deal",
+   "subject": "Dwayne \"The Rock\" Johnson",
+   "object": "Teremana Tequila"
+  },
+  {
+   "h": "therock",
+   "id": "E38",
+   "quote": "In addition, LiveXLive will work with artists and celebrities to manufacture custom products and licensing partnerships similar to Teremana Tequila and Dwayne Johnson (aka The Rock).",
+   "rel": "endorsement_deal",
+   "subject": "LiveXLive Media, Inc.",
+   "object": "Dwayne Johnson (aka The Rock)"
+  }
+ ],
+ "qwen3.5_4b": [
+  {
+   "h": "badgalriri",
+   "id": "E13",
+   "quote": "Robyn Rihanna Fenty ... is a Barbadian singer, songwriter, businesswoman, and actress.",
+   "rel": "founder",
+   "subject": "Robyn Rihanna Fenty",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "badgalriri",
+   "id": "E47",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty",
+   "rel": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E26",
+   "quote": "Casamigos... is an American tequila company founded by George Clooney",
+   "rel": "founder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E22",
+   "quote": "Casamigos... is an American tequila company founded by George Clooney",
+   "rel": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E24",
+   "quote": "curated by gwyneth",
+   "rel": "brand_ambassador",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E31",
+   "quote": "Goop was founded in Paltrow's home in London",
+   "rel": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E22",
+   "quote": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow.",
+   "rel": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E33",
+   "quote": "Paltrow stated that she wanted Goop to 'be its own stand-alone brand'... board named Paltrow... to fill the post",
+   "rel": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E10",
+   "quote": "Founder, Chief Creative Officer, and \u2026",
+   "rel": "cofounder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E2",
+   "quote": "Founder, Chief Creative Officer, \u2026 Read more",
+   "rel": "brand_ambassador",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E34",
+   "quote": "Originally launched in 2015, this weekly podcast features Hank and John Green answering questions e-mailed by listeners",
+   "rel": "brand_ambassador",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E20",
+   "quote": "In January 2025, Ask Hank Anything was launched on the Complexly YouTube channel. Hosted by Green...",
+   "rel": "brand_ambassador",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E40",
+   "quote": "Founded in 2012 by Hank and John Green",
+   "rel": "cofounder",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E19",
+   "quote": "In January 2012, Alba and business partner Christopher Gavigan launched the Honest Company",
+   "rel": "founder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E40",
+   "quote": "MANAGING PARTNER OF THE ISSUER KEVIN HART",
+   "rel": "cofounder",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I, LP"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E18",
+   "quote": "In 2020, he extended his company's agreement with SiriusXM.",
+   "rel": "paid_sponsorship",
+   "subject": "Kevin Hart (LOL)",
+   "object": "SiriusXM"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E41",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede.",
+   "rel": "cofounder",
+   "subject": "Kardashian",
+   "object": "Skims"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E37",
+   "quote": "Kardashian's then-husband Kanye West was credited as being her 'Ghost Creative Director' and for creating the company's logo.",
+   "rel": "founder",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E4",
+   "quote": "selling her wellness brand, Lemme",
+   "rel": "sold",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme"
+  },
+  {
+   "h": "ksi",
+   "id": "E5",
+   "quote": "Found @drinkprime",
+   "rel": "brand_ambassador",
+   "subject": "KSI",
+   "object": "Prime Hydration"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E28",
+   "quote": "In February 2026, Jenner collaborated with Kourtney Kardashian Barker's wellness brand Lemme on the release of Lemme x Kylie Cosmetics Skin Glaze Gummies",
+   "rel": "owner",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E19",
+   "quote": "On mother's day 2018, Kylie Cosmetics launched makeup line called Kris Cosmetics... Jenner and her half-sister Kim Kardashian launched their second collaboration KKW x Kylie Cosmetics collection",
+   "rel": "owner",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E20",
+   "quote": "Jenner founded her own skincare brand Kylie Skin which was launched on May 22. The brand began producing dermis products... On June 14, 2019, Kylie Cosmetics launched their collaboration with her half-sister Khlo\u00e9 Kardashian called Kylie Cosmetics x Koko Kollection.",
+   "rel": "founder",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E29",
+   "quote": "In the April 2018 release of the Kourt X Kylie Collection, Kylie Cosmetics included eyeshadow palettes with brand new plastic packaging rather than the traditional cardboard packaging.",
+   "rel": "owner",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E7",
+   "quote": "It's the main reason our Co-Founder, Mark Wahlberg, was so insistent on starting MUNICIPAL",
+   "rel": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E33",
+   "quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust.",
+   "rel": "cofounder",
+   "subject": "Feastables",
+   "object": "MrBeast"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E31",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+   "rel": "cofounder",
+   "subject": "James Donaldson (MrBeast)",
+   "object": "Feastables Inc."
+  },
+  {
+   "h": "selenagomez",
+   "id": "E35",
+   "quote": "Gomez created the Rare Impact Fund",
+   "rel": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E34",
+   "quote": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez.",
+   "rel": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "therock",
+   "id": "E24",
+   "quote": "The Rock's Tequila",
+   "rel": "brand_ambassador",
+   "subject": "Dwayne 'The Rock' Johnson",
+   "object": "Teremana Tequila"
+  },
+  {
+   "h": "vancityreynolds",
+   "id": "E34",
+   "quote": "The company promoted the campaign with a commercial in which Ryan Reynolds 'explicitly' explains the offer.",
+   "rel": "brand_ambassador",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile"
+  },
+  {
+   "h": "vsauce",
+   "id": "E11",
+   "quote": "Stevens launched the Vsauce channel in 2010.",
+   "rel": "founder",
+   "subject": "Michael Stevens",
+   "object": "Vsauce"
+  },
+  {
+   "h": "vsauce",
+   "id": "E10",
+   "quote": "best known for creating and hosting the education YouTube channel Vsauce",
+   "rel": "founder",
+   "subject": "Michael Stevens",
+   "object": "Vsauce"
+  },
+  {
+   "h": "vsauce",
+   "id": "E12",
+   "quote": "Later in 2010, Stevens launched two related channels, named Vsauce2 and Vsauce3",
+   "rel": "founder",
+   "subject": "Michael Stevens",
+   "object": "Vsauce"
+  },
+  {
+   "h": "vsauce",
+   "id": "E13",
+   "quote": "In 2012, the year after Next New Networks was acquired by Google, Stevens also began working as a content strategist for Google in London.",
+   "rel": "parent_company",
+   "subject": "Michael Stevens",
+   "object": "Google"
+  }
+ ],
+ "qwen3.5_9b": [
+  {
+   "h": "badgalriri",
+   "id": "E47",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty",
+   "rel": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E26",
+   "quote": "Casamigos... is an American tequila company founded by George Clooney",
+   "rel": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "georgeclooney",
+   "id": "E22",
+   "quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney",
+   "rel": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E31",
+   "quote": "Goop was founded in Paltrow's home in London... with an editor's note in each email from Paltrow",
+   "rel": "cofounder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E22",
+   "quote": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow.",
+   "rel": "cofounder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "gwynethpaltrow",
+   "id": "E33",
+   "quote": "the board named Paltrow... to fill the post",
+   "rel": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E29",
+   "quote": "In 2019, Hailey Bieber began conceptualizing a cosmetics brand and filed to trademark 'Bieber Beauty'. It was rejected, as her husband Justin Bieber had already trademarked the name in 2010.",
+   "rel": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E10",
+   "quote": "Founder, Chief Creative Officer",
+   "rel": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "haileybieber",
+   "id": "E2",
+   "quote": "Founder, Chief Creative Officer",
+   "rel": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode"
+  },
+  {
+   "h": "hankgreen",
+   "id": "E40",
+   "quote": "Founded in 2012 by Hank and John Green",
+   "rel": "cofounder",
+   "subject": "Hank Green",
+   "object": "Complexly"
+  },
+  {
+   "h": "jessicaalba",
+   "id": "E19",
+   "quote": "In January 2012, Alba and business partner Christopher Gavigan launched the Honest Company",
+   "rel": "cofounder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E40",
+   "quote": "KEVIN HART ... Promoter MANAGING PARTNER OF THE ISSUER",
+   "rel": "cofounder",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I, LP"
+  },
+  {
+   "h": "kevinhart",
+   "id": "E36",
+   "quote": "SEC filing (form D, filed 2022-10-17) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions 'Kevin Hart' 'Hartbeat'.",
+   "rel": "owner",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I, LP"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E41",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede.",
+   "rel": "cofounder",
+   "subject": "Kim Kardashian",
+   "object": "Skims"
+  },
+  {
+   "h": "kimkardashian",
+   "id": "E37",
+   "quote": "Kardashian's then-husband Kanye West was credited as being her 'Ghost Creative Director' and for creating the company's logo. Prior to creation of this line, Kardashian was inspired by her own creative work of altering clothes, stating she '[has been] designing shapewear for 15 years'.",
+   "rel": "cofounder",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS"
+  },
+  {
+   "h": "kourtneykardash",
+   "id": "E4",
+   "quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme",
+   "rel": "owner",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme"
+  },
+  {
+   "h": "ksi",
+   "id": "E5",
+   "quote": "Found @drinkprime",
+   "rel": "owner",
+   "subject": "KSI",
+   "object": "Prime Hydration"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E28",
+   "quote": "In February 2026, Jenner collaborated with Kourtney Kardashian Barker's wellness brand Lemme on the release of Lemme x Kylie Cosmetics Skin Glaze Gummies",
+   "rel": "other",
+   "subject": "Kylie Jenner",
+   "object": "Lemme"
+  },
+  {
+   "h": "kyliejenner",
+   "id": "E20",
+   "quote": "Jenner founded her own skincare brand Kylie Skin which was launched on May 22.",
+   "rel": "founder",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics"
+  },
+  {
+   "h": "markwahlberg",
+   "id": "E7",
+   "quote": "It's the main reason our Co-Founder, Mark Wahlberg, was so insistent on starting MUNICIPAL",
+   "rel": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E33",
+   "quote": "Together with MrBeast, we created delicious snacks",
+   "rel": "cofounder",
+   "subject": "MrBeast",
+   "object": "Feastables"
+  },
+  {
+   "h": "mrbeast",
+   "id": "E31",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+   "rel": "cofounder",
+   "subject": "James Donaldson (MrBeast)",
+   "object": "Feastables Inc."
+  },
+  {
+   "h": "selenagomez",
+   "id": "E35",
+   "quote": "Gomez created the Rare Impact Fund... To achieve that goal, a percentage of all Rare Beauty sales... will be donated towards the fund.",
+   "rel": "cofounder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "selenagomez",
+   "id": "E34",
+   "quote": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez.",
+   "rel": "cofounder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty"
+  },
+  {
+   "h": "therock",
+   "id": "E24",
+   "quote": "The Rock's Tequila",
+   "rel": "owner",
+   "subject": "Dwayne 'The Rock' Johnson",
+   "object": "Teremana Tequila"
+  }
+ ]
+}

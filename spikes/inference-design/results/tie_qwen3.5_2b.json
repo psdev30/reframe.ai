@@ -1,0 +1,4062 @@
+[
+ {
+  "h": "alexcooper",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "@alexcooper",
+   "object": "Unwell",
+   "quote": "The creator's own transcript contains: \"Use code CALLHERDADDY\" (code: CALLHERDADDY)"
+  },
+  "wall": 2.2462572920012462,
+  "tin": 297,
+  "tout": 59,
+  "prompt_s": 0.682112958,
+  "gen_s": 1.544250167,
+  "load_s": 0.000754333
+ },
+ {
+  "h": "alexcooper",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "Alex Cooper",
+   "object": "SiriusXM",
+   "quote": "In August 2024, Cooper signed a $125 million, three-year deal with SiriusXM which replaced Spotify as her distribution and advertising partner beginning in 2025."
+  },
+  "wall": 2.5851507920015138,
+  "tin": 307,
+  "tout": 79,
+  "prompt_s": 0.624441583,
+  "gen_s": 1.943224708,
+  "load_s": 0.001628167
+ },
+ {
+  "h": "alexcooper",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Alex Cooper",
+   "object": "Nestl\u00e9",
+   "quote": "Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestl\u00e9"
+  },
+  "wall": 1.9484998330008239,
+  "tin": 352,
+  "tout": 62,
+  "prompt_s": 0.456900458,
+  "gen_s": 1.475994958,
+  "load_s": 0.000612
+ },
+ {
+  "h": "alexcooper",
+  "id": "E17",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Alex Cooper",
+   "object": "Unwell",
+   "quote": "Cooper launched Unwell Creative Agency, an advertising and creative agency operating under her media company, Unwell."
+  },
+  "wall": 1.757863750000979,
+  "tin": 380,
+  "tout": 60,
+  "prompt_s": 0.285119376,
+  "gen_s": 1.456102667,
+  "load_s": 0.000603666
+ },
+ {
+  "h": "alexcooper",
+  "id": "E40",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC.",
+   "object": "Alex Cooper",
+   "quote": "SEC EDGAR DEF 14A SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937): SEC filing (form DEF 14A, filed 2025-04-14) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions "
+  },
+  "wall": 3.828229040998849,
+  "tin": 369,
+  "tout": 138,
+  "prompt_s": 0.249019542,
+  "gen_s": 3.563528083,
+  "load_s": 0.000582041
+ },
+ {
+  "h": "alexcooper",
+  "id": "E38",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC.",
+   "object": "Alex Cooper",
+   "quote": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937): SEC filing (form 8-K, filed 2025-05-01) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions "
+  },
+  "wall": 3.563597291999031,
+  "tin": 365,
+  "tout": 129,
+  "prompt_s": 0.343337042,
+  "gen_s": 3.204483042,
+  "load_s": 0.000614667
+ },
+ {
+  "h": "alexcooper",
+  "id": "E39",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC.",
+   "object": "Alex Cooper",
+   "quote": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937): SEC filing (form 8-K, filed 2024-10-31) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions "
+  },
+  "wall": 3.576496040997881,
+  "tin": 365,
+  "tout": 129,
+  "prompt_s": 0.3446205,
+  "gen_s": 3.209840917,
+  "load_s": 0.000631875
+ },
+ {
+  "h": "alexcooper",
+  "id": "E41",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC.",
+   "object": "Alex Cooper",
+   "quote": "SEC EDGAR DEF 14A SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937): SEC filing (form DEF 14A, filed 2026-04-10) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions "
+  },
+  "wall": 3.706146250002348,
+  "tin": 369,
+  "tout": 138,
+  "prompt_s": 0.256749833,
+  "gen_s": 3.43207225,
+  "load_s": 0.00056175
+ },
+ {
+  "h": "alexcooper",
+  "id": "E3",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "affiliate",
+   "subject": "@alexcooper",
+   "object": "bingotingo.com",
+   "quote": "Affiliate/tracking-style links: ['https://bingotingo.com/best-social-media-platforms/', 'https://bingotingo.com/best-social-media-platforms/']"
+  },
+  "wall": 1.9676069999986794,
+  "tin": 326,
+  "tout": 69,
+  "prompt_s": 0.211496875,
+  "gen_s": 1.740858917,
+  "load_s": 0.000540792
+ },
+ {
+  "h": "alexcooper",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Alex Cooper",
+   "object": "Spotify",
+   "quote": "In June 2021, Cooper signed a three-year exclusive deal with Spotify worth $60 million."
+  },
+  "wall": 1.795067792001646,
+  "tin": 331,
+  "tout": 63,
+  "prompt_s": 0.212461291,
+  "gen_s": 1.565414917,
+  "load_s": 0.000585542
+ },
+ {
+  "h": "badgalriri",
+  "id": "E28",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "Rihanna created Fenty Beauty"
+  },
+  "wall": 1.9724575000000186,
+  "tin": 297,
+  "tout": 53,
+  "prompt_s": 0.696540959,
+  "gen_s": 1.260329333,
+  "load_s": 0.000619917
+ },
+ {
+  "h": "badgalriri",
+  "id": "E37",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Fenty Beauty LLC",
+   "object": "Rihanna",
+   "quote": "Fenty Beauty LLC (stylized as FE\u0418TY BEAUTY) is a cosmetics brand by singer Rihanna and luxury goods conglomerate LVMH"
+  },
+  "wall": 2.0735071249982866,
+  "tin": 335,
+  "tout": 71,
+  "prompt_s": 0.264191333,
+  "gen_s": 1.792698542,
+  "load_s": 0.000558125
+ },
+ {
+  "h": "badgalriri",
+  "id": "E38",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Louis Vuitton Mo\u00ebt Hennessey (LVMH)",
+   "object": "Rihanna",
+   "quote": "Rihanna launched Fenty Beauty in 2017... She developed the line with luxury conglomerate Louis Vuitton Mo\u00ebt Hennessey (LVMH)..."
+  },
+  "wall": 2.747494833998644,
+  "tin": 414,
+  "tout": 90,
+  "prompt_s": 0.449475208,
+  "gen_s": 2.281304792,
+  "load_s": 0.000532792
+ },
+ {
+  "h": "badgalriri",
+  "id": "E51",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "owned by: Rihanna"
+  },
+  "wall": 1.4160913750019972,
+  "tin": 313,
+  "tout": 48,
+  "prompt_s": 0.204796917,
+  "gen_s": 1.194899667,
+  "load_s": 0.000640375
+ },
+ {
+  "h": "badgalriri",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "Robyn Rihanna Fenty was born on February 20, 1988, in Saint Michael, Barbados. She is the daughter of Monica (n\u00e9e Braithwaite), an Afro-Guyanese accountant, and Ronald Fenty, a Barbadian warehouse supervisor of African, Irish, English, and Scottish descent."
+  },
+  "wall": 3.1165933750016848,
+  "tin": 406,
+  "tout": 110,
+  "prompt_s": 0.372834709,
+  "gen_s": 2.724084333,
+  "load_s": 0.003925709
+ },
+ {
+  "h": "badgalriri",
+  "id": "E35",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Belmond Ltd.",
+   "object": "Rihanna / Fenty Beauty",
+   "quote": "SEC filing (form 8-K, filed 2018-12-14) by Belmond Ltd. (CIK 0001115836) mentions \"Rihanna\" \"Fenty Beauty\"."
+  },
+  "wall": 2.761000958002114,
+  "tin": 349,
+  "tout": 99,
+  "prompt_s": 0.243566292,
+  "gen_s": 2.500816125,
+  "load_s": 0.000635625
+ },
+ {
+  "h": "badgalriri",
+  "id": "E13",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "Robyn Rihanna Fenty ( ree-AN-\u0259; born February 20, 1988) is a Barbadian singer, songwriter, businesswoman, and actress."
+  },
+  "wall": 2.187684167001862,
+  "tin": 353,
+  "tout": 77,
+  "prompt_s": 0.273323542,
+  "gen_s": 1.897804417,
+  "load_s": 0.000582958
+ },
+ {
+  "h": "badgalriri",
+  "id": "E47",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty..."
+  },
+  "wall": 1.8439809580013389,
+  "tin": 429,
+  "tout": 58,
+  "prompt_s": 0.359519666,
+  "gen_s": 1.4644795,
+  "load_s": 0.000773833
+ },
+ {
+  "h": "badgalriri",
+  "id": "E8",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.5863549999994575,
+  "tin": 301,
+  "tout": 57,
+  "prompt_s": 0.161629417,
+  "gen_s": 1.408621417,
+  "load_s": 0.000661958
+ },
+ {
+  "h": "badgalriri",
+  "id": "E3",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "Sep 30, 2025 \u00b7 Rihanna is Grammy-winning pop sensation known for the hit songs \"Umbrella,\" \"SOS,\" \"Diamonds,\" and \"Work.\""
+  },
+  "wall": 2.0212958340016485,
+  "tin": 310,
+  "tout": 78,
+  "prompt_s": 0.139380625,
+  "gen_s": 1.865843084,
+  "load_s": 0.00066675
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Charli D'Amelio",
+   "object": "Dunkin'",
+   "quote": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio and based on her \"go-to\" order called \"The Charli\" in September 2020."
+  },
+  "wall": 2.5497630840000056,
+  "tin": 426,
+  "tout": 85,
+  "prompt_s": 0.440776626,
+  "gen_s": 2.091928292,
+  "load_s": 0.000532709
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E22",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "equity_investor",
+   "subject": "Charli D'Amelio",
+   "object": "Lightricks",
+   "quote": "she and her family became brand ambassadors and advisors for software company Lightricks, under an equity deal."
+  },
+  "wall": 2.215476416000456,
+  "tin": 409,
+  "tout": 74,
+  "prompt_s": 0.360660292,
+  "gen_s": 1.837860375,
+  "load_s": 0.000518292
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E6",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Charli D'Amelio",
+   "object": "Dunkin'",
+   "quote": "orca enthusiast meg thee stallion fan i post on \u2026 Read more"
+  },
+  "wall": 1.738032082997961,
+  "tin": 320,
+  "tout": 61,
+  "prompt_s": 0.193858291,
+  "gen_s": 1.527825125,
+  "load_s": 0.000837708
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E30",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Dunkin'",
+   "object": "J. Lyons & Co.",
+   "quote": "In 1973, British food company J. Lyons & Co. purchased Baskin-Robbins from United Brands."
+  },
+  "wall": 1.903738417000568,
+  "tin": 345,
+  "tout": 68,
+  "prompt_s": 0.201301625,
+  "gen_s": 1.682560125,
+  "load_s": 0.000991458
+ },
+ {
+  "h": "cristiano",
+  "id": "E36",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "RSE Archive, LLC (REAES)",
+   "object": "Cristiano Ronaldo",
+   "quote": "SEC EDGAR 1-A POS RSE Archive, LLC (REAES) (CIK 0001768126): SEC filing (form 1-A POS, filed 2021-09-21) by RSE Archive, LLC (REAES) (CIK 0001768126) mentions \"Cristiano Ronaldo\" \"Nike\"."
+  },
+  "wall": 3.705733375001728,
+  "tin": 359,
+  "tout": 134,
+  "prompt_s": 0.317384666,
+  "gen_s": 3.371613333,
+  "load_s": 0.00052675
+ },
+ {
+  "h": "cristiano",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Collectable Sports Assets, LLC",
+   "object": "Cristiano Ronaldo",
+   "quote": "SEC EDGAR 1-A POS Collectable Sports Assets, LLC (CIK 0001804446): SEC filing (form 1-A POS, filed 2021-10-26) by Collectable Sports Assets, LLC (CIK 0001804446) mentions \"Cristiano Ronaldo\" \"Nike\"."
+  },
+  "wall": 3.530909334000171,
+  "tin": 353,
+  "tout": 131,
+  "prompt_s": 0.271601625,
+  "gen_s": 3.240206,
+  "load_s": 0.000743958
+ },
+ {
+  "h": "cristiano",
+  "id": "E34",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "NIKE INC (NKE)",
+   "object": "Cristiano Ronaldo",
+   "quote": "SEC EDGAR 8-K NIKE INC (NKE) (CIK 0000320187): SEC filing (form 8-K, filed 2017-09-29) by NIKE INC (NKE) (CIK 0000320187) mentions \"Cristiano Ronaldo\" \"Nike\"."
+  },
+  "wall": 3.371722249998129,
+  "tin": 353,
+  "tout": 131,
+  "prompt_s": 0.250987791,
+  "gen_s": 3.104299542,
+  "load_s": 0.000694709
+ },
+ {
+  "h": "cristiano",
+  "id": "E49",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo",
+   "quote": "With over 60% of the players in the opening round wearing NIKE boots and scored by players in NIKE boots than all other brands combined, with Harry Cane and Cristiano Ronaldo leading the way."
+  },
+  "wall": 2.532689916999516,
+  "tin": 427,
+  "tout": 80,
+  "prompt_s": 0.426731667,
+  "gen_s": 2.088134542,
+  "load_s": 0.000544
+ },
+ {
+  "h": "cristiano",
+  "id": "E40",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Nike, Inc.",
+   "object": "Cristiano Ronaldo",
+   "quote": "Nike, originally known as Blue Ribbon Sports (BRS), was founded by University of Oregon track athlete Phil Knight and his coach, Bill Bowerman, on January 25, 1964."
+  },
+  "wall": 2.262681499996688,
+  "tin": 340,
+  "tout": 76,
+  "prompt_s": 0.272026958,
+  "gen_s": 1.972481292,
+  "load_s": 0.001137459
+ },
+ {
+  "h": "cristiano",
+  "id": "E28",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Cristiano Ronaldo",
+   "object": "Nike",
+   "quote": "Shop Nike Women's Black Friday styles. Use code BFRIDAY for up to 50% off select shoes, clothing and gear through 11/28."
+  },
+  "wall": 2.0702552090006066,
+  "tin": 306,
+  "tout": 74,
+  "prompt_s": 0.141021333,
+  "gen_s": 1.913356959,
+  "load_s": 0.000489875
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": "In December 2019, she launched her own online mail order coffee company, Chamberlain Coffee. She also has been an ambassador for Louis Vuitton since 2019 and Cartier since 2022."
+  },
+  "wall": 2.6657902499973716,
+  "tin": 365,
+  "tout": 92,
+  "prompt_s": 0.334912749,
+  "gen_s": 2.314611916,
+  "load_s": 0.000756708
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": "Towards the end of 2019, Chamberlain launched her own online mail order coffee company, Chamberlain Coffee."
+  },
+  "wall": 2.047467250002228,
+  "tin": 359,
+  "tout": 65,
+  "prompt_s": 0.315583375,
+  "gen_s": 1.715444875,
+  "load_s": 0.000606292
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E7",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Chamberlain Coffee Inc.",
+   "object": "Emma Chamberlain",
+   "quote": "SEC EDGAR D Chamberlain Coffee Inc. (CIK 0001982731): SEC filing (form D, filed 2023-07-17) by Chamberlain Coffee Inc. (CIK 0001982731) mentions \"Emma Chamberlain\"."
+  },
+  "wall": 3.1239706249980372,
+  "tin": 345,
+  "tout": 112,
+  "prompt_s": 0.253831375,
+  "gen_s": 2.853561083,
+  "load_s": 0.000570833
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E9",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Spotify Technology S.A.",
+   "object": "Emma Chamberlain",
+   "quote": "SEC EDGAR 6-K Spotify Technology S.A. (SPOT) (CIK 0001639920): SEC filing (form 6-K, filed 2023-01-31) by Spotify Technology S.A. (SPOT) (CIK 0001639920) mentions \"Emma Chamberlain\"."
+  },
+  "wall": 3.663124416998471,
+  "tin": 357,
+  "tout": 124,
+  "prompt_s": 0.259246918,
+  "gen_s": 3.38555175,
+  "load_s": 0.002276958
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Tanacon",
+   "quote": "In June 2018, Tana Mongeau invited Chamberlain to be a Featured Creator at Tanacon in Anaheim"
+  },
+  "wall": 1.6775603749993024,
+  "tin": 343,
+  "tout": 58,
+  "prompt_s": 0.232199541,
+  "gen_s": 1.428444708,
+  "load_s": 0.000601083
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E26",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Allure",
+   "quote": "Allure featured Chamberlain on the cover of its June/July 2020 issue."
+  },
+  "wall": 1.84493666599883,
+  "tin": 402,
+  "tout": 58,
+  "prompt_s": 0.331412958,
+  "gen_s": 1.495143666,
+  "load_s": 0.000812875
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E5",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": "By using this IS (which includes any device attached to this IS), you consent to the following conditions:"
+  },
+  "wall": 1.9277037080028094,
+  "tin": 289,
+  "tout": 66,
+  "prompt_s": 0.135898792,
+  "gen_s": 1.744961583,
+  "load_s": 0.000765792
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E2",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": "Email marketing built for your ecosystem | Emma:"
+  },
+  "wall": 1.5344026670027233,
+  "tin": 299,
+  "tout": 54,
+  "prompt_s": 0.128619833,
+  "gen_s": 1.3903095,
+  "load_s": 0.000614125
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E17",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos Tequila",
+   "quote": "In 2013, Clooney co-founded Casamigos Tequila with Rande Gerber and Michael Meldman."
+  },
+  "wall": 2.216844709000725,
+  "tin": 391,
+  "tout": 69,
+  "prompt_s": 0.399016042,
+  "gen_s": 1.799474333,
+  "load_s": 0.000605666
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E29",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "George Clooney",
+   "object": "Diageo",
+   "quote": "owned by: Diageo; founded by: George Clooney"
+  },
+  "wall": 1.7741275419975864,
+  "tin": 292,
+  "tout": 58,
+  "prompt_s": 0.192173625,
+  "gen_s": 1.564559209,
+  "load_s": 0.000600625
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E26",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney, Rande Gerber and Mike Meldman."
+  },
+  "wall": 2.1067262920005305,
+  "tin": 315,
+  "tout": 71,
+  "prompt_s": 0.324214,
+  "gen_s": 1.766341125,
+  "load_s": 0.000902833
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E22",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founded_by",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney"
+  },
+  "wall": 1.9394154170004185,
+  "tin": 298,
+  "tout": 69,
+  "prompt_s": 0.148598958,
+  "gen_s": 1.77393525,
+  "load_s": 0.000916625
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E31",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "DIAGEO PLC",
+   "object": "George Clooney",
+   "quote": "SEC EDGAR 6-K DIAGEO PLC (DEO, DGEAF) (CIK 0000835403): SEC filing (form 6-K, filed 2017-09-01) by DIAGEO PLC (DEO, DGEAF) (CIK 0000835403) mentions \"George Clooney\" \"Casamigos\"."
+  },
+  "wall": 3.924932833000639,
+  "tin": 368,
+  "tout": 139,
+  "prompt_s": 0.284375708,
+  "gen_s": 3.623283083,
+  "load_s": 0.000515167
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "FRESH PROMISE FOODS, INC.",
+   "object": "George Clooney",
+   "quote": "SEC EDGAR 8-K/A FRESH PROMISE FOODS, INC. (CIK 0001058330): SEC filing (form 8-K/A, filed 2020-11-12) by FRESH PROMISE FOODS, INC. (CIK 0001058330) mentions \"George Clooney\" \"Casamigos\"."
+  },
+  "wall": 3.8150503750002827,
+  "tin": 364,
+  "tout": 134,
+  "prompt_s": 0.348357124,
+  "gen_s": 3.441694875,
+  "load_s": 0.000786083
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E10",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.9721656250003434,
+  "tin": 305,
+  "tout": 70,
+  "prompt_s": 0.146763,
+  "gen_s": 1.80816025,
+  "load_s": 0.000817334
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "After leaving ER, Clooney starred in commercially successful films including Wolfgang Petersen's disaster film The Perfect Storm (2000) which was a box office success."
+  },
+  "wall": 2.310658667000098,
+  "tin": 408,
+  "tout": 73,
+  "prompt_s": 0.418459833,
+  "gen_s": 1.873661792,
+  "load_s": 0.001371917
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "She is the founder and CEO of the lifestyle company Goop"
+  },
+  "wall": 1.780874665997544,
+  "tin": 389,
+  "tout": 54,
+  "prompt_s": 0.380867958,
+  "gen_s": 1.371393667,
+  "load_s": 0.000622
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E23",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop Kitchen",
+   "quote": "Founded by Gwyneth Paltrow"
+  },
+  "wall": 1.623838124996837,
+  "tin": 308,
+  "tout": 56,
+  "prompt_s": 0.215755,
+  "gen_s": 1.390485792,
+  "load_s": 0.001053583
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E30",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Goop",
+   "object": "Gwyneth Paltrow",
+   "quote": "Wikipedia: Goop (company):"
+  },
+  "wall": 1.70219808299953,
+  "tin": 356,
+  "tout": 55,
+  "prompt_s": 0.24454725,
+  "gen_s": 1.439113584,
+  "load_s": 0.001009958
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E24",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "Listen now on the goop podcast. in pursuit of beauty, style, wellness, and the ideas that expand how we live. curated by gwyneth"
+  },
+  "wall": 2.193692999997438,
+  "tin": 303,
+  "tout": 78,
+  "prompt_s": 0.143277084,
+  "gen_s": 2.032087458,
+  "load_s": 0.001339083
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "Goop was founded in Paltrow's home in London"
+  },
+  "wall": 1.9002819169982104,
+  "tin": 401,
+  "tout": 59,
+  "prompt_s": 0.31491125,
+  "gen_s": 1.567048167,
+  "load_s": 0.001082834
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E22",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow."
+  },
+  "wall": 1.9054767499983427,
+  "tin": 301,
+  "tout": 67,
+  "prompt_s": 0.132976709,
+  "gen_s": 1.755649542,
+  "load_s": 0.000745
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E33",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "In 2015, Paltrow stated that she wanted Goop to \"be its own stand-alone brand\"."
+  },
+  "wall": 1.9756399590005458,
+  "tin": 426,
+  "tout": 60,
+  "prompt_s": 0.388421125,
+  "gen_s": 1.570064166,
+  "load_s": 0.00065775
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "After becoming a parent in 2004, Paltrow reduced her acting workload by making intermittent appearances in films such as Two Lovers (2008), Country Strong (2010), and Contagion (2011)."
+  },
+  "wall": 2.8301834160010912,
+  "tin": 427,
+  "tout": 94,
+  "prompt_s": 0.374948708,
+  "gen_s": 2.436254625,
+  "load_s": 0.0005645
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E20",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "All Rights Reserved. goop\u00ae is a registered trademark of Goop, Inc."
+  },
+  "wall": 1.8056840419994842,
+  "tin": 304,
+  "tout": 63,
+  "prompt_s": 0.151846208,
+  "gen_s": 1.634919792,
+  "load_s": 0.001365042
+ },
+ {
+  "h": "haileybieber",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "e.l.f. cosmetics",
+   "object": "Rhode",
+   "quote": "On May 28, 2025, e.l.f. cosmetics announced its acquisition of Rhode for $1 billion."
+  },
+  "wall": 2.227745457999845,
+  "tin": 405,
+  "tout": 68,
+  "prompt_s": 0.4168645,
+  "gen_s": 1.791503708,
+  "load_s": 0.000646084
+ },
+ {
+  "h": "haileybieber",
+  "id": "E27",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Hailey Bieber",
+   "object": "Rhode (brand)",
+   "quote": "HRBeauty LLC, d.b.a. rhode (stylized in all lowercase), is an American skincare brand founded by model and entrepreneur Hailey Bieber..."
+  },
+  "wall": 2.0441074580012355,
+  "tin": 354,
+  "tout": 71,
+  "prompt_s": 0.277354125,
+  "gen_s": 1.748615291,
+  "load_s": 0.000884458
+ },
+ {
+  "h": "haileybieber",
+  "id": "E32",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "quote": "One week following the launch, a fashion brand named Rhode co-founded by Purna Khatau and Phoebe Vickers filed a trademark infringement claim against Bieber, claiming her use of the name caused consumer confusion."
+  },
+  "wall": 2.284938249998959,
+  "tin": 321,
+  "tout": 80,
+  "prompt_s": 0.199065625,
+  "gen_s": 2.06008025,
+  "load_s": 0.000744417
+ },
+ {
+  "h": "haileybieber",
+  "id": "E29",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hailey Bieber",
+   "object": "Justin Bieber",
+   "quote": "In 2019, Hailey Bieber began conceptualizing a cosmetics brand and filed to trademark \"Bieber Beauty\". It was rejected, as her husband Justin Bieber had already trademarked the name in 2010."
+  },
+  "wall": 2.3676749170008407,
+  "tin": 313,
+  "tout": 86,
+  "prompt_s": 0.134957958,
+  "gen_s": 2.212733042,
+  "load_s": 0.0019445
+ },
+ {
+  "h": "haileybieber",
+  "id": "E10",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "quote": "Founder, Chief Creative Officer, and ..."
+  },
+  "wall": 1.4421479590018862,
+  "tin": 318,
+  "tout": 48,
+  "prompt_s": 0.213113624,
+  "gen_s": 1.211129584,
+  "load_s": 0.00060075
+ },
+ {
+  "h": "haileybieber",
+  "id": "E2",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "quote": "Founder, Chief Creative Officer"
+  },
+  "wall": 1.4037724580011854,
+  "tin": 316,
+  "tout": 46,
+  "prompt_s": 0.186884958,
+  "gen_s": 1.199704958,
+  "load_s": 0.000832708
+ },
+ {
+  "h": "haileybieber",
+  "id": "E37",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "quote": "Brand Collection ONLY AT SEPHORA NEW LIMITED EDITION 59 $58"
+  },
+  "wall": 1.8270999580017815,
+  "tin": 327,
+  "tout": 61,
+  "prompt_s": 0.194984208,
+  "gen_s": 1.614519958,
+  "load_s": 0.001013334
+ },
+ {
+  "h": "haileybieber",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "quote": ""
+  },
+  "wall": 1.269302125001559,
+  "tin": 379,
+  "tout": 31,
+  "prompt_s": 0.313550334,
+  "gen_s": 0.937926959,
+  "load_s": 0.000577166
+ },
+ {
+  "h": "hankgreen",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "@hankgreen",
+   "object": "Complexly",
+   "quote": "made with support from Complexly."
+  },
+  "wall": 1.3245297920002486,
+  "tin": 293,
+  "tout": 39,
+  "prompt_s": 0.247225625,
+  "gen_s": 1.057599166,
+  "load_s": 0.002018667
+ },
+ {
+  "h": "hankgreen",
+  "id": "E27",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "equity_investor",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "In February 2026, Complexly founders John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit"
+  },
+  "wall": 2.349436082997272,
+  "tin": 357,
+  "tout": 77,
+  "prompt_s": 0.335402,
+  "gen_s": 1.996966834,
+  "load_s": 0.000797583
+ },
+ {
+  "h": "hankgreen",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "The company's strengths in educational content has led to production funding from Google, PBS, and the Poetry Foundation, among other corporations and charitable foundations."
+  },
+  "wall": 2.23684329200114,
+  "tin": 325,
+  "tout": 68,
+  "prompt_s": 0.190062959,
+  "gen_s": 2.027652625,
+  "load_s": 0.001379
+ },
+ {
+  "h": "hankgreen",
+  "id": "E41",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "founded by: Hank Green"
+  },
+  "wall": 1.5205459170028917,
+  "tin": 280,
+  "tout": 51,
+  "prompt_s": 0.143928834,
+  "gen_s": 1.355086375,
+  "load_s": 0.001584125
+ },
+ {
+  "h": "hankgreen",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "Originally launched in 2015, this weekly podcast features Hank and John Green answering questions e-mailed by listeners, giving \"dubious\" advice and providing weekly news for the planet Mars and the 3rd-tier English football club AFC Wimbledon."
+  },
+  "wall": 2.3357797079988813,
+  "tin": 316,
+  "tout": 83,
+  "prompt_s": 0.148030791,
+  "gen_s": 2.168800542,
+  "load_s": 0.000621958
+ },
+ {
+  "h": "hankgreen",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "In January 2025, Ask Hank Anything was launched on the Complexly YouTube channel."
+  },
+  "wall": 1.9143497080003726,
+  "tin": 324,
+  "tout": 63,
+  "prompt_s": 0.2069065,
+  "gen_s": 1.689659417,
+  "load_s": 0.001338542
+ },
+ {
+  "h": "hankgreen",
+  "id": "E37",
+  "kind": "brand_page",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "nexpected. The channel covers scientific topics in a fun, accessible way."
+  },
+  "wall": 1.8178847910021432,
+  "tin": 363,
+  "tout": 58,
+  "prompt_s": 0.267617875,
+  "gen_s": 1.533175667,
+  "load_s": 0.000626541
+ },
+ {
+  "h": "hankgreen",
+  "id": "E40",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "Founded in 2012 by Hank and John Green"
+  },
+  "wall": 1.6707809580002504,
+  "tin": 367,
+  "tout": 52,
+  "prompt_s": 0.278171791,
+  "gen_s": 1.37501475,
+  "load_s": 0.000611792
+ },
+ {
+  "h": "hankgreen",
+  "id": "E22",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "Complexly is a nonprofit dedicated to creating trustworthy stuff that inspires curiosity and lowers barriers to knowledge-building."
+  },
+  "wall": 1.7957198330004758,
+  "tin": 285,
+  "tout": 63,
+  "prompt_s": 0.140249667,
+  "gen_s": 1.638245875,
+  "load_s": 0.000679541
+ },
+ {
+  "h": "hankgreen",
+  "id": "E3",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "TRI-CONTINENTAL CORP",
+   "object": "Hank Green",
+   "quote": "SEC EDGAR DEFA14A TRI-CONTINENTAL CORP (TY, TY-P) (CIK 0000099614): SEC filing (form DEFA14A, filed 2006-03-16) by TRI-CONTINENTAL CORP (TY, TY-P) (CIK 0000099614) mentions \"Hank Green\"."
+  },
+  "wall": 3.864721500001906,
+  "tin": 366,
+  "tout": 138,
+  "prompt_s": 0.264002709,
+  "gen_s": 3.548507083,
+  "load_s": 0.000571208
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "Andrew Huberman",
+   "object": "AG1",
+   "quote": "The Huberman Lab podcast has been sponsored by companies offering questionable products from the perspective of science-based medicine, including AG1 (formerly Athletic Greens)."
+  },
+  "wall": 2.0180285419992288,
+  "tin": 372,
+  "tout": 68,
+  "prompt_s": 0.316280876,
+  "gen_s": 1.682546292,
+  "load_s": 0.000715875
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E19",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "affiliate",
+   "subject": "AG1",
+   "object": "Andrew Huberman",
+   "quote": "It uses affiliate marketing to give content creators a cut of sales referred by them."
+  },
+  "wall": 1.8200000420001743,
+  "tin": 351,
+  "tout": 59,
+  "prompt_s": 0.247052208,
+  "gen_s": 1.554633458,
+  "load_s": 0.000543041
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E20",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "AG1",
+   "object": "Andrew Huberman",
+   "quote": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman."
+  },
+  "wall": 1.7362137920026726,
+  "tin": 315,
+  "tout": 59,
+  "prompt_s": 0.188833,
+  "gen_s": 1.52977925,
+  "load_s": 0.0006785
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E10",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Andrew Huberman",
+   "object": "AG1",
+   "quote": "In 2021, Huberman launched the Huberman Lab podcast. In the same year, Huberman and Mohr co-founded Scicomm Media to produce science-related content."
+  },
+  "wall": 2.415264625000418,
+  "tin": 416,
+  "tout": 76,
+  "prompt_s": 0.39773575,
+  "gen_s": 1.999527791,
+  "load_s": 0.00069925
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E4",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Andrew Huberman",
+   "object": "AG1",
+   "quote": "Creator: Andrew Huberman (@hubermanlab)"
+  },
+  "wall": 1.7097536660003243,
+  "tin": 313,
+  "tout": 53,
+  "prompt_s": 0.197006291,
+  "gen_s": 1.495233959,
+  "load_s": 0.001605833
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "In 2011, Alba co-founded the Honest Company, a consumer goods company that sells baby, personal, and household products."
+  },
+  "wall": 2.124514209001063,
+  "tin": 370,
+  "tout": 68,
+  "prompt_s": 0.316502833,
+  "gen_s": 1.788709458,
+  "load_s": 0.000920291
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E26",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "The Honest Company, Inc.",
+   "object": "Jessica Alba",
+   "quote": "The Honest Company, Inc. is an American digital-first consumer goods company, based in Los Angeles and founded by actress Jessica Alba..."
+  },
+  "wall": 2.551380959001108,
+  "tin": 409,
+  "tout": 67,
+  "prompt_s": 0.386585709,
+  "gen_s": 2.142988208,
+  "load_s": 0.001737334
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E33",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "In April 2024, Alba stepped down from her role as Chief Creative Officer, a leadership change that led to the removal of her name and likeness from certain packaging and a short-term market reaction in the company's shares."
+  },
+  "wall": 2.8214158329974452,
+  "tin": 314,
+  "tout": 85,
+  "prompt_s": 0.237945291,
+  "gen_s": 2.488078584,
+  "load_s": 0.003454792
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "In January 2012, Alba and business partner Christopher Gavigan launched the Honest Company..."
+  },
+  "wall": 1.8685877909992996,
+  "tin": 322,
+  "tout": 61,
+  "prompt_s": 0.217081292,
+  "gen_s": 1.632108125,
+  "load_s": 0.000959167
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E25",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Honest Company, Inc.",
+   "object": "Jessica Alba",
+   "quote": "SEC EDGAR DEFA14A Honest Company, Inc. (HNST) (CIK 0001530979): SEC filing (form DEFA14A, filed 2024-04-10) by Honest Company, Inc. (HNST) (CIK 0001530979) mentions \"Jessica Alba\" \"Honest Company\"."
+  },
+  "wall": 3.9116009589997702,
+  "tin": 364,
+  "tout": 131,
+  "prompt_s": 0.313081501,
+  "gen_s": 3.576474708,
+  "load_s": 0.0012055
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E17",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "Unlike the first film, A Dame to Kill For was a commercial failure, grossing US$39 million against its US$65 million production budget, and received mixed reviews from film critics. Variety felt it was a \"la"
+  },
+  "wall": 2.7792149169981712,
+  "tin": 411,
+  "tout": 86,
+  "prompt_s": 0.420710792,
+  "gen_s": 2.33940175,
+  "load_s": 0.000712
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "In 1998, she appeared as Melissa Hauer in a first-season episode of the Steven Bochco crime drama Brooklyn South..."
+  },
+  "wall": 2.099348583000392,
+  "tin": 410,
+  "tout": 66,
+  "prompt_s": 0.319687124,
+  "gen_s": 1.761179625,
+  "load_s": 0.00082375
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E24",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "Dec 6, 2026 \u00b7 Adjective honest (comparative more honest or (nonstandard) honester, superlative most honest or (nonstandard) \u2026"
+  },
+  "wall": 2.1651454999991984,
+  "tin": 309,
+  "tout": 77,
+  "prompt_s": 0.145468708,
+  "gen_s": 2.002452625,
+  "load_s": 0.000627625
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "The Honest Company",
+   "object": "Jessica Alba",
+   "quote": "In October 2017, The Honest Company closed a series E round of funding."
+  },
+  "wall": 1.7414479589970142,
+  "tin": 344,
+  "tout": 57,
+  "prompt_s": 0.213978208,
+  "gen_s": 1.509811791,
+  "load_s": 0.000648333
+ },
+ {
+  "h": "joerogan",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Spotify",
+   "object": "The Joe Rogan Experience",
+   "quote": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million."
+  },
+  "wall": 2.226131666000583,
+  "tin": 391,
+  "tout": 68,
+  "prompt_s": 0.378586043,
+  "gen_s": 1.8294425,
+  "load_s": 0.000621583
+ },
+ {
+  "h": "joerogan",
+  "id": "E21",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Joe Rogan",
+   "object": "Onnit",
+   "quote": "In 1994, Rogan relocated to Los Angeles, and shortly thereafter had his first national television spot on the MTV comedy show Half-Hour Comedy Hour."
+  },
+  "wall": 2.1809062079992145,
+  "tin": 403,
+  "tout": 65,
+  "prompt_s": 0.411018292,
+  "gen_s": 1.752698458,
+  "load_s": 0.000556959
+ },
+ {
+  "h": "joerogan",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Joe Rogan",
+   "object": "Onnit",
+   "quote": "Rogan participated in Little League Baseball and developed an interest in martial arts in his early teens."
+  },
+  "wall": 1.7119910000001255,
+  "tin": 405,
+  "tout": 50,
+  "prompt_s": 0.386836417,
+  "gen_s": 1.308010875,
+  "load_s": 0.000612417
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "@johnnyharris",
+   "object": "Surfshark",
+   "quote": "brought to you by Surfshark"
+  },
+  "wall": 1.753297957999166,
+  "tin": 299,
+  "tout": 56,
+  "prompt_s": 0.194152458,
+  "gen_s": 1.542437375,
+  "load_s": 0.00066075
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E2",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Johnny Harris",
+   "object": "Surfshark",
+   "quote": "The creator's own transcript contains: \"use code JOHNNY\" (code: JOHNNY)"
+  },
+  "wall": 1.637976959002117,
+  "tin": 298,
+  "tout": 55,
+  "prompt_s": 0.2082935,
+  "gen_s": 1.413243125,
+  "load_s": 0.001153417
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E31",
+  "kind": "discount_probe",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Johnny Harris",
+   "object": "Surfshark",
+   "quote": "A probe cannot show who is paid; a 200/redirect with a discount cookie only shows the code works on a Shopify-style store."
+  },
+  "wall": 2.079033750000235,
+  "tin": 353,
+  "tout": 69,
+  "prompt_s": 0.287558209,
+  "gen_s": 1.771777042,
+  "load_s": 0.000791375
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E30",
+  "kind": "brand_page_checked",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Johnny Harris",
+   "object": "Surfshark",
+   "quote": "Fetched https://surfshark.com/; no mention of Johnny Harris."
+  },
+  "wall": 1.7674860000006447,
+  "tin": 289,
+  "tout": 60,
+  "prompt_s": 0.15029025,
+  "gen_s": 1.599960292,
+  "load_s": 0.000601375
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Johnny Harris",
+   "object": "Surfshark",
+   "quote": "In 2019 Surfshark conducted research evaluating the Digital Quality of Life (DQL) and wellbeing of online users."
+  },
+  "wall": 2.129269707998901,
+  "tin": 381,
+  "tout": 71,
+  "prompt_s": 0.33256,
+  "gen_s": 1.780120542,
+  "load_s": 0.000569541
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E8",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Johnny Harris",
+   "object": "Surfshark",
+   "quote": "Here's Johnny - YouTube: We played GTA 6 For the First time.... Read more"
+  },
+  "wall": 1.7772700829991663,
+  "tin": 280,
+  "tout": 58,
+  "prompt_s": 0.269801834,
+  "gen_s": 1.488457,
+  "load_s": 0.000908167
+ },
+ {
+  "h": "kevinhart",
+  "id": "E39",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "Sirius XM Holdings Inc.",
+   "object": "Kevin Hart",
+   "quote": "In the first quarter of 2023, the company signed a new multi-year deal with global superstar Kevin Hart and his entertainment company Hartbeat which will see the continuation of Kevin Hart's Laugh Out Loud Radio and the expansion of the popular podcast Gold Minds with Kevin Hart."
+  },
+  "wall": 3.0658755410004233,
+  "tin": 413,
+  "tout": 97,
+  "prompt_s": 0.420148833,
+  "gen_s": 2.612496041,
+  "load_s": 0.000902833
+ },
+ {
+  "h": "kevinhart",
+  "id": "E41",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I LP",
+   "quote": "MANAGING PARTNER OF THE ISSUER KEVIN HART"
+  },
+  "wall": 1.9565879580004548,
+  "tin": 502,
+  "tout": 54,
+  "prompt_s": 0.584073624,
+  "gen_s": 1.350751833,
+  "load_s": 0.001162625
+ },
+ {
+  "h": "kevinhart",
+  "id": "E40",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I LP",
+   "quote": "MANAGING PARTNER OF THE ISSUER KEVIN HART"
+  },
+  "wall": 1.981440333998762,
+  "tin": 534,
+  "tout": 54,
+  "prompt_s": 0.590811375,
+  "gen_s": 1.373519667,
+  "load_s": 0.000904291
+ },
+ {
+  "h": "kevinhart",
+  "id": "E35",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart",
+   "quote": "SEC EDGAR D/A HARTBEAT VENTURES I, LP (CIK 0001950228): SEC filing (form D/A, filed 2024-01-29) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\"."
+  },
+  "wall": 3.879712833000667,
+  "tin": 358,
+  "tout": 138,
+  "prompt_s": 0.315533709,
+  "gen_s": 3.546739458,
+  "load_s": 0.000702417
+ },
+ {
+  "h": "kevinhart",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat",
+   "quote": "In 2014, Hart starred as Ben in Ride Along, opposite Ice Cube. The film received generally negative reviews from critics, but was a major box office success."
+  },
+  "wall": 2.283599750000576,
+  "tin": 417,
+  "tout": 74,
+  "prompt_s": 0.37840725,
+  "gen_s": 1.888874042,
+  "load_s": 0.000707083
+ },
+ {
+  "h": "kevinhart",
+  "id": "E36",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart",
+   "quote": "SEC EDGAR D HARTBEAT VENTURES I, LP (CIK 0001950228): SEC filing (form D, filed 2022-10-17) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\"."
+  },
+  "wall": 3.3961480830002984,
+  "tin": 356,
+  "tout": 124,
+  "prompt_s": 0.276367209,
+  "gen_s": 3.100304584,
+  "load_s": 0.001106917
+ },
+ {
+  "h": "kevinhart",
+  "id": "E10",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": null,
+  "wall": 4.657381667002483,
+  "tin": 477,
+  "tout": 160,
+  "prompt_s": 0.522265209,
+  "gen_s": 4.11643525,
+  "load_s": 0.000642042
+ },
+ {
+  "h": "kevinhart",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Hart",
+   "object": "Hartbeat",
+   "quote": "Hart has aggressively expanded LOL's reach since its founding, securing partnership deals with PlutoTV, Roku, Snap, Facebook, Peacock, and YouTube."
+  },
+  "wall": 1.9339750409999397,
+  "tin": 348,
+  "tout": 65,
+  "prompt_s": 0.218881334,
+  "gen_s": 1.696680958,
+  "load_s": 0.001283291
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": "She founded the shaping underwear and foundation garment company Skims in 2019, which was valued at $5 billion in November 2025."
+  },
+  "wall": 2.359463583001343,
+  "tin": 436,
+  "tout": 70,
+  "prompt_s": 0.491941,
+  "gen_s": 1.84761775,
+  "load_s": 0.000937458
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E35",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": "SKIMS is an American shapewear and clothing brand co-founded by Kim Kardashian and Jens Grede."
+  },
+  "wall": 1.8008671249990584,
+  "tin": 303,
+  "tout": 60,
+  "prompt_s": 0.222399917,
+  "gen_s": 1.562558417,
+  "load_s": 0.000602291
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E45",
+  "kind": "fetched_article",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": "Kim has also launched multiple successful businesses, including her own makeup line, KKW Beauty, and Skims, a shapewear and underwear line."
+  },
+  "wall": 2.44235745900005,
+  "tin": 399,
+  "tout": 75,
+  "prompt_s": 0.348168542,
+  "gen_s": 2.077074584,
+  "load_s": 0.000669875
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E34",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Bright Lights Acquisition Corp.",
+   "object": "Kim Kardashian",
+   "quote": "SEC EDGAR 425 Bright Lights Acquisition Corp. (CIK 0001827328): SEC filing (form 425, filed 2021-11-23) by Bright Lights Acquisition Corp. (CIK 0001827328) mentions \"Kim Kardashian\" \"SKIMS\"."
+  },
+  "wall": 3.6890185000011115,
+  "tin": 352,
+  "tout": 124,
+  "prompt_s": 0.271091708,
+  "gen_s": 3.400155334,
+  "load_s": 0.00096
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Global-E Online Ltd.",
+   "object": "Kim Kardashian",
+   "quote": "SEC EDGAR 6-K Global-E Online Ltd. (GLBE) (CIK 0001835963): SEC filing (form 6-K, filed 2021-06-03) by Global-E Online Ltd. (GLBE) (CIK 0001835963) mentions \"Kim Kardashian\" \"SKIMS\"."
+  },
+  "wall": 3.71893291699962,
+  "tin": 358,
+  "tout": 130,
+  "prompt_s": 0.291190583,
+  "gen_s": 3.405743834,
+  "load_s": 0.000568666
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E41",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Kim Kardashian",
+   "object": "Skims",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede."
+  },
+  "wall": 1.895303667002736,
+  "tin": 355,
+  "tout": 60,
+  "prompt_s": 0.277396583,
+  "gen_s": 1.560563375,
+  "load_s": 0.000605583
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E37",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kanye West",
+   "object": "SKIMS",
+   "quote": "Kardashian's then-husband Kanye West was credited as being her \"Ghost Creative Director\" and for creating the company's logo."
+  },
+  "wall": 2.074649458001659,
+  "tin": 327,
+  "tout": 70,
+  "prompt_s": 0.205081124,
+  "gen_s": 1.851431125,
+  "load_s": 0.001049209
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E8",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.7915154170004826,
+  "tin": 300,
+  "tout": 62,
+  "prompt_s": 0.141982624,
+  "gen_s": 1.631515166,
+  "load_s": 0.0024025
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E11",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "GLU MOBILE INC",
+   "object": "Kim Kardashian",
+   "quote": "SEC EDGAR 10-Q GLU MOBILE INC (CIK 0001366246): SEC filing (form 10-Q, filed 2016-11-09) by GLU MOBILE INC (CIK 0001366246) mentions \"Kim Kardashian\"."
+  },
+  "wall": 3.2583358340016275,
+  "tin": 348,
+  "tout": 116,
+  "prompt_s": 0.208256792,
+  "gen_s": 3.032418833,
+  "load_s": 0.00076
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "@kourtneykardash",
+   "object": "Lemme",
+   "quote": "The creator's own transcript contains: \"use code KOURT\" (code: KOURT)"
+  },
+  "wall": 1.7327368340011162,
+  "tin": 299,
+  "tout": 57,
+  "prompt_s": 0.211061875,
+  "gen_s": 1.504510625,
+  "load_s": 0.0007645
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "quote": "Kourtney launched her own website called Poosh in early 2019, and a new health brand Lemme in 2022."
+  },
+  "wall": 2.2196913749976375,
+  "tin": 346,
+  "tout": 74,
+  "prompt_s": 0.255679043,
+  "gen_s": 1.944167667,
+  "load_s": 0.000550542
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E35",
+  "kind": "fetched_article",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "acquired_by",
+   "subject": "The Quality Group",
+   "object": "Kourtney Kardashian",
+   "quote": "Kourtney Kardashian's Lemme supplement company was acquired by The Quality Group for $1 billion"
+  },
+  "wall": 2.042949332997523,
+  "tin": 423,
+  "tout": 62,
+  "prompt_s": 0.410018043,
+  "gen_s": 1.613203209,
+  "load_s": 0.000820875
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E4",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme"
+  },
+  "wall": 1.8177863329983666,
+  "tin": 304,
+  "tout": 63,
+  "prompt_s": 0.150959042,
+  "gen_s": 1.648464458,
+  "load_s": 0.00058025
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E3",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kourtney Kardashian Barker",
+   "object": "Lemme",
+   "quote": "@poosh @lemme"
+  },
+  "wall": 1.2445829999996931,
+  "tin": 321,
+  "tout": 38,
+  "prompt_s": 0.196208542,
+  "gen_s": 1.031548875,
+  "load_s": 0.000762208
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kris Jenner",
+   "object": "Ryan Seacrest",
+   "quote": "Kris Jenner met with Ryan Seacrest to pursue a reality television show based on her family."
+  },
+  "wall": 1.7510213330024271,
+  "tin": 405,
+  "tout": 53,
+  "prompt_s": 0.368170417,
+  "gen_s": 1.364990041,
+  "load_s": 0.000935209
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E11",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "BOLDFACE GROUP, INC.",
+   "object": "Kourtney Kardashian",
+   "quote": "SEC EDGAR 10-K BOLDFACE GROUP, INC. (CIK 0001423107): SEC filing (form 10-K, filed 2013-10-15) by BOLDFACE GROUP, INC. (CIK 0001423107) mentions \"Kourtney Kardashian\"."
+  },
+  "wall": 3.624328207999497,
+  "tin": 357,
+  "tout": 119,
+  "prompt_s": 0.262903667,
+  "gen_s": 3.341501084,
+  "load_s": 0.000601167
+ },
+ {
+  "h": "ksi",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "quote": "He is a co-founder and former member of YouTube group the Sidemen, the co-founder of Misfits Boxing and co-owner of several businesses, including Prime Hydration and Lunchly."
+  },
+  "wall": 2.4652170830013347,
+  "tin": 382,
+  "tout": 77,
+  "prompt_s": 0.345062876,
+  "gen_s": 2.103355125,
+  "load_s": 0.000519666
+ },
+ {
+  "h": "ksi",
+  "id": "E27",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "Lunchly",
+   "quote": "The product was announced to the public by KSI, Logan Paul, and MrBeast as a collaboration on September 16, 2024..."
+  },
+  "wall": 2.423356875002355,
+  "tin": 388,
+  "tout": 76,
+  "prompt_s": 0.396102001,
+  "gen_s": 2.006917625,
+  "load_s": 0.000615875
+ },
+ {
+  "h": "ksi",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rosanna Pansino",
+   "object": "Lunchly",
+   "quote": "Reviewing the product in October 2024, YouTuber Rosanna Pansino reported finding mold growing on the cheese in a packet of \"The Pizza\" variety."
+  },
+  "wall": 2.4328610000011395,
+  "tin": 347,
+  "tout": 83,
+  "prompt_s": 0.276664126,
+  "gen_s": 2.138425625,
+  "load_s": 0.001115292
+ },
+ {
+  "h": "ksi",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "quote": "Creating hip-hop music as early as 2011, he first achieved commercial success with \"Lamborghini\" (featuring P Money) in 2015."
+  },
+  "wall": 2.5580734169998323,
+  "tin": 419,
+  "tout": 80,
+  "prompt_s": 0.380859626,
+  "gen_s": 2.159888334,
+  "load_s": 0.000561625
+ },
+ {
+  "h": "ksi",
+  "id": "E5",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "KSI",
+   "object": "@daggersfcofficial",
+   "quote": "Co-owner @daggersfcofficial Found @drinkprime @lunchly"
+  },
+  "wall": 1.8346983330011426,
+  "tin": 315,
+  "tout": 59,
+  "prompt_s": 0.225119667,
+  "gen_s": 1.592011208,
+  "load_s": 0.000688625
+ },
+ {
+  "h": "ksi",
+  "id": "E2",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "quote": "Snippet [creator_sponsors] KSI Auto Parts | Auto Body Collision Parts:"
+  },
+  "wall": 1.7221999169996707,
+  "tin": 298,
+  "tout": 54,
+  "prompt_s": 0.414013416,
+  "gen_s": 1.291103542,
+  "load_s": 0.000616833
+ },
+ {
+  "h": "ksi",
+  "id": "E3",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "quote": "Can Zlatan Beat KSI at FC 27? KSI Revisits His Greatest Pranks!"
+  },
+  "wall": 1.7496805410009983,
+  "tin": 285,
+  "tout": 60,
+  "prompt_s": 0.130558,
+  "gen_s": 1.601895417,
+  "load_s": 0.001103833
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kylie Kristen Jenner",
+   "object": "Kylie Cosmetics",
+   "quote": "She is the founder and owner of the cosmetics company Kylie Cosmetics."
+  },
+  "wall": 1.7848515000005136,
+  "tin": 365,
+  "tout": 55,
+  "prompt_s": 0.314289542,
+  "gen_s": 1.449578917,
+  "load_s": 0.000856208
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E22",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics, LLC",
+   "quote": "Kylie Cosmetics, LLC is an American cosmetics company founded by Kylie Jenner."
+  },
+  "wall": 1.6039298339965171,
+  "tin": 334,
+  "tout": 51,
+  "prompt_s": 0.271073751,
+  "gen_s": 1.31605625,
+  "load_s": 0.000665292
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E23",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Coty",
+   "object": "Kylie Cosmetics",
+   "quote": "Coty bought a 51% controlling stake in the company for $600 million in November 2019 valuing the company at approximately $1.2 billion."
+  },
+  "wall": 2.341378375000204,
+  "tin": 373,
+  "tout": 78,
+  "prompt_s": 0.290409708,
+  "gen_s": 2.02662775,
+  "load_s": 0.000978209
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E33",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Kylie Cosmetics",
+   "object": "Coty",
+   "quote": "owned by: Coty; parent organization: Coty"
+  },
+  "wall": 1.7036884160006593,
+  "tin": 313,
+  "tout": 57,
+  "prompt_s": 0.206367124,
+  "gen_s": 1.475954834,
+  "load_s": 0.000849125
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kylie Jenner",
+   "object": "Lemme",
+   "quote": "In February 2026, Jenner collaborated with Kourtney Kardashian Barker's wellness brand Lemme on the release of Lemme x Kylie Cosmetics Skin Glaze Gummies"
+  },
+  "wall": 1.892385541999829,
+  "tin": 318,
+  "tout": 67,
+  "prompt_s": 0.151705208,
+  "gen_s": 1.722106125,
+  "load_s": 0.001403375
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Kylie Jenner",
+   "object": "Kris Jenner",
+   "quote": "On mother's day 2018, Kylie Cosmetics launched makeup line called Kris Cosmetics, in collaboration with her mother Kris Jenner."
+  },
+  "wall": 2.2466368339992187,
+  "tin": 373,
+  "tout": 70,
+  "prompt_s": 0.282202833,
+  "gen_s": 1.947099125,
+  "load_s": 0.001003709
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kylie Jenner",
+   "object": "KKW Beauty",
+   "quote": "In April 2019, Jenner and her half-sister Kim Kardashian's KKW Beauty teamed up to launch a new fragrance."
+  },
+  "wall": 2.1248177499983285,
+  "tin": 399,
+  "tout": 67,
+  "prompt_s": 0.336275167,
+  "gen_s": 1.769638125,
+  "load_s": 0.000579875
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E29",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics",
+   "quote": "In the April 2018 release of the Kourt X Kylie Collection, Kylie Cosmetics included eyeshadow palettes with brand new plastic packaging rather than the traditional cardboard packaging."
+  },
+  "wall": 2.2737783749980736,
+  "tin": 305,
+  "tout": 78,
+  "prompt_s": 0.156119291,
+  "gen_s": 2.09917625,
+  "load_s": 0.001498625
+ },
+ {
+  "h": "lewishamilton",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Lewis Hamilton",
+   "object": "Almave",
+   "quote": "Lewis Carl Davidson Hamilton was born on 7 January 1985 in Stevenage, Hertfordshire. His father, Anthony Hamilton, is of Afro-Grenadian descent, while his mother, Carmen Larbalestier, is White British from Birmingham, making him mixed-race."
+  },
+  "wall": 3.1123192089980876,
+  "tin": 389,
+  "tout": 98,
+  "prompt_s": 0.410599043,
+  "gen_s": 2.684690833,
+  "load_s": 0.000739209
+ },
+ {
+  "h": "lewishamilton",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Lewis Hamilton",
+   "object": "Almave",
+   "quote": "Hamilton's maiden season in Formula One saw him partner two-time defending World Drivers' Champion Fernando Alonso at McLaren."
+  },
+  "wall": 2.1031748749992403,
+  "tin": 392,
+  "tout": 60,
+  "prompt_s": 0.438137167,
+  "gen_s": 1.649264459,
+  "load_s": 0.000580375
+ },
+ {
+  "h": "lexfridman",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "@lexfridman",
+   "object": "Eight Sleep",
+   "quote": "brought to you by Eight Sleep"
+  },
+  "wall": 1.6620600410024053,
+  "tin": 297,
+  "tout": 53,
+  "prompt_s": 0.205315293,
+  "gen_s": 1.438395625,
+  "load_s": 0.000543459
+ },
+ {
+  "h": "lexfridman",
+  "id": "E12",
+  "kind": "brand_partner",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Lex Fridman",
+   "object": "Eight Sleep",
+   "quote": "8 (eight) is the natural number following 7 and preceding 9."
+  },
+  "wall": 1.5546932079996623,
+  "tin": 281,
+  "tout": 54,
+  "prompt_s": 0.141844166,
+  "gen_s": 1.396657625,
+  "load_s": 0.000919875
+ },
+ {
+  "h": "lexfridman",
+  "id": "E17",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Lex Fridman",
+   "object": "Spring Air Company",
+   "quote": "Wikipedia: Spring Air Company is a mattress company based in the United States. It was founded in Chicago in 1926 when Francis Karr patented a mattress design with free-end coils."
+  },
+  "wall": 2.37602862499989,
+  "tin": 372,
+  "tout": 83,
+  "prompt_s": 0.293038,
+  "gen_s": 2.066774,
+  "load_s": 0.000467958
+ },
+ {
+  "h": "loganpaul",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Logan Alexander Paul",
+   "object": "beverage company Prime",
+   "quote": "He is the co-founder of beverage company Prime and snack brand Lunchly."
+  },
+  "wall": 2.024404332998529,
+  "tin": 413,
+  "tout": 58,
+  "prompt_s": 0.414495666,
+  "gen_s": 1.588759917,
+  "load_s": 0.001598292
+ },
+ {
+  "h": "loganpaul",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration, LLC",
+   "quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji"
+  },
+  "wall": 1.9823566659979406,
+  "tin": 321,
+  "tout": 68,
+  "prompt_s": 0.212287792,
+  "gen_s": 1.753263667,
+  "load_s": 0.000954333
+ },
+ {
+  "h": "loganpaul",
+  "id": "E36",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Congo Brands",
+   "object": "Prime Hydration, LLC",
+   "quote": "Prime Hydration, LLC is affiliated with Congo Brands"
+  },
+  "wall": 1.7753457910002908,
+  "tin": 349,
+  "tout": 58,
+  "prompt_s": 0.266921125,
+  "gen_s": 1.491984292,
+  "load_s": 0.000795209
+ },
+ {
+  "h": "loganpaul",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Wells Fargo Commercial Mortgage Trust 2019-C53",
+   "object": "Logan Paul",
+   "quote": "SEC filing (form FWP, filed 2019-10-15) by Wells Fargo Commercial Mortgage Trust 2019-C53 (CIK 0001789356), WELLS FARGO COMMERCIAL MORTGAGE SECURITIES INC (CIK 0000850779) mentions \"Logan Paul\" \"Prime\"."
+  },
+  "wall": 4.124495457999728,
+  "tin": 406,
+  "tout": 146,
+  "prompt_s": 0.350608876,
+  "gen_s": 3.756467125,
+  "load_s": 0.000544084
+ },
+ {
+  "h": "loganpaul",
+  "id": "E42",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration",
+   "quote": "In April 2024, Prime became the first center-ring mat sponsor of WWE, for which Paul performs"
+  },
+  "wall": 1.6460970420012018,
+  "tin": 375,
+  "tout": 55,
+  "prompt_s": 0.27506125,
+  "gen_s": 1.353332042,
+  "load_s": 0.000580458
+ },
+ {
+  "h": "loganpaul",
+  "id": "E44",
+  "kind": "brand_page_checked",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "Prime Video",
+   "quote": "Fetched https://www.primevideo.com/; no mention of Logan Paul."
+  },
+  "wall": 1.7569462079991354,
+  "tin": 287,
+  "tout": 60,
+  "prompt_s": 0.127020083,
+  "gen_s": 1.611793208,
+  "load_s": 0.000554833
+ },
+ {
+  "h": "loganpaul",
+  "id": "E30",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "TKB Critical Technologies 1 (USCTF, USTWF) (CIK 0001860514), Wejo Group Ltd (CIK 0001864448)",
+   "object": "Logan Paul",
+   "quote": "SEC EDGAR 425 TKB Critical Technologies 1 (USCTF, USTWF) (CIK 0001860514), Wejo Group Ltd (CIK 0001864448) mentions \"Logan Paul\" \"Prime\"."
+  },
+  "wall": 4.343635332999838,
+  "tin": 405,
+  "tout": 155,
+  "prompt_s": 0.319009167,
+  "gen_s": 4.00707,
+  "load_s": 0.000635791
+ },
+ {
+  "h": "loganpaul",
+  "id": "E6",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration",
+   "quote": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.8543932080028753,
+  "tin": 300,
+  "tout": 64,
+  "prompt_s": 0.142027625,
+  "gen_s": 1.657727416,
+  "load_s": 0.00102575
+ },
+ {
+  "h": "loganpaul",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration",
+   "quote": "In September 2021, Paul released an NFT-based game called CryptoZoo..."
+  },
+  "wall": 1.860760957999446,
+  "tin": 395,
+  "tout": 58,
+  "prompt_s": 0.337113084,
+  "gen_s": 1.503690417,
+  "load_s": 0.000529917
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E42",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "Acenzia (Novo Integrated Sciences)",
+   "quote": "Co-Founded by multiple time Oscar-award nominee, Mark Wahlberg, and retail health and wellness executive, Tom Dowd, PI Nutrition offers honest, all-natural, and clean health and wellness products"
+  },
+  "wall": 2.7770806249973248,
+  "tin": 430,
+  "tout": 88,
+  "prompt_s": 0.447906375,
+  "gen_s": 2.311530459,
+  "load_s": 0.000664875
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E43",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Mark Wahlberg",
+   "object": "F45 Training Holdings Inc.",
+   "quote": "Provider is an internationally renowned actor... Company and Provider are referred to herein collectively as the \" Parties \"."
+  },
+  "wall": 2.480969999996887,
+  "tin": 460,
+  "tout": 73,
+  "prompt_s": 0.482951084,
+  "gen_s": 1.979667958,
+  "load_s": 0.000530417
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "F45 Training Holdings Inc.",
+   "object": "Mark Wahlberg",
+   "quote": "SEC EDGAR S-1 F45 Training Holdings Inc. (FXLV) (CIK 0001788717): SEC filing (form S-1, filed 2021-06-21) by F45 Training Holdings Inc. (FXLV) (CIK 0001788717) mentions "
+  },
+  "wall": 3.7208857080004236,
+  "tin": 363,
+  "tout": 129,
+  "prompt_s": 0.377411041,
+  "gen_s": 3.326233916,
+  "load_s": 0.000931417
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E7",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL",
+   "quote": "It's the main reason our Co-Founder, Mark Wahlberg, was so insistent on starting MUNICIPAL"
+  },
+  "wall": 1.9482051250015502,
+  "tin": 302,
+  "tout": 69,
+  "prompt_s": 0.201241666,
+  "gen_s": 1.729459,
+  "load_s": 0.00064425
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E41",
+  "kind": "brand_page_checked",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired",
+   "quote": "Fetched https://performancefoodservice.com/; no mention of Mark Wahlberg."
+  },
+  "wall": 1.7175513330003014,
+  "tin": 288,
+  "tout": 60,
+  "prompt_s": 0.125868542,
+  "gen_s": 1.575487,
+  "load_s": 0.000790125
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E31",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Novo Integrated Sciences, Inc.",
+   "object": "Mark Wahlberg",
+   "quote": "SEC EDGAR 8-K Novo Integrated Sciences, Inc. (NVOS) (CIK 0001138978): SEC filing (form 8-K, filed 2021-08-18) by Novo Integrated Sciences, Inc. (NVOS) (CIK 0001138978) mentions "
+  },
+  "wall": 3.724644375000935,
+  "tin": 361,
+  "tout": 127,
+  "prompt_s": 0.395316042,
+  "gen_s": 3.309336833,
+  "load_s": 0.000584125
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E30",
+  "kind": "brand_partner",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired",
+   "quote": "The meaning of PERFORMANCE is the execution of an action."
+  },
+  "wall": 1.5462975000009465,
+  "tin": 301,
+  "tout": 54,
+  "prompt_s": 0.154564875,
+  "gen_s": 1.376113292,
+  "load_s": 0.000594
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired",
+   "quote": "In 1990, Wahlberg began recording with dancers/rappers Scott Ross (Scottie Gee), Hector Barros (Hector the Booty Inspector), Anthony Thomas (Ashley Ace), and Terry Yancey (DJ-T) as Marky Mark and the Funky Bunch..."
+  },
+  "wall": 2.9572177919981186,
+  "tin": 416,
+  "tout": 97,
+  "prompt_s": 0.383035958,
+  "gen_s": 2.5575115,
+  "load_s": 0.000678625
+ },
+ {
+  "h": "mrbeast",
+  "id": "E1",
+  "kind": "post_disclosure",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "@mrbeast",
+   "object": "Feastables",
+   "quote": "#ad"
+  },
+  "wall": 1.3952373749998515,
+  "tin": 276,
+  "tout": 49,
+  "prompt_s": 0.139646584,
+  "gen_s": 1.238317,
+  "load_s": 0.001013084
+ },
+ {
+  "h": "mrbeast",
+  "id": "E2",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "@mrbeast",
+   "object": "Feastables",
+   "quote": "The creator's own caption contains: \"use code BEAST\" (code: BEAST)"
+  },
+  "wall": 1.5427562080003554,
+  "tin": 292,
+  "tout": 52,
+  "prompt_s": 0.215930417,
+  "gen_s": 1.310399417,
+  "load_s": 0.000768667
+ },
+ {
+  "h": "mrbeast",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Beast Industries",
+   "object": "Feastables",
+   "quote": "He is the founder of Beast Industries, a conglomerate that holds various media channels, MrBeast Burger, Feastables, Lunchly, and more."
+  },
+  "wall": 2.230929166998976,
+  "tin": 401,
+  "tout": 70,
+  "prompt_s": 0.368330542,
+  "gen_s": 1.845778917,
+  "load_s": 0.00062075
+ },
+ {
+  "h": "mrbeast",
+  "id": "E30",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust."
+  },
+  "wall": 1.7900969170004828,
+  "tin": 295,
+  "tout": 62,
+  "prompt_s": 0.132872042,
+  "gen_s": 1.638028875,
+  "load_s": 0.000538334
+ },
+ {
+  "h": "mrbeast",
+  "id": "E45",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "owned by: MrBeast"
+  },
+  "wall": 1.4966369169997051,
+  "tin": 293,
+  "tout": 51,
+  "prompt_s": 0.143831917,
+  "gen_s": 1.334731625,
+  "load_s": 0.000669083
+ },
+ {
+  "h": "mrbeast",
+  "id": "E41",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "In February 2024, Feastables introduced a new logo on its product packaging, and the formulation of the chocolate bar was revised. The \"MrBeast Bar\" name was discontinued, and the \"Deez Nutz\" flavor was renamed \"Peanut Butter\" following a legal claim by the peanut company \"Dee's Nuts\"."
+  },
+  "wall": 3.382478417002858,
+  "tin": 336,
+  "tout": 116,
+  "prompt_s": 0.227705499,
+  "gen_s": 3.136417583,
+  "load_s": 0.001496334
+ },
+ {
+  "h": "mrbeast",
+  "id": "E37",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "The launch was accompanied by a sweepstakes campaign offering over $1 million in prizes."
+  },
+  "wall": 1.7925482919999922,
+  "tin": 397,
+  "tout": 56,
+  "prompt_s": 0.321917875,
+  "gen_s": 1.451358125,
+  "load_s": 0.000947416
+ },
+ {
+  "h": "mrbeast",
+  "id": "E33",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "Together with MrBeast, we created delicious snacks"
+  },
+  "wall": 1.6390745000026072,
+  "tin": 291,
+  "tout": 57,
+  "prompt_s": 0.153776542,
+  "gen_s": 1.467703916,
+  "load_s": 0.000604208
+ },
+ {
+  "h": "mrbeast",
+  "id": "E31",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "creator",
+   "subject": "MrBeast",
+   "object": "Feastables Inc.",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast."
+  },
+  "wall": 2.1623746670011315,
+  "tin": 299,
+  "tout": 75,
+  "prompt_s": 0.145811209,
+  "gen_s": 1.99014775,
+  "load_s": 0.000631125
+ },
+ {
+  "h": "mrbeast",
+  "id": "E44",
+  "kind": "discount_probe",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "A probe cannot show who is paid; a 200/redirect with a discount cookie only shows the code works on a Shopify-style store."
+  },
+  "wall": 2.089060333000816,
+  "tin": 345,
+  "tout": 69,
+  "prompt_s": 0.277700917,
+  "gen_s": 1.793380167,
+  "load_s": 0.001072833
+ },
+ {
+  "h": "mrbeast",
+  "id": "E19",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "MrBeast",
+   "object": "Whop",
+   "quote": "MrBeast 's business Vyro is powered by Whop."
+  },
+  "wall": 1.646461874999659,
+  "tin": 308,
+  "tout": 58,
+  "prompt_s": 0.151379501,
+  "gen_s": 1.47611575,
+  "load_s": 0.003895625
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsorship",
+   "subject": "@pewdiepie",
+   "object": "Notion",
+   "quote": "The creator's own transcript contains: \"thanks to the sponsor of\""
+  },
+  "wall": 1.7350133750005625,
+  "tin": 289,
+  "tout": 59,
+  "prompt_s": 0.136962291,
+  "gen_s": 1.580224292,
+  "load_s": 0.001275667
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E10",
+  "kind": "regulatory",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "PewDiePie",
+   "object": "Notion",
+   "quote": "MY trillion $Dollar Project is finally OUT! - YouTube"
+  },
+  "wall": 1.4006869170007121,
+  "tin": 313,
+  "tout": 43,
+  "prompt_s": 0.205211958,
+  "gen_s": 1.180237916,
+  "load_s": 0.000543625
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E14",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "PewDiePie",
+   "object": "Notion",
+   "quote": "Felix Arvid Ulf Kjellberg[a] (born 24 October 1989), known online as PewDiePie, [b] is a Swedish YouTuber."
+  },
+  "wall": 2.3375494169995363,
+  "tin": 316,
+  "tout": 79,
+  "prompt_s": 0.216404333,
+  "gen_s": 2.102570042,
+  "load_s": 0.000629375
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E7",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "PewDiePie",
+   "object": "Notion",
+   "quote": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.8687980830000015,
+  "tin": 301,
+  "tout": 64,
+  "prompt_s": 0.152819917,
+  "gen_s": 1.6967395,
+  "load_s": 0.000774625
+ },
+ {
+  "h": "selenagomez",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "She founded the cosmetic company Rare Beauty"
+  },
+  "wall": 1.6713102499998058,
+  "tin": 396,
+  "tout": 46,
+  "prompt_s": 0.416554334,
+  "gen_s": 1.235682583,
+  "load_s": 0.001085542
+ },
+ {
+  "h": "selenagomez",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founded_by",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "Rare Beauty is an American cosmetics company founded by singer and actress Selena Gomez."
+  },
+  "wall": 1.963753790998453,
+  "tin": 347,
+  "tout": 61,
+  "prompt_s": 0.270671667,
+  "gen_s": 1.674191291,
+  "load_s": 0.000989
+ },
+ {
+  "h": "selenagomez",
+  "id": "E39",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "owned by: Selena Gomez"
+  },
+  "wall": 1.681839916996978,
+  "tin": 288,
+  "tout": 50,
+  "prompt_s": 0.150632834,
+  "gen_s": 1.515237375,
+  "load_s": 0.000600875
+ },
+ {
+  "h": "selenagomez",
+  "id": "E35",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "equity_investor",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "Gomez created the Rare Impact Fund to help \"young people gain access to mental health resources\" and is committed to raising US$100 million over the next ten years. To achieve that goal, a percentage of all Rare Beauty sales..."
+  },
+  "wall": 3.018316790999961,
+  "tin": 385,
+  "tout": 96,
+  "prompt_s": 0.350219083,
+  "gen_s": 2.646194,
+  "load_s": 0.001111791
+ },
+ {
+  "h": "selenagomez",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "Come & Get It. She followed it with Revival (2015), and reached the top five of the US Billboard Hot 100 with its singles \"Good for You\" and \"Same Old Love\"."
+  },
+  "wall": 2.7990992910017667,
+  "tin": 404,
+  "tout": 89,
+  "prompt_s": 0.35676575,
+  "gen_s": 2.423500041,
+  "load_s": 0.001032083
+ },
+ {
+  "h": "selenagomez",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez."
+  },
+  "wall": 2.2117794580008194,
+  "tin": 404,
+  "tout": 69,
+  "prompt_s": 0.347457791,
+  "gen_s": 1.84357175,
+  "load_s": 0.000583
+ },
+ {
+  "h": "selenagomez",
+  "id": "E38",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "In 2026, Gomez attended a Rare Beauty event in West Hollywood to celebrate the launch of a new matte foundation."
+  },
+  "wall": 1.8236357499990845,
+  "tin": 292,
+  "tout": 64,
+  "prompt_s": 0.133642082,
+  "gen_s": 1.670071416,
+  "load_s": 0.002127458
+ },
+ {
+  "h": "selenagomez",
+  "id": "E7",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "Outbound links: ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.8003393330000108,
+  "tin": 304,
+  "tout": 65,
+  "prompt_s": 0.152823917,
+  "gen_s": 1.630406667,
+  "load_s": 0.000557083
+ },
+ {
+  "h": "selenagomez",
+  "id": "E27",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rare Beauty",
+   "object": "Cambridge Dictionary",
+   "quote": "rare adjective (NOT COMMON) not common and therefore sometimes valuable: rare species of birds"
+  },
+  "wall": 1.7046713340023416,
+  "tin": 287,
+  "tout": 61,
+  "prompt_s": 0.147553583,
+  "gen_s": 1.539197417,
+  "load_s": 0.000968917
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E39",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc.",
+   "quote": "such as the Snoop Dogg campaigns."
+  },
+  "wall": 1.9534707499988144,
+  "tin": 416,
+  "tout": 59,
+  "prompt_s": 0.386384293,
+  "gen_s": 1.548721125,
+  "load_s": 0.000581791
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E30",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Solo Brands, Inc.",
+   "object": "Snoop Dogg",
+   "quote": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600): SEC filing (form 10-K, filed 2024-03-14) by Solo Brands, Inc. (DTC) (CIK 0001870600) mentions \"Snoop Dogg\" \"Solo Stove\"."
+  },
+  "wall": 3.8870153750031022,
+  "tin": 366,
+  "tout": 137,
+  "prompt_s": 0.341497625,
+  "gen_s": 3.528203,
+  "load_s": 0.000530667
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E29",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Solo Brands, Inc.",
+   "object": "Snoop Dogg",
+   "quote": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600): SEC filing (form 10-K, filed 2025-03-12) by Solo Brands, Inc. (DTC) (CIK 0001870600) mentions "
+  },
+  "wall": 3.435180708002008,
+  "tin": 366,
+  "tout": 121,
+  "prompt_s": 0.264791959,
+  "gen_s": 3.151869583,
+  "load_s": 0.000660667
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E40",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc.",
+   "quote": "we have leveraged the expertise and enhanced penetration available through external marketing agencies, which led to increased brand awareness from campaigns in 2023, such as Snoop Dogg and the Macy's Day Parade."
+  },
+  "wall": 2.719245084001159,
+  "tin": 416,
+  "tout": 93,
+  "prompt_s": 0.413776709,
+  "gen_s": 2.28960975,
+  "load_s": 0.0007375
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E13",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Snoop Dogg",
+   "object": "Solo Stove",
+   "quote": "Snoop Dogg is an American rapper and songwriter who became one of the best-known figures in gangsta rap in the 1990s and was \u2026 Read more"
+  },
+  "wall": 2.2619188749995374,
+  "tin": 316,
+  "tout": 76,
+  "prompt_s": 0.186629125,
+  "gen_s": 2.021255875,
+  "load_s": 0.000920916
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E38",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "@snoopdogg",
+   "object": "Solo Stove",
+   "quote": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none."
+  },
+  "wall": 1.748163124997518,
+  "tin": 324,
+  "tout": 59,
+  "prompt_s": 0.208984875,
+  "gen_s": 1.52295525,
+  "load_s": 0.00059725
+ },
+ {
+  "h": "therock",
+  "id": "E23",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Dwayne Johnson (@therock)",
+   "object": "Teremana Tequila",
+   "quote": "Shop for the best teremana tequila at the lowest prices at Total Wine & More."
+  },
+  "wall": 1.9888906669984863,
+  "tin": 305,
+  "tout": 67,
+  "prompt_s": 0.205102959,
+  "gen_s": 1.767048667,
+  "load_s": 0.000857666
+ },
+ {
+  "h": "therock",
+  "id": "E29",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "LiveXLive Media, Inc.",
+   "object": "Dwayne Johnson",
+   "quote": "SEC EDGAR 8-K LiveXLive Media, Inc. (LVO) (CIK 0001491419): SEC filing (form 8-K, filed 2020-12-30) by LiveXLive Media, Inc. (LVO) (CIK 0001491419) mentions "
+  },
+  "wall": 3.6828204999983427,
+  "tin": 366,
+  "tout": 129,
+  "prompt_s": 0.325707416,
+  "gen_s": 3.340491333,
+  "load_s": 0.00082475
+ },
+ {
+  "h": "therock",
+  "id": "E24",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Dwayne \"The Rock\" Johnson",
+   "object": "Teremana Tequila",
+   "quote": "Shop for Dwayne \"The Rock\" Johnson's Teremana tequila at Total Wine & More."
+  },
+  "wall": 2.2096675840002717,
+  "tin": 312,
+  "tout": 75,
+  "prompt_s": 0.296416125,
+  "gen_s": 1.891665625,
+  "load_s": 0.004800625
+ },
+ {
+  "h": "therock",
+  "id": "E27",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "TKO Group Holdings, Inc.",
+   "object": "Dwayne Johnson",
+   "quote": "SEC EDGAR 8-K TKO Group Holdings, Inc. (TKO) (CIK 0001973266): SEC filing (form 8-K, filed 2024-01-23) by TKO Group Holdings, Inc. (TKO) (CIK 0001973266) mentions "
+  },
+  "wall": 3.600699957998586,
+  "tin": 366,
+  "tout": 129,
+  "prompt_s": 0.258176709,
+  "gen_s": 3.321576417,
+  "load_s": 0.002594583
+ },
+ {
+  "h": "therock",
+  "id": "E38",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "LiveXLive Media, Inc.",
+   "object": "Dwayne Johnson (aka The Rock)",
+   "quote": "In addition, LiveXLive will work with artists and celebrities to manufacture custom products and licensing partnerships similar to Teremana Tequila and Dwayne Johnson (aka The Rock)."
+  },
+  "wall": 2.5550459170008253,
+  "tin": 408,
+  "tout": 85,
+  "prompt_s": 0.335045083,
+  "gen_s": 2.202279083,
+  "load_s": 0.00079325
+ },
+ {
+  "h": "therock",
+  "id": "E13",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Dwayne Johnson",
+   "object": "Teremana Tequila",
+   "quote": "Audiences became increasingly hostil"
+  },
+  "wall": 1.4177851669992378,
+  "tin": 408,
+  "tout": 40,
+  "prompt_s": 0.337060624,
+  "gen_s": 1.063362375,
+  "load_s": 0.000534666
+ },
+ {
+  "h": "therock",
+  "id": "E18",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "TKO Group Holdings, Inc.",
+   "object": "Dwayne Johnson",
+   "quote": "SEC filing (form 10-K, filed 2024-02-27) by TKO Group Holdings, Inc. (TKO) (CIK 0001973266) mentions \"Dwayne Johnson\"."
+  },
+  "wall": 2.8291010840002855,
+  "tin": 363,
+  "tout": 98,
+  "prompt_s": 0.278488417,
+  "gen_s": 2.532846417,
+  "load_s": 0.000567458
+ },
+ {
+  "h": "tombrady",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Tom Brady",
+   "object": "Brady Brand",
+   "quote": "Thomas Edward Patrick Brady Jr. (born August 3, 1977) is an American former professional quarterback who played in the National Football League (NFL) for 23 seasons."
+  },
+  "wall": 2.462358458997187,
+  "tin": 400,
+  "tout": 78,
+  "prompt_s": 0.419047708,
+  "gen_s": 2.025151,
+  "load_s": 0.001389375
+ },
+ {
+  "h": "tombrady",
+  "id": "E10",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Pioneer Exploration Inc.",
+   "object": "Tom Brady",
+   "quote": "SEC EDGAR 8-K Pioneer Exploration Inc. (CIK 0001364123): SEC filing (form 8-K, filed 2008-11-13) by Pioneer Exploration Inc. (CIK 0001364123) mentions \"Tom Brady\"."
+  },
+  "wall": 3.1393899590002547,
+  "tin": 343,
+  "tout": 111,
+  "prompt_s": 0.257288542,
+  "gen_s": 2.861320125,
+  "load_s": 0.004010209
+ },
+ {
+  "h": "tombrady",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Tom Brady",
+   "object": "Brady Brand",
+   "quote": "The team offered him money typical of that offered to a late second-round or early third-round pick"
+  },
+  "wall": 1.9620595419983147,
+  "tin": 397,
+  "tout": 63,
+  "prompt_s": 0.312400708,
+  "gen_s": 1.631948416,
+  "load_s": 0.001252041
+ },
+ {
+  "h": "tombrady",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Tom Brady",
+   "object": "Brady Brand",
+   "quote": "Michigan concluded the regular season against Ohio State; this was a dramatic game with a trip to the Orange Bowl on the line."
+  },
+  "wall": 2.0114802090029116,
+  "tin": 393,
+  "tout": 63,
+  "prompt_s": 0.321808958,
+  "gen_s": 1.671045833,
+  "load_s": 0.000914667
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E30",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "In November 2019, the corporate spin-off of Mint Mobile from Ultra Mobile was completed and Ryan Reynolds acquired 25% ownership in the company."
+  },
+  "wall": 2.233048874997621,
+  "tin": 335,
+  "tout": 71,
+  "prompt_s": 0.255515417,
+  "gen_s": 1.958462833,
+  "load_s": 0.000564209
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "acquired_by",
+   "subject": "T-Mobile US",
+   "object": "Mint Mobile",
+   "quote": "In May 2024, T-Mobile US acquired Mint Mobile for $1.3 billion in cash and stock."
+  },
+  "wall": 1.927445290999458,
+  "tin": 312,
+  "tout": 66,
+  "prompt_s": 0.210864874,
+  "gen_s": 1.701041833,
+  "load_s": 0.000669334
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E37",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "T-Mobile US",
+   "object": "Mint Mobile",
+   "quote": "owned by: T-Mobile US (from 2024-00-00)"
+  },
+  "wall": 1.8579042079982173,
+  "tin": 340,
+  "tout": 60,
+  "prompt_s": 0.271786667,
+  "gen_s": 1.56758875,
+  "load_s": 0.001317167
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E39",
+  "kind": "brand_page",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "s 5G? Family Phone Plans Bring Your Own Phone Bring Your Own Number International Calling International Roaming Wi-Fi Calling Mobile Hotspot eSIM About Mint Mobile Who We Are Is Mint Mobile Good Savings Calculator Careers Reviews Ryan Reynolds Press Refer A Friend Become A Partner"
+  },
+  "wall": 2.5450730829979875,
+  "tin": 366,
+  "tout": 83,
+  "prompt_s": 0.325183916,
+  "gen_s": 2.2030205,
+  "load_s": 0.0006265
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "In March 2024, Mint Mobile launched its \"Explicity Premium Wireless\" campaign, which promoted affordable wireless plans. The company promoted the campaign with a commercial in which Ryan Reynolds \"explicitly\" explains the offer."
+  },
+  "wall": 2.3797593750023225,
+  "tin": 344,
+  "tout": 84,
+  "prompt_s": 0.215934084,
+  "gen_s": 2.144276709,
+  "load_s": 0.001196209
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E38",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "Ryan Reynolds Press Refer A Friend Become A Partner Mint vs. Big Wireless Mint vs. Big Cable Share Your Post Blog Support The Help Center Order Status Returns & Exchanges Unlock Policy \u00a9 2026 M"
+  },
+  "wall": 2.4803834580015973,
+  "tin": 384,
+  "tout": 81,
+  "prompt_s": 0.322025541,
+  "gen_s": 2.141232667,
+  "load_s": 0.000657125
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E35",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "Reynolds enlisted Tilley Norwood, a Mint customer, to help promote the new service."
+  },
+  "wall": 1.5830060000007506,
+  "tin": 336,
+  "tout": 51,
+  "prompt_s": 0.210015041,
+  "gen_s": 1.353892917,
+  "load_s": 0.000866291
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E40",
+  "kind": "brand_page",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "s 5G? Family Phone Plans Bring Your Own Phone Bring Your Own Number International Calling International Roaming Wi-Fi Calling Mobile Hotspot eSIM About Mint Mobile Who We Are Is Mint Mobile Good Savings Calculator Careers Reviews Ryan Reynolds Press Refer A Friend Become A Partner"
+  },
+  "wall": 2.45300474999749,
+  "tin": 367,
+  "tout": 83,
+  "prompt_s": 0.268994542,
+  "gen_s": 2.166725792,
+  "load_s": 0.000574458
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E23",
+  "kind": "brand_partner",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Linux Mint",
+   "quote": "Home - Linux Mint: Linux Mint is an operating system for desktop and laptop computers."
+  },
+  "wall": 1.6853667499999574,
+  "tin": 296,
+  "tout": 59,
+  "prompt_s": 0.145279833,
+  "gen_s": 1.522607042,
+  "load_s": 0.000519334
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E32",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "For Super Bowl LIII in 2019, Mint Mobile aired an ad featuring a fictional advertisement for \"chunky style milk\"..."
+  },
+  "wall": 2.126965082999959,
+  "tin": 362,
+  "tout": 72,
+  "prompt_s": 0.260320542,
+  "gen_s": 1.849129917,
+  "load_s": 0.000623542
+ },
+ {
+  "h": "vsauce",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": "In 2016, former MythBusters co-host Adam Savage stated that he would join Stevens on a stage tour in 2017."
+  },
+  "wall": 2.0142867089998617,
+  "tin": 377,
+  "tout": 62,
+  "prompt_s": 0.362258624,
+  "gen_s": 1.633348708,
+  "load_s": 0.001348959
+ },
+ {
+  "h": "vsauce",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": "Stevens launched the Vsauce channel in 2010."
+  },
+  "wall": 1.8263559169972723,
+  "tin": 383,
+  "tout": 56,
+  "prompt_s": 0.346678375,
+  "gen_s": 1.460287917,
+  "load_s": 0.001763584
+ },
+ {
+  "h": "vsauce",
+  "id": "E10",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": "Michael David Stevens (born January 23, 1986) is an American educator, public speaker, entertainer, and editor best known for creating and hosting the education YouTube channel Vsauce."
+  },
+  "wall": 2.4612617079983465,
+  "tin": 349,
+  "tout": 84,
+  "prompt_s": 0.204268667,
+  "gen_s": 2.237898917,
+  "load_s": 0.000583167
+ },
+ {
+  "h": "vsauce",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": "Later in 2010, Stevens launched two related channels, named Vsauce2 and Vsauce3, which eventually attained the sole hosts/producers Kevin Lieber and Jake Roper, respectively."
+  },
+  "wall": 2.2520443749999686,
+  "tin": 307,
+  "tout": 78,
+  "prompt_s": 0.158423333,
+  "gen_s": 2.073345375,
+  "load_s": 0.000598334
+ },
+ {
+  "h": "vsauce",
+  "id": "E3",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": "Michael (archangel) - Wikipedia: Michael, [a] also called Archangel Michael, Michael the Taxiarch[6], or Saint Michael the Archangel is an archangel and the warrior of \u2026"
+  },
+  "wall": 2.634801249998418,
+  "tin": 300,
+  "tout": 84,
+  "prompt_s": 0.209890416,
+  "gen_s": 2.406044334,
+  "load_s": 0.000688166
+ },
+ {
+  "h": "vsauce",
+  "id": "E13",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Google",
+   "quote": "In 2012, the year after Next New Networks was acquired by Google, Stevens also began working as a content strategist for Google in London."
+  },
+  "wall": 1.9924147079982504,
+  "tin": 404,
+  "tout": 67,
+  "prompt_s": 0.358410459,
+  "gen_s": 1.612268375,
+  "load_s": 0.00082225
+ }
+]

@@ -1,0 +1,21 @@
+== single model, no gating
+qwen3.5_2b n=88 P=0.97 R=0.83
+qwen3.5_4b n=93 P=0.90 R=0.82
+qwen3.5_9b n=80 P=0.96 R=0.75
+gemma3_4b n=165 P=0.61 R=0.97
+llama3.2_3b n=99 P=0.74 R=0.71
+== single model + verbatim quote required
+qwen3.5_2b n=86 P=0.97 R=0.81
+qwen3.5_4b n=84 P=0.90 R=0.74
+qwen3.5_9b n=71 P=0.96 R=0.66
+gemma3_4b n=150 P=0.61 R=0.88
+llama3.2_3b n=95 P=0.73 R=0.67
+== >= 1 of 3 qwen sizes agree (+ quote verbatim in agreeing model) n=104 P=0.88 R=0.89
+== >= 2 of 3 qwen sizes agree (+ quote verbatim in agreeing model) n=78 P=0.97 R=0.74
+== >= 3 of 3 qwen sizes agree (+ quote verbatim in agreeing model) n=59 P=1.00 R=0.57
+== 2-of-5 models + quote n=123 P=0.76 R=0.91
+== 3-of-5 models + quote n=83 P=0.95 R=0.77
+== edges [1 model(4b)+quote]: 40 edges, 39 supported by >=1 blind-agent tie, wrong edges 1; edges with >=2 distinct source URLs: 13; creators with >=1 edge: 24
+   creators with >=1 edge w/ >=2 URLs: 13
+== edges [2of3 qwen+quote]: 41 edges, 40 supported by >=1 blind-agent tie, wrong edges 1; edges with >=2 distinct source URLs: 14; creators with >=1 edge: 24
+   creators with >=1 edge w/ >=2 URLs: 14

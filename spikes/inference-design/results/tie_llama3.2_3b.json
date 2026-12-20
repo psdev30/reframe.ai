@@ -1,0 +1,4066 @@
+[
+ {
+  "h": "alexcooper",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Unwell",
+   "object": "@alexcooper",
+   "quote": "Use code CALLHERDADDY"
+  },
+  "wall": 2.0454557499979273,
+  "tin": 299,
+  "tout": 42,
+  "prompt_s": 0.752527,
+  "gen_s": 1.274547,
+  "load_s": 0.000870042
+ },
+ {
+  "h": "alexcooper",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Alex Cooper",
+   "object": "SiriusXM",
+   "quote": "Cooper signed a $125 million, three-year deal with SiriusXM"
+  },
+  "wall": 1.6599866670003394,
+  "tin": 303,
+  "tout": 49,
+  "prompt_s": 0.210475,
+  "gen_s": 1.433704,
+  "load_s": 0.0009325
+ },
+ {
+  "h": "alexcooper",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored_product",
+   "subject": "Nest\u00e9",
+   "object": "Unwell Hydration",
+   "quote": "produced in partnership with Nest\u00e9"
+  },
+  "wall": 1.7544843750001746,
+  "tin": 350,
+  "tout": 49,
+  "prompt_s": 0.313036,
+  "gen_s": 1.428275,
+  "load_s": 0.000826375
+ },
+ {
+  "h": "alexcooper",
+  "id": "E17",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Alex Cooper",
+   "object": "Unwell Creative Agency",
+   "quote": "Cooper launched Unwell Creative Agency, an advertising and creative agency operating under her media company, Unwell."
+  },
+  "wall": 1.9428796249994775,
+  "tin": 380,
+  "tout": 55,
+  "prompt_s": 0.381512,
+  "gen_s": 1.549244,
+  "load_s": 0.001026167
+ },
+ {
+  "h": "alexcooper",
+  "id": "E40",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC. (SIRI)",
+   "object": "Alex Cooper",
+   "quote": "Alex Cooper"
+  },
+  "wall": 1.6630345420016965,
+  "tin": 356,
+  "tout": 44,
+  "prompt_s": 0.44031,
+  "gen_s": 1.21002,
+  "load_s": 0.000906958
+ },
+ {
+  "h": "alexcooper",
+  "id": "E38",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC. (SIRI)",
+   "object": "Alex Cooper",
+   "quote": "Alex Cooper"
+  },
+  "wall": 1.4890523340000072,
+  "tin": 354,
+  "tout": 44,
+  "prompt_s": 0.279362,
+  "gen_s": 1.197372,
+  "load_s": 0.000818125
+ },
+ {
+  "h": "alexcooper",
+  "id": "E39",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "SIRIUS XM HOLDINGS INC. (SIRI)",
+   "object": "Alex Cooper",
+   "quote": "Alex Cooper"
+  },
+  "wall": 1.5410799589990347,
+  "tin": 354,
+  "tout": 47,
+  "prompt_s": 0.201241,
+  "gen_s": 1.322343,
+  "load_s": 0.00088125
+ },
+ {
+  "h": "alexcooper",
+  "id": "E41",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "none",
+   "subject": "SIRIUS XM HOLDINGS INC.",
+   "object": "Alex Cooper",
+   "quote": "Alex Cooper"
+  },
+  "wall": 1.3778937079987372,
+  "tin": 356,
+  "tout": 39,
+  "prompt_s": 0.276407,
+  "gen_s": 1.090087,
+  "load_s": 0.000862417
+ },
+ {
+  "h": "alexcooper",
+  "id": "E3",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Alex Cooper",
+   "object": "Unwell",
+   "quote": ""
+  },
+  "wall": 1.1158272919965384,
+  "tin": 328,
+  "tout": 31,
+  "prompt_s": 0.283433,
+  "gen_s": 0.818701,
+  "load_s": 0.001164125
+ },
+ {
+  "h": "alexcooper",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "exclusive deal",
+   "subject": "Alex Cooper",
+   "object": "Spotify",
+   "quote": "Cooper signed a three-year exclusive deal with Spotify worth $60 million."
+  },
+  "wall": 1.6111954169973615,
+  "tin": 330,
+  "tout": 47,
+  "prompt_s": 0.298478,
+  "gen_s": 1.298751,
+  "load_s": 0.000742709
+ },
+ {
+  "h": "badgalriri",
+  "id": "E28",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "Rihanna created Fenty Beauty"
+  },
+  "wall": 1.2867241659987485,
+  "tin": 299,
+  "tout": 38,
+  "prompt_s": 0.263933,
+  "gen_s": 1.011075,
+  "load_s": 0.00079625
+ },
+ {
+  "h": "badgalriri",
+  "id": "E37",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty LLC",
+   "quote": "singer Rihanna and luxury goods conglomerate LVMH, launched on September 8, 2017."
+  },
+  "wall": 1.8220492500004184,
+  "tin": 335,
+  "tout": 55,
+  "prompt_s": 0.283519,
+  "gen_s": 1.525418,
+  "load_s": 0.000892333
+ },
+ {
+  "h": "badgalriri",
+  "id": "E38",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2627144159996533,
+  "tin": 411,
+  "tout": 29,
+  "prompt_s": 0.47958,
+  "gen_s": 0.771883,
+  "load_s": 0.000697375
+ },
+ {
+  "h": "badgalriri",
+  "id": "E51",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "owned by: Rihanna"
+  },
+  "wall": 1.1839325000000827,
+  "tin": 315,
+  "tout": 36,
+  "prompt_s": 0.201749,
+  "gen_s": 0.96831,
+  "load_s": 0.000791208
+ },
+ {
+  "h": "badgalriri",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2921014579987968,
+  "tin": 407,
+  "tout": 30,
+  "prompt_s": 0.475874,
+  "gen_s": 0.804771,
+  "load_s": 0.000868083
+ },
+ {
+  "h": "badgalriri",
+  "id": "E35",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "other",
+   "subject": "Belmond Ltd.",
+   "object": "Rihanna",
+   "quote": "Rihanna, Fenty Beauty"
+  },
+  "wall": 1.331968374997814,
+  "tin": 336,
+  "tout": 38,
+  "prompt_s": 0.281989,
+  "gen_s": 1.038419,
+  "load_s": 0.00071225
+ },
+ {
+  "h": "badgalriri",
+  "id": "E13",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2096539999984088,
+  "tin": 350,
+  "tout": 30,
+  "prompt_s": 0.385684,
+  "gen_s": 0.809585,
+  "load_s": 0.000874375
+ },
+ {
+  "h": "badgalriri",
+  "id": "E47",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": "She is also a businesswoman who owns multiple ventures, including the popular cosmetics line Fenty Beauty..."
+  },
+  "wall": 2.0623454170017794,
+  "tin": 424,
+  "tout": 52,
+  "prompt_s": 0.584271,
+  "gen_s": 1.46543,
+  "load_s": 0.000967583
+ },
+ {
+  "h": "badgalriri",
+  "id": "E8",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": ""
+  },
+  "wall": 1.0640952919966367,
+  "tin": 303,
+  "tout": 32,
+  "prompt_s": 0.199824,
+  "gen_s": 0.8513,
+  "load_s": 0.0008785
+ },
+ {
+  "h": "badgalriri",
+  "id": "E3",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "quote": ""
+  },
+  "wall": 1.0842853340000147,
+  "tin": 309,
+  "tout": 32,
+  "prompt_s": 0.203426,
+  "gen_s": 0.869153,
+  "load_s": 0.000788458
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored drink",
+   "subject": "Dunkin'",
+   "object": "Charli D'Amelio",
+   "quote": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio and based on her "
+  },
+  "wall": 2.5195736669993494,
+  "tin": 430,
+  "tout": 65,
+  "prompt_s": 0.649971,
+  "gen_s": 1.847242,
+  "load_s": 0.003421625
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E22",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2266862920005224,
+  "tin": 411,
+  "tout": 29,
+  "prompt_s": 0.448927,
+  "gen_s": 0.766166,
+  "load_s": 0.000867542
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E6",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "charli (@charlidamelio)",
+   "object": "Dunkin'",
+   "quote": "none"
+  },
+  "wall": 1.2505450419994304,
+  "tin": 317,
+  "tout": 38,
+  "prompt_s": 0.205528,
+  "gen_s": 1.033585,
+  "load_s": 0.000680583
+ },
+ {
+  "h": "charlidamelio",
+  "id": "E30",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "J. Lyons & Co.",
+   "object": "Dunkin' Brands",
+   "quote": ""
+  },
+  "wall": 1.3189723750001576,
+  "tin": 341,
+  "tout": 37,
+  "prompt_s": 0.296279,
+  "gen_s": 1.011502,
+  "load_s": 0.000812084
+ },
+ {
+  "h": "cristiano",
+  "id": "E36",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored",
+   "subject": "REAES",
+   "object": "Nike",
+   "quote": "Cristiano Ronaldo"
+  },
+  "wall": 1.3167310829994676,
+  "tin": 346,
+  "tout": 35,
+  "prompt_s": 0.346277,
+  "gen_s": 0.959526,
+  "load_s": 0.00069
+ },
+ {
+  "h": "cristiano",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Collectable Sports Assets, LLC",
+   "object": "Nike",
+   "quote": "Cristiano Ronaldo"
+  },
+  "wall": 1.4822613340002135,
+  "tin": 340,
+  "tout": 42,
+  "prompt_s": 0.277013,
+  "gen_s": 1.19401,
+  "load_s": 0.000796542
+ },
+ {
+  "h": "cristiano",
+  "id": "E34",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo",
+   "quote": "Cristiano Ronaldo"
+  },
+  "wall": 1.3710173330000544,
+  "tin": 340,
+  "tout": 40,
+  "prompt_s": 0.284015,
+  "gen_s": 1.075707,
+  "load_s": 0.000873042
+ },
+ {
+  "h": "cristiano",
+  "id": "E49",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo",
+   "quote": "With Harry Cane and Cristiano Ronaldo leading the way."
+  },
+  "wall": 1.8293556250027905,
+  "tin": 420,
+  "tout": 44,
+  "prompt_s": 0.531458999,
+  "gen_s": 1.284826,
+  "load_s": 0.001056917
+ },
+ {
+  "h": "cristiano",
+  "id": "E40",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Nike",
+   "object": "Nike",
+   "quote": ""
+  },
+  "wall": 1.067685000001802,
+  "tin": 340,
+  "tout": 29,
+  "prompt_s": 0.282493,
+  "gen_s": 0.773944,
+  "load_s": 0.000776833
+ },
+ {
+  "h": "cristiano",
+  "id": "E28",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Nike",
+   "object": "Cristiano Ronaldo",
+   "quote": ""
+  },
+  "wall": 1.0573731250005949,
+  "tin": 305,
+  "tout": 32,
+  "prompt_s": 0.181684,
+  "gen_s": 0.864441,
+  "load_s": 0.000853291
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": ""
+  },
+  "wall": 1.2919536249974044,
+  "tin": 358,
+  "tout": 34,
+  "prompt_s": 0.353218,
+  "gen_s": 0.926714,
+  "load_s": 0.000856958
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": "Chamberlain launched her own online mail order coffee company, Chamberlain Coffee."
+  },
+  "wall": 1.7067669589996513,
+  "tin": 355,
+  "tout": 50,
+  "prompt_s": 0.30861,
+  "gen_s": 1.386997,
+  "load_s": 0.000725334
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E7",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Chamberlain Coffee Inc.",
+   "object": "Emma Chamberlain",
+   "quote": "Emma Chamberlain"
+  },
+  "wall": 1.3032822499990289,
+  "tin": 332,
+  "tout": 38,
+  "prompt_s": 0.268219,
+  "gen_s": 1.023287,
+  "load_s": 0.000760375
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E9",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Spotify Technology S.A.",
+   "quote": "Emma Chamberlain"
+  },
+  "wall": 1.3290675829994143,
+  "tin": 344,
+  "tout": 38,
+  "prompt_s": 0.292427,
+  "gen_s": 1.022506,
+  "load_s": 0.000707625
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Tana Mongeau",
+   "object": "Emma Chamberlain",
+   "quote": ""
+  },
+  "wall": 1.2548932499994407,
+  "tin": 346,
+  "tout": 35,
+  "prompt_s": 0.298063,
+  "gen_s": 0.945177,
+  "load_s": 0.000779625
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E26",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": ""
+  },
+  "wall": 1.3771349170019676,
+  "tin": 396,
+  "tout": 34,
+  "prompt_s": 0.443679,
+  "gen_s": 0.917574,
+  "load_s": 0.000744584
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E5",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": ""
+  },
+  "wall": 1.1419483330028015,
+  "tin": 291,
+  "tout": 34,
+  "prompt_s": 0.186199,
+  "gen_s": 0.912828,
+  "load_s": 0.000840792
+ },
+ {
+  "h": "emmachamberlain",
+  "id": "E2",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "quote": ""
+  },
+  "wall": 1.1051331249982468,
+  "tin": 301,
+  "tout": 34,
+  "prompt_s": 0.190119,
+  "gen_s": 0.903003,
+  "load_s": 0.0007985
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E17",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "Clooney co-founded Casamigos Tequila with Rande Gerber and Michael Meldman."
+  },
+  "wall": 1.9915279160013597,
+  "tin": 376,
+  "tout": 55,
+  "prompt_s": 0.477772,
+  "gen_s": 1.502305,
+  "load_s": 0.000789875
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E29",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "owned by"
+  },
+  "wall": 1.1544451250010752,
+  "tin": 294,
+  "tout": 35,
+  "prompt_s": 0.200109,
+  "gen_s": 0.943247,
+  "load_s": 0.00086
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E26",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "founded by George Clooney, Rande Gerber and Mike Meldman."
+  },
+  "wall": 1.5736434579994238,
+  "tin": 316,
+  "tout": 50,
+  "prompt_s": 0.205765,
+  "gen_s": 1.356798,
+  "load_s": 0.000785
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E22",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": "founded by George Clooney"
+  },
+  "wall": 1.2785388749980484,
+  "tin": 300,
+  "tout": 40,
+  "prompt_s": 0.183056,
+  "gen_s": 1.081948,
+  "load_s": 0.000836958
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E31",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "other",
+   "subject": "DIAGEO PLC",
+   "object": "Casamigos",
+   "quote": "George Clooney Casamigos"
+  },
+  "wall": 1.506902834000357,
+  "tin": 355,
+  "tout": 40,
+  "prompt_s": 0.385915,
+  "gen_s": 1.109845,
+  "load_s": 0.000814042
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "other",
+   "subject": "FRESH PROMISE FOODS, INC.",
+   "object": "George Clooney",
+   "quote": "George Clooney"
+  },
+  "wall": 1.3989210830004595,
+  "tin": 351,
+  "tout": 41,
+  "prompt_s": 0.272765,
+  "gen_s": 1.114603,
+  "load_s": 0.000818417
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E10",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": ""
+  },
+  "wall": 1.092076791999716,
+  "tin": 307,
+  "tout": 33,
+  "prompt_s": 0.19999,
+  "gen_s": 0.879154,
+  "load_s": 0.000758834
+ },
+ {
+  "h": "georgeclooney",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "quote": ""
+  },
+  "wall": 1.37747916599983,
+  "tin": 402,
+  "tout": 33,
+  "prompt_s": 0.477045,
+  "gen_s": 0.888673,
+  "load_s": 0.0007605
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": ""
+  },
+  "wall": 1.409269250001671,
+  "tin": 385,
+  "tout": 35,
+  "prompt_s": 0.436833,
+  "gen_s": 0.961216,
+  "load_s": 0.000762667
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E23",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "Founded by Gwyneth Paltrow,"
+  },
+  "wall": 1.4663959579993389,
+  "tin": 310,
+  "tout": 45,
+  "prompt_s": 0.203574,
+  "gen_s": 1.251456,
+  "load_s": 0.000795792
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E30",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1422327079999377,
+  "tin": 358,
+  "tout": 29,
+  "prompt_s": 0.357788,
+  "gen_s": 0.773049,
+  "load_s": 0.000835291
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E24",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "gwyneth paltrow",
+   "object": "goop",
+   "quote": "curated by gwyneth \u2026"
+  },
+  "wall": 1.329861375001201,
+  "tin": 305,
+  "tout": 42,
+  "prompt_s": 0.182094,
+  "gen_s": 1.1368,
+  "load_s": 0.0008015
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "Goop was founded in Paltrow's home in London, beginning as a newsletter in 2008, with an editor's note in each email from Paltrow offering insight into her daily life."
+  },
+  "wall": 2.6467671659993357,
+  "tin": 399,
+  "tout": 77,
+  "prompt_s": 0.469383,
+  "gen_s": 2.163032,
+  "load_s": 0.000892
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E22",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "founded by American actress Gwyneth Paltrow"
+  },
+  "wall": 1.460643667000113,
+  "tin": 303,
+  "tout": 47,
+  "prompt_s": 0.179215,
+  "gen_s": 1.270441,
+  "load_s": 0.000794792
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E33",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": "be its own stand-alone brand"
+  },
+  "wall": 1.6256765830003133,
+  "tin": 417,
+  "tout": 41,
+  "prompt_s": 0.489334,
+  "gen_s": 1.122405,
+  "load_s": 0.000771791
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "quote": ""
+  },
+  "wall": 1.3937255419987196,
+  "tin": 413,
+  "tout": 35,
+  "prompt_s": 0.445821,
+  "gen_s": 0.936801,
+  "load_s": 0.000741791
+ },
+ {
+  "h": "gwynethpaltrow",
+  "id": "E20",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "trademark",
+   "subject": "Goop",
+   "object": "Goop, Inc.",
+   "quote": "goop\u00ae is a registered trademark of Goop, Inc."
+  },
+  "wall": 1.5780504169997585,
+  "tin": 306,
+  "tout": 49,
+  "prompt_s": 0.194109,
+  "gen_s": 1.369125,
+  "load_s": 0.001289291
+ },
+ {
+  "h": "haileybieber",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "acquired_by",
+   "subject": "e.l.f. cosmetics",
+   "object": "Rhode",
+   "quote": "e.l.f. cosmetics announced its acquisition of Rhode for $1 billion."
+  },
+  "wall": 1.966825040999538,
+  "tin": 396,
+  "tout": 51,
+  "prompt_s": 0.530708999,
+  "gen_s": 1.425424,
+  "load_s": 0.000778917
+ },
+ {
+  "h": "haileybieber",
+  "id": "E27",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Hailey Bieber",
+   "object": "HRBeauty LLC",
+   "quote": "founded by model and entrepreneur Hailey Bieber, alongside Michael D. and Lauren Ratner, in 2022."
+  },
+  "wall": 1.996279457998753,
+  "tin": 354,
+  "tout": 58,
+  "prompt_s": 0.353469,
+  "gen_s": 1.631782,
+  "load_s": 0.000660167
+ },
+ {
+  "h": "haileybieber",
+  "id": "E32",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "other",
+   "subject": "Rhode",
+   "object": "Hailey Bieber",
+   "quote": " trademark infringement claim against Bieber, claiming her use of the name caused consumer confusion."
+  },
+  "wall": 1.5831515829995624,
+  "tin": 325,
+  "tout": 48,
+  "prompt_s": 0.195669,
+  "gen_s": 1.375534,
+  "load_s": 0.000783625
+ },
+ {
+  "h": "haileybieber",
+  "id": "E29",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "quote": "It was rejected, as her husband Justin Bieber had already trademarked the name in 2010."
+  },
+  "wall": 1.6429465830005938,
+  "tin": 311,
+  "tout": 52,
+  "prompt_s": 0.200538,
+  "gen_s": 1.431601,
+  "load_s": 0.000699333
+ },
+ {
+  "h": "haileybieber",
+  "id": "E10",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode",
+   "quote": "... and \u2026 Read more"
+  },
+  "wall": 1.2190204999969865,
+  "tin": 315,
+  "tout": 38,
+  "prompt_s": 0.188174,
+  "gen_s": 1.020143,
+  "load_s": 0.000727417
+ },
+ {
+  "h": "haileybieber",
+  "id": "E2",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Hailey Rhode Bieber",
+   "object": "Rhode",
+   "quote": "Founder, Chief Creative Officer, \u2026"
+  },
+  "wall": 1.3443311250011902,
+  "tin": 313,
+  "tout": 41,
+  "prompt_s": 0.204181,
+  "gen_s": 1.128044,
+  "load_s": 0.000927833
+ },
+ {
+  "h": "haileybieber",
+  "id": "E37",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1000437500006228,
+  "tin": 327,
+  "tout": 29,
+  "prompt_s": 0.294999,
+  "gen_s": 0.792882,
+  "load_s": 0.001496
+ },
+ {
+  "h": "haileybieber",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hailey Bieber",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2061631659998966,
+  "tin": 375,
+  "tout": 31,
+  "prompt_s": 0.362006,
+  "gen_s": 0.832712,
+  "load_s": 0.000813292
+ },
+ {
+  "h": "hankgreen",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Complexly",
+   "object": "hankgreen",
+   "quote": "made with support from Complexly."
+  },
+  "wall": 1.3422165000010864,
+  "tin": 295,
+  "tout": 42,
+  "prompt_s": 0.188346,
+  "gen_s": 1.141589,
+  "load_s": 0.001089292
+ },
+ {
+  "h": "hankgreen",
+  "id": "E27",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "equity_investor",
+   "subject": "Hank Green",
+   "object": "Complexly, Inc.",
+   "quote": "Complexly founders John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit"
+  },
+  "wall": 2.107701957997051,
+  "tin": 355,
+  "tout": 62,
+  "prompt_s": 0.378723,
+  "gen_s": 1.715361,
+  "load_s": 0.00112425
+ },
+ {
+  "h": "hankgreen",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "founded by Hank Green"
+  },
+  "wall": 1.2463035420005326,
+  "tin": 325,
+  "tout": 38,
+  "prompt_s": 0.203693,
+  "gen_s": 1.030873,
+  "load_s": 0.000735625
+ },
+ {
+  "h": "hankgreen",
+  "id": "E41",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "founded by: Hank Green"
+  },
+  "wall": 1.2050933339996845,
+  "tin": 282,
+  "tout": 39,
+  "prompt_s": 0.112005,
+  "gen_s": 1.082116,
+  "load_s": 0.000877541
+ },
+ {
+  "h": "hankgreen",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Complexly",
+   "object": "Hank Green",
+   "quote": ""
+  },
+  "wall": 1.096278999997594,
+  "tin": 315,
+  "tout": 32,
+  "prompt_s": 0.187799,
+  "gen_s": 0.897465,
+  "load_s": 0.000737917
+ },
+ {
+  "h": "hankgreen",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "quote": "Ask Hank Anything was launched on the Complexly YouTube channel."
+  },
+  "wall": 1.4781642079979065,
+  "tin": 324,
+  "tout": 44,
+  "prompt_s": 0.272022,
+  "gen_s": 1.194227,
+  "load_s": 0.001108541
+ },
+ {
+  "h": "hankgreen",
+  "id": "E37",
+  "kind": "brand_page",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Complexly",
+   "object": "Hank Green",
+   "quote": ""
+  },
+  "wall": 1.237081292001676,
+  "tin": 365,
+  "tout": 32,
+  "prompt_s": 0.383626,
+  "gen_s": 0.841089,
+  "load_s": 0.000785
+ },
+ {
+  "h": "hankgreen",
+  "id": "E40",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Complexly",
+   "object": "Hank Green",
+   "quote": "None"
+  },
+  "wall": 1.2685952079991694,
+  "tin": 364,
+  "tout": 33,
+  "prompt_s": 0.363336,
+  "gen_s": 0.894222,
+  "load_s": 0.000856709
+ },
+ {
+  "h": "hankgreen",
+  "id": "E22",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Complexly",
+   "object": "Complexly",
+   "quote": "Complexly is a nonprofit dedicated to creating trustworthy stuff that inspires curiosity and lowers barriers to knowledge-building."
+  },
+  "wall": 1.6040568329990492,
+  "tin": 287,
+  "tout": 51,
+  "prompt_s": 0.177808,
+  "gen_s": 1.415285,
+  "load_s": 0.000681208
+ },
+ {
+  "h": "hankgreen",
+  "id": "E3",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "none",
+   "subject": "TRI-CONTINENTAL CORP",
+   "object": "Hank Green",
+   "quote": "Hank Green"
+  },
+  "wall": 1.5305379160017765,
+  "tin": 353,
+  "tout": 42,
+  "prompt_s": 0.359065,
+  "gen_s": 1.130816,
+  "load_s": 0.000895833
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored_by",
+   "subject": "AG1",
+   "object": "The Huberman Lab",
+   "quote": "companies offering questionable products from the perspective of science-based medicine, including AG1 (formerly Athletic Greens)"
+  },
+  "wall": 1.9788167500009877,
+  "tin": 374,
+  "tout": 55,
+  "prompt_s": 0.456752,
+  "gen_s": 1.510783,
+  "load_s": 0.00068675
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E19",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "AG1",
+   "object": "Andrew Huberman",
+   "quote": ""
+  },
+  "wall": 1.2262445419983123,
+  "tin": 355,
+  "tout": 32,
+  "prompt_s": 0.360397,
+  "gen_s": 0.854347,
+  "load_s": 0.000704709
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E20",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "partner",
+   "subject": "AG1",
+   "object": "Andrew Huberman",
+   "quote": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman."
+  },
+  "wall": 1.8610819589994207,
+  "tin": 316,
+  "tout": 60,
+  "prompt_s": 0.197057,
+  "gen_s": 1.652203,
+  "load_s": 0.000939375
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E10",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "AG1",
+   "object": "Andrew Huberman",
+   "quote": "AG1"
+  },
+  "wall": 1.4288360829996236,
+  "tin": 404,
+  "tout": 35,
+  "prompt_s": 0.458773,
+  "gen_s": 0.956404,
+  "load_s": 0.000861208
+ },
+ {
+  "h": "hubermanlab",
+  "id": "E4",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Andrew Huberman",
+   "object": "AG1",
+   "quote": ""
+  },
+  "wall": 1.0736734160018386,
+  "tin": 312,
+  "tout": 32,
+  "prompt_s": 0.204435,
+  "gen_s": 0.857995,
+  "load_s": 0.000750375
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "co-founded"
+  },
+  "wall": 1.5661772919993382,
+  "tin": 367,
+  "tout": 36,
+  "prompt_s": 0.469419,
+  "gen_s": 1.085835,
+  "load_s": 0.000772708
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E26",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "founded by actress Jessica Alba"
+  },
+  "wall": 1.8442702499996813,
+  "tin": 403,
+  "tout": 41,
+  "prompt_s": 0.630418,
+  "gen_s": 1.203017,
+  "load_s": 0.000706667
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E33",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": ""
+  },
+  "wall": 1.1925663340007304,
+  "tin": 317,
+  "tout": 33,
+  "prompt_s": 0.195116,
+  "gen_s": 0.98652,
+  "load_s": 0.000731333
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": "launched the Honest Company"
+  },
+  "wall": 1.5007211249976535,
+  "tin": 324,
+  "tout": 39,
+  "prompt_s": 0.311127,
+  "gen_s": 1.178177,
+  "load_s": 0.000713667
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E25",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Honest Company, Inc.",
+   "object": "Jessica Alba",
+   "quote": "Jessica Alba"
+  },
+  "wall": 1.4227017920020444,
+  "tin": 352,
+  "tout": 38,
+  "prompt_s": 0.301638,
+  "gen_s": 1.110049,
+  "load_s": 0.000761917
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E17",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": ""
+  },
+  "wall": 1.3699446249993343,
+  "tin": 410,
+  "tout": 33,
+  "prompt_s": 0.470225,
+  "gen_s": 0.876171,
+  "load_s": 0.007937
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Jessica Alba",
+   "object": "The Honest Company",
+   "quote": ""
+  },
+  "wall": 1.3671442499980913,
+  "tin": 410,
+  "tout": 33,
+  "prompt_s": 0.468957,
+  "gen_s": 0.886652,
+  "load_s": 0.000841333
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E24",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Wiktionary",
+   "object": "The Honest Company",
+   "quote": "honest (comparative more honest or (nonstandard) honester, superlative most honest or (nonstandard) \u2026"
+  },
+  "wall": 1.9334632499994768,
+  "tin": 311,
+  "tout": 60,
+  "prompt_s": 0.186006,
+  "gen_s": 1.736081,
+  "load_s": 0.0008115
+ },
+ {
+  "h": "jessicaalba",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "The Honest Company",
+   "object": "Jessica Alba",
+   "quote": "none"
+  },
+  "wall": 1.1519753339998715,
+  "tin": 338,
+  "tout": 34,
+  "prompt_s": 0.261255999,
+  "gen_s": 0.879327,
+  "load_s": 0.000880166
+ },
+ {
+  "h": "joerogan",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "parent_company",
+   "subject": "Spotify",
+   "object": "Onnit",
+   "quote": "Onnit"
+  },
+  "wall": 1.3257398749992717,
+  "tin": 381,
+  "tout": 34,
+  "prompt_s": 0.430543,
+  "gen_s": 0.883703,
+  "load_s": 0.000819125
+ },
+ {
+  "h": "joerogan",
+  "id": "E21",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Joe Rogan",
+   "object": "Onnit",
+   "quote": ""
+  },
+  "wall": 1.3328561670023191,
+  "tin": 399,
+  "tout": 32,
+  "prompt_s": 0.46302,
+  "gen_s": 0.858532,
+  "load_s": 0.00080225
+ },
+ {
+  "h": "joerogan",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Joe Rogan",
+   "object": "Onnit",
+   "quote": ""
+  },
+  "wall": 1.3246374999980617,
+  "tin": 406,
+  "tout": 32,
+  "prompt_s": 0.46914,
+  "gen_s": 0.843971,
+  "load_s": 0.000679
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Surfshark",
+   "object": "none",
+   "quote": "brought to you by Surfshark"
+  },
+  "wall": 1.4080338749990915,
+  "tin": 301,
+  "tout": 43,
+  "prompt_s": 0.263173999,
+  "gen_s": 1.133772,
+  "load_s": 0.00083525
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E2",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Johnny Harris",
+   "object": "Surfshark",
+   "quote": "use code JOHNNY"
+  },
+  "wall": 1.2521086250017106,
+  "tin": 300,
+  "tout": 42,
+  "prompt_s": 0.107606,
+  "gen_s": 1.133013,
+  "load_s": 0.000835208
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E31",
+  "kind": "discount_probe",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "None",
+   "object": "None",
+   "quote": ""
+  },
+  "wall": 1.1176811250006722,
+  "tin": 351,
+  "tout": 29,
+  "prompt_s": 0.353952,
+  "gen_s": 0.752616,
+  "load_s": 0.000714333
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E30",
+  "kind": "brand_page_checked",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Surfshark",
+   "object": "Johnny Harris",
+   "quote": ""
+  },
+  "wall": 1.086425583998789,
+  "tin": 291,
+  "tout": 33,
+  "prompt_s": 0.183275,
+  "gen_s": 0.891691,
+  "load_s": 0.000785584
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1027092500007711,
+  "tin": 381,
+  "tout": 29,
+  "prompt_s": 0.353667,
+  "gen_s": 0.737652,
+  "load_s": 0.000838541
+ },
+ {
+  "h": "johnnyharris",
+  "id": "E8",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Johnny Harris",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 0.8900441249970754,
+  "tin": 282,
+  "tout": 30,
+  "prompt_s": 0.100356,
+  "gen_s": 0.778548,
+  "load_s": 0.000804416
+ },
+ {
+  "h": "kevinhart",
+  "id": "E39",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored_content",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat",
+   "quote": "global superstar Kevin Hart and his entertainment company Hartbeat"
+  },
+  "wall": 1.6586045410003862,
+  "tin": 407,
+  "tout": 44,
+  "prompt_s": 0.505679,
+  "gen_s": 1.14207,
+  "load_s": 0.0006575
+ },
+ {
+  "h": "kevinhart",
+  "id": "E41",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Hartbeat Ventures I LP",
+   "object": "Kevin Hart"
+  },
+  "wall": 1.4731468749996566,
+  "tin": 486,
+  "tout": 30,
+  "prompt_s": 0.684889,
+  "gen_s": 0.77607,
+  "load_s": 0.000707875
+ },
+ {
+  "h": "kevinhart",
+  "id": "E40",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "HARTBEAT VENTURES I LP",
+   "object": "KEVIN HART"
+  },
+  "wall": 1.599353916997643,
+  "tin": 497,
+  "tout": 35,
+  "prompt_s": 0.693607,
+  "gen_s": 0.894851,
+  "load_s": 0.000662958
+ },
+ {
+  "h": "kevinhart",
+  "id": "E35",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner|none",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart",
+   "quote": "I, LP (CIK 0001950228)"
+  },
+  "wall": 1.6759566670007189,
+  "tin": 345,
+  "tout": 53,
+  "prompt_s": 0.283294,
+  "gen_s": 1.374915,
+  "load_s": 0.000700417
+ },
+ {
+  "h": "kevinhart",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat",
+   "quote": ""
+  },
+  "wall": 1.2696199999991222,
+  "tin": 410,
+  "tout": 32,
+  "prompt_s": 0.449009,
+  "gen_s": 0.8063,
+  "load_s": 0.00077575
+ },
+ {
+  "h": "kevinhart",
+  "id": "E36",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner|none",
+   "subject": "HARTBEAT VENTURES I, LP",
+   "object": "Kevin Hart",
+   "quote": "HARTBEAT VENTURES I, LP (CIK 0001950228)"
+  },
+  "wall": 1.8823407919990132,
+  "tin": 343,
+  "tout": 60,
+  "prompt_s": 0.281274,
+  "gen_s": 1.589071,
+  "load_s": 0.000683333
+ },
+ {
+  "h": "kevinhart",
+  "id": "E10",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat",
+   "quote": ""
+  },
+  "wall": 1.3764812089975749,
+  "tin": 439,
+  "tout": 32,
+  "prompt_s": 0.546177,
+  "gen_s": 0.818405,
+  "load_s": 0.000794833
+ },
+ {
+  "h": "kevinhart",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat",
+   "quote": ""
+  },
+  "wall": 1.1056000839998887,
+  "tin": 348,
+  "tout": 32,
+  "prompt_s": 0.262728,
+  "gen_s": 0.831426,
+  "load_s": 0.000765083
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Kim Kardashian",
+   "object": "Skims",
+   "quote": "She founded the shaping underwear and foundation garment company Skims in 2019..."
+  },
+  "wall": 1.8026085419987794,
+  "tin": 418,
+  "tout": 48,
+  "prompt_s": 0.507827,
+  "gen_s": 1.283404,
+  "load_s": 0.000839708
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E35",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": "co-founded by Kim Kardashian and Jens Grede"
+  },
+  "wall": 1.2865755409984558,
+  "tin": 303,
+  "tout": 42,
+  "prompt_s": 0.193947,
+  "gen_s": 1.081682,
+  "load_s": 0.000713875
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E45",
+  "kind": "fetched_article",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": ""
+  },
+  "wall": 1.2373231670026144,
+  "tin": 399,
+  "tout": 31,
+  "prompt_s": 0.429575,
+  "gen_s": 0.794722,
+  "load_s": 0.000943708
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E34",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "other",
+   "subject": "Bright Lights Acquisition Corp.",
+   "object": "Kim Kardashian",
+   "quote": "Kim Kardashian"
+  },
+  "wall": 1.2019166659993061,
+  "tin": 335,
+  "tout": 36,
+  "prompt_s": 0.264171,
+  "gen_s": 0.924919,
+  "load_s": 0.000817334
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "other",
+   "subject": "Global-E Online Ltd.",
+   "object": "Kim Kardashian",
+   "quote": "Kim Kardashian"
+  },
+  "wall": 1.2015152500025579,
+  "tin": 345,
+  "tout": 35,
+  "prompt_s": 0.279554,
+  "gen_s": 0.910845,
+  "load_s": 0.000748833
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E41",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Kim Kardashian",
+   "object": "Skims",
+   "quote": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede."
+  },
+  "wall": 1.7302206670028681,
+  "tin": 357,
+  "tout": 49,
+  "prompt_s": 0.336845,
+  "gen_s": 1.35234,
+  "load_s": 0.000801459
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E37",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": "none"
+  },
+  "wall": 1.1942429579976306,
+  "tin": 328,
+  "tout": 32,
+  "prompt_s": 0.30609,
+  "gen_s": 0.877574,
+  "load_s": 0.000755083
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E8",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "quote": ""
+  },
+  "wall": 0.988286584000889,
+  "tin": 302,
+  "tout": 31,
+  "prompt_s": 0.198207,
+  "gen_s": 0.778311,
+  "load_s": 0.00134275
+ },
+ {
+  "h": "kimkardashian",
+  "id": "E11",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "GLU Mobile Inc",
+   "object": "Kim Kardashian",
+   "quote": ""
+  },
+  "wall": 1.144581874999858,
+  "tin": 333,
+  "tout": 33,
+  "prompt_s": 0.280224,
+  "gen_s": 0.853286,
+  "load_s": 0.000758625
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Lemme",
+   "object": "@kourtneykardash",
+   "quote": "use code KOURT"
+  },
+  "wall": 1.3493630000011763,
+  "tin": 301,
+  "tout": 42,
+  "prompt_s": 0.268879,
+  "gen_s": 1.069407999,
+  "load_s": 0.000670208
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "quote": ""
+  },
+  "wall": 1.119186208001338,
+  "tin": 342,
+  "tout": 33,
+  "prompt_s": 0.260755999,
+  "gen_s": 0.847448,
+  "load_s": 0.000738958
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E35",
+  "kind": "fetched_article",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "acquired_by",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "quote": "After Kourtney Kardashian\u2019s Lemme supplement company was acquired by The Quality Group for $1 billion..."
+  },
+  "wall": 2.020791917002498,
+  "tin": 414,
+  "tout": 59,
+  "prompt_s": 0.445724,
+  "gen_s": 1.563398,
+  "load_s": 0.000999417
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E4",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "quote": "selling her wellness brand, Lemme, for a staggering sum."
+  },
+  "wall": 1.3780332910027937,
+  "tin": 306,
+  "tout": 46,
+  "prompt_s": 0.177676,
+  "gen_s": 1.186973,
+  "load_s": 0.000796875
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E3",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kourtney Kardashian Barker",
+   "object": "Lemme",
+   "quote": "@poosh @lemme"
+  },
+  "wall": 1.2079575409989047,
+  "tin": 317,
+  "tout": 39,
+  "prompt_s": 0.194859,
+  "gen_s": 1.001604,
+  "load_s": 0.00092075
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E18",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kris Jenner",
+   "object": "Kourtney Kardashian",
+   "quote": ""
+  },
+  "wall": 1.3137076669991075,
+  "tin": 402,
+  "tout": 34,
+  "prompt_s": 0.427525,
+  "gen_s": 0.875156,
+  "load_s": 0.00082425
+ },
+ {
+  "h": "kourtneykardash",
+  "id": "E11",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "none",
+   "subject": "BOLDFACE GROUP, INC.",
+   "object": "Kourtney Kardashian",
+   "quote": ""
+  },
+  "wall": 1.266099166998174,
+  "tin": 344,
+  "tout": 38,
+  "prompt_s": 0.262291999,
+  "gen_s": 0.992879,
+  "load_s": 0.000698625
+ },
+ {
+  "h": "ksi",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "co-owner",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "quote": "co-owner of several businesses, including Prime Hydration and Lunchly."
+  },
+  "wall": 1.6775727090025612,
+  "tin": 379,
+  "tout": 47,
+  "prompt_s": 0.456094,
+  "gen_s": 1.209526,
+  "load_s": 0.000839708
+ },
+ {
+  "h": "ksi",
+  "id": "E27",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "Lunchly",
+   "quote": "The product was announced to the public by KSI, Logan Paul, and MrBeast as a collaboration..."
+  },
+  "wall": 1.8654420420025417,
+  "tin": 388,
+  "tout": 54,
+  "prompt_s": 0.422367,
+  "gen_s": 1.431322,
+  "load_s": 0.000696167
+ },
+ {
+  "h": "ksi",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Lunchly",
+   "object": "Prime Hydration",
+   "quote": ""
+  },
+  "wall": 1.1307907919981517,
+  "tin": 347,
+  "tout": 33,
+  "prompt_s": 0.260994,
+  "gen_s": 0.858793,
+  "load_s": 0.000757083
+ },
+ {
+  "h": "ksi",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1992397499998333,
+  "tin": 411,
+  "tout": 30,
+  "prompt_s": 0.423766,
+  "gen_s": 0.76311,
+  "load_s": 0.000786083
+ },
+ {
+  "h": "ksi",
+  "id": "E5",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 0.9514786670006288,
+  "tin": 312,
+  "tout": 30,
+  "prompt_s": 0.180147,
+  "gen_s": 0.759608,
+  "load_s": 0.000727458
+ },
+ {
+  "h": "ksi",
+  "id": "E2",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI Auto Parts",
+   "object": "KSI",
+   "quote": ""
+  },
+  "wall": 1.0346345830002974,
+  "tin": 299,
+  "tout": 33,
+  "prompt_s": 0.171343,
+  "gen_s": 0.852127,
+  "load_s": 0.000765041
+ },
+ {
+  "h": "ksi",
+  "id": "E3",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "quote": ""
+  },
+  "wall": 0.9492934579975554,
+  "tin": 287,
+  "tout": 32,
+  "prompt_s": 0.099316,
+  "gen_s": 0.835614,
+  "load_s": 0.001219584
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder|owner",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics",
+   "quote": "She is the founder and owner of the cosmetics company Kylie Cosmetics."
+  },
+  "wall": 1.7305618749996938,
+  "tin": 358,
+  "tout": 51,
+  "prompt_s": 0.356555,
+  "gen_s": 1.362133,
+  "load_s": 0.000784209
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E22",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics, LLC",
+   "quote": "founded by Kylie Jenner"
+  },
+  "wall": 1.3487717919997522,
+  "tin": 331,
+  "tout": 42,
+  "prompt_s": 0.255184,
+  "gen_s": 1.082627,
+  "load_s": 0.000692292
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E23",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Forbes",
+   "object": "Kylie Cosmetics",
+   "quote": "However, in early 2020 Forbes reported\u2014citing documentation from the Coty deal\u2014that Kylie Cosmetics had overvalued itself."
+  },
+  "wall": 1.901735416999145,
+  "tin": 360,
+  "tout": 61,
+  "prompt_s": 0.269973,
+  "gen_s": 1.618223,
+  "load_s": 0.000869958
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E33",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owned_by",
+   "subject": "Kylie Cosmetics",
+   "object": "Q1770624",
+   "quote": "owned by"
+  },
+  "wall": 1.1647785829991335,
+  "tin": 307,
+  "tout": 38,
+  "prompt_s": 0.178658,
+  "gen_s": 0.974061,
+  "load_s": 0.000768625
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E28",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kourtney Kardashian Barker",
+   "object": "Kylie Jenner",
+   "quote": ""
+  },
+  "wall": 1.1019792499973846,
+  "tin": 318,
+  "tout": 35,
+  "prompt_s": 0.188674,
+  "gen_s": 0.900389,
+  "load_s": 0.000801959
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kylie Jenner",
+   "object": "Kris Jenner",
+   "quote": ""
+  },
+  "wall": 1.2006575830018846,
+  "tin": 368,
+  "tout": 33,
+  "prompt_s": 0.365375,
+  "gen_s": 0.823026,
+  "load_s": 0.000779834
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics",
+   "quote": ""
+  },
+  "wall": 1.3451012909972633,
+  "tin": 394,
+  "tout": 34,
+  "prompt_s": 0.440148,
+  "gen_s": 0.893698,
+  "load_s": 0.000782666
+ },
+ {
+  "h": "kyliejenner",
+  "id": "E29",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Kylie Cosmetics",
+   "object": "Kylie Jenner",
+   "quote": ""
+  },
+  "wall": 1.0561564580020786,
+  "tin": 305,
+  "tout": 34,
+  "prompt_s": 0.177953,
+  "gen_s": 0.867215,
+  "load_s": 0.0007035
+ },
+ {
+  "h": "lewishamilton",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Lewis Hamilton",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2120259170005738,
+  "tin": 391,
+  "tout": 30,
+  "prompt_s": 0.434689,
+  "gen_s": 0.766169,
+  "load_s": 0.000775667
+ },
+ {
+  "h": "lewishamilton",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1664552910006023,
+  "tin": 392,
+  "tout": 29,
+  "prompt_s": 0.435581,
+  "gen_s": 0.719455,
+  "load_s": 0.000843209
+ },
+ {
+  "h": "lexfridman",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Eight Sleep",
+   "object": "none",
+   "quote": "brought to you by Eight Sleep"
+  },
+  "wall": 1.3256179160016472,
+  "tin": 299,
+  "tout": 40,
+  "prompt_s": 0.273783,
+  "gen_s": 1.040319,
+  "load_s": 0.000959917
+ },
+ {
+  "h": "lexfridman",
+  "id": "E12",
+  "kind": "brand_partner",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 0.8587670409979182,
+  "tin": 283,
+  "tout": 29,
+  "prompt_s": 0.111582,
+  "gen_s": 0.736112,
+  "load_s": 0.000725792
+ },
+ {
+  "h": "lexfridman",
+  "id": "E17",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Spring Air Company",
+   "object": "Eight Sleep",
+   "quote": ""
+  },
+  "wall": 1.1767388330008544,
+  "tin": 373,
+  "tout": 32,
+  "prompt_s": 0.359574,
+  "gen_s": 0.806054,
+  "load_s": 0.000742625
+ },
+ {
+  "h": "loganpaul",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.2893988329997228,
+  "tin": 403,
+  "tout": 31,
+  "prompt_s": 0.500205,
+  "gen_s": 0.778011,
+  "load_s": 0.000821958
+ },
+ {
+  "h": "loganpaul",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Logan Paul",
+   "object": "Congo LLC",
+   "quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide "
+  },
+  "wall": 1.514922459002264,
+  "tin": 323,
+  "tout": 47,
+  "prompt_s": 0.250342,
+  "gen_s": 1.252369,
+  "load_s": 0.000848375
+ },
+ {
+  "h": "loganpaul",
+  "id": "E36",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Congo Brands",
+   "object": "Prime Hydration, LLC",
+   "quote": ""
+  },
+  "wall": 1.187896291998186,
+  "tin": 348,
+  "tout": 35,
+  "prompt_s": 0.278349,
+  "gen_s": 0.898821,
+  "load_s": 0.000677791
+ },
+ {
+  "h": "loganpaul",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Wells Fargo Commercial Mortgage Trust 2019-C53",
+   "object": "Logan Paul",
+   "quote": "Logan Paul"
+  },
+  "wall": 1.601588958998036,
+  "tin": 381,
+  "tout": 48,
+  "prompt_s": 0.351825,
+  "gen_s": 1.238403,
+  "load_s": 0.00081625
+ },
+ {
+  "h": "loganpaul",
+  "id": "E42",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.0936041250024573,
+  "tin": 372,
+  "tout": 29,
+  "prompt_s": 0.367214,
+  "gen_s": 0.714986,
+  "load_s": 0.000767667
+ },
+ {
+  "h": "loganpaul",
+  "id": "E44",
+  "kind": "brand_page_checked",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Prime Video",
+   "object": "Prime Hydration",
+   "quote": ""
+  },
+  "wall": 1.0255100410031446,
+  "tin": 289,
+  "tout": 32,
+  "prompt_s": 0.186532,
+  "gen_s": 0.827449,
+  "load_s": 0.00082825
+ },
+ {
+  "h": "loganpaul",
+  "id": "E30",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Wejo Group Ltd",
+   "object": "Logan Paul",
+   "quote": ""
+  },
+  "wall": 1.2468731659973855,
+  "tin": 379,
+  "tout": 34,
+  "prompt_s": 0.370762,
+  "gen_s": 0.865429,
+  "load_s": 0.000727292
+ },
+ {
+  "h": "loganpaul",
+  "id": "E6",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 0.9902819589988212,
+  "tin": 302,
+  "tout": 31,
+  "prompt_s": 0.175543,
+  "gen_s": 0.772993,
+  "load_s": 0.000769416
+ },
+ {
+  "h": "loganpaul",
+  "id": "E19",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration",
+   "quote": ""
+  },
+  "wall": 1.2787689169999794,
+  "tin": 391,
+  "tout": 33,
+  "prompt_s": 0.430543,
+  "gen_s": 0.836695,
+  "load_s": 0.000955875
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E42",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "Novo Integrated Sciences, Inc.",
+   "quote": "Co-Founded by multiple time Oscar-award nominee, Mark Wahlberg, and retail health and wellness executive, Tom Dowd,"
+  },
+  "wall": 2.2583820830004697,
+  "tin": 425,
+  "tout": 64,
+  "prompt_s": 0.517746,
+  "gen_s": 1.729713,
+  "load_s": 0.00074825
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E43",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "F45 Training Holdings Inc.",
+   "object": "Mark Wahlberg",
+   "quote": "Provider is an internationally renowned actor, producer, executive producer and entrepreneur."
+  },
+  "wall": 1.8826286670009722,
+  "tin": 437,
+  "tout": 52,
+  "prompt_s": 0.523727,
+  "gen_s": 1.345339,
+  "load_s": 0.000803667
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E33",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired",
+   "quote": "Mark Wahlberg"
+  },
+  "wall": 1.1679550420012674,
+  "tin": 348,
+  "tout": 35,
+  "prompt_s": 0.263853999,
+  "gen_s": 0.892191,
+  "load_s": 0.000779667
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E7",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "MUNICIPAL",
+   "quote": "Co-Founder, Mark Wahlberg,"
+  },
+  "wall": 1.3912777080004162,
+  "tin": 312,
+  "tout": 45,
+  "prompt_s": 0.187481,
+  "gen_s": 1.187238,
+  "load_s": 0.001485959
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E41",
+  "kind": "brand_page_checked",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Performance Inspired",
+   "object": "Mark Wahlberg",
+   "quote": ""
+  },
+  "wall": 1.013765040999715,
+  "tin": 290,
+  "tout": 32,
+  "prompt_s": 0.195634,
+  "gen_s": 0.807411,
+  "load_s": 0.000709958
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E31",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "affiliate",
+   "subject": "Novo Integrated Sciences, Inc.",
+   "object": "Mark Wahlberg",
+   "quote": "Mark Wahlberg"
+  },
+  "wall": 1.3527117910016386,
+  "tin": 350,
+  "tout": 39,
+  "prompt_s": 0.348392,
+  "gen_s": 0.993223,
+  "load_s": 0.000764167
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E30",
+  "kind": "brand_partner",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": "The meaning of PERFORMANCE is the execution of an action."
+  },
+  "wall": 1.200571666999167,
+  "tin": 300,
+  "tout": 40,
+  "prompt_s": 0.17475,
+  "gen_s": 1.013476,
+  "load_s": 0.000729708
+ },
+ {
+  "h": "markwahlberg",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired",
+   "quote": ""
+  },
+  "wall": 1.280618582997704,
+  "tin": 412,
+  "tout": 32,
+  "prompt_s": 0.45035,
+  "gen_s": 0.816185,
+  "load_s": 0.0008355
+ },
+ {
+  "h": "mrbeast",
+  "id": "E1",
+  "kind": "post_disclosure",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "none"
+  },
+  "wall": 1.0770487080008024,
+  "tin": 278,
+  "tout": 34,
+  "prompt_s": 0.188351,
+  "gen_s": 0.877991,
+  "load_s": 0.000796792
+ },
+ {
+  "h": "mrbeast",
+  "id": "E2",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "mrbeast",
+   "object": "Feastables",
+   "quote": "use code BEAST"
+  },
+  "wall": 1.2201596250015427,
+  "tin": 294,
+  "tout": 40,
+  "prompt_s": 0.189359,
+  "gen_s": 1.020127,
+  "load_s": 0.00065725
+ },
+ {
+  "h": "mrbeast",
+  "id": "E20",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder|parent_company",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "He is the founder of Beast Industries, a conglomerate that holds various media channels, MrBeast Burger, Feastables, Lunchly, and more."
+  },
+  "wall": 2.2279026249998424,
+  "tin": 397,
+  "tout": 68,
+  "prompt_s": 0.421932,
+  "gen_s": 1.79476,
+  "load_s": 0.000886833
+ },
+ {
+  "h": "mrbeast",
+  "id": "E30",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Feastables",
+   "object": "MrBeast",
+   "quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust."
+  },
+  "wall": 1.5395887090016913,
+  "tin": 297,
+  "tout": 52,
+  "prompt_s": 0.174659,
+  "gen_s": 1.353707,
+  "load_s": 0.000703625
+ },
+ {
+  "h": "mrbeast",
+  "id": "E45",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "quote": "owned by"
+  },
+  "wall": 1.0898339160012256,
+  "tin": 295,
+  "tout": 35,
+  "prompt_s": 0.189927,
+  "gen_s": 0.880656,
+  "load_s": 0.004476959
+ },
+ {
+  "h": "mrbeast",
+  "id": "E41",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored_product",
+   "subject": "Feastables",
+   "object": "MrBeast",
+   "quote": "MrBeast Bar"
+  },
+  "wall": 1.311970624999958,
+  "tin": 337,
+  "tout": 39,
+  "prompt_s": 0.27328,
+  "gen_s": 1.004877,
+  "load_s": 0.000661042
+ },
+ {
+  "h": "mrbeast",
+  "id": "E37",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored product",
+   "subject": "Feastables",
+   "object": "MrBeast",
+   "quote": "Feastables announced partnerships with Turtle Beach Corporation and Roccat to provide prizes for the sweepstakes."
+  },
+  "wall": 1.8767331249982817,
+  "tin": 391,
+  "tout": 55,
+  "prompt_s": 0.415508,
+  "gen_s": 1.450019,
+  "load_s": 0.000724167
+ },
+ {
+  "h": "mrbeast",
+  "id": "E33",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored",
+   "subject": "Feastables",
+   "object": "MrBeast",
+   "quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust."
+  },
+  "wall": 1.477314166000724,
+  "tin": 293,
+  "tout": 50,
+  "prompt_s": 0.177902,
+  "gen_s": 1.288182,
+  "load_s": 0.000669
+ },
+ {
+  "h": "mrbeast",
+  "id": "E31",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Feastables Inc.",
+   "object": "MrBeast",
+   "quote": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast."
+  },
+  "wall": 1.8956713340012357,
+  "tin": 301,
+  "tout": 64,
+  "prompt_s": 0.18252,
+  "gen_s": 1.698115,
+  "load_s": 0.000804291
+ },
+ {
+  "h": "mrbeast",
+  "id": "E44",
+  "kind": "discount_probe",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.0141684580012225,
+  "tin": 343,
+  "tout": 29,
+  "prompt_s": 0.271053,
+  "gen_s": 0.731116,
+  "load_s": 0.000812125
+ },
+ {
+  "h": "mrbeast",
+  "id": "E19",
+  "kind": "regulatory",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "MrBeast",
+   "object": "Whop",
+   "quote": "powered by Whop"
+  },
+  "wall": 1.1158843330013042,
+  "tin": 310,
+  "tout": 36,
+  "prompt_s": 0.183691,
+  "gen_s": 0.918366,
+  "load_s": 0.00075575
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E1",
+  "kind": "post_sponsor_read",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 0.9343905410023581,
+  "tin": 291,
+  "tout": 29,
+  "prompt_s": 0.189579,
+  "gen_s": 0.733247,
+  "load_s": 0.000888917
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E10",
+  "kind": "regulatory",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "PewDiePie",
+   "object": "Notion",
+   "quote": "none"
+  },
+  "wall": 1.071113082998636,
+  "tin": 312,
+  "tout": 34,
+  "prompt_s": 0.1873,
+  "gen_s": 0.872233,
+  "load_s": 0.000833584
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E14",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "PewDiePie",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.0293017500007409,
+  "tin": 316,
+  "tout": 32,
+  "prompt_s": 0.188156,
+  "gen_s": 0.82812,
+  "load_s": 0.000931291
+ },
+ {
+  "h": "pewdiepie",
+  "id": "E7",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "PewDiePie",
+   "object": "Notion",
+   "quote": ""
+  },
+  "wall": 1.0452348750004603,
+  "tin": 303,
+  "tout": 33,
+  "prompt_s": 0.192597,
+  "gen_s": 0.840112,
+  "load_s": 0.000911042
+ },
+ {
+  "h": "selenagomez",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "She founded the cosmetic company Rare Beauty, which was valued at $2 billion, and the Rare Impact Fund."
+  },
+  "wall": 1.935889500000485,
+  "tin": 384,
+  "tout": 55,
+  "prompt_s": 0.451875,
+  "gen_s": 1.472018,
+  "load_s": 0.000699333
+ },
+ {
+  "h": "selenagomez",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "founded by singer and actress Selena Gomez"
+  },
+  "wall": 1.387766208001267,
+  "tin": 345,
+  "tout": 42,
+  "prompt_s": 0.286992,
+  "gen_s": 1.089085,
+  "load_s": 0.000782708
+ },
+ {
+  "h": "selenagomez",
+  "id": "E39",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "owned by: Selena Gomez; founded by: Selena Gomez"
+  },
+  "wall": 1.377696499999729,
+  "tin": 290,
+  "tout": 45,
+  "prompt_s": 0.182867,
+  "gen_s": 1.183769,
+  "load_s": 0.000872083
+ },
+ {
+  "h": "selenagomez",
+  "id": "E35",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "affiliate",
+   "subject": "Rare Beauty",
+   "object": "Selena Gomez",
+   "quote": "a percentage of all Rare Beauty sales, along with "
+  },
+  "wall": 1.5903025000006892,
+  "tin": 385,
+  "tout": 43,
+  "prompt_s": 0.444494,
+  "gen_s": 1.134162,
+  "load_s": 0.000881416
+ },
+ {
+  "h": "selenagomez",
+  "id": "E15",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": "none"
+  },
+  "wall": 1.2161004590016091,
+  "tin": 396,
+  "tout": 30,
+  "prompt_s": 0.428177,
+  "gen_s": 0.776343,
+  "load_s": 0.00084675
+ },
+ {
+  "h": "selenagomez",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "founder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "by American singer and actress Selena Gomez"
+  },
+  "wall": 1.5905266250010754,
+  "tin": 401,
+  "tout": 41,
+  "prompt_s": 0.489412,
+  "gen_s": 1.090177,
+  "load_s": 0.000733333
+ },
+ {
+  "h": "selenagomez",
+  "id": "E38",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": "Gomez attended a Rare Beauty event"
+  },
+  "wall": 1.1448360829999729,
+  "tin": 292,
+  "tout": 39,
+  "prompt_s": 0.110888,
+  "gen_s": 1.02294,
+  "load_s": 0.000730917
+ },
+ {
+  "h": "selenagomez",
+  "id": "E7",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "quote": ""
+  },
+  "wall": 1.017772541999875,
+  "tin": 306,
+  "tout": 32,
+  "prompt_s": 0.193421,
+  "gen_s": 0.812326,
+  "load_s": 0.001341416
+ },
+ {
+  "h": "selenagomez",
+  "id": "E27",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "None",
+   "object": "None",
+   "quote": "rare adjective (NOT COMMON) not common and therefore sometimes valuable: rare species of birds"
+  },
+  "wall": 1.4632662910007639,
+  "tin": 290,
+  "tout": 47,
+  "prompt_s": 0.192154,
+  "gen_s": 1.259686,
+  "load_s": 0.000780958
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E39",
+  "kind": "sec_filing_text",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "sponsored",
+   "subject": "Snoop Dogg",
+   "object": "Solo Stove",
+   "quote": "Snoop Dogg campaigns"
+  },
+  "wall": 1.5680903339998622,
+  "tin": 409,
+  "tout": 40,
+  "prompt_s": 0.516416,
+  "gen_s": 1.034758,
+  "load_s": 0.001030083
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E30",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc.",
+   "quote": "Snoop Dogg"
+  },
+  "wall": 1.426424125002086,
+  "tin": 351,
+  "tout": 44,
+  "prompt_s": 0.277088,
+  "gen_s": 1.133148,
+  "load_s": 0.000686959
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E29",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Snoop Dogg",
+   "object": "Solo Brands, Inc.",
+   "quote": "Snoop Dogg"
+  },
+  "wall": 1.333210875000077,
+  "tin": 351,
+  "tout": 44,
+  "prompt_s": 0.174663,
+  "gen_s": 1.144642,
+  "load_s": 0.000803375
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E40",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "endorsement_deal",
+   "subject": "Solo Stove",
+   "object": "Snoop Dogg",
+   "quote": "Snoop Dogg and the Macy\u2019s Day Parade"
+  },
+  "wall": 1.6942166670014558,
+  "tin": 410,
+  "tout": 48,
+  "prompt_s": 0.453841,
+  "gen_s": 1.228267,
+  "load_s": 0.000766208
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E13",
+  "kind": "creator_sponsors",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Snoop Dogg",
+   "object": "Solo Stove",
+   "quote": ""
+  },
+  "wall": 1.0959665419977682,
+  "tin": 316,
+  "tout": 34,
+  "prompt_s": 0.1723,
+  "gen_s": 0.876534,
+  "load_s": 0.000775125
+ },
+ {
+  "h": "snoopdogg",
+  "id": "E38",
+  "kind": "linkinbio",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Snoop Dogg",
+   "object": "Solo Stove",
+   "quote": ""
+  },
+  "wall": 1.1498071659989364,
+  "tin": 327,
+  "tout": 34,
+  "prompt_s": 0.273863,
+  "gen_s": 0.860963,
+  "load_s": 0.001131958
+ },
+ {
+  "h": "therock",
+  "id": "E23",
+  "kind": "brand_official",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Total Wine & More",
+   "object": "Teremana Tequila",
+   "quote": ""
+  },
+  "wall": 1.2108310000003257,
+  "tin": 308,
+  "tout": 36,
+  "prompt_s": 0.277955,
+  "gen_s": 0.920808,
+  "load_s": 0.000831833
+ },
+ {
+  "h": "therock",
+  "id": "E29",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "LiveXLive Media, Inc.",
+   "object": "Dwayne Johnson",
+   "quote": "Dwayne Johnson"
+  },
+  "wall": 1.442487832999177,
+  "tin": 353,
+  "tout": 42,
+  "prompt_s": 0.35082,
+  "gen_s": 1.080211,
+  "load_s": 0.000839125
+ },
+ {
+  "h": "therock",
+  "id": "E24",
+  "kind": "brand_official",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Total Wine & More",
+   "object": "Teremana Tequila",
+   "quote": "The Rock's Tequila "
+  },
+  "wall": 1.3757613330017193,
+  "tin": 314,
+  "tout": 45,
+  "prompt_s": 0.179993,
+  "gen_s": 1.183849,
+  "load_s": 0.000778833
+ },
+ {
+  "h": "therock",
+  "id": "E27",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "TKO Group Holdings, Inc.",
+   "object": "Dwayne Johnson",
+   "quote": "Dwayne Johnson"
+  },
+  "wall": 1.4540167919985834,
+  "tin": 353,
+  "tout": 42,
+  "prompt_s": 0.358121,
+  "gen_s": 1.084486,
+  "load_s": 0.000770333
+ },
+ {
+  "h": "therock",
+  "id": "E38",
+  "kind": "sec_filing_text",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "brand_ambassador",
+   "subject": "Teremana Tequila",
+   "object": "Dwayne Johnson",
+   "quote": "similar to Teremana Tequila and Dwayne Johnson (aka The Rock)"
+  },
+  "wall": 1.850844042000972,
+  "tin": 405,
+  "tout": 54,
+  "prompt_s": 0.418897,
+  "gen_s": 1.421049,
+  "load_s": 0.000732959
+ },
+ {
+  "h": "therock",
+  "id": "E13",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1854471669976192,
+  "tin": 405,
+  "tout": 29,
+  "prompt_s": 0.425244,
+  "gen_s": 0.748958,
+  "load_s": 0.000774167
+ },
+ {
+  "h": "therock",
+  "id": "E18",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "TKO Group Holdings, Inc.",
+   "object": "Dwayne Johnson",
+   "quote": "Dwayne Johnson"
+  },
+  "wall": 1.3613114589970792,
+  "tin": 348,
+  "tout": 39,
+  "prompt_s": 0.282735,
+  "gen_s": 1.067121,
+  "load_s": 0.00070725
+ },
+ {
+  "h": "tombrady",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Tom Brady",
+   "object": "Brady Brand",
+   "quote": ""
+  },
+  "wall": 1.3109939160021895,
+  "tin": 394,
+  "tout": 32,
+  "prompt_s": 0.469024,
+  "gen_s": 0.830933,
+  "load_s": 0.000802958
+ },
+ {
+  "h": "tombrady",
+  "id": "E10",
+  "kind": "sec_fulltext",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Pioneer Exploration Inc.",
+   "object": "Tom Brady",
+   "quote": ""
+  },
+  "wall": 1.1497318750007253,
+  "tin": 330,
+  "tout": 33,
+  "prompt_s": 0.280965,
+  "gen_s": 0.857497,
+  "load_s": 0.000807416
+ },
+ {
+  "h": "tombrady",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.196699667001667,
+  "tin": 398,
+  "tout": 29,
+  "prompt_s": 0.433487,
+  "gen_s": 0.750471,
+  "load_s": 0.002083792
+ },
+ {
+  "h": "tombrady",
+  "id": "E16",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.1048300410002412,
+  "tin": 387,
+  "tout": 29,
+  "prompt_s": 0.345379,
+  "gen_s": 0.748062,
+  "load_s": 0.000745125
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E30",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "owner",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "quote": "Reynolds and founder Glickman had both served on the board of directors for The Michael J. Fox Foundation, and Glickman was impressed with Reynolds' marketing for Deadpool."
+  },
+  "wall": 2.1885420420003356,
+  "tin": 334,
+  "tout": 69,
+  "prompt_s": 0.340392,
+  "gen_s": 1.837169,
+  "load_s": 0.000806208
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E31",
+  "kind": "brand_wiki",
+  "pos": true,
+  "out": {
+   "tie": true,
+   "relationship": "acquired_by",
+   "subject": "T-Mobile US",
+   "object": "Mint Mobile",
+   "quote": "T-Mobile US acquired Mint Mobile for $1.3 billion in cash and stock."
+  },
+  "wall": 1.5847890000004554,
+  "tin": 310,
+  "tout": 52,
+  "prompt_s": 0.180426,
+  "gen_s": 1.370629,
+  "load_s": 0.004227792
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E37",
+  "kind": "brand_wikidata",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Ultra Mobile",
+   "object": "Mint Mobile",
+   "quote": ""
+  },
+  "wall": 1.0805468750004366,
+  "tin": 326,
+  "tout": 32,
+  "prompt_s": 0.257034,
+  "gen_s": 0.812238,
+  "load_s": 0.000781208
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E39",
+  "kind": "brand_page",
+  "pos": true,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds",
+   "quote": ""
+  },
+  "wall": 1.160328624999238,
+  "tin": 366,
+  "tout": 32,
+  "prompt_s": 0.334475,
+  "gen_s": 0.813185,
+  "load_s": 0.000806916
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E34",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": true,
+   "relationship": "paid_sponsorship",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds",
+   "quote": "explicitly explains the offer"
+  },
+  "wall": 1.3182447090002825,
+  "tin": 342,
+  "tout": 40,
+  "prompt_s": 0.256947,
+  "gen_s": 1.045955999,
+  "load_s": 0.001205083
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E38",
+  "kind": "fetched_article",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds",
+   "quote": ""
+  },
+  "wall": 1.1977997090034478,
+  "tin": 383,
+  "tout": 32,
+  "prompt_s": 0.360112,
+  "gen_s": 0.824357,
+  "load_s": 0.00086775
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E35",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "none",
+   "object": "none",
+   "quote": ""
+  },
+  "wall": 1.0220392499977606,
+  "tin": 336,
+  "tout": 29,
+  "prompt_s": 0.279301,
+  "gen_s": 0.731484,
+  "load_s": 0.0006495
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E40",
+  "kind": "brand_page",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Mint Mobile",
+   "object": "Ryan Reynolds",
+   "quote": ""
+  },
+  "wall": 1.1834529580009985,
+  "tin": 367,
+  "tout": 32,
+  "prompt_s": 0.354056,
+  "gen_s": 0.81786,
+  "load_s": 0.001041166
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E23",
+  "kind": "brand_partner",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Linux Mint",
+   "object": "Mint Mobile",
+   "quote": ""
+  },
+  "wall": 1.0340121670014923,
+  "tin": 298,
+  "tout": 32,
+  "prompt_s": 0.183683,
+  "gen_s": 0.839569,
+  "load_s": 0.000784625
+ },
+ {
+  "h": "vancityreynolds",
+  "id": "E32",
+  "kind": "brand_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Eric Nathan",
+   "object": "Barstool Sports",
+   "quote": ""
+  },
+  "wall": 1.1861728329968173,
+  "tin": 362,
+  "tout": 33,
+  "prompt_s": 0.334559,
+  "gen_s": 0.840781,
+  "load_s": 0.000679334
+ },
+ {
+  "h": "vsauce",
+  "id": "E14",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": ""
+  },
+  "wall": 1.2243731669987028,
+  "tin": 371,
+  "tout": 31,
+  "prompt_s": 0.428943,
+  "gen_s": 0.783171,
+  "load_s": 0.00082775
+ },
+ {
+  "h": "vsauce",
+  "id": "E11",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": ""
+  },
+  "wall": 1.1501342920018942,
+  "tin": 385,
+  "tout": 31,
+  "prompt_s": 0.357601,
+  "gen_s": 0.779365,
+  "load_s": 0.0008385
+ },
+ {
+  "h": "vsauce",
+  "id": "E10",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": ""
+  },
+  "wall": 1.1214996669987158,
+  "tin": 348,
+  "tout": 31,
+  "prompt_s": 0.282595,
+  "gen_s": 0.825596,
+  "load_s": 0.000830459
+ },
+ {
+  "h": "vsauce",
+  "id": "E12",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": ""
+  },
+  "wall": 0.9889123749999271,
+  "tin": 307,
+  "tout": 31,
+  "prompt_s": 0.183473,
+  "gen_s": 0.788004,
+  "load_s": 0.001308916
+ },
+ {
+  "h": "vsauce",
+  "id": "E3",
+  "kind": "creator_ventures",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "quote": ""
+  },
+  "wall": 0.9898236660010298,
+  "tin": 302,
+  "tout": 31,
+  "prompt_s": 0.193544,
+  "gen_s": 0.784491,
+  "load_s": 0.000842958
+ },
+ {
+  "h": "vsauce",
+  "id": "E13",
+  "kind": "creator_wiki",
+  "pos": false,
+  "out": {
+   "tie": false,
+   "relationship": "none",
+   "subject": "Michael Stevens",
+   "object": "Google",
+   "quote": ""
+  },
+  "wall": 1.2169530840001244,
+  "tin": 401,
+  "tout": 30,
+  "prompt_s": 0.445441,
+  "gen_s": 0.760087,
+  "load_s": 0.0006825
+ }
+]
