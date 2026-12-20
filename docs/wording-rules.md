@@ -23,43 +23,55 @@
    - Attach the year or date range (`2025`, `2022–present`, `former, 2019–2021`).
    - Show the actual dollar amount or role so a \$250 donation doesn't read like a \$500,000 retainer.
 
-5. **Silence when weak or unverified.**
-   - Unverified identity, thin tie, or nothing found → **no badge**.
-   - If the user taps manually: *"Nothing documented found in public records. This does not mean no ties exist."* Never say *"Clean"*, *"Independent"*, or *"No conflicts"*.
+5. **Match phrasing strength to evidence strength — stay silent on Level 0.**
+   - Don't force everything into "full label or silence." Use the 4-level scale below so a single verified appearance gets stated as a fact, material ties get framed as documented ties, and only weak/unverified stuff stays silent.
+   - If the user taps manually when nothing is found: *"Nothing documented found in public records. This does not mean no ties exist."* Never say *"Clean"*, *"Independent"*, or *"No conflicts"*.
 
 ---
 
-## 2. Templates by Tie Type
+## 2. Evidence Strength Scale (Defining "Weak" vs. Strong)
+
+| Level | What Qualifies | Example | How Reframe Phrases It |
+|---|---|---|---|
+| **0 — Weak / Unverified** *(Stay silent)* | Unverified identity / common-name collision; secondhand gossip or TMZ/Reddit rumors (*"people say..."*); anonymous tips; isolated social-media likes/follows with no context; outdated minor ties with no relevance. | *"Rumored on Reddit to be secretly paid by Brand Y"* | **No badge.** Do not surface. |
+| **1 — Single verified signal** | One verifiable primary event, appearance, or public statement (photo/video/filing/first-party post) — real, but not enough for a permanent ideological or commercial label. | Mason Rudolph appearing on stage at a Trump rally (verified video/news, 2024). | **State the specific verified event plainly:** *"Appeared at a Trump rally (2024)"* (let the user weigh it — don't overclaim a full label). |
+| **2 — Multiple / material ties** | Direct, documented smoke without an explicit self-label: FEC donations, PAC/lobbying filings, CMS Open Payments, multiple appearances, or recurring sponsor codes. | Donated \$3,300 to Campaign X (FEC) + spoke at a PAC event. | **Frame as documented/strong ties:** *"Documented ties to [Movement/Org]"* or *"Strong ties to [X]"* + list the dated receipts. |
+| **3 — Explicit / unmistakable** | Official paid role, ownership/co-founder status, disclosed ad/sponsorship, or repeated vocal first-party advocacy (e.g., going on podcasts actively championing a movement). | Daily Wire host, company co-founder, or repeatedly campaigning for MAGA on podcasts. | **Say it straight:** *"MAGA-aligned"*, *"Daily Wire host"*, *"Paid by Brand X"*, *"Co-founded by Y"*. |
+
+---
+
+## 3. Templates by Tie Type
 
 | Category | Badge (2–4 words) | 1-Line Takeaway Template | Receipt Format |
 |---|---|---|---|
 | **In-post Ad / Sponsor** | `Paid promo` | *Disclosed paid partnership with [Brand] in this post.* | Post caption / IG Ad label (date) |
 | **Ownership / Equity** | `Co-founder` / `Owner` | *Co-founded [Company] ([year]–present).* | Company filing / Wikidata / creator bio (date) |
 | **Medical / Pharma (CMS)** | `Pharma payments` | *Received \$[Amount] in [consulting/speaking] fees from [Company] (CMS Open Payments, [year]).* | CMS Open Payments NPI record (year) |
-| **Political / Media Network** | `[Network] host` / `[Movement]-aligned`\* | *Host at [Network] ([year]–present).* / *Publicly endorsed [Candidate/Movement] ([year]) and spoke at [Event] ([date]).* | Wikidata / primary video or post link (date) |
+| **Political / Media Network** | `[Network] host` / `[Movement]-aligned`\* | **Level 3:** *Host at [Network] ([year]–present).* / **Level 2:** *Documented ties to [Movement] (donated \$[Amount] + spoke at [Event], [year]).* / **Level 1:** *Appeared at [Event] ([date]).* | Wikidata / FEC / primary video or post link (date) |
 | **Political Donations (FEC)** | `Campaign donor` | *Donated \$[Amount] to [Candidate/PAC] (FEC, [year]).* | OpenFEC filing link (date) |
 | **Institutional / Lobbying** | `Lobbies Congress` / `[Org] fellow` | *Fellow at [Org], which spent \$[Amount] lobbying Congress on [issue] (Senate LDA, [year]).* | Org bio + Senate LDA filing (year) |
 | **Foreign Agent (FARA)** | `FARA-linked org` | *Works with [Org/Firm], registered under FARA for [Foreign Principal] ([year]).* | DOJ FARA registration (date) |
 | **Representation / Agency** | `Rep: [Agency]` | *Represented by [Agency] (signed [year]).* | Trade-press signing / agency email (date) |
 
-*\*Only use a plain-English ideological label (e.g., `MAGA-aligned`, `Progressive activist`) when backed by **multiple direct first-party receipts** (e.g., creator's own endorsements, official campaign/PAC roles, or aligned media network employment) — never from a single vague quote or third-party label.*
+*\*Reserve Level 3 direct labels (`[Movement]-aligned`) for explicit/repeated first-party advocacy or official roles; use Level 2 ("Documented/strong ties") for material filings/donations without a self-label, and Level 1 (state the literal event) for a single verified appearance.*
 
 ---
 
-## 3. Good vs. Bad Examples
+## 4. Good vs. Bad Examples
 
 | Scenario | ❌ Bad (Why) | ✅ Good |
 |---|---|---|
 | Doctor praising a weight-loss drug | *"Shilling for Big Pharma — paid to push Ozempic."* (Claims motive / defamation) | **`Pharma payments`** — *Received \$18,400 in speaking & consulting fees from Novo Nordisk (CMS Open Payments, 2025).* |
 | Finance creator talking about a trading app | *"This creator may have a potential commercial relationship with AppX."* (Bureaucratic legalese) | **`Paid promo`** — *Sponsored by AppX (affiliate code in caption; 3 prior paid posts in 2026).* |
 | Political commentator on election news | *"Right-wing propagandist pushing a MAGA agenda."* (Editorializing / motive) | **`Daily Wire host`** — *Host at The Daily Wire (2022–present); spoke at Turning Point USA (2025).* |
+| Athlete spotted at a political rally | *"MAGA activist."* (Overclaims from one event) | **`Rally appearance`** — *Appeared on stage at a Trump rally (Oct 2024).* |
 | Think-tank analyst on energy policy | *"Funded by oil companies to deny climate change."* (Infers motive) | **`Think tank fellow`** — *Senior fellow at Org X; Org X spent \$380K lobbying Congress on energy policy (Senate LDA, 2025).* |
-| Creator rumored on Reddit to have a secret brand deal | *"Rumored to be secretly paid by Brand Y."* (Secondhand gossip) | *(No badge — stay silent until primary receipt exists.)* |
+| Creator rumored on Reddit to have a secret brand deal | *"Rumored to be secretly paid by Brand Y."* (Secondhand gossip) | *(No badge — Level 0, stay silent until primary receipt exists.)* |
 | Creator with no public ties found | *"Verified independent — no conflicts found."* (False reassurance) | *(No badge. On manual tap: "Nothing documented found in public records. This does not mean no ties exist.")* |
 
 ---
 
-## 4. Banned Words & Phrases (Prompt Guardrail)
+## 5. Banned Words & Phrases (Prompt Guardrail)
 
 Never output:
 - **Motive / editorializing:** `because`, `paid to say`, `paid off`, `shill`, `grifter`, `propaganda`, `biased`, `pushing an agenda`, `corrupt`, `bought`, `conflict of interest` (describe the actual tie instead)
