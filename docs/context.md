@@ -1,0 +1,100 @@
+# Reframe — Working Context
+
+**As of:** 2026-12-20  
+**Phase:** Exploration / De-risking (zero spend)  
+**Purpose:** Living anchor document for the Main Architecture Thread and all feature subthreads. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
+
+---
+
+## 1. The Idea & Scope
+
+You are what you watch. The people around you shape who you are, and so does the content you consume — only the effect is quieter because nobody notices it happening. You watch a Reel, absorb the claim, and never learn who is behind it or who benefited from you believing it.
+
+**Reframe** is a phone app that rides along while you scroll Instagram Reels and surfaces, within a couple of seconds, **who is behind what's being said and what context matters** — expandable to the full chain of evidence. It is not a mindfulness reminder, and not a generic "this creator may earn a commission" label. It does the research you'd do if you had the time.
+
+### Scope of relationships (not just financial stakes)
+
+Reframe covers documented context behind a voice across multiple categories:
+
+- **Financial ties:** Sponsorships, equity/ownership, investors in parent companies, past deals, affiliate links, discount codes.
+- **Representation & industry ties:** Agencies, talent management, PR firms, advisory boards.
+- **Institutional & organizational affiliations:** Think tanks, nonprofits, employers, trade groups, lobbies.
+- **Political & ideological affiliations:** Campaigns, PACs, donors, movements, aligned media networks.
+- **Network & personal ties:** Co-founders, shared investors, recurring collaborators, cross-promotion circles.
+
+---
+
+## 2. Core Principles & Voice
+
+*(Still evolving — expected to be refined against real Reels and real outputs.)*
+
+- **Evidence over vibes:** Every finding traces to verifiable, dated receipts. Receipts do **not** have to be formal filings — public statements, rally/event appearances, past posts, interviews, donations, SEC/FEC/IRS 990 filings, and reputable reporting all count.
+- **Plain-English takeaway + expandable receipts:** When the public record clearly supports a straightforward conclusion, lead with it plainly (e.g., *"MAGA-aligned"*, *"Paid by Brand X"*, *"Co-founded by Y"*) and show the receipts on tap. Avoid bureaucratic legalese that obscures the obvious.
+- **Documented vs. inferred:** Keep verifiable ties and affiliations strictly separate from speculation about *why* the creator made a specific Reel. Never claim motive without evidence — give users the context and let them connect it to the claim.
+- **Silence when there's nothing:** No finding, no badge. "Nothing found" is stated plainly and never implies the creator is clean.
+- **Time-aware:** Relationships must have been active or relevant when the post went up.
+- **Corrections possible:** Creators and users can dispute a finding.
+
+---
+
+## 3. Platform Decisions
+
+- **Android first:** The only platform where a true overlay over another app is possible, where the live experience can be proven, and where development is faster.
+- **iOS later:** Apple doesn't allow overlays. Closest equivalent is screen broadcast with findings surfaced in the Dynamic Island, plus a share-sheet fallback.
+- **No browser extension:** Old plan, dropped. Scrolling happens on the phone.
+
+---
+
+## 4. What We Learned From the Spikes
+
+Both spikes were throwaway code built to answer questions, not to ship.
+
+- **Investigation works, and the bottleneck is retrieval, not intelligence.** On 30 real creators with free sources only, the full path ran in ~6 seconds, 95% of findings were correct and sourced, no finding claimed a motive without evidence, and 23 of 30 creators got a real tie. Post sponsor language and SEC filings closed most of the gap. Out of reach without better search/funding data: investor chains, smaller creators, and unwritten sponsorships.
+- **The cheapest signal is the best one.** When a Reel itself says "brought to you by" or shares a discount code, that's a finding at 0 seconds with no lookup. 7 of 30 posts had it.
+- **Live capture on real Instagram Reels is now verified (Android Accessibility Service, API 35 Play Store emulator, 5 real Reels + 4 fast swipes):**
+  - **Creator `@handle`:** Reliable via `com.instagram.android:id/clips_author_username` (`text`/`contentDescription`; collab Reels join handles with NBSPs + `" and "`), corroborated by `clips_media_component` (`"Reel by <handle>..."`) and `inline_follow_button` (`"Follow <Full Display Name>"`). Sponsored Reels also expose `"Sponsored Reel by ..."` and an `"Ad"` badge node.
+  - **Post caption:** Collapsed while scrolling — only the first preview line is exposed in `clips_caption_component`'s child `ViewGroup` via `contentDescription` (ending with `…`), or `"See more"` if empty. Expanding the caption sheet exposes the full text (`"<handle> said <caption..."`) plus post date. Disclosures buried past line 1 are not visible passively.
+  - **On-screen captions:** **Not exposed** in the accessibility tree on tested Reels (0 caption/overlay strings across ~170–190 nodes; tested Reels had burned-in video captions — IG's native Closed Captions toggle in Settings was not separately tested). We cannot rely on Accessibility alone for spoken-word transcripts on burned-in Reels.
+  - **Fast-swipe accuracy:** **4/4 accurate** once settled across 180 ms flings, provided the service: (1) filters by `isVisibleToUser()` / screen bounds (the outer `swipeable_tab_view_pager` keeps the Home feed mounted off-screen with `vis=false`), (2) debounces ~300–500 ms past brief mid-swipe overlap where both outgoing and incoming Reels appear in `clips_viewer_view_pager`, and (3) ignores `id=scrubber` (`SeekBar` fires `TYPE_WINDOW_CONTENT_CHANGED` ~10×/sec during playback, which also breaks `uiautomator dump`).
+  - Both Google Play review and Instagram's terms remain unresolved approval and account risks.
+- **Small models fit small steps, not judgment.** Pulling a brand and claim out of a transcript works well on a small on-device model. Deciding what a web of ownership/affiliation records means does not — per-snippet matching beat asking one model to read everything and write a conclusion.
+
+---
+
+## 5. Open Questions
+
+1. **Transcript / caption gap on burned-in Reels:** Accessibility reliably captures `@handle`, full display name, Ad/Sponsored flag, and line 1 of the post caption — but **not** burned-in on-screen captions. Need to verify whether IG's native Closed Captions toggle exposes text nodes, or whether creator-level + collapsed-caption lookup is enough for MVP without audio capture.
+2. **Depth bar:** How far does the "second layer" go before an explanation becomes speculation? Investor chains are the honest edge of what free sources support.
+3. **UX form factor:** Is a live badge + panel actually what users want, or is a post-watch / weekly synthesis more useful than an interruption?
+4. **Platform risk:** Google Play review of an accessibility-based overlay and Instagram's tolerance for it are unresolved and could force a different product form.
+5. **Trust, wording bar, and liability:** Accurately describing documented ties and obvious public affiliations is defensible; implying motive is not. The wording rules matter more than the model.
+
+---
+
+## 6. Standing Rules
+
+- **Plan on strong models, implement on cheap ones.**
+- **Zero spend while exploring.** Paid APIs/data are fine once there are real users or a committed build, and every new paid commitment gets flagged first.
+- **One small thread at a time.** Keep each subthread scoped to a single question or small deliverable, and finish it before spinning up the next.
+
+---
+
+## 7. Feature Subthreads (One Small Question at a Time)
+
+Worked **one at a time**, in rough order, split off from the **Main Architecture Thread**:
+
+| # | Subthread | Single Question / Deliverable |
+|---|---|---|
+| 1 | **IG Accessibility Test** | ✅ **Done (2026-12-20).** Handle + display name + Ad flag + collapsed line-1 caption are reliable through fast swipes (filter `isVisibleToUser()`, debounce 300–500 ms, ignore `scrubber`); burned-in on-screen captions are not in the accessibility tree. Probe saved in `spikes/ig-a11y-probe/`. |
+| 2 | **Play Store & IG Policy Check** | What are the actual Google Play accessibility rules and IG ToS risks, and do they block the overlay? |
+| 3 | **Free Sources: Non-Financial Ties** | What free public sources work reliably for political, institutional, and network ties? |
+| 4 | **Wording Rules v1** | Draft concrete phrasing rules for plain-English takeaways vs. motive inference. |
+| 5 | **Real-Reel UI Sketch** | Sketch the badge + panel against 5–10 real Reels. |
+
+---
+
+## 8. How Subthreads Operate
+
+1. **Start by reading `docs/context.md`** so the feature thread shares the same scope, principles, and constraints.
+2. **Run one subthread at a time**, scoped strictly to its single question or small deliverable, following the standing rules (zero spend while exploring; flag any paid commitment).
+3. **Sync the result back to the Main Architecture Thread** and update `docs/context.md` before starting the next subthread.
