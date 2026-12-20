@@ -63,17 +63,21 @@ Both spikes were throwaway code built to answer questions, not to ship.
     - **Parser disambiguation rules:** Exclude floating comment bubbles (`parent desc` matching `"<user> commented: ..."`) AND IG UI pills (`"Not interested"`, `"Interested"`, `"Watch this series"`) that share the same `ViewGroup`/`id=null` shape, and ignore Threads inline cards (`clips_author_username` absent).
     - **Product requirement:** Users must enable IG's **Closed captions** toggle during onboarding. Treat `@handle` + display name + Ad flag + collapsed line-1 caption as the 100% guaranteed baseline, and native CC as a ~65–74% spoken-English enrichment layer.
   - **Fast-swipe accuracy:** **4/4 accurate** once settled across 180 ms flings, provided the service: (1) filters by `isVisibleToUser()` / screen bounds (the outer `swipeable_tab_view_pager` keeps the Home feed mounted off-screen with `vis=false`), (2) debounces ~300–500 ms past brief mid-swipe overlap where both outgoing and incoming Reels appear in `clips_viewer_view_pager`, and (3) ignores `id=scrubber` (`SeekBar` fires `TYPE_WINDOW_CONTENT_CHANGED` ~10×/sec during playback, which also breaks `uiautomator dump`).
-  - Both Google Play review and Instagram's terms remain unresolved approval and account risks.
+  - **Play Store & Instagram policy check (Subthread #2 — Yellow, not a dead end):**
+    - **Google Play (`YELLOW`):** Non-disability `AccessibilityService` apps (`isAccessibilityTool="false"`) are explicitly allowed, with live precedents (`one sec`, `ScreenZen`, `NoScroll`, `Instant Translate On Screen`, `Panda`). Required guardrails: dedicated Play Console account, prominent standalone disclosure + demo video, `TYPE_ACCESSIBILITY_OVERLAY` (not `SYSTEM_ALERT_WINDOW`), **no** `takeScreenshot()`, never cover IG's Ad UI, and keep raw transcripts on-device (send only `{handle, claim_query}` off-device; never store watch history server-side).
+    - **Sideloaded APK beta (`YELLOW`):** Works without Play review, though Android 13–16 Restricted Settings adds an unlock step and Android Developer Verification (Jan–Mar 2027) requires a free Limited Distribution developer key (≤50 devices) to avoid a 24-hour wait.
+    - **Instagram risk (`GREEN` for user bans, `YELLOW→RED` at scale):** Passive read-only access with zero IG login/tokens/automation carries negligible user account-ban risk. Real long-term risks are a one-line IG technical kill-switch (`android:accessibilityDataSensitive="true"` on Android 14+/16+) or a C&D / Play takedown if Reframe gains major traction.
+    - **Fallbacks if Accessibility is ever blocked:** Opt-in screen capture (`MediaProjection` / iOS ReplayKit) + on-device OCR, post-watch session briefing (no live overlay), or creator-only screenshot share.
 - **Small models fit small steps, not judgment.** Pulling a brand and claim out of a transcript works well on a small on-device model. Deciding what a web of ownership/affiliation records means does not — per-snippet matching beat asking one model to read everything and write a conclusion.
 
 ---
 
 ## 5. Open Questions
 
-1. **Handling the ~26%–35% of spoken English Reels without native IG CC:** With IG Closed Captions ON, Accessibility captures ~65%–74% of spoken English Reels live (55-swipe sample), but ~26%–35% (including finance talking-head `@vincentchanco`) only expose `@handle`, display name, Ad flag, and line 1 of the post caption. Decide whether creator-level + line-1-caption lookup is good enough for that remaining ~30% in MVP without audio capture or OCR.
+1. **MVP fallback decision (resolved for MVP):** On the ~26%–35% of spoken English Reels without native IG CC, fall back to real-time **creator-level lookup** (`@handle` + display name + Ad flag + line-1 caption) — no audio capture or OCR (`takeScreenshot()` also raises Play Protect flags). Layer in live native IG CC transcripts on the ~65%–74% of spoken English Reels where available.
 2. **Depth bar:** How far does the "second layer" go before an explanation becomes speculation? Investor chains are the honest edge of what free sources support.
 3. **UX form factor:** Is a live badge + panel actually what users want, or is a post-watch / weekly synthesis more useful than an interruption?
-4. **Platform risk:** Google Play review of an accessibility-based overlay and Instagram's tolerance for it are unresolved and could force a different product form.
+4. **Platform risk at scale:** Play Store approval is viable for launch (with strict `isAccessibilityTool="false"` guardrails), and user IG ban risk is negligible — remaining long-term risk is IG shipping `accessibilityDataSensitive` or filing a Play/C&D complaint at scale.
 5. **Trust, wording bar, and liability:** Accurately describing documented ties and obvious public affiliations is defensible; implying motive is not. The wording rules matter more than the model.
 
 ---
@@ -93,7 +97,7 @@ Worked **one at a time**, in rough order, split off from the **Main Architecture
 | # | Subthread | Single Question / Deliverable |
 |---|---|---|
 | 1 | **IG Accessibility Test** | ✅ **Done (2026-12-20, 55-swipe sample).** Handle + display name + Ad flag + collapsed line-1 caption are reliable through fast swipes. **Native IG Closed Captions stream live via Accessibility on ~65%–74% of spoken English organic Reels** (17/36 standard organic overall; ~26%–35% of spoken English Reels lack native CC). Probe + full 55-swipe breakdown in `spikes/ig-a11y-probe/`. |
-| 2 | **Play Store & IG Policy Check** | What are the actual Google Play accessibility rules and IG ToS risks, and do they block the overlay? |
+| 2 | **Play Store & IG Policy Check** | ✅ **Done (2026-12-20).** **Play Store: Yellow** (`isAccessibilityTool="false"` is allowed with live precedents; avoid `takeScreenshot()`, never cover ads, use `TYPE_ACCESSIBILITY_OVERLAY`, keep raw transcripts on-device, dedicated Play account). **IG user-ban risk: Green** (passive read-only); real scale risks are `accessibilityDataSensitive` kill-switch or C&D/takedown. **Sideload beta: Yellow** (register free Limited Distribution key for ≤50 testers ahead of Jan–Mar 2027). |
 | 3 | **Free Sources: Non-Financial Ties** | What free public sources work reliably for political, institutional, and network ties? |
 | 4 | **Wording Rules v1** | Draft concrete phrasing rules for plain-English takeaways vs. motive inference. |
 | 5 | **Real-Reel UI Sketch** | Sketch the badge + panel against 5–10 real Reels. |
