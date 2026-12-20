@@ -404,6 +404,22 @@ def fetch_npi_and_cms(
         }
 
 
+_LDA_LEGAL_FILLER = {"the", "inc", "incorporated", "llc", "corp", "corporation", "ltd"}
+
+
+def is_matching_lda_client(query_org: str, client_name: str) -> bool:
+    """Reject Senate LDA substring collisions (e.g., 'Hispanic Heritage Foundation')."""
+    def _core_tokens(raw: str) -> list[str]:
+        norm = re.sub(r"[^a-z0-9]+", " ", (raw or "").lower()).strip()
+        return [tok for tok in norm.split() if tok and tok not in _LDA_LEGAL_FILLER]
+
+    q_tokens = _core_tokens(query_org)
+    c_tokens = _core_tokens(client_name)
+    if not q_tokens or not c_tokens:
+        return False
+    return q_tokens == c_tokens
+
+
 def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
     """Query U.S. Senate LDA filings (`lda.gov`) for recent (2024-2025) verified org entities."""
     t0 = time.perf_counter()
@@ -415,16 +431,20 @@ def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
         for year in (2025, 2024):
             url = (
                 f"https://lda.gov/api/v1/filings/?client_name={urllib.parse.quote(org)}"
-                f"&filing_year={year}&page_size=10"
+                f"&filing_year={year}&page_size=25"
             )
             try:
                 res = _http_get_json(url, timeout=SOURCE_TIMEOUT_SEC)
-                count = int(res.get("count") or 0)
                 results = res.get("results", []) or []
-                if count > 0 and results:
-                    latest = results[0]
+                matched_rows = [
+                    r
+                    for r in results
+                    if is_matching_lda_client(org, (r.get("client") or {}).get("name") or "")
+                ]
+                if matched_rows:
+                    latest = matched_rows[0]
                     total_reported = 0.0
-                    for r in results:
+                    for r in matched_rows:
                         for field in ("income", "expenses"):
                             val = r.get(field)
                             if val is not None:
@@ -432,12 +452,14 @@ def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
                                     total_reported += float(val)
                                 except (TypeError, ValueError):
                                     pass
+                    raw_count = int(res.get("count") or len(matched_rows))
+                    verified_count = raw_count if len(matched_rows) == len(results) else len(matched_rows)
                     client_name = (latest.get("client") or {}).get("name") or org
                     return (
                         {
                             "query_org": org,
                             "client_name": client_name,
-                            "filing_count": count,
+                            "filing_count": verified_count,
                             "years": [year],
                             "sample_reported_usd": round(total_reported, 2),
                             "filing_document_url": latest.get("filing_document_url")

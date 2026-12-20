@@ -3,9 +3,9 @@
 Supports two modes:
 - `heuristic`: lightweight deterministic classifier (0 ms, $0 spend) that
   simulates on-device Gate 1 triage without sending raw transcripts anywhere.
-- `gemini`: small-model classification via Gemini 2.5 Flash-Lite free tier
-  (requires `GEMINI_API_KEY`). Output is sanitized so verbatim transcript
-  phrases never leak into `claim_query`.
+- `gemini`: small-model classification via Gemini 3.5 Flash-Lite free tier
+  (requires `GEMINI_API_KEY`; no billing card needed). Output is sanitized so
+  verbatim transcript phrases never leak into `claim_query`.
 """
 
 from __future__ import annotations
@@ -16,14 +16,15 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Literal
+from typing import Any, Literal
 
 from schemas import DomainType, ReelCaptureInput, Stage1TriageOutput
 
-GEMINI_STAGE1_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash-lite:generateContent"
-)
+DEFAULT_STAGE1_MODEL = "gemini-3.5-flash-lite"
+
+
+def _gemini_endpoint(model: str) -> str:
+    return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 _BRAND_STOP_WORDS = {
     "for",
@@ -293,11 +294,35 @@ def _sanitize_gemini_query(raw_query: str, source_text: str, domain: DomainType,
     return cleaned
 
 
+def build_gemini_stage1_payload(prompt: str, thinking_level: str = "MINIMAL") -> dict[str, Any]:
+    """Build Gemini 3.5+ Stage 1 payload (no deprecated temperature param)."""
+    return {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "maxOutputTokens": 512,
+            "thinkingConfig": {"thinkingLevel": thinking_level},
+        },
+    }
+
+
+def extract_gemini_text(payload: dict[str, Any]) -> str:
+    """Extract final response text, skipping internal thought summary parts."""
+    parts = payload["candidates"][0]["content"]["parts"]
+    text_parts = [
+        str(p.get("text", ""))
+        for p in parts
+        if isinstance(p, dict) and not p.get("thought", False) and "text" in p
+    ]
+    return "".join(text_parts).strip()
+
+
 def _call_gemini_stage1(
     handle: str,
     display_name: str,
     caption_line_1: str,
     early_text: str,
+    model: str = DEFAULT_STAGE1_MODEL,
 ) -> dict:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -320,19 +345,10 @@ def _call_gemini_stage1(
         '"finance_crypto"|"product_promo"|"corporate_tech"|"sports_entertainment"|'
         '"general_claim"|"none", "claim_query": str, "mentioned_entities": [str]}'
     )
-    body = json.dumps(
-        {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "temperature": 0.0,
-                "responseMimeType": "application/json",
-                "maxOutputTokens": 256,
-            },
-        }
-    ).encode("utf-8")
+    body = json.dumps(build_gemini_stage1_payload(prompt)).encode("utf-8")
 
     req = urllib.request.Request(
-        GEMINI_STAGE1_URL,
+        _gemini_endpoint(model),
         data=body,
         headers={
             "Content-Type": "application/json",
@@ -342,20 +358,20 @@ def _call_gemini_stage1(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=8.0) as resp:
+        with urllib.request.urlopen(req, timeout=10.0) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"Gemini Stage 1 HTTP {exc.code}: {detail}") from exc
+        raise RuntimeError(f"Gemini Stage 1 ({model}) HTTP {exc.code}: {detail}") from exc
 
-    text = payload["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(text)
+    return json.loads(extract_gemini_text(payload))
 
 
 def run_stage1(
     reel: ReelCaptureInput,
     mode: Literal["heuristic", "gemini"] = "heuristic",
     cc_window_sec: float = 5.0,
+    model: str = DEFAULT_STAGE1_MODEL,
 ) -> Stage1TriageOutput:
     """Run Stage 0 deterministic fast-path followed by Stage 1 Gate 1 triage."""
     t0 = time.perf_counter()
@@ -459,7 +475,7 @@ def run_stage1(
 
     # Stage 1 classifier
     if mode == "gemini":
-        data = _call_gemini_stage1(handle, reel.display_name, caption, early_cc_text)
+        data = _call_gemini_stage1(handle, reel.display_name, caption, early_cc_text, model=model)
         entities = [str(e).strip() for e in data.get("mentioned_entities", []) if str(e).strip()][:5]
         raw_domain = str(data.get("domain", "none"))
         allowed_domains = set(_DOMAIN_LABELS.keys())

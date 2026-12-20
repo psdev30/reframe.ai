@@ -10,10 +10,20 @@ PIPELINE_DIR = Path(__file__).resolve().parents[1]
 if str(PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(PIPELINE_DIR))
 
-from registries import can_query_openfec, select_unique_npi
-from schemas import CCChunk, Receipt, ReelCaptureInput, Stage2Verdict
-from stage1 import _sanitize_gemini_query, normalize_handle, run_stage1
-from stage2 import run_stage2
+import os
+from unittest.mock import patch
+
+from registries import can_query_openfec, is_matching_lda_client, select_unique_npi
+from schemas import CCChunk, Receipt, ReelCaptureInput, Stage1TriageOutput, Stage2Verdict
+from search import parse_google_news_rss, search_web
+from stage1 import (
+    _sanitize_gemini_query,
+    build_gemini_stage1_payload,
+    extract_gemini_text,
+    normalize_handle,
+    run_stage1,
+)
+from stage2 import build_gemini_stage2_payload, run_stage2
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
 
@@ -247,6 +257,105 @@ class TestRegistryDisambiguation(unittest.TestCase):
         self.assertFalse(can_query_openfec("Madonna", "CA", "Maverick"))
         self.assertTrue(can_query_openfec("Aaron Parnas", "FL", None))
         self.assertTrue(can_query_openfec("Ben Shapiro", None, "The Daily Wire"))
+
+    def test_senate_lda_exact_client_matching(self) -> None:
+        self.assertFalse(is_matching_lda_client("Heritage Foundation", "HISPANIC HERITAGE FOUNDATION"))
+        self.assertTrue(is_matching_lda_client("Heritage Foundation", "The Heritage Foundation"))
+        self.assertTrue(is_matching_lda_client("Heritage Foundation", "HERITAGE FOUNDATION INC"))
+        self.assertTrue(is_matching_lda_client("PhRMA", "PHRMA"))
+        self.assertFalse(is_matching_lda_client("PhRMA", "PHRMA COALITION OF TEXAS"))
+
+
+class TestSearchAdapter(unittest.TestCase):
+    def test_google_news_rss_filters_gossip_domains(self) -> None:
+        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Mason Rudolph appears at rally - AP News</title>
+            <link>https://news.google.com/rss/articles/ap1</link>
+            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
+            <description>Event coverage.</description>
+            <source url="https://apnews.com">AP News</source>
+          </item>
+          <item>
+            <title>Rumor spotted online - TMZ</title>
+            <link>https://news.google.com/rss/articles/tmz1</link>
+            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
+            <description>Tabloid blurb.</description>
+            <source url="https://www.tmz.com">TMZ</source>
+          </item>
+          <item>
+            <title>Reddit thread explodes - Reddit</title>
+            <link>https://news.google.com/rss/articles/rd1</link>
+            <pubDate>Tue, 29 Oct 2024 12:00:00 GMT</pubDate>
+            <description>Forum chatter.</description>
+            <source url="https://www.reddit.com">Reddit</source>
+          </item>
+          <item>
+            <title>Manufacturing speech recap - Reuters</title>
+            <link>https://news.google.com/rss/articles/r1</link>
+            <pubDate>Wed, 30 Oct 2024 12:00:00 GMT</pubDate>
+            <description>Wire report.</description>
+            <source url="https://www.reuters.com">Reuters</source>
+          </item>
+        </channel></rss>"""
+        results, filtered = parse_google_news_rss(rss_xml)
+        self.assertEqual(filtered, 2)
+        self.assertEqual(len(results), 2)
+        self.assertEqual([r["publisher"] for r in results], ["AP News", "Reuters"])
+        self.assertEqual(results[0]["title"], "Mason Rudolph appears at rally")
+
+    def test_paid_search_providers_error_cleanly_without_keys(self) -> None:
+        triage = Stage1TriageOutput(
+            should_investigate=True,
+            trigger_reason="claim_detected",
+            trigger_time_sec=3.2,
+            handle="rudolph2mason",
+            display_name="Mason Rudolph",
+            domain="politics_policy",
+            claim_query="US manufacturing policy",
+            mentioned_entities=["Pennsylvania"],
+        )
+        with patch.dict(os.environ, {}, clear=True):
+            for provider, expected_env in (
+                ("serper", "SERPER_API_KEY"),
+                ("perplexity", "PERPLEXITY_API_KEY"),
+                ("exa", "EXA_API_KEY"),
+            ):
+                res = search_web(triage, provider=provider, use_cache=False)  # type: ignore[arg-type]
+                self.assertEqual(res["status"], "error")
+                self.assertIn(expected_env, res.get("error", ""))
+
+
+class TestGeminiPayloads(unittest.TestCase):
+    def test_stage1_payload_omits_temperature_and_sets_minimal_thinking(self) -> None:
+        payload = build_gemini_stage1_payload("classify this")
+        cfg = payload["generationConfig"]
+        self.assertNotIn("temperature", cfg)
+        self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "MINIMAL")
+        self.assertEqual(cfg["responseMimeType"], "application/json")
+
+    def test_stage2_payload_omits_temperature_and_sets_low_thinking(self) -> None:
+        payload = build_gemini_stage2_payload("rules", "prompt")
+        cfg = payload["generationConfig"]
+        self.assertNotIn("temperature", cfg)
+        self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "LOW")
+        self.assertEqual(cfg["responseMimeType"], "application/json")
+
+    def test_extract_gemini_text_skips_thought_parts(self) -> None:
+        fake_response = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {"thought": True, "text": "internal reasoning noise"},
+                            {"text": '{"level": 0, "badge": null}'},
+                        ]
+                    }
+                }
+            ]
+        }
+        self.assertEqual(extract_gemini_text(fake_response), '{"level": 0, "badge": null}')
 
 
 if __name__ == "__main__":

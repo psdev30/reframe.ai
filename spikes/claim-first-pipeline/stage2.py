@@ -1,12 +1,14 @@
-"""Stage 2 parallel retrieval (free registries + grounded web search) and synthesis.
+"""Stage 2 parallel retrieval (free registries + pluggable web search) and synthesis.
 
 Modes:
-- `offline`: Stage 0 fast-path + live free official registries + deterministic
+- `offline`: Stage 0 fast-path + live free official registries + pluggable web
+  search (`free` = Google News RSS + Wikipedia Search by default) + deterministic
   compliant synthesis ($0, no LLM API key required).
-- `live`: runs free official registries in parallel with Gemini 2.5 Flash
-  Google Search grounding (strictly sending `{handle, display_name, domain,
-  claim_query, mentioned_entities}` — never raw transcripts), then synthesizes
-  the verdict under `docs/wording-rules.md` with strict URL allowlist checking.
+- `live`: runs free official registries in parallel with pluggable web search
+  (strictly sending `{handle, display_name, domain, claim_query,
+  mentioned_entities}` — never raw transcripts), then synthesizes the verdict
+  via `gemini-helium` (Free Tier, no billing needed) under
+  `docs/wording-rules.md` with strict URL allowlist checking.
 """
 
 from __future__ import annotations
@@ -22,12 +24,15 @@ from typing import Any, Literal
 
 from registries import run_all_registries
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, is_banned_domain, validate_verdict
+from search import SearchProvider, search_web
+from stage1 import extract_gemini_text
+from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
-GEMINI_STAGE2_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash:generateContent"
-)
+DEFAULT_STAGE2_MODEL = "gemini-helium"
+
+
+def _gemini_endpoint(model: str) -> str:
+    return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
 def _format_usd(amount: float) -> str:
@@ -66,87 +71,29 @@ def _collect_allowed_urls_from_registries(reg_bundle: dict[str, Any]) -> set[str
     return urls
 
 
-def _gemini_grounded_search(triage: Stage1TriageOutput) -> dict[str, Any]:
-    """Run Gemini 2.5 Flash Google Search grounding with privacy-safe payload only."""
-    t0 = time.perf_counter()
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return {"status": "skipped", "elapsed_ms": 0.0, "summary": "", "chunks": []}
-
-    prompt = (
-        "Search reputable journalism, official filings, and first-party bios/statements "
-        "ONLY for documented ties relevant to the creator and topic below. "
-        "Do NOT include gossip, Reddit, TMZ, or rumors.\n\n"
-        f"Creator handle: @{triage.handle}\n"
-        f"Display name: {triage.display_name}\n"
-        f"Topic domain: {triage.domain}\n"
-        f"Claim summary: {triage.claim_query}\n"
-        f"Entities: {', '.join(triage.mentioned_entities)}\n\n"
-        "List concrete, dated primary facts (roles, ownership, employers, sponsorships, "
-        "agency signings, donations, lobbying, rallies/appearances) with dates and amounts."
-    )
-    body = json.dumps(
-        {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "tools": [{"google_search": {}}],
-            "generationConfig": {"temperature": 0.0},
-        }
-    ).encode("utf-8")
-
-    req = urllib.request.Request(
-        GEMINI_STAGE2_URL,
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
-            "User-Agent": "ReframeSpike/0.1 (contact@reframe.ai)",
+def build_gemini_stage2_payload(
+    system_rules: str,
+    user_prompt: str,
+    thinking_level: str = "LOW",
+) -> dict[str, Any]:
+    """Build Gemini 4 Helium request payload (no deprecated temperature param)."""
+    return {
+        "systemInstruction": {"parts": [{"text": system_rules}]},
+        "contents": [{"parts": [{"text": user_prompt}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "maxOutputTokens": 2048,
+            "thinkingConfig": {"thinkingLevel": thinking_level},
         },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=12.0) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        cand = payload.get("candidates", [{}])[0]
-        parts = cand.get("content", {}).get("parts", [])
-        summary = " ".join(p.get("text", "") for p in parts if "text" in p).strip()
-        raw_chunks = (cand.get("groundingMetadata") or {}).get("groundingChunks") or []
-        chunks: list[dict[str, str]] = []
-        for ch in raw_chunks:
-            web = ch.get("web") or {}
-            uri = str(web.get("uri") or "").strip()
-            title = str(web.get("title") or "").strip()
-            if uri.startswith("https://") and not is_banned_domain(uri):
-                chunks.append({"uri": uri, "title": title})
-        return {
-            "status": "hit" if chunks else "miss",
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "summary": summary[:2000],
-            "chunks": chunks[:12],
-        }
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:240]
-        return {
-            "status": "error",
-            "error": f"HTTP {exc.code}: {detail}",
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "summary": "",
-            "chunks": [],
-        }
-    except Exception as exc:
-        return {
-            "status": "error",
-            "error": str(exc)[:180],
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "summary": "",
-            "chunks": [],
-        }
+    }
 
 
 def _gemini_synthesize(
     triage: Stage1TriageOutput,
     reg_bundle: dict[str, Any],
-    grounding: dict[str, Any],
+    web_search: dict[str, Any],
     allowed_urls: set[str],
+    model: str = DEFAULT_STAGE2_MODEL,
 ) -> tuple[Stage2Verdict, float]:
     t0 = time.perf_counter()
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -155,8 +102,8 @@ def _gemini_synthesize(
 
     compact_evidence = {
         "registries": reg_bundle.get("sources", {}),
-        "web_grounding_summary": grounding.get("summary", ""),
-        "web_grounding_sources": grounding.get("chunks", []),
+        "web_search_provider": web_search.get("provider", "none"),
+        "web_search_results": web_search.get("results", []),
         "allowed_urls": sorted(allowed_urls),
     }
 
@@ -187,7 +134,7 @@ def _gemini_synthesize(
         f"Domain: {triage.domain}\n"
         f"Claim summary: {triage.claim_query}\n"
         f"Entities: {triage.mentioned_entities}\n\n"
-        f"Evidence JSON:\n{json.dumps(compact_evidence)[:12000]}\n\n"
+        f"Evidence JSON:\n{json.dumps(compact_evidence)[:14000]}\n\n"
         "Return strict JSON matching:\n"
         '{"level": 0|1|2|3, "badge": str|null, "takeaway": str, '
         '"tie_category": "in_post_ad"|"ownership_equity"|"medical_pharma"|'
@@ -197,19 +144,9 @@ def _gemini_synthesize(
         '"url": str, "date": str, "detail": str}]}'
     )
 
-    body = json.dumps(
-        {
-            "systemInstruction": {"parts": [{"text": system_rules}]},
-            "contents": [{"parts": [{"text": user_prompt}]}],
-            "generationConfig": {
-                "temperature": 0.0,
-                "responseMimeType": "application/json",
-                "maxOutputTokens": 700,
-            },
-        }
-    ).encode("utf-8")
+    body = json.dumps(build_gemini_stage2_payload(system_rules, user_prompt)).encode("utf-8")
     req = urllib.request.Request(
-        GEMINI_STAGE2_URL,
+        _gemini_endpoint(model),
         data=body,
         headers={
             "Content-Type": "application/json",
@@ -218,9 +155,14 @@ def _gemini_synthesize(
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=12.0) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-    raw = json.loads(payload["candidates"][0]["content"]["parts"][0]["text"])
+    try:
+        with urllib.request.urlopen(req, timeout=15.0) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:300]
+        raise RuntimeError(f"Gemini Stage 2 ({model}) HTTP {exc.code}: {detail}") from exc
+
+    raw = json.loads(extract_gemini_text(payload))
     receipts = [
         Receipt(
             title=str(r.get("title", "Source")),
@@ -477,6 +419,8 @@ def run_stage2_with_meta(
     triage: Stage1TriageOutput,
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
+    search_provider: SearchProvider = "free",
+    stage2_model: str = DEFAULT_STAGE2_MODEL,
 ) -> tuple[Stage2Verdict, dict[str, Any]]:
     """Execute Stage 2 and return `(Stage2Verdict, meta)` for evaluation reporting."""
     t_total = time.perf_counter()
@@ -492,10 +436,16 @@ def run_stage2_with_meta(
             tie_category="none",
             gate2_relevant=False,
             identity_resolved=False,
-            timing_ms={"first_signal_ms": 0.0, "registries_ms": 0.0, "total_ms": 0.0},
+            timing_ms={"first_signal_ms": 0.0, "registries_ms": 0.0, "web_search_ms": 0.0, "total_ms": 0.0},
         )
         verdict.validation_errors = validate_verdict(verdict, manual_tap=False)
-        return verdict, {"sources": {}, "grounding_status": "skipped", "cache_hit": False}
+        return verdict, {
+            "sources": {},
+            "web_search_status": "skipped",
+            "web_search_provider": search_provider,
+            "filtered_gossip_count": 0,
+            "cache_hit": False,
+        }
 
     # Stage 0 instant fast-path: IG Ad or explicit in-post disclosure (0 ms, Level 3).
     if triage.trigger_reason in {"ig_ad", "in_post_disclosure"}:
@@ -521,28 +471,51 @@ def run_stage2_with_meta(
             tie_category="in_post_ad",
             gate2_relevant=True,
             identity_resolved=True,
-            timing_ms={"first_signal_ms": 0.0, "registries_ms": 0.0, "total_ms": round((time.perf_counter() - t_total) * 1000.0, 2)},
+            timing_ms={
+                "first_signal_ms": 0.0,
+                "registries_ms": 0.0,
+                "web_search_ms": 0.0,
+                "total_ms": round((time.perf_counter() - t_total) * 1000.0, 2),
+            },
         )
         verdict.validation_errors = validate_verdict(verdict, manual_tap=False)
-        return verdict, {"sources": {}, "grounding_status": "skipped", "cache_hit": False}
+        return verdict, {
+            "sources": {},
+            "web_search_status": "skipped",
+            "web_search_provider": search_provider,
+            "filtered_gossip_count": 0,
+            "cache_hit": False,
+        }
 
-    # Run free official registries (and Gemini grounded web search in live mode) in parallel.
-    grounding: dict[str, Any] = {"status": "skipped", "elapsed_ms": 0.0, "summary": "", "chunks": []}
+    # Run free official registries and pluggable web search in parallel.
+    web_search: dict[str, Any] = {
+        "status": "skipped",
+        "provider": search_provider,
+        "elapsed_ms": 0.0,
+        "filtered_gossip_count": 0,
+        "results": [],
+    }
     with ThreadPoolExecutor(max_workers=2) as pool:
         reg_fut = pool.submit(run_all_registries, triage, use_cache)
-        ground_fut = pool.submit(_gemini_grounded_search, triage) if mode == "live" else None
+        search_fut = (
+            pool.submit(search_web, triage, search_provider, use_cache)
+            if search_provider != "none"
+            else None
+        )
         reg_bundle = reg_fut.result()
-        if ground_fut is not None:
-            grounding = ground_fut.result()
+        if search_fut is not None:
+            web_search = search_fut.result()
 
     allowed_urls = _collect_allowed_urls_from_registries(reg_bundle)
-    for ch in grounding.get("chunks", []):
-        if ch.get("uri"):
-            allowed_urls.add(ch["uri"])
+    for item in web_search.get("results", []):
+        if item.get("url"):
+            allowed_urls.add(str(item["url"]))
 
     synth_ms = 0.0
     if mode == "live":
-        verdict, synth_ms = _gemini_synthesize(triage, reg_bundle, grounding, allowed_urls)
+        verdict, synth_ms = _gemini_synthesize(
+            triage, reg_bundle, web_search, allowed_urls, model=stage2_model
+        )
     else:
         verdict = _offline_synthesize(triage, reg_bundle)
 
@@ -553,22 +526,26 @@ def run_stage2_with_meta(
 
     total_ms = round((time.perf_counter() - t_total) * 1000.0, 2)
     reg_ms = float(reg_bundle.get("total_ms", 0.0))
+    search_ms = float(web_search.get("elapsed_ms", 0.0))
     first_signal_ms = reg_ms if verdict.level > 0 else total_ms
     verdict.timing_ms = {
         "first_signal_ms": first_signal_ms,
         "registries_ms": reg_ms,
-        "grounding_ms": float(grounding.get("elapsed_ms", 0.0)),
+        "web_search_ms": search_ms,
         "synth_ms": synth_ms,
         "total_ms": total_ms,
     }
     verdict.validation_errors = validate_verdict(
         verdict,
-        allowed_urls=allowed_urls if mode == "live" else allowed_urls,
+        allowed_urls=allowed_urls,
         manual_tap=manual_tap,
     )
     meta = {
         "sources": reg_bundle.get("sources", {}),
-        "grounding_status": grounding.get("status", "skipped"),
+        "web_search_status": web_search.get("status", "skipped"),
+        "web_search_provider": web_search.get("provider", search_provider),
+        "web_search_results_count": len(web_search.get("results", [])),
+        "filtered_gossip_count": int(web_search.get("filtered_gossip_count", 0)),
         "cache_hit": bool(reg_bundle.get("cache_hit", False)),
         "verified_name": reg_bundle.get("verified_name"),
     }
@@ -579,7 +556,15 @@ def run_stage2(
     triage: Stage1TriageOutput,
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
+    search_provider: SearchProvider = "free",
+    stage2_model: str = DEFAULT_STAGE2_MODEL,
 ) -> Stage2Verdict:
     """Convenience wrapper returning only `Stage2Verdict`."""
-    verdict, _ = run_stage2_with_meta(triage, mode=mode, use_cache=use_cache)
+    verdict, _ = run_stage2_with_meta(
+        triage,
+        mode=mode,
+        use_cache=use_cache,
+        search_provider=search_provider,
+        stage2_model=stage2_model,
+    )
     return verdict
