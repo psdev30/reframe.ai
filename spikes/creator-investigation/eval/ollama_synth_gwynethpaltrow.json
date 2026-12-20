@@ -1,0 +1,15 @@
+{
+ "h": "gwynethpaltrow",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No explicit financial relationship or ownership stake between Gwyneth Paltrow and Goop was documented in the provided evidence snippets, though multiple sources confirm she founded the company [E35, E25].",
+  "not_found": "The search checked for documented financial ties (ownership, equity, sponsorship) between Gwyneth Paltrow and Goop but found no explicit statement defining her specific role as an owner or investor in the provided text snippets.",
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": [
+    "No explicit financial relationship or ownership stake between Gwyneth Paltrow and Goop was documented in the provided evidence snippets, though multiple sources confirm she founded the company [E35, E25]."
+   ]
+  }
+ }
+}

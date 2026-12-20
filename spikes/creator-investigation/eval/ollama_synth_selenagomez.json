@@ -1,0 +1,64 @@
+{
+ "h": "selenagomez",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "owner",
+    "subject": "Selena Gomez",
+    "object": "Rare Beauty",
+    "entities": [
+     "Selena Gomez",
+     "Rare Beauty"
+    ],
+    "summary": "Selena Gomez founded and owns the cosmetics company Rare Beauty.",
+    "evidence_ids": [
+     "E34",
+     "E26",
+     "E16"
+    ],
+    "evidence_quote": "owned by: Selena Gomez; founded by: Selena Gomez",
+    "dates": {
+     "start": "2020-09-03",
+     "end": null,
+     "as_of": "2026-12-12"
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://www.wikidata.org/wiki/Q116030556",
+      "title": "Wikidata: Rare Beauty",
+      "date": null,
+      "kind": "brand_wikidata"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "date": "2026-12-19",
+      "kind": "creator_wiki"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "date": "2026-12-12",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "Selena Gomez is the founder and owner of Rare Beauty [F1]. She launched the brand in September 2020 [E26] and it was valued at over $2 billion as of 2024 [E17].",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": [
+    "She launched the brand in September 2020 [E26] and it was valued at over $2 billion as of 2024 [E17]."
+   ]
+  }
+ }
+}

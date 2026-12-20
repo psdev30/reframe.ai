@@ -1,0 +1,629 @@
+{
+  "input": {
+    "handle": "badgalriri",
+    "name": "Rihanna",
+    "brands": [
+      "Fenty Beauty"
+    ],
+    "caption": "Fenty Beauty foundation in 50 shades",
+    "transcript": "I wanted a foundation line that works for everybody.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Fenty Beauty"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.963,
+    "hop2_done": 1.296,
+    "fast_done": 1.296,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_brand",
+      "url": "https://en.m.wikipedia.org/wiki/Rihanna",
+      "title": "Rihanna - Wikipedia",
+      "text": "Robyn Rihanna Fenty (/ ri\u02c8\u00e6n\u0259 / \u24d8 ree-AN-\u0259; [1][2][n 1] born February 20, 1988) is a Barbadian singer, songwriter, businesswoman, \u2026",
+      "date": null,
+      "query": "\"Rihanna\" \"Fenty Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.469
+    },
+    {
+      "id": "E2",
+      "kind": "creator_brand",
+      "url": "https://www.britannica.com/biography/Rihanna",
+      "title": "Rihanna | Biography, Music, Movies, & Facts | Britannica",
+      "text": "Nov 30, 2026 \u00b7 Rihanna (born February 20, 1988, St. Michael parish, Barbados) is a Barbadian pop and rhythm-and-blues (R&B) \u2026",
+      "date": null,
+      "query": "\"Rihanna\" \"Fenty Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.469
+    },
+    {
+      "id": "E3",
+      "kind": "creator_brand",
+      "url": "https://www.biography.com/musicians/rihanna",
+      "title": "Rihanna : Biography , Singer, Grammy Winner",
+      "text": "Sep 30, 2025 \u00b7 Rihanna is Grammy-winning pop sensation known for the hit songs \u201cUmbrella,\u201d \u201cSOS,\u201d \u201cDiamonds,\u201d and \u201cWork.\u201d The \u2026",
+      "date": null,
+      "query": "\"Rihanna\" \"Fenty Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.469
+    },
+    {
+      "id": "E4",
+      "kind": "creator_brand",
+      "url": "https://www.youtube.com/channel/UCcgqSM4YEo5vVQpqwN-MaNw",
+      "title": "Rihanna - YouTube",
+      "text": "20 years ago, i left my country, my culture, my food, and family to embark on a journey that started with the release of my very first \u2026",
+      "date": null,
+      "query": "\"Rihanna\" \"Fenty Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.469
+    },
+    {
+      "id": "E5",
+      "kind": "creator_brand",
+      "url": "https://people.com/rihanna-recounts-gunfire-at-her-calif-home-after-shooter-used-chatgpt-to-plan-attack-12395844",
+      "title": "Rihanna Recounts Gunfire at Her Calif. Home After Shooter Used \u2026",
+      "text": "9 hours ago \u00b7 Rihanna\u2019s testimony about the March 8 shooting at her Beverly Hills home was revealed in court documents unsealed \u2026",
+      "date": null,
+      "query": "\"Rihanna\" \"Fenty Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.469
+    },
+    {
+      "id": "E6",
+      "kind": "creator_ventures",
+      "url": "https://people.com/rihanna-recounts-gunfire-at-her-calif-home-after-shooter-used-chatgpt-to-plan-attack-12395844",
+      "title": "Rihanna Recounts Gunfire at Her Calif. Home After Shooter Used \u2026",
+      "text": "9 hours ago \u00b7 Rihanna \u2019s testimony about the March 8 shooting at her Beverly Hills home was revealed in court documents unsealed \u2026 Read more",
+      "date": null,
+      "query": "\"Rihanna\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.493
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://fentybeauty.com/",
+      "title": "Fenty Beauty by Rihanna | Beauty for All",
+      "text": "Fenty Beauty by Rihanna was created with promise of inclusion for all women. With an unmatched offering of shades and colors for \u2026",
+      "date": null,
+      "query": "\"Fenty Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.611
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://fentybeauty.com/collections/shop-all",
+      "title": "Shop All - Fenty Beauty",
+      "text": "Shop Rihanna's makeup, skincare, and perfume products from Fenty Beauty, Fenty Skin, and Fenty Eau de Parfum.",
+      "date": null,
+      "query": "\"Fenty Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.611
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://www.savagex.com/login",
+      "title": "Login & Registration | Savage",
+      "text": "Not a Member? Join our flexible Rewards Membership and be the first to know all things Savage X Fenty!",
+      "date": null,
+      "query": "\"Fenty Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.611
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://en.m.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Fenty Beauty - Wikipedia",
+      "text": "Fenty Beauty LLC (stylized as FE\u0418TY BEAUTY) is a cosmetics brand by singer Rihanna and luxury goods conglomerate LVMH, \u2026",
+      "date": null,
+      "query": "\"Fenty Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.611
+    },
+    {
+      "id": "E11",
+      "kind": "brand_ownership",
+      "url": "https://www.ulta.com/brand/fenty-beauty-by-rihanna",
+      "title": "FENTY BEAUTY by Rihanna - 74 Products | Ulta Beauty",
+      "text": "Shop FENTY BEAUTY by Rihanna at Ulta Beauty. Free Shipping Offers & Free Store Pickup Available Same Day. Join Ulta Beauty \u2026",
+      "date": null,
+      "query": "\"Fenty Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.611
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/802356/000135448809000454/parlux8k.htm",
+      "title": "SEC EDGAR 8-K PARLUX FRAGRANCES INC (CIK 0000802356)",
+      "text": "SEC filing (form 8-K, filed 2009-04-08) by PARLUX FRAGRANCES INC (CIK 0000802356) mentions \"Rihanna\". Full-text match only; filing contents not read in fast path.",
+      "date": "2009-04-08",
+      "query": "Rihanna",
+      "t": 0.624
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/802356/000135448809000454/parlux991.htm",
+      "title": "SEC EDGAR 8-K PARLUX FRAGRANCES INC (CIK 0000802356)",
+      "text": "SEC filing (form 8-K, filed 2009-04-08) by PARLUX FRAGRANCES INC (CIK 0000802356) mentions \"Rihanna\". Full-text match only; filing contents not read in fast path.",
+      "date": "2009-04-08",
+      "query": "Rihanna",
+      "t": 0.624
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/802356/000080235611000010/a2011930-q210q.htm",
+      "title": "SEC EDGAR 10-Q PARLUX FRAGRANCES INC (CIK 0000802356)",
+      "text": "SEC filing (form 10-Q, filed 2011-11-03) by PARLUX FRAGRANCES INC (CIK 0000802356) mentions \"Rihanna\". Full-text match only; filing contents not read in fast path.",
+      "date": "2011-11-03",
+      "query": "Rihanna",
+      "t": 0.624
+    },
+    {
+      "id": "E15",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/802356/000080235612000005/a20111231-q310q.htm",
+      "title": "SEC EDGAR 10-Q PARLUX FRAGRANCES INC (CIK 0000802356)",
+      "text": "SEC filing (form 10-Q, filed 2012-02-09) by PARLUX FRAGRANCES INC (CIK 0000802356) mentions \"Rihanna\". Full-text match only; filing contents not read in fast path.",
+      "date": "2012-02-09",
+      "query": "Rihanna",
+      "t": 0.624
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "Fenty Beauty LLC (stylized as FE\u0418TY BEAUTY) is a cosmetics brand by singer Rihanna and luxury goods conglomerate LVMH, launched on September 8, 2017. Popular for its broad inclusivity across various skin tones, its Pro Filt'R foundation became in high-demand upon its first release.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "Rihanna launched Fenty Beauty in 2017, when she was 29 years old. Previously, she had collaborated with MAC Cosmetics, as well as released 10 fragrances via Parlux Ltd, but Fenty Beauty was her first solo cosmetics brand. She developed the line with luxury conglomerate Louis Vuitton Mo\u00ebt Hennessey (LVMH), signing a deal in 2016, to produce Fenty Beauty through LVMH's Kendo division. Kendo Holdings, Inc is an \"incubator\" company that manufactures cosmetics as white-label products for sale through cosmetics retailer Sephora, another LVMH subsidiary, as well as other outlets. Women's Wear Daily reported that LVMH may have paid $10 million (USD) for the agreement, which followed Kendo deals to produce Marc Jacobs Beauty and Kat Von D Beauty lines.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "Fenty Beauty's first products went on sale on September 8, 2017. The launch coincided with Rihanna's collaboration with Puma during New York Fashion Week. In the United States, the line launched in Sephora stores, on the Sephora website, and on Fenty Beauty's website. In the United Kingdom, Fenty Beauty was exclusive to Harvey Nichols department stores until May 2019, where the line would also become available in the high street chemist Boots UK. Currently, Fenty Beauty is available in 17 countries.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "Fenty Beauty products have drawn universal acclaim for the range of shades offered, particularly for the inclusion of darker shades for its Pro Filt'R foundation, addressing a long-criticized gap in cosmetic industry offerings for black women and other women of color. Many brands soon followed Fenty's example after their initial release and added more inclusive shades to their own collections. Subsequent launches of new products and lines have been widely criticized for their lack of inclusive shades and overall failure to meet the new standards set by Fenty Beauty, such as Kim Kardashian's line KKW Beauty, Tarte's Shape Tape Foundation, and Benefit's Hello Happy Foundation.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "On March 23, 2018, the brand launched a limited-edition highlighter called, \"Dirty Thirty\", for Rihanna's 30th birthday. Taken from the line's popular Killawatt Freestyle Highlighter \"Trophy Wife\" (metallic gold), \"Dirty Thirty\" was packaged with XXX (the Roman numerals for 30) instead of the brand's FB logo.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "On April 6, 2018, Fenty Beauty released three products in its Beach, Please collection. Fenty Beauty's first body product \"Body Lava\", a liquid product that could be buffed into any part of the body for illumination. To apply the Body Lava, the Kabuki Brush is available for purchase separately. Meanwhile, the Fairy Bomb Glittering Pom Pom is both applicator and product: the vanilla-coconut scented pom pom was packed with rose gold glitter designed to fit all skin tones. Shortly after the luminizer products were released, Fenty Beauty launched in Saudi Arabia.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "On October 4, 2018, Fenty Beauty launched their winter collection \"ChillOwt\", which included a variety of winter-themed and cool-toned products. This collection included the Killawatt Foil Palette (highlighter palette with seven metallic shades), \"Snow Daze\" and \"Snow Nights\" (two lipstick sets), and sets of crayons for lip and eye and \"Avalanche Powders\" (loose pigmented powder).",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "On January 11, 2019, Fenty Beauty launched Pro Filt\u2019r Instant Retouch Concealer in 50 shades. Additionally, the Pro Filt\u2019r Foundation added 10 new shades, with the concealer and foundation shades corresponding with the same number. The Pro Filt\u2019r Instant Retouch Setting Powder (setting powder product) was also released in eight translucent shades, as well as a series of beauty tools, including Powder Puff Setting Brush 170, Precision Concealer Brush 180, and Lil Precision Makeup Sponge Duo 105.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "On February 17, 2022, Rihanna announced that Ulta Beauty stores would begin carrying Fenty Beauty products beginning March 6, 2022. On May 10, 2022, Rihanna announced that Fenty Beauty would be available in 8 African countries, Ghana, Kenya, Botswana, South Africa, Namibia, Nigeria, Zambia, and Zimbabwe on May 27, 2022. In August 2022, Madison Beer was announced as the latest ambassador of Fenty Beauty joining Madison Bailey, Kane Lim, and Nikita Kering.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E25",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+      "title": "Wikipedia: Fenty Beauty",
+      "text": "In 2025, Fenty Beauty and Fenty Skin have announced a partnership with the WNBA team New York Liberty, marking their first official team sponsorship. The collaboration includes branding on team apparel and in-arena activations, aligning with both parties' commitments to diversity, empowerment, and community engagement.",
+      "date": "2026-12-18",
+      "query": "Fenty Beauty brand company",
+      "t": 0.955
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "Robyn Rihanna Fenty ( ree-AN-\u0259; born February 20, 1988) is a Barbadian singer, songwriter, businesswoman, and actress. An influential figure in popular culture, she is known for her multifaceted career, artistic reinventions, and eclectic fashion style. With estimated sales exceeding 250 million records, Rihanna is one of the best-selling music artists of all time.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "After exploring more personal themes on the rock-influenced record Rated R (2009), Rihanna returned to her more upbeat sound with the dance-pop influenced albums Loud (2010) and Talk That Talk (2011), and topped the Billboard 200 with her synth-pop album Unapologetic (2012). Departing from Def Jam in favour of Roc Nation, she released Anti (2016), her second number-one album. These albums contained the US number-one singles \"Rude Boy\", \"Only Girl (In the World)\", \"What's My Name?\", \"S&M\", \"We Found Love\", \"Diamonds\", and \"Work\". Since 2016, Rihanna has shifted focus towards her business ventures, though she continues to release singles and perform sporadically. She has also ventured into acting, and her film roles include Battleship (2012), Home (2015), Ocean's 8 (2018), and Smurfs (2025).",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "Rihanna is the recipient of numerous accolades, including nine Grammy Awards, twelve Billboard Music Awards, thirteen American Music Awards, and seven MTV Video Music Awards. She is the highest-certified female digital single artist by the Recording Industry Association of America, and has eight diamond-certified singles and fourteen number-one singles on the Billboard Hot 100. The first female musician to achieve billionaire status, Rihanna founded the nonprofit Clara Lionel Foundation, the cosmetics brand Fenty Beauty, and the fashion brand Fenty under LVMH. She was named an ambassador by the Government of Barbados in 2018 and declared a National Hero of Barbados in 2021.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "Robyn Rihanna Fenty was born on February 20, 1988, in Saint Michael, Barbados. She is the daughter of Monica (n\u00e9e Braithwaite), an Afro-Guyanese accountant, and Ronald Fenty, a Barbadian warehouse supervisor of African, Irish, English, and Scottish descent. Rihanna has two younger brothers, Rorrey and Rajad Fenty, as well as two half-sisters and a half-brother from her father's previous relationships. She was raised in a three-bedroom bungalow in Bridgetown and helped her father sell clothes at a street stall. Her childhood was affected by her father's alcoholism and crack cocaine addiction, which strained her parents' marriage. Rihanna has spoken about witnessing her father physically abuse her mother, describing her as \"one of the strongest women I know, if not the strongest\".",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "As a child, Rihanna suffered from intense headaches that required multiple CT scans, with doctors once suspecting a tumour. Her health began to improve after her parents divorced when she was 14. She attended Charles F. Broome Memorial Primary School and Combermere School. One of her teachers described her as a \"well-behaved student\" who avoided trouble. She showed an interest in singing, dancing, and poetry. Around this time, Rihanna began listening to reggae artists such as Sizzla and Damien Marley, as well as R&B musicians like Whitney Houston and Mariah Carey. At the age of 11, she became a cadet in Barbados's Cadet Corps, with future singer Shontelle as her drill sergeant. Though she initially planned to finish high school, she ultimately dropped out at age 16 to pursue a music career.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "In 2003, Rihanna formed a music trio with two classmates in Barbados. Unnamed and without original material, the girl group auditioned for American producer Evan Rogers, who recalled that \"the minute Rihanna walked into the room, it was like the other two girls didn't exist\". The trio went on to perform a cover of Destiny's Child's \"Emotion\". Impressed, Rogers arranged a second meeting with Rihanna and her mother\u2014this time without the other two girls\u2014and later invited them to his hometown in Connecticut to record demo tapes for record label submissions. Rihanna's demo tape included \"Pon de Replay\" and \"The Last Time\". In 2005, she became the first artist to sign with Syndicated Rhythm Productions, the production company founded by Rogers and Carl Sturken.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "Rihanna's demo was sent to rapper Jay-Z, who had just become the president and CEO of the record label Def Jam Recordings. Although Jay-Z initially thought \"Pon de Replay\" was too big for a new artist, he invited her to audition. In early 2005, she performed in New York City for Jay-Z and music executive Antonio \"L.A.\" Reid, singing Whitney Houston's \"For the Love of You\" along with demo tracks \"Pon de Replay\" and \"The Last Time\". Jay-Z was convinced of her potential, and Reid told him not to let her leave the building without a deal. She waited in Jay-Z's office while lawyers finalized a six-album contract with Def Jam. Rihanna cancelled scheduled meetings with other labels and, shortly after turning 16, moved from Barbados to the US. There, she completed her high school education with a tutor.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "After Rihanna signed with Def Jam, Jay-Z and his team spent three months completing her debut studio album. She collaborated with various producers, primarily Rogers and Sturken. \"Pon de Replay\" was selected as the lead single because of its summer appeal. The song was released on May 25, 2005, and became a commercial success, reaching number two on both the US Billboard Hot 100 and the UK Singles Chart. Her debut studio album, Music of the Sun, was released on August 29, 2005. It debuted at number ten on the US Billboard 200 with first-week sales of 69,000 units. Its second single, \"If It's Lovin' That You Want\", peaked at number 36 in the US. Rihanna made her acting debut with a cameo in the straight-to-DVD film Bring It On: All or Nothing (2006), in which she portrayed herself.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "Soon after releasing Music of the Sun, Rihanna began working on her second studio album in September 2005. Titled A Girl Like Me, the record was released on April 25, 2006. A pop and reggae album, A Girl Like Me peaked at number five on the Billboard 200 chart, with 115,000 copies sold in the US in its first week. It became her first RIAA-certified double platinum album, surpassing one million units sold. It spawned four singles: \"SOS\", \"Unfaithful\", \"We Ride\", and \"Break It Off\". \"SOS\" became her first song to reach number one on the Billboard Hot 100, while \"Unfaithful\" peaked within the top ten of charts worldwide. To promote both A Girl Like Me and Music of the Sun, Rihanna embarked on her debut headlining concert tour, entitled Rihanna: Live in Concert Tour, throughout 2006.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E35",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rihanna",
+      "title": "Wikipedia: Rihanna",
+      "text": "The lead single from Good Girl Gone Bad was \"Umbrella\", featuring Jay-Z. It topped the charts in several territories, spending ten and seven consecutive weeks at number one on the UK Singles Chart and Billboard Hot 100, respectively. The following singles, \"Shut Up and Drive\" and \"Hate That I Love You\", peaked at numbers fifteen and seven on the Billboard Hot 100, respectively, while the album's fourth single, \"Don't Stop the Music\", reached number three. In support of the album, Rihanna embarked on the worldwide Good Girl Gone Bad Tour in September 2007, performing 80 concerts across five continents. At the 50th Grammy Awards, she received multiple nominations for Good Girl Gone Bad and won the Grammy Award for Best Rap/Sung Collaboration for \"Umbrella\" alongside Jay-Z. In late 2008, she released \"Rehab\", the fifth and final single from Good Girl Gone Bad; it peaked within the top 20 of the charts in both the US and UK. Having sold nine million copies as of 2023, Good Girl Gone Bad is her best-selling album worldwide.",
+      "date": "2026-12-19",
+      "query": "Rihanna",
+      "t": 0.963
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q51135597",
+      "title": "Wikidata: Fenty Beauty",
+      "text": "Fenty Beauty (cosmetics line by Rihanna). owned by: Rihanna; owned by: Coty; owned by: LVMH; parent organization: LVMH; parent organization: Coty; founded by: Rihanna",
+      "date": null,
+      "query": "Fenty Beauty",
+      "t": 1.295
+    }
+  ],
+  "events": [
+    {
+      "t": 0.049,
+      "event": "brands",
+      "brands": [
+        "Fenty Beauty"
+      ]
+    },
+    {
+      "t": 0.469,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Rihanna\" \"Fenty Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.418
+    },
+    {
+      "t": 0.493,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Rihanna\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.453
+    },
+    {
+      "t": 0.54,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Rihanna\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.492
+    },
+    {
+      "t": 0.591,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Rihanna\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.543
+    },
+    {
+      "t": 0.611,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Fenty Beauty\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.56
+    },
+    {
+      "t": 0.624,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Rihanna",
+      "n": 4,
+      "dt": 0.575
+    },
+    {
+      "t": 0.955,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Fenty Beauty brand company",
+      "n": 10,
+      "dt": 0.903
+    },
+    {
+      "t": 0.963,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Rihanna",
+      "n": 10,
+      "dt": 0.914
+    },
+    {
+      "t": 0.963,
+      "event": "hop1_done",
+      "evidence": 35
+    },
+    {
+      "t": 1.295,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Fenty Beauty",
+      "n": 6,
+      "dt": 1.244
+    },
+    {
+      "t": 1.296,
+      "event": "hop2_done",
+      "evidence": 36
+    },
+    {
+      "t": 1.296,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Rihanna",
+        "object": "Fenty Beauty",
+        "entities": [
+          "Rihanna",
+          "Fenty Beauty"
+        ],
+        "summary": "Wikipedia says Rihanna founded the Fenty Beauty cosmetics brand.",
+        "evidence_ids": [
+          "E28"
+        ],
+        "evidence_quote": "Rihanna founded the nonprofit Clara Lionel Foundation, the cosmetics brand Fenty Beauty",
+        "dates": {
+          "start": "2017",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Rihanna",
+            "title": "Wikipedia: Rihanna",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "parent_company",
+        "subject": "Fenty Beauty",
+        "object": "LVMH",
+        "entities": [
+          "Fenty Beauty",
+          "LVMH"
+        ],
+        "summary": "Wikipedia describes Fenty Beauty as a brand by Rihanna and LVMH, with a deal signed in 2016.",
+        "evidence_ids": [
+          "E16",
+          "E17"
+        ],
+        "evidence_quote": "Fenty Beauty LLC (stylized as FE\u0418TY BEAUTY) is a cosmetics brand by singer Rihanna and luxury goods conglomerate LVMH",
+        "dates": {
+          "start": "2016",
+          "end": null,
+          "as_of": "2026-12-18"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+            "title": "Wikipedia: Fenty Beauty",
+            "date": "2026-12-18",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Fenty_Beauty",
+            "title": "Wikipedia: Fenty Beauty",
+            "date": "2026-12-18",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "owner",
+        "subject": "Fenty Beauty",
+        "object": "Coty",
+        "entities": [
+          "Fenty Beauty",
+          "Coty"
+        ],
+        "summary": "Wikidata lists Rihanna, Coty and LVMH as owners of Fenty Beauty; dates are not given.",
+        "evidence_ids": [
+          "E36"
+        ],
+        "evidence_quote": "owned by: Rihanna; owned by: Coty; owned by: LVMH",
+        "dates": {
+          "start": "",
+          "end": null,
+          "as_of": ""
+        },
+        "status": "documented",
+        "strength": "weak",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.wikidata.org/wiki/Q51135597",
+            "title": "Wikidata: Fenty Beauty",
+            "date": null,
+            "kind": "brand_wikidata"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Rihanna founded Fenty Beauty [F1]. It describes the brand as a collaboration between Rihanna and LVMH [F2]. Wikidata also lists Rihanna, Coty and LVMH as owners, without dates [F3].",
+    "not_found": "Checked for Rihanna's ownership percentage and any regulator actions; none were found in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

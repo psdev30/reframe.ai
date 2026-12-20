@@ -1,0 +1,552 @@
+{
+  "input": {
+    "handle": "vsauce",
+    "name": "Michael Stevens",
+    "brands": [
+      "Vsauce"
+    ],
+    "caption": "How big is a million",
+    "transcript": "Today we'll talk about numbers. Thanks to our supporters on Patreon.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Vsauce"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.983,
+    "hop2_done": 0.983,
+    "fast_done": 0.983,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://www.michaels.com/",
+      "title": "Arts & Crafts, Frames, Seasonal D\u00e9cor | DIY & Inspiration | Michaels",
+      "text": "Shop the Michaels Arts and Crafts Store for the best selection of art supplies, crafting materials, and creative inspiration.",
+      "date": null,
+      "query": "\"Michael Stevens\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.407
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Michael_(2026_film)",
+      "title": "Michael (2026 film) - Wikipedia",
+      "text": "Michael is a 2026 biographical film directed by Antoine Fuqua and written by John Logan. It follows the early life of the American \u2026 Read more",
+      "date": null,
+      "query": "\"Michael Stevens\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.407
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Michael_(archangel)",
+      "title": "Michael (archangel) - Wikipedia",
+      "text": "Michael, [a] also called Archangel Michael, Michael the Taxiarch[6], or Saint Michael the Archangel is an archangel and the warrior of \u2026 Read more",
+      "date": null,
+      "query": "\"Michael Stevens\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.407
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://www.imdb.com/title/tt11378946/",
+      "title": "Michael (2026) - IMDb",
+      "text": "Apr 24, 2026 \u00b7 Michael: Directed by Antoine Fuqua. With Jaafar Jackson, Nia Long, Colman Domingo, Juliano Valdi. The early life of \u2026 Read more",
+      "date": null,
+      "query": "\"Michael Stevens\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.407
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://www.michaels.com/weekly-ad",
+      "title": "Weekly Ad | Michaels",
+      "text": "Michaels has deals on year-round craft supplies to seasonal decorations. Shop Michaels' weekly ad to find sales on arts & crafts and \u2026 Read more",
+      "date": null,
+      "query": "\"Michael Stevens\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.407
+    },
+    {
+      "id": "E6",
+      "kind": "brand_ownership",
+      "url": "https://www.youtube.com/@Vsauce/videos",
+      "title": "Vsauce - YouTube",
+      "text": "Our World is Amazing.",
+      "date": null,
+      "query": "\"Vsauce\" parent company OR acquired OR investors OR owned by",
+      "t": 0.491
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Vsauce - Wikipedia",
+      "text": "Vsauce (/ \u02c8vi\u02d0s\u0254\u02d0s /) is a YouTube brand created by American educator Michael Stevens consisting of the eponymous channel plus \u2026 Read more",
+      "date": null,
+      "query": "\"Vsauce\" parent company OR acquired OR investors OR owned by",
+      "t": 0.491
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://www.vsauce.com/",
+      "title": "Vsauce",
+      "text": "Vsauce's Michael Stevens Has A Field Day Field Day gave Vsauce1 the amazing opportunity to visit Whittier, Alaska. Watch his \u2026 Read more",
+      "date": null,
+      "query": "\"Vsauce\" parent company OR acquired OR investors OR owned by",
+      "t": 0.491
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://www.vsauce.com/about/",
+      "title": "Vsauce",
+      "text": "Vsauce is a network of the top science and education channels on YouTube, comprised of Vsauce1, Vsauce2, Vsauce3 and Ding! \u2026 Read more",
+      "date": null,
+      "query": "\"Vsauce\" parent company OR acquired OR investors OR owned by",
+      "t": 0.491
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://www.curiositybox.com/",
+      "title": "The Curiosity Box \u2013 The Subscription for Thinkers",
+      "text": "Vsauce delivers viral science toys, brain-busting puzzles, and other cerebral wonders to your door each season.",
+      "date": null,
+      "query": "\"Vsauce\" parent company OR acquired OR investors OR owned by",
+      "t": 0.491
+    },
+    {
+      "id": "E11",
+      "kind": "regulatory",
+      "url": "https://en.wikipedia.org/wiki/Michael_(archangel)",
+      "title": "Michael (archangel) - Wikipedia",
+      "text": "Michael , [a] also called Archangel Michael , Michael the Taxiarch[6], or Saint Michael the Archangel is an archangel and the warrior \u2026",
+      "date": null,
+      "query": "\"Michael Stevens\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.523
+    },
+    {
+      "id": "E12",
+      "kind": "regulatory",
+      "url": "https://www.imdb.com/title/tt11378946/",
+      "title": "Michael (2026) - IMDb",
+      "text": "Apr 24, 2026 \u00b7 Michael : Directed by Antoine Fuqua. With Jaafar Jackson, Nia Long, Colman Domingo, Juliano Valdi. The early life of \u2026",
+      "date": null,
+      "query": "\"Michael Stevens\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.523
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1668547/000166854716000002/primary_doc.xml",
+      "title": "SEC EDGAR D/A Crowdr TV, Inc. (CIK 0001668547)",
+      "text": "SEC filing (form D/A, filed 2016-12-09) by Crowdr TV, Inc. (CIK 0001668547) mentions \"Michael Stevens\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-12-09",
+      "query": "Michael Stevens",
+      "t": 0.715
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1668547/000166854716000001/primary_doc.xml",
+      "title": "SEC EDGAR D Crowdr TV, Inc. (CIK 0001668547)",
+      "text": "SEC filing (form D, filed 2016-03-17) by Crowdr TV, Inc. (CIK 0001668547) mentions \"Michael Stevens\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-03-17",
+      "query": "Michael Stevens",
+      "t": 0.715
+    },
+    {
+      "id": "E15",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1768012/000114420419020300/tv518946_ex99-4.htm",
+      "title": "SEC EDGAR S-1 Landcadia Holdings II, Inc. (CIK 0001768012)",
+      "text": "SEC filing (form S-1, filed 2019-04-18) by Landcadia Holdings II, Inc. (CIK 0001768012) mentions \"Michael Stevens\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-04-18",
+      "query": "Michael Stevens",
+      "t": 0.715
+    },
+    {
+      "id": "E16",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1255474/000000000013050575/filename1.pdf",
+      "title": "SEC EDGAR UPLOAD WHITING PETROLEUM CORP (CIK 0001255474)",
+      "text": "SEC filing (form UPLOAD, filed 2013-09-13) by WHITING PETROLEUM CORP (CIK 0001255474) mentions \"Michael Stevens\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-09-13",
+      "query": "Michael Stevens",
+      "t": 0.715
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "Vsauce () is a YouTube brand created by American educator Michael Stevens consisting of the eponymous channel plus other spin-offs. The channels feature videos on scientific, psychological, mathematical, and philosophical topics, as well as gaming, technology, popular culture, and other general interest subjects.",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "In 2009, Michael Stevens was asked by a company to pitch them a show about food, so he teamed up with his friend Justin-superstar from Los Angeles, California, to create a pilot episode showing them using a hammer to supposedly make a peanut butter and banana sandwich in under a second, titling the proposed show \"Food Smashers\", but the show was never made. The company asked him to create a YouTube channel dedicated to video games and name it \"Video Game Nation\". Although he agreed, he did not like the name and eventually renamed it \"Vsauce\".",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "Michael Stevens came up with the name \"Vsauce\" in 2010 by generating available pronounceable \".com\" domain names using a website called FakeNameGenerator.com until he found one he liked. On July 30, 2007, someone created a YouTube account named \"Vsauce\" but had never used it, and on April 16, 2010, YouTube granted Michael Stevens's request to claim the account, as was their policy back then; if he were not able to claim it, he might have decided to instead use his first YouTube channel, \"pooplicker888\".",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "Stevens, in the video \"A Defense of Comic Sans\", notes that the text font Alsina was used by the Vsauce channels because of its close resemblance to the handwriting of Nik Guinta, the creator of the original Vsauce logo. A new branding scheme designed by Natasha Jen was adopted in December 2014 to bring a \"grown-up\" feel to the channels. It utilizes the DIN Next Rounded font and fluid designs to convey the idea of sauce that the name \"Vsauce\" implies.",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "The Vsauce channel, also known as Vsauce1 to distinguish it from the brand as a whole and the other channels, is presented by the founder, Michael Stevens, and features videos about science, mathematics, anthropology, and philosophy. The primary series features Stevens discussing a topic or question in a tangential manner, including various interpretations of the question and related facts and observations. In 2013, Stevens stated that he researches on Wikipedia and academic papers to find information for his videos. Stevens collaborated with educator and television personality Adam Savage in 2017 for a show titled Brain Candy Live. Stevens has also collaborated with celebrities and other YouTubers like James May and Derek Muller to make videos.",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "D!NG, formerly DONG (Do Online Now, Guys), is a spin-off channel by Vsauce that features unusual pages, apps, and games from around the Internet. Some videos also focus on various topics in mathematics and science. DONG was formerly a segment featured on the main Vsauce channel and then on the Vsauce3 channel before its own channel was launched in 2015, with the first video uploaded on October 29, 2015. The channel was renamed to D!NG on May 12, 2019, seemingly due to the channel being demonetized for having a name that was not considered advertiser-friendly.",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Vsauce",
+      "title": "Wikipedia: Vsauce",
+      "text": "The Rest Is Science is a podcast hosted by Michael Stevens and Professor Hannah Fry, and is about varied topics in math and science. They upload videos twice a week, having normal episodes about a certain topic, and \"field notes\" episodes in which they answer viewers' questions and share things they own or have found. The channel was started on August 22, 2025, and, as of June 10, 2026, they have 586 thousand subscribers and 132 million views.",
+      "date": "2026-12-19",
+      "query": "Vsauce brand company",
+      "t": 0.888
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+      "title": "Wikipedia: Michael Stevens (educator)",
+      "text": "Michael David Stevens (born January 23, 1986) is an American educator, public speaker, entertainer, and editor best known for creating and hosting the education YouTube channel Vsauce. His channel initially released video game-related content until the popularity of his educational series DOT saw discussions of general interest become the focus of Vsauce, encompassing explanations of science, philosophy, culture, and illusion.",
+      "date": "2026-12-19",
+      "query": "Michael Stevens",
+      "t": 0.983
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+      "title": "Wikipedia: Michael Stevens (educator)",
+      "text": "Stevens launched the Vsauce channel in 2010. Stevens' educational content on the channel attracted the most attention. He says he was inspired to create scientific videos by Paul Zaloom's work on Beakman's World. Stevens realized that his most popular content tended to incorporate more serious real-world concepts, often exhibiting interdisciplinarity. Notable examples include: \"What is the resolution of the eye?\"; \"What is the speed of dark?\"; \"Why is your bottom in the middle?\"; and \"How much money is there in the world?\"",
+      "date": "2026-12-19",
+      "query": "Michael Stevens",
+      "t": 0.983
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+      "title": "Wikipedia: Michael Stevens (educator)",
+      "text": "Later in 2010, Stevens launched two related channels, named Vsauce2 and Vsauce3, which eventually attained the sole hosts/producers Kevin Lieber and Jake Roper, respectively.",
+      "date": "2026-12-19",
+      "query": "Michael Stevens",
+      "t": 0.983
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+      "title": "Wikipedia: Michael Stevens (educator)",
+      "text": "In 2012, the year after Next New Networks was acquired by Google, Stevens also began working as a content strategist for Google in London. His role focuses on Google's YouTube platform, including meeting with fellow content creators to optimize their videos' effectiveness. He presented two TED talks in 2013: \"How much does a video weigh?\" at the official TEDActive, and \"Why do we ask questions?\" at TEDxVienna. He has also spoken at events for Adweek, VidCon, MIPTV Media Market, the Edinburgh International Television Festival, and for Novo Nordisk as a diabetes educator. In 2015, he appeared at the YouTube Fan Fest in Toronto.",
+      "date": "2026-12-19",
+      "query": "Michael Stevens",
+      "t": 0.983
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+      "title": "Wikipedia: Michael Stevens (educator)",
+      "text": "In 2016, former MythBusters co-host Adam Savage stated that he would join Stevens on a stage tour in 2017. Later in the year, Stevens published a video to Vsauce announcing that he and Savage would visit forty cities across the United States in early 2017 to present Brain Candy Live. The tour has been described as a live science-based stage show that is \"between TED Talks and the Blue Man Group\". A second United States tour was scheduled for March\u2013May 2018.",
+      "date": "2026-12-19",
+      "query": "Michael Stevens",
+      "t": 0.983
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+      "title": "Wikipedia: Michael Stevens (educator)",
+      "text": "Stevens partnered with YouTube Red (now YouTube Premium) to create and host Mind Field, which premiered in January 2017 through YouTube's paid streaming service on the Vsauce channel. Each episode of the educational series explores a different aspect of human behavior, by hearing from and conducting experiments on Stevens and guests. Stevens said that he had \"pitched Mind Field to many television networks and it [had been] rejected\".",
+      "date": "2026-12-19",
+      "query": "Michael Stevens",
+      "t": 0.983
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Vsauce"
+      ]
+    },
+    {
+      "t": 0.407,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Michael Stevens\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.366
+    },
+    {
+      "t": 0.468,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Michael Stevens\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.419
+    },
+    {
+      "t": 0.491,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Vsauce\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.439
+    },
+    {
+      "t": 0.523,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Michael Stevens\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.474
+    },
+    {
+      "t": 0.67,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Michael Stevens\" \"Vsauce\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.618
+    },
+    {
+      "t": 0.715,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Michael Stevens",
+      "n": 4,
+      "dt": 0.665
+    },
+    {
+      "t": 0.888,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Vsauce brand company",
+      "n": 7,
+      "dt": 0.835
+    },
+    {
+      "t": 0.982,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Vsauce",
+      "n": 0,
+      "dt": 0.93
+    },
+    {
+      "t": 0.983,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Michael Stevens",
+      "n": 6,
+      "dt": 0.933
+    },
+    {
+      "t": 0.983,
+      "event": "hop1_done",
+      "evidence": 29
+    },
+    {
+      "t": 0.983,
+      "event": "hop2_done",
+      "evidence": 29
+    },
+    {
+      "t": 0.983,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Michael Stevens",
+        "object": "Vsauce",
+        "entities": [
+          "Michael Stevens",
+          "Vsauce"
+        ],
+        "summary": "Wikipedia says Vsauce is a YouTube brand created by Michael Stevens.",
+        "evidence_ids": [
+          "E17"
+        ],
+        "evidence_quote": "Vsauce () is a YouTube brand created by American educator Michael Stevens",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Vsauce",
+            "title": "Wikipedia: Vsauce",
+            "date": "2026-12-19",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "Michael Stevens",
+        "object": "YouTube Red",
+        "entities": [
+          "Michael Stevens",
+          "YouTube Red"
+        ],
+        "summary": "Wikipedia says Stevens partnered with YouTube Red to create and host Mind Field.",
+        "evidence_ids": [
+          "E29"
+        ],
+        "evidence_quote": "Stevens partnered with YouTube Red (now YouTube Premium) to create and host Mind Field",
+        "dates": {
+          "start": "2017-01",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+            "title": "Wikipedia: Michael Stevens (educator)",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "other",
+        "subject": "Michael Stevens",
+        "object": "Google",
+        "entities": [
+          "Michael Stevens",
+          "Google"
+        ],
+        "summary": "Wikipedia says Stevens began working as a content strategist for Google in London in 2012.",
+        "evidence_ids": [
+          "E27"
+        ],
+        "evidence_quote": "Stevens also began working as a content strategist for Google in London.",
+        "dates": {
+          "start": "2012",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Michael_Stevens_(educator)",
+            "title": "Wikipedia: Michael Stevens (educator)",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Vsauce is a YouTube brand created by Michael Stevens [F1]. Wikipedia also records that he partnered with YouTube Red on Mind Field [F2] and began working for Google as a content strategist in 2012 [F3].",
+    "not_found": "No retrieved source documented a Patreon relationship or any sponsorship, regulatory action or other financial tie for Vsauce; SEC hits matched unrelated companies.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

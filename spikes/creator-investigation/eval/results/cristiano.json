@@ -1,0 +1,544 @@
+{
+  "input": {
+    "handle": "cristiano",
+    "name": "Cristiano Ronaldo",
+    "brands": [
+      "Nike"
+    ],
+    "caption": "Nike mercurial boots, new colour",
+    "transcript": "These boots are my favorite, I train in them every day.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Nike"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.069,
+    "hop2_done": 1.565,
+    "fast_done": 1.565,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "brand_ownership",
+      "url": "https://www.nike.com/?msockid=062b2c89e8be6154275234bce951604d",
+      "title": "Nike. Just Do It . Nike.com",
+      "text": "Shop the latest Nike shoes, clothing and gear for men, women, and kids. Discover new arrivals, iconic styles and performance \u2026 Read more",
+      "date": null,
+      "query": "\"Nike\" parent company OR acquired OR investors OR owned by",
+      "t": 0.377
+    },
+    {
+      "id": "E2",
+      "kind": "brand_ownership",
+      "url": "https://www.nike.com/w/usa-10ciy/?msockid=062b2c89e8be6154275234bce951604d",
+      "title": "USA. Nike.com",
+      "text": "Find USA at Nike.com. Free delivery and returns.",
+      "date": null,
+      "query": "\"Nike\" parent company OR acquired OR investors OR owned by",
+      "t": 0.377
+    },
+    {
+      "id": "E3",
+      "kind": "brand_ownership",
+      "url": "https://www.nike.in/",
+      "title": "Nike . Just Do It. Nike IN",
+      "text": "Nike - Official Online Store for Athletic Shoes, Clothing & Sports Gear. Shop the latest Nike products and enjoy free shipping.",
+      "date": null,
+      "query": "\"Nike\" parent company OR acquired OR investors OR owned by",
+      "t": 0.377
+    },
+    {
+      "id": "E4",
+      "kind": "brand_ownership",
+      "url": "https://about.nike.com/en/",
+      "title": "About Nike - The official website for NIKE , Inc., Converse ...",
+      "text": "Nike is the leading sports brand in the world because we keep athletes at the center of everything we do. We empower people \u2026 Read more",
+      "date": null,
+      "query": "\"Nike\" parent company OR acquired OR investors OR owned by",
+      "t": 0.377
+    },
+    {
+      "id": "E5",
+      "kind": "brand_ownership",
+      "url": "https://www.dickssportinggoods.com/s/brand-shop/nike?msockid=062b2c89e8be6154275234bce951604d",
+      "title": "Nike - DICK'S Sporting Goods",
+      "text": "From game-ready gear and performance-inspired athletic wear to everyday essentials and comfortable loungewear, Nike has \u2026 Read more",
+      "date": null,
+      "query": "\"Nike\" parent company OR acquired OR investors OR owned by",
+      "t": 0.377
+    },
+    {
+      "id": "E6",
+      "kind": "regulatory",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Cristiano Ronaldo - Wikipedia",
+      "text": "Cristiano Ronaldo dos Santos Aveiro[C] (born 5 February 1985) is a Portuguese professional footballer who plays as a forward for \u2026",
+      "date": null,
+      "query": "\"Cristiano Ronaldo\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.391
+    },
+    {
+      "id": "E7",
+      "kind": "regulatory",
+      "url": "https://www.youtube.com/@cristiano",
+      "title": "UR \u00b7 Cristiano - YouTube",
+      "text": "Welcome to UR Cristiano - the official YouTube channel of Cristiano Ronaldo. SIUUUbscribe!",
+      "date": null,
+      "query": "\"Cristiano Ronaldo\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.391
+    },
+    {
+      "id": "E8",
+      "kind": "regulatory",
+      "url": "https://www.cristianoronaldo.com/",
+      "title": "Cristiano Ronaldo | Official Website",
+      "text": "Unleash your ambition with the NEW fragrance by Cristiano Ronaldo. Inspired by the unstoppable spirit of a true champion, this \u2026",
+      "date": null,
+      "query": "\"Cristiano Ronaldo\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.391
+    },
+    {
+      "id": "E9",
+      "kind": "regulatory",
+      "url": "https://es.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Cristiano Ronaldo - Wikipedia , la enciclopedia libre",
+      "text": "Cristiano Ronaldo dos Santos Aveiro (Funchal, Madeira, 5 de febrero de 1985) es un futbolista y empresario portugu\u00e9s.",
+      "date": null,
+      "query": "\"Cristiano Ronaldo\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.391
+    },
+    {
+      "id": "E10",
+      "kind": "regulatory",
+      "url": "https://www.transfermarkt.com/cristiano-ronaldo/profil/spieler/8198",
+      "title": "Cristiano Ronaldo - Player profile 26/27 | Transfermarkt",
+      "text": "Full name: Cristiano Ronaldo dos Santos Aveiro Date of birth/Age: 05/02/1985 (41) Place of birth: Funchal Height: 1,85 m \u2026",
+      "date": null,
+      "query": "\"Cristiano Ronaldo\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.391
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1099728/000155335014001278/sibe_ex99z1.htm",
+      "title": "SEC EDGAR 8-K Sibling Group Holdings, Inc. (CIK 0001099728)",
+      "text": "SEC filing (form 8-K, filed 2014-10-30) by Sibling Group Holdings, Inc. (CIK 0001099728) mentions \"Cristiano Ronaldo\". Full-text match only; filing contents not read in fast path.",
+      "date": "2014-10-30",
+      "query": "Cristiano Ronaldo",
+      "t": 0.721
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1099728/000155335015000088/sibe_ex99z1.htm",
+      "title": "SEC EDGAR 8-K Sibling Group Holdings, Inc. (CIK 0001099728)",
+      "text": "SEC filing (form 8-K, filed 2015-01-30) by Sibling Group Holdings, Inc. (CIK 0001099728) mentions \"Cristiano Ronaldo\". Full-text match only; filing contents not read in fast path.",
+      "date": "2015-01-30",
+      "query": "Cristiano Ronaldo",
+      "t": 0.721
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1946370/000110465922119485/tm2230540d1_ex2-b.htm",
+      "title": "SEC EDGAR 1-A/A Every Assets I, LLC (CIK 0001946370)",
+      "text": "SEC filing (form 1-A/A, filed 2022-11-16) by Every Assets I, LLC (CIK 0001946370) mentions \"Cristiano Ronaldo\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-11-16",
+      "query": "Cristiano Ronaldo",
+      "t": 0.721
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1946370/000110465923006639/tm234356d1_ex2-b.htm",
+      "title": "SEC EDGAR 1-A/A Every Assets I, LLC (CIK 0001946370)",
+      "text": "SEC filing (form 1-A/A, filed 2023-01-26) by Every Assets I, LLC (CIK 0001946370) mentions \"Cristiano Ronaldo\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-01-26",
+      "query": "Cristiano Ronaldo",
+      "t": 0.721
+    },
+    {
+      "id": "E15",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "Nike, Inc. is an American athletic footwear and apparel corporation headquartered near Beaverton, Oregon. It is the world's largest supplier of athletic shoes and apparel and a major manufacturer of sports equipment, with revenue in excess of US$46 billion in its fiscal year 2022.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.984
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "The company was founded on January 25, 1964, as \"Blue Ribbon Sports\", by Bill Bowerman and Phil Knight, and officially became Nike, Inc. on May 30, 1971. The company takes its name from Nike, the Greek goddess of victory. Nike markets its products under its own brand, as well as Nike Golf, Nike Pro, Nike+, Nike Blazers, Air Force 1, Nike Dunk, Air Max, Foamposite, Nike Skateboarding and Nike CR7. The company also sells products under its Air Jordan brand and its Converse subsidiary. Nike also owned Bauer Hockey from 1995 to 2008, and previously owned Cole Haan, Umbro, and Hurley International. In addition to manufacturing sportswear and equipment, the company operates retail stores under the Niketown name. Nike sponsors many high-profile athletes and sports teams around the world, with the highly recognized trademarks of \"Just Do It\" and the Swoosh logo.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "As of 2024, it employed 83,700 people worldwide. In 2020, the brand alone was valued in excess of $32 billion, making it the most valuable brand among sports businesses. Previously, in 2017, the Nike brand was valued at $29.6 billion. Nike ranked 89th in the 2018 Fortune 500 list of the largest United States corporations by revenue. The company ranked 239th in the Forbes Global 2000 companies in 2024.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "Nike, originally known as Blue Ribbon Sports (BRS), was founded by University of Oregon track athlete Phil Knight and his coach, Bill Bowerman, on January 25, 1964. The company initially operated in Eugene, Oregon, as a distributor for Japanese shoemaker Onitsuka Tiger, making most sales at track meets out of Knight's automobile.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "Tension between BRS and Onitsuka Tiger increased in 1971 as the latter attempted a takeover of BRS by extending an ultimatum proposal that would give the Japanese company 51 percent of BRS. In 1972, the relationship between BRS and Onitsuka Tiger came to an end. BRS prepared to launch its own line of footwear. The previous year, it was already able to place from two Japanese shoe manufacturers the company's first independent order for 20,000, which included 6,000 that had the Nike logo. Runner Jeff Johnson was brought in to help market the new brand and was credited for coining the name \u201cNike\u201d. It would bear the Swoosh newly designed by Carolyn Davidson. The Swoosh was first used by Nike on June 18, 1971, and was registered with the US Patent and Trademark Office on January 22, 1974.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "In 1976, the company hired John Brown and Partners, based in Seattle, as its first advertising agency. The following year, the agency created the first \"brand ad\" for Nike, called \"There is no finish line\", in which no Nike product was shown. By 1980, Nike had attained a 50% market share in the US athletic shoe market, and the company went public in December of that year.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "Wieden+Kennedy, Nike's primary ad agency, has worked with Nike to create many print and television advertisements, and Wieden+Kennedy remains Nike's primary ad agency. It was agency co-founder Dan Wieden who coined the now-famous slogan \"Just Do It\" for a 1988 Nike ad campaign, which was chosen by Advertising Age as one of the top five ad slogans of the 20th century and enshrined in the Smithsonian Institution. Walt Stack was featured in Nike's first \"Just Do It\" advertisement, which debuted on July 1, 1988. Wieden credits the inspiration for the slogan to \"Let's do it\", the last words spoken by Gary Gilmore before he was executed.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "Phil Knight announced in mid-2015 that he would step down as chairman of Nike in 2016. He officially stepped down from all duties with the company on June 30, 2016.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "In a company public announcement on March 15, 2018, Nike CEO Mark Parker said Trevor Edwards, a top Nike executive who was seen as a potential successor to the chief executive, was relinquishing his position as Nike's brand president and would retire in August.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+      "title": "Wikipedia: Nike, Inc.",
+      "text": "In October 2025, Nike renamed its world headquarters in Beaverton, Oregon, the Philip H. Knight Campus in honor of co-founder Phil Knight.",
+      "date": "2026-12-18",
+      "query": "Nike brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "Cristiano Ronaldo dos Santos Aveiro (born 5 February 1985) is a Portuguese professional footballer who plays as a forward for and captains the Saudi Pro League club Al-Nassr. Nicknamed CR7, he played for the Portugal national team for 23 years, and was the captain for 19 years. He is widely regarded as one of the greatest footballers in history and the greatest Portuguese football player of all time. He has won numerous individual accolades throughout his career, including five Ballons d'Or, a record three UEFA Men's Player of the Year Awards, and four European Golden Shoes. He was named the world's best player five times by FIFA.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.068
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "Ronaldo began his career with Sporting CP before signing with Manchester United in 2003. He helped the club win three consecutive Premier League titles, the 2007\u201308 Champions League, and the 2008 FIFA Club World Cup. For his performances in 2007\u201308, Ronaldo was awarded his first Ballon d'Or at age 23. In 2009, he joined Real Madrid in a deal worth \u20ac94 million (\u00a380 million), which was the most expensive transfer in history at the time. He helped Madrid win four Champions Leagues and two La Liga titles, and became the club's all-time top goalscorer. He joined Juventus in 2018 and helped them win two consecutive Serie A titles and the Coppa Italia. He returned briefly to Manchester United before joining Al-Nassr in 2023. He was the Saudi Pro League's top scorer in 2024 and 2025, and led Al-Nassr to the league title in 2026.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "Ronaldo was ranked by Sportico as the third highest-paid athlete of all time in April 2026, and appeared on Forbes The World's Billionaires list the same year, with a net worth of $1.2 billion. Time included him on its list of the 100 most influential people in the world in 2014. Ronaldo is the most popular athlete on social media, with over 1 billion followers across Facebook, Twitter, YouTube, and Instagram.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "After impressing Sporting while playing for their youth teams, Ronaldo was promoted to the first team by manager L\u00e1szl\u00f3 B\u00f6l\u00f6ni. On 14 August 2002, at age 17, Ronaldo played his first official match for the first team, in a UEFA Champions League qualifying round against Inter Milan. His Primeira Liga debut occurred a month later against Braga, and on 7 October he scored two goals against Moreirense in Sporting's 3\u20130 win. After Sporting defeated Manchester United 3\u20131 in a friendly on 6 August 2003, United manager Alex Ferguson was determined to acquire Ronaldo, describing him as \"one of the most exciting young players\" he had ever seen.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "At the start of the 2004\u201305 season, Ronaldo provided a goal and an assist against Aston Villa and scored twice against Arsenal. He won his second trophy in English football, the Football League Cup, after scoring the third goal in United's 4\u20130 final win over Wigan Athletic. During his third season in England, Ronaldo was involved in several incidents. He clashed with his teammate Ruud van Nistelrooy, who took offence at Ronaldo's showboating style of play. During the 2006 FIFA World Cup, Ronaldo was involved in an incident which resulted in his club teammate Wayne Rooney being sent off. Afterwards, Ronaldo publicly asked for a transfer, saying that United had not supported him during the incident. United denied his request. Although his World Cup altercation with Rooney resulted in Ronaldo being booed throughout the 2006\u201307 season, he scored 20 league goals for the first time as United won the Premier League title.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "Ronaldo scored his first hat-trick for United in a 6\u20130 win against Newcastle United on 12 January 2008. His 31 league goals in the season earned him the Premier League Golden Boot, and he became the first winger to win the European Golden Shoe. For the second consecutive season, he received the PFA Players' Player of the Year award and the FWA Footballer of the Year award. On 21 May, United defeated Chelsea in the Champions League final in a penalty shoot-out after a 1\u20131 draw, with Ronaldo scoring his team's only goal. As the Champions League top scorer, Ronaldo was named the UEFA Club Footballer of the Year. Ronaldo became United's first Ballon d'Or winner since George Best in 1968, and the first Premier League player to be named the FIFA World Player of the Year.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "==== 2009\u20132015: World record transfer and consecutive Ballon d'Or wins ====",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "Following Ra\u00fal's departure from the club, Ronaldo was given the No. 7 shirt for the 2010\u201311 season. He scored 53 goals during the season and earned his first trophy in Spain as Madrid won the Copa del Rey. He became the first player to score 40 goals in a La Liga season. In addition to the Pichichi Trophy, Ronaldo won the European Golden Shoe for a second time, becoming the first player to win the award in different leagues.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "During the 2011\u201312 season, Ronaldo scored 60 goals across all competitions and led Madrid to their first league title in four years with a record 100 points. He finished runner-up for the 2011 FIFA Ballon d'Or behind Lionel Messi. He scored his 100th league goal for Madrid in a 5\u20131 win over Real Sociedad on 24 March 2012, breaking the previous club record held by Ferenc Pusk\u00e1s. In the 2012\u201313 season, Ronaldo scored his first hat-trick in the Champions League in a 4\u20131 win over Ajax. Ronaldo finished second in voting for the 2012 FIFA Ballon d'Or, again behind Messi. On 6 January, he captained Madrid for the first time in an official match, scoring twice in a 4\u20133 win over Sociedad.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+      "title": "Wikipedia: Cristiano Ronaldo",
+      "text": "During the 2014\u201315 season, Ronaldo set a new personal best of 61 goals. After winning the 2014 FIFA Club World Cup, Ronaldo received the 2014 Ballon d'Or. He finished as top scorer in the Champions League for a third consecutive season, with 10 goals (tied with Messi and Neymar). On 5 April, he scored five goals in a game for the first time in his career, including an eight-minute hat-trick, in a 9\u20131 win over Granada. His 300th goal for Madrid followed three days later in a 2\u20130 win against Rayo Vallecano. He finished the season with 48 league goals, winning a second consecutive Pichichi Trophy and the European Golden Shoe for a record fourth time.",
+      "date": "2026-12-19",
+      "query": "Cristiano Ronaldo",
+      "t": 1.069
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q483915",
+      "title": "Wikidata: Nike",
+      "text": "Nike (American athletic equipment company). founded by: Phil Knight; founded by: Bill Bowerman; owner of: Converse; owner of: Air Jordan; owner of: Swoosh; owner of: 10//2; owner of: Just Do It; subsidiary: Hurley International (from 2002-00-00) (until 2019-00-00); subsidiary: Converse (from 2003-00-00); subsidiary: Cole Haan (until 2012-00-00); subsidiary: Umbro (from 2007-00-00) (until 2012-00-00)",
+      "date": null,
+      "query": "Nike",
+      "t": 1.565
+    }
+  ],
+  "events": [
+    {
+      "t": 0.052,
+      "event": "brands",
+      "brands": [
+        "Nike"
+      ]
+    },
+    {
+      "t": 0.377,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Nike\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.323
+    },
+    {
+      "t": 0.391,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Cristiano Ronaldo\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.34
+    },
+    {
+      "t": 0.492,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Cristiano Ronaldo\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.441
+    },
+    {
+      "t": 0.494,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Cristiano Ronaldo\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.451
+    },
+    {
+      "t": 0.497,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Cristiano Ronaldo\" \"Nike\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.443
+    },
+    {
+      "t": 0.721,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Cristiano Ronaldo",
+      "n": 4,
+      "dt": 0.669
+    },
+    {
+      "t": 0.985,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Nike brand company",
+      "n": 10,
+      "dt": 0.93
+    },
+    {
+      "t": 1.069,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Cristiano Ronaldo",
+      "n": 10,
+      "dt": 1.018
+    },
+    {
+      "t": 1.069,
+      "event": "hop1_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.565,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Nike",
+      "n": 11,
+      "dt": 1.511
+    },
+    {
+      "t": 1.565,
+      "event": "hop2_done",
+      "evidence": 35
+    },
+    {
+      "t": 1.565,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "other",
+        "subject": "Nike, Inc.",
+        "object": "Nike CR7",
+        "entities": [
+          "Nike, Inc.",
+          "Nike CR7"
+        ],
+        "summary": "Wikipedia lists \"Nike CR7\" among the brands Nike markets products under; the retrieved text does not describe the terms of any deal with Ronaldo.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "Nike markets its products under its own brand, as well as Nike Golf, Nike Pro, Nike+, Nike Blazers, Air Force 1, Nike Dunk, Air Max, Foamposite, Nike Skateboarding and Nike CR7.",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-18"
+        },
+        "status": "documented",
+        "strength": "weak",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+            "title": "Wikipedia: Nike, Inc.",
+            "date": "2026-12-18",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "A Wikipedia entry on Nike lists a \"Nike CR7\" product label among the brands Nike sells under, but the retrieved text does not describe the nature or terms of any agreement with Cristiano Ronaldo [F1].",
+    "not_found": "Checked for a documented endorsement contract, equity stake or regulator action linking Ronaldo and Nike; none was stated in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

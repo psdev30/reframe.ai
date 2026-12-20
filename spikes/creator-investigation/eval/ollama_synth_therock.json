@@ -1,0 +1,15 @@
+{
+ "h": "therock",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No explicit financial relationship between Dwayne Johnson and Teremana Tequila was documented in the provided evidence [F1].",
+  "not_found": "The search checked for ownership, equity, sponsorship, or employment ties between Dwayne Johnson and Teremana Tequila but found no explicit statements confirming such a relationship in the cited sources.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

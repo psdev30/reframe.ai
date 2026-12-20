@@ -1,0 +1,57 @@
+{
+ "h": "jessicaalba",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "cofounder",
+    "subject": "Jessica Alba",
+    "object": "The Honest Company",
+    "entities": [
+     "Jessica Alba",
+     "The Honest Company"
+    ],
+    "summary": "Jessica Alba co-founded The Honest Company in 2011.",
+    "evidence_ids": [
+     "E21",
+     "E29"
+    ],
+    "evidence_quote": "In 2011, Alba co-founded the Honest Company, a consumer goods company that sells baby, personal, and household products.",
+    "dates": {
+     "start": "2011",
+     "end": null,
+     "as_of": null
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "date": "2026-12-19",
+      "kind": "creator_wiki"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "date": "2026-12-12",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "Jessica Alba co-founded The Honest Company [F1]. She stated in the post that she founded the company to provide safe ingredients for babies.",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": [
+    "She stated in the post that she founded the company to provide safe ingredients for babies."
+   ]
+  }
+ }
+}

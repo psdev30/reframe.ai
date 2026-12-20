@@ -1,0 +1,612 @@
+{
+  "input": {
+    "handle": "charlidamelio",
+    "name": "Charli D'Amelio",
+    "brands": [
+      "Dunkin'"
+    ],
+    "caption": "The Charli at Dunkin' is back",
+    "transcript": "My drink at Dunkin' is the cold foam charli, go order it.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Dunkin'"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.903,
+    "hop2_done": 1.117,
+    "fast_done": 1.117,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Charli D'Amelio - Wikipedia",
+      "text": "She starred in the Hulu reality series The D'Amelio Show (2021\u20132023) with her family and co-led the Snap Original reality show \u2026 Read more",
+      "date": null,
+      "query": "\"Charli D'Amelio\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://www.tiktok.com/@charlidamelio",
+      "title": "charli d\u2019amelio (@ charlidamelio , charli damelio ) Official TikTok ...",
+      "text": "charli d\u2019amelio (@charlidamelio, charli damelio) on TikTok | 5.9B Likes. 79.9M Fans. i am a megan thee stallion stan for life my orosa \u2026 Read more",
+      "date": null,
+      "query": "\"Charli D'Amelio\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Charli_XCX",
+      "title": "Charli XCX - Wikipedia",
+      "text": "Known for her experimental music, she has earned five Brit Awards and three Grammy Awards. She has scored four number-one \u2026 Read more",
+      "date": null,
+      "query": "\"Charli D'Amelio\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/c/charlidamelio",
+      "title": "charli d'amelio - YouTube",
+      "text": "hi, I'm charliwelcome to my channel! i started posting on here back in 2020, took a bit of a break, and finally came back to posting \u2026 Read more",
+      "date": null,
+      "query": "\"Charli D'Amelio\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://www.instagram.com/charlidamelio/",
+      "title": "charli (@charlidamelio) \u2022 Instagram photos and videos",
+      "text": "40M Followers, 690 Following, 516 Posts - charli (@charlidamelio) on Instagram: \"orca enthusiast meg thee stallion fan i post on \u2026 Read more",
+      "date": null,
+      "query": "\"Charli D'Amelio\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E6",
+      "kind": "brand_ownership",
+      "url": "https://www.dunkindonuts.com/",
+      "title": "Dunkin '\u00ae | America's Favorite Coffee, Espresso and Donuts",
+      "text": "Sip into Dunkin' and enjoy America's favorite coffee and baked goods chain. View menu items, join Dunkin' Rewards, locate stores, \u2026 Read more",
+      "date": null,
+      "query": "\"Dunkin'\" parent company OR acquired OR investors OR owned by",
+      "t": 0.441
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://www.dunkindonuts.com/menu/",
+      "title": "Dunkin '\u00ae | Dunkin ' Menu | Classics & New Favorites",
+      "text": "Nutritional information is calculated based on our standard recipes. Because our products may be customized, exact information may \u2026 Read more",
+      "date": null,
+      "query": "\"Dunkin'\" parent company OR acquired OR investors OR owned by",
+      "t": 0.441
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://dunkin.com.ph/menu",
+      "title": "Menu | DUNKIN \u2019 | Explore Our Flavors",
+      "text": "Explore a variety of flavors at Dunkin' with Our Flavors menu. From classic favorites to seasonal delights, find your perfect pick here!",
+      "date": null,
+      "query": "\"Dunkin'\" parent company OR acquired OR investors OR owned by",
+      "t": 0.441
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Donuts",
+      "title": "Dunkin' Donuts - Wikipedia",
+      "text": "Dunkin' LLC, formerly known as Dunkin' Donuts, is an American multinational fast-food restaurant chain specializing in coffee and \u2026 Read more",
+      "date": null,
+      "query": "\"Dunkin'\" parent company OR acquired OR investors OR owned by",
+      "t": 0.441
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://careers.dunkindonuts.com/",
+      "title": "Careers at Dunkin \u2019 | Always Runnin\u2019",
+      "text": "Dunkin\u2019 runs on you! Fuel your ambition with flexible schedules, career growth, and a team that\u2019s all in. Find your next opportunity \u2026 Read more",
+      "date": null,
+      "query": "\"Dunkin'\" parent company OR acquired OR investors OR owned by",
+      "t": 0.441
+    },
+    {
+      "id": "E11",
+      "kind": "creator_sponsors",
+      "url": "https://www.tiktok.com/@charlidamelio",
+      "title": "charli d\u2019amelio (@ charlidamelio , charli damelio ) Official TikTok ...",
+      "text": "charli d\u2019amelio (@ charlidamelio , charli damelio) on TikTok | 5.9B Likes. 79.9M Fans. i am a megan thee stallion stan for life my \u2026 Read more",
+      "date": null,
+      "query": "\"Charli D'Amelio\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.53
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018840/000101884021000036/q12021investorpresentati.htm",
+      "title": "SEC EDGAR 8-K ABERCROMBIE & FITCH CO /DE/ (ANF) (CIK 0001018840)",
+      "text": "SEC filing (form 8-K, filed 2021-05-27) by ABERCROMBIE & FITCH CO /DE/ (ANF) (CIK 0001018840) mentions \"Charli D'Amelio\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-05-27",
+      "query": "Charli D'Amelio",
+      "t": 0.594
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018840/000101884021000049/anf-usq_transcriptx2021x.htm",
+      "title": "SEC EDGAR 8-K ABERCROMBIE & FITCH CO /DE/ (ANF) (CIK 0001018840)",
+      "text": "SEC filing (form 8-K, filed 2021-08-27) by ABERCROMBIE & FITCH CO /DE/ (ANF) (CIK 0001018840) mentions \"Charli D'Amelio\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-08-27",
+      "query": "Charli D'Amelio",
+      "t": 0.594
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1495320/000149532020000032/vra-20200502.htm",
+      "title": "SEC EDGAR 10-Q Vera Bradley, Inc. (VRA) (CIK 0001495320)",
+      "text": "SEC filing (form 10-Q, filed 2020-06-10) by Vera Bradley, Inc. (VRA) (CIK 0001495320) mentions \"Charli D'Amelio\". Full-text match only; filing contents not read in fast path.",
+      "date": "2020-06-10",
+      "query": "Charli D'Amelio",
+      "t": 0.594
+    },
+    {
+      "id": "E15",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1495320/000149532021000016/vra-20210130.htm",
+      "title": "SEC EDGAR 10-K Vera Bradley, Inc. (VRA) (CIK 0001495320)",
+      "text": "SEC filing (form 10-K, filed 2021-03-30) by Vera Bradley, Inc. (VRA) (CIK 0001495320) mentions \"Charli D'Amelio\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-03-30",
+      "query": "Charli D'Amelio",
+      "t": 0.594
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "Dunkin' Brands Group, Inc. was an American restaurant holding company that ran three chains of fast-food restaurants: Dunkin' Donuts, Mister Donut, and Baskin-Robbins. It was headquartered in Canton, Massachusetts. It was acquired by Inspire Brands in 2020.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "In 1973, British food company J. Lyons & Co. purchased Baskin-Robbins from United Brands. J. Lyons and Co. merged with Allied Breweries, becoming Allied-Lyons in 1978. In 1990, Allied-Lyons acquired Dunkin' Donuts and Mister Donut.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "In 2004, Allied Domecq Quick Service Restaurants was renamed \"Dunkin' Brands, Inc.\". On December 12, 2005, Pernod Ricard, which had just taken control of Allied Domecq, announced the sale of Dunkin' Brands to a consortium of private equity firms consisting of Bain Capital, The Carlyle Group and Thomas H. Lee Partners for $2.425 billion in cash. Dunkin' Brands, Inc. was renamed \"Dunkin' Brands Group, Inc.\" after the transaction.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "On November 30, 2007, Dunkin' Brands sold Togo's to Mainsail Partners, a San Francisco-based private equity firm, in partnership with Tony Gioia, a former president of Baskin-Robbins.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "In July 2011, Dunkin' Brands completed its initial public offering and became listed on the NASDAQ Global Select Market (NASDAQ-GS large cap) under the symbol \"DNKN\".",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "In August 2012, Dunkin' Brands became completely independent of private equity firms.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "In October 2017, Dunkin' Brands announced the company would invest $100 million in United States locations of Dunkin\u2019 Donuts\u2019. The company also said they are considering a name change to the shortened Dunkin'. The name change is being tested in a California location and a new store in Quincy, Massachusetts.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "Dunkin' Brands reported in October 2020 that negotiations were being held with the private equity-backed company Inspire Brands for Inspire to acquire the company. The potential deal includes Dunkin' Brands private stocks would be sold at $106.50 a share, a 20 percent premium over the closing prices reported on the 23rd of October, implying that the company is being evaluated at around $8.8 billion. A statement released by Dunkin' claimed that \"there is no certainty that any agreement will be reached\" and that no further comments will be released until an agreed-upon transaction is found. Shares of the Dunkin' Brand have reportedly risen 33% in 2020 because of the possible Inspire Brands' deal.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+      "title": "Wikipedia: Dunkin' Brands",
+      "text": "On October 30, 2020, Dunkin' Brands announced that it would be acquired by Arby's owner Inspire Brands in a transaction valued at $11.3 billion, including the assumption of Dunkin' Brands' debt. The deal closed on December 15, 2020. Dunkin' Brands ceased to exist as a separate company, with Dunkin', Baskin-Robbins, and the trademark management of Mister Donut, becoming part of Inspire Brands.",
+      "date": "2026-12-18",
+      "query": "Dunkin' brand company",
+      "t": 0.769
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "Charli Grace D'Amelio ( d\u0259-MIL-ee-oh; born May 1, 2004) is an American social media personality and dancer. She was a competitive dancer for over a decade before she came to prominence in late 2019, when she began posting dance videos on the video-sharing platform TikTok and joined The Hype House that same year. D'Amelio quickly amassed a large following and subsequently became the most-followed creator on the platform from March 2020 to June 2022. With over 158 million followers, she is the second most-followed person on TikTok as of 2026.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "Her other endeavours include two books, a podcast, a nail polish collection, a mattress, a makeup line, a clothing line, and a multi-product company. D'Amelio was the highest-earning TikTok female personality in 2019 and the highest-earning personality on the app in 2022, according to Forbes, and is often described as \"TikTok's biggest star.\"",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "Charli Grace D'Amelio was born in Norwalk, Connecticut, on May 1, 2004, the daughter of photographer and former model Heidi D'Amelio and business owner and former Republican Connecticut Senate candidate Marc D'Amelio. Her mother is Cajun and is from Louisiana. She has an older sister, Dixie, who is also a social media personality.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "In late 2019, former Sony Music executive Barbara Jones signed D'Amelio to her management company, Outshine Talent, and in January 2020, she signed with United Talent Agency along with the rest of her family. Bebe Rexha invited D'Amelio to perform alongside her during her opening performance for the Jonas Brothers in November 2019. That same month, she began posting on her YouTube vlog channel.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "In May 2020, D'Amelio and her sister announced a podcast deal with Ramble Podcast Network, and both were included in the celebrity lineup for the television special Graduate Together: America Honors the High School Class of 2020, hosted by LeBron James. Also that month, she left the Hype House. D'Amelio starred as Tinker in the June 2020 United States release of the 2019 animated children's film StarDog and TurboCat, marking her first role in a feature film. That same month, she and her sister partnered with Morphe Cosmetics to launch Morphe 2, a makeup line. Charli and Dixie also launched a nail polish collection called Coastal Craze with Orosa Beauty in August 2020.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio and based on her \"go-to\" order called \"The Charli\" in September 2020. D'Amelio and her sister also designed limited-edition fleece sweatshirts for Hollister, released in September 2020. She joined Triller, a rival platform to TikTok, later that month, in the midst of a potential US ban on TikTok. She also made an appearance in Jennifer Lopez and Maluma's music video for their singles \"Pa' Ti + Lonely\". D'Amelio earned a 2021 Guinness World Record for having the most TikTok followers that same month. D'Amelio starred in the music video for the Bebe Rexha single, \"Baby I'm Jealous\", in October 2020. She became the face of teen-oriented banking services company, Step. Later that month, she was nominated for three awards, including Creator of the Year, at the 10th Streamy Awards.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "In November 2020, D'Amelio was the first user to surpass 100 million followers on TikTok. She also earned a nomination for Social Star at the 46th People's Choice Awards. In December 2020, she was featured in an episode of the Facebook Messenger series Here for It With Avani Gregg, and also won the award for Breakout Creator at the 10th Streamy Awards. In March 2021, D'Amelio and Pura Vida Bracelets released a bracelet range, called the \"Charli D'Amelio Pack\". She starred in the music video for Lil Huddy's song \"America's Sweetheart\" in April. In May, D'Amelio and her sister co-created and became the face of Social Tourist, an apparel brand under Hollister, as part of a multi-year partnership with Abercrombie & Fitch, and partnered with Simmons Bedding Company to design and release the Charlie & Dixie x Simmons Mattress. The following month, she and Invisalign released a limited-edition case for the company's dental aligners. In July 2021, she co-starred in the digital campaign for the US arm of Mexican snack brand, Takis, with gamer Ninja.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "D'Amelio starred alongside her family in the Hulu docuseries The D'Amelio Show, which premiered in September 2021. The series was popular among other shows at the time; however, it was cancelled in June 2024 after a three-season run. The program won an MTV Movie & TV Award for Best Unscripted Series. Later that year, she starred with her sister in the Snap Original web reality competition show Charli vs. Dixie, which premiered on November 13, 2021. The series follows the sisters compete against each other in various challenges and tasks, in order to win a cash prize of US$50,000 that goes to a charity of the winner's choice. D'Amelio participated for UNICEF. Charli vs. Dixie was renewed for a second season, which premiered in November 2022.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "In January 2022, D'Amelio made a guest appearance in the second episode of Netflix's Hype House, a reality series based on the TikTok collective of the same name. The following month, she and her family became brand ambassadors and advisors for software company Lightricks, under an equity deal. In March, D'Amelio appeared in the ABC special Step Into...The Movies with Derek and Julianne Hough; she performed opposite dancer Derek Hough in a recreation of the Dirty Dancing (1987) sequence. In April, it was announced that she would star as the lead in Village Roadshow Pictures and Ryan Kavanaugh's upcoming supernatural thriller film Home School, eyed as the first installment of a potential eight-film franchise. Directed by F. Javier Guti\u00e9rrez, the film is executive produced by D'Amelio's parents and her sister, Dixie. Production began in July. In May, D'Amelio guest-voiced as herself in \"Meat Is Murder\", an episode of the animated sitcom The Simpsons. Marcus Gibson of Bubbleblabber stated that D'Amelio's role \"felt forced for the sake of introducing newcomers to [TikTok]\". The following month, D'Amelio released a fragrance named \"Born Dreamer\", exclusively via Ulta Beauty.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+      "title": "Wikipedia: Charli D'Amelio",
+      "text": "In October 2022, she fronted the Prada Linear Rossa fall/winter 2022 campaign. Later that month, D'Amelio released her debut single, \"If You Ask Me To\" with an accompanying music video. The song\u2014a piano ballad about teenage heartbreak\u2014first premiered during the second-season finale of The D'Amelio Show. It reached the top 40 on the Billboard Adult Pop Airplay chart. D'Amelio performed on select dates of the Dancing with the Stars Live 2023 concert tour, which spanned from January to March 2023. She co-hosted the 36th Nickelodeon Kids' Choice Awards with American football commentator Nate Burleson on March 4, 2023. In June, she was announced as the brand ambassador of Tamagotchi Uni, a model of the Tamagotchi digital pet. By the end of that month, she appeared as a guest judge on Is It Cake, Too?, the second season of the Netflix game show Is It Cake?. In September, along with other celebrities, D'Amelio partnered with Meta Platforms to introduce an AI chatbot named Coco, a \"dance enthusiast\", modeled after her.",
+      "date": "2026-12-19",
+      "query": "Charli D'Amelio",
+      "t": 0.903
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q847743",
+      "title": "Wikidata: Dunkin'",
+      "text": "Dunkin' (American global donut company and coffeehouse). owned by: Dunkin' Brands; owned by: Inspire Brands; founded by: William Rosenberg",
+      "date": null,
+      "query": "Dunkin'",
+      "t": 1.116
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Dunkin'"
+      ]
+    },
+    {
+      "t": 0.364,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Charli D'Amelio\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.324
+    },
+    {
+      "t": 0.441,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dunkin'\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.389
+    },
+    {
+      "t": 0.475,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Charli D'Amelio\" \"Dunkin'\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.423
+    },
+    {
+      "t": 0.53,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Charli D'Amelio\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.481
+    },
+    {
+      "t": 0.555,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Charli D'Amelio\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.506
+    },
+    {
+      "t": 0.594,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Charli D'Amelio",
+      "n": 4,
+      "dt": 0.544
+    },
+    {
+      "t": 0.769,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Dunkin' brand company",
+      "n": 9,
+      "dt": 0.716
+    },
+    {
+      "t": 0.903,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Charli D'Amelio",
+      "n": 10,
+      "dt": 0.853
+    },
+    {
+      "t": 0.903,
+      "event": "hop1_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.116,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Dunkin'",
+      "n": 3,
+      "dt": 1.064
+    },
+    {
+      "t": 1.117,
+      "event": "hop2_done",
+      "evidence": 35
+    },
+    {
+      "t": 1.117,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "other",
+        "subject": "Dunkin'",
+        "object": "Charli D'Amelio",
+        "entities": [
+          "Dunkin'",
+          "Charli D'Amelio"
+        ],
+        "summary": "Wikipedia says Dunkin' Donuts offered a limited-time menu drink dedicated to D'Amelio, \"The Charli\", in September 2020.",
+        "evidence_ids": [
+          "E30"
+        ],
+        "evidence_quote": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio",
+        "dates": {
+          "start": "2020-09",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+            "title": "Wikipedia: Charli D'Amelio",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "acquired_by",
+        "subject": "Dunkin' Brands",
+        "object": "Inspire Brands",
+        "entities": [
+          "Dunkin' Brands",
+          "Inspire Brands"
+        ],
+        "summary": "Wikipedia says Dunkin' Brands was acquired by Inspire Brands, with the deal closing December 15, 2020.",
+        "evidence_ids": [
+          "E24"
+        ],
+        "evidence_quote": "The deal closed on December 15, 2020.",
+        "dates": {
+          "start": "2020-12",
+          "end": null,
+          "as_of": "2026-12-18"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Dunkin%27_Brands",
+            "title": "Wikipedia: Dunkin' Brands",
+            "date": "2026-12-18",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "equity_investor",
+        "subject": "Charli D'Amelio",
+        "object": "Lightricks",
+        "entities": [
+          "Charli D'Amelio",
+          "Lightricks"
+        ],
+        "summary": "Wikipedia says D'Amelio and her family became brand ambassadors and advisors for Lightricks under an equity deal in 2022.",
+        "evidence_ids": [
+          "E33"
+        ],
+        "evidence_quote": "she and her family became brand ambassadors and advisors for software company Lightricks, under an equity deal",
+        "dates": {
+          "start": "2022-02",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Charli_D%27Amelio",
+            "title": "Wikipedia: Charli D'Amelio",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Dunkin' Donuts offered a limited-time drink dedicated to D'Amelio in September 2020 [F1]. Dunkin' Brands was acquired by Inspire Brands in 2020 [F2]. Separately, she and her family became ambassadors and advisors for Lightricks under an equity deal [F3].",
+    "not_found": "Checked for a current Dunkin' sponsorship or ambassador contract for 2026; none was found in the retrieved sources, and the 2020 drink item is the only Dunkin' tie found.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

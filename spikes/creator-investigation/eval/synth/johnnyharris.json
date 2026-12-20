@@ -1,0 +1,31 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Surfshark",
+   "object": "Nord Security",
+   "entities": [
+    "Surfshark",
+    "Nord Security"
+   ],
+   "summary": "Surfshark merged with Nord Security (parent company of NordVPN) in early 2022, and both brands continue to operate independently.",
+   "evidence_ids": [
+    "E19"
+   ],
+   "evidence_quote": "The merger was finalized in early 2022, with both brands continuing to operate independently.",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  }
+ ],
+ "explanation": "Retrieved sources document that Surfshark, the brand in this post, merged with Nord Security in early 2022, but they do not document any financial tie between Johnny Harris and Surfshark [F1].",
+ "not_found": "Checked for a Surfshark sponsorship or affiliate arrangement with Johnny Harris; none was stated (SEC hits for Bright Trip Inc. only matched his name without contents)."
+}

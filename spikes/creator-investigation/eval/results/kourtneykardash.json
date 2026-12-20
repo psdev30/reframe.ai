@@ -1,0 +1,580 @@
+{
+  "input": {
+    "handle": "kourtneykardash",
+    "name": "Kourtney Kardashian",
+    "brands": [
+      "Lemme"
+    ],
+    "caption": "Lemme gummies for your gut and sleep",
+    "transcript": "I take Lemme Purr every day, use code KOURT for 15% off.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [
+      "KOURT"
+    ],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Lemme"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.906,
+    "hop2_done": 1.046,
+    "fast_done": 1.046,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 6,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "discount_code",
+      "url": "https://www.ludvigsenmortuary.com/obituaries.php",
+      "title": "Premier Funeral Home in Fremont, NE - Ludvigsen Mortuary",
+      "text": "4 days ago \u00b7 Current and past obituaries for Ludvigsen Mortuary, serving Fremont, Hooper and Scribner, Nebraska. Search by name.",
+      "date": null,
+      "query": "\"KOURT\" discount code",
+      "t": 0.413
+    },
+    {
+      "id": "E2",
+      "kind": "discount_code",
+      "url": "https://ludvigsenmortuary.com/",
+      "title": "Ludvigsen Mortuary - Funeral Home in Fremont, Hooper & Scribner, NE",
+      "text": "Ludvigsen Mortuary is the premier funeral services provider in Fremont, Hooper & Scribner, Nebraska \u2014 serving families with \u2026",
+      "date": null,
+      "query": "\"KOURT\" discount code",
+      "t": 0.413
+    },
+    {
+      "id": "E3",
+      "kind": "discount_code",
+      "url": "https://www.ludvigsenmortuary.com/obituary.php?id=3732",
+      "title": "Allen R. Emken | Premier Funeral Home in Fremont, NE | Ludvigsen ...",
+      "text": "July 26, 1944 \u2013 October 21, 2026. Fremont, NE. Read the obituary, see service times and leave a condolence at Ludvigsen Mortuary.",
+      "date": null,
+      "query": "\"KOURT\" discount code",
+      "t": 0.413
+    },
+    {
+      "id": "E4",
+      "kind": "regulatory",
+      "url": "https://en.m.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Kourtney Kardashian - Wikipedia",
+      "text": "Kourtney Mary Kardashian Barker[1] (born April 18, 1979) is an American media personality, socialite and businesswoman. In 2007, \u2026 Read more",
+      "date": null,
+      "query": "\"Kourtney Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.431
+    },
+    {
+      "id": "E5",
+      "kind": "regulatory",
+      "url": "https://www.instagram.com/kourtneykardash/",
+      "title": "Kourtney Kardashian Barker (@kourtneykardash) - Instagram",
+      "text": "208M Followers, 160 Following, 4,695 Posts - Kourtney Kardashian Barker (@ kourtneykardash ) on Instagram: \"@poosh @lemme\"",
+      "date": null,
+      "query": "\"Kourtney Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.431
+    },
+    {
+      "id": "E6",
+      "kind": "regulatory",
+      "url": "https://pagesix.com/2026/12/15/style/kourtney-kardashian-primed-for-billionaire-status-after-selling-lemme-for-staggering-sum/",
+      "title": "Kourtney Kardashian primed for billionaire status after ...",
+      "text": "4 days ago \u00b7 Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme, for a staggering sum.",
+      "date": null,
+      "query": "\"Kourtney Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.431
+    },
+    {
+      "id": "E7",
+      "kind": "regulatory",
+      "url": "https://www.eonline.com/news/kourtney_kardashian",
+      "title": "Kourtney Kardashian News, Pictures, and Videos - E! Online",
+      "text": "4 days ago \u00b7 Get the latest and most updated news, videos, and photo galleries about Kourtney Kardashian",
+      "date": null,
+      "query": "\"Kourtney Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.431
+    },
+    {
+      "id": "E8",
+      "kind": "regulatory",
+      "url": "https://www.tmz.com/people/kourtney-kardashian/",
+      "title": "Kourtney Kardashian: News and Updates | TMZ",
+      "text": "Oct 8, 2026 \u00b7 Kourtney Kardashian is clapping back at Jennifer Lawrence after the actress called her \"annoying\" ... with Kourtney \u2026 Read more",
+      "date": null,
+      "query": "\"Kourtney Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.431
+    },
+    {
+      "id": "E9",
+      "kind": "creator_brand",
+      "url": "https://www.instagram.com/kourtneykardash/",
+      "title": "Kourtney Kardashian Barker (@kourtneykardash) - Instagram",
+      "text": "208M Followers, 160 Following, 4,695 Posts - Kourtney Kardashian Barker (@kourtneykardash) on Instagram: \"@poosh @lemme\"",
+      "date": null,
+      "query": "\"Kourtney Kardashian\" \"Lemme\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.541
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://lemmelive.com/",
+      "title": "Science-Backed Women\u2019s Supplements | Lemme",
+      "text": "Built by doctors and experts around science-backed ingredients and purposeful formulations.* We start with ingredients backed by \u2026 Read more",
+      "date": null,
+      "query": "\"Lemme\" parent company OR acquired OR investors OR owned by",
+      "t": 0.605
+    },
+    {
+      "id": "E11",
+      "kind": "brand_ownership",
+      "url": "https://lemmelive.com/collections/all",
+      "title": "Shop All | lemmelive",
+      "text": "Our products are expert formulated with essential vitamins, minerals and clinically-studied nutrients. Find your faves now. IT'S BACK! \u2026 Read more",
+      "date": null,
+      "query": "\"Lemme\" parent company OR acquired OR investors OR owned by",
+      "t": 0.605
+    },
+    {
+      "id": "E12",
+      "kind": "brand_ownership",
+      "url": "https://www.target.com/b/lemme/-/N-q643leig3ln",
+      "title": "Lemme products at Target",
+      "text": "vitamins & supplements that help support a fuller, more balanced life. Shop Target for a wide assortment of Lemme. Choose from \u2026 Read more",
+      "date": null,
+      "query": "\"Lemme\" parent company OR acquired OR investors OR owned by",
+      "t": 0.605
+    },
+    {
+      "id": "E13",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/stores/Lemme/page/A8DA025E-09B6-4374-B282-E7FAADD9BE42/",
+      "title": "Lemme - amazon.com",
+      "text": "Clinically-backed ingredients formulated to become a divine part of your everyday life. Gelatin-Free. Dairy Free. Gluten-Free. No \u2026 Read more",
+      "date": null,
+      "query": "\"Lemme\" parent company OR acquired OR investors OR owned by",
+      "t": 0.605
+    },
+    {
+      "id": "E14",
+      "kind": "brand_ownership",
+      "url": "https://www.walmart.com/brand/lemme/10069468",
+      "title": "Lemme - Walmart.com",
+      "text": "Shop items from Lemme at Walmart.com and learn more about how you can save money on the best Lemme products to help you \u2026 Read more",
+      "date": null,
+      "query": "\"Lemme\" parent company OR acquired OR investors OR owned by",
+      "t": 0.605
+    },
+    {
+      "id": "E15",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1079171/000119907312000753/ex99_1.htm",
+      "title": "SEC EDGAR 6-K NORTHCORE TECHNOLOGIES INC. (CIK 0001079171)",
+      "text": "SEC filing (form 6-K, filed 2012-09-12) by NORTHCORE TECHNOLOGIES INC. (CIK 0001079171) mentions \"Kourtney Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2012-09-12",
+      "query": "Kourtney Kardashian",
+      "t": 0.647
+    },
+    {
+      "id": "E16",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1423107/000121390013005707/f10k2013ex10xxxiii_boldface.htm",
+      "title": "SEC EDGAR 10-K BOLDFACE GROUP, INC. (CIK 0001423107)",
+      "text": "SEC filing (form 10-K, filed 2013-10-15) by BOLDFACE GROUP, INC. (CIK 0001423107) mentions \"Kourtney Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-10-15",
+      "query": "Kourtney Kardashian",
+      "t": 0.647
+    },
+    {
+      "id": "E17",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1701758/000162828024051617/investordaydeck.htm",
+      "title": "SEC EDGAR 8-K Lovesac Co (LOVE) (CIK 0001701758)",
+      "text": "SEC filing (form 8-K, filed 2024-12-17) by Lovesac Co (LOVE) (CIK 0001701758) mentions \"Kourtney Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-12-17",
+      "query": "Kourtney Kardashian",
+      "t": 0.647
+    },
+    {
+      "id": "E18",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1423107/000114420413009331/v334700_10q.htm",
+      "title": "SEC EDGAR 10-Q BOLDFACE GROUP, INC. (CIK 0001423107)",
+      "text": "SEC filing (form 10-Q, filed 2013-02-14) by BOLDFACE GROUP, INC. (CIK 0001423107) mentions \"Kourtney Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-02-14",
+      "query": "Kourtney Kardashian",
+      "t": 0.647
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Super_Troopers_3",
+      "title": "Wikipedia: Super Troopers 3",
+      "text": "Super Troopers 3 (billed as Super Troopers 3: Farva\u2019s Wedding, onscreen only) is a 2026 American comedy film directed by Jay Chandrasekhar. A sequel to the 2018 film Super Troopers 2, the film was written by and stars the Broken Lizard comedy team, made up of Chandrasekhar, Kevin Heffernan, Steve Lemme, Paul Soter and Erik Stolhanske.",
+      "date": "2026-12-15",
+      "query": "Lemme brand company",
+      "t": 0.861
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Super_Troopers_3",
+      "title": "Wikipedia: Super Troopers 3",
+      "text": "Foster and Ursula break up as well since Foster freaked out because Ursula wanted to buy a home together. Farva manages to charm Thorny and Sarita's parents, Mr. and Mrs. Makundan, to Thorny's dismay. The Troopers also have to deal with a new drug called \"Canadian Crystal\". Thorny decides to have his father see how unhinged Farva is at his bachelor party. During the bachelor party the Troopers' new captain, Markowski, accidentally eats Rabbit's mushroom-filled chocolates and hallucinates.",
+      "date": "2026-12-15",
+      "query": "Lemme brand company",
+      "t": 0.861
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Super_Troopers_3",
+      "title": "Wikipedia: Super Troopers 3",
+      "text": "Mr. Makundan has sex with strippers whom Thorny wanted Farva to hook up with and injures his leg. Mrs. Makundan forgives her husband after he confesses but tells him she will have sex with someone else to make them even. After Sarita sees what Thorny is trying to do, she disinvites him from the wedding. After the bachelor party ends, Mac drives the station\u2019s new electric vehicle and ends up discovering that former local pot dealers Steve and Baker Buchanan, plus their cousin Bettie, whose cover are wedding planners (they are hired for Farva's wedding), are the ones making Canadian Crystal and the Troopers' rookie Coy is in on the scheme.",
+      "date": "2026-12-15",
+      "query": "Lemme brand company",
+      "t": 0.861
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Super_Troopers_3",
+      "title": "Wikipedia: Super Troopers 3",
+      "text": "Jay Chandrasekhar as Senior Trooper Arcot \"Thorny\" Ramathorn, a veteran of the Vermont State Police who is the second-in-command of his barracks",
+      "date": "2026-12-15",
+      "query": "Lemme brand company",
+      "t": 0.861
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Super_Troopers_3",
+      "title": "Wikipedia: Super Troopers 3",
+      "text": "In November 2024, Chandrasekhar revealed that a third installment of Super Troopers was a possibility, and that they were having discussions with The Walt Disney Company on making the film happen.",
+      "date": "2026-12-15",
+      "query": "Lemme brand company",
+      "t": 0.861
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Super_Troopers_3",
+      "title": "Wikipedia: Super Troopers 3",
+      "text": "On the review aggregator website Rotten Tomatoes, 51% of 49 critics' reviews are positive, with an average rating of 4.9/10. The website's consensus reads: \"While this lackadaisical third installment sure ain't super-duper, there's some fun to be had watching these troopers continuing to enjoy each other's company after all these years.\" Metacritic, which uses a weighted average, assigned the film a score of 37 out of 100, based on 9 critics, indicating \"generally unfavorable\" reviews. Audiences polled by CinemaScore gave the film an average grade of \"B-\" on an A+ to F scale, down from the previous film\u2019s \"B+\".",
+      "date": "2026-12-15",
+      "query": "Lemme brand company",
+      "t": 0.861
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "Kourtney Mary Kardashian Barker (born April 18, 1979) is an American media personality, socialite and businesswoman. In 2007, she and her family began starring in the reality television series Keeping Up with the Kardashians. Its success led to the creation of spin-offs including Kourtney and Kim Take Miami and Kourtney and Kim Take New York. After she and her family made the decision to end their show after 20 seasons in 2021, they began appearing in an all new reality television series titled The Kardashians on Hulu in 2022.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "With sisters Kim and Khlo\u00e9, Kardashian is involved in the retail and fashion industries. They have launched several clothing collections and fragrances, and additionally released the book Kardashian Konfidential in 2010. Kourtney launched her own website called Poosh in early 2019, and a new health brand Lemme in 2022.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "Kardashian and her siblings are popular on social media and endorse products such as waist slimming pants, beauty products, Coca-Cola, and prescription drugs, for which they are paid (as of 2016) between $75,000 and $300,000 per post on Instagram, Facebook, and Twitter.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "Kourtney Mary Kardashian was born in Los Angeles, California, on April 18, 1979, to Robert Kardashian and Kris (n\u00e9e Houghton). She has two younger sisters, Kim and Khlo\u00e9, and a younger brother, Rob. In 1991, her parents divorced and her mother married Caitlyn Jenner, the 1976 Summer Olympics decathlon winner (formerly Bruce Jenner), later that year. Through their marriage, Kardashian gained stepbrothers Burt, Brandon, and Brody; stepsister Casey; and later half-sisters Kendall and Kylie.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "In February 2007, a sex tape involving her younger sister Kim was leaked, which largely contributed to her rise to prominence. Later that year, Kardashian's mother, Kris Jenner met with Ryan Seacrest to pursue a reality television show based on her family. Seacrest, who had his own production company, decided to develop the idea, having the popular family-based show The Osbournes in his mind. The show eventually was picked up to air on the E! cable network, with Kardashian's mother acting as the executive producer. The series debuted on October 14, 2007, and revolved around Kardashian, along with her parents, mother Kris and stepparent Caitlyn as well as her siblings Kim, Khlo\u00e9, Kendall, Kylie and Rob. The title of their reality television series Keeping Up with the Kardashians, and it chronicles the personal and professional lives of their family members. The series proved successful for E!, the network on which it is broadcast, and led to several spin-offs.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "In April 2009, Kardashian and her sister Khloe announced that they were contracted to star in a spin-off that would follow their move to launch a second DASH boutique in Miami, Florida. The series, Kourtney and Khlo\u00e9 Take Miami, debuted on E! on August 16, 2009. Kardashian and her sisters Kim and Khloe made a cameo appearance in the Season 3 premiere of the series 90210. Kardashian would be a central cast member in the spin-offs Kourtney and Kim Take New York (2011\u201312), Kourtney and Kim Take Miami (2013), and Kourtney and Khlo\u00e9 Take the Hamptons (2014), all of which highlighted Kardashian and her sisters expanding their Dash boutiques to the titles respective locations.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "In March 2010, The three sisters released a 20-piece collection of jewelry line for the company Virgins, Saints, and Angels, in March 2010. The jewelry is reflective of their partial Armenian background. In the spring of 2010, Kardashian and her sisters released a clothing line for Bebe. In August 2010, Kardashian announced that she and her sisters were working on another clothing line called K-Dash, sold on QVC. Later that year, they also created a sunless tanner called Kardashian Glamour Tan. Kardashian co-wrote the book Kardashian Konfidential with her sisters Khloe and Kim; released in November 2010. Kardashian made her acting debut with a guest appearance on the ABC soap One Life to Live on March 28, 2011, appearing as attorney Kassandra Kavanaugh. In November 2011 she released a novel Dollhouse along with sisters Khloe and Kim.The Kardashian sisters were spokeswomen for the diet supplement Quick Trim. In March 2012, the three sisters were named in a $5 million class-action lawsuit against QuickTrim. The complaint, filed in the United States District Court for the Southern District of New York, accused the Kardashians, along with QuickTrim's manufacturer Windmill Health Products; the retailer GNC; and others in the sales and marketing chain, of false and deceptive marketing. The plaintiffs, from several states, brought claims under their respective states' consumer protection laws.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "In 2017, Kardashian launched her first solo fashion line as part of a collaboration with the site PrettyLittleThing. According to the website, the 32-piece line was inspired by Studio 54, classical Hollywood cinema, and the 1970s. She endorsed Calvin Klein along with her sisters in 2018. In the same year, she partnered with half-sister Kylie to launch a collection of lipsticks and palettes with Kylie Cosmetics.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "On March 5, 2019, Kardashian released her lifestyle website named Poosh. In November 2019, Kardashian partnered with her sisters Kim and Khlo\u00e9 to create three new perfumes (one for each sister) for Kim's brand KKW Fragrance. The collection introduced Yellow Diamond (Kourtney's fragrance).",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+      "title": "Wikipedia: Kourtney Kardashian",
+      "text": "Also in 2021, Kardashian made a cameo in the teen romantic comedy film He's All That, appearing as Jessica Miles Tores, a woman who sponsors on social media.",
+      "date": "2026-12-19",
+      "query": "Kourtney Kardashian",
+      "t": 0.906
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Lemme"
+      ]
+    },
+    {
+      "t": 0.413,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"KOURT\" discount code",
+      "n": 3,
+      "dt": 0.363
+    },
+    {
+      "t": 0.431,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kourtney Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.383
+    },
+    {
+      "t": 0.541,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kourtney Kardashian\" \"Lemme\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.489
+    },
+    {
+      "t": 0.598,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kourtney Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.55
+    },
+    {
+      "t": 0.605,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lemme\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.553
+    },
+    {
+      "t": 0.647,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kourtney Kardashian",
+      "n": 4,
+      "dt": 0.598
+    },
+    {
+      "t": 0.726,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kourtney Kardashian\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.686
+    },
+    {
+      "t": 0.861,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Lemme brand company",
+      "n": 6,
+      "dt": 0.809
+    },
+    {
+      "t": 0.906,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Kourtney Kardashian",
+      "n": 10,
+      "dt": 0.857
+    },
+    {
+      "t": 0.906,
+      "event": "hop1_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.046,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Lemme",
+      "n": 0,
+      "dt": 0.994
+    },
+    {
+      "t": 1.046,
+      "event": "hop2_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.046,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "other",
+        "subject": "Kourtney Kardashian",
+        "object": "Lemme",
+        "entities": [
+          "Kourtney Kardashian",
+          "Lemme"
+        ],
+        "summary": "Kourtney Kardashian launched the health brand Lemme in 2022.",
+        "evidence_ids": [
+          "E26"
+        ],
+        "evidence_quote": "a new health brand Lemme in 2022",
+        "dates": {
+          "start": "2022",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kourtney_Kardashian",
+            "title": "Wikipedia: Kourtney Kardashian",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "Kourtney Kardashian",
+        "object": "Lemme",
+        "entities": [
+          "Kourtney Kardashian",
+          "Lemme"
+        ],
+        "summary": "A search snippet from a news outlet reports she sold her wellness brand Lemme; buyer and terms are not in the retrieved text.",
+        "evidence_ids": [
+          "E6"
+        ],
+        "evidence_quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme, for a staggering sum.",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "weak",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [
+          "F1"
+        ],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://pagesix.com/2026/12/15/style/kourtney-kardashian-primed-for-billionaire-status-after-selling-lemme-for-staggering-sum/",
+            "title": "Kourtney Kardashian primed for billionaire status after ...",
+            "date": null,
+            "kind": "regulatory"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Kourtney Kardashian launched the health brand Lemme in 2022 [F1]. A news search snippet reports she has sold Lemme, but the buyer, terms, and any ongoing stake were not in the retrieved text [F2].",
+    "not_found": "Checked for the buyer, sale terms, and any retained stake or paid role in Lemme; none were stated in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

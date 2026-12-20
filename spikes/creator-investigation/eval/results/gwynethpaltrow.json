@@ -1,0 +1,619 @@
+{
+  "input": {
+    "handle": "gwynethpaltrow",
+    "name": "Gwyneth Paltrow",
+    "brands": [
+      "Goop"
+    ],
+    "caption": "goop wellness bundle",
+    "transcript": "This is my morning routine, all from goop.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Goop"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.932,
+    "hop2_done": 1.22,
+    "fast_done": 1.22,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "brand_ownership",
+      "url": "https://goop.com/",
+      "title": "Home | goop",
+      "text": "An indispensable resource for finding products, tools, tips, and experts to bring more agency, depth, and joy to life.",
+      "date": null,
+      "query": "\"Goop\" parent company OR acquired OR investors OR owned by",
+      "t": 0.382
+    },
+    {
+      "id": "E2",
+      "kind": "brand_ownership",
+      "url": "https://www.goopkitchen.com/",
+      "title": "Welcome to goop kitchen | Goop Kitchen",
+      "text": "goop kitchen is a chef-driven, delivery-first restaurant concept launched in 2021 by Gwyneth Paltrow\u2019s lifestyle brand, goop.",
+      "date": null,
+      "query": "\"Goop\" parent company OR acquired OR investors OR owned by",
+      "t": 0.382
+    },
+    {
+      "id": "E3",
+      "kind": "brand_ownership",
+      "url": "https://goop.com/goop-beauty/c/",
+      "title": "goop Beauty",
+      "text": "shop all goop beauty at goop.com. discover the latest in beauty, wellness, fashion and more. get free shipping on orders over $50.",
+      "date": null,
+      "query": "\"Goop\" parent company OR acquired OR investors OR owned by",
+      "t": 0.382
+    },
+    {
+      "id": "E4",
+      "kind": "brand_ownership",
+      "url": "https://en.m.wikipedia.org/wiki/Goop_(company)",
+      "title": "Goop (company ) - Wikipedia",
+      "text": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow. It was launched in September \u2026 Read more",
+      "date": null,
+      "query": "\"Goop\" parent company OR acquired OR investors OR owned by",
+      "t": 0.382
+    },
+    {
+      "id": "E5",
+      "kind": "brand_ownership",
+      "url": "https://www.goopkitchen.com/menu/",
+      "title": "Goop Kitchen | Goop Kitchen",
+      "text": "goop kitchen is a chef-driven, delivery-first restaurant concept launched in 2021 by Gwyneth Paltrow\u2019s lifestyle brand, goop.",
+      "date": null,
+      "query": "\"Goop\" parent company OR acquired OR investors OR owned by",
+      "t": 0.382
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Gwyneth Paltrow - Wikipedia",
+      "text": "Gwyneth Kate Paltrow (/ \u02c8p\u00e6ltro\u028a / PAL-troh; born September 27, 1972) is an American actress and businesswoman.",
+      "date": null,
+      "query": "\"Gwyneth Paltrow\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.525
+    },
+    {
+      "id": "E7",
+      "kind": "creator_sponsors",
+      "url": "https://m.imdb.com/name/nm0000569/",
+      "title": "Gwyneth Paltrow - IMDb",
+      "text": "Gwyneth Kate Paltrow was born in Los Angeles, the daughter of noted producer and director Bruce Paltrow and Tony Award-winning \u2026 Read more",
+      "date": null,
+      "query": "\"Gwyneth Paltrow\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.525
+    },
+    {
+      "id": "E8",
+      "kind": "creator_sponsors",
+      "url": "https://www.britannica.com/biography/Gwyneth-Paltrow",
+      "title": "Gwyneth Paltrow | Biography, Movies, Goop , & Facts | Britannica",
+      "text": "Dec 11, 2026 \u00b7 Gwyneth Paltrow (born September 27, 1972, Los Angeles, California, U.S.) is an American actress and lifestyle \u2026 Read more",
+      "date": null,
+      "query": "\"Gwyneth Paltrow\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.525
+    },
+    {
+      "id": "E9",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Gwyneth_Keyworth",
+      "title": "Gwyneth Keyworth - Wikipedia",
+      "text": "Gwyneth Anjuli Keyworth (born 15 September 1990) is a Welsh actress of stage and screen. She is known for her roles in the TV \u2026 Read more",
+      "date": null,
+      "query": "\"Gwyneth Paltrow\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.525
+    },
+    {
+      "id": "E10",
+      "kind": "creator_sponsors",
+      "url": "https://m.imdb.com/name/nm3629158/",
+      "title": "Gwyneth Keyworth - IMDb",
+      "text": "Gwyneth Keyworth was born on 15 September 1990 in Aberystwyth, Wales, UK. She is an actress, known for Misfits (2009), Hidden \u2026 Read more",
+      "date": null,
+      "query": "\"Gwyneth Paltrow\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.525
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1468327/000146832725000057/s-8xapril152025.htm",
+      "title": "SEC EDGAR S-8 Rent the Runway, Inc. (RENT) (CIK 0001468327)",
+      "text": "SEC filing (form S-8, filed 2025-04-15) by Rent the Runway, Inc. (RENT) (CIK 0001468327) mentions \"Gwyneth Paltrow\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-04-15",
+      "query": "Gwyneth Paltrow",
+      "t": 0.645
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1468327/000146832724000219/wdq-20240711.htm",
+      "title": "SEC EDGAR 8-K Rent the Runway, Inc. (RENT) (CIK 0001468327)",
+      "text": "SEC filing (form 8-K, filed 2024-07-16) by Rent the Runway, Inc. (RENT) (CIK 0001468327) mentions \"Gwyneth Paltrow\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-07-16",
+      "query": "Gwyneth Paltrow",
+      "t": 0.645
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1468327/000146832723000053/s-8xapril132023.htm",
+      "title": "SEC EDGAR S-8 Rent the Runway, Inc. (RENT) (CIK 0001468327)",
+      "text": "SEC filing (form S-8, filed 2023-04-13) by Rent the Runway, Inc. (RENT) (CIK 0001468327) mentions \"Gwyneth Paltrow\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-04-13",
+      "query": "Gwyneth Paltrow",
+      "t": 0.645
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1468327/000146832724000116/s-8xapril112024.htm",
+      "title": "SEC EDGAR S-8 Rent the Runway, Inc. (RENT) (CIK 0001468327)",
+      "text": "SEC filing (form S-8, filed 2024-04-11) by Rent the Runway, Inc. (RENT) (CIK 0001468327) mentions \"Gwyneth Paltrow\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-04-11",
+      "query": "Gwyneth Paltrow",
+      "t": 0.645
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "Gwyneth Kate Paltrow ( PAL-troh; born September 27, 1972) is an American actress and businesswoman. The daughter of filmmaker Bruce Paltrow and actress Blythe Danner, she established herself as a leading lady appearing in primarily mid-budget and period films during the 1990s and early 2000s, before transitioning to blockbusters and franchises. Her accolades include an Academy Award, a Golden Globe Award, and a Primetime Emmy Award.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "After becoming a parent in 2004, Paltrow reduced her acting workload by making intermittent appearances in films such as Two Lovers (2008), Country Strong (2010), and Contagion (2011). Paltrow's career revived through her portrayal of Pepper Potts in the Marvel Cinematic Universe, from Iron Man (2008) to Avengers: Endgame (2019). On television, she had a recurring guest role as Holly Holliday on the Fox musical television series Glee (2010\u20132011), for which she received the Primetime Emmy Award for Outstanding Guest Actress in a Comedy Series. After starring in the Netflix series The Politician (2019\u20132020), she took a break from acting, before returning with Marty Supreme (2025).",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "In 2005, Paltrow became a \"face\" of Est\u00e9e Lauder Companies; she was previously the face of the American fashion brand Coach. She is the founder and CEO of the lifestyle company Goop, which has been criticized for promoting pseudoscience. She has written several cookbooks. She also received a Grammy Award nomination for Best Spoken Word Album for Children for narrating the children's book Brown Bear and Friends (2009). She hosted the documentary series The Goop Lab for Netflix in 2020.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "Paltrow is a half-cousin of actress Katherine Moennig, through her mother, and a second cousin of former U.S. Congresswoman Gabby Giffords (AZ-08) through her father. Paltrow's godfather is director Steven Spielberg. Her uncle is opera singer and actor Harry Danner, whose daughter, actress Hillary Danner, is Paltrow's cousin and close friend. Paltrow recalls their family gatherings: \"Hillary and I always had this in common, and to this day ... cooking for people we love, eating, hanging out as a family. It's how we were raised. It's what we do.\" Another cousin is Rebekah Paltrow Neumann, whose spouse is the Israeli-American billionaire Adam Neumann, founder of WeWork.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "Her career beginnings can be credited to her acting family, as her acting debut was in High (1989), a TV film her father directed, and after spending several summers watching her mother perform at the Williamstown Theatre Festival in Massachusetts, Paltrow made her professional stage debut there in 1990. Her film debut followed with the musical romance film Shout (1991), starring John Travolta, and she was cast by her godfather Steven Spielberg in the commercially successful adventure feature Hook (1991) as the young Wendy Darling. Paltrow's next roles were in the made-for-television movies Cruel Doubt (1992) and Deadly Relations (1993).",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "In 1996, Paltrow played the title character in the period film adaptation Emma, based on the 1815 novel of the same name by Jane Austen. Director Douglas McGrath decided to bring in Paltrow to audition for the part of Emma Woodhouse, after a suggestion from his agent and after seeing her performance in Flesh and Bone. On his decision to cast the actress, McGrath revealed: \"The thing that actually sold me on her playing a young English girl was that she did a perfect Texas accent. I know that wouldn't recommend her to most people ... I knew she had theater training, so she could carry herself. We had many actresses, big and small, who wanted to play this part. The minute she started the read-through, the very first line, I thought, 'Everything is going to be fine; she's going to be brilliant.'\" While she recovered from wisdom-tooth surgery, Paltrow had a month to herself to do research for the part; she studied horsemanship, dancing, singing, archery and the \"highly stylized\" manners and dialect during a 3-week rehearsal period. The film was released to critical acclaim and commercial success through arthouse cinemas. Variety proclaimed: \"Gwyneth Paltrow shines brightly as Jane Austen's most endearing character, the disastrously self-assured matchmaker Emma Woodhouse. A fine cast, speedy pacing, and playful direction make this a solid contender for the Austen sweepstakes.\" Paltrow starred in the crime film Hard Eight.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "In 1999, Paltrow co-starred alongside Jude Law, Matt Damon and Cate Blanchett in the psychological thriller The Talented Mr. Ripley, as the fianc\u00e9e of a rich and spoiled millionaire playboy (Law) whose identity is adopted by a con artist (Damon). While The Guardian, noting the \"very underwritten\" female roles in the story, found her to be \"peaky and pallid\", the film received positive reviews and grossed $80 million in North America. She showcased her singing ability in 2000s Duets, which was directed by her father and co-starred singer Huey Lewis. In the film, about \"the little known world of karaoke competitions and the wayward characters who inhabit it\", she portrayed the estranged daughter of a hustler (Lewis). She performed a cover version of Smokey Robinson's \"Cruisin', which was released as a single and went to number one in Australia, while her rendition of the Kim Carnes classic \"Bette Davis Eyes\" reached number three. Also in 2000, Paltrow co-starred with Ben Affleck in the moderately successful romantic drama Bounce as Abby Janello.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "In 2002, Paltrow made small appearances in the documentary Searching for Debra Winger and the action satire comedy Austin Powers in Goldmember, while she starred in the thriller-drama Possession with Aaron Eckhart as a couple of literary scholars who unearth the amorous secret of two Victorian poets as they find themselves falling under a deepening connection. The film made a lukewarm $14.8 million worldwide. In the following year, she headlined the romantic comedy View from the Top, where she played the part of a woman from a small town who sets out to fulfill her dream of becoming a flight attendant. Budgeted at $30 million, the film only earned $7 million in its opening weekend; it eventually grossed $15.6 domestically and $19,526,014 worldwide. She later disparaged the film, calling it \"terrible\". Paltrow starred as the titular role in Sylvia (2003), a British biographical drama directed by Christine Jeffs and co-starring Daniel Craig chronicling the romance between prominent poets Sylvia Plath and Ted Hughes. Distributed for a limited release in most markets, Sylvia made $2.9 million internationally. The New York Times, in its review of the film, wrote that \"her performance goes well beyond mimicry. She has a vivid, passionate presence, even when her lively features have gone slack with depression and her bright blue eyes have glazed over.\"",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.931
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "In 2004, she starred with her The Talented Mr. Ripley co-star Jude Law and Angelina Jolie in the science fiction film Sky Captain and the World of Tomorrow. Her role was Polly Perkins, the reporter for the fictional New York Chronicle. Law became one of the film's producers and used his clout to get Paltrow involved. Once she had been suggested for the role, Law did not remember \"any other name coming up. It just seems that she was perfect. She was as enthusiastic about the script and about the visual references that were sort of put to her, and jumped on board.\" She said in an interview, \"I thought that this is the time to do a movie like this where it's kind of breaking into new territory and it's not your basic formulaic action-adventure movie.\" While critical response was positive, with a budget of $70 million, Sky Captain only grossed $58 million at the international box office. Also in 2004, she was recognized as an outstanding woman in entertainment by Women in Film Los Angeles with the Crystal Award.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.932
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+      "title": "Wikipedia: Gwyneth Paltrow",
+      "text": "In the drama Proof (2005), she starred as the depressed daughter of a brilliant, eccentric mathematician (played by Anthony Hopkins). The film was based on the play of the same name, in which Paltrow also played the same character at London's Donmar Warehouse between May and June 2002. On her portrayal in the film version, Eye for Film remarked: \"As she has already shown in Sylvia, The Royal Tenenbaums and even Sliding Doors, Paltrow has an uncanny talent for playing women who are coming apart at the seams and her [character] veers from lovably eccentric to more disturbingly unhinged and back again with fluent ease. The scenes, which she and Hopkins share, as two difficult people bound together by affection, dependency, and mutual respect, are entirely believable and all the more touching for it.\" For her performance, Paltrow received her second Golden Globe nomination for Best Actress in a Motion Picture \u2013 Drama.",
+      "date": "2026-12-19",
+      "query": "Gwyneth Paltrow",
+      "t": 0.932
+    },
+    {
+      "id": "E25",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "Goop is a wellness and lifestyle brand and company founded by American actress Gwyneth Paltrow. It was launched in September 2008 as a weekly e-mail newsletter providing New Age advice, such as \"police your thoughts\" and \"eliminate white foods\", and the slogan \"Nourish the Inner Aspect\". Goop later expanded into e-commerce, collaborating with fashion brands, hosting pop-up shops, holding a \"wellness summit\", and launching a print magazine, podcast, and docuseries on Netflix.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E26",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "Goop has faced criticism for marketing products and treatments that are harmful, described as \"snake oil\", based on pseudoscience, and lack efficacy. California officials from the Consumer Protection Office have sued Goop for false advertising, asserting that Goop has made unfounded health claims about a variety of products. Goop settled the lawsuit out of court. Class-action lawsuits have been brought against Goop for unsafe products.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E27",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "Goop was founded in Paltrow's home in London, beginning as a newsletter in 2008, with an editor's note in each email from Paltrow offering insight into her daily life. Goop was incorporated in 2011. According to Paltrow, the company's name came from Peter Arnell telling her that successful internet companies have double Os in their name, and she \"wanted it to be a word that means nothing and could mean anything\". Adding the double \"O\" between her initials thus resulted in the company name. Goop, of course, does have a meaning in English.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E28",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "Seb Bishop was CEO of Goop from 2011 to 2014. Several other celebrities were inspired by Goop to launch their own similar lifestyle websites. In 2014, Goop hired Oxygen Media founder and former CEO of Martha Stewart Living Omnimedia, Lisa Gersh, as CEO. From 2014 onwards, Goop's wellness content became increasingly radical, to the point where doctors would begin to call it pseudoscience and media outlets would describe Goop's content as \"no longer ludicrous\u200d\u2014 no, now it was dangerous\".",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E29",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "In 2015, Paltrow stated that she wanted Goop to \"be its own stand-alone brand\". At that time around two dozen people worked for Goop. In 2016 the company's roster had increased to 60 employees. That year, Goop's most searched topic was the term \"detox\". Later in 2016, Paltrow moved the company's operations to the US from the UK following her separation from Chris Martin and Gersh left the position of CEO. The position remained vacant until early 2017, when the board named Paltrow, who had previously announced in 2016 that she would be stepping away from Goop, to fill the post.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E30",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "In 2016, Goop moved its headquarters to Santa Monica, California, from New York. The Santa Monica location was previously a chicken coop. The interior warehouse space was designed by Restoration Hardware. By 2017, Goop had 90 employees, and was attracting criticism, including a lawsuit filed by Truth In Advertising. In an April 2017 Jezebel article, Stassa Edwards criticized Goop's marketing and retail strategy, claiming that the company profits \"from endless illness\". Jill Avery, a brand analyst, has noted how Goop's response to this criticism seems designed to \"strengthen their brand and draw their customers closer\", noting Goop's use of feminism, traditional Asian medicines and Eastern philosophies, and anti-establishment politics to do so. Paltrow characterizes criticisms as \"cultural firestorms\" which cause an influx of website traffic, stating that she can \"monetize those eyeballs\".",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "In 2018, Goop began assembling an internal science and regulatory team. Goop, in partnership with Google, also began selling Google Home smart speakers and accessories in the Goop Lab stores and holiday pop-up shops, and opened its first permanent East Coast Goop store called Goop Lab at 25 Bond Street (Manhattan). This followed the establishment of a permanent location at the Brentwood Country Mart in Brentwood, California in September 2017. As of March 2018, Goop had 150 employees.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "In January 2020, Goop began selling a $75 candle called \"This Smells Like My Vagina\", based upon a joke with perfumer Douglas Little. Paltrow and Little were testing out various new fragrances, when she found one she loved and said, \u201cUhh, this smells like a vagina\u201d. The candle quickly sold out and can be found selling on eBay for as much as $250. In late July 2020 Goop moved to their new corporate headquarters in a larger location, also in Santa Monica, whose interior was designed by the multidisciplinary firm Rapt Studio. The company signed a 10-year lease for 57,000 square feet in the newly built Santa Monica Gateway commercial development. By early 2020 it was reported that the company was valued at about $250 million. In early October 2020 Elise Loehnen announced she was stepping down as chief content officer to take a sabbatical to write a book. She will continue as Goop\u2019s editor at large.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "In October 2021, it was reported that over 140 Goop employees had left the company since 2019.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+      "title": "Wikipedia: Goop (company)",
+      "text": "In 2011, Goop generated \u00a381,000 in sales, and the year after it generated \u00a31.1 million in sales, with a loss of \u00a323,000. As of 2013, Goop had net liabilities of \u00a3540,086. Goop doubled its revenues from 2014 to 2015, and again from 2015 to 2016. In 2018 the company tripled its year-over-year revenue from 2017.",
+      "date": "2026-12-18",
+      "query": "Goop brand company",
+      "t": 1.079
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q37848061",
+      "title": "Wikidata: Goop",
+      "text": "Goop (lifestyle brand company founded by actress Gwyneth Paltrow). founded by: Gwyneth Paltrow",
+      "date": null,
+      "query": "Goop",
+      "t": 1.22
+    }
+  ],
+  "events": [
+    {
+      "t": 0.047,
+      "event": "brands",
+      "brands": [
+        "Goop"
+      ]
+    },
+    {
+      "t": 0.382,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Goop\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.333
+    },
+    {
+      "t": 0.525,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Gwyneth Paltrow\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.479
+    },
+    {
+      "t": 0.528,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Gwyneth Paltrow\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.489
+    },
+    {
+      "t": 0.548,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Gwyneth Paltrow\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.501
+    },
+    {
+      "t": 0.586,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Gwyneth Paltrow\" \"Goop\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.537
+    },
+    {
+      "t": 0.645,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Gwyneth Paltrow",
+      "n": 4,
+      "dt": 0.598
+    },
+    {
+      "t": 0.932,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Gwyneth Paltrow",
+      "n": 10,
+      "dt": 0.885
+    },
+    {
+      "t": 0.932,
+      "event": "hop1_done",
+      "evidence": 24
+    },
+    {
+      "t": 1.079,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Goop brand company",
+      "n": 10,
+      "dt": 1.029
+    },
+    {
+      "t": 1.22,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Goop",
+      "n": 1,
+      "dt": 1.17
+    },
+    {
+      "t": 1.22,
+      "event": "hop2_done",
+      "evidence": 35
+    },
+    {
+      "t": 1.22,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Gwyneth Paltrow",
+        "object": "Goop",
+        "entities": [
+          "Gwyneth Paltrow",
+          "Goop"
+        ],
+        "summary": "Wikipedia says Paltrow is the founder and CEO of the lifestyle company Goop.",
+        "evidence_ids": [
+          "E17",
+          "E25"
+        ],
+        "evidence_quote": "She is the founder and CEO of the lifestyle company Goop",
+        "dates": {
+          "start": "2008",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+            "title": "Wikipedia: Gwyneth Paltrow",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+            "title": "Wikipedia: Goop (company)",
+            "date": "2026-12-18",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "regulatory_action",
+        "subject": "California Consumer Protection Office",
+        "object": "Goop",
+        "entities": [
+          "California Consumer Protection Office",
+          "Goop"
+        ],
+        "summary": "Wikipedia says California consumer-protection officials sued Goop for false advertising over health claims, and Goop settled out of court.",
+        "evidence_ids": [
+          "E26"
+        ],
+        "evidence_quote": "California officials from the Consumer Protection Office have sued Goop for false advertising",
+        "dates": {
+          "start": "",
+          "end": null,
+          "as_of": "2026-12-18"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Goop_(company)",
+            "title": "Wikipedia: Goop (company)",
+            "date": "2026-12-18",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "brand_ambassador",
+        "subject": "Gwyneth Paltrow",
+        "object": "Est\u00e9e Lauder Companies",
+        "entities": [
+          "Gwyneth Paltrow",
+          "Est\u00e9e Lauder Companies"
+        ],
+        "summary": "Wikipedia says that in 2005 Paltrow became a \"face\" of Est\u00e9e Lauder Companies.",
+        "evidence_ids": [
+          "E17"
+        ],
+        "evidence_quote": "In 2005, Paltrow became a \"face\" of Est\u00e9e Lauder Companies",
+        "dates": {
+          "start": "2005",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Gwyneth_Paltrow",
+            "title": "Wikipedia: Gwyneth Paltrow",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia describes Paltrow as the founder and CEO of Goop [F1]. It also reports that California consumer-protection officials sued Goop for false advertising over health claims, and that Goop settled out of court [F2]. Separately, she became a face of Est\u00e9e Lauder Companies in 2005 [F3].",
+    "not_found": "Checked for Paltrow's ownership percentage in Goop and for any current sponsorship tied to this post; none was stated in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

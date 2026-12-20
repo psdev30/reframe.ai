@@ -1,0 +1,85 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "entities": [
+    "George Clooney",
+    "Casamigos"
+   ],
+   "summary": "Wikipedia says Clooney co-founded Casamigos Tequila in 2013 with Rande Gerber and Michael Meldman.",
+   "evidence_ids": [
+    "E24",
+    "E15"
+   ],
+   "evidence_quote": "In 2013, Clooney co-founded Casamigos Tequila with Rande Gerber and Michael Meldman.",
+   "dates": {
+    "start": "2013",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "acquired_by",
+   "subject": "Casamigos",
+   "object": "Diageo",
+   "entities": [
+    "Casamigos",
+    "Diageo"
+   ],
+   "summary": "Casamigos was sold to Diageo in June 2017 for $700 million, and Wikipedia says it has been owned by Diageo since 2017.",
+   "evidence_ids": [
+    "E24",
+    "E17"
+   ],
+   "evidence_quote": "It was sold to Diageo for $700 million in June 2017",
+   "dates": {
+    "start": "2017-06",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "other",
+   "subject": "George Clooney",
+   "object": "Diageo",
+   "entities": [
+    "George Clooney",
+    "Diageo"
+   ],
+   "summary": "The sale terms included up to a further $300 million depending on performance over the next ten years.",
+   "evidence_ids": [
+    "E24"
+   ],
+   "evidence_quote": "with an additional $300 million possible depending on the company's performance over the next ten years",
+   "dates": {
+    "start": "2017-06",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": [
+    "F2"
+   ]
+  }
+ ],
+ "explanation": "Wikipedia says Clooney co-founded Casamigos Tequila in 2013 [F1]. The brand was sold to Diageo in June 2017 and has been owned by Diageo since [F2]. The sale terms included up to $300 million more depending on the brand's performance over ten years [F3].",
+ "not_found": "Checked for Clooney's current role or any remaining stake in Casamigos after the sale, and for regulator actions; neither was stated in the retrieved sources."
+}

@@ -1,0 +1,82 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "entities": [
+    "Rihanna",
+    "Fenty Beauty"
+   ],
+   "summary": "Wikipedia says Rihanna founded the Fenty Beauty cosmetics brand.",
+   "evidence_ids": [
+    "E28"
+   ],
+   "evidence_quote": "Rihanna founded the nonprofit Clara Lionel Foundation, the cosmetics brand Fenty Beauty",
+   "dates": {
+    "start": "2017",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "parent_company",
+   "subject": "Fenty Beauty",
+   "object": "LVMH",
+   "entities": [
+    "Fenty Beauty",
+    "LVMH"
+   ],
+   "summary": "Wikipedia describes Fenty Beauty as a brand by Rihanna and LVMH, with a deal signed in 2016.",
+   "evidence_ids": [
+    "E16",
+    "E17"
+   ],
+   "evidence_quote": "Fenty Beauty LLC (stylized as FE\u0418TY BEAUTY) is a cosmetics brand by singer Rihanna and luxury goods conglomerate LVMH",
+   "dates": {
+    "start": "2016",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "owner",
+   "subject": "Fenty Beauty",
+   "object": "Coty",
+   "entities": [
+    "Fenty Beauty",
+    "Coty"
+   ],
+   "summary": "Wikidata lists Rihanna, Coty and LVMH as owners of Fenty Beauty; dates are not given.",
+   "evidence_ids": [
+    "E36"
+   ],
+   "evidence_quote": "owned by: Rihanna; owned by: Coty; owned by: LVMH",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": ""
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Rihanna founded Fenty Beauty [F1]. It describes the brand as a collaboration between Rihanna and LVMH [F2]. Wikidata also lists Rihanna, Coty and LVMH as owners, without dates [F3].",
+ "not_found": "Checked for Rihanna's ownership percentage and any regulator actions; none were found in the retrieved sources."
+}

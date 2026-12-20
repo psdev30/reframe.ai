@@ -1,0 +1,82 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "entities": [
+    "Hank Green",
+    "Complexly"
+   ],
+   "summary": "Wikidata and Wikipedia say Hank Green founded Complexly.",
+   "evidence_ids": [
+    "E35",
+    "E16"
+   ],
+   "evidence_quote": "founded by: Hank Green",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": "2026-12-14"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "John and Hank Green",
+   "object": "Complexly",
+   "entities": [
+    "John and Hank Green",
+    "Complexly"
+   ],
+   "summary": "Wikipedia says that in February 2026 the Green brothers donated their equity to restructure Complexly as a 501(c)(3) nonprofit.",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "In February 2026, Complexly founders John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit",
+   "dates": {
+    "start": "2026-02",
+    "end": null,
+    "as_of": "2026-12-14"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "other",
+   "subject": "Complexly",
+   "object": "Google, PBS, Poetry Foundation",
+   "entities": [
+    "Complexly",
+    "Google, PBS, Poetry Foundation"
+   ],
+   "summary": "Wikipedia says Complexly has received production funding from Google, PBS, and the Poetry Foundation, among others.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "production funding from Google, PBS, and the Poetry Foundation",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": "2026-12-14"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia and Wikidata say Hank Green founded Complexly [F1]. In February 2026 he and John Green donated their equity to restructure the company as a nonprofit [F2]. Complexly has received production funding from Google, PBS and the Poetry Foundation, among others [F3].",
+ "not_found": "Checked for any payment from Complexly to Green and for regulator actions; none was stated in the retrieved sources."
+}

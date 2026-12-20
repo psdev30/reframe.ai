@@ -1,0 +1,48 @@
+{
+ "h": "vancityreynolds",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "equity_investor",
+    "subject": "Ryan Reynolds",
+    "object": "Mint Mobile",
+    "entities": [
+     "Ryan Reynolds",
+     "Mint Mobile"
+    ],
+    "summary": "Ryan Reynolds acquired a 25% ownership stake in Mint Mobile in November 2019.",
+    "evidence_ids": [
+     "E14"
+    ],
+    "evidence_quote": "In November 2019, the corporate spin-off of Mint Mobile from Ultra Mobile was completed and Ryan Reynolds acquired 25% ownership in the company.",
+    "dates": {
+     "start": "2019-11",
+     "end": null,
+     "as_of": "2026-12-12"
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "date": "2026-12-12",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "Ryan Reynolds holds a 25% ownership stake in Mint Mobile [F1]. He previously owned the company until it was acquired by T-Mobile US in 2024, though he may still retain some residual interest or board role depending on specific deal terms not fully detailed here [F1].",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": []
+  }
+ }
+}

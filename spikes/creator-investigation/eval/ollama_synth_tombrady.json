@@ -1,0 +1,15 @@
+{
+ "h": "tombrady",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between Tom Brady and brands were found in the provided evidence [F1].",
+  "not_found": "The search checked for ownership, equity, sponsorship, or endorsement relationships involving Tom Brady and the mentioned brand 'Brady Brand' but found no explicit documentation of such a tie in the provided snippets.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

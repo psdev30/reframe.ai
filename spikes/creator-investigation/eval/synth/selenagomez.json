@@ -1,0 +1,81 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "entities": [
+    "Selena Gomez",
+    "Rare Beauty"
+   ],
+   "summary": "Wikidata lists Rare Beauty as owned and founded by Selena Gomez.",
+   "evidence_ids": [
+    "E34"
+   ],
+   "evidence_quote": "owned by: Selena Gomez; founded by: Selena Gomez",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "cofounder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "entities": [
+    "Selena Gomez",
+    "Rare Beauty"
+   ],
+   "summary": "Wikipedia says Rare Beauty is a cosmetics company founded by Selena Gomez.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "Rare Beauty is an American cosmetics company founded by singer and actress Selena Gomez.",
+   "dates": {
+    "start": "2019-02",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "entities": [
+    "Selena Gomez",
+    "Rare Beauty"
+   ],
+   "summary": "Wikipedia says Rare Beauty was valued at over US$2 billion as of 2024.",
+   "evidence_ids": [
+    "E17"
+   ],
+   "evidence_quote": "As of 2024, Rare Beauty is valued at over US$2 billion.",
+   "dates": {
+    "start": "2024",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia and Wikidata say Selena Gomez founded Rare Beauty and list her as its owner [F1][F2]. Wikipedia reports Rare Beauty was valued at over US$2 billion as of 2024 [F3].",
+ "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for sponsorship, regulatory or other ties; the SEC hits concerned an unrelated company and no regulatory action was found."
+}

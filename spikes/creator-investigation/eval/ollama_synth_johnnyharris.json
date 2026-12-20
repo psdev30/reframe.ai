@@ -1,0 +1,15 @@
+{
+ "h": "johnnyharris",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between the creator and Surfshark or other entities were found in the provided evidence [F1].",
+  "not_found": "A specific disclosure, contract, or explicit statement linking Johnny Harris to a financial relationship with Surfshark was not found in the cited evidence.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

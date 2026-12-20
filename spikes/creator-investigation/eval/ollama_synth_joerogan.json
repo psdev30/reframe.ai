@@ -1,0 +1,15 @@
+{
+ "h": "joerogan",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between Joe Rogan and Onnit were found in the provided evidence [F1].",
+  "not_found": "The search checked for explicit disclosures, SEC filings detailing compensation, or Wikipedia statements confirming a financial relationship (such as ownership, equity, or sponsorship) between Joe Rogan and Onnit, but none were explicitly stated in the cited sources.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

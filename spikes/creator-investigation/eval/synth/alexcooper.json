@@ -1,0 +1,81 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Alex Cooper",
+   "object": "Unwell Hydration",
+   "entities": [
+    "Alex Cooper",
+    "Unwell Hydration"
+   ],
+   "summary": "Wikipedia states Cooper announced Unwell Hydration, a beverage line produced in partnership with Nestl\u00e9.",
+   "evidence_ids": [
+    "E20"
+   ],
+   "evidence_quote": "Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestl\u00e9",
+   "dates": {
+    "start": "2024-11",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "Alex Cooper",
+   "object": "Unwell (media company)",
+   "entities": [
+    "Alex Cooper",
+    "Unwell (media company)"
+   ],
+   "summary": "Wikipedia describes Unwell as her media company, under which an agency launched in 2025.",
+   "evidence_ids": [
+    "E21"
+   ],
+   "evidence_quote": "an advertising and creative agency operating under her media company, Unwell",
+   "dates": {
+    "start": "2025-10",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "paid_sponsorship",
+   "subject": "Alex Cooper",
+   "object": "SiriusXM",
+   "entities": [
+    "Alex Cooper",
+    "SiriusXM"
+   ],
+   "summary": "Wikipedia reports an August 2024 three-year deal with SiriusXM as her distribution and advertising partner.",
+   "evidence_ids": [
+    "E19"
+   ],
+   "evidence_quote": "Cooper signed a $125 million, three-year deal with SiriusXM",
+   "dates": {
+    "start": "2024-08",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "yes",
+   "supports": []
+  }
+ ],
+ "explanation": "Cooper's Unwell Hydration is described as a beverage line produced in partnership with Nestl\u00e9 [F1]. Unwell is described as her media company [F2]. Separately, she has a distribution and advertising deal with SiriusXM [F3].",
+ "not_found": "Checked for ownership percentages of Unwell, the terms of the Nestl\u00e9 partnership, and regulator actions; none were found in the retrieved sources."
+}

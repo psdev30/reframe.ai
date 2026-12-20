@@ -1,0 +1,48 @@
+{
+ "h": "loganpaul",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "owner",
+    "subject": "Logan Paul",
+    "object": "Prime Hydration",
+    "entities": [
+     "Logan Paul",
+     "Prime Hydration"
+    ],
+    "summary": "Logan Paul is a co-owner of Prime Hydration, LLC.",
+    "evidence_ids": [
+     "E18"
+    ],
+    "evidence_quote": "Prime Hydration, LLC... owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji",
+    "dates": {
+     "start": null,
+     "end": null,
+     "as_of": "2026-12-10"
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "date": "2026-12-10",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "Logan Paul is a co-owner of Prime Hydration [F1].",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": []
+  }
+ }
+}

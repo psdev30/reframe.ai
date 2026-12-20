@@ -1,0 +1,619 @@
+{
+  "input": {
+    "handle": "hankgreen",
+    "name": "Hank Green",
+    "brands": [
+      "Complexly"
+    ],
+    "caption": "Why does fruit go bad",
+    "transcript": "Here is how ripening works... this video was made with support from Complexly.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Complexly"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.055,
+    "hop2_done": 1.115,
+    "fast_done": 1.115,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Hank",
+      "title": "Hank - Wikipedia",
+      "text": "Hank is a given name and a surname. It may have been inspired by the Dutch name Henk, [1] itself a short form of Hendrik and thus \u2026 Read more",
+      "date": null,
+      "query": "\"Hank Green\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.366
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://play.google.com/store/apps/details?id=com.outfit7.mytalkinghank&hl=en-US",
+      "title": "My Talking Hank : Islands - Apps on Google Play",
+      "text": "Nov 26, 2026 \u00b7 Explore island areas, discover animals, collect stickers, play mini-games, unlock explorer outfits and upgrade Hank's \u2026 Read more",
+      "date": null,
+      "query": "\"Hank Green\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.366
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://www.merriam-webster.com/dictionary/hank",
+      "title": "HANK Definition & Meaning - Merriam-Webster",
+      "text": "Jul 1, 2026 \u00b7 The meaning of HANK is coil, loop; specifically : a coiled or looped bundle (as of yarn) usually containing a definite \u2026 Read more",
+      "date": null,
+      "query": "\"Hank Green\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.366
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Hank_Williams",
+      "title": "Hank Williams - Wikipedia",
+      "text": "Hiram \" Hank \" Williams[a] (September 17, 1923 \u2013 January 1, 1953) was an American singer, songwriter, and musician. An early \u2026 Read more",
+      "date": null,
+      "query": "\"Hank Green\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.366
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://talkingfriends.fandom.com/wiki/My_Talking_Hank",
+      "title": "My Talking Hank | Talking Tom & Friends Wiki | Fandom",
+      "text": "Meet Talking Hank, the cutest, goofiest puppy in the world and discover a whole new world of fun in his first app, \u201cMy Talking Hank\u201d! \u2026 Read more",
+      "date": null,
+      "query": "\"Hank Green\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.366
+    },
+    {
+      "id": "E6",
+      "kind": "brand_ownership",
+      "url": "https://complexly.org/",
+      "title": "Complexly",
+      "text": "Complexly is a nonprofit dedicated to creating trustworthy stuff that inspires curiosity and lowers barriers to knowledge-building. \u2026",
+      "date": null,
+      "query": "\"Complexly\" parent company OR acquired OR investors OR owned by",
+      "t": 0.472
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://complexly.org/about/",
+      "title": "About Complexly",
+      "text": "About Complexly Complexly is a nonprofit that creates thoughtful, well-researched educational content for millions of learners around \u2026",
+      "date": null,
+      "query": "\"Complexly\" parent company OR acquired OR investors OR owned by",
+      "t": 0.472
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://en.m.wikipedia.org/wiki/Complexly",
+      "title": "Complexly - Wikipedia",
+      "text": "Complexly, Inc. is an online educational audio and video production studio, headquartered in Missoula, Montana. In February 2026, \u2026",
+      "date": null,
+      "query": "\"Complexly\" parent company OR acquired OR investors OR owned by",
+      "t": 0.472
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://old.complexly.org/nonprofit-press/",
+      "title": "Complexly , Inc is Now a Non-Profit",
+      "text": "Complexly\u2019s flagship channel Crash Course has published over 1,500 engaging videos on subjects like World History, Literature, \u2026",
+      "date": null,
+      "query": "\"Complexly\" parent company OR acquired OR investors OR owned by",
+      "t": 0.472
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://complexly.store/",
+      "title": "Complexly .store",
+      "text": "Here at Complexly, our mission is to cultivate curiosity and build knowledge in more people, more ways, in more places. With every \u2026",
+      "date": null,
+      "query": "\"Complexly\" parent company OR acquired OR investors OR owned by",
+      "t": 0.472
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1411579/000110465922028313/tm227962d1_ex99-1.htm",
+      "title": "SEC EDGAR 8-K AMC ENTERTAINMENT HOLDINGS, INC. (AMC) (CIK 0001411579)",
+      "text": "SEC filing (form 8-K, filed 2022-03-01) by AMC ENTERTAINMENT HOLDINGS, INC. (AMC) (CIK 0001411579) mentions \"Hank Green\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-03-01",
+      "query": "Hank Green",
+      "t": 0.525
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/99614/000116923206001534/d67418_defa14a.txt",
+      "title": "SEC EDGAR DEFA14A TRI-CONTINENTAL CORP (TY, TY-P) (CIK 0000099614)",
+      "text": "SEC filing (form DEFA14A, filed 2006-03-16) by TRI-CONTINENTAL CORP (TY, TY-P) (CIK 0000099614) mentions \"Hank Green\". Full-text match only; filing contents not read in fast path.",
+      "date": "2006-03-16",
+      "query": "Hank Green",
+      "t": 0.525
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/862813/000116923206004116/d69596_ex99-1.txt",
+      "title": "SEC EDGAR 8-K SELIGMAN QUALITY MUNICIPAL FUND INC (CIK 0000862813)",
+      "text": "SEC filing (form 8-K, filed 2006-10-19) by SELIGMAN QUALITY MUNICIPAL FUND INC (CIK 0000862813) mentions \"Hank Green\". Full-text match only; filing contents not read in fast path.",
+      "date": "2006-10-19",
+      "query": "Hank Green",
+      "t": 0.525
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/820027/000110465908044270/a08-18107_1ex99d1.htm",
+      "title": "SEC EDGAR 8-K AMERIPRISE FINANCIAL INC (AMP) (CIK 0000820027)",
+      "text": "SEC filing (form 8-K, filed 2008-07-07) by AMERIPRISE FINANCIAL INC (AMP) (CIK 0000820027) mentions \"Hank Green\". Full-text match only; filing contents not read in fast path.",
+      "date": "2008-07-07",
+      "query": "Hank Green",
+      "t": 0.525
+    },
+    {
+      "id": "E15",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "Complexly, Inc. is an online educational audio and video production studio, headquartered in Missoula, Montana. In February 2026, Complexly founders John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit, focusing on the production of free, accessible, and fact-based educational videos. Complexly produces educational videos distributed through their YouTube channels including Crash Course, SciShow, and more.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "Originally named EcoGeek LLC, it was founded by Hank Green to support his blog on environmental and science issues and was renamed in 2016. The company's strengths in educational content has led to production funding from Google, PBS, and the Poetry Foundation, among other corporations and charitable foundations.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "Julie Walsh Smith became acting CEO of the company in September 2023, and the Green brothers are now listed as founders on the company's website; Smith was later named as permanent CEO.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "Early 2024 saw Complexly venture into their first esports sponsorship, signing Blue Scuti, who had just gone viral as \"the boy who beat Tetris\".",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "The channel launched in 2012, with two subjects, World History and Biology, being taught by John Green and Hank Green, respectively.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "Complexly launched a self-named channel in May 2018, to share themed playlists, post one-off videos and miniseries, and pilot new channels. Its first regular series, Ask Hank Anything, debuted in January 2025; it was joined by The History Show, hosted by RJ McLaughlin, that September.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "In November 2018, Complexly fully launched a co-production arrangement with WNYC Studios for three regular podcasts; two had been produced independently before, one was new (but adapted from an old format). Two years later the co-production was ended, and Complexly now produces the shows on its own.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "Originally launched in 2015, this weekly podcast features Hank and John Green answering questions e-mailed by listeners, giving \"dubious\" advice and providing weekly news for the planet Mars and the 3rd-tier English football club AFC Wimbledon.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "The Brain Scoop was first created by Hank Green when he visited the zoological museum at the University of Montana and met one of its collections volunteers, Emily Graslie. Her on-camera presence was exceptional, and he launched a channel soon afterward based in that museum with Graslie as host, in January 2013. The channel enjoyed remarkable success and in a matter of months had caught the attention of staffers at the Field Museum in Chicago; Graslie and the program moved there in August 2013. After a period where the Field licensed the program from Green, they eventually purchased all its rights and trademarks; they produced the show in-house until 2020. Graslie recovered the rights under her personal ownership and revived the channel in 2024.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Complexly",
+      "title": "Wikipedia: Complexly",
+      "text": "A podcast originally launched in January 2018, each episode of The Anthropocene Reviewed features Green reviewing \"facets of the human condition on a five-star scale\". The name comes from the Anthropocene, the proposed epoch that includes significant human impact on the environment. Episodes typically contain Green reviewing two topics, accompanied by stories on how they have affected his life. The final episode was released in August 2021.",
+      "date": "2026-12-14",
+      "query": "Complexly brand company",
+      "t": 0.872
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "William Henry Green II (born May 5, 1980), is an American YouTuber, science communicator, novelist, stand-up comedian, and entrepreneur. He produces the YouTube channel Vlogbrothers with his older brother, author John Green, and hosts the educational YouTube channels Crash Course and SciShow. He has advocated for and organized social activism, created and hosted a number of other YouTube channels and podcasts, released music albums, and has over 8 million followers on TikTok.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "Hank and his brother John co-created VidCon, the world's largest conference about online videos, and the Project for Awesome, an annual online charity event, as well as the now-defunct conference NerdCon: Stories, focused on storytelling. He is the co-creator of The Lizzie Bennet Diaries (2012\u20132013), an adaptation of Pride and Prejudice in the style of video blogs that was the first web series to win an Emmy. He is also the co-founder of merchandise company DFTBA Records, crowdfunding platform Subbable (acquired by Patreon), game company DFTBA Games, and online video production company Pemberley Digital, which produces video blog adaptations of classic novels in the public domain. Green is the founder of the environmental technology blog EcoGeek, which evolved into Complexly, an online video and audio production company of which he was the CEO until late 2023. Green also hosts the podcasts Dear Hank & John and Delete This with his brother and wife respectively, along with the podcast SciShow Tangents.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "In 2008, John and Hank first met up with their fans, known as \"Nerdfighters\". The first gathering was a last-minute decision, but despite the three-day notice, nearly 100 people attended. In August, John and Hank were invited to the Google office in Chicago to talk about the project. That same day, they filled the Harold Washington Library with about 400 young adults. After John's book tour for his third novel, Paper Towns, the brothers went on a national tour in November. With events in 17 different cities, they met Nerdfighters at local libraries and community centers. During this tour, Hank released his first album of Nerdfighter-themed songs, titled So Jokes.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "In January 2012, Hank and John created the educational YouTube channel Crash Course, as part of the site's Original Channel Initiative. The channel features several educational courses based on the high school curriculum, and first launched with series focusing on Biology and World History. According to John, the brothers see Crash Course \"as an introduction, as a way to get kids excited about learning, not as an attempt to replace traditional classroom materials.\" Their goal is to create \"resources that allow for more valuable interaction in the classroom,\" with hopes that the channel will one day span the entire high school curriculum.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "The two brothers initially hosted the channel, with Hank focusing on the science courses and John teaching the humanities courses. The channel has since expanded to welcome new hosts such as Craig Benzine, Phil Plait, and Emily Graslie into its roster, and has launched new courses such as Astronomy, Physics, and Philosophy. As part of YouTube Kids, a separate Crash Course: Kids channel was launched in March 2015, with Sabrina Cruz hosting a Science course geared toward a younger audience.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "Crash Course has received praise from students and teachers alike. It has been awarded grants by Bill Gates' bgC3, and has struck a partnership with PBS Digital Studios to continue developing more series, although the majority of its funding comes from viewer support via Patreon. Since 2021, annual Crash Course coins have also been released, where people can buy physical tokens to support 2,000, 10,000 or (as of 2023) 20,000 learners.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "SciShow is primarily hosted by Green, with Michael Aranda taking on additional hosting duties, as well as with occasional appearances by Lindsey Doe and Emily Graslie. A spin-off channel, SciShow Space, was launched in April 2014 to cover space topics, and is hosted by Green, Reid Reimers, and Caitlin Hofmeister. A third channel, SciShow Kids, premiered in March 2015. It is aimed at children between the ages of 3 and 6 and is hosted by Jessi Knudsen Casta\u00f1eda. Late in 2016, its patrons on Patreon chose a topic for a new channel, SciShow Psych, which launched in March 2017. It is hosted by Green and Brit Garner, who teach about the human brain and aim to provide clear and reputable psychology information.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "Green and SciShow were granted a national advertisement deal with YouTube that featured promotion on billboards and television commercials. The channel has been praised as \"informative, casual without being condescending, and funny\".",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "In January 2025, Ask Hank Anything was launched on the Complexly YouTube channel. Hosted by Green, the show features conversations with guests, largely internet personalities, including Michelle Khare and Jacob Collier. Guests are invited to ask Green questions, often on scientific or philosophical topics.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hank_Green",
+      "title": "Wikipedia: Hank Green",
+      "text": "Hank Green also hosts Hankschannel on YouTube (which now goes by the eponymous Hank Green). Launched on November 7, 2009, the channel's content ranges from opinion pieces to behind-the-scenes work on vlogbrothers videos and video explanations.",
+      "date": "2026-12-19",
+      "query": "Hank Green",
+      "t": 1.055
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q54874294",
+      "title": "Wikidata: Complexly",
+      "text": "Complexly (American online video production company). founded by: Hank Green",
+      "date": null,
+      "query": "Complexly",
+      "t": 1.115
+    }
+  ],
+  "events": [
+    {
+      "t": 0.051,
+      "event": "brands",
+      "brands": [
+        "Complexly"
+      ]
+    },
+    {
+      "t": 0.366,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hank Green\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.317
+    },
+    {
+      "t": 0.384,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hank Green\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.343
+    },
+    {
+      "t": 0.472,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Complexly\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.419
+    },
+    {
+      "t": 0.491,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hank Green\" \"Complexly\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.439
+    },
+    {
+      "t": 0.525,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Hank Green",
+      "n": 4,
+      "dt": 0.475
+    },
+    {
+      "t": 0.547,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hank Green\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.497
+    },
+    {
+      "t": 0.872,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Complexly brand company",
+      "n": 10,
+      "dt": 0.819
+    },
+    {
+      "t": 1.055,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Hank Green",
+      "n": 10,
+      "dt": 1.005
+    },
+    {
+      "t": 1.055,
+      "event": "hop1_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.115,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Complexly",
+      "n": 1,
+      "dt": 1.062
+    },
+    {
+      "t": 1.115,
+      "event": "hop2_done",
+      "evidence": 35
+    },
+    {
+      "t": 1.115,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Hank Green",
+        "object": "Complexly",
+        "entities": [
+          "Hank Green",
+          "Complexly"
+        ],
+        "summary": "Wikidata and Wikipedia say Hank Green founded Complexly.",
+        "evidence_ids": [
+          "E35",
+          "E16"
+        ],
+        "evidence_quote": "founded by: Hank Green",
+        "dates": {
+          "start": "",
+          "end": null,
+          "as_of": "2026-12-14"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.wikidata.org/wiki/Q54874294",
+            "title": "Wikidata: Complexly",
+            "date": null,
+            "kind": "brand_wikidata"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Complexly",
+            "title": "Wikipedia: Complexly",
+            "date": "2026-12-14",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "John and Hank Green",
+        "object": "Complexly",
+        "entities": [
+          "John and Hank Green",
+          "Complexly"
+        ],
+        "summary": "Wikipedia says that in February 2026 the Green brothers donated their equity to restructure Complexly as a 501(c)(3) nonprofit.",
+        "evidence_ids": [
+          "E15"
+        ],
+        "evidence_quote": "In February 2026, Complexly founders John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit",
+        "dates": {
+          "start": "2026-02",
+          "end": null,
+          "as_of": "2026-12-14"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Complexly",
+            "title": "Wikipedia: Complexly",
+            "date": "2026-12-14",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "other",
+        "subject": "Complexly",
+        "object": "Google, PBS, Poetry Foundation",
+        "entities": [
+          "Complexly",
+          "Google, PBS, Poetry Foundation"
+        ],
+        "summary": "Wikipedia says Complexly has received production funding from Google, PBS, and the Poetry Foundation, among others.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "production funding from Google, PBS, and the Poetry Foundation",
+        "dates": {
+          "start": "",
+          "end": null,
+          "as_of": "2026-12-14"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Complexly",
+            "title": "Wikipedia: Complexly",
+            "date": "2026-12-14",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia and Wikidata say Hank Green founded Complexly [F1]. In February 2026 he and John Green donated their equity to restructure the company as a nonprofit [F2]. Complexly has received production funding from Google, PBS and the Poetry Foundation, among others [F3].",
+    "not_found": "Checked for any payment from Complexly to Green and for regulator actions; none was stated in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

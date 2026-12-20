@@ -1,0 +1,15 @@
+{
+ "h": "lewishamilton",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between Lewis Hamilton and Almave were found in the provided evidence [F1].",
+  "not_found": "The search checked for explicit disclosures, SEC filings, or Wikipedia statements confirming a financial relationship (such as ownership, equity, or sponsorship) between Lewis Hamilton and Almave, but none were present in the cited snippets.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

@@ -1,0 +1,626 @@
+{
+  "input": {
+    "handle": "ksi",
+    "name": "KSI",
+    "brands": [
+      "Prime Hydration"
+    ],
+    "caption": "Lunchly is here",
+    "transcript": "We made Lunchly because school lunch needed an upgrade, go grab one.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Prime Hydration"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.857,
+    "hop2_done": 1.118,
+    "fast_done": 1.118,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "KSI - Wikipedia",
+      "text": "Olajide Olayinka Williams \" JJ \" Olatunji[c][d] (born 19 June 1993), known professionally as KSI, [e] is an English YouTuber, \u2026",
+      "date": null,
+      "query": "\"KSI\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.384
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/@ksi",
+      "title": "KSI - YouTube",
+      "text": "Can Zlatan Beat KSI at FC 27? KSI Revisits His Greatest Pranks!",
+      "date": null,
+      "query": "\"KSI\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.384
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://www.ksiautoparts.com/",
+      "title": "KSI Auto Parts | Auto Body Collision Parts",
+      "text": "For almost 40 years, KSI Auto Parts has been an industry leader for quality replacement auto body collision parts, with a reputation \u2026",
+      "date": null,
+      "query": "\"KSI\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.384
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://ksicollision.com/",
+      "title": "Home | KSI Collision Parts",
+      "text": "Trusted nationwide supplier of aftermarket auto body parts with fast delivery, easy returns, and CAPA-certified quality.",
+      "date": null,
+      "query": "\"KSI\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.384
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://www.instagram.com/ksi/",
+      "title": "KSI (@ ksi ) \u2022 Instagram photos and videos",
+      "text": "13M Followers, 950 Following, 399 Posts - KSI (@ksi) on Instagram: \"Co-owner @daggersfcofficial Found @drinkprime @lunchly \u2026",
+      "date": null,
+      "query": "\"KSI\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.384
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://www.instagram.com/ksi/",
+      "title": "KSI (@ ksi ) \u2022 Instagram photos and videos",
+      "text": "13M Followers, 950 Following, 399 Posts - KSI (@ ksi ) on Instagram: \"Co-owner @daggersfcofficial Found @drinkprime @lunchly \u2026 Read more",
+      "date": null,
+      "query": "\"KSI\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.475
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://www.primevideo.com/storefront/home/home",
+      "title": "Prime Video: Watch movies, TV shows, sports, and live TV",
+      "text": "Stream popular movies, TV shows, sports, and live TV included with Prime, and even more with add-on subscriptions. Watch \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.577
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/amazonprime",
+      "title": "Amazon.com: Amazon Prime",
+      "text": "Unlimited streaming Prime Video brings you new releases, award-winning Originals, and live sports.",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.577
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://www.primevideo.com/collection/IncludedwithPrime",
+      "title": "Amazon.com: Prime Video: Prime Video",
+      "text": "Experience the story of how the world's greatest inventor, magician, and chocolate-maker became the beloved Willy Wonka we know \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.577
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/amazonprime?primeCampaignId=accessWlpPrimeRedir",
+      "title": "Amazon.com: Amazon Prime",
+      "text": "Once your eligibility is confirmed, you can start enjoying the Prime benefits. If you don\u2019t qualify for Prime Access but are a 18-24 \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.577
+    },
+    {
+      "id": "E11",
+      "kind": "brand_ownership",
+      "url": "https://app.primevideo.com/home",
+      "title": "Prime Video : Get the app",
+      "text": "Watch movies and TV shows on the web at Amazon.com/primevideo or with the Prime Video app on your iOS and Android phone, \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.577
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1174620/000089161804000917/f94953a5exv10w18.txt",
+      "title": "SEC EDGAR S-1/A CELERITY GROUP INC (CIK 0001174620)",
+      "text": "SEC filing (form S-1/A, filed 2004-04-26) by CELERITY GROUP INC (CIK 0001174620) mentions \"KSI\". Full-text match only; filing contents not read in fast path.",
+      "date": "2004-04-26",
+      "query": "KSI",
+      "t": 0.698
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1137154/000095012901500276/h86616ex10-04.txt",
+      "title": "SEC EDGAR 10-12B/A KANEB SERVICES LLC (CIK 0001137154)",
+      "text": "SEC filing (form 10-12B/A, filed 2001-05-02) by KANEB SERVICES LLC (CIK 0001137154) mentions \"KSI\". Full-text match only; filing contents not read in fast path.",
+      "date": "2001-05-02",
+      "query": "KSI",
+      "t": 0.698
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1137154/000095012901001611/h85094ex10-01.txt",
+      "title": "SEC EDGAR 10-12B KANEB SERVICES LLC (CIK 0001137154)",
+      "text": "SEC filing (form 10-12B, filed 2001-03-23) by KANEB SERVICES LLC (CIK 0001137154) mentions \"KSI\". Full-text match only; filing contents not read in fast path.",
+      "date": "2001-03-23",
+      "query": "KSI",
+      "t": 0.698
+    },
+    {
+      "id": "E15",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1137154/000095012901001611/h85094ex10-04.txt",
+      "title": "SEC EDGAR 10-12B KANEB SERVICES LLC (CIK 0001137154)",
+      "text": "SEC filing (form 10-12B, filed 2001-03-23) by KANEB SERVICES LLC (CIK 0001137154) mentions \"KSI\". Full-text match only; filing contents not read in fast path.",
+      "date": "2001-03-23",
+      "query": "KSI",
+      "t": 0.698
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "Olajide Olayinka Williams \"JJ\" Olatunji (born 19 June 1993), known professionally as KSI, is an English YouTuber, influencer, musician, and former professional boxer. He is a co-founder and former member of YouTube group the Sidemen, the co-founder of Misfits Boxing and co-owner of several businesses, including Prime Hydration and Lunchly. KSI has also served as a judge on Britain's Got Talent since 2025. His main YouTube channel has over 19.2 million subscribers.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "Born in London to parents of Yoruba heritage and raised in Watford, KSI was privately educated at Berkhamsted School. He registered the YouTube channel KSIOlajidebt in 2009 and built a following through his commentary videos of the FIFA video game series. His content later diversified to include vlogs and comedic skits. In 2019, he was the first black African ranked second by The Sunday Times in its list of most influential online creators in the United Kingdom. In 2021, he was listed in the Europe Entertainment category of Forbes 30 Under 30; he was later ranked by Forbes as the second-top creator of 2023. As of April 2026, he has over 46 million subscribers and 16 billion video views across his four active YouTube channels.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "Creating hip-hop music as early as 2011, he first achieved commercial success with \"Lamborghini\" (featuring P Money) in 2015. His debut EP, Keep Up (2016), topped the UK R&B Albums Chart. He released his debut studio album, Dissimulation, in 2020, which peaked at number two on the UK Albums Chart. His second studio album, All Over the Place (2021), debuted at number one and was certified platinum by the BPI; its lead singles \"Don't Play\" (with Anne-Marie and Digital Farm Animals) and \"Holiday\" both debuted at number two on the UK Singles Chart and were nominated for Song of the Year at the Brit Awards. He has achieved fourteen top 40 singles in the United Kingdom, with seven peaking in the top 10. He received the Brit Billion Award in 2024, for amassing over one billion music streams in the United Kingdom. He also starred in the direct-to-video comedy film Laid in America (2016), and has been the subject of multiple documentaries, including Amazon Prime Video's In Real Life (2023).",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "He was involved in a white-collar boxing match against Joe Weller in February 2018. Two further boxing events against American YouTuber Logan Paul took place, the second of which was a professional bout in which he won via split decision in November 2019. In August 2022, he fought two people in the same night, defeating rapper Swarmz and professional boxer Luis Alcaraz Pineda. In 2023, he fought FaZe Temperrr in January, Joe Fournier in May, and Tommy Fury in October, which he lost via unanimous decision. He retired from boxing in October 2026.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "Olajide Olayinka Williams Olatunji was born on 19 June 1993 in London and raised in Watford, Hertfordshire. His father, Olajide Olatunji, was born in Ibadan, Nigeria. His mother, Olayinka Olatunji (n\u00e9e Atinuke), is from Islington, London. He and his parents are from the Yoruba ethnic group. He was educated at Reddiford School in Pinner and Berkhamsted School in Berkhamsted, where he met future collaborator and Sidemen member Simon Minter.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "KSI's younger brother, Deji Olatunji, is also a YouTuber and professional boxer who was previously known as ComedyShortsGamer. The brothers ranked first and second respectively as the \"UK's Most Influential YouTube Creators\" by Tubular Labs in 2015.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "KSI registered his first account on YouTube under the username \"JideJunior\" in 2008 while in his early teens. He registered his current YouTube account on 24 July 2009 under the name KSI Olajide BT, where he uploaded gaming\u2013commentary videos of the FIFA video game series from his bedroom at his parents' house in Watford. \"KSI\" stands for Knowledge Strength Integrity, which was taken from a Halo clan.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "He dropped out of sixth form college to pursue his YouTube career once he was earning steady monthly revenue from his uploads. In an interview in 2014, he recounted asking his teacher whether he should drop-out. His teacher asked how much KSI was making from YouTube, to which KSI answered, \"around \u00a31,500 a month\", which was more than his teacher earned. His parents initially disapproved, but later became supportive and featured in a number of his videos. KSI later uploaded more vlog-style content and played a variety of games and in 2012, the channel reached a million subscribers.",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "KSI's rise to fame was not without controversy, with him being widely criticised for his self-described 'rape-face', a recurring joke on his channel during 2012 and 2013. He was the centre of a controversy following third-party allegations of sexual harassment of female staff at a Eurogamer event in 2012, that went so far as accusing him of sexual assaulting a spokesmodel Brandy Brewer, despite her tweeting that she consented to the motorboat, writing, \"it's called comedy\u2026\u2026relax\". As a result, Microsoft cut ties with KSI and he was banned from Eurogamer events. KSI subsequently apologised \"for any offence the video of 15 months ago may have caused in the short time it was on his YouTube channel, references to it since and subsequently used by other people\" and stated his desire to move on from the incident and \"be judged on the great content and value he gives to brands and partners, without controversy.\"",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/KSI",
+      "title": "Wikipedia: KSI",
+      "text": "In July 2014, KSI and Comedy Central UK launched KSI: Demolished, a five-episode comedy roast web series in which British comedians, such as Kojo, Michelle de Swarte, Bobby Mair, and Alex Lowe, take turns to roast KSI. In August 2014, KSI was the fourth most popular personality among U.S. teenagers, according to a survey done by Variety. On 18 August 2014, KSI teamed up with Endemol for a new sports show called Rule'm Sports. In October 2014, KSI signed with MLG.tv, a streaming media service focused on gaming and esports, as part of the roster of live streamers. In September 2015, KSI was ranked 15th on Business Insider's list of \"The 15 most popular YouTubers in the world\". A year later in November 2016, he was ranked first on Business Insider's list of \"The 19 biggest British YouTube stars\".",
+      "date": "2026-12-19",
+      "query": "KSI",
+      "t": 0.857
+    },
+    {
+      "id": "E26",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "Prime Hydration, LLC, styled \u201cPRIME\u201d, is an American brand of sports drinks, energy drinks, drink mixes and protein shakes owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji, who also promote the beverages.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E27",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "Prime Hydration, the sports drink, was announced in January 2022, and became available in limited numbers from June 2022. The drink then became more widely available in late 2022 and early 2023, and was followed by massive social media hype, causing limited availability in stores. Prime Hydration+ Sticks later followed, as well as Prime Energy cans. Sponsorship deals later followed with Arsenal F.C., FC Barcelona, Ultimate Fighting Championship and WWE, which have included limited edition bottle designs. Prime Protein was announced in January 2026.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E28",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "On January 4, 2022, YouTubers KSI and Logan Paul, with collectively more than 40 million YouTube subscribers and millions of followers on other platforms, announced on a live Instagram feed that they had founded a new drinks company known as Prime Hydration. Prime Hydration, LLC is affiliated with Congo Brands, co-owned by American businessmen Max Clemons and Trey Steiger.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E29",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "On January 6, 2022, Prime Hydration announced the drink would be available in the United States only through DrinkPrime.com. In March 2022, Prime announced a distribution deal with Target. In June 2022, Prime announced a distribution deal with Asda in the United Kingdom, though it would not commence for a few months. The product was launched in June 2022, it was originally shipped from the United States, and was later manufactured by Refresco. The initial flavours included Tropical Punch, Orange, Lemon Lime, Blue Raspberry and Grape.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E30",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In July 2022, Premier League club Arsenal announced a joint marketing agreement with the company, with Prime becoming the official sports drink supplier for the club. In 2023, KSI had plans to make an Arsenal-flavored bottle if they were to win the Premier League. However, after a loss to Nottingham Forest, which led to rivals Manchester City winning the Premier League, the flavor was shelved and plans were cancelled.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In 2024, the Food and Veterinary Service of Latvia suspended imports of Prime Hydration into the country as a result of discrepancies between the Latvian-language label and the original English-language label. It ordered the company to immediately address its compliance with labelling regulations recently .",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In January 2023, Prime Hydration announced a spin-off called Prime Energy, containing 200 mg of caffeine and shares several flavors with its sports drink counterpart. These energy drinks generated controversy due to their marketing campaign, which has been criticized for media hype associated with their high concentration of caffeine. Several countries, jurisdictions, and primary and secondary schools have banned or restricted the drink due to its caffeine content exceeding legal limits, or otherwise being deemed unsafe for children. Prime Energy, which contains elevated levels of caffeine, has been banned or restricted from minors in multiple countries due to regulations limiting caffeine content. The drink has also been banned in schools in several countries.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In June 2023, Prime Hydration launched officially in the country, kicking off in Salling Group supermarkets and Circle K convenience stores. For the product to be compliant and distributed in the country, the Prime Hydration product had been modified to not contain vitamin A, and the Prime Energy drinks were not subject to sale, as they were above the regulatory limit for caffeine.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In June 2023 in Norway, the brand and drink sparked controversy when creators Logan Paul and KSI visited Oslo as part of their European tour promoting the upcoming launch of the drink. The promotional event, which gathered more than 2,000 fans and was heavily advertised in social media, was criticized for the lack of security and organization, which led to 70 people needing medical attention due to heat and crowding. sales of both the Energy and Hydration variants were initially banned in 2023, but were both sold by import shops online or purchased from Sweden and then resold by consumers until authorities halted such sales in May 2023. Prime Hydration was initially barred from sales due to levels of vitamin A being above national regulations. In July 2023, a European variant was launched that adhered to European and Norwegian consumer standards and regulations. Prime Energy remained banned from sales as it contains 579 mg of caffeine per litre, which is above the Norwegian legal limit of 320 mg, but in 2024 a variant with reduced caffeine content became available in Norwegian stores.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 0.985
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q115113002",
+      "title": "Wikidata: Prime",
+      "text": "Prime (beverage range created and marketed by Prime Hydration, LLC). owned by: Elie Bassil; owned by: Deji Olatunji; owned by: KSI",
+      "date": null,
+      "query": "Prime Hydration",
+      "t": 1.118
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Prime Hydration"
+      ]
+    },
+    {
+      "t": 0.384,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"KSI\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.343
+    },
+    {
+      "t": 0.475,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"KSI\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.426
+    },
+    {
+      "t": 0.508,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"KSI\" \"Prime Hydration\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.456
+    },
+    {
+      "t": 0.52,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"KSI\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.471
+    },
+    {
+      "t": 0.577,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.525
+    },
+    {
+      "t": 0.698,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "KSI",
+      "n": 4,
+      "dt": 0.648
+    },
+    {
+      "t": 0.857,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "KSI",
+      "n": 10,
+      "dt": 0.807
+    },
+    {
+      "t": 0.857,
+      "event": "hop1_done",
+      "evidence": 25
+    },
+    {
+      "t": 0.985,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Prime Hydration brand company",
+      "n": 9,
+      "dt": 0.933
+    },
+    {
+      "t": 1.118,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Prime Hydration",
+      "n": 3,
+      "dt": 1.066
+    },
+    {
+      "t": 1.118,
+      "event": "hop2_done",
+      "evidence": 35
+    },
+    {
+      "t": 1.118,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "KSI",
+        "object": "Prime Hydration",
+        "entities": [
+          "KSI",
+          "Prime Hydration"
+        ],
+        "summary": "Prime Hydration is described as owned by Congo LLC and Logan Paul and KSI, who also promote the beverages.",
+        "evidence_ids": [
+          "E26",
+          "E28",
+          "E35"
+        ],
+        "evidence_quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji, who also promote the beverages.",
+        "dates": {
+          "start": "2022-01",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://www.wikidata.org/wiki/Q115113002",
+            "title": "Wikidata: Prime",
+            "date": null,
+            "kind": "brand_wikidata"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "owner",
+        "subject": "KSI",
+        "object": "Lunchly",
+        "entities": [
+          "KSI",
+          "Lunchly"
+        ],
+        "summary": "KSI is described as co-owner of several businesses including Prime Hydration and Lunchly.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "He is a co-founder and former member of YouTube group the Sidemen, the co-founder of Misfits Boxing and co-owner of several businesses, including Prime Hydration and Lunchly.",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/KSI",
+            "title": "Wikipedia: KSI",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "cofounder",
+        "subject": "KSI",
+        "object": "Misfits Boxing",
+        "entities": [
+          "KSI",
+          "Misfits Boxing"
+        ],
+        "summary": "KSI is described as co-founder of Misfits Boxing.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "the co-founder of Misfits Boxing",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/KSI",
+            "title": "Wikipedia: KSI",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "KSI is documented as a co-owner of Prime Hydration, and sources state he and Logan Paul also promote the beverages [F1]. He is also described as a co-owner of Lunchly, the product named in this post [F2]. Separately, he is described as a co-founder of Misfits Boxing [F3].",
+    "not_found": "Checked for exact ownership percentages and any regulator findings about these brands; none were stated in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "equity_investor",
+   "subject": "Ryan Reynolds",
+   "object": "Mint Mobile",
+   "entities": [
+    "Ryan Reynolds",
+    "Mint Mobile"
+   ],
+   "summary": "Wikipedia says Reynolds acquired 25% ownership of Mint Mobile in November 2019.",
+   "evidence_ids": [
+    "E14"
+   ],
+   "evidence_quote": "Ryan Reynolds acquired 25% ownership in the company",
+   "dates": {
+    "start": "2019-11",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "no",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "acquired_by",
+   "subject": "Mint Mobile",
+   "object": "T-Mobile US",
+   "entities": [
+    "Mint Mobile",
+    "T-Mobile US"
+   ],
+   "summary": "T-Mobile US acquired Mint Mobile in May 2024; Reynolds received $300 million for his interest and remains in a creative role.",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "Reynolds received $300 million for his interest and remains in a creative role with the company.",
+   "dates": {
+    "start": "2024-05",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "parent_company",
+   "subject": "Mint Mobile",
+   "object": "T-Mobile US",
+   "entities": [
+    "Mint Mobile",
+    "T-Mobile US"
+   ],
+   "summary": "Wikipedia says Mint Mobile is owned by T-Mobile US.",
+   "evidence_ids": [
+    "E13"
+   ],
+   "evidence_quote": "Mint Mobile, LLC is a mobile virtual network operator owned by T-Mobile US",
+   "dates": {
+    "start": "2024",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F4",
+   "relationship": "other",
+   "subject": "Ryan Reynolds",
+   "object": "Wrexham A.F.C.",
+   "entities": [
+    "Ryan Reynolds",
+    "Wrexham A.F.C."
+   ],
+   "summary": "Wikipedia says Reynolds is a co-owner of Welsh soccer club Wrexham.",
+   "evidence_ids": [
+    "E22"
+   ],
+   "evidence_quote": "is a co-owner of Welsh soccer club Wrexham",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Ryan Reynolds acquired a 25% ownership stake in Mint Mobile in 2019 [F1]. T-Mobile US acquired Mint Mobile in May 2024, with Reynolds receiving $300 million for his interest and remaining in a creative role [F2]. Mint Mobile is now owned by T-Mobile US [F3].",
+ "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for regulatory actions or paid-sponsorship terms with Mint Mobile; none were found, and the SEC hits matched only the name without readable contents."
+}

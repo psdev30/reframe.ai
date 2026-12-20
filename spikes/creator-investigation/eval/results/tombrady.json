@@ -1,0 +1,564 @@
+{
+  "input": {
+    "handle": "tombrady",
+    "name": "Tom Brady",
+    "brands": [
+      "Brady Brand"
+    ],
+    "caption": "Brady Brand new collection",
+    "transcript": "I love this new line, it's what I wear on and off the field.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Brady Brand"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.143,
+    "hop2_done": 1.144,
+    "fast_done": 1.144,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "regulatory",
+      "url": "https://www.youtube.com/TalkingTom",
+      "title": "Talking Tom - YouTube",
+      "text": "Hi, guys. Thanks for watching! It\u2019s so cool to meet you. I\u2019m Talking Tom. \ud83d\udc4b Welcome to the channel! I post new videos every week so \u2026",
+      "date": null,
+      "query": "\"Tom Brady\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.5
+    },
+    {
+      "id": "E2",
+      "kind": "regulatory",
+      "url": "https://mytalkingtom.co.uk/",
+      "title": "My Talking Tom : Play Online | Free Browser Game",
+      "text": "My Talking Tom turns the familiar talking cat into a virtual pet you look after over repeated visits. Food, rest, play and personal style \u2026",
+      "date": null,
+      "query": "\"Tom Brady\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.5
+    },
+    {
+      "id": "E3",
+      "kind": "regulatory",
+      "url": "https://www.youtube.com/watch?v=4F6yNyyftRg",
+      "title": "Talking Tom Shorts Mega-Pack (Binge Compilation) - YouTube",
+      "text": "Apr 5, 2018 \u00b7 I\u2019m Talking Tom, and I\u2019m the original talking tomcat. It\u2019s great you\u2019ve stopped by. If there\u2019s fun to be had, this cool cat \u2026",
+      "date": null,
+      "query": "\"Tom Brady\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.5
+    },
+    {
+      "id": "E4",
+      "kind": "regulatory",
+      "url": "https://poki.com/en/g/talking-tom-gold-run?msockid=146cbca4f27f6bee268ea491f3e66a48",
+      "title": "Talking Tom Gold Run - Play Online for Free! | Poki",
+      "text": "Talking Tom Gold Run is an endless runner game where you control Tom and his friends as you chase Roy Rakoon through levels to \u2026",
+      "date": null,
+      "query": "\"Tom Brady\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.5
+    },
+    {
+      "id": "E5",
+      "kind": "regulatory",
+      "url": "https://play.google.com/store/apps/details?id=com.outfit7.mytalkingtomfree&hl=en-US",
+      "title": "My Talking Tom - Apps on Google Play",
+      "text": "Talking Tom is the cat making every day a fun adventure. Players adopt this virtual pet, keep him happy and help him explore his \u2026",
+      "date": null,
+      "query": "\"Tom Brady\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.5
+    },
+    {
+      "id": "E6",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/TalkingTom",
+      "title": "Talking Tom - YouTube",
+      "text": "Hi, guys. Thanks for watching! It\u2019s so cool to meet you. I\u2019m Talking Tom . \ud83d\udc4b Welcome to the channel! I post new videos every week so \u2026 Read more",
+      "date": null,
+      "query": "\"Tom Brady\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.572
+    },
+    {
+      "id": "E7",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/watch?v=4F6yNyyftRg",
+      "title": "Talking Tom Shorts Mega-Pack (Binge Compilation) - YouTube",
+      "text": "Apr 5, 2018 \u00b7 I\u2019m Talking Tom , and I\u2019m the original talking tomcat. It\u2019s great you\u2019ve stopped by. If there\u2019s fun to be had, this cool cat \u2026 Read more",
+      "date": null,
+      "query": "\"Tom Brady\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.572
+    },
+    {
+      "id": "E8",
+      "kind": "creator_ventures",
+      "url": "https://poki.com/en/g/talking-tom-gold-run?msockid=2d8ee012ab606b8139fef827aad86aae",
+      "title": "Talking Tom Gold Run - Play Online for Free! | Poki",
+      "text": "Talking Tom Gold Run is an endless runner game where you control Tom and his friends as you chase Roy Rakoon through levels \u2026 Read more",
+      "date": null,
+      "query": "\"Tom Brady\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.572
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://www.bradyid.com/",
+      "title": "BradyID.com | Shop Industrial Printers, Labels, Lockout & More",
+      "text": "Shop Brady for industrial label printers, high-performance labels, lockout tagout devices, scanners, safety software and safety signs. \u2026",
+      "date": null,
+      "query": "\"Brady Brand\" parent company OR acquired OR investors OR owned by",
+      "t": 0.618
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://www.bradycorp.com/",
+      "title": "Brady Corporation | Industrial Identification & Productivity Solutions",
+      "text": "Brady Corporation is a global technology leader providing industrial identification solutions, advanced industrial IoT, mobile \u2026",
+      "date": null,
+      "query": "\"Brady Brand\" parent company OR acquired OR investors OR owned by",
+      "t": 0.618
+    },
+    {
+      "id": "E11",
+      "kind": "brand_ownership",
+      "url": "https://en.m.wikipedia.org/wiki/Tom_Brady",
+      "title": "Tom Brady - Wikipedia",
+      "text": "Tom Brady is a professional American football quarterback known for his remarkable career and numerous accolades in the NFL.",
+      "date": null,
+      "query": "\"Brady Brand\" parent company OR acquired OR investors OR owned by",
+      "t": 0.618
+    },
+    {
+      "id": "E12",
+      "kind": "brand_ownership",
+      "url": "https://www.pro-football-reference.com/players/B/BradTo00.htm",
+      "title": "Tom Brady Stats, Height, Weight, Position, Draft, College | Pro ...",
+      "text": "Checkout the latest stats for Tom Brady. Get info about his position, age, height, weight, college, draft, and more on Pro-football \u2026",
+      "date": null,
+      "query": "\"Brady Brand\" parent company OR acquired OR investors OR owned by",
+      "t": 0.618
+    },
+    {
+      "id": "E13",
+      "kind": "brand_ownership",
+      "url": "https://supplies.bradyindustries.com/",
+      "title": "Brady Industries - Home - BradyPLUS",
+      "text": "Brands For You Explore leading brands trusted by offices, schools, and industries. Shop quality supplies, from everyday essentials to \u2026",
+      "date": null,
+      "query": "\"Brady Brand\" parent company OR acquired OR investors OR owned by",
+      "t": 0.618
+    },
+    {
+      "id": "E14",
+      "kind": "creator_brand",
+      "url": "https://poki.com/en/g/talking-tom-gold-run?msockid=226b49788e4d637928c1514d8f096235",
+      "title": "Talking Tom Gold Run - Play Online for Free! | Poki",
+      "text": "Talking Tom Gold Run is an endless runner game where you control Tom and his friends as you chase Roy Rakoon through levels to \u2026 Read more",
+      "date": null,
+      "query": "\"Tom Brady\" \"Brady Brand\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.64
+    },
+    {
+      "id": "E15",
+      "kind": "creator_sponsors",
+      "url": "https://poki.com/en/g/talking-tom-gold-run?msockid=116cdca2a33a62e4367bc497a2b963ca",
+      "title": "Talking Tom Gold Run - Play Online for Free! | Poki",
+      "text": "Talking Tom Gold Run is an endless runner game where you control Tom and his friends as you chase Roy Rakoon through levels to \u2026",
+      "date": null,
+      "query": "\"Tom Brady\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.641
+    },
+    {
+      "id": "E16",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1768126/000176812620000044/253g2.htm",
+      "title": "SEC EDGAR 253G2 RSE Archive, LLC (REAES) (CIK 0001768126)",
+      "text": "SEC filing (form 253G2, filed 2020-11-06) by RSE Archive, LLC (REAES) (CIK 0001768126) mentions \"Tom Brady\". Full-text match only; filing contents not read in fast path.",
+      "date": "2020-11-06",
+      "query": "Tom Brady",
+      "t": 0.815
+    },
+    {
+      "id": "E17",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1364123/000110807811000259/eightk.htm",
+      "title": "SEC EDGAR 8-K Pioneer Exploration Inc. (CIK 0001364123)",
+      "text": "SEC filing (form 8-K, filed 2011-10-12) by Pioneer Exploration Inc. (CIK 0001364123) mentions \"Tom Brady\". Full-text match only; filing contents not read in fast path.",
+      "date": "2011-10-12",
+      "query": "Tom Brady",
+      "t": 0.815
+    },
+    {
+      "id": "E18",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1364123/000110807808000160/eightk.htm",
+      "title": "SEC EDGAR 8-K Pioneer Exploration Inc. (CIK 0001364123)",
+      "text": "SEC filing (form 8-K, filed 2008-11-13) by Pioneer Exploration Inc. (CIK 0001364123) mentions \"Tom Brady\". Full-text match only; filing contents not read in fast path.",
+      "date": "2008-11-13",
+      "query": "Tom Brady",
+      "t": 0.815
+    },
+    {
+      "id": "E19",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1845601/000110465922044043/tm2211707d7_425.htm",
+      "title": "SEC EDGAR 425 Iron Spark I Inc. (CIK 0001845601)",
+      "text": "SEC filing (form 425, filed 2022-04-08) by Iron Spark I Inc. (CIK 0001845601) mentions \"Tom Brady\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-04-08",
+      "query": "Tom Brady",
+      "t": 0.815
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "UGG is an American fashion company primarily known for its sheepskin boots, founded in 1978 by Brian Smith in California. UGG also sells apparel, accessories, and home textiles.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "UGG partnered with designer shoe brand Jimmy Choo in 2009 to launch a capsule collection combining the brands' styles. The following year, UGG debuted a collection of boots designed in collaboration with Swarovski. The company launched its first men's advertising campaign in 2011 featuring New England Patriots quarterback Tom Brady in 2011. The first UGG for Men stand-alone store opened in New York in 2012. UGG reported over $1 billion (U.S) in sales for 2012. UGG products are manufactured in a number of countries, primarily China. Deckers uses two Chinese tanneries to supply the sheepskin. The tanneries in turn source the raw skins from Australia and the United Kingdom.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "UGG was founded in California in 1978 by Australian surfer Brian Smith and Doug Jensen. Smith was living in Santa Monica, California, after studying at UCLA's Anderson School of Management. Smith and Jensen first applied to be the United States distributors for the Western Australian sheepskin boot manufacturer Country Leather. Unhappy with the brand, Smith trademarked UGG. Later, family friends invested $20,000 in the venture and the group set up UGG Imports. In their first season in business, UGG Imports sold 28 pairs of boots. Due to other business commitments, in 1979 Jensen handed over his share of the company to Smith. Sales steadily grew and Smith set up UGG Holdings Inc. and in 1985 registered a US trademark on a rams head logo with the words \"Original UGG Boot UGG Australia\". By 1994, 80 percent of UGG's sales were in southern Orange County, but the company gained international attention after the boots were worn by the U.S. Olympic team in Lillehammer for the 1994 Winter Olympics.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "In 1995, Deckers Brands acquired Smith's business for $14.6 million and continued to expand it. During the late 1990s, UGG began experiencing double-digit sales growth as Deckers developed the company into an international brand. In 2003, UGG boots were included on Oprah Winfrey's show as part of \"Oprah's Favorite Things\". Afterwards, the brand received an unprecedented surge in sales. In 2006, UGG opened its first brick and mortar store in New York's SoHo neighborhood. The company opened its first international store in Japan later that same year.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "Its collection of home goods launched in 2013 and included products such as rugs, blankets, pillows and other home pieces. In June 2015, UGG has announced a collaboration with Pixar. The company launched a capsule collection reflecting Pixar's film Inside Out, and have produced Disney-themed boots featuring Mickey Mouse, Minnie Mouse and Tinker Bell.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E25",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "In 2016, Deckers rebranded to \"UGG\", instead of \"UGG Australia\", in response to an investigation by the Australian Competition & Consumer Commission because of a complaint that the reference to \"Australia\", in its branding of sheepskin boots manufactured in China and Vietnam, was misleading and deceptive, and therefore in breach of Australia's consumer protection and fair competition laws. Deckers now refers to the UGG brand as \"Californian\" rather than \"Australian\".",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E26",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "UGG-branded sheepskin boots have been a style staple since they first appeared on Oprah Winfrey's show in her second edition of \"Oprah's Favorite Things\" on November 24, 2003, in which she purchased over 350 shoes for her staff and audience. The boots gained a large celebrity following and were frequently seen on notable people such as Kate Upton, Blake Lively, Kate Hudson, Cameron Diaz, Jennifer Lopez, Leonardo DiCaprio, the Rolling Stones guitarist Ronnie Wood, and Sarah Jessica Parker as Carrie Bradshaw on Sex and the City. This exposure led to immense growth in the UGG's popularity and recognizability.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E27",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+      "title": "Wikipedia: UGG (brand)",
+      "text": "In 2013, various Vogue editors wrote about wearing and owning UGG-branded sheepskin boots and fashion figures Alexa Chung and Andr\u00e9 Leon Talley gave testimonials about their UGG-branded sheepskin boots.",
+      "date": "2026-12-12",
+      "query": "Brady Brand brand company",
+      "t": 1.095
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "Thomas Edward Patrick Brady Jr. (born August 3, 1977) is an American former professional quarterback who played in the National Football League (NFL) for 23 seasons. He spent his first 20 seasons with the New England Patriots and was a central contributor to the team's dynasty from 2001 to 2019. In his final three seasons, he played for the Tampa Bay Buccaneers. One of the NFL's most decorated and accomplished players, Brady is widely cited as the greatest quarterback of all time. He is considered one of the NFL's greatest players of all time and one of the greatest athletes in sports history.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.142
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "After playing college football for the Michigan Wolverines, Brady was selected 199th overall by the Patriots in the sixth round of the 2000 NFL draft, later earning him a reputation as the NFL's biggest draft steal. He became the starting quarterback during his second season, which saw the Patriots win their first Super Bowl title in Super Bowl XXXVI. As the team's primary starter for 18 seasons, Brady led the Patriots to 17 division titles (including 11 consecutive from 2009 to 2019), 13 AFC Championship Games (including eight consecutive from 2011 to 2018), nine Super Bowl appearances, and six Super Bowl titles, all NFL records for a player and franchise. He joined the Buccaneers in 2020 and won Super Bowl LV, extending his individual records to 10 Super Bowl appearances and seven victories. In 2024, Brady became the lead color commentator for the NFL on Fox and a partial owner of the Las Vegas Raiders.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.142
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "Brady was also known as a great baseball player in high school. He was a left-handed-batting catcher with power. His skills impressed MLB scouts, and he was drafted in the 18th round of the 1995 MLB draft by the Montreal Expos, after the team brought Brady to Candlestick Park to work out with players, an unusual decision. The Expos projected Brady as a potential All-Star, with then-GM Kevin Malone claiming Brady had the potential to be \"one of the greatest catchers ever\". The team offered him money typical of that offered to a late second-round or early third-round pick, but Brady was recruited by football assistant Bill Harris, to play for the University of Michigan in 1995. Brady became the last active athlete drafted by the Expos. He finished his high school career by completing 236 of 447 passes (53%) for 3,702 yards and 31 touchdowns. Brady won All-State and All-Far West honors and the team's Most Valuable Player Award.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "In the 1999 season, Brady had to hold off Henson again for the starting job. They platooned during the first seven games, with Brady playing the first quarter, Henson second, and Carr deciding upon a quarterback for the second half. The 1999 Wolverines started with a 5\u20130 record, including a 26\u201322 win over Notre Dame, and a road win against eventual powerhouse Wisconsin. Against Michigan State, Brady was not chosen to play the second half; however, after being reinserted with Michigan down by 17 points, he nearly led Michigan all the way back before losing 34\u201331. After a 300-yard passing game the following week, Carr went exclusively with Brady for the remainder of the season. On October 30 against Indiana, Brady played the entire game for the first time in the season and threw for 226 yards, his fifth straight game throwing for 200 yards, to lead Michigan in a 34\u201331 win. Against Penn State, Brady led Michigan to another 4th-quarter comeback in a 31\u201327 win, heading into the regular season's final game as winners of three straight.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "Michigan concluded the regular season against Ohio State; this was a dramatic game with a trip to the Orange Bowl on the line. With five minutes left, tied 17\u201317, Brady led Michigan to the winning score. He led Michigan to an overtime win in the 2000 Orange Bowl over Alabama, throwing for 369 yards and four touchdowns, leading the team back from two 14-point deficits in regulation. He threw the game-winning score on a bootleg play. Michigan won when Alabama missed an extra point following its touchdown. Brady set a BCS bowl game record with 35 completions.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "Brady's 21 seasons as the primary starter led to seven Super Bowl titles, the most of any player and more than any NFL franchise. He appeared in a record 10 Super Bowls and is one of two quarterbacks, along with Peyton Manning, to win with multiple franchises, earning six titles with the Patriots and one with the Buccaneers. Brady holds the record for Super Bowl MVP awards with five and is the only player to win it with multiple teams. Holding nearly every major quarterback record, he is the all-time leader in passing yards, attempts, and touchdowns in both the regular season and playoffs, the only quarterback with 600 career regular-season touchdowns, and the record holder for completions. In 333 career starts, he is the only quarterback with three separate streaks of over 100 consecutive starts, with his first ending due to injury in 2008 and his second due to suspension in 2016. His longevity led to multiple age-related records.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "On the Patriots, Brady and head coach Bill Belichick formed the NFL's most successful quarterback\u2013head coach tandem, leading the team's dynasty from 2001 to 2019, commonly referred to as the Brady\u2013Belichick era. The Patriots' dynasty is one of the greatest in sports history, with Brady's contributions helping the team set records for Super Bowl appearances (11) and wins (6, tied with the Pittsburgh Steelers). In Brady's first season as the primary starter, the Patriots won their first championship in Super Bowl XXXVI, followed by consecutive titles in 2003 and 2004. The Patriots won an NFL-record 21 consecutive games (regular season and playoffs) during this period, while Brady won his first 10 consecutive postseason games, another record.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E35",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "When Brady signed with Tampa Bay in 2020, the team had not reached the postseason since 2007 or won a playoff game since 2002. Brady helped end both droughts en route to the Buccaneers winning Super Bowl LV. In 2021, he set the season record for completions and led the league in passing yards and touchdowns; his passing yards were a career high. In his final season, despite finishing with a losing record for the first time, Brady broke his single-season completion record and set the season record for attempts.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E36",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "Brady was a lightly regarded prospect coming out of college, with an unimpressive NFL Scouting Combine performance reinforcing this reputation. As a result, he was not selected until the sixth round of the 2000 NFL draft by the New England Patriots, 199th overall, a compensatory pick the Patriots earned due to the loss of punter Tom Tupa, he was the seventh quarterback taken. Brady and his family believed he would be drafted in the second or third round; they watched on television, stunned as six other quarterbacks were drafted before him. Brady was so embarrassed he briefly left the family home during the sixth round and cried when recalling the experience for an interview 11 years later. Brady later said that when the Patriots notified him he would be drafted, he was grateful he would not \"have to be an insurance salesman\". According to Michael Holley's book Patriot Reign, the Patriots were considering Brady and Tim Rattay, both of whom had received positive reviews from then-quarterbacks coach Dick Rehbein. Ultimately, the Patriots front office chose Brady. Considering his success, many analysts have called Brady the best NFL draft pick of all time. Patriots owner Robert Kraft recalled: \"I still have the image of Tom Brady coming down the old Foxboro Stadium steps with that pizza box under his arm, a skinny beanpole, and when he introduced himself to me and said 'Hi Mr. Kraft,' he was about to say who he was, but I said 'I know who you are, you're Tom Brady. You're our six",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    },
+    {
+      "id": "E37",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+      "title": "Wikipedia: Tom Brady",
+      "text": "With Bledsoe as starting quarterback, the Patriots opened the 2001 season with a 23\u201317 road loss to the Cincinnati Bengals. In their second game and home opener on September 23, the Patriots squared off against their AFC East rivals, the New York Jets. Bledsoe was again the starter; in the fourth quarter, he suffered internal bleeding after a hit from Jets linebacker Mo Lewis. Bledsoe returned for the next series, but was replaced with Brady for the Patriots' final series of the game. New York held on to win 10\u20133, and the Patriots fell to 0\u20132 on the season. Brady was named the starter for the season's third game, against the Indianapolis Colts, in which the Patriots posted a 44\u201313 win.",
+      "date": "2026-12-18",
+      "query": "Tom Brady",
+      "t": 1.143
+    }
+  ],
+  "events": [
+    {
+      "t": 0.052,
+      "event": "brands",
+      "brands": [
+        "Brady Brand"
+      ]
+    },
+    {
+      "t": 0.5,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Tom Brady\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.449
+    },
+    {
+      "t": 0.572,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Tom Brady\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.53
+    },
+    {
+      "t": 0.618,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Brady Brand\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.564
+    },
+    {
+      "t": 0.64,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Tom Brady\" \"Brady Brand\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.587
+    },
+    {
+      "t": 0.641,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Tom Brady\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.591
+    },
+    {
+      "t": 0.815,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Tom Brady",
+      "n": 4,
+      "dt": 0.764
+    },
+    {
+      "t": 1.095,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Brady Brand brand company",
+      "n": 8,
+      "dt": 1.041
+    },
+    {
+      "t": 1.143,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Tom Brady",
+      "n": 10,
+      "dt": 1.092
+    },
+    {
+      "t": 1.143,
+      "event": "hop1_done",
+      "evidence": 37
+    },
+    {
+      "t": 1.144,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Brady Brand",
+      "n": 0,
+      "dt": 1.09
+    },
+    {
+      "t": 1.144,
+      "event": "hop2_done",
+      "evidence": 37
+    },
+    {
+      "t": 1.144,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "endorsement_deal",
+        "subject": "Tom Brady",
+        "object": "UGG",
+        "entities": [
+          "Tom Brady",
+          "UGG"
+        ],
+        "summary": "Wikipedia says UGG's first men's advertising campaign in 2011 featured Tom Brady.",
+        "evidence_ids": [
+          "E21"
+        ],
+        "evidence_quote": "The company launched its first men's advertising campaign in 2011 featuring New England Patriots quarterback Tom Brady in 2011.",
+        "dates": {
+          "start": "2011",
+          "end": null,
+          "as_of": "2026-12-12"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/UGG_(brand)",
+            "title": "Wikipedia: UGG (brand)",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says UGG's 2011 men's advertising campaign featured Tom Brady [F1].",
+    "not_found": "No retrieved source documented a tie between Tom Brady and Brady Brand; results were mostly about unrelated companies and a cartoon character, and SEC hits matched only the name without readable contents.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

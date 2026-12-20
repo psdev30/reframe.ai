@@ -1,0 +1,15 @@
+{
+ "h": "kevinhart",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between Kevin Hart and Hartbeat were found in the provided evidence [F1].",
+  "not_found": "The search checked for explicit ownership, equity, or sponsorship agreements between Kevin Hart and Hartbeat but found no primary source (such as an SEC filing, company report, or Wikipedia section) explicitly stating that Hartbeat is owned by or financially backed by Kevin Hart.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

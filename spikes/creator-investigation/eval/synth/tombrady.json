@@ -1,0 +1,31 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "endorsement_deal",
+   "subject": "Tom Brady",
+   "object": "UGG",
+   "entities": [
+    "Tom Brady",
+    "UGG"
+   ],
+   "summary": "Wikipedia says UGG's first men's advertising campaign in 2011 featured Tom Brady.",
+   "evidence_ids": [
+    "E21"
+   ],
+   "evidence_quote": "The company launched its first men's advertising campaign in 2011 featuring New England Patriots quarterback Tom Brady in 2011.",
+   "dates": {
+    "start": "2011",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says UGG's 2011 men's advertising campaign featured Tom Brady [F1].",
+ "not_found": "No retrieved source documented a tie between Tom Brady and Brady Brand; results were mostly about unrelated companies and a cartoon character, and SEC hits matched only the name without readable contents."
+}

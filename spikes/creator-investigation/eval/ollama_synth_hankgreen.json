@@ -1,0 +1,15 @@
+{
+ "h": "hankgreen",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial relationship between Hank Green and Complexly was found in the provided evidence, despite the post mentioning support from Complexly [F1].",
+  "not_found": "The search checked for explicit documentation of ownership, equity, sponsorship, or employment ties between Hank Green and Complexly but found no verbatim statements confirming such a relationship.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

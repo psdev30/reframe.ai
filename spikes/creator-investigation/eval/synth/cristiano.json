@@ -1,0 +1,31 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Nike, Inc.",
+   "object": "Nike CR7",
+   "entities": [
+    "Nike, Inc.",
+    "Nike CR7"
+   ],
+   "summary": "Wikipedia lists \"Nike CR7\" among the brands Nike markets products under; the retrieved text does not describe the terms of any deal with Ronaldo.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "Nike markets its products under its own brand, as well as Nike Golf, Nike Pro, Nike+, Nike Blazers, Air Force 1, Nike Dunk, Air Max, Foamposite, Nike Skateboarding and Nike CR7.",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "A Wikipedia entry on Nike lists a \"Nike CR7\" product label among the brands Nike sells under, but the retrieved text does not describe the nature or terms of any agreement with Cristiano Ronaldo [F1].",
+ "not_found": "Checked for a documented endorsement contract, equity stake or regulator action linking Ronaldo and Nike; none was stated in the retrieved sources."
+}

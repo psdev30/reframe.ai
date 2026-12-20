@@ -1,0 +1,15 @@
+{
+ "h": "snoopdogg",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between Snoop Dogg and Solo Stove were found in the provided evidence [F1].",
+  "not_found": "The search checked for ownership, equity, sponsorship, or endorsement relationships between Snoop Dogg and Solo Stove but found no explicit documentation stating such a tie.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Dunkin'",
+   "object": "Charli D'Amelio",
+   "entities": [
+    "Dunkin'",
+    "Charli D'Amelio"
+   ],
+   "summary": "Wikipedia says Dunkin' Donuts offered a limited-time menu drink dedicated to D'Amelio, \"The Charli\", in September 2020.",
+   "evidence_ids": [
+    "E30"
+   ],
+   "evidence_quote": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio",
+   "dates": {
+    "start": "2020-09",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "acquired_by",
+   "subject": "Dunkin' Brands",
+   "object": "Inspire Brands",
+   "entities": [
+    "Dunkin' Brands",
+    "Inspire Brands"
+   ],
+   "summary": "Wikipedia says Dunkin' Brands was acquired by Inspire Brands, with the deal closing December 15, 2020.",
+   "evidence_ids": [
+    "E24"
+   ],
+   "evidence_quote": "The deal closed on December 15, 2020.",
+   "dates": {
+    "start": "2020-12",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "equity_investor",
+   "subject": "Charli D'Amelio",
+   "object": "Lightricks",
+   "entities": [
+    "Charli D'Amelio",
+    "Lightricks"
+   ],
+   "summary": "Wikipedia says D'Amelio and her family became brand ambassadors and advisors for Lightricks under an equity deal in 2022.",
+   "evidence_ids": [
+    "E33"
+   ],
+   "evidence_quote": "she and her family became brand ambassadors and advisors for software company Lightricks, under an equity deal",
+   "dates": {
+    "start": "2022-02",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Dunkin' Donuts offered a limited-time drink dedicated to D'Amelio in September 2020 [F1]. Dunkin' Brands was acquired by Inspire Brands in 2020 [F2]. Separately, she and her family became ambassadors and advisors for Lightricks under an equity deal [F3].",
+ "not_found": "Checked for a current Dunkin' sponsorship or ambassador contract for 2026; none was found in the retrieved sources, and the 2020 drink item is the only Dunkin' tie found."
+}

@@ -1,0 +1,568 @@
+{
+  "input": {
+    "handle": "pewdiepie",
+    "name": "PewDiePie",
+    "brands": [
+      "Notion"
+    ],
+    "caption": "Switching to Linux, full story",
+    "transcript": "I moved my whole workflow, thanks to the sponsor of today's video.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Notion"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.027,
+    "hop2_done": 1.027,
+    "fast_done": 1.027,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/@pewdiepie",
+      "title": "PewDiePie - YouTube",
+      "text": "In the comments, I've seen some of you mention \"stop killing games\" and I want to say: I 100% support this movement.",
+      "date": null,
+      "query": "\"PewDiePie\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://en.m.wikipedia.org/wiki/PewDiePie",
+      "title": "PewDiePie - Wikipedia",
+      "text": "Felix Arvid Ulf Kjellberg[a] (born 24 October 1989), known online as PewDiePie , [b] is a Swedish YouTuber. He is known for his \u2026 Read more",
+      "date": null,
+      "query": "\"PewDiePie\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://m.youtube.com/watch?v=rAzT5lcezPs",
+      "title": "MY trillion $Dollar Project is finally OUT! - YouTube",
+      "text": "May 31, 2026 \u00b7 Use code PEWDIEPIE at the link below to get an exclusive 60% off an annual Incogni plan: \u2026 Read more",
+      "date": null,
+      "query": "\"PewDiePie\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://www.instagram.com/pewdiepie/",
+      "title": "PewDiePie (@ pewdiepie ) \u2022 Instagram photos and videos",
+      "text": "19M Followers, 7 Following, 794 Posts - PewDiePie (@ pewdiepie ) on Instagram: \"Subscribe to my newsletter with @itsmarziapie. + \u2026 Read more",
+      "date": null,
+      "query": "\"PewDiePie\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://www.biography.com/celebrities/pewdiepie-felix-kjellberg",
+      "title": "PewDiePie : Biography , YouTube Star, Social Media Personality",
+      "text": "Dec 16, 2019 \u00b7 Known online as PewDiePie, Felix Kjellberg is one of the internet\u2019s biggest stars \u2014 he has more than 100 million \u2026 Read more",
+      "date": null,
+      "query": "\"PewDiePie\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.364
+    },
+    {
+      "id": "E6",
+      "kind": "creator_brand",
+      "url": "https://en.m.wikipedia.org/wiki/PewDiePie",
+      "title": "PewDiePie - Wikipedia",
+      "text": "Felix Arvid Ulf Kjellberg[a] (born 24 October 1989), known online as PewDiePie, [b] is a Swedish YouTuber. He is known for his \u2026 Read more",
+      "date": null,
+      "query": "\"PewDiePie\" \"Notion\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.467
+    },
+    {
+      "id": "E7",
+      "kind": "creator_brand",
+      "url": "https://www.instagram.com/pewdiepie/",
+      "title": "PewDiePie (@ pewdiepie ) \u2022 Instagram photos and videos",
+      "text": "19M Followers, 7 Following, 794 Posts - PewDiePie (@pewdiepie) on Instagram: \"Subscribe to my newsletter with @itsmarziapie. + \u2026 Read more",
+      "date": null,
+      "query": "\"PewDiePie\" \"Notion\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.467
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1854233/000153949721001123/n2484-x34_exh991.htm",
+      "title": "SEC EDGAR 6-K Enthusiast Gaming Holdings Inc. / Canada (EGLXF) (CIK 0001854233)",
+      "text": "SEC filing (form 6-K, filed 2021-07-28) by Enthusiast Gaming Holdings Inc. / Canada (EGLXF) (CIK 0001854233) mentions \"PewDiePie\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-07-28",
+      "query": "PewDiePie",
+      "t": 0.591
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1854233/000153949721000466/ex99-22.htm",
+      "title": "SEC EDGAR 40FR12B Enthusiast Gaming Holdings Inc. / Canada (EGLXF) (CIK 0001854233)",
+      "text": "SEC filing (form 40FR12B, filed 2021-04-13) by Enthusiast Gaming Holdings Inc. / Canada (EGLXF) (CIK 0001854233) mentions \"PewDiePie\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-04-13",
+      "query": "PewDiePie",
+      "t": 0.591
+    },
+    {
+      "id": "E10",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1725129/000162827919000230/exhibit1311-1a.htm",
+      "title": "SEC EDGAR 1-A YouNow, Inc. (CIK 0001725129)",
+      "text": "SEC filing (form 1-A, filed 2019-06-19) by YouNow, Inc. (CIK 0001725129) mentions \"PewDiePie\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-06-19",
+      "query": "PewDiePie",
+      "t": 0.591
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1725129/000162827919000183/filename12.htm",
+      "title": "SEC EDGAR DOS/A YouNow, Inc. (CIK 0001725129)",
+      "text": "SEC filing (form DOS/A, filed 2019-05-17) by YouNow, Inc. (CIK 0001725129) mentions \"PewDiePie\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-05-17",
+      "query": "PewDiePie",
+      "t": 0.591
+    },
+    {
+      "id": "E12",
+      "kind": "brand_ownership",
+      "url": "https://www.notion.com/",
+      "title": "A shared brain for your team and agents | Notion",
+      "text": "A shared brain for your team and agents. Notion turns your team\u2019s knowledge into the context your AI is missing.",
+      "date": null,
+      "query": "\"Notion\" parent company OR acquired OR investors OR owned by",
+      "t": 0.653
+    },
+    {
+      "id": "E13",
+      "kind": "brand_ownership",
+      "url": "https://app.notion.com/login",
+      "title": "Notion - Log in",
+      "text": "A collaborative AI workspace, built on your company context. Build and orchestrate agents right alongside your team's projects, \u2026",
+      "date": null,
+      "query": "\"Notion\" parent company OR acquired OR investors OR owned by",
+      "t": 0.653
+    },
+    {
+      "id": "E14",
+      "kind": "brand_ownership",
+      "url": "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281",
+      "title": "Notion : Notes, Tasks, AI - App Store",
+      "text": "Notion is a digital notepad in which you can jot down all sorts of information. Create private pages for lists, random thoughts and \u2026",
+      "date": null,
+      "query": "\"Notion\" parent company OR acquired OR investors OR owned by",
+      "t": 0.653
+    },
+    {
+      "id": "E15",
+      "kind": "brand_ownership",
+      "url": "https://www.merriam-webster.com/dictionary/notion",
+      "title": "NOTION Definition & Meaning - Merriam-Webster",
+      "text": "6 days ago \u00b7 The meaning of NOTION is an individual's conception or impression of something known, experienced, or imagined. \u2026",
+      "date": null,
+      "query": "\"Notion\" parent company OR acquired OR investors OR owned by",
+      "t": 0.653
+    },
+    {
+      "id": "E16",
+      "kind": "brand_ownership",
+      "url": "https://www.notion.com/explore",
+      "title": "Notion",
+      "text": "Build, learn, and explore the richness of what Notion \u2019s suite of features has to offer.",
+      "date": null,
+      "query": "\"Notion\" parent company OR acquired OR investors OR owned by",
+      "t": 0.653
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "PreSonus Audio Electronics, Inc. (often known and styled as PreSonus) was an American manufacturer of professional audio equipment and software, used to create, record, mix, and master music and other audio. This includes their line of digital audio workstation (DAW) software, Studio One (now known as Fender Studio Pro). Since November 2021, the company is a subsidiary of Fender.",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "PreSonus expanded in 2012 by acquiring the Nimbit online direct-to-fan music service, again in 2013 when they acquired assets from Notion Music (including the Notion and Progression music-notation and composition software applications), and again in 2014 by acquiring the live sound hardware manufacturer WorxAudio (PreSonus continue to sell specific hardware, including loudspeakers, under this brand).",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "PreSonus was founded in 1995, in Baton Rouge, Louisiana by Louisiana State University electrical engineering graduates Jim Odom (also a member of the rock band LeRoux) and Brian Smith, to solve technical issues with engineering music CDs. It was initially based out of Odom's garage.",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "The company's first product was the DCP-8, a multi-channel digital processor (including compression, gating and mix automation) that could control analog audio using MIDI (resulting in a new patent). Subsequent products include the DigiMax multi-channel microphone preamplifier with ADAT output (2000), the Central Station monitor controller with talkback (2004), and multi-channel FireWire interfaces, including the FireStation (2002), FirePod (2004), and FireStudio series (2006).",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "In 2006, KristalLabs Software Ltd., a start-up in Hamburg founded by former Steinberg developers Wolfgang Kundrus and Matthias Juwan, began working on the Studio One DAW and on the Capture live-recording software in cooperation with PreSonus. KristalLabs subsequently became part of PreSonus when the company acquired all of their assets in 2009 (leading to the creation of the new entity PreSonus Software Limited).",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "In 2008, PreSonus developed the AudioBox USB audio/MIDI interface, and in 2009, the company launched its StudioLive series of digital mixers, the first version of their Studio One DAW, and the first version of their Capture live-recording software. This was followed by their Virtual StudioLive (VSL) control software in 2010, and their QMix control app in 2012.",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "Digital mixers, allowing multiple audio channels to be fed into a computer system via a single USB or Firewire connection, including the StudioLive brand.",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/PreSonus",
+      "title": "Wikipedia: PreSonus",
+      "text": "Control surfaces, including the StudioLive and FaderPort brands.",
+      "date": "2026-12-15",
+      "query": "Notion brand company",
+      "t": 0.823
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "Felix Arvid Ulf Kjellberg (born 24 October 1989), known online as PewDiePie, is a Swedish YouTuber. He is known for his gaming videos, satirical commentary, comedy-sketches and lifestyle vlogging. Kjellberg's popularity on YouTube and extensive media coverage have made him one of the most noted online personalities and content creators. Media coverage of him has called him a figurehead for YouTube, especially in the gaming genre.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "Kjellberg is widely considered a pioneer and ambassador of YouTube's platform and culture, as well as largely influential to Internet culture in general, particularly its gaming subculture. His popularity online has been recognized to boost sales for the video games he plays, especially the ones developed independently. This has allowed him to stir support for charity fundraising drives. Some media outlets have opined that Kjellberg promoted hateful ideologies or described him as adjacent to them, while others have called such descriptions unfair. Noted as YouTube's most-popular creator for much of the 2010s, Time magazine included him in its list of the world's 100 most influential people in 2016.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "Kjellberg originally registered a YouTube account under the name \"Pewdie\" in December 2006; he explained that \"pew\" represents the sound of lasers and \"die\" refers to dying. After initially forgetting the password to this account, he registered the \"PewDiePie\" YouTube channel on 29 April 2010. Following his exit from Chalmers, his parents refused to support him financially, so he funded his early videos by working as a harbor captain, selling prints of his Photoshop art, and working at a hot dog stand. Kjellberg stated that the ability to make videos was more important to him than a prestigious career. Five years later, Kjellberg recalled, \"I knew people were big at other types of videos, but there was no one big in gaming, and I didn't know you could make money out of it. It was never like a career that I could just quit college to pursue. It was just something I loved to do.\"",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "By December 2011, Kjellberg's channel had around 60,000 subscribers, before rapidly increasing in 2012. Around the time his channel earned 700,000 subscribers, Kjellberg spoke at Nonick Conference 2012. July 2012 saw his channel reaching 1 million subscribers. In October, OpenSlate ranked Kjellberg's channel as the No. 1 YouTube channel. Kjellberg signed with Maker Studios in December, a multi-channel network (MCN) that drives the growth of the channels under it. Prior to his partnership with Maker, he was signed to Machinima, a rival of Maker's. Kjellberg expressed feeling neglected by Machinima; frustrated with their treatment, he hired a lawyer to free him from his contract with the network.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "In July, he overtook Jenna Marbles to become the second most-subscribed user, and shortly thereafter surpassed 10 million subscribers. On 1 August, Kjellberg signed with Maker's gaming sub-network, Polaris. Polaris functioned as a relaunching of The Game Station, Maker's gaming network. On 15 August, Kjellberg became the most-subscribed user on YouTube, surpassing Smosh. For the achievement, Kjellberg received a certificate from Guinness World Records. In November, YouTube's Spotlight channel overtook Kjellberg's as the most-subscribed. Later in the month, Kjellberg proclaimed his dislike of YouTube's new comment system, and disabled the comment section on all of his videos. After a brief back-and-forth in December, his channel firmly supplanted the YouTube Spotlight on 23 December to once again become the most-subscribed on YouTube. Throughout 2012 and 2013, Kjellberg's channel was one of the fastest-growing on YouTube, in terms of subscribers gained. Billboard reported that the channel gained more subscribers than any other channel in 2013.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "Also in October, Kjellberg hinted at the possibility that he would not renew his contract with Maker Studios upon its expiration in December. He expressed his frustrations with the studio's parent company, Disney, and mulled the option of launching his own network. However, in light of news outlets reporting his disinterest with Maker, he tweeted, \"I feel like I was misquoted in The WSJ, and I'm really happy with the work that Maker has been doing for me.\" Kjellberg ultimately continued creating videos under Maker. His relationship with Maker saw the network launch an official PewDiePie website and online store to sell merchandise, in addition to an official PewDiePie app for the iPhone that released earlier that August, allowing audiences to view his videos, create custom favourite video feeds, and share videos with others. In return, Kjellberg promoted Maker's media interests, and gave the network a share of his YouTube ad revenue.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "The New York Times retrospectively noted that around 2015, Kjellberg's video content experienced a change in style: \"He began to take more risks. He continued playing video games, but he started experimenting. He did viral challenges, made fun of other YouTubers, and reviewed meme submissions from his fans.\" Kjellberg has attributed his content around this time as a result of immaturity, boredom with playing video games, YouTube's platform incentives, and the belief that his channel's growth had plateaued. One video cited as being representative of this change featured Kjellberg reading erotic fan fiction about characters from the Disney film Frozen. Bob Iger, then the CEO of The Walt Disney Company, was reportedly angered by the video, putting Kjellberg's deal with Maker in jeopardy.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "In January 2016, Kjellberg announced a partnership with Maker Studios to produce Revelmode, a sub-network of Maker, that would showcase Kjellberg and his friends on YouTube in original series. After the deal, the head of Maker Studios, Courtney Holt, stated, \"we're thrilled to be doubling down with Felix.\" Along with Kjellberg, eight other YouTubers signed to the network upon its creation: CinnamonToastKen, Marzia, Dodger, Emma Blackery, Jacksepticeye, Jelly, Kwebbelkop, and Markiplier. Three YouTubers \u2013 Cryaotic, KickThePJ, and Slogoman \u2013 would later join the sub-network after its launch.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "Throughout 2016, Kjellberg's video style change became more apparent. While producing fewer Let's Play videos about horror games, his style of humour changed; he commented that he had shifted to drier humour, which was often not understood by younger viewers. He examined his older videos, and while noting the stylistic changes he had undergone, he expressed specific regret for his casual use of words like gay or retarded in a derogatory sense.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.026
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/PewDiePie",
+      "title": "Wikipedia: PewDiePie",
+      "text": "On 2 December 2016, he uploaded a video discussing his frustration with the issue of YouTube accounts experiencing an unexplained loss of subscribers and views. Kjellberg stated that many people working with YouTube \"have no idea of the struggles that came with being a content creator.\" A Google representative issued a statement to Ars Technica, stating that no decreases in subscriber numbers were out of the ordinary. Kjellberg's video was uploaded as his channel approached 50 million subscribers, and he stated he would delete his channel once it reached the milestone. On 8 December, his channel reached 50 million subscribers, becoming the first YouTube channel to do so. He shortly thereafter received a custom Play Button from YouTube as a reward for reaching this milestone. Ultimately, Kjellberg did not delete his PewDiePie channel, and instead deleted a smaller second channel he had then-recently created. His threat to quit was also reported to be \"in fact, a promotional stunt\" for Scare PewDiePie.",
+      "date": "2026-12-19",
+      "query": "PewDiePie",
+      "t": 1.027
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Notion"
+      ]
+    },
+    {
+      "t": 0.364,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"PewDiePie\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.323
+    },
+    {
+      "t": 0.467,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"PewDiePie\" \"Notion\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.415
+    },
+    {
+      "t": 0.534,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"PewDiePie\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.485
+    },
+    {
+      "t": 0.572,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"PewDiePie\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.523
+    },
+    {
+      "t": 0.591,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "PewDiePie",
+      "n": 4,
+      "dt": 0.541
+    },
+    {
+      "t": 0.653,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Notion\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.601
+    },
+    {
+      "t": 0.823,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Notion brand company",
+      "n": 8,
+      "dt": 0.771
+    },
+    {
+      "t": 1.006,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Notion",
+      "n": 0,
+      "dt": 0.954
+    },
+    {
+      "t": 1.027,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "PewDiePie",
+      "n": 10,
+      "dt": 0.977
+    },
+    {
+      "t": 1.027,
+      "event": "hop1_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.027,
+      "event": "hop2_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.027,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "affiliate",
+        "subject": "PewDiePie",
+        "object": "Incogni",
+        "entities": [
+          "PewDiePie",
+          "Incogni"
+        ],
+        "summary": "A YouTube snippet (May 2026) offers the code PEWDIEPIE for 60% off an Incogni plan.",
+        "evidence_ids": [
+          "E3"
+        ],
+        "evidence_quote": "Use code PEWDIEPIE at the link below to get an exclusive 60% off an annual Incogni plan",
+        "dates": {
+          "start": "2026-05",
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "weak",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://m.youtube.com/watch?v=rAzT5lcezPs",
+            "title": "MY trillion $Dollar Project is finally OUT! - YouTube",
+            "date": null,
+            "kind": "creator_ventures"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "PewDiePie",
+        "object": "Maker Studios",
+        "entities": [
+          "PewDiePie",
+          "Maker Studios"
+        ],
+        "summary": "Wikipedia says Kjellberg announced a partnership with Maker Studios in January 2016 to produce Revelmode.",
+        "evidence_ids": [
+          "E32"
+        ],
+        "evidence_quote": "In January 2016, Kjellberg announced a partnership with Maker Studios to produce Revelmode",
+        "dates": {
+          "start": "2016-01",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/PewDiePie",
+            "title": "Wikipedia: PewDiePie",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "A search snippet shows a PEWDIEPIE discount code for an Incogni plan [F1]. Wikipedia also records a 2016 partnership with Maker Studios [F2].",
+    "not_found": "No retrieved source documented a sponsorship, ownership or other tie between PewDiePie and Notion; the Notion hits were about a different company's website or Notion Music.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

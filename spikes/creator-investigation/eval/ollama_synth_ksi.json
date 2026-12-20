@@ -1,0 +1,58 @@
+{
+ "h": "ksi",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "cofounder",
+    "subject": "KSI (Olajide Olatunji)",
+    "object": "Prime Hydration, LLC",
+    "entities": [
+     "KSI",
+     "Olajide Olatunji",
+     "Logan Paul",
+     "Congo LLC",
+     "Prime Hydration, LLC"
+    ],
+    "summary": "KSI is a co-founder of Prime Hydration, LLC alongside Logan Paul.",
+    "evidence_ids": [
+     "E26",
+     "E28"
+    ],
+    "evidence_quote": "YouTubers KSI and Logan Paul... announced on a live Instagram feed that they had founded a new drinks company known as Prime Hydration.",
+    "dates": {
+     "start": "2022-01-04",
+     "end": null,
+     "as_of": "2026-12-10"
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "date": "2026-12-10",
+      "kind": "brand_wiki"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "date": "2026-12-10",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "KSI is a co-founder of Prime Hydration, LLC [F1]. This company owns the Prime brand mentioned in the post [F1].",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": []
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "affiliate",
+   "subject": "PewDiePie",
+   "object": "Incogni",
+   "entities": [
+    "PewDiePie",
+    "Incogni"
+   ],
+   "summary": "A YouTube snippet (May 2026) offers the code PEWDIEPIE for 60% off an Incogni plan.",
+   "evidence_ids": [
+    "E3"
+   ],
+   "evidence_quote": "Use code PEWDIEPIE at the link below to get an exclusive 60% off an annual Incogni plan",
+   "dates": {
+    "start": "2026-05",
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "PewDiePie",
+   "object": "Maker Studios",
+   "entities": [
+    "PewDiePie",
+    "Maker Studios"
+   ],
+   "summary": "Wikipedia says Kjellberg announced a partnership with Maker Studios in January 2016 to produce Revelmode.",
+   "evidence_ids": [
+    "E32"
+   ],
+   "evidence_quote": "In January 2016, Kjellberg announced a partnership with Maker Studios to produce Revelmode",
+   "dates": {
+    "start": "2016-01",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "A search snippet shows a PEWDIEPIE discount code for an Incogni plan [F1]. Wikipedia also records a 2016 partnership with Maker Studios [F2].",
+ "not_found": "No retrieved source documented a sponsorship, ownership or other tie between PewDiePie and Notion; the Notion hits were about a different company's website or Notion Music."
+}

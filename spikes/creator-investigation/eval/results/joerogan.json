@@ -1,0 +1,464 @@
+{
+  "input": {
+    "handle": "joerogan",
+    "name": "Joe Rogan",
+    "brands": [
+      "Onnit"
+    ],
+    "caption": "Joe Rogan clip: alpha brain",
+    "transcript": "I use Alpha Brain before long podcasts, it helps me think. Onnit makes it.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Onnit"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.878,
+    "hop2_done": 1.043,
+    "fast_done": 1.043,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Joe_(singer)",
+      "title": "Joe (singer ) - Wikipedia",
+      "text": "Joseph Lewis Thomas (born July 5, 1973), known mononymously as Joe, is an American contemporary R&B singer. He signed to \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.413
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/channel/UC0fzS8ZTBti6L0In-HTeqmQ",
+      "title": "Joe - YouTube",
+      "text": "Official YouTube Channel of Joe - With a smooth, soulful voice and a collection of heartfelt and captivating songs, Joe has \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.413
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://connect.eaton.com/pbs/html/helpfiles/popup_login_help_index.jsp",
+      "title": "Eaton Portal",
+      "text": "Help Logging in to JOE Please select the method you use to log in to JOE (portalapps) I am a remote access user using my \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.413
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://m.youtube.com/watch?v=dJ8VjyPw0qY",
+      "title": "Joe - I Wanna Know (Official Video) - YouTube",
+      "text": "Oct 25, 2009 \u00b7 YouTube: https://JoeThomas.lnk.to/subscribeYD Lyrics: I wanna know what turns you on (yeah, I'd like to know) So I \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.413
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Joe",
+      "title": "Joe - Wikipedia",
+      "text": "This disambiguation page lists articles associated with the title Joe. If an internal link incorrectly led you here, you may wish to \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.413
+    },
+    {
+      "id": "E6",
+      "kind": "brand_ownership",
+      "url": "https://www.onnit.com/",
+      "title": "ONNIT \u2013 Onnit",
+      "text": "Onnit products may qualify for HSA/FSA with a Letter of Medical Necessity (LMN) from Truemed. At checkout, choose \u201cTruemed \u2013 \u2026 Read more",
+      "date": null,
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "t": 0.428
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://www.onnit.com/collections/shop-all",
+      "title": "All Onnit Supplements | High-Performance Dietary Supplements",
+      "text": "Shop authentic Onnit supplements : Alpha BRAIN\u00ae, Shroom Tech\u00ae SPORT, Total Human\u00ae, and more. Fast shipping, bundles, and \u2026 Read more",
+      "date": null,
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "t": 0.428
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/onnit/s?k=onnit",
+      "title": "Amazon.com: Onnit",
+      "text": "ONNIT Alpha Brain Instant Nootropic Drink Mix, BlackBerry Lemonade, 30 Ct Nootropic drink mix packets; L-Theanine, Alpha GPC \u2026 Read more",
+      "date": null,
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "t": 0.428
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://onitathlete.com/",
+      "title": "ONIT Athlete - Officially Licensed Collegiate Trading Cards",
+      "text": "Put on-card autographs at the center of your Gravity Football chase. Each Hobby Box includes 10 packs of eight cards, with two on \u2026 Read more",
+      "date": null,
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "t": 0.428
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://www.onnit.com/products/total-human-30-day-supply",
+      "title": "Total Human\u00ae : Multivitamin Packs For The Everyday Hero | Onnit",
+      "text": "Total Human\u00ae combines day and night supplement packs with vitamins, minerals, and nutrients to support focus, energy, recovery, \u2026 Read more",
+      "date": null,
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "t": 0.428
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1830081/000121390022016777/ea157755-425_cfacq6.htm",
+      "title": "SEC EDGAR 425 CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081)",
+      "text": "SEC filing (form 425, filed 2022-03-31) by CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-03-31",
+      "query": "Joe Rogan",
+      "t": 0.611
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1981519/000149315225003513/ex99-1.htm",
+      "title": "SEC EDGAR 6-K MIXED MARTIAL ARTS GROUP LTD (MMA) (CIK 0001981519)",
+      "text": "SEC filing (form 6-K, filed 2025-01-24) by MIXED MARTIAL ARTS GROUP LTD (MMA) (CIK 0001981519) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-01-24",
+      "query": "Joe Rogan",
+      "t": 0.611
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1830081/000121390022048820/ea164512ex99-1_cfacq6.htm",
+      "title": "SEC EDGAR 425 CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081)",
+      "text": "SEC filing (form 425, filed 2022-08-17) by CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-08-17",
+      "query": "Joe Rogan",
+      "t": 0.611
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1830081/000121390022048819/ea164512ex99-1_cfacq6.htm",
+      "title": "SEC EDGAR 8-K CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081)",
+      "text": "SEC filing (form 8-K, filed 2022-08-17) by CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-08-17",
+      "query": "Joe Rogan",
+      "t": 0.611
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Joseph James Rogan Jr. (born August 11, 1967) is an American podcaster, sports commentator, comedian, actor, and former television host. Since 2009, he has hosted The Joe Rogan Experience, which is one of the most popular podcasts in the world and has been the most streamed podcast on Spotify as of 2020.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Rogan was born in Newark, New Jersey, and began his career in comedy in 1988 in the Boston area. After relocating to Los Angeles in 1994, he signed an exclusive developmental deal with Disney and appeared as an actor on several television shows, including Hardball and NewsRadio. In 1997, he started working for the UFC as an interviewer and color commentator. He released his first comedy special, I'm Gonna Be Dead Someday..., in 2000 and hosted the game show Fear Factor from 2001 to 2006.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "After leaving Fear Factor, Rogan focused on his stand-up career and hosted more comedy specials. He launched The Joe Rogan Experience in 2009; by 2015, it was one of the most popular podcasts in the world, regularly receiving millions of plays per episode. Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million. Rogan's audience has since grown significantly, and in 2024, he renewed his deal with Spotify for an estimated $250 million, but will no longer be exclusive to them.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Although not a traditional political figure, significant attention has been given to Rogan's political views and his role as a political influencer. Rogan has voiced support for politicians and stances across the political spectrum, including socially liberal causes such as same-sex marriage, recreational drug legalization and universal health care, while also supporting gun rights and free speech and opposing cancel culture and military adventurism. Rogan has faced criticism for promoting conspiracy theories, COVID-19 misinformation, transphobia, and for hosting guests who spread misinformation and pseudoscience. In the 2024 presidential election, Rogan made a widely covered public endorsement of Donald Trump, though later criticized some of Trump's policies, while continuing to make public appearances with him.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Joseph James Rogan was born in Newark, New Jersey. His paternal grandfather was Irish, while his three other grandparents were all of Italian descent. His parents, James Joseph Rogan Sr. and Susan Lembo, divorced when he was five, and he has not been in contact with his father, an architect, since he was seven. He recalled, \"All I remember of my dad are these brief, violent flashes of domestic violence. [...] But I don't want to complain about my childhood. Nothing bad ever really happened to me. I don't hate the guy.\" At the age of seven, he moved with his mother to San Francisco, California, and when he was 11 they moved to Gainesville, Florida. They later settled in Newton Upper Falls, Massachusetts. He graduated from Newton South High School in 1985.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Rogan participated in Little League Baseball and developed an interest in martial arts in his early teens. He recalled being \"terrified of being a loser\" as a child and said, \"Martial arts gave me not just confidence, but also a different perspective of myself and what I was capable of. I knew that I could do something I was terrified of, and that was really difficult, and that I could excel at it. It was a big deal for me.\" Martial arts were \"the first thing that ever gave me hope that I wasn't going to be a loser. So I really, really gravitated toward it\". At age 14, he took up karate and started taekwondo a year later. When he was 19, he won the US Open Championship taekwondo tournament as a lightweight. He was a Massachusetts full-contact state champion for four consecutive years and became a taekwondo instructor. He also practiced amateur kickboxing and held a 2\u20131 record; he retired from competition at age 21, as he began to suffer from frequent headaches and feared he might sustain worse injuries. He attended the University of Massachusetts Boston but found the endeavor \"pointless\" and dropped out early.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Rogan had no intention of being a professional comedian. He was a fan of comedy from a young age, saying of Richard Pryor's 1982 special Live on the Sunset Strip, \"It affected me in such a profound way. Nothing had made me laugh like that.\" His friends from gym and Taekwondo school, whom he would make laugh with impressions and jokes, convinced him to try stand-up. At 21, after six months preparing material and practicing his delivery, he performed his first stand-up routine on August 27, 1988, at an open-mic night at a Stitches comedy club in Boston.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "While living in Boston and working on his stand-up, Rogan held several jobs to secure himself financially, including teaching martial arts at Boston University and in nearby Revere, delivering newspapers, driving a limousine, doing construction work, and assisting a private investigator. Meanwhile, his blue comedy style earned him gigs at bachelor parties and strip clubs. One night, he persuaded the owner of a comedy club in Boston to allow him to try a new five-minute routine. At the show was talent manager Jeff Sussman, who liked the act and offered to become his manager, which Rogan accepted.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "In 1994, Rogan relocated to Los Angeles, and shortly thereafter had his first national television spot on the MTV comedy show Half-Hour Comedy Hour. The appearance led to the network offering him a three-year exclusive contract and a role in a pilot episode of a \"dopey game show\" for $500. Rogan declined, but it prompted Sussman to send tapes of Rogan's performances to several networks, which sparked a bidding war. After a period of negotiation, Rogan accepted a development deal with the Disney network. He secured his first major acting role in the 1994 nine-episode Fox sitcom Hardball as Frank Valente, a young, egocentric star player on a professional baseball team. Rogan called the hiring process \"weird\", as the network had no idea if he could act until he was asked by Dean Valentine, then-president of Walt Disney Television, to whom he replied: \"If you can lie, you can act, and if you can lie to crazy girlfriends, you can act under pressure\". The filming schedule was a new experience for Rogan, who started to work 12-hour days. Rogan later said: \"It was a great show on paper until a horrible executive producer with a big ego was hired by Fox to run the show and he rewrote it\". Around this time, Rogan began performing at The Comedy Store in Hollywood and was hired as a paid regular by owner Mitzi Shore. According to Rogan, he performed at the club for the next 13 years for free and paid for the venue's new sound system.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "In 1999, Rogan secured a three-album deal with Warner Bros. Records and began tentative plans to star in his own prime-time televised sitcom on Fox named The Joe Rogan Show. The show, co-written by Seinfeld writer Bill Masters, was to feature Rogan as \"a second-string sportscaster who lands a spot as the token male on a View-style women's show\". In December 1999, he recorded his first stand-up comedy album in two shows at the Comedy Connection at Faneuil Hall in Boston, which was released as I'm Gonna Be Dead Some Day... in August 2000. It received national exposure on The Howard Stern Show and downloads from Napster. \"Voodoo Punanny\", a song Rogan wrote after Warner suggested to produce a song they could play on the radio, was subsequently released as a single. Around this time, Rogan also worked on ideas for a film and a cartoon with his comedian friend Chris McGuire, and began to operate a blog on his website, JoeRogan.net, which he used to discuss various topics that helped him develop his stand-up routines.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 0.878
+    },
+    {
+      "id": "E25",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_Unilever_brands",
+      "title": "Wikipedia: List of Unilever brands",
+      "text": "This is a list of brands owned by the British multinational consumer goods company Unilever.",
+      "date": "2026-12-10",
+      "query": "Onnit brand company",
+      "t": 1.043
+    },
+    {
+      "id": "E26",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_Unilever_brands",
+      "title": "Wikipedia: List of Unilever brands",
+      "text": "In 2003, Unilever announced the strategic decision to sell off the Dalda brand in both India and Pakistan. In 2003, Bunge Limited acquired the Dalda brand from Hindustan Unilever Limited for reportedly under \u20b91,000,000,000 (equivalent to \u20b94.0 billion or US$43 million in 2026). On 30 March 2004, Unilever Pakistan accepted an offer of \u20b91,330,000,000 (equivalent to \u20b95.1 billion or US$55 million in 2026) for the sale of its Dalda brand and related business of edible oils and fats to the newly incorporated company Dalda Foods (Pvt.) Limited. On 16 January 2014, Unilever Philippines sold the Royal pasta brand to Philippine company RFM Corporation for around \u20b12.1 billion (US$42.64 million).",
+      "date": "2026-12-10",
+      "query": "Onnit brand company",
+      "t": 1.043
+    },
+    {
+      "id": "E27",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_Unilever_brands",
+      "title": "Wikipedia: List of Unilever brands",
+      "text": "In 2018, Unilever spun-off their margarine and spreads division and sold it to KKR, forming Upfield (now called the Flora Food Group). In 2021, they split a handful of 'non-core' beauty brands into a standalone unit called Elida Beauty, which they later sold to investment firm Yellow Wood Partners in 2023. Also in 2021, their tea division split into a unit called Ekaterra and sold to CVC Capital Partners. In December 2025, Unilever demerged their ice cream business into the standalone Magnum Ice Cream Company.",
+      "date": "2026-12-10",
+      "query": "Onnit brand company",
+      "t": 1.043
+    }
+  ],
+  "events": [
+    {
+      "t": 0.051,
+      "event": "brands",
+      "brands": [
+        "Onnit"
+      ]
+    },
+    {
+      "t": 0.413,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.363
+    },
+    {
+      "t": 0.428,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.375
+    },
+    {
+      "t": 0.526,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.484
+    },
+    {
+      "t": 0.577,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.524
+    },
+    {
+      "t": 0.594,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.543
+    },
+    {
+      "t": 0.611,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Joe Rogan",
+      "n": 4,
+      "dt": 0.56
+    },
+    {
+      "t": 0.878,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Joe Rogan",
+      "n": 10,
+      "dt": 0.827
+    },
+    {
+      "t": 0.878,
+      "event": "hop1_done",
+      "evidence": 24
+    },
+    {
+      "t": 1.023,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Onnit",
+      "n": 0,
+      "dt": 0.969
+    },
+    {
+      "t": 1.043,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Onnit brand company",
+      "n": 3,
+      "dt": 0.989
+    },
+    {
+      "t": 1.043,
+      "event": "hop2_done",
+      "evidence": 27
+    },
+    {
+      "t": 1.043,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "other",
+        "subject": "Joe Rogan",
+        "object": "Spotify",
+        "entities": [
+          "Joe Rogan",
+          "Spotify"
+        ],
+        "summary": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020, and the deal was renewed in 2024 without exclusivity.",
+        "evidence_ids": [
+          "E17"
+        ],
+        "evidence_quote": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million.",
+        "dates": {
+          "start": "2020",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+            "title": "Wikipedia: Joe Rogan",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "No financial tie between Joe Rogan and Onnit was documented in the retrieved sources; the only commercial relationship found is a distribution deal between his podcast and Spotify [F1].",
+    "not_found": "Checked for Onnit ownership, sponsorship, or equity ties to Joe Rogan; nothing documenting one appeared in the retrieved evidence.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

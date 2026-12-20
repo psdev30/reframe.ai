@@ -1,0 +1,576 @@
+{
+  "input": {
+    "handle": "kyliejenner",
+    "name": "Kylie Jenner",
+    "brands": [
+      "Kylie Cosmetics"
+    ],
+    "caption": "New Kylie Cosmetics lip kit drops tonight",
+    "transcript": "This is my favorite lip liner and gloss combo, it's what I wear every day.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Kylie Cosmetics"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.927,
+    "hop2_done": 1.196,
+    "fast_done": 1.196,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://kyliecosmetics.com/",
+      "title": "Kylie Cosmetics by Kylie Jenner | Kylie Jenner Fragrances | Kylie Skin",
+      "text": "Shop Kylie Cosmetics by Kylie Jenner, Kylie Jenner Fragrances and Kylie Skin featuring award-winning makeup, fragrance, and \u2026 Read more",
+      "date": null,
+      "query": "\"Kylie Jenner\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.358
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Kylie Jenner - Wikipedia",
+      "text": "Kylie Kristen Jenner (born August 10, 1997) [3] is an American media personality, socialite, and businesswoman. She starred in the \u2026 Read more",
+      "date": null,
+      "query": "\"Kylie Jenner\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.358
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://www.kylie.com/",
+      "title": "Kylie Official Site",
+      "text": "Welcome to the Kylie Minogue official site.",
+      "date": null,
+      "query": "\"Kylie Jenner\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.358
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://www.instagram.com/kyliejenner/",
+      "title": "Kylie (@ kyliejenner ) \u2022 Instagram photos and videos",
+      "text": "379M Followers, 159 Following, 7,404 Posts - Kylie (@kyliejenner) on Instagram: \"@kyliecosmetics @khy\"",
+      "date": null,
+      "query": "\"Kylie Jenner\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.358
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Minogue",
+      "title": "Kylie Minogue - Wikipedia",
+      "text": "Kylie Ann Minogue (/ m\u026a\u02c8no\u028a\u0261 /; born 28 May 1968) is an Australian singer, songwriter, and actress. Frequently referred to as the \u2026 Read more",
+      "date": null,
+      "query": "\"Kylie Jenner\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.358
+    },
+    {
+      "id": "E6",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1024305/000119312519294319/d837125dex992.htm",
+      "title": "SEC EDGAR 8-K COTY INC. (COTY) (CIK 0001024305)",
+      "text": "SEC filing (form 8-K, filed 2019-11-18) by COTY INC. (COTY) (CIK 0001024305) mentions \"Kylie Jenner\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-11-18",
+      "query": "Kylie Jenner",
+      "t": 0.545
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1024305/000119312520002203/d842471dex991.htm",
+      "title": "SEC EDGAR 8-K COTY INC. (COTY) (CIK 0001024305)",
+      "text": "SEC filing (form 8-K, filed 2020-01-06) by COTY INC. (COTY) (CIK 0001024305) mentions \"Kylie Jenner\". Full-text match only; filing contents not read in fast path.",
+      "date": "2020-01-06",
+      "query": "Kylie Jenner",
+      "t": 0.545
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1024305/000119312519294319/d837125dex991.htm",
+      "title": "SEC EDGAR 8-K COTY INC. (COTY) (CIK 0001024305)",
+      "text": "SEC filing (form 8-K, filed 2019-11-18) by COTY INC. (COTY) (CIK 0001024305) mentions \"Kylie Jenner\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-11-18",
+      "query": "Kylie Jenner",
+      "t": 0.545
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1024305/000119312521001516/d101512dex991.htm",
+      "title": "SEC EDGAR 8-K COTY INC. (COTY) (CIK 0001024305)",
+      "text": "SEC filing (form 8-K, filed 2021-01-05) by COTY INC. (COTY) (CIK 0001024305) mentions \"Kylie Jenner\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-01-05",
+      "query": "Kylie Jenner",
+      "t": 0.545
+    },
+    {
+      "id": "E10",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "Kylie Cosmetics, LLC is an American cosmetics company founded by Kylie Jenner. The company began selling Kylie Lip Kits, a liquid lipstick and lip liner set, on November 30, 2015. Formerly known as Lip Kit by Kylie, the company was renamed Kylie Cosmetics in 2016.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E11",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "In 2018, Forbes reported that the company was valued at $800 million and in March 2019 valued the company at $900 million. Coty bought a 51% controlling stake in the company for $600 million in November 2019 valuing the company at approximately $1.2 billion. However, in early 2020 Forbes reported\u2014citing documentation from the Coty deal\u2014that Kylie Cosmetics had overvalued itself.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E12",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "In 2014, Jenner and her mother Kris Jenner founded Kylie Cosmetics in partnership with Seed Beauty. The company's first product named Lip Kits, consisting of a liquid lipstick and lip liner, were released on November 30, 2015. The first 15,000 lip kits were produced by Seed Beauty and funded by Jenner at a cost of $250,000 from her modelling earnings. The company was renamed Kylie Cosmetics in February 2016, and production was increased to 500,000 kits. By the end of 2016, the company's total revenue was over $300 million.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E13",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "Jenner has attributed inspiration for the brand to her former insecurity about her lip size saying, \"It's the most authentic thing I've done in my career\". Others have attribute the brand's success to Jenner's cosmetically altered lips.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E14",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "In April 2017, Jenner announced her collaboration with Kim Kardashian, called KKW X Kylie. In May, it was announced that Khlo\u00e9 Kardashian would be collaborating once again with the brand for a collection titled Koko. In a month long pop-up event in November of the same year, seven TopShop stores across the US sold Kylie Cosmetics products. In November 2018, Kylie Cosmetics products were made available for purchase at Ulta.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E15",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "The next year, Kylie announced her collaboration with Oliver Rousteing named Kylie X Balmain. It launched on September 27 of that year. In 2020, Kylie Cosmetics released a collaboration with The Grinch for Christmas. In October 2021, Kylie Cosmetics released a A Nightmare on Elm Street collaboration for Halloween. The following October, Kylie Cosmetics released a collaboration with Batman named Batman x Kylie.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "In February 2026, Jenner collaborated with Kourtney Kardashian Barker\u2019s wellness brand Lemme on the release of Lemme x Kylie Cosmetics Skin Glaze Gummies, an ingestible supplement formulated to support skin, hair, and nails.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "In the April 2018 release of the Kourt X Kylie Collection, Kylie Cosmetics included eyeshadow palettes with brand new plastic packaging rather than the traditional cardboard packaging.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "In an occurrence dubbed by Cosmopolitan Australia as the \"Kylie makeup brush scandal of 2017\", Jenner received backlash from fans, makeup gurus, and Internet users alike after Kylie Cosmetics launched a set of 16 luxury makeup brushes, priced at $360. After a few prominent YouTubers, including James Charles and Jeffree Star weighed in with their negative opinions on the price of the brush kit, Jenner responded via her personal Twitter, telling fans, \"I hear you guys.\"",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+      "title": "Wikipedia: Kylie Cosmetics",
+      "text": "After the release of their concealer line, named Skin Concealer, Kylie Cosmetics received negative feedback from Internet users who claimed the company was copying Rihanna\u2019s makeup line, Fenty Beauty. Though the intention of the makeup line was to remain inclusive, it was assumed by some that Jenner was profiting from diversity by including 30 shades in her concealer line.",
+      "date": "2026-12-12",
+      "query": "Kylie Cosmetics brand company",
+      "t": 0.792
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "Kylie Kristen Jenner (born August 10, 1997) is an American media personality, socialite, and businesswoman. She starred in the E! reality television series Keeping Up with the Kardashians from 2007 to 2021 and the Hulu reality television series The Kardashians starting in 2022. She is the founder and owner of the cosmetics company Kylie Cosmetics. Jenner is the fifth-most-followed person on Instagram.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "In 2012, at age 14, Jenner and her sister Kendall collaborated with the clothing brand PacSun to create a clothing line called Kendall & Kylie. In 2015, Jenner launched her own cosmetics line called Kylie Lip Kits, which was renamed Kylie Cosmetics the following year.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "Kylie Kristen Jenner was born on August 10, 1997, at Cedars-Sinai Medical Center in Los Angeles, California, the youngest daughter of former Olympic decathlete champion Caitlyn Jenner and television personality and businesswoman Kris Jenner (n\u00e9e Houghton). Jenner has an older sister, Kendall, and eight older half-siblings. From Caitlyn's side of the family, she has three older half-brothers\u2015Burt, Brandon, and Brody Jenner\u2015and an older half-sister, Cassandra Marino. From Kris's side of the family, Jenner has three older half-sisters\u2015Kourtney, Kim, Khlo\u00e9\u2015and an older half-brother, Rob Kardashian. Her parents divorced in 2015, before Caitlyn's gender transition.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "In 2007, Jenner, along with her parents and siblings Kendall, Kourtney, Kim, Khlo\u00e9, and Rob, began appearing in the reality television series Keeping Up with the Kardashians, which chronicles the family members' personal and professional lives. The series was successful for its network, E!, and resulted in the creation of numerous spin-offs, including Kourtney and Kim Take Miami, Khlo\u00e9 & Lamar, Kourtney and Kim Take New York, and Kourtney and Khlo\u00e9 Take The Hamptons, in which Jenner has made multiple guest appearances. The sisters hosted Glee: The 3D Concert Movie at the Regency Village Theater in Westwood, Los Angeles in August 2011. Also in 2011, they were featured in Seventeen magazine's Style Stars of the Year, and selected as \"Style Ambassadors\" for the magazine. The two hosted the premiere of The Vow in Hollywood in February 2012. The Jenners also interviewed the cast of The Hunger Games premiere at The Nokia Theatre in Los Angeles in March 2012. Later in 2012, Kylie, Kendall, and Kris Jenner starred in an episode of American reality television series America's Next Top Model.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "The Jenner sisters co-hosted the 2014 Much Music Video Awards, where Kylie made her acting debut in a promo for the show in Toronto, Ontario, Canada, in June 2014. In August 2014, the Jenner sisters appeared in singer PartyNextDoor's \"Recognize\" music video. She also appeared in Jaden Smith's music video for his song \"Blue Ocean\". Jenner and her sister Kendall co-authored the dystopian science fiction novel Rebels: City of Indra: The Story of Lex and Livia, which revolved around two twin girls, Lex and Livia, in a \"self-sustaining biosphere\" put together from the remains of Earth known as Indra. The novel was criticized upon release as a ghostwritten work, which prompted its ghostwriter Maya Sloan to reveal that while the Jenner sisters wrote a two-page outline of what they wanted the novel to be like, Sloan wrote the book. But the Jenners' creative director, Elizabeth Killmond-Roman, clarified that the two had numerous Skype and FaceTime calls with Sloan to discuss the content of the novel. The novel was mostly panned by critics, and sold only 13,000 copies in its first four months on sale. It has a sequel, Time of the Twins, also co-authored by the Jenner sisters.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "In February 2016, Jenner's cosmetic company was renamed to Kylie Cosmetics and the number of kits produced rose from an initial 15,000 to 500,000. Jenner released a three-minute-long promotional video for a series of lip glosses in March 2016, directed by Colin Tilley and starring fellow models Karin Jinsui, Mara Teigen, and Jasmine Sanders. The song in the video was revealed to be \"Three Strikes\" by Terror Jr, a band created on the same day as the release of the video; however, the lead singer, who was later revealed to be singer Lisa Vatale, was heavily speculated to be Jenner herself. However, Jenner subsequently denied any involvement with the band. In May 2016, she made her musical debut rapping on producer Burberry Perry's song \"Beautiful Day\", with Lil Yachty, Jordyn Woods, and Justine Skye. The next month, Jenner starred in another PartyNextDoor's music video for his song \"Come and See Me\". In April 2017, she made a surprise appearance at the Rio Americano High School prom in Sacramento alongside junior Albert Ochoa after hearing that his date had turned him down.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "In June 2017, Jenner was placed at number 59 on the Forbes Celebrity 100, which calculates the 100 highest-paid celebrities of the previous 12 months, after earning approximately $41,000,000, making her the youngest person on the list at 19 years old.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "Jenner starred in a reality show revolving around her life, Life of Kylie, which premiered in August 2017. On mother's day 2018, Kylie Cosmetics launched makeup line called Kris Cosmetics, in collaboration with her mother Kris Jenner. Jenner and her half-sister Kim Kardashian launched their second collaboration KKW x Kylie Cosmetics collection on Black Friday 2018 after previously launched the first collection in 2017. The same month, she launched Kylie Cosmetics mobile app.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "In April 2019, Jenner and her half-sister Kim Kardashian's KKW Beauty teamed up to launch a new fragrance. This collaboration became Jenner's first foray into fragrance and it launched on April 26. Jenner founded her own skincare brand Kylie Skin which was launched on May 22. The brand began producing dermis products, including face washes, scrubs, moisturizers and makeup removing wipes. On June 14, 2019, Kylie Cosmetics launched their collaboration with her half-sister Khlo\u00e9 Kardashian called Kylie Cosmetics x Koko Kollection. This marked their third collaboration after previously launched special collection of lip products called Koko Kollection in 2016 and the second part in 2017. In September, Jenner announced that she was serving as the makeup artistic director for Balmain's Spring 2020 runway show at Paris Fashion Week. To celebrate the new line, Kylie Cosmetics and Balmain launched a capsule makeup collection and available on September 27, the day of the show, on the Kylie Cosmetics website. This was the first time Jenner collaborated on a makeup collection with someone outside of her family's inner circle.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+      "title": "Wikipedia: Kylie Jenner",
+      "text": "In October 2019, Jenner filed to trademark the phrase \"rise and shine\", a line that became a meme when footage of Jenner singing the phrase to her daughter, Stormi, went viral. The hashtag #RiseandShine reached one billion views on TikTok, making it the platform's fastest-growing hashtag trend. In addition to the standard \"rise and shine\", Jenner also filed to trademark \"riiise and shiiinnee\". The latter trademark would cover clothing while the former would also apply to cosmetics. The next month, Jenner sold a 51 percent stake in Kylie Cosmetics to Coty, which owns other beauty brands including Covergirl, OPI, Rimmel, GHD and Clairol for $600 million.",
+      "date": "2026-12-19",
+      "query": "Kylie Jenner",
+      "t": 0.927
+    },
+    {
+      "id": "E30",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q28859450",
+      "title": "Wikidata: Kylie Cosmetics",
+      "text": "Kylie Cosmetics (American cosmetics company). owned by: Q1770624; owned by: Coty; parent organization: Coty; founded by: Q1770624",
+      "date": null,
+      "query": "Kylie Cosmetics",
+      "t": 1.196
+    }
+  ],
+  "events": [
+    {
+      "t": 0.052,
+      "event": "brands",
+      "brands": [
+        "Kylie Cosmetics"
+      ]
+    },
+    {
+      "t": 0.358,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kylie Jenner\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.316
+    },
+    {
+      "t": 0.399,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kylie Cosmetics\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.345
+    },
+    {
+      "t": 0.487,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kylie Jenner\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.436
+    },
+    {
+      "t": 0.497,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kylie Jenner\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.446
+    },
+    {
+      "t": 0.543,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kylie Jenner\" \"Kylie Cosmetics\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.49
+    },
+    {
+      "t": 0.545,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kylie Jenner",
+      "n": 4,
+      "dt": 0.493
+    },
+    {
+      "t": 0.792,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Kylie Cosmetics brand company",
+      "n": 10,
+      "dt": 0.738
+    },
+    {
+      "t": 0.927,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Kylie Jenner",
+      "n": 10,
+      "dt": 0.876
+    },
+    {
+      "t": 0.927,
+      "event": "hop1_done",
+      "evidence": 29
+    },
+    {
+      "t": 1.196,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Kylie Cosmetics",
+      "n": 4,
+      "dt": 1.142
+    },
+    {
+      "t": 1.196,
+      "event": "hop2_done",
+      "evidence": 30
+    },
+    {
+      "t": 1.196,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Kylie Jenner",
+        "object": "Kylie Cosmetics",
+        "entities": [
+          "Kylie Jenner",
+          "Kylie Cosmetics"
+        ],
+        "summary": "Jenner is described as founder and owner of Kylie Cosmetics.",
+        "evidence_ids": [
+          "E20",
+          "E10"
+        ],
+        "evidence_quote": "She is the founder and owner of the cosmetics company Kylie Cosmetics.",
+        "dates": {
+          "start": "2014",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kylie_Jenner",
+            "title": "Wikipedia: Kylie Jenner",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+            "title": "Wikipedia: Kylie Cosmetics",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "parent_company",
+        "subject": "Kylie Cosmetics",
+        "object": "Coty",
+        "entities": [
+          "Kylie Cosmetics",
+          "Coty"
+        ],
+        "summary": "Coty bought a 51% controlling stake in Kylie Cosmetics in November 2019 for $600 million.",
+        "evidence_ids": [
+          "E11",
+          "E30"
+        ],
+        "evidence_quote": "Coty bought a 51% controlling stake in the company for $600 million in November 2019",
+        "dates": {
+          "start": "2019-11",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+            "title": "Wikipedia: Kylie Cosmetics",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://www.wikidata.org/wiki/Q28859450",
+            "title": "Wikidata: Kylie Cosmetics",
+            "date": null,
+            "kind": "brand_wikidata"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "other",
+        "subject": "Kylie Jenner",
+        "object": "Lemme",
+        "entities": [
+          "Kylie Jenner",
+          "Lemme"
+        ],
+        "summary": "In February 2026 Jenner collaborated with Kourtney Kardashian Barker's wellness brand Lemme on a gummy supplement.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "In February 2026, Jenner collaborated with Kourtney Kardashian Barker\u2019s wellness brand Lemme",
+        "dates": {
+          "start": "2026-02",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kylie_Cosmetics",
+            "title": "Wikipedia: Kylie Cosmetics",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Kylie Jenner is documented as the founder and owner of Kylie Cosmetics, the brand in this post [F1]. Coty bought a 51% controlling stake in the company in November 2019 [F2]. She also collaborated with the wellness brand Lemme in February 2026 [F3].",
+    "not_found": "Checked for Jenner's current remaining stake and any regulator actions; neither was stated in the retrieved sources.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

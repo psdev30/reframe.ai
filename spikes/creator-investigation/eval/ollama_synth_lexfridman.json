@@ -1,0 +1,15 @@
+{
+ "h": "lexfridman",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties between Lex Fridman and Eight Sleep were found in the provided evidence [E6,E7,E8,E11,E12,E13,E16,E17,E18,E1,E2,E3].",
+  "not_found": "The search checked for ownership, equity, sponsorship, or endorsement relationships between Lex Fridman and Eight Sleep but found no explicit documentation in the provided evidence snippets.",
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": [
+    "No documented financial ties between Lex Fridman and Eight Sleep were found in the provided evidence [E6,E7,E8,E11,E12,E13,E16,E17,E18,E1,E2,E3]."
+   ]
+  }
+ }
+}

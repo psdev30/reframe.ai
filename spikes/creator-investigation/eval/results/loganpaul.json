@@ -1,0 +1,707 @@
+{
+  "input": {
+    "handle": "loganpaul",
+    "name": "Logan Paul",
+    "brands": [
+      "Prime Hydration"
+    ],
+    "caption": "Prime is back in stock, get yours",
+    "transcript": "Prime hydration is the best tasting drink on the market and way better than the old stuff.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Prime Hydration"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.06,
+    "hop2_done": 1.241,
+    "fast_done": 1.241,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://en.m.wikipedia.org/wiki/Logan_(film)",
+      "title": "Logan (film) - Wikipedia",
+      "text": "Logan is a 2017 American superhero film starring Hugh Jackman as the titular character. Based on the Marvel Comics character \u2026 Read more",
+      "date": null,
+      "query": "\"Logan Paul\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.416
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://m.imdb.com/title/tt3315342",
+      "title": "Logan (2017) - IMDb",
+      "text": "Mar 3, 2017 \u00b7 Logan: Directed by James Mangold. With Hugh Jackman, Patrick Stewart, Dafne Keen, Boyd Holbrook. In a future \u2026 Read more",
+      "date": null,
+      "query": "\"Logan Paul\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.416
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://en.m.wikipedia.org/wiki/Logan_(film_character)",
+      "title": "Logan (film character) - Wikipedia",
+      "text": "James Howlett, more commonly referred to as Logan, is a superhero primarily portrayed by Hugh Jackman in 20th Century Fox 's X \u2026 Read more",
+      "date": null,
+      "query": "\"Logan Paul\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.416
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://www.rottentomatoes.com/m/logan_2017",
+      "title": "Logan (2017) - Rotten Tomatoes",
+      "text": "Discover reviews, ratings, and trailers for Logan (2017) on Rotten Tomatoes. Stay updated with critic and audience scores today!",
+      "date": null,
+      "query": "\"Logan Paul\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.416
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://m.imdb.com/title/tt3315342/plotsummary/",
+      "title": "Logan (2017) - Plot - IMDb",
+      "text": "Logan and Laura fight X-24, with Rictor using his seismic powers to help them. However, X-24 brutally impales Logan on the \u2026 Read more",
+      "date": null,
+      "query": "\"Logan Paul\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.416
+    },
+    {
+      "id": "E6",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/811036/000143209310000371/ex99-1.htm",
+      "title": "SEC EDGAR 8-K TaxMasters, Inc. (CIK 0000811036)",
+      "text": "SEC filing (form 8-K, filed 2010-05-28) by TaxMasters, Inc. (CIK 0000811036) mentions \"Logan Paul\". Full-text match only; filing contents not read in fast path.",
+      "date": "2010-05-28",
+      "query": "Logan Paul",
+      "t": 0.553
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/811036/000101968709004453/taxmasters_8k-ex9901.htm",
+      "title": "SEC EDGAR 8-K TaxMasters, Inc. (CIK 0000811036)",
+      "text": "SEC filing (form 8-K, filed 2009-12-09) by TaxMasters, Inc. (CIK 0000811036) mentions \"Logan Paul\". Full-text match only; filing contents not read in fast path.",
+      "date": "2009-12-09",
+      "query": "Logan Paul",
+      "t": 0.553
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/811036/000121478210000095/ex99-1.htm",
+      "title": "SEC EDGAR 8-K TaxMasters, Inc. (CIK 0000811036)",
+      "text": "SEC filing (form 8-K, filed 2010-05-03) by TaxMasters, Inc. (CIK 0000811036) mentions \"Logan Paul\". Full-text match only; filing contents not read in fast path.",
+      "date": "2010-05-03",
+      "query": "Logan Paul",
+      "t": 0.553
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/811036/000101968710000752/taxs_ex9901.htm",
+      "title": "SEC EDGAR 8-K TaxMasters, Inc. (CIK 0000811036)",
+      "text": "SEC filing (form 8-K, filed 2010-02-24) by TaxMasters, Inc. (CIK 0000811036) mentions \"Logan Paul\". Full-text match only; filing contents not read in fast path.",
+      "date": "2010-02-24",
+      "query": "Logan Paul",
+      "t": 0.553
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://www.primevideo.com/storefront/home/home",
+      "title": "Prime Video: Watch movies, TV shows, sports, and live TV",
+      "text": "Stream popular movies, TV shows, sports, and live TV included with Prime, and even more with add-on subscriptions. Watch \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.683
+    },
+    {
+      "id": "E11",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/amazonprime",
+      "title": "Amazon.com: Amazon Prime",
+      "text": "Unlimited streaming Prime Video brings you new releases, award-winning Originals, and live sports.",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.683
+    },
+    {
+      "id": "E12",
+      "kind": "brand_ownership",
+      "url": "https://www.primevideo.com/collection/IncludedwithPrime",
+      "title": "Amazon.com: Prime Video: Prime Video",
+      "text": "Experience the story of how the world's greatest inventor, magician, and chocolate-maker became the beloved Willy Wonka we know \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.683
+    },
+    {
+      "id": "E13",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/amazonprime?primeCampaignId=accessWlpPrimeRedir",
+      "title": "Amazon.com: Amazon Prime",
+      "text": "Once your eligibility is confirmed, you can start enjoying the Prime benefits. If you don\u2019t qualify for Prime Access but are a 18-24 \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.683
+    },
+    {
+      "id": "E14",
+      "kind": "brand_ownership",
+      "url": "https://app.primevideo.com/home",
+      "title": "Prime Video : Get the app",
+      "text": "Watch movies and TV shows on the web at Amazon.com/primevideo or with the Prime Video app on your iOS and Android phone, \u2026",
+      "date": null,
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "t": 0.683
+    },
+    {
+      "id": "E15",
+      "kind": "creator_sponsors",
+      "url": "https://m.imdb.com/title/tt3315342",
+      "title": "Logan (2017) - IMDb",
+      "text": "Mar 3, 2017 \u00b7 Logan : Directed by James Mangold. With Hugh Jackman, Patrick Stewart, Dafne Keen, Boyd Holbrook. In a future \u2026",
+      "date": null,
+      "query": "\"Logan Paul\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.838
+    },
+    {
+      "id": "E16",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Logan_(film_character)",
+      "title": "Logan (film character) - Wikipedia",
+      "text": "James Howlett, more commonly referred to as Logan , is a superhero primarily portrayed by Hugh Jackman in 20th Century Fox 's X \u2026",
+      "date": null,
+      "query": "\"Logan Paul\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.838
+    },
+    {
+      "id": "E17",
+      "kind": "creator_sponsors",
+      "url": "https://www.rottentomatoes.com/m/logan_2017",
+      "title": "Logan (2017) - Rotten Tomatoes",
+      "text": "Discover reviews, ratings, and trailers for Logan (2017) on Rotten Tomatoes . Stay updated with critic and audience scores today!",
+      "date": null,
+      "query": "\"Logan Paul\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.839
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "Prime Hydration, LLC, styled \u201cPRIME\u201d, is an American brand of sports drinks, energy drinks, drink mixes and protein shakes owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji, who also promote the beverages.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "Prime Hydration, the sports drink, was announced in January 2022, and became available in limited numbers from June 2022. The drink then became more widely available in late 2022 and early 2023, and was followed by massive social media hype, causing limited availability in stores. Prime Hydration+ Sticks later followed, as well as Prime Energy cans. Sponsorship deals later followed with Arsenal F.C., FC Barcelona, Ultimate Fighting Championship and WWE, which have included limited edition bottle designs. Prime Protein was announced in January 2026.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "On January 4, 2022, YouTubers KSI and Logan Paul, with collectively more than 40 million YouTube subscribers and millions of followers on other platforms, announced on a live Instagram feed that they had founded a new drinks company known as Prime Hydration. Prime Hydration, LLC is affiliated with Congo Brands, co-owned by American businessmen Max Clemons and Trey Steiger.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "On January 6, 2022, Prime Hydration announced the drink would be available in the United States only through DrinkPrime.com. In March 2022, Prime announced a distribution deal with Target. In June 2022, Prime announced a distribution deal with Asda in the United Kingdom, though it would not commence for a few months. The product was launched in June 2022, it was originally shipped from the United States, and was later manufactured by Refresco. The initial flavours included Tropical Punch, Orange, Lemon Lime, Blue Raspberry and Grape.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In April 2024, Prime became the first center-ring mat sponsor of WWE, for which Paul performs, when it was revealed during the March 8, 2024, episode of SmackDown. Since WrestleMania XL, it sponsors all of WWE's premium live events. Since WrestleMania XL, a stand with a Prime bottle prop at ringside (dubbed the \"Hydration Station\") has been used during episodes of Raw and SmackDown (in addition to the livestreaming events).",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In 2024, the Food and Veterinary Service of Latvia suspended imports of Prime Hydration into the country as a result of discrepancies between the Latvian-language label and the original English-language label. It ordered the company to immediately address its compliance with labelling regulations recently .",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In January 2023, Prime Hydration announced a spin-off called Prime Energy, containing 200 mg of caffeine and shares several flavors with its sports drink counterpart. These energy drinks generated controversy due to their marketing campaign, which has been criticized for media hype associated with their high concentration of caffeine. Several countries, jurisdictions, and primary and secondary schools have banned or restricted the drink due to its caffeine content exceeding legal limits, or otherwise being deemed unsafe for children. Prime Energy, which contains elevated levels of caffeine, has been banned or restricted from minors in multiple countries due to regulations limiting caffeine content. The drink has also been banned in schools in several countries.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E25",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In June 2023, Prime Hydration launched officially in the country, kicking off in Salling Group supermarkets and Circle K convenience stores. For the product to be compliant and distributed in the country, the Prime Hydration product had been modified to not contain vitamin A, and the Prime Energy drinks were not subject to sale, as they were above the regulatory limit for caffeine.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E26",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+      "title": "Wikipedia: Prime (drink)",
+      "text": "In June 2023 in Norway, the brand and drink sparked controversy when creators Logan Paul and KSI visited Oslo as part of their European tour promoting the upcoming launch of the drink. The promotional event, which gathered more than 2,000 fans and was heavily advertised in social media, was criticized for the lack of security and organization, which led to 70 people needing medical attention due to heat and crowding. sales of both the Energy and Hydration variants were initially banned in 2023, but were both sold by import shops online or purchased from Sweden and then resold by consumers until authorities halted such sales in May 2023. Prime Hydration was initially barred from sales due to levels of vitamin A being above national regulations. In July 2023, a European variant was launched that adhered to European and Norwegian consumer standards and regulations. Prime Energy remained banned from sales as it contains 579 mg of caffeine per litre, which is above the Norwegian legal limit of 320 mg, but in 2024 a variant with reduced caffeine content became available in Norwegian stores.",
+      "date": "2026-12-10",
+      "query": "Prime Hydration brand company",
+      "t": 1.029
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "Logan Alexander Paul (born April 1, 1995) is an American influencer, professional wrestler, entrepreneur, boxer, singer and actor. He has over 23 million subscribers on his YouTube channel Logan Paul Vlogs and has ranked on the Forbes list for the highest-paid YouTube creators in 2017, 2018, and 2021. He is the co-founder of beverage company Prime and snack brand Lunchly. Paul has also run the Impaulsive podcast since November 2018, which has over four million YouTube subscribers. In December 2025, Paul was appointed General Partner of the venture capital firm Anti Fund, which was co-founded by his brother Jake Paul. As a wrestler, he has been signed to WWE since June 2022, where he performs on the Raw brand and is a member of The Vision stable. He is a former one-time WWE United States Champion and one-time World Tag Team Champion.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "Paul has been involved in several controversies, most notably in relation to a trip to Japan in December 2017, during which he visited the Aokigahara forest (a notorious suicide site), filmed himself finding the corpse of a suicide victim, and uploaded the footage to his YouTube channel. Others include his promotion of scams and failed ventures, including CryptoZoo\u2014in which he failed to compensate more than $1.5 million to investors despite promising to do so.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "Logan Alexander Paul was born on April 1, 1995, in Westlake, Ohio, a suburb of Cleveland. His mother is Pamela Ann Stepnick (n\u00e9e Meredith) and his father Gregory Allan Paul is a realtor. He claims Irish, Welsh, Jewish, French and German ancestry. He was raised in Westlake with his younger brother Jake (born 1997), who is also a media personality. Paul began creating videos for a YouTube channel called Zoosh when he was 10 years old. He attended Westlake High School, being named The Plain Dealer's All-Star football linebacker in 2012, and qualifying for the state-level Ohio High School Athletic Association 2013 Division I Wrestling Individual Championships.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "Paul rose to fame as a member on the Internet video sharing service Vine. In February 2014, he had over 3.1 million followers on various social media platforms. By April 2014, he had attained 105,000 Twitter followers, 361,000 Instagram followers, 31,000 likes on his Facebook page and about 150,000 subscribers to his YouTube channel. A YouTube compilation video of his Vine work garnered more than four million views the first week it was posted. In 2015 he was ranked as the 10th most influential figure on Vine, with his six-second videos earning him hundreds of thousands of dollars in advertising revenue. By that October, his Facebook videos alone had more than 300 million views. Logan refers to his following as the \"Logang\", a portmanteau of \"Logan\" and \"gang\".",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "His YouTube channel was known for his vlogs about his daily life which included pranks, comedy, controversy and drama. In 2017, Paul was estimated by Forbes magazine to be the fourth-highest paid YouTuber, earning at least $12.5m (\u00a39.3m). He also earned a significant amount from his Maverick clothing line. In 2018, Paul estimated that at one point he was documenting 90 per cent of his life on the internet.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "On December 31, 2017, Paul uploaded a vlog to his YouTube channel depicting the corpse of a recently-deceased man who had died by hanging himself in Aokigahara at the base of Mount Fuji in Japan, known as the \"suicide forest\" due to its infamy as a suicide site. Initially intended to be part three of his \"Tokyo Adventures\" series, Paul and his group had planned to camp in the woods, but in response to finding the corpse, decided to notify the authorities and cancel their plans. The video gained 6.3 million views within 24 hours of being uploaded. Paul's video depicting the corpse, whose face was censored, and his group's reactions to it, were criticized by celebrities and politicians. In addition, he was accused by other members of the YouTube community of being insensitive to suicide victims. He was also criticized for other misbehavior he was captured taking part in during the trip, including climbing onto a moving forklift truck at the Tsukiji fish market, removing his clothing on a crowded street and then proceeding to fight with one of his traveling companions, and throwing a giant Pok\u00e9 Ball plush toy at passing citizens, including an officer of the Tokyo Metropolitan Police Department. Several petitions were posted to Change.org urging YouTube to delete Paul's channel in light of the controversy, the largest of which received more than 720,000 signatures as of February 9, 2018.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "Metro-Goldwyn-Mayer postponed the release of the film Valley Girl, featuring Paul, following the controversies. On January 15, Paul was seen at LAX by reporters from TMZ. He said that he has learned a lot from his mistakes and believes he has been treated \"fairly\". When asked whether he deserves a second chance, Paul replied, \"Everyone deserves second chances, bro.\" In response, he donated $1 million to suicide prevention agencies, a quarter of which is going to the National Suicide Prevention Lifeline. In response to the controversy, Paul hired Mike Majlak, a former marketing manager at furniture company LoveSac, to \"make sure that no bad things happen\" and work with Logan to help improve his reputation. On February 4, Paul officially returned to his daily vlogs on YouTube after taking a 3-week-long hiatus. YouTube CEO Susan Wojcicki said on February 12 that Paul did not violate YouTube's three-strike policy and did not meet the criteria for being banned from the platform. In the wake of the controversy regarding the suicide video, Maverick Apparel, a brand for juniors and children, threatened Paul with legal action for giving his clothing line a similar name (\"Maverick by Logan Paul\"), believing shoppers are confusing their line with Paul's, resulting in a deep decline in sales.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E34",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "On November 20, 2018, the first episode of Paul's Impaulsive podcast was aired. In January 2019, Paul remarked on the podcast, \"What is it, male-only March? We're gonna attempt to go gay for just one month.\" He received widespread criticism for implying that being gay is a choice, with LGBTQ+ organization GLAAD responding to Paul's statement on Twitter, writing, \"That's not how it works, Logan Paul.\" In March 2019, Paul released what has been described as a mockumentary exploring the Flat Earth Theory. In the video, he interviewed many self-proclaimed \"Flat Earthers\", and spoke at the 2018 Flat Earth International Conference, which took place in Denver, Colorado. Logan Paul was sued by Planeless Pictures in December 2020 for the aforementioned 2017 incident in Aokigahara, when he posted a video including a recently deceased suicide victim. Planeless Pictures accused him of posting the video to escape a movie deal he had with them where he would star in, write, and produce their film Airplane Mode. They also claimed that the video led to Google suspending their contract with them, leaving them $3 million in debt.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E35",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "In September 2021, Paul released an NFT-based game called CryptoZoo, which was mocked for using stock images and was poorly received. In December 2022, YouTuber Coffeezilla released a docuseries exposing the game's lack of functionality despite substantial funding. Criticisms included marketing towards children and pre-launch cryptocurrency purchases by the team. Paul disputed these allegations, threatened legal action against Coffeezilla, and later deleted his response video. In January 2023, Paul apologized and promised a $1.3 million refund for NFT holders. By February 2023, Paul faced a class-action lawsuit from investors. A refund program began in January 2024, where Paul offered refunds to those agreeing not to sue, and he also filed a counter-claim against co-defendants. In June 2024, Paul decided to sue Coffeezilla for defamation, despite his earlier apologies. Coffeezilla responded that the lawsuit was filed in response to him asking Paul for a new investigation into Liquid Marketplace, a company co-owned by Paul and being accused of multi-layered fraud by Canadian authorities.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E36",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+      "title": "Wikipedia: Logan Paul",
+      "text": "Paul was criticized in January 2023 when his former pet pig, named \"Pearl\", was found abandoned by The Gentle Barn Sanctuary in California, USA. Rescuers said she was \"lucky to be alive\" after being diagnosed with a potentially life-threatening uterus infection, which they said has since healed. Despite facing online criticism, Paul denied any wrongdoing, stating that he responsibly re-homed the pig in 2021 when he moved to Puerto Rico, and that the pig was subsequently re-homed again unbeknownst to him at a later date. In August 2024, the BBC, wanting to cover Paul's cryptocurrency controversies, was asked to fly into Puerto Rico in the middle of Hurricane Ernesto, and instead of Paul turning up at his gym for the interview, a lookalike came instead. This was followed by a crowd which shouted abuse at the BBC. The BBC then received a letter from Paul's lawyer, who warned the BBC not to publish what they had found.",
+      "date": "2026-12-19",
+      "query": "Logan Paul",
+      "t": 1.06
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q115113002",
+      "title": "Wikidata: Prime",
+      "text": "Prime (beverage range created and marketed by Prime Hydration, LLC). owned by: Elie Bassil; owned by: Deji Olatunji; owned by: KSI",
+      "date": null,
+      "query": "Prime Hydration",
+      "t": 1.24
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Prime Hydration"
+      ]
+    },
+    {
+      "t": 0.416,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Logan Paul\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.376
+    },
+    {
+      "t": 0.546,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Logan Paul\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.497
+    },
+    {
+      "t": 0.553,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Logan Paul",
+      "n": 4,
+      "dt": 0.504
+    },
+    {
+      "t": 0.683,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Prime Hydration\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.632
+    },
+    {
+      "t": 0.752,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Logan Paul\" \"Prime Hydration\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.701
+    },
+    {
+      "t": 0.839,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Logan Paul\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.791
+    },
+    {
+      "t": 1.029,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Prime Hydration brand company",
+      "n": 9,
+      "dt": 0.977
+    },
+    {
+      "t": 1.06,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Logan Paul",
+      "n": 10,
+      "dt": 1.011
+    },
+    {
+      "t": 1.06,
+      "event": "hop1_done",
+      "evidence": 36
+    },
+    {
+      "t": 1.24,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Prime Hydration",
+      "n": 3,
+      "dt": 1.188
+    },
+    {
+      "t": 1.241,
+      "event": "hop2_done",
+      "evidence": 37
+    },
+    {
+      "t": 1.241,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Logan Paul",
+        "object": "Prime Hydration",
+        "entities": [
+          "Logan Paul",
+          "Prime Hydration"
+        ],
+        "summary": "Wikipedia states Logan Paul and KSI founded Prime Hydration and own it.",
+        "evidence_ids": [
+          "E20",
+          "E18"
+        ],
+        "evidence_quote": "announced on a live Instagram feed that they had founded a new drinks company known as Prime Hydration",
+        "dates": {
+          "start": "2022-01",
+          "end": null,
+          "as_of": "2026-12-10"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "owner",
+        "subject": "Logan Paul",
+        "object": "Prime Hydration",
+        "entities": [
+          "Logan Paul",
+          "Prime Hydration"
+        ],
+        "summary": "Wikipedia lists Prime as owned by Congo LLC and Logan Paul and KSI, who also promote the beverages.",
+        "evidence_ids": [
+          "E18"
+        ],
+        "evidence_quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji, who also promote the beverages",
+        "dates": {
+          "start": "2022",
+          "end": null,
+          "as_of": "2026-12-10"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "paid_sponsorship",
+        "subject": "Prime Hydration",
+        "object": "WWE",
+        "entities": [
+          "Prime Hydration",
+          "WWE"
+        ],
+        "summary": "Prime became the first center-ring mat sponsor of WWE, for which Paul performs.",
+        "evidence_ids": [
+          "E22"
+        ],
+        "evidence_quote": "Prime became the first center-ring mat sponsor of WWE, for which Paul performs",
+        "dates": {
+          "start": "2024-04",
+          "end": null,
+          "as_of": "2026-12-10"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F4",
+        "relationship": "regulatory_action",
+        "subject": "Prime Hydration",
+        "object": "Food and Veterinary Service of Latvia",
+        "entities": [
+          "Prime Hydration",
+          "Food and Veterinary Service of Latvia"
+        ],
+        "summary": "Latvia's food service suspended Prime imports in 2024 over label discrepancies.",
+        "evidence_ids": [
+          "E23"
+        ],
+        "evidence_quote": "the Food and Veterinary Service of Latvia suspended imports of Prime Hydration into the country",
+        "dates": {
+          "start": "2024",
+          "end": null,
+          "as_of": "2026-12-10"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Prime_(drink)",
+            "title": "Wikipedia: Prime (drink)",
+            "date": "2026-12-10",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F5",
+        "relationship": "cofounder",
+        "subject": "Logan Paul",
+        "object": "Lunchly",
+        "entities": [
+          "Logan Paul",
+          "Lunchly"
+        ],
+        "summary": "Wikipedia says Paul co-founded the snack brand Lunchly.",
+        "evidence_ids": [
+          "E27"
+        ],
+        "evidence_quote": "He is the co-founder of beverage company Prime and snack brand Lunchly.",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Logan_Paul",
+            "title": "Wikipedia: Logan Paul",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Logan Paul and KSI founded Prime Hydration and own it along with Congo LLC [F1][F2]. The same article says Prime sponsors WWE, where Paul performs [F3]. Wikipedia also records that Latvia suspended imports of Prime in 2024 over labeling discrepancies [F4].",
+    "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for ownership, sponsorship and regulatory ties; Wikidata did not list Logan Paul as a Prime owner and SEC hits only matched the name without readable contents.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

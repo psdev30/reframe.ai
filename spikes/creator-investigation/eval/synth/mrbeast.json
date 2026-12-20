@@ -1,0 +1,157 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "entities": [
+    "MrBeast",
+    "Feastables"
+   ],
+   "summary": "Wikidata lists Feastables as owned and founded by MrBeast.",
+   "evidence_ids": [
+    "E40"
+   ],
+   "evidence_quote": "owned by: MrBeast; founded by: MrBeast; founded by: Jim Murray",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "cofounder",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "entities": [
+    "MrBeast",
+    "Feastables"
+   ],
+   "summary": "Wikipedia says Feastables is a brand created by MrBeast, and Jim Murray became co-founder and CEO.",
+   "evidence_ids": [
+    "E17",
+    "E18"
+   ],
+   "evidence_quote": "Feastables Inc. is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast.",
+   "dates": {
+    "start": "2021-07",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "owner",
+   "subject": "MrBeast",
+   "object": "Beast Industries",
+   "entities": [
+    "MrBeast",
+    "Beast Industries"
+   ],
+   "summary": "Wikipedia says MrBeast founded Beast Industries, a conglomerate that holds Feastables, Lunchly and other brands.",
+   "evidence_ids": [
+    "E26"
+   ],
+   "evidence_quote": "He is the founder of Beast Industries, a conglomerate that holds various media channels, MrBeast Burger, Feastables, Lunchly, and more.",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F4",
+   "relationship": "other",
+   "subject": "MrBeast",
+   "object": "Feastables",
+   "entities": [
+    "MrBeast",
+    "Feastables"
+   ],
+   "summary": "The post caption contains the disclosure marker #ad.",
+   "evidence_ids": [
+    "E1"
+   ],
+   "evidence_quote": "Caption contains disclosure marker: #ad",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-01"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F5",
+   "relationship": "paid_sponsorship",
+   "subject": "Feastables",
+   "object": "Charlotte Hornets",
+   "entities": [
+    "Feastables",
+    "Charlotte Hornets"
+   ],
+   "summary": "Feastables was the Charlotte Hornets' jersey patch sponsor for 2023-24; Wikipedia says this partnership has ended.",
+   "evidence_ids": [
+    "E22"
+   ],
+   "evidence_quote": "This partnership has since ended.",
+   "dates": {
+    "start": "2023-10",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "no",
+   "supports": []
+  },
+  {
+   "id": "F6",
+   "relationship": "equity_investor",
+   "subject": "MrBeast",
+   "object": "Current",
+   "entities": [
+    "MrBeast",
+    "Current"
+   ],
+   "summary": "MrBeast announced a sponsorship with Current in which he took an ownership stake.",
+   "evidence_ids": [
+    "E35"
+   ],
+   "evidence_quote": "marking the first time he took an ownership stake as part of a sponsorship deal",
+   "dates": {
+    "start": "2021-04",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "The post's caption includes the disclosure marker #ad [F4]. Wikipedia and Wikidata list MrBeast as the creator and owner of Feastables, with Jim Murray as co-founder and CEO [F1][F2]. Feastables is held by Beast Industries, which MrBeast founded [F3].",
+ "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for the creator's ties and any regulatory actions on Feastables; no regulatory action was found, and SEC hits matched only the name without readable contents."
+}

@@ -1,0 +1,381 @@
+{
+  "input": {
+    "handle": "lexfridman",
+    "name": "Lex Fridman",
+    "brands": [
+      "Eight Sleep"
+    ],
+    "caption": "Sleep and AI",
+    "transcript": "This episode is brought to you by Eight Sleep, check out their Pod.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Eight Sleep"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.892,
+    "hop2_done": 1.368,
+    "fast_done": 1.368,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "regulatory",
+      "url": "https://www.lex18.com/",
+      "title": "LEX 18 News: Lexington Kentucky Breaking News, Weather, Sports | WLEX-TV",
+      "text": "WLEX Lex 18 News brings you breaking and developing city news, weather, traffic and sports coverage from the Lexington metro \u2026 Read more",
+      "date": null,
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.514
+    },
+    {
+      "id": "E2",
+      "kind": "regulatory",
+      "url": "https://wingspan-dev.infosysapps.com/web/en/login",
+      "title": "Login | Lex",
+      "text": "Cloud-first and mobile-first solution that enables organizations to focus on training their talent of today, to be ready for tomorrow.",
+      "date": null,
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.514
+    },
+    {
+      "id": "E3",
+      "kind": "regulatory",
+      "url": "https://lex.infosysapps.com/web/en/login",
+      "title": "Wingspan",
+      "text": "Cloud-first and mobile-first solution that enables organizations to focus on training their talent of today, to be ready for tomorrow.",
+      "date": null,
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.514
+    },
+    {
+      "id": "E4",
+      "kind": "regulatory",
+      "url": "https://www.kentucky.com/",
+      "title": "Lexington KY Breaking News & Sports | Lexington Herald Leader",
+      "text": "Read today's latest news headlines from Lexington, Kentucky and Fayette County. Follow politics, sports, local business, crime and \u2026 Read more",
+      "date": null,
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.514
+    },
+    {
+      "id": "E5",
+      "kind": "regulatory",
+      "url": "https://en.m.wikipedia.org/wiki/Lex",
+      "title": "Lex - Wikipedia",
+      "text": "Look up lex or Lex in Wiktionary, the free dictionary. This disambiguation page lists articles associated with the title Lex. If an internal \u2026 Read more",
+      "date": null,
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.514
+    },
+    {
+      "id": "E6",
+      "kind": "brand_ownership",
+      "url": "https://en.wikipedia.org/wiki/8",
+      "title": "8 - Wikipedia",
+      "text": "8 (eight) is the natural number following 7 and preceding 9.",
+      "date": null,
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "t": 0.597
+    },
+    {
+      "id": "E7",
+      "kind": "brand_ownership",
+      "url": "https://www.merriam-webster.com/dictionary/eight",
+      "title": "EIGHT Definition & Meaning - Merriam-Webster",
+      "text": "Nov 9, 2026 \u00b7 The meaning of EIGHT is a number that is one more than seven. How to use eight in a sentence.",
+      "date": null,
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "t": 0.597
+    },
+    {
+      "id": "E8",
+      "kind": "brand_ownership",
+      "url": "https://simple.wikipedia.org/wiki/8_(number)",
+      "title": "8 (number) - Simple English Wikipedia , the free encyclopedia",
+      "text": "The number eight is a natural number that comes after the number seven, before the number nine, and two before ten. In Roman \u2026 Read more",
+      "date": null,
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "t": 0.597
+    },
+    {
+      "id": "E9",
+      "kind": "brand_ownership",
+      "url": "https://en.wikipedia.org/wiki/8_(disambiguation)",
+      "title": "8 (disambiguation) - Wikipedia",
+      "text": "8 is a number, numeral, and glyph. 8 or eight may also refer to: This disambiguation page lists articles associated with the same \u2026 Read more",
+      "date": null,
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "t": 0.597
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://number.academy/8",
+      "title": "Number 8 facts",
+      "text": "8 eyes has the spider. Pok\u00e9mon Wartortle (Kam\u0113ru, Kameil) is a Pok\u00e9mon number # 008 of the National Pok\u00e9dex. Wartortle is a \u2026 Read more",
+      "date": null,
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "t": 0.597
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Alexei \"Lex\" Fridman (; born 15 August 1983) is an American computer scientist and podcaster. Since 2018, he has hosted the Lex Fridman Podcast, where he interviews notable figures from various fields such as science, technology, sports, the arts, and politics.",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 0.85
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Fridman rose to prominence in 2019 after Elon Musk praised a study Fridman authored at MIT, which concluded that drivers remained focused while using Tesla's semi-autonomous driving system. The study was not peer-reviewed and was criticized by AI experts. That year Fridman transitioned to an unpaid role at MIT AgeLab, and since 2022 has worked as a research scientist at the MIT Laboratory for Information and Decision Systems (LIDS). As of February 2024, Fridman lives in Texas and is employed at MIT.",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 0.85
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "When he was about 11, soon after the collapse of the Soviet Union, Fridman's family moved from Russia to the Chicago area. He attended Neuqua Valley High School in Naperville, Illinois. He then went on to obtain B.S. and M.S. degrees in computer science at Drexel University in 2010, and completed his Ph.D. in electrical and computer engineering at Drexel in 2014. His doctoral dissertation, Learning of Identity from Behavioral Biometrics for Active Authentication, was completed under the advisement of engineering educators Moshe Kam and Steven Weber and sought to \"investigate the problem of active authentication on desktop computers and mobile devices\".",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 0.85
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Following the publication of the study, he left AgeLab and took up an unpaid role in MIT's Department of Aeronautics and Astronautics. As of 2022, he is a research scientist at the MIT Laboratory for Information and Decision Systems (LIDS). By 2024, Fridman was living in Texas but was still paid by MIT and was on campus \"regularly\". He remains at LIDS, and until December 2025 conducted research for the Center for Complex Engineering Systems, a collaboration between MIT and King Abdulaziz City for Science and Technology (KACST).",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 0.85
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Nathan J. Robinson of Current Affairs wrote, \"Fridman is not an idealogue [sic] and seems genuine in his desire to empathetically understand leftists (he has also interviewed Richard Wolff, Steve Keen, and Noam Chomsky) and to be fair to all sides, he has hosted a debate between 'skeptical environmentalist' Bj\u00f8rn Lomborg and climate journalist Andrew Revkin. But as with [Joe] Rogan, it is hard to avoid noticing a certain lack of balance. There are far more right-leaning 'intellectual dark web' types than leftists [...].\" Robinson added that \"the Fridman podcast is an excellent way to see how the posture of neutrality actually fails to adequately challenge falsehoods and toxic beliefs.\"",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 0.85
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "Spring Air Company is a mattress company based in the United States. It was founded in Chicago in 1926 when Francis Karr patented a mattress design with free-end coils. Because of the heavy weight, high transportation costs, and low value per unit weight of mattresses, they are often manufactured locally. The company is thus a licensing organization, with local licensees manufacturing the mattresses under a common name for national marketing. Like a cooperative, the licensees own the Spring Air name. Spring Air has factories across the world.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "As of 2006, it is the fourth largest US brand of mattresses (behind Sealy, Serta, and Simmons). It is based in Elk Grove Village, Illinois.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "In 2007 The Spring Air Company merged with Consolidated Bedding, Inc. of Tampa, FL, Spring Air's largest licensee and simultaneously acquired six other Spring Air licensees operating eight mattress manufacturing facilities in the United States. The unified Company will employ 1,150 employees in 14 locations, including its headquarters facility that will remain in the Chicago area. The merger will solidify Spring Air's position as the leading value \"S\" brand on every retail floor. The acquired manufacturing facilities are in: Atlanta, GA; Birmingham, AL; Chelsea, MA (Boston); Denver, CO; Phoenix, AZ; St. Louis, MO; Salt Lake City, UT; and Lacey, WA (Seattle). They will join Consolidated Bedding's existing facilities in: Columbus, OH; Carrollton, TX (Dallas); City of Industry, CA (Los Angeles); New Brunswick, NJ; and Tampa, FL.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "H.I.G. Capital LLC, a private equity investment firm with more than",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "$4 billion of equity capital under management, provided the equity funding for the",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "In May 2009 the company that owned the Spring Air name - Consolidated Bedding - went bankrupt.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "In May 2009 Spring Air abruptly ceased operations and in June emerged under new ownership and management as SAI (Spring Air International). Spring Air was repurchased by one of its original owners Edward Bates. Today Spring Air has expanded its presence around the world adding over 15 new facilities globally.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 1.368
+    }
+  ],
+  "events": [
+    {
+      "t": 0.052,
+      "event": "brands",
+      "brands": [
+        "Eight Sleep"
+      ]
+    },
+    {
+      "t": 0.514,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.463
+    },
+    {
+      "t": 0.563,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.512
+    },
+    {
+      "t": 0.596,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.542
+    },
+    {
+      "t": 0.597,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.543
+    },
+    {
+      "t": 0.769,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Lex Fridman",
+      "n": 0,
+      "dt": 0.717
+    },
+    {
+      "t": 0.85,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Lex Fridman",
+      "n": 5,
+      "dt": 0.799
+    },
+    {
+      "t": 0.892,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.85
+    },
+    {
+      "t": 0.892,
+      "event": "hop1_done",
+      "evidence": 15
+    },
+    {
+      "t": 1.001,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Eight Sleep",
+      "n": 0,
+      "dt": 0.947
+    },
+    {
+      "t": 1.368,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Eight Sleep brand company",
+      "n": 7,
+      "dt": 1.313
+    },
+    {
+      "t": 1.368,
+      "event": "hop2_done",
+      "evidence": 22
+    },
+    {
+      "t": 1.368,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [],
+    "dropped": [],
+    "explanation": "Nothing documenting a financial tie between Lex Fridman and Eight Sleep was found in the retrieved sources.",
+    "not_found": "Checked for Eight Sleep ownership, sponsorship, or investment ties; the retrieved evidence contained nothing on Eight Sleep.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": [
+        "Nothing documenting a financial tie between Lex Fridman and Eight Sleep was found in the retrieved sources."
+      ]
+    }
+  }
+}

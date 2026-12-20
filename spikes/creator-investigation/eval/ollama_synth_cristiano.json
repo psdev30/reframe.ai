@@ -1,0 +1,15 @@
+{
+ "h": "cristiano",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial relationship between Cristiano Ronaldo and Nike was found in the provided evidence [F1].",
+  "not_found": "A direct tie (owner, equity investor, paid sponsorship, etc.) between the creator and the brand Nike was not explicitly stated in any cited evidence item.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

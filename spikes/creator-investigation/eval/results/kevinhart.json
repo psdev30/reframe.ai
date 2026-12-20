@@ -1,0 +1,478 @@
+{
+  "input": {
+    "handle": "kevinhart",
+    "name": "Kevin Hart",
+    "brands": [
+      "Hartbeat"
+    ],
+    "caption": "Hartbeat new Laugh Out Loud show",
+    "transcript": "My company Hartbeat makes comedy you can watch anywhere.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Hartbeat"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.845,
+    "hop2_done": 0.976,
+    "fast_done": 0.976,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/",
+      "title": "Amazon .com. Spend less. Smile more.",
+      "text": "Enjoy low prices and great deals on the largest selection of everyday essentials and other products, including fashion, home, beauty, \u2026",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 0.39
+    },
+    {
+      "id": "E2",
+      "kind": "brand_ownership",
+      "url": "https://www.amazon.com/gp/css/homepage.html",
+      "title": "Amazon .com",
+      "text": "Amazon.com",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 0.39
+    },
+    {
+      "id": "E3",
+      "kind": "brand_ownership",
+      "url": "https://en.wikipedia.org/wiki/Amazon_(company)",
+      "title": "Amazon (company ) - Wikipedia",
+      "text": "Amazon.com, Inc.[5] (doing business as Amazon) [a] is an American multinational conglomerate engaged in e-commerce, retail, \u2026",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 0.39
+    },
+    {
+      "id": "E4",
+      "kind": "brand_ownership",
+      "url": "https://www.aboutamazon.com/about-us",
+      "title": "About Amazon : Mission, businesses, and innovation",
+      "text": "Learn about Amazon\u2019s mission, businesses, leadership, employees, and innovations across shopping, AWS, AI, entertainment, \u2026",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 0.39
+    },
+    {
+      "id": "E5",
+      "kind": "brand_ownership",
+      "url": "https://www.history.com/this-day-in-history/july-5/amazon-is-founded-by-jeff-bezos",
+      "title": "Amazon is founded by Jeff Bezos | July 5, 1994 | HISTORY",
+      "text": "Jun 26, 2024 \u00b7 Bezos later changes the name to Amazon, and his site grows to become a global retail behemoth, an online \u2026",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 0.39
+    },
+    {
+      "id": "E6",
+      "kind": "creator_brand",
+      "url": "https://en.m.wikipedia.org/wiki/Kevin",
+      "title": "Kevin - Wikipedia",
+      "text": "Kevin is the anglicized form of the Irish masculine given name Caoimh\u00edn (Irish pronunciation: [\u02c8ki\u02d0v\u02b2i\u02d0n\u02b2]; Middle Irish: Caoimhgh\u00edn \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.45
+    },
+    {
+      "id": "E7",
+      "kind": "creator_brand",
+      "url": "https://m.imdb.com/title/tt32499838/",
+      "title": "Kevin (TV Series 2026) - IMDb",
+      "text": "Kevin: Created by Aubrey Plaza, Joe Wengert. With Jason Schwartzman, Amy Sedaris, Aparna Nancherla, Gil Ozeri. A life-long \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.45
+    },
+    {
+      "id": "E8",
+      "kind": "creator_brand",
+      "url": "https://www.youtube.com/@Kevin-Gabor",
+      "title": "K3VIN_G - YouTube",
+      "text": "SUBSCRIBE - GOAL: PLAY BUTTONKEVIN \"K3VIN_G\" GABOR brings to life the journey through adulthood while dealing with \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.45
+    },
+    {
+      "id": "E9",
+      "kind": "creator_brand",
+      "url": "https://en.m.wikipedia.org/wiki/Kevin_(TV_Series)",
+      "title": "Kevin (TV series) - Wikipedia",
+      "text": "Kevin is an American adult animated sitcom created by Joe Wengert and Aubrey Plaza for Amazon Prime Video. The show depicts \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.45
+    },
+    {
+      "id": "E10",
+      "kind": "creator_brand",
+      "url": "https://www.primevideo.com/detail/0OO8PF39MZSOG86MYL5MVJAJDN/",
+      "title": "Prime Video: Kevin",
+      "text": "After the unexpected break-up of his human owners, lovable and neurotic housecat Kevin (played by Jason Schwartzman) moves \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "t": 0.45
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390026035613/ea028334301ex99-5.htm",
+      "title": "SEC EDGAR 40-F/A Titan Mining Corp (TII) (CIK 0001791703)",
+      "text": "SEC filing (form 40-F/A, filed 2026-03-27) by Titan Mining Corp (TII) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-03-27",
+      "query": "Kevin Hart",
+      "t": 0.506
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390026007403/ea027384902ex99-1_titan.htm",
+      "title": "SEC EDGAR 6-K Titan Mining Corp (TII) (CIK 0001791703)",
+      "text": "SEC filing (form 6-K, filed 2026-01-26) by Titan Mining Corp (TII) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-01-26",
+      "query": "Kevin Hart",
+      "t": 0.506
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390026031504/ea028155701ex99-5.htm",
+      "title": "SEC EDGAR 40-F Titan Mining Corp (TII) (CIK 0001791703)",
+      "text": "SEC filing (form 40-F, filed 2026-03-19) by Titan Mining Corp (TII) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-03-19",
+      "query": "Kevin Hart",
+      "t": 0.506
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390025109899/ea026065501ex99-67_titan.htm",
+      "title": "SEC EDGAR 40FR12B Titan Mining Corp (TII, TIMCD) (CIK 0001791703)",
+      "text": "SEC filing (form 40FR12B, filed 2025-11-13) by Titan Mining Corp (TII, TIMCD) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-11-13",
+      "query": "Kevin Hart",
+      "t": 0.506
+    },
+    {
+      "id": "E15",
+      "kind": "regulatory",
+      "url": "https://m.imdb.com/title/tt32499838/",
+      "title": "Kevin (TV Series 2026) - IMDb",
+      "text": "Kevin : Created by Aubrey Plaza, Joe Wengert. With Jason Schwartzman, Amy Sedaris, Aparna Nancherla, Gil Ozeri. A life-long \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.547
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Kevin Darnell Hart (born July 6, 1979) is an American comedian and actor. After winning several stand-up comedy competitions, Hart had his first breakthrough when Judd Apatow cast him in a recurring role on the TV series Undeclared (2001). Hart's comedic reputation continued to grow with the release of his first stand-up album I'm a Grown Little Man (2009). He has since released four more comedy albums: Seriously Funny (2010), Laugh at My Pain (2011), Let Me Explain (2013), and What Now? (2016).",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "As an actor, Hart has had roles in films such as Paper Soldiers (2002), Scary Movie 3 (2003), Soul Plane (2004), In the Mix (2005), Little Fockers (2010), Think Like a Man (2012), Grudge Match (2013), Ride Along (2014), About Last Night (2014), Get Hard (2015), Central Intelligence (2016), The Secret Life of Pets film franchise (2016\u20132019), Ride Along 2 (2016), Captain Underpants: The First Epic Movie (2017), the Jumanji film franchise (2017\u2013present), and Night School (2018). He also created and starred as a fictionalized version of himself in Real Husbands of Hollywood (2013\u20132016). In 2017, he launched the Laugh Out Loud Network, a subscription video streaming service in partnership with Lionsgate.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Kevin Darnell Hart was born in Philadelphia on July 6, 1979, to Nancy Hart (died 2007) and Henry Robert Witherspoon (died 2022). He has an older brother named Robert. He was raised in a single-parent household by his mother, who worked as a systems analyst for the Office of Student Registration and Financial Services at the University of Pennsylvania. His father was a cocaine addict who was in and out of jail throughout most of Hart's childhood, prompting Hart to use humor as a way to cope with his troubled family life. His relationship with his father improved after his father recovered from his addiction. He would also later talk about his mother in his stand-up routine, portraying her as a loving yet intimidating woman.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Hart's first stand-up performance took place at The Laff House in his native Philadelphia under the name of Lil Kev, which did not go well. His career suffered a slow start and he was booed offstage several times, once even having a piece of chicken thrown at him. After those initial unsuccessful shows, he began entering comedy competitions throughout Massachusetts, with audience receptions eventually improving. It took time for Hart to develop a unique comedic style. After an early period of attempting to imitate comedians like Chris Tucker, he found his own rhythm by delving into his insecurities and life experiences. He said: \"Because of what I do, it has to be an open book. But right now, this is a book that is being written.\"",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Hart had a guest appearance in the 2002 sitcom, Undeclared. He made his film debut in the 2002 film Paper Soldiers. Hart then had other film roles such as the Scary Movie franchise, Soul Plane, The 40-Year-Old Virgin, Death at a Funeral and Little Fockers. He turned down a role in the 2008 film Tropic Thunder because the character is gay, citing his own \"insecurities\".",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "He played Doug in the film The Five-Year Engagement (2012) and appeared in Think Like a Man which was a box office success. He also appeared in the sequel. He had a cameo as himself in This Is the End. In 2013, Hart played a boxing promoter in Grudge Match and appeared in Exit Strategy as Mannequin Head Man. He also appeared in 35 and Ticking. In 2013, Hart co-created Real Husbands of Hollywood with Chris Spencer. The show follows Hart along with other married celebrities (each playing a comical fictionalized version of themselves) within the series including: Boris Kodjoe, Nelly, Duane Martin, J. B. Smoove, Nick Cannon and Robin Thicke. Thicke did not return for the second season due to his music career, though Hart has stated that the door is open for him to return. The series is filmed in a style similar to Bravo's The Real Housewives. Episodes often hinge on the \"real\" Hart's desperately unsuccessful attempts to climb Hollywood's celebrity social ladder (which always backfire in humiliating ways), and the character's barely-hidden envy of his more successful celebrity friends. A sneak peek was shown as a segment during the 2012 BET Awards and the official promo was released in October 2012.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "In 2014, Hart starred as Ben in Ride Along, opposite Ice Cube. The film received generally negative reviews from critics, but was a major box office success. Hart returned in the sequel, Ride Along 2, which was released in 2016. In 2015, Hart starred in the films Get Hard with Will Ferrell and The Wedding Ringer. In 2016, he starred in Central Intelligence with Dwayne Johnson and the animated The Secret Life of Pets. In 2017, he starred in Captain Underpants: The First Epic Movie (in a voice role), and Jumanji: Welcome to the Jungle with Jack Black, Karen Gillan, and reteaming again with Johnson. He earned an estimated $32.5 million in 2017. In 2018, he produced his first film under his production company HartBeat Productions, Night School. In October 2018, his production company announced that he signed a first-look deal with Nickelodeon. Under the deal, Hart and his HartBeat Productions banner will develop and produce live-action, scripted kids content for the network. Hart also has a first-look film deal with Universal Studios. In 2019, Hart's film The Upside, his first headlining role in a drama, was theatrically released. It also starred Bryan Cranston and Nicole Kidman. Hart also reprised his role of Snowball in the sequel The Secret Life of Pets 2, and Franklin Finbar in Jumanji: The Next Level. In 2021, Hart starred in Fatherhood, a drama about a man whose wife dies shortly after childbirth, leaving him to raise their daughter on his own. It premiered on Netflix on Ju",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "In July 2020, his series Die Hart premiered on Quibi on July 20 and had a strong first weekend. In March 2023, Roku and Hart's multi-platform comedy brand Laugh Out Loud debuted the series' second season on The Roku Channel. In addition to returning to his starring role, Hart executive produced the second season; Laugh Out Loud CEO and Hart's longtime business partner, Jeff Clanagan, served as a producer on the project. Hart signed a first look deal with Netflix in January 2021. He later played Arnold Drummond in the Diff'rent Strokes portion of the third edition of Live in Front of a Studio Audience. In 2022, Hart starred alongside Mark Wahlberg in the comedy film, Me Time. The film shows how Sonny (Hart) experiences a wild journey with his friend after finding a much-longed-for free weekend. In January 2024, Hart starred (alongside \u00darsula Corber\u00f3 from Money Heist and Vincent D'Onofrio) as a master thief in the Netflix comedy heist film Lift, directed by F. Gary Gray. A month later, he competed in season eleven of The Masked Singer as \"Book\". He purposely unmasked himself in the season eleven premiere as part of a prank on host Nick Cannon.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "In 2017, Hart founded Laugh Out Loud (LOL), a global media and production company to provide opportunities for top comedic talent of all ethnicities worldwide. Originally partnered with Lionsgate, Hart became majority owner in 2019 after buying out most of Lionsgate's stake. LOL spans the full range of media channels, including digital, audio, linear and experiential, with four divisions: LOL Network, LOL Studios, LOL Audio and LOL X!",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Hart has aggressively expanded LOL's reach since its founding, securing partnership deals with PlutoTV, Roku, Snap, Facebook, Peacock, and YouTube. In 2020, he extended his company's agreement with SiriusXM. LOL has won numerous accolades, including nominations and awards from the Producers Guild of America, Critics' Choice Movie Awards, Realscreen, Streamy, and Webby.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 0.845
+    }
+  ],
+  "events": [
+    {
+      "t": 0.053,
+      "event": "brands",
+      "brands": [
+        "Hartbeat"
+      ]
+    },
+    {
+      "t": 0.39,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.335
+    },
+    {
+      "t": 0.45,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.396
+    },
+    {
+      "t": 0.506,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kevin Hart",
+      "n": 4,
+      "dt": 0.453
+    },
+    {
+      "t": 0.541,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.489
+    },
+    {
+      "t": 0.547,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.495
+    },
+    {
+      "t": 0.583,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.54
+    },
+    {
+      "t": 0.845,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Kevin Hart",
+      "n": 10,
+      "dt": 0.793
+    },
+    {
+      "t": 0.845,
+      "event": "hop1_done",
+      "evidence": 25
+    },
+    {
+      "t": 0.966,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Hartbeat brand company",
+      "n": 10,
+      "dt": 0.911
+    },
+    {
+      "t": 0.976,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Hartbeat",
+      "n": 0,
+      "dt": 0.921
+    },
+    {
+      "t": 0.976,
+      "event": "hop2_done",
+      "evidence": 25
+    },
+    {
+      "t": 0.976,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Kevin Hart",
+        "object": "Laugh Out Loud",
+        "entities": [
+          "Kevin Hart",
+          "Laugh Out Loud"
+        ],
+        "summary": "Hart founded Laugh Out Loud in 2017 and became majority owner in 2019 after buying out most of Lionsgate's stake.",
+        "evidence_ids": [
+          "E24"
+        ],
+        "evidence_quote": "Hart became majority owner in 2019 after buying out most of Lionsgate's stake.",
+        "dates": {
+          "start": "2017",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+            "title": "Wikipedia: Kevin Hart",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "Laugh Out Loud",
+        "object": "SiriusXM",
+        "entities": [
+          "Laugh Out Loud",
+          "SiriusXM"
+        ],
+        "summary": "Hart extended his company's agreement with SiriusXM in 2020.",
+        "evidence_ids": [
+          "E25"
+        ],
+        "evidence_quote": "In 2020, he extended his company's agreement with SiriusXM.",
+        "dates": {
+          "start": "2020",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+            "title": "Wikipedia: Kevin Hart",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Kevin Hart is documented as the founder and majority owner of Laugh Out Loud, the media company whose show this post mentions [F1]. His company also has a documented agreement with SiriusXM [F2].",
+    "not_found": "Checked for sources on Hartbeat ownership or sponsorship; none were retrieved.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Kevin Hart",
+   "object": "Laugh Out Loud",
+   "entities": [
+    "Kevin Hart",
+    "Laugh Out Loud"
+   ],
+   "summary": "Hart founded Laugh Out Loud in 2017 and became majority owner in 2019 after buying out most of Lionsgate's stake.",
+   "evidence_ids": [
+    "E24"
+   ],
+   "evidence_quote": "Hart became majority owner in 2019 after buying out most of Lionsgate's stake.",
+   "dates": {
+    "start": "2017",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "Laugh Out Loud",
+   "object": "SiriusXM",
+   "entities": [
+    "Laugh Out Loud",
+    "SiriusXM"
+   ],
+   "summary": "Hart extended his company's agreement with SiriusXM in 2020.",
+   "evidence_ids": [
+    "E25"
+   ],
+   "evidence_quote": "In 2020, he extended his company's agreement with SiriusXM.",
+   "dates": {
+    "start": "2020",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Kevin Hart is documented as the founder and majority owner of Laugh Out Loud, the media company whose show this post mentions [F1]. His company also has a documented agreement with SiriusXM [F2].",
+ "not_found": "Checked for sources on Hartbeat ownership or sponsorship; none were retrieved."
+}

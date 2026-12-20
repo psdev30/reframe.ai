@@ -1,0 +1,82 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Gwyneth Paltrow",
+   "object": "Goop",
+   "entities": [
+    "Gwyneth Paltrow",
+    "Goop"
+   ],
+   "summary": "Wikipedia says Paltrow is the founder and CEO of the lifestyle company Goop.",
+   "evidence_ids": [
+    "E17",
+    "E25"
+   ],
+   "evidence_quote": "She is the founder and CEO of the lifestyle company Goop",
+   "dates": {
+    "start": "2008",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "regulatory_action",
+   "subject": "California Consumer Protection Office",
+   "object": "Goop",
+   "entities": [
+    "California Consumer Protection Office",
+    "Goop"
+   ],
+   "summary": "Wikipedia says California consumer-protection officials sued Goop for false advertising over health claims, and Goop settled out of court.",
+   "evidence_ids": [
+    "E26"
+   ],
+   "evidence_quote": "California officials from the Consumer Protection Office have sued Goop for false advertising",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "brand_ambassador",
+   "subject": "Gwyneth Paltrow",
+   "object": "Est\u00e9e Lauder Companies",
+   "entities": [
+    "Gwyneth Paltrow",
+    "Est\u00e9e Lauder Companies"
+   ],
+   "summary": "Wikipedia says that in 2005 Paltrow became a \"face\" of Est\u00e9e Lauder Companies.",
+   "evidence_ids": [
+    "E17"
+   ],
+   "evidence_quote": "In 2005, Paltrow became a \"face\" of Est\u00e9e Lauder Companies",
+   "dates": {
+    "start": "2005",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia describes Paltrow as the founder and CEO of Goop [F1]. It also reports that California consumer-protection officials sued Goop for false advertising over health claims, and that Goop settled out of court [F2]. Separately, she became a face of Est\u00e9e Lauder Companies in 2005 [F3].",
+ "not_found": "Checked for Paltrow's ownership percentage in Goop and for any current sponsorship tied to this post; none was stated in the retrieved sources."
+}

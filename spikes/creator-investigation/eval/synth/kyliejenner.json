@@ -1,0 +1,83 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Kylie Jenner",
+   "object": "Kylie Cosmetics",
+   "entities": [
+    "Kylie Jenner",
+    "Kylie Cosmetics"
+   ],
+   "summary": "Jenner is described as founder and owner of Kylie Cosmetics.",
+   "evidence_ids": [
+    "E20",
+    "E10"
+   ],
+   "evidence_quote": "She is the founder and owner of the cosmetics company Kylie Cosmetics.",
+   "dates": {
+    "start": "2014",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "parent_company",
+   "subject": "Kylie Cosmetics",
+   "object": "Coty",
+   "entities": [
+    "Kylie Cosmetics",
+    "Coty"
+   ],
+   "summary": "Coty bought a 51% controlling stake in Kylie Cosmetics in November 2019 for $600 million.",
+   "evidence_ids": [
+    "E11",
+    "E30"
+   ],
+   "evidence_quote": "Coty bought a 51% controlling stake in the company for $600 million in November 2019",
+   "dates": {
+    "start": "2019-11",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "other",
+   "subject": "Kylie Jenner",
+   "object": "Lemme",
+   "entities": [
+    "Kylie Jenner",
+    "Lemme"
+   ],
+   "summary": "In February 2026 Jenner collaborated with Kourtney Kardashian Barker's wellness brand Lemme on a gummy supplement.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "In February 2026, Jenner collaborated with Kourtney Kardashian Barker’s wellness brand Lemme",
+   "dates": {
+    "start": "2026-02",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Kylie Jenner is documented as the founder and owner of Kylie Cosmetics, the brand in this post [F1]. Coty bought a 51% controlling stake in the company in November 2019 [F2]. She also collaborated with the wellness brand Lemme in February 2026 [F3].",
+ "not_found": "Checked for Jenner's current remaining stake and any regulator actions; neither was stated in the retrieved sources."
+}

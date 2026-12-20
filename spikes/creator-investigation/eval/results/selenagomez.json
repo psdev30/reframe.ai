@@ -1,0 +1,602 @@
+{
+  "input": {
+    "handle": "selenagomez",
+    "name": "Selena Gomez",
+    "brands": [
+      "Rare Beauty"
+    ],
+    "caption": "Rare Beauty soft pinch blush in every shade",
+    "transcript": "I made these blushes so everyone feels confident in their skin.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Rare Beauty"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.126,
+    "hop2_done": 1.224,
+    "fast_done": 1.224,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "brand_ownership",
+      "url": "https://www.merriam-webster.com/dictionary/rare",
+      "title": "RARE Definition & Meaning - Merriam-Webster",
+      "text": "2 days ago \u00b7 The meaning of RARE is seldom occurring or found : uncommon. How to use rare in a sentence. Synonym Discussion \u2026 Read more",
+      "date": null,
+      "query": "\"Rare Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.485
+    },
+    {
+      "id": "E2",
+      "kind": "brand_ownership",
+      "url": "https://www.merriam-webster.com/thesaurus/rare",
+      "title": "RARE Synonyms: 168 Similar and Opposite Words - Merriam-Webster",
+      "text": "1 day ago \u00b7 Some common synonyms of rare are choice, dainty, delicate, elegant, and exquisite. While all these words mean \"having \u2026 Read more",
+      "date": null,
+      "query": "\"Rare Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.485
+    },
+    {
+      "id": "E3",
+      "kind": "brand_ownership",
+      "url": "https://en.wikipedia.org/wiki/Rare_(company)",
+      "title": "Rare (company ) - Wikipedia",
+      "text": "Rare Limited is a British video game developer and a studio of Activision based in Twycross. Rare 's games span the platform, first \u2026 Read more",
+      "date": null,
+      "query": "\"Rare Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.485
+    },
+    {
+      "id": "E4",
+      "kind": "brand_ownership",
+      "url": "https://dictionary.cambridge.org/dictionary/english/rare",
+      "title": "RARE | English meaning - Cambridge Dictionary",
+      "text": "rare adjective (NOT COMMON) not common and therefore sometimes valuable: rare species of birds",
+      "date": null,
+      "query": "\"Rare Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.485
+    },
+    {
+      "id": "E5",
+      "kind": "brand_ownership",
+      "url": "https://www.dictionary.com/browse/rare",
+      "title": "RARE Definition & Meaning | Dictionary .com",
+      "text": "RARE definition: coming or occurring far apart in time; unusual; uncommon: His visits are rare occasions. See examples of rare \u2026 Read more",
+      "date": null,
+      "query": "\"Rare Beauty\" parent company OR acquired OR investors OR owned by",
+      "t": 0.485
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://en.wikipedia.org/wiki/Selena",
+      "title": "Selena - Wikipedia",
+      "text": "Selena Quintanilla-P\u00e9rez[1] (Latin American Spanish: [se\u02c8lena kinta\u02c8ni\u029da \u02c8pe\u027ees]; April 16, 1971 \u2013 March 31, 1995), known \u2026 Read more",
+      "date": null,
+      "query": "\"Selena Gomez\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.509
+    },
+    {
+      "id": "E7",
+      "kind": "creator_sponsors",
+      "url": "https://www.britannica.com/biography/Selena-American-singer",
+      "title": "Selena | Quintanilla, Songs, Death, Birthday, Husband, Movie, & Facts ...",
+      "text": "Selena was an American singer who was a vivacious entertainer and whose fluid voice celebrated the sound of Tejano, a fast-paced, \u2026 Read more",
+      "date": null,
+      "query": "\"Selena Gomez\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.509
+    },
+    {
+      "id": "E8",
+      "kind": "creator_sponsors",
+      "url": "https://www.biography.com/musicians/selena",
+      "title": "Selena Quintanilla: Biography , Singer, Grammy Winner",
+      "text": "Nov 17, 2025 \u00b7 Selena was a Grammy-winning Latin artist known as the \u201cQueen of Tejano Music.\u201d Read about her songs, husband, \u2026 Read more",
+      "date": null,
+      "query": "\"Selena Gomez\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.509
+    },
+    {
+      "id": "E9",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/channel/UCZ-LXqc3x6vL5f8XQvEBVaA",
+      "title": "Selena - YouTube",
+      "text": "NETFLIX ACQUIRES ISABEL CASTRO\u2019S AWARD WINNING DOCUMENTARY FEATURE \u201c SELENA Y LOS DINOS\u201d. The film \u2026 Read more",
+      "date": null,
+      "query": "\"Selena Gomez\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.509
+    },
+    {
+      "id": "E10",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/watch?v=FwZTgDjRLM0",
+      "title": "Selena - Como La Flor (Live From Astrodome) - YouTube",
+      "text": "Jun 22, 2017 \u00b7 REMASTERED IN HD! Watch a live performance of \"Como La Flor\" performed by Selena Music video by Selena \u2026 Read more",
+      "date": null,
+      "query": "\"Selena Gomez\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.509
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1398235/000135448813005260/aena_ex101.htm",
+      "title": "SEC EDGAR 8-K ID Perfumes, Inc. (CIK 0001398235)",
+      "text": "SEC filing (form 8-K, filed 2013-09-17) by ID Perfumes, Inc. (CIK 0001398235) mentions \"Selena Gomez\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-09-17",
+      "query": "Selena Gomez",
+      "t": 0.638
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1398235/000135448813003245/filename1.htm",
+      "title": "SEC EDGAR CORRESP ID Perfumes, Inc. (CIK 0001398235)",
+      "text": "SEC filing (form CORRESP, filed 2013-05-30) by ID Perfumes, Inc. (CIK 0001398235) mentions \"Selena Gomez\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-05-30",
+      "query": "Selena Gomez",
+      "t": 0.638
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1398235/000135448813002343/aena_ex1010.htm",
+      "title": "SEC EDGAR 10-12G ID Perfumes, Inc. (CIK 0001398235)",
+      "text": "SEC filing (form 10-12G, filed 2013-04-30) by ID Perfumes, Inc. (CIK 0001398235) mentions \"Selena Gomez\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-04-30",
+      "query": "Selena Gomez",
+      "t": 0.638
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1398235/000000000013026347/filename1.pdf",
+      "title": "SEC EDGAR UPLOAD ID Perfumes, Inc. (CIK 0001398235)",
+      "text": "SEC filing (form UPLOAD, filed 2013-05-14) by ID Perfumes, Inc. (CIK 0001398235) mentions \"Selena Gomez\". Full-text match only; filing contents not read in fast path.",
+      "date": "2013-05-14",
+      "query": "Selena Gomez",
+      "t": 0.638
+    },
+    {
+      "id": "E15",
+      "kind": "regulatory",
+      "url": "https://www.youtube.com/channel/UCZ-LXqc3x6vL5f8XQvEBVaA",
+      "title": "Selena - YouTube",
+      "text": "NETFLIX ACQUIRES ISABEL CASTRO\u2019S AWARD WINNING DOCUMENTARY FEATURE \u201cSELENA Y LOS DINOS\u201d. The film \u2026 Read more",
+      "date": null,
+      "query": "\"Selena Gomez\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.681
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "Rare Beauty is an American cosmetics company founded by singer and actress Selena Gomez. Launched on September 3, 2020, the brand takes its name from Gomez's third studio album, Rare (2020). Rare Beauty is sold through its official website, Sephora and Ulta Beauty stores in multiple regions, including North America, Europe, Asia, and the Middle East.",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "As of 2024, Rare Beauty is valued at over US$2 billion. As of 2025, over $2.7 billion, by Fashion. Rare Beauty is among Sephora's best-selling brands and is the fastest-growing celebrity beauty brand on social media. In 2024, Time recognized Rare Beauty as one of the most influential companies of the year. A portion of its sales supports the Rare Beauty Impact Fund, which provides funding for mental health initiatives.",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "On February 1st of 2026, Rare Beauty became available at Ulta Beauty and expanded the availability of the brand.",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "Rare Beauty was founded on February 22, 2019, by American singer and actress Selena Gomez. On February 4, 2020, she formally announced her company on social media. In its accompanying video, Gomez revealed that she had been working on the cosmetics line for the last two years and that she had \"found the right partners and the right team \u2014 we now have 28 amazing people that are working for the brand.\" On the new venture, Gomez explained that Rare Beauty would encompass an entire lifestyle and that it \"isn\u2019t about how other people see you \u2014 it\u2019s about how you see yourself. I want us all to stop comparing ourselves to each other and to start embracing our uniqueness. You are not defined by a photo, a like, or a comment.\u201d She also emphasized that her \"main purpose when I started Rare Beauty was to break down the unrealistic standards of beauty we see in society today,\" motivated by the \"pressure on us to be \u201cperfect.\u201d",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "Gomez created the Rare Impact Fund to help \"young people gain access to mental health resources\" and is committed to raising US$100 million over the next ten years. To achieve that goal, a percentage of all Rare Beauty sales, along with \"philanthropic foundations, corporate partners, and individuals in our community\" will be donated towards the fund. In its first year, the non-profit affiliate provided $1.2 million in grants to eight mental health and education-focused organizations, including the Yale Center for Emotional Intelligence and Didi Hirsch Mental Health Services. The company also launched an education and advocacy initiative called Mental Health 101, which is \"dedicated to supporting mental health education and encouraging financial support for more mental health services in educational services.\"",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "Going viral on TikTok in 2022, the Rare Beauty blush has made a significant impact on the brand's imaging, with some saying the product is \"too pigmented.\"",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "In December 2023, Rare Beauty launched The Find Comfort Body Collection includes four products: The Find Comfort Hydrating Body Lotion, Hydrating Hand Cream, Body & Hair Fragrance Mist and Stop & Soothe Aromatherapy Pen.That same year, Rare Beauty launched its \u201cMade Accessible\u201d initiative, collaborating with the Casa Colina Research Institute to test packaging usability with individuals with upper-extremity disabilities. This led to product updates like matte finishes for grip, spherical caps, and ergonomic designs to support more inclusive application.",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+      "title": "Wikipedia: Rare Beauty",
+      "text": "In 2026, Gomez attended a Rare Beauty event in West Hollywood to celebrate the launch of a new matte foundation.",
+      "date": "2026-12-12",
+      "query": "Rare Beauty brand company",
+      "t": 1.021
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Selena Marie Gomez (born July 22, 1992) is an American actress, singer, songwriter, businesswoman, and producer. Gomez began her career as a child actress on the children's television series Barney & Friends (2002\u20132004), and emerged as a teen idol for her leading role as Alex Russo on the Disney Channel sitcom Wizards of Waverly Place (2007\u20132012). She signed with Hollywood Records in 2008 and formed the band Selena Gomez & the Scene, which released three albums: Kiss & Tell (2009), A Year Without Rain (2010), and When the Sun Goes Down (2011).",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "\"Come & Get It\". She followed it with Revival (2015), and reached the top five of the US Billboard Hot 100 with its singles \"Good for You\" and \"Same Old Love\". Rare (2020) produced the US number-one single \"Lose You to Love Me\". She also launched the Spanish EP Revelaci\u00f3n (2021) and her fourth album I Said I Love You First (2025) with her husband Benny Blanco. Other collaborations include \"We Don't Talk Anymore\", \"It Ain't Me\", \"Wolves\", \"Taki Taki\" and \"Calm Down\".",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Gomez is a UNICEF Goodwill Ambassador and advocates for mental health and equality. She founded the cosmetic company Rare Beauty, which was valued at $2 billion, and the Rare Impact Fund. Recognized in listicles such as the Forbes 30 Under 30 (2016 and 2020) and Time 100 (2020), she has received various awards and honors, including Billboard's Woman of the Year (2017), and Latin Woman of the Year (2025). She is the most-followed woman on Instagram and one of the wealthiest musicians.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Selena Marie Gomez was born on July 22, 1992, in Grand Prairie, Texas, a suburb of Dallas. Her parents are Ricardo Joel Gomez and Amanda Dawn \"Mandy\" (n\u00e9e Cornett) Teefey, a Texas-born former stage actress. She was named after Tejano singer Selena Quintanilla. Her father is of Mexican descent, while her mother, who was adopted, has Italian ancestry. Her paternal grandparents emigrated from Monterrey, Mexico, to Texas in the 1970s. Gomez has described herself as a \"proud third-generation American-Mexican\". She has said that she spoke Spanish fluently as a child, but became less fluent after she began attending school and working in entertainment.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Gomez's parents divorced when she was five years old, and she remained with her mother. She maintained ties to her Mexican heritage by spending weekends and holidays with her father, including attending quincea\u00f1era celebrations. Gomez has also said that her family was Catholic and attended church on Sundays. Her mother later married Brian Teefey, with whom she had a daughter, Gracie Elliot Teefey, in 2013. Her father also remarried, and Gomez has another half-sister and a stepbrother.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Gomez had a recurring role on the Disney Channel series Hannah Montana in 2007 as Mikayla, a rival pop star. After being cast in two pilots for the network that were not picked up, she rose to prominence later that year for her role as Alex Russo in the sitcom Wizards of Waverly Place. Having secured the role, Gomez and her mother moved to Los Angeles in February 2007. The series premiered in October 2007 and ran for four seasons. It became a major success for Disney Channel and established Gomez as a teen idol. The show received positive reviews, with critics highlighting Gomez's sarcastic delivery; Mary McNamara of the Los Angeles Times described her as \"sweet and sassy\" with \"great comic timing\". For her performance, she earned an ALMA Award and five consecutive Kids' Choice Awards for Favorite TV Actress.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E30",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "In 2008, Gomez had a minor voice role in the animated film Horton Hears a Who! She also starred as aspiring dancer Mary Santiago in the direct-to-video teen musical comedy film Another Cinderella Story, for which she won a Young Artist Award. Gomez contributed several songs to the soundtrack, including her debut single \"Tell Me Something I Don't Know\", which marked her first entry on the US Billboard Hot 100 chart. At age 16, Gomez signed with Hollywood Records and formed the production company July Moon Productions.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.125
+    },
+    {
+      "id": "E31",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Gomez continued working with Disney Channel in 2009, appearing in Sonny with a Chance and the crossover event Wizards on Deck with Hannah Montana. She co-starred with Demi Lovato in the television film Princess Protection Program, and reprised her role as Alex Russo in Wizards of Waverly Place: The Movie. The latter premiered in August to 11.4 million viewers and became the second-highest-rated cable television film at the time, behind High School Musical 2. Roxana Hadadi of The Washington Post credited the film's young leads\u2014Gomez, David Henrie and Jake T. Austin\u2014with carrying the production. Gomez also recorded songs for the franchise's soundtrack, including \"Magic\", and voiced Princess Selenia in two films from Luc Besson's Arthur series.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.126
+    },
+    {
+      "id": "E32",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "Gomez expanded into feature film with the family comedy Ramona and Beezus (2010), based on Beverly Cleary's Ramona series, starring opposite Joey King as Beezus Quimby. The film was well received by critics; Roger Ebert described it as \"a sweet salute\" and found both actresses \"appealing\". In 2011, Gomez starred alongside Leighton Meester and Katie Cassidy in the romantic comedy Monte Carlo, playing dual roles as Grace Bennett and her lookalike, British heiress Cordelia Winthrop-Scott. The film received mixed reviews, with critics divided over Gomez's performance, particularly her portrayal of the British character. She also made a cameo appearance in the film The Muppets that year.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.126
+    },
+    {
+      "id": "E33",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Selena_Gomez",
+      "title": "Wikipedia: Selena Gomez",
+      "text": "After taking a break from music to focus on acting, Gomez released her debut solo studio album, Stars Dance, in July 2013. Rooted in EDM and electropop, the album received mixed reviews, with some critics questioning Gomez's musical identity. It debuted atop the US Billboard 200 with first-week sales of 97,000 copies, becoming her first number-one album, and also topped the chart in Canada. Its lead single, \"Come & Get It\", became her first top-ten hit on the Billboard Hot 100, peaking at number six, and reached the top ten in Canada and the UK. The song won Best Pop Video at the 2013 MTV Video Music Awards. The album's second single, \"Slow Down\", peaked at number 27 in the US.",
+      "date": "2026-12-19",
+      "query": "Selena Gomez",
+      "t": 1.126
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q116030556",
+      "title": "Wikidata: Rare Beauty",
+      "text": "Rare Beauty (American cosmetics company). owned by: Selena Gomez; founded by: Selena Gomez",
+      "date": null,
+      "query": "Rare Beauty",
+      "t": 1.224
+    }
+  ],
+  "events": [
+    {
+      "t": 0.051,
+      "event": "brands",
+      "brands": [
+        "Rare Beauty"
+      ]
+    },
+    {
+      "t": 0.485,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Rare Beauty\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.432
+    },
+    {
+      "t": 0.509,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Selena Gomez\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.46
+    },
+    {
+      "t": 0.564,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Selena Gomez\" \"Rare Beauty\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.512
+    },
+    {
+      "t": 0.638,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Selena Gomez",
+      "n": 4,
+      "dt": 0.588
+    },
+    {
+      "t": 0.681,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Selena Gomez\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.631
+    },
+    {
+      "t": 0.701,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Selena Gomez\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.659
+    },
+    {
+      "t": 1.021,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Rare Beauty brand company",
+      "n": 8,
+      "dt": 0.968
+    },
+    {
+      "t": 1.126,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Selena Gomez",
+      "n": 10,
+      "dt": 1.076
+    },
+    {
+      "t": 1.126,
+      "event": "hop1_done",
+      "evidence": 33
+    },
+    {
+      "t": 1.224,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Rare Beauty",
+      "n": 2,
+      "dt": 1.171
+    },
+    {
+      "t": 1.224,
+      "event": "hop2_done",
+      "evidence": 34
+    },
+    {
+      "t": 1.224,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Selena Gomez",
+        "object": "Rare Beauty",
+        "entities": [
+          "Selena Gomez",
+          "Rare Beauty"
+        ],
+        "summary": "Wikidata lists Rare Beauty as owned and founded by Selena Gomez.",
+        "evidence_ids": [
+          "E34"
+        ],
+        "evidence_quote": "owned by: Selena Gomez; founded by: Selena Gomez",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.wikidata.org/wiki/Q116030556",
+            "title": "Wikidata: Rare Beauty",
+            "date": null,
+            "kind": "brand_wikidata"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "cofounder",
+        "subject": "Selena Gomez",
+        "object": "Rare Beauty",
+        "entities": [
+          "Selena Gomez",
+          "Rare Beauty"
+        ],
+        "summary": "Wikipedia says Rare Beauty is a cosmetics company founded by Selena Gomez.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "Rare Beauty is an American cosmetics company founded by singer and actress Selena Gomez.",
+        "dates": {
+          "start": "2019-02",
+          "end": null,
+          "as_of": "2026-12-12"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+            "title": "Wikipedia: Rare Beauty",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "owner",
+        "subject": "Selena Gomez",
+        "object": "Rare Beauty",
+        "entities": [
+          "Selena Gomez",
+          "Rare Beauty"
+        ],
+        "summary": "Wikipedia says Rare Beauty was valued at over US$2 billion as of 2024.",
+        "evidence_ids": [
+          "E17"
+        ],
+        "evidence_quote": "As of 2024, Rare Beauty is valued at over US$2 billion.",
+        "dates": {
+          "start": "2024",
+          "end": null,
+          "as_of": "2026-12-12"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Rare_Beauty",
+            "title": "Wikipedia: Rare Beauty",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia and Wikidata say Selena Gomez founded Rare Beauty and list her as its owner [F1][F2]. Wikipedia reports Rare Beauty was valued at over US$2 billion as of 2024 [F3].",
+    "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for sponsorship, regulatory or other ties; the SEC hits concerned an unrelated company and no regulatory action was found.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

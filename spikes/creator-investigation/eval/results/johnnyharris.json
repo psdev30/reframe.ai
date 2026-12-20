@@ -1,0 +1,474 @@
+{
+  "input": {
+    "handle": "johnnyharris",
+    "name": "Johnny Harris",
+    "brands": [
+      "Surfshark"
+    ],
+    "caption": "Why is the border here",
+    "transcript": "This video is brought to you by Surfshark, use code JOHNNY for extra months.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [
+      "JOHNNY"
+    ],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Surfshark"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 0.9,
+    "hop2_done": 1.026,
+    "fast_done": 1.026,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 6,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/channel/UC8Z766VdGCg9sSySmeL-APQ",
+      "title": "Here's Johnny - YouTube",
+      "text": "We played GTA 6 For the First time....",
+      "date": null,
+      "query": "\"Johnny Harris\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.406
+    },
+    {
+      "id": "E2",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/watch?v=Lt072Mzxy8M",
+      "title": "Do You Miss Me? - Here's Johnny (Official Music Video)",
+      "text": "See what others said about this video while it was live. Stream \"Do You Miss Me?\" Here: https://open.spotify.com/track/1o4v5U...",
+      "date": null,
+      "query": "\"Johnny Harris\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.406
+    },
+    {
+      "id": "E3",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Johnny",
+      "title": "Johnny - Wikipedia",
+      "text": "Johnny is a masculine given name. It is often a short form (hypocorism) of John, but from the 16th century it has sometimes been a \u2026",
+      "date": null,
+      "query": "\"Johnny Harris\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.406
+    },
+    {
+      "id": "E4",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Johnny_Depp",
+      "title": "Johnny Depp - Wikipedia",
+      "text": "John Christopher Depp II (born June 9, 1963) is an American actor, musician, and filmmaker.",
+      "date": null,
+      "query": "\"Johnny Harris\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.406
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://www.etymonline.com/word/Johnny",
+      "title": "Johnny - Etymology, Origin & Meaning of the Name - Etymonline",
+      "text": "Origin and history of Johnny Johnny pet form of masc. proper name John, with -y (3). Used as a contemptuous or humorous \u2026",
+      "date": null,
+      "query": "\"Johnny Harris\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.406
+    },
+    {
+      "id": "E6",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1966055/000196605524000001/BrightRripFormC.pdf",
+      "title": "SEC EDGAR C-AR Bright Trip Inc. (CIK 0001966055)",
+      "text": "SEC filing (form C-AR, filed 2024-04-30) by Bright Trip Inc. (CIK 0001966055) mentions \"Johnny Harris\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-04-30",
+      "query": "Johnny Harris",
+      "t": 0.546
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1966055/000183054923000008/primary_doc.xml",
+      "title": "SEC EDGAR C-AR Bright Trip Inc. (CIK 0001966055)",
+      "text": "SEC filing (form C-AR, filed 2023-05-01) by Bright Trip Inc. (CIK 0001966055) mentions \"Johnny Harris\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-05-01",
+      "query": "Johnny Harris",
+      "t": 0.546
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1966055/000183054923000008/brightf-c.pdf",
+      "title": "SEC EDGAR C-AR Bright Trip Inc. (CIK 0001966055)",
+      "text": "SEC filing (form C-AR, filed 2023-05-01) by Bright Trip Inc. (CIK 0001966055) mentions \"Johnny Harris\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-05-01",
+      "query": "Johnny Harris",
+      "t": 0.546
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1966055/000196605523000001/primary_doc.xml",
+      "title": "SEC EDGAR C Bright Trip Inc. (CIK 0001966055)",
+      "text": "SEC filing (form C, filed 2023-02-28) by Bright Trip Inc. (CIK 0001966055) mentions \"Johnny Harris\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-02-28",
+      "query": "Johnny Harris",
+      "t": 0.546
+    },
+    {
+      "id": "E10",
+      "kind": "brand_ownership",
+      "url": "https://surfshark.com/",
+      "title": "Surfshark : identity & scam protection, antivirus, VPN",
+      "text": "Secure your connection with a VPN Surfshark VPN masks your IP, encrypts all traffic, and shields your private data 24/7 on every \u2026 Read more",
+      "date": null,
+      "query": "\"Surfshark\" parent company OR acquired OR investors OR owned by",
+      "t": 0.548
+    },
+    {
+      "id": "E11",
+      "kind": "brand_ownership",
+      "url": "https://surfshark.com/download",
+      "title": "VPN download \u2014 free start: fast & secure app - Surfshark",
+      "text": "Mar 26, 2026 \u00b7 Stay private online with Surfshark VPN. Download the VPN app on Windows, Mac, iOS, Android, & more \u2014 try it free \u2026 Read more",
+      "date": null,
+      "query": "\"Surfshark\" parent company OR acquired OR investors OR owned by",
+      "t": 0.548
+    },
+    {
+      "id": "E12",
+      "kind": "brand_ownership",
+      "url": "https://my.surfshark.com/auth/login",
+      "title": "Surfshark : my account",
+      "text": "Log in to your account and start securing your digital life. Forgot your password? Don\u2019t have an account yet? Get Started.",
+      "date": null,
+      "query": "\"Surfshark\" parent company OR acquired OR investors OR owned by",
+      "t": 0.548
+    },
+    {
+      "id": "E13",
+      "kind": "brand_ownership",
+      "url": "https://apps.microsoft.com/detail/xp9kn848dqpdk9?hl=en-US&gl=US",
+      "title": "Surfshark VPN - Download and install on Windows | Microsoft Store",
+      "text": "Surfshark has 3,200+ servers in 100 countries with low loads and quick speeds. You can use your favorite apps and websites lag \u2026 Read more",
+      "date": null,
+      "query": "\"Surfshark\" parent company OR acquired OR investors OR owned by",
+      "t": 0.548
+    },
+    {
+      "id": "E14",
+      "kind": "brand_ownership",
+      "url": "https://support.surfshark.com/hc/en-us",
+      "title": "Surfshark Customer Support",
+      "text": "How to make sure if Surfshark VPN is working How to set up a router with Surfshark Connecting from China How to enable 2FA on \u2026 Read more",
+      "date": null,
+      "query": "\"Surfshark\" parent company OR acquired OR investors OR owned by",
+      "t": 0.548
+    },
+    {
+      "id": "E15",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/channel/UC8Z766VdGCg9sSySmeL-APQ",
+      "title": "Here's Johnny - YouTube",
+      "text": "We played GTA 6 For the First time.... Read more",
+      "date": null,
+      "query": "\"Johnny Harris\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.615
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "Surfshark is a European VPN service and digital privacy tool founded in Lithuania. Surfshark is headquartered in Amsterdam, with additional offices in Lithuania, Poland, and Germany.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "Surfshark was launched in 2018 when it introduced its first VPN application for iOS devices. In 2019, the company launched Surfshark Alert and Surfshark Search and started their research activities, releasing the first Digital Quality of Life (DQL) index. Later, in October 2019, Surfshark became one of the first ten VPN packages to receive an official seal of approval granted by an independent IT-Security Institute AV-TEST.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "In 2020, Surfshark moved to 100% RAM-only servers, introduced WireGuard, and became a founding member of the VPN Trust Initiative. Later in 2020, Surfshark was named the best VPN of 2020 by CNN. In 2021, Surfshark was named Best VPN by the Trusted Reviews Awards. In the same year, Surfshark launched Surfshark Antivirus and Incogni. Surfshark also won the PCMag Editors Choice award and successfully passed an external audit by Cure53.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "In mid-2021, Surfshark began the process of merging with Nord Security, the parent company of the popular NordVPN. The merger was finalized in early 2022, with both brands continuing to operate independently. In August 2022, Surfshark exclusively partnered with digital rights watchdog NetBlocks for greater reporting on internet shutdowns, which led to the creation of the Internet Shutdown Tracker study.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "Later in 2022, Surfshark closed its physical servers in India in response to the CERT-In's order for VPN companies to store consumers' personal data for a period of five years. That same year, Surfshark released Surfshark Nexus, together with Nord Security gained the Unicorn status, released Linux GUI, reached 100 different server country locations, and was included in CNET's 2022 Best Overall VPN list. At the end of the year, Deloitte performed an independent no-logs audit and approved Surfshark's compliance with its no-logs policy, reassuring the company does not track its users' online activities. In 2023, Surfshark launched its Dedicated IP and Alternative ID services. In September 2023, Surfshark received its Trust Seal after passing VPN Trust Initiative's assessment. Surfshark's VPN Android app passed Mobile App Security Assessment (MASA) audit by NowSecure.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "In December 2019, Surfshark implemented GPS-Spoofing for Android, allowing users to hide their device's physical geolocation by changing it to one of the server's locations. In its applications, Surfshark uses IKEv2 and OpenVPN protocols. All data transferred via Surfshark servers is encrypted using an AES-256-GCM encryption standard. That same year, Surfshark launched Surfshark Alert and Surfshark Search. In July 2020, Surfshark announced its entire server network runs on RAM-only servers.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "In 2021, Surfshark launched Surfshark Antivirus and Incogni. In the same year, Surfshark also launched a cookie pop-up blocker, an in-app notification center, new browser extensions, a macOS app, and started moving their servers to 10Gbit/s. In February 2022, Surfshark released the Surfshark Nexus technology. In May 2022, Surfshark announced Linux GUI, added real-time protection to Surfshark Antivirus and added a pause feature to the VPN app.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "In August 2022, Surfshark added a manual WireGuard connection feature. In January 2023, Surfshark released Dynamic MultiHop, an upgrade to the double VPN feature called MultiHop, which allows to choose two location servers users want to route their traffic through. In June 2023, Surfshark launched Dedicated IP, which gives a user static IP address when connected to a VPN. Later that year, Surfshark launched Alternative ID \u2013 a tool that generates a brand-new online identity and email. In 2024, Surfshark launched its Apple TV app and Alternative Number. It also upgraded all of its servers to 10-Gbps. In 2025, Surfshark launched FastTrack, which optimizes VPN traffic routing. Also, the company launched Everlink \u2013 a patented self-healing VPN infrastructure for stable VPN protection to maintain uninterrupted service.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E24",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "In 2019 Surfshark conducted research evaluating the Digital Quality of Life (DQL) and wellbeing of online users. The research is updated annually, selecting the best-performing countries based on internet affordability, quality, electronic infrastructure, security, and government. Aside from the DQL research, Surfshark investigates worldwide social media censorship, internet shutdowns, and government surveillance. New data is added as soon as the internet connection gets disrupted in any of the countries, or strict government surveillance invades the privacy of the internet users. Surfshark collected information about internet regulations, global data breaches, or data vulnerabilities during the study.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E25",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+      "title": "Wikipedia: Surfshark VPN",
+      "text": "Surfshark is one of the founding members of the VPN Trust Initiative, which was established in 2020. All members must follow the VTI principles, ensuring that member companies are secure, trusted, and transparent to their users. In August 2022, Surfshark joined forces with an internet monitoring organization\u2014NetBlocks. The partnership started as a natural alignment of the organizations\u2019 visions and common goals\u2014bringing awareness and gaining more routes to spread the news of worldwide internet disruptions. Together, they also developed a Digital Survival Kit which outlines key steps to prepare for a potential internet shutdown and censorship. In 2022, Surfshark joined the Global Encryption Coalition (GEC) to promote strong encryption. Surfshark also collaborated with the Internet Society to spread awareness about Splinternet and Electronic Frontier Foundation (EFF) to discuss surveillance technologies.",
+      "date": "2026-12-15",
+      "query": "Surfshark brand company",
+      "t": 0.864
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Johnny_Harris_(actor)",
+      "title": "Wikipedia: Johnny Harris (actor)",
+      "text": "Johnny Harris (born 3 November 1973) is an English actor, screenwriter, producer and director.",
+      "date": "2026-12-19",
+      "query": "Johnny Harris",
+      "t": 0.9
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Johnny_Harris_(actor)",
+      "title": "Wikipedia: Johnny Harris (actor)",
+      "text": "The production was backed by BBC Films and released in cinemas in May 2017, with Harris receiving a BAFTA Film Award \"Outstanding Debut by a British Writer, Director, or Producer\" nomination for his work on the film, as well as winning two National Film Awards for 'Best Action' and 'Best Breakthrough Performance'. Harris also received a Writers Guild of Great Britain 'Best Debut Screenplay' Award nomination. He received BIFA Nominations in both 'Best Actor' and 'Best Debut Screenplay' categories.",
+      "date": "2026-12-19",
+      "query": "Johnny Harris",
+      "t": 0.9
+    }
+  ],
+  "events": [
+    {
+      "t": 0.05,
+      "event": "brands",
+      "brands": [
+        "Surfshark"
+      ]
+    },
+    {
+      "t": 0.406,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Johnny Harris\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.365
+    },
+    {
+      "t": 0.546,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Johnny Harris",
+      "n": 4,
+      "dt": 0.496
+    },
+    {
+      "t": 0.548,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Surfshark\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.496
+    },
+    {
+      "t": 0.551,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Johnny Harris\" \"Surfshark\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.499
+    },
+    {
+      "t": 0.598,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Johnny Harris\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.549
+    },
+    {
+      "t": 0.615,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Johnny Harris\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.566
+    },
+    {
+      "t": 0.618,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"JOHNNY\" discount code",
+      "n": 3,
+      "dt": 0.568
+    },
+    {
+      "t": 0.864,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Surfshark brand company",
+      "n": 10,
+      "dt": 0.811
+    },
+    {
+      "t": 0.9,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Johnny Harris",
+      "n": 2,
+      "dt": 0.85
+    },
+    {
+      "t": 0.9,
+      "event": "hop1_done",
+      "evidence": 27
+    },
+    {
+      "t": 1.025,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Surfshark",
+      "n": 0,
+      "dt": 0.972
+    },
+    {
+      "t": 1.026,
+      "event": "hop2_done",
+      "evidence": 27
+    },
+    {
+      "t": 1.026,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "other",
+        "subject": "Surfshark",
+        "object": "Nord Security",
+        "entities": [
+          "Surfshark",
+          "Nord Security"
+        ],
+        "summary": "Surfshark merged with Nord Security (parent company of NordVPN) in early 2022, and both brands continue to operate independently.",
+        "evidence_ids": [
+          "E19"
+        ],
+        "evidence_quote": "The merger was finalized in early 2022, with both brands continuing to operate independently.",
+        "dates": {
+          "start": "2022",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Surfshark_VPN",
+            "title": "Wikipedia: Surfshark VPN",
+            "date": "2026-12-15",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Retrieved sources document that Surfshark, the brand in this post, merged with Nord Security in early 2022, but they do not document any financial tie between Johnny Harris and Surfshark [F1].",
+    "not_found": "Checked for a Surfshark sponsorship or affiliate arrangement with Johnny Harris; none was stated (SEC hits for Bright Trip Inc. only matched his name without contents).",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

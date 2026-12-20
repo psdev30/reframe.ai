@@ -104,8 +104,12 @@ async def search(client, ev, query, kind="web", n=5):
 
 
 async def bing_scrape(client, query, n):
-    r = await client.get("https://www.bing.com/search", params={"q": query, "setlang": "en", "cc": "US"}, timeout=8,
-                         headers={"User-Agent": UA_BROWSER, "Accept-Language": "en-US"})
+    for attempt in range(2):
+        r = await client.get("https://www.bing.com/search", params={"q": query, "setlang": "en", "cc": "US"}, timeout=8,
+                             headers={"User-Agent": UA_BROWSER, "Accept-Language": "en-US"})
+        if '<li class="b_algo"' in r.text:
+            break
+        await asyncio.sleep(0.5)
     out = []
     for blk in r.text.split('<li class="b_algo"')[1:]:
         m = re.search(r'<h2[^>]*><a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', blk, re.S)
@@ -226,7 +230,12 @@ async def resolve_url(client, ev, url, handle):
 
 
 # ---------------------------------------------------------------- LLM
+OLLAMA_MODEL = os.environ.get("REFRAME_OLLAMA_MODEL", "qwen3.5:9b")
+
+
 def llm_model(tier):
+    if os.environ.get("REFRAME_LLM") == "ollama":
+        return "ollama", OLLAMA_MODEL
     if os.environ.get("ANTHROPIC_API_KEY"):
         return "anthropic", os.environ.get(f"REFRAME_{tier.upper()}_MODEL", "claude-haiku-4-5")
     if os.environ.get("OPENAI_API_KEY"):
@@ -241,7 +250,17 @@ async def llm(client, system, user, tier="synth", max_tokens=2500):
     if not prov:
         raise RuntimeError("no LLM key (ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY)")
     t = now()
-    if prov == "anthropic":
+    if prov == "ollama":
+        r = await client.post("http://127.0.0.1:11434/api/chat", timeout=300,
+                              json={"model": model, "stream": False, "think": False, "format": "json",
+                                    "options": {"temperature": 0, "num_ctx": 4096, "num_predict": max_tokens},
+                                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+        r.raise_for_status()
+        j = r.json()
+        out = j["message"]["content"]
+        tin, tout = j.get("prompt_eval_count", 0), j.get("eval_count", 0)
+        emit("ollama_timing", tier=tier, load_s=j.get("load_duration", 0) / 1e9, prompt_s=j.get("prompt_eval_duration", 0) / 1e9, gen_s=j.get("eval_duration", 0) / 1e9)
+    elif prov == "anthropic":
         r = await client.post("https://api.anthropic.com/v1/messages", timeout=60,
                               headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
                               json={"model": model, "max_tokens": max_tokens, "system": system, "temperature": 0,
@@ -274,6 +293,8 @@ EXTRACT_SYS = """You extract the commercial subject of a social media post. Retu
 {"brands": [up to 3 brand/company/product names promoted or praised, most prominent first], "product": "short product description or null", "claims": [up to 2 short claims made about the product]}
 Only list names that literally appear in (or are unambiguously referred to by) the caption/transcript/mentions/codes. Return empty lists if the post promotes nothing."""
 
+EXTRACT_SYS2 = """Extract from a social media post. Return JSON only: {"speaker": "creator name", "brands": ["brand names promoted, max 3"], "claims": ["max 2 short claims"], "lookup_terms": ["max 4 search phrases combining creator and brand"], "self_disclosure": true/false, "discount_codes": []}. Use only names present in the text; empty lists if none. self_disclosure is true only if the text says it is an ad/sponsored/paid partnership or "brought to you by"."""
+
 SYNTH_SYS = """You are the evidence synthesizer for Reframe, which tells viewers who financially benefits from what a creator says.
 You receive a post and a numbered evidence list (search snippets, Wikipedia paragraphs, Wikidata facts, SEC filing hits, link resolutions, and the post's own disclosure text).
 Return JSON only:
@@ -298,7 +319,18 @@ Rules:
 
 def evidence_block(ev, ids=None):
     items = [e for e in ev.items if ids is None or e["id"] in ids]
-    return "\n".join(f"[{e['id']}] ({e['kind']}; {e['date'] or 'n.d.'}) {e['title']} <{e['url']}>\n    {e['text'][:700]}" for e in items)
+    lim = 700
+    if os.environ.get("REFRAME_LLM") == "ollama":
+        lim = 260
+        order = ["post_disclosure", "brand_wikidata", "link_resolution", "creator_brand", "creator_ventures", "creator_sponsors", "brand_ownership", "creator_wiki", "brand_wiki", "regulatory", "sec_fulltext", "discount_code"]
+        items = sorted(items, key=lambda e: order.index(e["kind"]) if e["kind"] in order else 99)
+        seen, keep = {}, []
+        for e in items:
+            if seen.get(e["kind"], 0) < 3 and len(keep) < 14:
+                seen[e["kind"]] = seen.get(e["kind"], 0) + 1
+                keep.append(e)
+        items = keep
+    return "\n".join(f"[{e['id']}] ({e['kind']}; {e['date'] or 'n.d.'}) {e['title'][:60]} <{e['url'][:70]}>\n    {e['text'][:lim]}" for e in items)
 
 
 def post_block(post, sig, brands):
@@ -422,6 +454,8 @@ async def fast_path(post, deep=False, no_llm=False):
 
 
 async def extract_brands(client, post, sig, no_llm):
+    if post.get("brands"):
+        return post["brands"]
     heur = [m for m in sig["mentions"]][:3]
     if no_llm:
         return heur
@@ -457,7 +491,16 @@ def main():
     ap.add_argument("--json", help="input JSON file with handle/name/caption/transcript/post_date")
     ap.add_argument("--deep", action="store_true"); ap.add_argument("--no-llm", action="store_true")
     ap.add_argument("--out", help="write full result JSON here")
+    ap.add_argument("--finalize", nargs=2, metavar=("RESULT_JSON", "FINDINGS_JSON"), help="validate agent-written findings against saved evidence (no network)")
     a = ap.parse_args()
+    if a.finalize:
+        res = json.load(open(a.finalize[0])); ev = Evidence(); ev.items = res["evidence"]
+        out = validate(json.load(open(a.finalize[1])), ev)
+        res["agent_synthesis"] = out
+        json.dump(res, open(a.finalize[0], "w"), indent=2)
+        print(json.dumps({"findings": len(out["findings"]), "dropped": len(out["dropped"]), "checks": out["explanation_checks"],
+                          "unverified_quotes": [f["id"] for f in out["findings"] if not f.get("quote_verified")]}))
+        return
     post = json.load(open(a.json)) if a.json else {"handle": a.handle, "name": a.name, "caption": a.caption, "transcript": a.transcript, "post_date": a.post_date}
     res = asyncio.run(fast_path(post, deep=a.deep, no_llm=a.no_llm))
     if a.out:

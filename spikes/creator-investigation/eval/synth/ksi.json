@@ -1,0 +1,83 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "KSI",
+   "object": "Prime Hydration",
+   "entities": [
+    "KSI",
+    "Prime Hydration"
+   ],
+   "summary": "Prime Hydration is described as owned by Congo LLC and Logan Paul and KSI, who also promote the beverages.",
+   "evidence_ids": [
+    "E26",
+    "E28",
+    "E35"
+   ],
+   "evidence_quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji, who also promote the beverages.",
+   "dates": {
+    "start": "2022-01",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "owner",
+   "subject": "KSI",
+   "object": "Lunchly",
+   "entities": [
+    "KSI",
+    "Lunchly"
+   ],
+   "summary": "KSI is described as co-owner of several businesses including Prime Hydration and Lunchly.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "He is a co-founder and former member of YouTube group the Sidemen, the co-founder of Misfits Boxing and co-owner of several businesses, including Prime Hydration and Lunchly.",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "cofounder",
+   "subject": "KSI",
+   "object": "Misfits Boxing",
+   "entities": [
+    "KSI",
+    "Misfits Boxing"
+   ],
+   "summary": "KSI is described as co-founder of Misfits Boxing.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "the co-founder of Misfits Boxing",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "KSI is documented as a co-owner of Prime Hydration, and sources state he and Logan Paul also promote the beverages [F1]. He is also described as a co-owner of Lunchly, the product named in this post [F2]. Separately, he is described as a co-founder of Misfits Boxing [F3].",
+ "not_found": "Checked for exact ownership percentages and any regulator findings about these brands; none were stated in the retrieved sources."
+}

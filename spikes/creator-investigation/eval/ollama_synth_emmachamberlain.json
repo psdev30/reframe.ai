@@ -1,0 +1,15 @@
+{
+ "h": "emmachamberlain",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No explicit financial relationship or ownership stake between Emma Chamberlain and Chamberlain Coffee was documented in the provided evidence snippets [F1].",
+  "not_found": "The search checked SEC filings, Wikipedia entries, and brand ownership records for explicit statements of ownership, equity, or sponsorship between Emma Chamberlain and Chamberlain Coffee, but no such documentation was found.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

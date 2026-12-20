@@ -1,0 +1,66 @@
+{
+ "h": "mrbeast",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "owner",
+    "subject": "MrBeast (James Donaldson)",
+    "object": "Feastables Inc.",
+    "entities": [
+     "MrBeast",
+     "James Donaldson",
+     "Feastables Inc."
+    ],
+    "summary": "MrBeast is the founder and owner of Feastables Inc., a chocolate and snack brand he created.",
+    "evidence_ids": [
+     "E40",
+     "E13",
+     "E17"
+    ],
+    "evidence_quote": "Feastables (American brand). owned by: MrBeast; founded by: MrBeast",
+    "dates": {
+     "start": "2021-07-08",
+     "end": null,
+     "as_of": null
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://www.wikidata.org/wiki/Q115273234",
+      "title": "Wikidata: Feastables",
+      "date": null,
+      "kind": "brand_wikidata"
+     },
+     {
+      "url": "https://en.m.wikipedia.org/wiki/Feastables",
+      "title": "Feastables - Wikipedia",
+      "date": null,
+      "kind": "brand_ownership"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "date": "2026-12-18",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "MrBeast is the owner of Feastables Inc. [F1]. The post includes a disclosure marker (#ad) indicating a promotional relationship [E1].",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": [
+    "MrBeast is the owner of Feastables Inc.",
+    "The post includes a disclosure marker (#ad) indicating a promotional relationship [E1]."
+   ]
+  }
+ }
+}

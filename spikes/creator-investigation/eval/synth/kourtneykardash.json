@@ -1,0 +1,58 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "entities": [
+    "Kourtney Kardashian",
+    "Lemme"
+   ],
+   "summary": "Kourtney Kardashian launched the health brand Lemme in 2022.",
+   "evidence_ids": [
+    "E26"
+   ],
+   "evidence_quote": "a new health brand Lemme in 2022",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "Kourtney Kardashian",
+   "object": "Lemme",
+   "entities": [
+    "Kourtney Kardashian",
+    "Lemme"
+   ],
+   "summary": "A search snippet from a news outlet reports she sold her wellness brand Lemme; buyer and terms are not in the retrieved text.",
+   "evidence_ids": [
+    "E6"
+   ],
+   "evidence_quote": "Kourtney Kardashian is primed for billionaire status after selling her wellness brand, Lemme, for a staggering sum.",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": [
+    "F1"
+   ]
+  }
+ ],
+ "explanation": "Kourtney Kardashian launched the health brand Lemme in 2022 [F1]. A news search snippet reports she has sold Lemme, but the buyer, terms, and any ongoing stake were not in the retrieved text [F2].",
+ "not_found": "Checked for the buyer, sale terms, and any retained stake or paid role in Lemme; none were stated in the retrieved sources."
+}

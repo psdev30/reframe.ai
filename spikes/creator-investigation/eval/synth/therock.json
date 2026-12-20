@@ -1,0 +1,106 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Dwayne Johnson",
+   "object": "Teremana Tequila",
+   "entities": [
+    "Dwayne Johnson",
+    "Teremana Tequila"
+   ],
+   "summary": "A Total Wine listing describes Teremana as Dwayne \"The Rock\" Johnson's tequila; ownership is not stated.",
+   "evidence_ids": [
+    "E8"
+   ],
+   "evidence_quote": "Shop for Dwayne \"The Rock\" Johnson's Teremana tequila at Total Wine & More.",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "Dany Garcia",
+   "object": "Teremana Tequila",
+   "entities": [
+    "Dany Garcia",
+    "Teremana Tequila"
+   ],
+   "summary": "Wikipedia says Dany Garcia's Garcia Companies oversees a portfolio of brands including Teremana Tequila.",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "CEO and chair of The Garcia Companies overseeing a portfolio of brands in business, entertainment, and food, including Teremana Tequila",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "other",
+   "subject": "Dwayne Johnson",
+   "object": "TKO Group Holdings",
+   "entities": [
+    "Dwayne Johnson",
+    "TKO Group Holdings"
+   ],
+   "summary": "Wikipedia says Johnson is a member of the TKO board and signed to WWE.",
+   "evidence_ids": [
+    "E20"
+   ],
+   "evidence_quote": "a member of the board of directors of TKO Group Holdings\u2014the parent company of UFC and WWE",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F4",
+   "relationship": "equity_investor",
+   "subject": "Dwayne Johnson",
+   "object": "XFL / United Football League",
+   "entities": [
+    "Dwayne Johnson",
+    "XFL / United Football League"
+   ],
+   "summary": "Wikipedia says Garcia and Johnson led the consortium that bought the XFL in 2020, and Johnson co-owns the UFL.",
+   "evidence_ids": [
+    "E18"
+   ],
+   "evidence_quote": "Garcia and Johnson led the consortium that purchased the XFL out of bankruptcy from its founder, Vince McMahon",
+   "dates": {
+    "start": "2020-08",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "A retailer listing describes Teremana as Dwayne Johnson's tequila, though it does not state who owns it [F1]. Wikipedia says Dany Garcia's Garcia Companies oversees a portfolio of brands including Teremana Tequila [F2]. Wikipedia also lists Johnson's seat on the TKO board and a stake in the XFL ownership group [F3][F4].",
+ "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for an explicit statement of Johnson's ownership of Teremana; none stated it, and SEC hits concerned TKO and unrelated filers without readable contents."
+}

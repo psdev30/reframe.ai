@@ -1,0 +1,31 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Joe Rogan",
+   "object": "Spotify",
+   "entities": [
+    "Joe Rogan",
+    "Spotify"
+   ],
+   "summary": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020, and the deal was renewed in 2024 without exclusivity.",
+   "evidence_ids": [
+    "E17"
+   ],
+   "evidence_quote": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million.",
+   "dates": {
+    "start": "2020",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "No financial tie between Joe Rogan and Onnit was documented in the retrieved sources; the only commercial relationship found is a distribution deal between his podcast and Spotify [F1].",
+ "not_found": "Checked for Onnit ownership, sponsorship, or equity ties to Joe Rogan; nothing documenting one appeared in the retrieved evidence."
+}

@@ -1,0 +1,132 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration",
+   "entities": [
+    "Logan Paul",
+    "Prime Hydration"
+   ],
+   "summary": "Wikipedia states Logan Paul and KSI founded Prime Hydration and own it.",
+   "evidence_ids": [
+    "E20",
+    "E18"
+   ],
+   "evidence_quote": "announced on a live Instagram feed that they had founded a new drinks company known as Prime Hydration",
+   "dates": {
+    "start": "2022-01",
+    "end": null,
+    "as_of": "2026-12-10"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "owner",
+   "subject": "Logan Paul",
+   "object": "Prime Hydration",
+   "entities": [
+    "Logan Paul",
+    "Prime Hydration"
+   ],
+   "summary": "Wikipedia lists Prime as owned by Congo LLC and Logan Paul and KSI, who also promote the beverages.",
+   "evidence_ids": [
+    "E18"
+   ],
+   "evidence_quote": "owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji, who also promote the beverages",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2026-12-10"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "paid_sponsorship",
+   "subject": "Prime Hydration",
+   "object": "WWE",
+   "entities": [
+    "Prime Hydration",
+    "WWE"
+   ],
+   "summary": "Prime became the first center-ring mat sponsor of WWE, for which Paul performs.",
+   "evidence_ids": [
+    "E22"
+   ],
+   "evidence_quote": "Prime became the first center-ring mat sponsor of WWE, for which Paul performs",
+   "dates": {
+    "start": "2024-04",
+    "end": null,
+    "as_of": "2026-12-10"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F4",
+   "relationship": "regulatory_action",
+   "subject": "Prime Hydration",
+   "object": "Food and Veterinary Service of Latvia",
+   "entities": [
+    "Prime Hydration",
+    "Food and Veterinary Service of Latvia"
+   ],
+   "summary": "Latvia's food service suspended Prime imports in 2024 over label discrepancies.",
+   "evidence_ids": [
+    "E23"
+   ],
+   "evidence_quote": "the Food and Veterinary Service of Latvia suspended imports of Prime Hydration into the country",
+   "dates": {
+    "start": "2024",
+    "end": null,
+    "as_of": "2026-12-10"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F5",
+   "relationship": "cofounder",
+   "subject": "Logan Paul",
+   "object": "Lunchly",
+   "entities": [
+    "Logan Paul",
+    "Lunchly"
+   ],
+   "summary": "Wikipedia says Paul co-founded the snack brand Lunchly.",
+   "evidence_ids": [
+    "E27"
+   ],
+   "evidence_quote": "He is the co-founder of beverage company Prime and snack brand Lunchly.",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Logan Paul and KSI founded Prime Hydration and own it along with Congo LLC [F1][F2]. The same article says Prime sponsors WWE, where Paul performs [F3]. Wikipedia also records that Latvia suspended imports of Prime in 2024 over labeling discrepancies [F4].",
+ "not_found": "Checked search, Wikipedia, Wikidata and SEC hits for ownership, sponsorship and regulatory ties; Wikidata did not list Logan Paul as a Prime owner and SEC hits only matched the name without readable contents."
+}

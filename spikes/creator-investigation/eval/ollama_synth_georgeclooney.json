@@ -1,0 +1,96 @@
+{
+ "h": "georgeclooney",
+ "v": {
+  "findings": [
+   {
+    "id": "F1",
+    "relationship": "cofounder",
+    "subject": "George Clooney",
+    "object": "Casamigos",
+    "entities": [
+     "George Clooney",
+     "Casamigos"
+    ],
+    "summary": "George Clooney is a co-founder of the tequila brand Casamigos.",
+    "evidence_ids": [
+     "E7",
+     "E15"
+    ],
+    "evidence_quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney, Rande Gerber and Mike Meldman.",
+    "dates": {
+     "start": "2011",
+     "end": null,
+     "as_of": "2026-12-12"
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://en.m.wikipedia.org/wiki/Casamigos",
+      "title": "Casamigos - Wikipedia",
+      "date": null,
+      "kind": "brand_ownership"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Casamigos",
+      "title": "Wikipedia: Casamigos",
+      "date": "2026-12-12",
+      "kind": "brand_wiki"
+     }
+    ]
+   },
+   {
+    "id": "F2",
+    "relationship": "owner",
+    "subject": "Diageo",
+    "object": "Casamigos",
+    "entities": [
+     "Diageo",
+     "Casamigos"
+    ],
+    "summary": "The multinational beverage company Diageo owns Casamigos.",
+    "evidence_ids": [
+     "E8",
+     "E15"
+    ],
+    "evidence_quote": "It has been owned by Diageo since 2017.",
+    "dates": {
+     "start": "2017-06",
+     "end": null,
+     "as_of": "2026-12-12"
+    },
+    "status": "documented",
+    "strength": "strong",
+    "relevant_to_post": true,
+    "active_at_post_date": "yes",
+    "supports": [],
+    "quote_verified": true,
+    "sources": [
+     {
+      "url": "https://www.diageo.com/en/our-brands/tequila/casamigos",
+      "title": "Casamigos | Diageo",
+      "date": null,
+      "kind": "brand_ownership"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Casamigos",
+      "title": "Wikipedia: Casamigos",
+      "date": "2026-12-12",
+      "kind": "brand_wiki"
+     }
+    ]
+   }
+  ],
+  "dropped": [],
+  "explanation": "George Clooney co-founded the tequila brand Casamigos [F1]. The brand has been owned by Diageo since June 2017 [F2].",
+  "not_found": null,
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": []
+  }
+ }
+}

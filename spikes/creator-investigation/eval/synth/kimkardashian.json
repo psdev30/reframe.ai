@@ -1,0 +1,58 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Kim Kardashian",
+   "object": "SKIMS",
+   "entities": [
+    "Kim Kardashian",
+    "SKIMS"
+   ],
+   "summary": "SKIMS is described as co-founded by Kim Kardashian and Jens Grede and valued at over $5 billion as of 2025.",
+   "evidence_ids": [
+    "E15",
+    "E16",
+    "E26"
+   ],
+   "evidence_quote": "SKIMS is an American shapewear and clothing brand co-founded by Kim Kardashian and Jens Grede.",
+   "dates": {
+    "start": "2019-06",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "owner",
+   "subject": "Kim Kardashian",
+   "object": "KKW Beauty and KKW Fragrance",
+   "entities": [
+    "Kim Kardashian",
+    "KKW Beauty and KKW Fragrance"
+   ],
+   "summary": "Kardashian founded KKW Beauty and KKW Fragrance in 2017; both operated until 2022.",
+   "evidence_ids": [
+    "E26"
+   ],
+   "evidence_quote": "Kardashian founded KKW Beauty and KKW Fragrance in 2017, both of which operated until 2022",
+   "dates": {
+    "start": "2017",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "no",
+   "supports": []
+  }
+ ],
+ "explanation": "Kim Kardashian is documented as a co-founder of SKIMS, the brand in this post [F1]. She also founded KKW Beauty and KKW Fragrance, which ceased operating in 2022 [F2].",
+ "not_found": "Checked for her current equity percentage in SKIMS and any undisclosed-payment actions; none were stated in the retrieved sources."
+}

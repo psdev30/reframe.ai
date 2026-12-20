@@ -1,0 +1,15 @@
+{
+ "h": "hubermanlab",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial relationship between Andrew Huberman and AG1 was found in the provided evidence [F1].",
+  "not_found": "Checked for ownership, equity, sponsorship, or affiliate agreements between Andrew Huberman and AG1 but no explicit documentation exists in the cited sources.",
+  "explanation_checks": {
+   "unknown_citations": [
+    "F1"
+   ],
+   "uncited_sentences": []
+  }
+ }
+}

@@ -1,0 +1,353 @@
+{
+  "input": {
+    "handle": "lewishamilton",
+    "name": "Lewis Hamilton",
+    "brands": [
+      "Almave"
+    ],
+    "caption": "Almave non alcoholic agave spirit",
+    "transcript": "I helped create Almave, a zero alcohol blue agave spirit.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "brands": [
+    "Almave"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "no LLM key: lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_finding_any": null,
+    "first_web_finding": null,
+    "hop1_done": 1.142,
+    "hop2_done": 1.142,
+    "fast_done": 1.142,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 0,
+    "llm_out": 0,
+    "llm_calls": 0,
+    "search_calls": 5,
+    "usd": 0.0
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      null,
+      null
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://en.wikipedia.org/wiki/Lewis_(TV_series)",
+      "title": "Lewis (TV series ) - Wikipedia",
+      "text": "Lewis is a British television detective drama produced for ITV, first airing in 2006 (pilot) then 2007 (series 1). It is a spin-off from \u2026 Read more",
+      "date": null,
+      "query": "\"Lewis Hamilton\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.446
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://www.imdb.com/title/tt0874608/",
+      "title": "Inspector Lewis (TV Series 2006\u20132015) - IMDb",
+      "text": "When an Oxford housewife is found hanged in her home, Lewis and Hathaway unearth a far darker murder case than the initial \u2026 Read more",
+      "date": null,
+      "query": "\"Lewis Hamilton\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.446
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://www.lewisu.edu/",
+      "title": "Lewis University",
+      "text": "Earn a degree in nursing, business, aviation, IT, criminal justice, and more at Lewis University. Explore bachelor\u2019s, master's, and \u2026 Read more",
+      "date": null,
+      "query": "\"Lewis Hamilton\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.446
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.lewisdrug.com/",
+      "title": "Pharmacy, Groceries & Everyday Basics | Lewis | Lewis Drug",
+      "text": "Shop your local Lewis for everyday savings, close to home. With lawn and garden, home essentials, and easy pharmacy pickup, \u2026 Read more",
+      "date": null,
+      "query": "\"Lewis Hamilton\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.446
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://www.imdb.com/title/tt0874608/episodes/",
+      "title": "Inspector Lewis (TV Series 2006\u20132015) - Episode list - IMDb",
+      "text": "DI Robert Lewis teams up with DS James Hathaway to look into the murder of an Oxford mathematics student. A middle-aged \u2026 Read more",
+      "date": null,
+      "query": "\"Lewis Hamilton\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.446
+    },
+    {
+      "id": "E6",
+      "kind": "brand_ownership",
+      "url": "https://xsmn.info/",
+      "title": "XSMN",
+      "text": "XSMN",
+      "date": null,
+      "query": "\"Almave\" parent company OR acquired OR investors OR owned by",
+      "t": 0.58
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1768126/000176812621000066/rseaex13z29.htm",
+      "title": "SEC EDGAR 1-A POS RSE Archive, LLC (REAES) (CIK 0001768126)",
+      "text": "SEC filing (form 1-A POS, filed 2021-11-18) by RSE Archive, LLC (REAES) (CIK 0001768126) mentions \"Lewis Hamilton\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-11-18",
+      "query": "Lewis Hamilton",
+      "t": 0.807
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1560385/000110465916157598/a16-18039_5defa14a.htm",
+      "title": "SEC EDGAR DEFA14A Liberty Media Corp (FWONA, FWONB, FWONK, LLYVA, LLYVB, LLYVK, LSXMA, LSXMB, LSXMK) (CIK 0001560385)",
+      "text": "SEC filing (form DEFA14A, filed 2016-11-16) by Liberty Media Corp (FWONA, FWONB, FWONK, LLYVA, LLYVB, LLYVK, LSXMA, LSXMB, LSXMK) (CIK 0001560385) mentions \"Lewis Hamilton\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-11-16",
+      "query": "Lewis Hamilton",
+      "t": 0.807
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1560385/000110465916143533/a16-18039_1ex99d2.htm",
+      "title": "SEC EDGAR 8-K Liberty Media Corp (FWONA, FWONB, FWONK, LLYVA, LLYVB, LLYVK, LSXMA, LSXMB, LSXMK) (CIK 0001560385)",
+      "text": "SEC filing (form 8-K, filed 2016-09-07) by Liberty Media Corp (FWONA, FWONB, FWONK, LLYVA, LLYVB, LLYVK, LSXMA, LSXMB, LSXMK) (CIK 0001560385) mentions \"Lewis Hamilton\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-09-07",
+      "query": "Lewis Hamilton",
+      "t": 0.807
+    },
+    {
+      "id": "E10",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1560385/000110465916143534/a16-18039_1ex99d2.htm",
+      "title": "SEC EDGAR DEFA14A Liberty Media Corp (FWONA, FWONB, FWONK, LLYVA, LLYVB, LLYVK, LSXMA, LSXMB, LSXMK) (CIK 0001560385)",
+      "text": "SEC filing (form DEFA14A, filed 2016-09-07) by Liberty Media Corp (FWONA, FWONB, FWONK, LLYVA, LLYVB, LLYVK, LSXMA, LSXMB, LSXMK) (CIK 0001560385) mentions \"Lewis Hamilton\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-09-07",
+      "query": "Lewis Hamilton",
+      "t": 0.807
+    },
+    {
+      "id": "E11",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Sir Lewis Carl Davidson Hamilton (born 7 January 1985) is a British racing driver who competes in Formula One for Ferrari. Hamilton has won a joint-record seven Formula One World Drivers' Championship titles\u2014tied with Michael Schumacher\u2014and holds the records for most wins (106), pole positions (105), and podium finishes (209), among others.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.997
+    },
+    {
+      "id": "E12",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Lewis Carl Davidson Hamilton was born on 7 January 1985 in Stevenage, Hertfordshire. His father, Anthony Hamilton, is of Afro-Grenadian descent, while his mother, Carmen Larbalestier, is White British from Birmingham, making him mixed-race. Hamilton's parents separated when he was two, after which he lived with his mother and older half-sisters, Samantha and Nicola, until he was twelve. Hamilton then lived with his father, stepmother Linda, and his half-brother Nicolas, who is also a professional racing driver. Hamilton was raised a Catholic.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.997
+    },
+    {
+      "id": "E13",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Hamilton's father bought him a radio-controlled car when he was five. Hamilton finished second in the national BRCA championship the following year against adult competition. Hamilton was the only black child racing at his club, and was subjected to racist abuse. Hamilton's father bought him a go-kart for Christmas when he was six and promised to support his racing career as long as he worked hard at school. To support his son, Hamilton's father took redundancy from his position as an IT manager and became a contractor, sometimes working up to four jobs at a time including employment as a double glazing salesman, dishwasher, and putting up signs for estate agents, while still attending his son's races. Hamilton's father later set up his own IT company. He continued to be Hamilton's manager until early 2010.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.997
+    },
+    {
+      "id": "E14",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Hamilton was educated at The John Henry Newman School, a voluntary aided Catholic secondary school in Stevenage. Hamilton has said that at the age of five he took up karate to defend himself as a result of bullying at school. He was also excluded from school for a period when he was mistakenly identified as having attacked a fellow student who was treated in hospital for his injuries. In addition to racing, he played association football for his school team with eventual England international, Ashley Young. Hamilton, an Arsenal fan, said that if Formula One had not worked for him, he would have been a footballer or a cricketer, having played both for his school teams. In February 2001, he began studies at Cambridge Arts and Sciences (CATS), a private sixth-form college in Cambridge.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.997
+    },
+    {
+      "id": "E15",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "When Hamilton was 12, Ladbrokes took a bet, at 40/1 odds, that Hamilton would win a Formula One race before the age of 23; another predicted, at 150/1 odds, that he would win the World Drivers' Championship before he was 25. In 1998, Dennis called Hamilton following his second Super One series and British championship wins, to offer Hamilton a role in the McLaren-Mercedes Young Driver Programme. The contract included an option of a future Formula One seat, which would make Hamilton the youngest driver to secure a contract that later resulted in a Formula One drive.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.998
+    },
+    {
+      "id": "E16",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Hamilton began his car racing career in the 2001 British Formula Renault Winter Series, finishing fifth in the standings. This led to a full 2002 Formula Renault UK campaign with Manor Motorsport in which he finished third overall, and fifth in the Formula Renault Eurocup amidst only competing for four rounds. He remained with Manor for another year in Formula Renault UK, winning the championship in a dominant fashion ahead of Alex Lloyd, as he registered 10 wins from 15 races. Having clinched the championship, Hamilton missed the last two races of the season to make his debut in the season finale of the British Formula 3 Championship. In his first race he was forced out with a puncture, and in the second he crashed out and was taken to hospital after a collision with teammate Tor Graves.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.998
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Asked in 2002 about the prospect of becoming one of the youngest ever Formula One drivers, Hamilton replied that his goal was \"not to be the youngest in Formula One\" but rather \"to be experienced and then show what I can do in Formula One\". He made his debut with Manor in the 2004 Formula 3 Euro Series, ending the year fifth in the championship. He also won the Bahrain F3 Superprix, and twice raced in the Macau F3 Grand Prix. Williams had come close to signing Hamilton but did not as BMW, their engine supplier at the time, refused to fund him. Hamilton eventually re-signed with McLaren. According to then McLaren executive and future CEO Martin Whitmarsh, who was responsible for guiding Hamilton through the team's young driver programme, he and Anthony Hamilton had a \"huge row\" at the end of the season, with his father pushing for him to move up to GP2 for 2005, while Whitmarsh felt that he should remain in Formula 3 for a second season, culminating in Whitmarsh tearing up Hamilton's contract; however, Hamilton called Whitmarsh six weeks later and re-signed with the team.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.998
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Hamilton moved to ASM's sister GP2 team, ART Grand Prix, for the 2006 season. Hamilton won the GP2 championship at his first attempt, beating Nelson Piquet Jr. He secured a dominant win at the N\u00fcrburgring, amidst a penalty for speeding in the pit lane. At his home race in Silverstone, Hamilton overtook two rivals at Becketts, a series of high-speed corners where overtaking is considered to be rare. In Istanbul he recovered from a spin that left him in 18th place to take second. Hamilton won the title in unusual circumstances, inheriting the final point he needed after Giorgio Pantano was stripped of fastest lap in the Monza feature race.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.998
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Hamilton's success in the GP2 championship coincided with a vacancy at McLaren-Mercedes following the departure of Juan Pablo Montoya to NASCAR and Kimi R\u00e4ikk\u00f6nen to Ferrari. Hamilton was given nearly 5,000 miles (8,000 km) of testing in the McLaren MP4-21 to acclimatise himself to Formula One, during a three-way group test alongside Pedro de la Rosa and Gary Paffett. Ultimately, Hamilton was confirmed as the team's second driver; the announcement was not made public for nearly two months, reportedly to avoid being overlooked by Michael Schumacher's retirement announcement.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.998
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+      "title": "Wikipedia: Lewis Hamilton",
+      "text": "Hamilton's maiden season in Formula One saw him partner two-time defending World Drivers' Champion Fernando Alonso at McLaren. At the season-opening Australian Grand Prix, Hamilton became the first\u2014and, as of 2026, the only\u2014black driver to race in the series. After finishing third on debut, Hamilton went on to set several records, including the most consecutive podium finishes from debut (9), the most wins in a debut season (4, shared with Jacques Villeneuve), and the then-most points scored in a debut season (109). Acquiring the championship lead as early as in the fourth round of the season, Hamilton became the youngest driver to lead the World Drivers' Championship. After a series of misfortunes in the latter half of the season, including strategic missteps by McLaren in the closing rounds and a retirement at the Chinese Grand Prix, Hamilton's 12-point advantage in the standings evanesced. He finished runner-up in the championship to R\u00e4ikk\u00f6nen by one point, classified ahead of teammate Alonso whilst finishing level on points. Throughout the season, Hamilton and Alonso were involved in several incidents, which resulted in inter-team tensions, culminating in Alonso and McLaren terminating their contract by mutual consent. Hamilton signed a \u00a350 million contract to stay with the team until the end of 2012.",
+      "date": "2026-12-19",
+      "query": "Almave brand company",
+      "t": 0.998
+    }
+  ],
+  "events": [
+    {
+      "t": 0.049,
+      "event": "brands",
+      "brands": [
+        "Almave"
+      ]
+    },
+    {
+      "t": 0.446,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lewis Hamilton\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.398
+    },
+    {
+      "t": 0.487,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lewis Hamilton\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.439
+    },
+    {
+      "t": 0.58,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Almave\" parent company OR acquired OR investors OR owned by",
+      "n": 1,
+      "dt": 0.528
+    },
+    {
+      "t": 0.615,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lewis Hamilton\" \"Almave\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.564
+    },
+    {
+      "t": 0.655,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lewis Hamilton\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.615
+    },
+    {
+      "t": 0.807,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Lewis Hamilton",
+      "n": 4,
+      "dt": 0.758
+    },
+    {
+      "t": 0.998,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Almave brand company",
+      "n": 10,
+      "dt": 0.946
+    },
+    {
+      "t": 1.142,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Lewis Hamilton",
+      "n": 10,
+      "dt": 1.094
+    },
+    {
+      "t": 1.142,
+      "event": "hop1_done",
+      "evidence": 20
+    },
+    {
+      "t": 1.142,
+      "event": "hop2_done",
+      "evidence": 20
+    },
+    {
+      "t": 1.142,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [],
+    "dropped": [],
+    "explanation": "Nothing documenting a financial tie between Lewis Hamilton and Almave was found in the retrieved sources.",
+    "not_found": "Checked for Almave ownership, investment, sponsorship, or ambassador ties; the retrieved evidence contained nothing on Almave.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": [
+        "Nothing documenting a financial tie between Lewis Hamilton and Almave was found in the retrieved sources."
+      ]
+    }
+  }
+}

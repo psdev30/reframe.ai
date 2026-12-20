@@ -1,0 +1,1556 @@
+{
+ "warmup_s": 124.49,
+ "items": {
+  "alexcooper": {
+   "extract": {
+    "speaker": "Alex Cooper",
+    "brands": [
+     "Unwell"
+    ],
+    "claims": [
+     "clean option"
+    ],
+    "lookup_terms": [
+     "Alex Cooper Unwell",
+     "Alex Cooper Unwell Hydration"
+    ],
+    "self_disclosure": false,
+    "discount_codes": [
+     "CALLHERDADDY"
+    ]
+   },
+   "extract_s": 7.44,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Alex Cooper and Unwell were found in the provided evidence [F1].",
+    "not_found": "The search checked for ownership, equity, sponsorship, or regulatory actions linking Alex Cooper to Unwell but found no explicit documentation of such a relationship."
+   },
+   "synth_s": 17.11,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 7.444,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.013949666,
+     "prompt_s": 1.794926291,
+     "gen_s": 5.618880375
+    },
+    {
+     "t": 24.551,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.002146917,
+     "prompt_s": 12.148553375,
+     "gen_s": 4.935745375
+    }
+   ]
+  },
+  "badgalriri": {
+   "extract": {
+    "speaker": "Rihanna",
+    "brands": [
+     "Fenty Beauty"
+    ],
+    "claims": [
+     "foundation line that works for everybody",
+     "50 shades"
+    ],
+    "lookup_terms": [
+     "Rihanna Fenty Beauty foundation",
+     "Rihanna Fenty Beauty 50 shades"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.68,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship details (such as ownership percentages or specific deal terms) were documented in the provided evidence snippets to confirm Rihanna's exact stake structure beyond general brand association.",
+    "not_found": "The search did not find a specific document stating the exact equity split, ownership percentage, or formal investment agreement between Rihanna and Fenty Beauty/LVMH/Coty."
+   },
+   "synth_s": 19.3,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.676,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.001908875,
+     "prompt_s": 1.567436667,
+     "gen_s": 4.095281125
+    },
+    {
+     "t": 24.977,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.0027645,
+     "prompt_s": 11.856657917,
+     "gen_s": 7.411701125
+    }
+   ]
+  },
+  "charlidamelio": {
+   "extract": {
+    "speaker": "Charli D'Amelio",
+    "brands": [
+     "Dunkin'"
+    ],
+    "claims": [
+     "The Charli at Dunkin' is back",
+     "My drink at Dunkin' is the cold foam charli"
+    ],
+    "lookup_terms": [
+     "Charli D'Amelio Dunkin'",
+     "cold foam charli Dunkin'"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 8.17,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented evidence was found in the provided search results or post disclosures that explicitly states Charli D'Amelio has a specific financial relationship (such as ownership, sponsorship, or equity investment) with Dunkin'.",
+    "not_found": "Checked Wikipedia pages for Charli D'Amelio and Dunkin', Wikidata entries, SEC filings, and the post's own text, but no explicit statement documents a direct financial tie between the creator and the brand."
+   },
+   "synth_s": 20.6,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 8.169,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.006363208,
+     "prompt_s": 1.704840001,
+     "gen_s": 6.425068792
+    },
+    {
+     "t": 28.767,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.043807625,
+     "prompt_s": 13.294325458,
+     "gen_s": 7.173206208
+    }
+   ]
+  },
+  "cristiano": {
+   "extract": {
+    "speaker": "Cristiano Ronaldo",
+    "brands": [
+     "Nike"
+    ],
+    "claims": [
+     "These boots are my favorite",
+     "I train in them every day"
+    ],
+    "lookup_terms": [
+     "Cristiano Ronaldo Nike",
+     "Cristiano Ronaldo Mercurial boots"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.66,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial relationship between Cristiano Ronaldo and Nike was found in the provided evidence [F1].",
+    "not_found": "A direct tie (owner, equity investor, paid sponsorship, etc.) between the creator and the brand Nike was not explicitly stated in any cited evidence item."
+   },
+   "synth_s": 18.46,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.664,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.003339333,
+     "prompt_s": 1.606559125,
+     "gen_s": 4.038711
+    },
+    {
+     "t": 24.128,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.014552125,
+     "prompt_s": 13.218053167,
+     "gen_s": 5.218920167
+    }
+   ]
+  },
+  "emmachamberlain": {
+   "extract": {
+    "speaker": "Emma Chamberlain",
+    "brands": [
+     "Chamberlain Coffee"
+    ],
+    "claims": [
+     "new matcha flavor available",
+     "my favorite coffee brand"
+    ],
+    "lookup_terms": [
+     "Emma Chamberlain Chamberlain Coffee review",
+     "Chamberlain Coffee new matcha flavor",
+     "Emma Chamberlain Chamberlain Coffee taste test",
+     "Chamberlain Coffee matcha price"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 6.81,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship or ownership stake between Emma Chamberlain and Chamberlain Coffee was documented in the provided evidence snippets [F1].",
+    "not_found": "The search checked SEC filings, Wikipedia entries, and brand ownership records for explicit statements of ownership, equity, or sponsorship between Emma Chamberlain and Chamberlain Coffee, but no such documentation was found."
+   },
+   "synth_s": 19.39,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 6.815,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.001565333,
+     "prompt_s": 1.591701291,
+     "gen_s": 5.20950025
+    },
+    {
+     "t": 26.208,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.0008315,
+     "prompt_s": 13.002486416,
+     "gen_s": 6.362690959
+    }
+   ]
+  },
+  "georgeclooney": {
+   "extract": {
+    "speaker": "George Clooney",
+    "brands": [
+     "Casamigos"
+    ],
+    "claims": [
+     "We made this tequila for ourselves and then it took off."
+    ],
+    "lookup_terms": [
+     "George Clooney Casamigos",
+     "George Clooney tequila"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.45,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "cofounder",
+      "subject": "George Clooney",
+      "object": "Casamigos",
+      "entities": [
+       "George Clooney",
+       "Casamigos"
+      ],
+      "summary": "George Clooney is a co-founder of the tequila brand Casamigos.",
+      "evidence_ids": [
+       "E7",
+       "E15"
+      ],
+      "evidence_quote": "Casamigos, often Casamigos Tequila, is an American tequila company founded by George Clooney, Rande Gerber and Mike Meldman.",
+      "dates": {
+       "start": "2011",
+       "end": null,
+       "as_of": "2026-12-12"
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     },
+     {
+      "id": "F2",
+      "relationship": "owner",
+      "subject": "Diageo",
+      "object": "Casamigos",
+      "entities": [
+       "Diageo",
+       "Casamigos"
+      ],
+      "summary": "The multinational beverage company Diageo owns Casamigos.",
+      "evidence_ids": [
+       "E8",
+       "E15"
+      ],
+      "evidence_quote": "It has been owned by Diageo since 2017.",
+      "dates": {
+       "start": "2017-06",
+       "end": null,
+       "as_of": "2026-12-12"
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "George Clooney co-founded the tequila brand Casamigos [F1]. The brand has been owned by Diageo since June 2017 [F2].",
+    "not_found": null
+   },
+   "synth_s": 31.09,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.449,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.00570625,
+     "prompt_s": 1.597320624,
+     "gen_s": 3.827406166
+    },
+    {
+     "t": 36.536,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.000829667,
+     "prompt_s": 12.987065124,
+     "gen_s": 18.078442167
+    }
+   ]
+  },
+  "gwynethpaltrow": {
+   "extract": {
+    "speaker": "Gwyneth Paltrow",
+    "brands": [
+     "goop"
+    ],
+    "claims": [
+     "This is my morning routine, all from goop."
+    ],
+    "lookup_terms": [
+     "Gwyneth Paltrow goop",
+     "Gwyneth Paltrow morning routine"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.58,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship or ownership stake between Gwyneth Paltrow and Goop was documented in the provided evidence snippets, though multiple sources confirm she founded the company [E35, E25].",
+    "not_found": "The search checked for documented financial ties (ownership, equity, sponsorship) between Gwyneth Paltrow and Goop but found no explicit statement defining her specific role as an owner or investor in the provided text snippets."
+   },
+   "synth_s": 21.11,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.577,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.002483708,
+     "prompt_s": 1.588669458,
+     "gen_s": 3.97163525
+    },
+    {
+     "t": 26.686,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.011970625,
+     "prompt_s": 13.107829959,
+     "gen_s": 7.959008375
+    }
+   ]
+  },
+  "haileybieber": {
+   "extract": {
+    "speaker": "Hailey Bieber",
+    "brands": [
+     "rhode"
+    ],
+    "claims": [
+     "This lip treatment is the one product I never leave the house without."
+    ],
+    "lookup_terms": [
+     "Hailey Bieber Rhode peptide lip treatment",
+     "Hailey Bieber Rhode restock"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.3,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship details were documented in the provided evidence snippets to confirm the nature of Hailey Bieber's tie to Rhode at the time of the post.",
+    "not_found": "The search checked for documented ownership, equity, or sponsorship ties between Hailey Bieber and Rhode using Wikipedia, brand sites, and SEC filings, but no specific text explicitly stating her current status (e.g., 'owner' vs. 'former owner') was extracted from the provided snippets."
+   },
+   "synth_s": 21.87,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.301,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.0086655,
+     "prompt_s": 1.60082725,
+     "gen_s": 3.672841
+    },
+    {
+     "t": 27.174,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.008143083,
+     "prompt_s": 13.399481542,
+     "gen_s": 8.432808625
+    }
+   ]
+  },
+  "hankgreen": {
+   "extract": {
+    "speaker": "Hank Green",
+    "brands": [
+     "Complexly"
+    ],
+    "claims": [
+     "Explains how fruit ripening works"
+    ],
+    "lookup_terms": [
+     "Hank Green Complexly",
+     "Hank Green fruit ripening"
+    ],
+    "self_disclosure": true,
+    "discount_codes": []
+   },
+   "extract_s": 7.71,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial relationship between Hank Green and Complexly was found in the provided evidence, despite the post mentioning support from Complexly [F1].",
+    "not_found": "The search checked for explicit documentation of ownership, equity, sponsorship, or employment ties between Hank Green and Complexly but found no verbatim statements confirming such a relationship."
+   },
+   "synth_s": 17.85,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 7.709,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.007122833,
+     "prompt_s": 1.600558042,
+     "gen_s": 6.090886917
+    },
+    {
+     "t": 25.561,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.001887291,
+     "prompt_s": 12.000945417,
+     "gen_s": 5.831011625
+    }
+   ]
+  },
+  "hubermanlab": {
+   "extract": {
+    "speaker": "Andrew Huberman",
+    "brands": [
+     "AG1"
+    ],
+    "claims": [
+     "foundational nutrition",
+     "free year of vitamin D"
+    ],
+    "lookup_terms": [
+     "Andrew Huberman AG1",
+     "Andrew Huberman morning routine"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 6.13,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial relationship between Andrew Huberman and AG1 was found in the provided evidence [F1].",
+    "not_found": "Checked for ownership, equity, sponsorship, or affiliate agreements between Andrew Huberman and AG1 but no explicit documentation exists in the cited sources."
+   },
+   "synth_s": 19.07,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 6.135,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.00465675,
+     "prompt_s": 1.755088124,
+     "gen_s": 4.349855375
+    },
+    {
+     "t": 25.207,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.00135575,
+     "prompt_s": 13.50189275,
+     "gen_s": 5.119246375
+    }
+   ]
+  },
+  "jessicaalba": {
+   "extract": {
+    "speaker": "Jessica Alba",
+    "brands": [
+     "Honest Company"
+    ],
+    "claims": [
+     "Safe ingredients for your baby"
+    ],
+    "lookup_terms": [
+     "Jessica Alba Honest Company",
+     "Jessica Alba clean diapers"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.8,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "cofounder",
+      "subject": "Jessica Alba",
+      "object": "The Honest Company",
+      "entities": [
+       "Jessica Alba",
+       "The Honest Company"
+      ],
+      "summary": "Jessica Alba co-founded The Honest Company in 2011.",
+      "evidence_ids": [
+       "E21",
+       "E29"
+      ],
+      "evidence_quote": "In 2011, Alba co-founded the Honest Company, a consumer goods company that sells baby, personal, and household products.",
+      "dates": {
+       "start": "2011",
+       "end": null,
+       "as_of": null
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "Jessica Alba co-founded The Honest Company [F1]. She stated in the post that she founded the company to provide safe ingredients for babies.",
+    "not_found": null
+   },
+   "synth_s": 23.0,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.799,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.052004333,
+     "prompt_s": 1.408180916,
+     "gen_s": 3.303848083
+    },
+    {
+     "t": 27.795,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.001319416,
+     "prompt_s": 12.151444083,
+     "gen_s": 10.822800834
+    }
+   ]
+  },
+  "joerogan": {
+   "extract": {
+    "speaker": "Joe Rogan",
+    "brands": [
+     "Alpha Brain",
+     "Onnit"
+    ],
+    "claims": [
+     "helps me think",
+     "use before long podcasts"
+    ],
+    "lookup_terms": [
+     "Joe Rogan Alpha Brain",
+     "Joe Rogan Onnit"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.95,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Joe Rogan and Onnit were found in the provided evidence [F1].",
+    "not_found": "The search checked for explicit disclosures, SEC filings detailing compensation, or Wikipedia statements confirming a financial relationship (such as ownership, equity, or sponsorship) between Joe Rogan and Onnit, but none were explicitly stated in the cited sources."
+   },
+   "synth_s": 18.31,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.951,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.000838417,
+     "prompt_s": 1.795134709,
+     "gen_s": 4.142627916
+    },
+    {
+     "t": 24.258,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.002177125,
+     "prompt_s": 13.1759055,
+     "gen_s": 5.088323209
+    }
+   ]
+  },
+  "johnnyharris": {
+   "extract": {
+    "speaker": "Johnny Harris",
+    "brands": [
+     "Surfshark"
+    ],
+    "claims": [],
+    "lookup_terms": [
+     "Johnny Harris Surfshark",
+     "Johnny Harris video sponsor"
+    ],
+    "self_disclosure": true,
+    "discount_codes": [
+     "JOHNNY"
+    ]
+   },
+   "extract_s": 5.1,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between the creator and Surfshark or other entities were found in the provided evidence [F1].",
+    "not_found": "A specific disclosure, contract, or explicit statement linking Johnny Harris to a financial relationship with Surfshark was not found in the cited evidence."
+   },
+   "synth_s": 17.99,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.104,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.005477917,
+     "prompt_s": 1.567687584,
+     "gen_s": 3.523107083
+    },
+    {
+     "t": 23.089,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.001134791,
+     "prompt_s": 12.533532832,
+     "gen_s": 5.435270416
+    }
+   ]
+  },
+  "kevinhart": {
+   "extract": {
+    "speaker": "Kevin Hart",
+    "brands": [
+     "Hartbeat"
+    ],
+    "claims": [
+     "Hartbeat makes comedy you can watch anywhere"
+    ],
+    "lookup_terms": [
+     "Kevin Hart Hartbeat",
+     "Kevin Hart Laugh Out Loud show"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.06,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Kevin Hart and Hartbeat were found in the provided evidence [F1].",
+    "not_found": "The search checked for explicit ownership, equity, or sponsorship agreements between Kevin Hart and Hartbeat but found no primary source (such as an SEC filing, company report, or Wikipedia section) explicitly stating that Hartbeat is owned by or financially backed by Kevin Hart."
+   },
+   "synth_s": 18.97,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.056,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.001007541,
+     "prompt_s": 1.547938041,
+     "gen_s": 3.497170083
+    },
+    {
+     "t": 24.022,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.0059135,
+     "prompt_s": 12.499836124,
+     "gen_s": 6.440679333
+    }
+   ]
+  },
+  "kimkardashian": {
+   "extract": {
+    "speaker": "Kim Kardashian",
+    "brands": [
+     "SKIMS"
+    ],
+    "claims": [
+     "new shapewear collection is the softest thing we've made",
+     "I wear it under everything"
+    ],
+    "lookup_terms": [
+     "Kim Kardashian SKIMS new drop",
+     "Kim Kardashian SKIMS shapewear review"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.49,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship between Kim Kardashian and SKIMS was documented in the provided evidence snippets, though external knowledge suggests she is a co-founder.",
+    "not_found": "The search did not find any explicit text stating that Kim Kardashian owns, invests in, or has a paid sponsorship agreement with SKIMS within the provided evidence list."
+   },
+   "synth_s": 18.28,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.488,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.046799292,
+     "prompt_s": 1.50248475,
+     "gen_s": 3.927595666
+    },
+    {
+     "t": 23.77,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.002787,
+     "prompt_s": 12.228132292,
+     "gen_s": 6.030407334
+    }
+   ]
+  },
+  "kourtneykardash": {
+   "extract": {
+    "speaker": "Kourtney Kardashian",
+    "brands": [
+     "Lemme"
+    ],
+    "claims": [
+     "I take Lemme Purr every day"
+    ],
+    "lookup_terms": [
+     "Kourtney Kardashian Lemme",
+     "Kourtney Kardashian Lemme Purr"
+    ],
+    "self_disclosure": false,
+    "discount_codes": [
+     "KOURT"
+    ]
+   },
+   "extract_s": 5.2,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "not_found": "No evidence was found documenting a specific financial relationship (such as ownership, equity investment, or paid sponsorship) between Kourtney Kardashian and Lemme, despite mentions of her selling the brand or tagging it on social media."
+   },
+   "synth_s": 16.39,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.203,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.009726167,
+     "prompt_s": 1.542468376,
+     "gen_s": 3.642385667
+    },
+    {
+     "t": 21.595,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.007735958,
+     "prompt_s": 12.250113457,
+     "gen_s": 4.120669083
+    }
+   ]
+  },
+  "ksi": {
+   "extract": {
+    "speaker": "KSI",
+    "brands": [
+     "Lunchly"
+    ],
+    "claims": [
+     "school lunch needed an upgrade"
+    ],
+    "lookup_terms": [
+     "KSI Lunchly",
+     "KSI Lunchly review"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.58,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "cofounder",
+      "subject": "KSI (Olajide Olatunji)",
+      "object": "Prime Hydration, LLC",
+      "entities": [
+       "KSI",
+       "Olajide Olatunji",
+       "Logan Paul",
+       "Congo LLC",
+       "Prime Hydration, LLC"
+      ],
+      "summary": "KSI is a co-founder of Prime Hydration, LLC alongside Logan Paul.",
+      "evidence_ids": [
+       "E26",
+       "E28"
+      ],
+      "evidence_quote": "YouTubers KSI and Logan Paul... announced on a live Instagram feed that they had founded a new drinks company known as Prime Hydration.",
+      "dates": {
+       "start": "2022-01-04",
+       "end": null,
+       "as_of": "2026-12-10"
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "KSI is a co-founder of Prime Hydration, LLC [F1]. This company owns the Prime brand mentioned in the post [F1].",
+    "not_found": null
+   },
+   "synth_s": 23.33,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.576,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.002386834,
+     "prompt_s": 1.529287291,
+     "gen_s": 3.038853416
+    },
+    {
+     "t": 27.909,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.003482875,
+     "prompt_s": 11.2196945,
+     "gen_s": 12.096883292
+    }
+   ]
+  },
+  "kyliejenner": {
+   "extract": {
+    "speaker": "Kylie Jenner",
+    "brands": [
+     "Kylie Cosmetics"
+    ],
+    "claims": [
+     "favorite lip liner and gloss combo",
+     "wear every day"
+    ],
+    "lookup_terms": [
+     "Kylie Jenner Kylie Cosmetics",
+     "Kylie Jenner lip kit"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.83,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship between Kylie Jenner and Kylie Cosmetics was documented in the provided evidence snippets, though external knowledge suggests she founded it.",
+    "not_found": "The search did not find a specific sentence explicitly stating that Kylie Jenner owns or has equity in Kylie Cosmetics within the provided text blocks."
+   },
+   "synth_s": 18.6,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.832,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.001050833,
+     "prompt_s": 1.506362542,
+     "gen_s": 3.317145584
+    },
+    {
+     "t": 23.434,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.0015255,
+     "prompt_s": 13.531458209,
+     "gen_s": 5.032380083
+    }
+   ]
+  },
+  "lewishamilton": {
+   "extract": {
+    "speaker": "Lewis Hamilton",
+    "brands": [
+     "Almave"
+    ],
+    "claims": [
+     "I helped create Almave",
+     "zero alcohol blue agave spirit"
+    ],
+    "lookup_terms": [
+     "Lewis Hamilton Almave",
+     "Lewis Hamilton zero alcohol spirit"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 7.34,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Lewis Hamilton and Almave were found in the provided evidence [F1].",
+    "not_found": "The search checked for explicit disclosures, SEC filings, or Wikipedia statements confirming a financial relationship (such as ownership, equity, or sponsorship) between Lewis Hamilton and Almave, but none were present in the cited snippets."
+   },
+   "synth_s": 16.46,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 7.338,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.006225125,
+     "prompt_s": 1.518997958,
+     "gen_s": 5.802432792
+    },
+    {
+     "t": 23.798,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.001645583,
+     "prompt_s": 11.034559625,
+     "gen_s": 5.3744895
+    }
+   ]
+  },
+  "lexfridman": {
+   "extract": {
+    "speaker": "Lex Fridman",
+    "brands": [
+     "Eight Sleep"
+    ],
+    "claims": [
+     "This episode is brought to you by Eight Sleep"
+    ],
+    "lookup_terms": [
+     "Lex Fridman Eight Sleep",
+     "Lex Fridman Eight Sleep Pod"
+    ],
+    "self_disclosure": true,
+    "discount_codes": []
+   },
+   "extract_s": 4.84,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Lex Fridman and Eight Sleep were found in the provided evidence [E6,E7,E8,E11,E12,E13,E16,E17,E18,E1,E2,E3].",
+    "not_found": "The search checked for ownership, equity, sponsorship, or endorsement relationships between Lex Fridman and Eight Sleep but found no explicit documentation in the provided evidence snippets."
+   },
+   "synth_s": 15.73,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.842,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.005983167,
+     "prompt_s": 1.472634791,
+     "gen_s": 3.354528541
+    },
+    {
+     "t": 20.57,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.007273291,
+     "prompt_s": 9.924150958,
+     "gen_s": 5.781859792
+    }
+   ]
+  },
+  "loganpaul": {
+   "extract": {
+    "speaker": "Logan Paul",
+    "brands": [
+     "Prime"
+    ],
+    "claims": [
+     "best tasting drink on the market",
+     "way better than the old stuff"
+    ],
+    "lookup_terms": [
+     "Logan Paul Prime hydration",
+     "Logan Paul Prime review"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.31,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "owner",
+      "subject": "Logan Paul",
+      "object": "Prime Hydration",
+      "entities": [
+       "Logan Paul",
+       "Prime Hydration"
+      ],
+      "summary": "Logan Paul is a co-owner of Prime Hydration, LLC.",
+      "evidence_ids": [
+       "E18"
+      ],
+      "evidence_quote": "Prime Hydration, LLC... owned by Congo LLC and Internet personalities Logan Paul and Olajide \"KSI\" Olatunji",
+      "dates": {
+       "start": null,
+       "end": null,
+       "as_of": "2026-12-10"
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "Logan Paul is a co-owner of Prime Hydration [F1].",
+    "not_found": null
+   },
+   "synth_s": 20.59,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.31,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.01303925,
+     "prompt_s": 1.512475166,
+     "gen_s": 3.776119792
+    },
+    {
+     "t": 25.903,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.009372166,
+     "prompt_s": 10.853783791,
+     "gen_s": 9.69667125
+    }
+   ]
+  },
+  "markwahlberg": {
+   "extract": {
+    "speaker": "Mark Wahlberg",
+    "brands": [
+     "Performance Inspired"
+    ],
+    "claims": [
+     "Protein and creatine, it's what I take after every workout."
+    ],
+    "lookup_terms": [
+     "Mark Wahlberg Performance Inspired",
+     "Mark Wahlberg protein creatine"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.17,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "not_found": "No evidence was found documenting a specific financial relationship (such as ownership, equity investment, or sponsorship) between Mark Wahlberg and Performance Inspired."
+   },
+   "synth_s": 13.54,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.166,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.006650208,
+     "prompt_s": 1.516545459,
+     "gen_s": 3.632970542
+    },
+    {
+     "t": 18.706,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.002057625,
+     "prompt_s": 11.106006708,
+     "gen_s": 2.400101417
+    }
+   ]
+  },
+  "mrbeast": {
+   "extract": {
+    "speaker": "MrBeast",
+    "brands": [
+     "Feastables"
+    ],
+    "claims": [
+     "the crunchy one wins",
+     "these new Feastables bars are insane"
+    ],
+    "lookup_terms": [
+     "MrBeast Feastables review",
+     "MrBeast Feastables crunchy bar",
+     "MrBeast Feastables discount code",
+     "MrBeast Feastables local store"
+    ],
+    "self_disclosure": true,
+    "discount_codes": [
+     "BEAST"
+    ]
+   },
+   "extract_s": 6.2,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "owner",
+      "subject": "MrBeast (James Donaldson)",
+      "object": "Feastables Inc.",
+      "entities": [
+       "MrBeast",
+       "James Donaldson",
+       "Feastables Inc."
+      ],
+      "summary": "MrBeast is the founder and owner of Feastables Inc., a chocolate and snack brand he created.",
+      "evidence_ids": [
+       "E40",
+       "E13",
+       "E17"
+      ],
+      "evidence_quote": "Feastables (American brand). owned by: MrBeast; founded by: MrBeast",
+      "dates": {
+       "start": "2021-07-08",
+       "end": null,
+       "as_of": null
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "MrBeast is the owner of Feastables Inc. [F1]. The post includes a disclosure marker (#ad) indicating a promotional relationship [E1].",
+    "not_found": null
+   },
+   "synth_s": 23.22,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 6.202,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.006444542,
+     "prompt_s": 1.456910041,
+     "gen_s": 4.701241167
+    },
+    {
+     "t": 29.419,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.007739167,
+     "prompt_s": 11.232693292,
+     "gen_s": 11.944719208
+    }
+   ]
+  },
+  "pewdiepie": {
+   "extract": {
+    "speaker": "PewDiePie",
+    "brands": [],
+    "claims": [
+     "I moved my whole workflow"
+    ],
+    "lookup_terms": [
+     "PewDiePie Linux workflow",
+     "PewDiePie sponsor video"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.61,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "not_found": "No evidence was found documenting a financial relationship between PewDiePie and Notion, despite the post mentioning Notion as a sponsor."
+   },
+   "synth_s": 14.22,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.607,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.008900875,
+     "prompt_s": 1.582890292,
+     "gen_s": 3.0022765
+    },
+    {
+     "t": 18.826,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.000981666,
+     "prompt_s": 11.226848083,
+     "gen_s": 2.952284917
+    }
+   ]
+  },
+  "selenagomez": {
+   "extract": {
+    "speaker": "Selena Gomez",
+    "brands": [
+     "Rare Beauty"
+    ],
+    "claims": [
+     "I made these blushes so everyone feels confident in their skin."
+    ],
+    "lookup_terms": [
+     "Selena Gomez Rare Beauty",
+     "Selena Gomez soft pinch blush"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.83,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "owner",
+      "subject": "Selena Gomez",
+      "object": "Rare Beauty",
+      "entities": [
+       "Selena Gomez",
+       "Rare Beauty"
+      ],
+      "summary": "Selena Gomez founded and owns the cosmetics company Rare Beauty.",
+      "evidence_ids": [
+       "E34",
+       "E26",
+       "E16"
+      ],
+      "evidence_quote": "owned by: Selena Gomez; founded by: Selena Gomez",
+      "dates": {
+       "start": "2020-09-03",
+       "end": null,
+       "as_of": "2026-12-12"
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "Selena Gomez is the founder and owner of Rare Beauty [F1]. She launched the brand in September 2020 [E26] and it was valued at over $2 billion as of 2024 [E17].",
+    "not_found": null
+   },
+   "synth_s": 22.39,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.835,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.007102417,
+     "prompt_s": 1.51081575,
+     "gen_s": 3.305397916
+    },
+    {
+     "t": 27.227,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.001993917,
+     "prompt_s": 11.407846583,
+     "gen_s": 10.964726833
+    }
+   ]
+  },
+  "snoopdogg": {
+   "extract": {
+    "speaker": "Snoop Dogg",
+    "brands": [
+     "Solo Stove"
+    ],
+    "claims": [
+     "perfect fire"
+    ],
+    "lookup_terms": [
+     "Snoop Dogg Solo Stove",
+     "Snoop Dogg Solo Stove review"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.64,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Snoop Dogg and Solo Stove were found in the provided evidence [F1].",
+    "not_found": "The search checked for ownership, equity, sponsorship, or endorsement relationships between Snoop Dogg and Solo Stove but found no explicit documentation stating such a tie."
+   },
+   "synth_s": 16.95,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.644,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.0009125,
+     "prompt_s": 1.4827545,
+     "gen_s": 3.153011875
+    },
+    {
+     "t": 21.593,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.001599375,
+     "prompt_s": 12.183962291,
+     "gen_s": 4.751801542
+    }
+   ]
+  },
+  "therock": {
+   "extract": {
+    "speaker": "@therock",
+    "brands": [
+     "Teremana"
+    ],
+    "claims": [
+     "made with love and mana"
+    ],
+    "lookup_terms": [
+     "@therock Teremana",
+     "Dwayne Johnson Teremana"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.26,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No explicit financial relationship between Dwayne Johnson and Teremana Tequila was documented in the provided evidence [F1].",
+    "not_found": "The search checked for ownership, equity, sponsorship, or employment ties between Dwayne Johnson and Teremana Tequila but found no explicit statements confirming such a relationship in the cited sources."
+   },
+   "synth_s": 18.92,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.255,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.000770208,
+     "prompt_s": 1.530332626,
+     "gen_s": 3.716407541
+    },
+    {
+     "t": 24.18,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.00343125,
+     "prompt_s": 13.499959167,
+     "gen_s": 5.383232709
+    }
+   ]
+  },
+  "tombrady": {
+   "extract": {
+    "speaker": "Tom Brady",
+    "brands": [],
+    "claims": [
+     "I love this new line",
+     "it's what I wear on and off the field"
+    ],
+    "lookup_terms": [],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 4.78,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties between Tom Brady and brands were found in the provided evidence [F1].",
+    "not_found": "The search checked for ownership, equity, sponsorship, or endorsement relationships involving Tom Brady and the mentioned brand 'Brady Brand' but found no explicit documentation of such a tie in the provided snippets."
+   },
+   "synth_s": 17.29,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 4.776,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.005806417,
+     "prompt_s": 1.583010084,
+     "gen_s": 3.177063791
+    },
+    {
+     "t": 22.065,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.002994542,
+     "prompt_s": 11.835494208,
+     "gen_s": 5.437088875
+    }
+   ]
+  },
+  "vancityreynolds": {
+   "extract": {
+    "speaker": "Ryan Reynolds",
+    "brands": [
+     "Mint Mobile"
+    ],
+    "claims": [
+     "$15 a month",
+     "cheap"
+    ],
+    "lookup_terms": [
+     "Ryan Reynolds Mint Mobile",
+     "Ryan Reynolds Mint Mobile deal"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.71,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [
+     {
+      "id": "F1",
+      "relationship": "equity_investor",
+      "subject": "Ryan Reynolds",
+      "object": "Mint Mobile",
+      "entities": [
+       "Ryan Reynolds",
+       "Mint Mobile"
+      ],
+      "summary": "Ryan Reynolds acquired a 25% ownership stake in Mint Mobile in November 2019.",
+      "evidence_ids": [
+       "E14"
+      ],
+      "evidence_quote": "In November 2019, the corporate spin-off of Mint Mobile from Ultra Mobile was completed and Ryan Reynolds acquired 25% ownership in the company.",
+      "dates": {
+       "start": "2019-11",
+       "end": null,
+       "as_of": "2026-12-12"
+      },
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "supports": []
+     }
+    ],
+    "explanation": "Ryan Reynolds holds a 25% ownership stake in Mint Mobile [F1]. He previously owned the company until it was acquired by T-Mobile US in 2024, though he may still retain some residual interest or board role depending on specific deal terms not fully detailed here [F1].",
+    "not_found": null
+   },
+   "synth_s": 26.01,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.707,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.002317625,
+     "prompt_s": 1.590353459,
+     "gen_s": 4.104767125
+    },
+    {
+     "t": 31.714,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.003381791,
+     "prompt_s": 11.681691417,
+     "gen_s": 14.30437225
+    }
+   ]
+  },
+  "vsauce": {
+   "extract": {
+    "speaker": "@vsauce",
+    "brands": [],
+    "claims": [
+     "How big is a million"
+    ],
+    "lookup_terms": [
+     "@vsauce million",
+     "Michael Stevens numbers"
+    ],
+    "self_disclosure": false,
+    "discount_codes": []
+   },
+   "extract_s": 5.32,
+   "extract_json_ok": true,
+   "synth": {
+    "findings": [],
+    "explanation": "No documented financial ties or ownership relationships were found in the provided evidence for Michael Stevens or Vsauce.",
+    "not_found": "The search checked for explicit disclosures, SEC filings, regulatory actions, or brand ownership details linking Michael Stevens to external entities, but none were present in the cited sources."
+   },
+   "synth_s": 18.97,
+   "synth_json_ok": true,
+   "timing": [
+    {
+     "t": 5.316,
+     "event": "ollama_timing",
+     "tier": "extract",
+     "load_s": 0.000835792,
+     "prompt_s": 1.57190375,
+     "gen_s": 3.679868625
+    },
+    {
+     "t": 24.287,
+     "event": "ollama_timing",
+     "tier": "synth",
+     "load_s": 0.006760625,
+     "prompt_s": 12.933858584,
+     "gen_s": 5.9482975
+    }
+   ]
+  }
+ }
+}

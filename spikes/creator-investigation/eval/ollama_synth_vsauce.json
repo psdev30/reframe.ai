@@ -1,0 +1,15 @@
+{
+ "h": "vsauce",
+ "v": {
+  "findings": [],
+  "dropped": [],
+  "explanation": "No documented financial ties or ownership relationships were found in the provided evidence for Michael Stevens or Vsauce.",
+  "not_found": "The search checked for explicit disclosures, SEC filings, regulatory actions, or brand ownership details linking Michael Stevens to external entities, but none were present in the cited sources.",
+  "explanation_checks": {
+   "unknown_citations": [],
+   "uncited_sentences": [
+    "No documented financial ties or ownership relationships were found in the provided evidence for Michael Stevens or Vsauce."
+   ]
+  }
+ }
+}

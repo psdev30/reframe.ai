@@ -1,0 +1,82 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "entities": [
+    "Emma Chamberlain",
+    "Chamberlain Coffee"
+   ],
+   "summary": "Wikipedia says Chamberlain launched her own online mail order coffee company, Chamberlain Coffee, in late 2019.",
+   "evidence_ids": [
+    "E23"
+   ],
+   "evidence_quote": "Chamberlain launched her own online mail order coffee company, Chamberlain Coffee.",
+   "dates": {
+    "start": "2019-12",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "Chamberlain Coffee Inc.",
+   "object": "Emma Chamberlain",
+   "entities": [
+    "Chamberlain Coffee Inc.",
+    "Emma Chamberlain"
+   ],
+   "summary": "SEC Form D filings by Chamberlain Coffee Inc. (2023, 2024) mention \"Emma Chamberlain\"; only the match is shown, not the filing contents.",
+   "evidence_ids": [
+    "E11",
+    "E12"
+   ],
+   "evidence_quote": "mentions \"Emma Chamberlain\"",
+   "dates": {
+    "start": "2023-07",
+    "end": null,
+    "as_of": "2024-05-15"
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "brand_ambassador",
+   "subject": "Emma Chamberlain",
+   "object": "Louis Vuitton",
+   "entities": [
+    "Emma Chamberlain",
+    "Louis Vuitton"
+   ],
+   "summary": "Wikipedia says she has been an ambassador for Louis Vuitton since 2019 and Cartier since 2022.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "She also has been an ambassador for Louis Vuitton since 2019 and Cartier since 2022.",
+   "dates": {
+    "start": "2019",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Chamberlain launched her own coffee company, Chamberlain Coffee, in late 2019 [F1]. Two SEC Form D filings from Chamberlain Coffee mention her name, though their contents were not retrieved [F2]. Separately, she is described as an ambassador for Louis Vuitton and Cartier [F3].",
+ "not_found": "Checked for her ownership percentage in Chamberlain Coffee, outside investors, and regulator actions; none were stated in the retrieved sources."
+}

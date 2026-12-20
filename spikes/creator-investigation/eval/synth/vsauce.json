@@ -1,0 +1,81 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Michael Stevens",
+   "object": "Vsauce",
+   "entities": [
+    "Michael Stevens",
+    "Vsauce"
+   ],
+   "summary": "Wikipedia says Vsauce is a YouTube brand created by Michael Stevens.",
+   "evidence_ids": [
+    "E17"
+   ],
+   "evidence_quote": "Vsauce () is a YouTube brand created by American educator Michael Stevens",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "Michael Stevens",
+   "object": "YouTube Red",
+   "entities": [
+    "Michael Stevens",
+    "YouTube Red"
+   ],
+   "summary": "Wikipedia says Stevens partnered with YouTube Red to create and host Mind Field.",
+   "evidence_ids": [
+    "E29"
+   ],
+   "evidence_quote": "Stevens partnered with YouTube Red (now YouTube Premium) to create and host Mind Field",
+   "dates": {
+    "start": "2017-01",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "other",
+   "subject": "Michael Stevens",
+   "object": "Google",
+   "entities": [
+    "Michael Stevens",
+    "Google"
+   ],
+   "summary": "Wikipedia says Stevens began working as a content strategist for Google in London in 2012.",
+   "evidence_ids": [
+    "E27"
+   ],
+   "evidence_quote": "Stevens also began working as a content strategist for Google in London.",
+   "dates": {
+    "start": "2012",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Vsauce is a YouTube brand created by Michael Stevens [F1]. Wikipedia also records that he partnered with YouTube Red on Mind Field [F2] and began working for Google as a content strategist in 2012 [F3].",
+ "not_found": "No retrieved source documented a Patreon relationship or any sponsorship, regulatory action or other financial tie for Vsauce; SEC hits matched unrelated companies."
+}

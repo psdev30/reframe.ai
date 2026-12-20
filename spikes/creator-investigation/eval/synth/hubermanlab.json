@@ -1,0 +1,106 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "endorsement_deal",
+   "subject": "AG1",
+   "object": "Andrew Huberman",
+   "entities": [
+    "AG1",
+    "Andrew Huberman"
+   ],
+   "summary": "Wikipedia says AG1 has partnered with Andrew Huberman, among other podcasters.",
+   "evidence_ids": [
+    "E19"
+   ],
+   "evidence_quote": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "paid_sponsorship",
+   "subject": "Huberman Lab podcast",
+   "object": "AG1",
+   "entities": [
+    "Huberman Lab podcast",
+    "AG1"
+   ],
+   "summary": "Wikipedia reports a critic's statement that the Huberman Lab podcast has been sponsored by companies including AG1 (formerly Athletic Greens).",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "The Huberman Lab podcast has been sponsored by \"companies offering questionable products from the perspective of science-based medicine\", including AG1 (formerly Athletic Greens)",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "cofounder",
+   "subject": "Andrew Huberman",
+   "object": "Scicomm Media",
+   "entities": [
+    "Andrew Huberman",
+    "Scicomm Media"
+   ],
+   "summary": "Wikipedia says Huberman and Mohr co-founded Scicomm Media in 2021 to produce science-related content.",
+   "evidence_ids": [
+    "E14"
+   ],
+   "evidence_quote": "Huberman and Mohr co-founded Scicomm Media to produce science-related content",
+   "dates": {
+    "start": "2021",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F4",
+   "relationship": "other",
+   "subject": "Andrew Huberman",
+   "object": "Hims & Hers Health, Inc.",
+   "entities": [
+    "Andrew Huberman",
+    "Hims & Hers Health, Inc."
+   ],
+   "summary": "An SEC Form 3 filed 2026-11-12 lists Huberman Andrew D alongside Hims & Hers Health; only the match is shown, not the filing contents.",
+   "evidence_ids": [
+    "E21"
+   ],
+   "evidence_quote": "mentions \"Andrew Huberman\"",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": "2026-11-12"
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says AG1 has partnered with Andrew Huberman [F1]. It also relays a critic's statement that the Huberman Lab podcast has been sponsored by companies including AG1 [F2]. Separately, he co-founded Scicomm Media [F3], and an SEC Form 3 filing links his name to Hims & Hers Health, though its contents were not retrieved [F4].",
+ "not_found": "Checked for the terms of the AG1 arrangement, any equity stake in AG1, and regulator actions; none were stated in the retrieved sources."
+}

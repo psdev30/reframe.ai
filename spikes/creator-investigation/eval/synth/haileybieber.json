@@ -1,0 +1,82 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "entities": [
+    "Hailey Bieber",
+    "Rhode"
+   ],
+   "summary": "Wikipedia says Bieber founded the skincare brand Rhode in 2022 and is its chief creative officer.",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "In 2022, she founded the skincare brand Rhode, where she acts as chief creative officer (CCO)",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "acquired_by",
+   "subject": "Rhode",
+   "object": "e.l.f. Beauty",
+   "entities": [
+    "Rhode",
+    "e.l.f. Beauty"
+   ],
+   "summary": "Wikipedia says e.l.f. announced its acquisition of Rhode for $1 billion on May 28, 2025; Bieber remains chief creative officer.",
+   "evidence_ids": [
+    "E20",
+    "E26"
+   ],
+   "evidence_quote": "On May 28, 2025, e.l.f. cosmetics announced its acquisition of Rhode for $1 billion.",
+   "dates": {
+    "start": "2025-05",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "equity_investor",
+   "subject": "One Luxury Group",
+   "object": "Rhode",
+   "entities": [
+    "One Luxury Group",
+    "Rhode"
+   ],
+   "summary": "Wikipedia says Rhode was funded primarily by Bieber, with investment firm One Luxury Group as a strategic partner.",
+   "evidence_ids": [
+    "E29"
+   ],
+   "evidence_quote": "Rhode was funded primarily by Bieber, with investment firm One Luxury Group as a strategic partner.",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Hailey Bieber founded Rhode in 2022 and serves as its chief creative officer [F1]. In May 2025 Rhode was acquired by e.l.f Beauty for $1 billion [F2]. Rhode was funded primarily by Bieber, with One Luxury Group as a strategic partner [F3].",
+ "not_found": "Checked for Bieber's current stake in e.l.f. after the sale and for regulator actions; neither was stated in the retrieved sources."
+}
