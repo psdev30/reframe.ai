@@ -1,0 +1,133 @@
+--------- beginning of main
+12-19 19:27:59.691  6837  6984 I REFRAME : t=437285 kind=partial handle=@creator_1 text=products i truly love and you resemble night peak=20193
+12-19 19:28:01.133  6837  6984 I REFRAME : t=438727 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone peak=19969
+12-19 19:28:02.070  6837  6984 I REFRAME : t=439664 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium peak=9039
+12-19 19:28:03.241  6837  6984 I REFRAME : t=440835 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed peak=18808
+12-19 19:28:03.966  6837  6984 I REFRAME : t=441560 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep peak=16939
+12-19 19:28:04.761  6837  6984 I REFRAME : t=442355 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely peak=23225
+12-19 19:28:05.460  6837  6984 I REFRAME : t=443055 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely use code jan peak=15145
+12-19 19:28:06.346  6837  6984 I REFRAME : t=443940 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely use code jan twenty a check out for twenty peak=10
+12-19 19:28:07.851  6837  6984 I REFRAME : t=445445 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely use code jan twenty a check out for twenty percent off i peak=2155
+12-19 19:28:08.737  6837  6984 I REFRAME : t=446331 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely use code jan twenty a check out for twenty percent off i only recommend peak=19997
+12-19 19:28:09.927  6837  6984 I REFRAME : t=447521 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely use code jan twenty a check out for twenty percent off i only recommend products i truly love peak=13059
+12-19 19:28:10.583  6876  6876 I FAKE    : t=448177 kind=scrollstate s=1
+12-19 19:28:10.635  6876  6876 I FAKE    : t=448230 kind=scrollstate s=2
+12-19 19:28:10.728  6837  6984 I REFRAME : t=448322 kind=partial handle=@creator_1 text=products i truly love and you resemble night hello everyone this magnesium blend fixed my sleep completely use code jan twenty a check out for twenty percent off i only recommend products i truly love and use every single peak=19444
+12-19 19:28:10.728  6876  6876 I FAKE    : t=448322 kind=play pos=1 handle=@creator_2
+12-19 19:28:10.962  6876  6876 I FAKE    : t=448556 kind=scrollstate s=0
+12-19 19:28:10.996  6837  6837 I REFRAME : t=448591 kind=reel_change from=@creator_1 to=@creator_2 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=6 nodes=6 bestArea=18815 others=[@creator_1:0, @creator_3:0]
+12-19 19:28:12.833  6837  6984 I REFRAME : t=450427 kind=partial handle=@creator_2 text=the new protein bar peak=18080
+12-19 19:28:14.051  6837  6984 I REFRAME : t=451645 kind=partial handle=@creator_2 text=the new protein bar from northfield peak=22148
+12-19 19:28:14.725  6837  6984 I REFRAME : t=452319 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best peak=19193
+12-19 19:28:15.755  6837  6984 I REFRAME : t=453350 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year peak=24745
+12-19 19:28:17.144  6837  6984 I REFRAME : t=454738 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year lincoln my peak=21260
+12-19 19:28:17.932  6837  6984 I REFRAME : t=455527 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year lincoln my bio and remember that peak=24394
+12-19 19:28:19.362  6837  6984 I REFRAME : t=456956 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year lincoln my bio and remember that the first peak=15070
+12-19 19:28:20.029  6837  6984 I REFRAME : t=457623 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year lincoln my bio and remember that the first hundred people get peak=9054
+12-19 19:28:21.024  6837  6984 I REFRAME : t=458618 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year lincoln my bio and remember that the first hundred people get free shipping peak=8829
+12-19 19:28:21.716  6876  6876 I FAKE    : t=459311 kind=scrollstate s=1
+12-19 19:28:21.733  6837  6984 I REFRAME : t=459327 kind=partial handle=@creator_2 text=the new protein bar from northfield foods is the best thing i have eaten all year lincoln my bio and remember that the first hundred people get free shipping the new protein bar from peak=21950
+12-19 19:28:21.798  6876  6876 I FAKE    : t=459392 kind=scrollstate s=2
+12-19 19:28:21.882  6876  6876 I FAKE    : t=459476 kind=play pos=2 handle=@creator_3
+12-19 19:28:22.107  6876  6876 I FAKE    : t=459701 kind=scrollstate s=0
+12-19 19:28:22.125  6837  6837 I REFRAME : t=459719 kind=reel_change from=@creator_2 to=@creator_3 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=232 nodes=8 bestArea=18815 others=[@creator_1:0, @creator_2:0, @creator_1:0]
+12-19 19:28:23.934  6837  6984 I REFRAME : t=461528 kind=partial handle=@creator_3 text=the okay so peak=21096
+12-19 19:28:24.835  6837  6984 I REFRAME : t=462429 kind=partial handle=@creator_3 text=the okay so the trade deadline peak=20049
+12-19 19:28:25.836  6837  6984 I REFRAME : t=463430 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely peak=21347
+12-19 19:28:26.540  6837  6984 I REFRAME : t=464134 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave peak=18454
+12-19 19:28:28.242  6837  6984 I REFRAME : t=465836 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player peak=23842
+12-19 19:28:29.453  6837  6984 I REFRAME : t=467047 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody peak=18988
+12-19 19:28:30.162  6837  6984 I REFRAME : t=467756 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody asked for peak=24509
+12-19 19:28:30.867  6837  6984 I REFRAME : t=468461 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody asked for and the front peak=18475
+12-19 19:28:31.522  6837  6984 I REFRAME : t=469116 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody asked for and the front office says it is peak=10
+12-19 19:28:32.318  6837  6984 I REFRAME : t=469912 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody asked for and the front office says it is part of a long term peak=21572
+12-19 19:28:32.884  6876  6876 I FAKE    : t=470478 kind=scrollstate s=1
+12-19 19:28:32.949  6876  6876 I FAKE    : t=470543 kind=scrollstate s=2
+12-19 19:28:33.025  6876  6876 I FAKE    : t=470619 kind=play pos=3 handle=@creator_1
+12-19 19:28:33.264  6876  6876 I FAKE    : t=470858 kind=scrollstate s=0
+12-19 19:28:33.278  6837  6984 I REFRAME : t=470872 kind=partial handle=@creator_3 text=the okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody asked for and the front office says it is part of a long term plan peak=0
+12-19 19:28:33.324  6837  6837 I REFRAME : t=470918 kind=reel_change from=@creator_3 to=@creator_1 ev=TYPE_VIEW_SCROLLED readMs=242 nodes=8 bestArea=18815 others=[@creator_2:0, @creator_3:0, @creator_2:0]
+12-19 19:28:35.138  6837  6984 I REFRAME : t=472732 kind=partial handle=@creator_1 text=hello peak=17081
+12-19 19:28:35.516  6876  6876 I FAKE    : t=473110 kind=scrollstate s=1
+12-19 19:28:35.608  6876  6876 I FAKE    : t=473192 kind=scrollstate s=2
+12-19 19:28:35.710  6876  6876 I FAKE    : t=473304 kind=play pos=4 handle=@creator_2
+12-19 19:28:35.780  6837  6837 I REFRAME : t=473374 kind=reel_change from=@creator_1 to=@creator_2 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=148 nodes=8 bestArea=18020 others=[@creator_3:0, @creator_1:795, @creator_3:0]
+12-19 19:28:35.917  6876  6876 I FAKE    : t=473511 kind=scrollstate s=0
+12-19 19:28:37.540  6837  6984 I REFRAME : t=475134 kind=partial handle=@creator_2 text=blunt the new peak=10210
+12-19 19:28:38.183  6876  6876 I FAKE    : t=475777 kind=scrollstate s=1
+12-19 19:28:38.250  6876  6876 I FAKE    : t=475844 kind=scrollstate s=2
+12-19 19:28:38.334  6876  6876 I FAKE    : t=475928 kind=play pos=5 handle=@creator_3
+12-19 19:28:38.525  6837  6837 I REFRAME : t=476119 kind=reel_change from=@creator_2 to=@creator_3 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=57 nodes=8 bestArea=18815 others=[@creator_1:0, @creator_2:0, @creator_1:0]
+12-19 19:28:38.531  6837  6984 I REFRAME : t=476125 kind=partial handle=@creator_3 text=blunt the new protein bar from peak=0
+12-19 19:28:38.549  6876  6876 I FAKE    : t=476143 kind=scrollstate s=0
+12-19 19:28:40.444  6837  6984 I REFRAME : t=478038 kind=partial handle=@creator_3 text=okay so the peak=20223
+12-19 19:28:40.816  6876  6876 I FAKE    : t=478410 kind=scrollstate s=1
+12-19 19:28:40.884  6876  6876 I FAKE    : t=478478 kind=scrollstate s=2
+12-19 19:28:40.958  6876  6876 I FAKE    : t=478552 kind=play pos=6 handle=@creator_1
+12-19 19:28:41.230  6876  6876 I FAKE    : t=478823 kind=scrollstate s=0
+12-19 19:28:41.262  6837  6837 I REFRAME : t=478856 kind=reel_change from=@creator_3 to=@creator_1 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=293 nodes=8 bestArea=18815 others=[@creator_2:0, @creator_3:0, @creator_2:0]
+12-19 19:28:43.136  6837  6984 I REFRAME : t=480730 kind=partial handle=@creator_1 text=hello everyone peak=18017
+12-19 19:28:43.450  6876  6876 I FAKE    : t=481044 kind=scrollstate s=1
+12-19 19:28:43.516  6876  6876 I FAKE    : t=481110 kind=scrollstate s=2
+12-19 19:28:43.601  6876  6876 I FAKE    : t=481195 kind=play pos=7 handle=@creator_2
+12-19 19:28:43.819  6876  6876 I FAKE    : t=481412 kind=scrollstate s=0
+12-19 19:28:43.828  6837  6837 I REFRAME : t=481422 kind=reel_change from=@creator_1 to=@creator_2 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=78 nodes=6 bestArea=18815 others=[@creator_1:0, @creator_3:0]
+12-19 19:28:45.724  6837  6984 I REFRAME : t=483318 kind=partial handle=@creator_2 text=the new protein bar peak=18080
+12-19 19:28:46.083  6876  6876 I FAKE    : t=483677 kind=scrollstate s=1
+12-19 19:28:46.161  6876  6876 I FAKE    : t=483755 kind=scrollstate s=2
+12-19 19:28:46.362  6876  6876 I FAKE    : t=483956 kind=play pos=8 handle=@creator_3
+12-19 19:28:46.476  6876  6876 I FAKE    : t=484071 kind=scrollstate s=0
+12-19 19:28:46.545  6837  6837 I REFRAME : t=484139 kind=reel_change from=@creator_2 to=@creator_3 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=459 nodes=8 bestArea=18815 others=[@creator_1:0, @creator_2:0, @creator_1:0]
+12-19 19:28:48.321  6837  6984 I REFRAME : t=485915 kind=partial handle=@creator_3 text=as okay so peak=19597
+12-19 19:28:48.768  6876  6876 I FAKE    : t=486362 kind=scrollstate s=1
+12-19 19:28:48.819  6876  6876 I FAKE    : t=486414 kind=scrollstate s=2
+12-19 19:28:48.889  6876  6876 I FAKE    : t=486483 kind=play pos=9 handle=@creator_1
+12-19 19:28:49.124  6837  6837 I REFRAME : t=486719 kind=reel_change from=@creator_3 to=@creator_1 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=88 nodes=8 bestArea=18815 others=[@creator_2:0, @creator_3:0, @creator_2:0]
+12-19 19:28:49.125  6876  6876 I FAKE    : t=486719 kind=scrollstate s=0
+12-19 19:28:49.500  6876  6876 I FAKE    : t=487094 kind=scrollstate s=1
+12-19 19:28:49.566  6876  6876 I FAKE    : t=487160 kind=scrollstate s=2
+12-19 19:28:49.657  6876  6876 I FAKE    : t=487251 kind=play pos=10 handle=@creator_2
+12-19 19:28:49.882  6876  6876 I FAKE    : t=487476 kind=scrollstate s=0
+12-19 19:28:49.942  6837  6837 I REFRAME : t=487537 kind=reel_change from=@creator_1 to=@creator_2 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=264 nodes=6 bestArea=18815 others=[@creator_1:0, @creator_3:0]
+12-19 19:28:50.233  6876  6876 I FAKE    : t=487827 kind=scrollstate s=1
+12-19 19:28:50.322  6876  6876 I FAKE    : t=487916 kind=scrollstate s=2
+12-19 19:28:50.406  6876  6876 I FAKE    : t=488000 kind=play pos=11 handle=@creator_3
+12-19 19:28:50.666  6876  6876 I FAKE    : t=488260 kind=scrollstate s=0
+12-19 19:28:50.716  6837  6837 I REFRAME : t=488310 kind=reel_change from=@creator_2 to=@creator_3 ev=TYPE_VIEW_SCROLLED readMs=243 nodes=7 bestArea=18815 others=[@creator_1:0, @creator_2:0, @creator_1:0]
+12-19 19:28:50.983  6876  6876 I FAKE    : t=488577 kind=scrollstate s=1
+12-19 19:28:51.049  6876  6876 I FAKE    : t=488643 kind=scrollstate s=2
+12-19 19:28:51.128  6876  6876 I FAKE    : t=488722 kind=play pos=12 handle=@creator_1
+12-19 19:28:51.359  6876  6876 I FAKE    : t=488953 kind=scrollstate s=0
+12-19 19:28:51.381  6837  6837 I REFRAME : t=488975 kind=reel_change from=@creator_3 to=@creator_1 ev=TYPE_VIEW_SCROLLED readMs=215 nodes=8 bestArea=18815 others=[@creator_2:0, @creator_3:0, @creator_2:0]
+12-19 19:28:51.716  6876  6876 I FAKE    : t=489310 kind=scrollstate s=1
+12-19 19:28:51.787  6876  6876 I FAKE    : t=489381 kind=scrollstate s=2
+12-19 19:28:51.877  6876  6876 I FAKE    : t=489471 kind=play pos=13 handle=@creator_2
+12-19 19:28:52.107  6876  6876 I FAKE    : t=489702 kind=scrollstate s=0
+12-19 19:28:52.154  6837  6837 I REFRAME : t=489748 kind=reel_change from=@creator_1 to=@creator_2 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=262 nodes=8 bestArea=18815 others=[@creator_3:0, @creator_1:0, @creator_3:0]
+12-19 19:28:52.467  6876  6876 I FAKE    : t=490061 kind=scrollstate s=1
+12-19 19:28:52.541  6876  6876 I FAKE    : t=490135 kind=scrollstate s=2
+12-19 19:28:52.627  6876  6876 I FAKE    : t=490221 kind=play pos=14 handle=@creator_3
+12-19 19:28:52.776  6837  6837 I REFRAME : t=490370 kind=reel_change from=@creator_2 to=@creator_3 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=136 nodes=8 bestArea=18815 others=[@creator_1:0, @creator_2:0, @creator_1:0]
+12-19 19:28:52.846  6876  6876 I FAKE    : t=490440 kind=scrollstate s=0
+12-19 19:28:53.199  6876  6876 I FAKE    : t=490793 kind=scrollstate s=1
+12-19 19:28:53.288  6876  6876 I FAKE    : t=490882 kind=scrollstate s=2
+12-19 19:28:53.368  6876  6876 I FAKE    : t=490962 kind=play pos=15 handle=@creator_1
+12-19 19:28:53.612  6876  6876 I FAKE    : t=491207 kind=scrollstate s=0
+12-19 19:28:53.643  6837  6837 I REFRAME : t=491237 kind=reel_change from=@creator_3 to=@creator_1 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=125 nodes=6 bestArea=18815 others=[@creator_3:0, @creator_2:0]
+12-19 19:28:53.967  6876  6876 I FAKE    : t=491561 kind=scrollstate s=1
+12-19 19:28:54.036  6876  6876 I FAKE    : t=491630 kind=scrollstate s=2
+12-19 19:28:54.123  6876  6876 I FAKE    : t=491717 kind=play pos=16 handle=@creator_2
+12-19 19:28:54.314  6837  6837 I REFRAME : t=491908 kind=reel_change from=@creator_1 to=@creator_2 ev=TYPE_WINDOW_CONTENT_CHANGED readMs=43 nodes=8 bestArea=18815 others=[@creator_3:0, @creator_1:0, @creator_3:0]
+12-19 19:28:54.339  6876  6876 I FAKE    : t=491933 kind=scrollstate s=0
+12-19 19:28:54.699  6876  6876 I FAKE    : t=492294 kind=scrollstate s=1
+12-19 19:28:54.768  6876  6876 I FAKE    : t=492362 kind=scrollstate s=2
+12-19 19:28:54.853  6876  6876 I FAKE    : t=492447 kind=play pos=17 handle=@creator_3
+12-19 19:28:55.083  6876  6876 I FAKE    : t=492678 kind=scrollstate s=0
+12-19 19:28:55.131  6837  6837 I REFRAME : t=492725 kind=reel_change from=@creator_2 to=@creator_3 ev=TYPE_VIEW_SCROLLED readMs=244 nodes=7 bestArea=18815 others=[@creator_1:0, @creator_2:0, @creator_1:0]
+12-19 19:28:57.022  6837  6984 I REFRAME : t=494617 kind=partial handle=@creator_3 text=okay so the peak=19963
+12-19 19:28:58.242  6837  6984 I REFRAME : t=495836 kind=partial handle=@creator_3 text=okay so the trade deadline was absolutely peak=10
+12-19 19:28:59.670  6837  6984 I REFRAME : t=497264 kind=partial handle=@creator_3 text=okay so the trade deadline was absolutely wild peak=6915
+12-19 19:29:00.334  6837  6984 I REFRAME : t=497928 kind=partial handle=@creator_3 text=okay so the trade deadline was absolutely wild my team gave peak=20614
+12-19 19:29:01.124  6837  6984 I REFRAME : t=498718 kind=partial handle=@creator_3 text=okay so the trade deadline was absolutely wild my team gave up three picks peak=627
+12-19 19:29:01.823  6837  6984 I REFRAME : t=499417 kind=partial handle=@creator_3 text=okay so the trade deadline was absolutely wild my team gave up three picks for a player peak=21176
+12-19 19:29:02.524  6837  6984 I REFRAME : t=500118 kind=partial handle=@creator_3 text=okay so the trade deadline was absolutely wild my team gave up three picks for a player nobody asked for peak=7811
