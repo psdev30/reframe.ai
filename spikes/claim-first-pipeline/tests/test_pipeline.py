@@ -1,0 +1,253 @@
+"""Offline deterministic unit tests for Reframe's Claim-First Two-Stage Pipeline."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+PIPELINE_DIR = Path(__file__).resolve().parents[1]
+if str(PIPELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(PIPELINE_DIR))
+
+from registries import can_query_openfec, select_unique_npi
+from schemas import CCChunk, Receipt, ReelCaptureInput, Stage2Verdict
+from stage1 import _sanitize_gemini_query, normalize_handle, run_stage1
+from stage2 import run_stage2
+from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
+
+
+class TestPrivacyBoundary(unittest.TestCase):
+    def test_raw_cc_never_leaks_into_stage1_output(self) -> None:
+        raw_secret = "Secret unique transcript sentence about Ozempic weight loss drugs side effects"
+        reel = ReelCaptureInput(
+            reel_id="priv_1",
+            handle="@dr_example",
+            display_name="Dr. Example MD",
+            caption_line_1="Important update…",
+            cc_chunks=[CCChunk(t_sec=1.0, text=raw_secret)],
+        )
+        triage = run_stage1(reel, mode="heuristic")
+        self.assertTrue(triage.should_investigate)
+        dumped = triage.model_dump_json().lower()
+        self.assertNotIn("secret unique transcript sentence", dumped)
+        self.assertNotIn("cc_chunks", dumped)
+
+    def test_sanitize_gemini_query_blocks_verbatim_overlap(self) -> None:
+        source = "The onion has run out of headlines after JD Vance speech yesterday"
+        leaked = "The onion has run out of headlines after JD Vance"
+        sanitized = _sanitize_gemini_query(leaked, source, "politics_policy", ["JD Vance"])
+        self.assertNotIn("onion has run out of", sanitized.lower())
+        self.assertIn("JD Vance", sanitized)
+
+
+class TestStage0FastPath(unittest.TestCase):
+    def test_normalize_handle_collab(self) -> None:
+        self.assertEqual(normalize_handle("@nightcapshow_\u00a0and 4 others"), "nightcapshow_")
+
+    def test_ig_ad_instant_l3(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="ad_1",
+            handle="drinkag1",
+            display_name="AG1",
+            is_ad=True,
+            caption_line_1="Foundational nutrition",
+        )
+        triage = run_stage1(reel)
+        self.assertTrue(triage.should_investigate)
+        self.assertEqual(triage.trigger_reason, "ig_ad")
+        self.assertEqual(triage.trigger_time_sec, 0.0)
+        verdict = run_stage2(triage, mode="offline")
+        self.assertEqual(verdict.level, 3)
+        self.assertEqual(verdict.badge, "Paid promo")
+        self.assertEqual(verdict.validation_errors, [])
+
+    def test_hashtag_ad_disclosure(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="ad_tag",
+            handle="creator1",
+            display_name="Creator One",
+            caption_line_1="Loving this blender #ad",
+        )
+        triage = run_stage1(reel)
+        self.assertEqual(triage.trigger_reason, "in_post_disclosure")
+        self.assertTrue(triage.should_investigate)
+
+    def test_use_code_disclosure(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="code_1",
+            handle="fitcreator",
+            display_name="Fit Creator",
+            caption_line_1="Use code SAVE20 at checkout!",
+        )
+        triage = run_stage1(reel)
+        self.assertEqual(triage.trigger_reason, "in_post_disclosure")
+        self.assertIn("SAVE20", triage.mentioned_entities)
+
+    def test_paid_partnership_brand_extraction(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="pp_1",
+            handle="wellness_maya",
+            display_name="Maya",
+            caption_line_1="Paid partnership with AG1 for my morning routine",
+        )
+        triage = run_stage1(reel)
+        self.assertEqual(triage.trigger_reason, "in_post_disclosure")
+        self.assertEqual(triage.in_post_brand, "AG1")
+
+    def test_spoken_disclosure_in_cc_window(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="spoken_ad",
+            handle="podcaster",
+            display_name="Podcaster",
+            caption_line_1="New episode out",
+            cc_chunks=[CCChunk(t_sec=2.4, text="This video is sponsored by BetterHelp today.")],
+        )
+        triage = run_stage1(reel, cc_window_sec=5.0)
+        self.assertEqual(triage.trigger_reason, "in_post_disclosure")
+        self.assertEqual(triage.in_post_brand, "BetterHelp")
+        self.assertEqual(triage.trigger_time_sec, 2.4)
+
+    def test_no_cc_empty_caption_stays_silent(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="nocc_1",
+            handle="vincentchanco",
+            display_name="Vincent Chanco",
+            caption_line_1="See more",
+            cc_chunks=[],
+        )
+        triage = run_stage1(reel)
+        self.assertFalse(triage.should_investigate)
+        self.assertEqual(triage.trigger_reason, "silent_no_cc")
+
+    def test_manual_tap_overrides_no_cc_silence(self) -> None:
+        reel = ReelCaptureInput(
+            reel_id="manual_1",
+            handle="small_bakery",
+            display_name="Small Bakery",
+            caption_line_1="Fresh loaves!",
+            cc_chunks=[],
+            manual_tap=True,
+        )
+        triage = run_stage1(reel)
+        self.assertTrue(triage.should_investigate)
+        self.assertEqual(triage.trigger_reason, "manual_tap")
+
+
+class TestWordingValidator(unittest.TestCase):
+    def _valid_verdict(self, **overrides) -> Stage2Verdict:
+        base = dict(
+            level=2,
+            badge="Pharma payments",
+            takeaway="Received $18,400 from Novo Nordisk (CMS Open Payments, 2025).",
+            receipts=[
+                Receipt(
+                    title="CMS Open Payments",
+                    source_type="cms_open_payments",
+                    url="https://openpaymentsdata.cms.gov/search?keyword=1234567890",
+                    date="2025",
+                    detail="Verified NPI record.",
+                )
+            ],
+            tie_category="medical_pharma",
+            gate2_relevant=True,
+            identity_resolved=True,
+        )
+        base.update(overrides)
+        return Stage2Verdict(**base)
+
+    def test_valid_verdict_passes(self) -> None:
+        v = self._valid_verdict()
+        errs = validate_verdict(v, allowed_urls={v.receipts[0].url})
+        self.assertEqual(errs, [])
+
+    def test_rejects_banned_words_all_4_categories(self) -> None:
+        samples = [
+            "Shilling for Big Pharma in 2025.",          # motive
+            "Rumored deal with Brand X in 2025.",         # gossip
+            "Creator may have a material connection (2025).",  # bureaucratic
+            "Verified independent creator in 2025.",      # false clearance
+        ]
+        for text in samples:
+            errs = validate_verdict(self._valid_verdict(takeaway=text))
+            self.assertTrue(any(e.startswith("banned_phrase:") for e in errs), f"Expected ban error for: {text}")
+
+    def test_rejects_badge_over_4_words(self) -> None:
+        errs = validate_verdict(self._valid_verdict(badge="One two three four five"))
+        self.assertIn("badge_word_count_invalid:5", errs)
+
+    def test_rejects_gossip_domains(self) -> None:
+        v = self._valid_verdict(
+            receipts=[
+                Receipt(
+                    title="Reddit thread",
+                    source_type="web",
+                    url="https://www.reddit.com/r/news/comments/abc",
+                    date="2025",
+                    detail="User comment.",
+                )
+            ]
+        )
+        errs = validate_verdict(v)
+        self.assertTrue(any("banned_domain:reddit.com" in e for e in errs))
+
+    def test_rejects_hallucinated_url(self) -> None:
+        v = self._valid_verdict()
+        errs = validate_verdict(v, allowed_urls={"https://www.wikidata.org/wiki/Q1"})
+        self.assertTrue(any(e.startswith("receipt[0].hallucinated_url:") for e in errs))
+
+    def test_rejects_missing_date_and_year(self) -> None:
+        v = self._valid_verdict(
+            takeaway="Received payments from Novo Nordisk.",
+            receipts=[
+                Receipt(
+                    title="CMS",
+                    source_type="cms",
+                    url="https://openpaymentsdata.cms.gov/search?keyword=123",
+                    date="",
+                    detail="Record.",
+                )
+            ],
+        )
+        errs = validate_verdict(v)
+        self.assertIn("takeaway_missing_time_or_year", errs)
+        self.assertIn("receipt[0].missing_date", errs)
+
+    def test_level0_manual_tap_requires_exact_disclaimer(self) -> None:
+        bad = Stage2Verdict(level=0, badge=None, takeaway="Looks clean!", receipts=[])
+        errs = validate_verdict(bad, manual_tap=True)
+        self.assertIn("level0_manual_tap_exact_disclaimer_required", errs)
+        self.assertTrue(any("banned_phrase:takeaway:clean" == e for e in errs))
+
+        good = Stage2Verdict(level=0, badge=None, takeaway=MANUAL_TAP_EMPTY_TAKEAWAY, receipts=[])
+        self.assertEqual(validate_verdict(good, manual_tap=True), [])
+
+
+class TestRegistryDisambiguation(unittest.TestCase):
+    def test_multi_npi_ambiguous_skipped_without_hint(self) -> None:
+        candidates = [
+            {"number": "1111111111", "addresses": [{"state": "CA"}], "taxonomies": [{"desc": "Internal Medicine"}]},
+            {"number": "2222222222", "addresses": [{"state": "NY"}], "taxonomies": [{"desc": "Dermatology"}]},
+        ]
+        npi, status = select_unique_npi(candidates)
+        self.assertIsNone(npi)
+        self.assertEqual(status, "ambiguous_skipped")
+
+    def test_multi_npi_narrowed_by_state_and_specialty(self) -> None:
+        candidates = [
+            {"number": "1111111111", "addresses": [{"state": "CA"}], "taxonomies": [{"desc": "Internal Medicine"}]},
+            {"number": "2222222222", "addresses": [{"state": "CA"}], "taxonomies": [{"desc": "Dermatology"}]},
+        ]
+        npi, status = select_unique_npi(candidates, state_hint="CA", specialty_hint="Internal")
+        self.assertEqual(npi, "1111111111")
+        self.assertEqual(status, "hit")
+
+    def test_openfec_gate_blocks_name_only(self) -> None:
+        self.assertFalse(can_query_openfec("John Smith", None, None))
+        self.assertFalse(can_query_openfec("Madonna", "CA", "Maverick"))
+        self.assertTrue(can_query_openfec("Aaron Parnas", "FL", None))
+        self.assertTrue(can_query_openfec("Ben Shapiro", None, "The Daily Wire"))
+
+
+if __name__ == "__main__":
+    unittest.main()

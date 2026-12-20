@@ -1,0 +1,261 @@
+"""CLI evaluation harness for Reframe's Claim-First Two-Stage Pipeline."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from schemas import ReelCaptureInput
+from stage1 import run_stage1
+from stage2 import run_stage2_with_meta
+
+
+def _percentile(values: list[float], pct: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    idx = min(len(ordered) - 1, max(0, int(round((pct / 100.0) * (len(ordered) - 1)))))
+    return round(ordered[idx], 1)
+
+
+def _format_markdown_report(
+    mode: str,
+    cc_window: float,
+    rows: list[dict[str, Any]],
+    summary: dict[str, Any],
+) -> str:
+    lines = [
+        f"# Claim-First Pipeline Eval Results (`--mode {mode}`, `cc_window={cc_window:.1f}s`)",
+        "",
+        f"**Run date:** {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}  ",
+        f"**Cases evaluated:** {summary['total_cases']}",
+        "",
+        "## Headline Metrics",
+        "",
+        "| Metric | Result |",
+        "|---|---|",
+        f"| Gate 1 Accuracy | {summary['g1_acc']:.1f}% ({summary['g1_correct']}/{summary['total_cases']}) |",
+        f"| Gate 1 Precision | {summary['g1_prec']:.1f}% (TP={summary['tp']}, FP={summary['fp']}) |",
+        f"| Gate 1 Recall | {summary['g1_rec']:.1f}% (TP={summary['tp']}, FN={summary['fn']}) |",
+        f"| Gate 2 / Silence Accuracy (expected L0) | {summary['silence_acc']:.1f}% ({summary['silence_ok']}/{summary['silence_total']}) |",
+        f"| L0–L3 Expected Band Match | {summary['level_acc']:.1f}% ({summary['level_ok']}/{summary['total_cases']}) |",
+        f"| Wording Validator Pass Rate | {summary['validator_pass']:.1f}% ({summary['validator_ok']}/{summary['total_cases']}, violations={summary['total_violations']}) |",
+        f"| Privacy Boundary (no raw CC leak) | {summary['privacy_ok']}/{summary['total_cases']} |",
+        f"| Estimated Stage 2 Network Call Rate (non-Stage-0 per 100 Reels) | {summary['stage2_call_rate_per_100']:.1f} / 100 |",
+        f"| `stage1_ms` (p50 / p95) | {summary['stage1_p50']} ms / {summary['stage1_p95']} ms |",
+        f"| `registries_ms` (Stage 2 network cases, p50 / p95) | {summary['reg_p50']} ms / {summary['reg_p95']} ms |",
+        f"| `first_signal_ms` (Stage 2 network cases, p50 / p95) | {summary['first_p50']} ms / {summary['first_p95']} ms |",
+        f"| `total_ms` (all cases, p50 / p95) | {summary['total_p50']} ms / {summary['total_p95']} ms |",
+        "",
+        "## Per-Source Registry Status Counts",
+        "",
+        "| Source | hit | miss | skipped | ambiguous_skipped | rate_limited | error |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for src, counts in summary["source_counts"].items():
+        lines.append(
+            f"| `{src}` | {counts.get('hit', 0)} | {counts.get('miss', 0)} | "
+            f"{counts.get('skipped', 0)} | {counts.get('ambiguous_skipped', 0)} | "
+            f"{counts.get('rate_limited', 0)} | {counts.get('error', 0)} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Per-Reel Results",
+            "",
+            "| Reel ID | Handle | G1 (exp/got) | Trigger | Level (exp/got) | Badge | Registries | Total ms | Validator |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for r in rows:
+        reg_compact = ", ".join(f"{k}:{v}" for k, v in r["source_statuses"].items() if v != "skipped") or "—"
+        badge = f"`{r['badge']}`" if r["badge"] else "*(silent)*"
+        val_str = "OK" if not r["validation_errors"] else "; ".join(r["validation_errors"])
+        exp_band = f"L{r['exp_min']}–L{r['exp_max']}" if r["exp_min"] != r["exp_max"] else f"L{r['exp_min']}"
+        lines.append(
+            f"| `{r['reel_id']}` | `@{r['handle']}` | {'T' if r['exp_g1'] else 'F'}/{'T' if r['got_g1'] else 'F'} | "
+            f"`{r['trigger_reason']}` | {exp_band}/L{r['level']} | {badge} | {reg_compact} | {r['total_ms']:.0f} | {val_str} |"
+        )
+
+    return "\n".join(lines) + "\n"
+
+
+def _has_cc_leak(cc_texts: list[str], serialized_triage: str) -> bool:
+    low_triage = serialized_triage.lower()
+    for text in cc_texts:
+        words = [w.lower().strip(".,!?;:\"'()") for w in text.split() if len(w) > 1]
+        for i in range(max(0, len(words) - 4)):
+            phrase = " ".join(words[i : i + 5])
+            if phrase and phrase in low_triage:
+                return True
+    return False
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Evaluate Reframe Claim-First Two-Stage Pipeline.")
+    parser.add_argument("--mode", choices=["offline", "live"], default="offline")
+    parser.add_argument("--stage1-mode", choices=["heuristic", "gemini"], default=None)
+    parser.add_argument("--cc-window", type=float, default=5.0)
+    parser.add_argument("--no-cache", action="store_true")
+    parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--dataset", type=str, default=str(HERE / "dataset.json"))
+    parser.add_argument("--out", type=str, default=None)
+    args = parser.parse_args()
+
+    stage1_mode = args.stage1_mode or ("gemini" if args.mode == "live" else "heuristic")
+    raw_items = json.loads(Path(args.dataset).read_text(encoding="utf-8"))
+    if args.limit > 0:
+        raw_items = raw_items[: args.limit]
+
+    rows: list[dict[str, Any]] = []
+    tp = fp = tn = fn = 0
+    silence_ok = silence_total = 0
+    level_ok = 0
+    validator_ok = total_violations = 0
+    privacy_ok = 0
+    stage2_network_calls = 0
+
+    stage1_latencies: list[float] = []
+    reg_latencies: list[float] = []
+    first_latencies: list[float] = []
+    total_latencies: list[float] = []
+
+    source_names = ["wikidata", "cms_open_payments", "senate_lda", "openfec", "fara"]
+    if args.mode == "live":
+        source_names.append("grounding")
+    source_counts: dict[str, dict[str, int]] = {s: {} for s in source_names}
+
+    print(f"Running {len(raw_items)} Reels | mode={args.mode} | stage1={stage1_mode} | cc_window={args.cc_window:.1f}s | cache={not args.no_cache}")
+    for item in raw_items:
+        reel = ReelCaptureInput(**{k: item[k] for k in ReelCaptureInput.model_fields if k in item})
+        triage = run_stage1(reel, mode=stage1_mode, cc_window_sec=args.cc_window)
+        verdict, meta = run_stage2_with_meta(triage, mode=args.mode, use_cache=not args.no_cache)
+
+        exp_g1 = bool(item["expected_gate1"])
+        got_g1 = bool(triage.should_investigate)
+        if exp_g1 and got_g1:
+            tp += 1
+        elif (not exp_g1) and got_g1:
+            fp += 1
+        elif (not exp_g1) and (not got_g1):
+            tn += 1
+        else:
+            fn += 1
+
+        exp_min = int(item["expected_level_min"])
+        exp_max = int(item["expected_level_max"])
+        if exp_max == 0:
+            silence_total += 1
+            if verdict.level == 0:
+                silence_ok += 1
+        if exp_min <= verdict.level <= exp_max:
+            level_ok += 1
+
+        if not verdict.validation_errors:
+            validator_ok += 1
+        total_violations += len(verdict.validation_errors)
+
+        leaked = _has_cc_leak([c.text for c in reel.cc_chunks], triage.model_dump_json())
+        if not leaked:
+            privacy_ok += 1
+
+        stage1_latencies.append(triage.latency_ms)
+        total_latencies.append(verdict.timing_ms.get("total_ms", 0.0))
+        if got_g1 and triage.trigger_reason not in {"ig_ad", "in_post_disclosure"}:
+            stage2_network_calls += 1
+            reg_latencies.append(verdict.timing_ms.get("registries_ms", 0.0))
+            first_latencies.append(verdict.timing_ms.get("first_signal_ms", 0.0))
+
+        src_statuses: dict[str, str] = {}
+        for s_name in ["wikidata", "cms_open_payments", "senate_lda", "openfec", "fara"]:
+            st = (meta.get("sources", {}).get(s_name) or {}).get("status", "skipped")
+            src_statuses[s_name] = st
+            source_counts[s_name][st] = source_counts[s_name].get(st, 0) + 1
+        if args.mode == "live":
+            gst = str(meta.get("grounding_status", "skipped"))
+            src_statuses["grounding"] = gst
+            source_counts["grounding"][gst] = source_counts["grounding"].get(gst, 0) + 1
+
+        rows.append(
+            {
+                "reel_id": reel.reel_id,
+                "handle": triage.handle,
+                "exp_g1": exp_g1,
+                "got_g1": got_g1,
+                "trigger_reason": triage.trigger_reason,
+                "exp_min": exp_min,
+                "exp_max": exp_max,
+                "level": verdict.level,
+                "badge": verdict.badge,
+                "takeaway": verdict.takeaway,
+                "source_statuses": src_statuses,
+                "total_ms": verdict.timing_ms.get("total_ms", 0.0),
+                "validation_errors": verdict.validation_errors,
+            }
+        )
+        print(
+            f"  [{reel.reel_id:<30}] G1={int(exp_g1)}/{int(got_g1)} ({triage.trigger_reason:<18}) "
+            f"L{verdict.level} {verdict.badge or '-':<18} {verdict.timing_ms.get('total_ms', 0.0):6.0f}ms "
+            f"val={'OK' if not verdict.validation_errors else verdict.validation_errors}"
+        )
+
+    n = len(rows)
+    summary = {
+        "total_cases": n,
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "g1_correct": tp + tn,
+        "g1_acc": (100.0 * (tp + tn) / n) if n else 0.0,
+        "g1_prec": (100.0 * tp / (tp + fp)) if (tp + fp) else 0.0,
+        "g1_rec": (100.0 * tp / (tp + fn)) if (tp + fn) else 0.0,
+        "silence_ok": silence_ok,
+        "silence_total": silence_total,
+        "silence_acc": (100.0 * silence_ok / silence_total) if silence_total else 0.0,
+        "level_ok": level_ok,
+        "level_acc": (100.0 * level_ok / n) if n else 0.0,
+        "validator_ok": validator_ok,
+        "validator_pass": (100.0 * validator_ok / n) if n else 0.0,
+        "total_violations": total_violations,
+        "privacy_ok": privacy_ok,
+        "stage2_call_rate_per_100": (100.0 * stage2_network_calls / n) if n else 0.0,
+        "stage1_p50": round(statistics.median(stage1_latencies), 2) if stage1_latencies else 0.0,
+        "stage1_p95": _percentile(stage1_latencies, 95),
+        "reg_p50": _percentile(reg_latencies, 50),
+        "reg_p95": _percentile(reg_latencies, 95),
+        "first_p50": _percentile(first_latencies, 50),
+        "first_p95": _percentile(first_latencies, 95),
+        "total_p50": _percentile(total_latencies, 50),
+        "total_p95": _percentile(total_latencies, 95),
+        "source_counts": source_counts,
+    }
+
+    report = _format_markdown_report(args.mode, args.cc_window, rows, summary)
+    out_path = Path(args.out) if args.out else (HERE / f"results-{args.mode}.md")
+    out_path.write_text(report, encoding="utf-8")
+
+    print("\n=== SCOREBOARD ===")
+    print(f"Gate 1:     {summary['g1_acc']:.1f}% acc | {summary['g1_prec']:.1f}% prec | {summary['g1_rec']:.1f}% rec")
+    print(f"Silence:    {summary['silence_ok']}/{summary['silence_total']} ({summary['silence_acc']:.1f}%)")
+    print(f"Level band: {summary['level_ok']}/{n} ({summary['level_acc']:.1f}%)")
+    print(f"Validator:  {summary['validator_ok']}/{n} ({summary['validator_pass']:.1f}%, {total_violations} violations)")
+    print(f"Privacy:    {privacy_ok}/{n} clean")
+    print(f"Latency:    stage1 p50={summary['stage1_p50']}ms | reg p50/p95={summary['reg_p50']}/{summary['reg_p95']}ms | total p50/p95={summary['total_p50']}/{summary['total_p95']}ms")
+    print(f"Stage 2 network call rate: {summary['stage2_call_rate_per_100']:.1f} / 100 Reels")
+    print(f"Report written to: {out_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
