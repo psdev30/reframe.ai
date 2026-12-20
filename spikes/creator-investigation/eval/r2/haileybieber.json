@@ -1,0 +1,918 @@
+{
+  "input": {
+    "handle": "haileybieber",
+    "name": "Hailey Bieber",
+    "caption": "rhode peptide lip treatment restock",
+    "transcript": "This lip treatment is the one product I never leave the house without.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "rhode"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.47,
+    "brands_extracted": 3.539,
+    "hop1_done": 3.54,
+    "hop2_done": 7.284,
+    "fast_done": 7.284,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 208,
+    "llm_out": 96,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.002064
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Hailey Bieber - Wikipedia",
+      "text": "Hailey Rhode Bieber (n\u00e9e Baldwin; born November 22, 1996) is an American model, socialite, media personality, and \u2026 Read more",
+      "date": null,
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.47,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "podcast_sponsor",
+        "press",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://www.instagram.com/haileybieber/",
+      "title": "Hailey Rhode Bieber (@haileybieber) \u2022 Instagram photos and videos",
+      "text": "59M Followers, 900 Following, 772 Posts - Hailey Rhode Bieber (@ haileybieber ) on Instagram: \"Founder, Chief Creative Officer, \u2026 Read more",
+      "date": null,
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.47,
+      "also": [
+        "regulatory",
+        "coupon",
+        "podcast_sponsor",
+        "press",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://haileyhr.com/",
+      "title": "The HR platform that your people actually use | Hailey HR",
+      "text": "With one single powerful platform to handle employee data such as personal info, salaries, feedback sessions, and surveys, Hailey \u2026 Read more",
+      "date": null,
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.47,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "podcast_sponsor",
+        "press",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.tiktok.com/@haileybieber",
+      "title": "Hailey Bieber (@haileybieber) | TikTok",
+      "text": "Watch Hailey Bieber's popular videos: \"\", \"and I\u2019m just in my r...\". Join 19.5M followers on TikTok for more content.",
+      "date": null,
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.47,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "podcast_sponsor",
+        "press",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Hayley",
+      "title": "Hayley - Wikipedia",
+      "text": "Hayley (pronounced / \u02c8he\u026ali /) is an English given name. It is derived from the English surname Haley , which in turn was based on an \u2026 Read more",
+      "date": null,
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.47,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "podcast_sponsor",
+        "press",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1600033/000160003325000013/er991glazemasterpressrelea.htm",
+      "title": "SEC EDGAR 8-K e.l.f. Beauty, Inc. (ELF) (CIK 0001600033)",
+      "text": "SEC filing (form 8-K, filed 2025-05-28) by e.l.f. Beauty, Inc. (ELF) (CIK 0001600033) mentions \"Hailey Bieber\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-05-28",
+      "query": "Hailey Bieber",
+      "t": 0.615,
+      "also": []
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1600033/000160003325000013/q42025er-992.htm",
+      "title": "SEC EDGAR 8-K e.l.f. Beauty, Inc. (ELF) (CIK 0001600033)",
+      "text": "SEC filing (form 8-K, filed 2025-05-28) by e.l.f. Beauty, Inc. (ELF) (CIK 0001600033) mentions \"Hailey Bieber\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-05-28",
+      "query": "Hailey Bieber",
+      "t": 0.615,
+      "also": []
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1600033/000160003325000037/q12026er-991.htm",
+      "title": "SEC EDGAR 8-K e.l.f. Beauty, Inc. (ELF) (CIK 0001600033)",
+      "text": "SEC filing (form 8-K, filed 2025-08-06) by e.l.f. Beauty, Inc. (ELF) (CIK 0001600033) mentions \"Hailey Bieber\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-08-06",
+      "query": "Hailey Bieber",
+      "t": 0.615,
+      "also": []
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1067837/000119312521323849/d196985dex991.htm",
+      "title": "SEC EDGAR 8-K AUDACY, INC. (AUDAQ) (CIK 0001067837)",
+      "text": "SEC filing (form 8-K, filed 2021-11-09) by AUDACY, INC. (AUDAQ) (CIK 0001067837) mentions \"Hailey Bieber\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-11-09",
+      "query": "Hailey Bieber",
+      "t": 0.615
+    },
+    {
+      "id": "E10",
+      "kind": "creator_ventures",
+      "url": "https://www.instagram.com/haileybieber/",
+      "title": "Hailey Rhode Bieber (@haileybieber) \u2022 Instagram photos and videos",
+      "text": "59M Followers, 900 Following, 772 Posts - Hailey Rhode Bieber (@haileybieber) on Instagram: \"Founder, Chief Creative Officer, and \u2026 Read more",
+      "date": null,
+      "query": "\"Hailey Bieber\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.82
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "Hailey Rhode Bieber (n\u00e9e Baldwin; born November 22, 1996) is an American model, socialite, media personality, and businesswoman. In 2022, she founded the skincare brand Rhode, where she acts as chief creative officer (CCO); it was sold to e.l.f. for $1 billion in 2025. In 2023, she was selected for the Forbes 30 under 30 list in the Art & Style category. As a model, Bieber has featured in campaigns for Guess, Ralph Lauren, and Tommy Hilfiger. She is married to singer/songwriter Justin Bieber.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "The first modeling agency Bieber signed with was Ford Models, appearing in magazines such as Tatler, LOVE, V and i-D. Her first commercial campaign was for the clothing brand French Connection in the winter of 2014. In October 2014, Bieber made her runway debut walking for Topshop and French fashion designer Sonia Rykiel. In December 2014, she was involved in a photo session for Love magazine, which also produced a short movie shot by photographer Daniel Jackson and released on the magazine's official YouTube channel.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "In January 2016, Bieber appeared in a Ralph Lauren campaign and shot an editorial for the Korean edition of Vogue. After walking again for Tommy Hilfiger in February, Bieber featured in spring/summer campaigns for Philipp Plein and Tommy Hilfiger. In the same period she was also shot for Self magazine and filmed for a commercial of clothing brand H&M, which was released in the Coachella Music Festival period in April. In March 2016, Bieber signed a contract with high-profile New York modeling agency IMG Models and in May appeared on the cover of Marie Claire, who described her as a \"fresh face\". The American cover was also released as the July cover of the Dutch edition of Marie Claire. In June, Bieber walked for Moschino alongside high-profile supermodels such as Miranda Kerr, Alessandra Ambrosio, Jourdan Dunn and Chanel Iman and in the same month she also made her debut in advertising for Guess.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "In 2017, Bieber was featured on the cover of Spanish Harper's Bazaar alongside male model Jon Kortajarena and the British edition of Elle. Bieber also appeared in the promotion video for the Fyre Festival. She has since then stated that the money went towards charity. Bieber appeared in the March 2018 issue of US Elle. In September 2018, Bieber became a face of the Power of Good campaign for the Shiseido-owned make-up brand bareMinerals.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "On June 15, 2022, Bieber launched a skincare brand called Rhode, after her middle name. In the fiscal year ended March 31, 2025, Rhode achieved $212 million in total sales.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "On May 28, 2025, e.l.f. cosmetics announced its acquisition of Rhode for $1 billion. The deal consists of a $600 million cash payment, $200 million in shares of e.l.f. stock to Rhode's existing equity holders, and a $200 million earn out that would be payable over three years based on hitting performance goals. Bieber will remain with Rhode as its chief creative officer and head of innovation, overseeing creative, product innovation, and marketing. She will also act as a strategic beauty advisor to both companies. The deal is expected to close later in 2025 subject to regulatory and shareholder approval.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "In 2005, then aged nine, Bieber appeared alongside her family in the television documentary Livin It: Unusual Suspects, and in 2009, she made an appearance in an episode of the TV show Saturday Night Live by the side of her uncle Alec Baldwin. In 2011, she appeared as Australian singer Cody Simpson's love interest in the music video of the song \"On My Mind\" as part of her early work and several years later, in 2016, she had a role in a second music video, \"Love to Love You Baby\" by French model and singer Baptiste Giabiconi, a cover of the Donna Summer song released in 1975.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "In 2016, Bieber collaborated with clothing brand The Daily Edited, promoting a handbag capsule collection labeled as #theHAILEYedited collection. In the same year, she announced a collaboration with UK footwear brand Public Desire using the hashtag #PDxHB, and announced she would be launching her own make-up collection produced by Australian brand ModelCo. In 2018, Bieber applied for and received a trademark on her name \"Hailey Bieber\" for commercial purposes.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "Hailey and Justin Bieber entered a month-long relationship in December 2015 before splitting up in January 2016, and later reconciling in June 2018. The couple got engaged shortly after in July 2018, and confirmed in November 2018 that they were married. The Biebers held a second wedding ceremony in South Carolina on September 30, 2019. On May 9, 2024, it was announced that Hailey was pregnant with the couple's first child. They announced the birth of their son on August 23, 2024. As of 2024, Bieber primarily resides with her husband in La Quinta, California, having previously lived in their lakefront property in Cambridge, Ontario, in Canada.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+      "title": "Wikipedia: Hailey Bieber",
+      "text": "On World Mental Health Day 2020, she endorsed Joe Biden for the United States presidential election. She had initially endorsed Senator Bernie Sanders for the Democratic nomination during the party's primaries in 2020. Bieber supports abortion rights, describing the overturning of Roe v. Wade as 'an extreme loss and disappointment. This is really really scary.' In May 2022, Bieber appeared alongside almost 160 other celebrities in a \"Bans Off Our Bodies\" full-page advertisement in the New York Times advocating for reproductive rights.",
+      "date": "2026-12-19",
+      "query": "Hailey Bieber",
+      "t": 1.039
+    },
+    {
+      "id": "E21",
+      "kind": "brand_official",
+      "url": "https://www.rhodeskin.com/",
+      "title": "rhode skin by hailey rhode bieber",
+      "text": "Skincare essentials developed by Hailey Rhode Bieber. Designed to nourish your skin barrier, giving instant dewy glow and \u2026 Read more",
+      "date": null,
+      "query": "\"rhode\" official site",
+      "t": 3.727,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E22",
+      "kind": "brand_official",
+      "url": "https://www.rhodeskin.com/collections/shop",
+      "title": "Shop \u2013 rhode",
+      "text": "the rhode kit $117.00 Four daily skin essentials BUY the kit - $117.00 For the rhode kit",
+      "date": null,
+      "query": "\"rhode\" official site",
+      "t": 3.727,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E23",
+      "kind": "brand_official",
+      "url": "https://www.sephora.com/brand/rhode-hailey-bieber?msockid=149a7bc9186362eb256363fc19296396",
+      "title": "rhode skin by Hailey Bieber | Sephora",
+      "text": "Discover glazed donut skin with rhode by Hailey Rhode Bieber. Shop your new skincare staples like peptide lip tints & researched \u2026 Read more",
+      "date": null,
+      "query": "\"rhode\" official site",
+      "t": 3.727,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E24",
+      "kind": "brand_official",
+      "url": "https://www.sephora.com/buy/brand/rhode?msockid=149a7bc9186362eb256363fc19296396",
+      "title": "rhode : New & Featured Products | Sephora",
+      "text": "rhode is a line of curated skincare essentials and hybrid makeup developed by Hailey Rhode Bieber. Our efficacious, intentional \u2026 Read more",
+      "date": null,
+      "query": "\"rhode\" official site",
+      "t": 3.727,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "brand_official",
+      "url": "https://en.m.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Rhode (brand) - Wikipedia",
+      "text": "HRBeauty LLC, d.b.a. rhode (stylized in all lowercase), is an American skincare brand founded by model and entrepreneur Hailey \u2026 Read more",
+      "date": null,
+      "query": "\"rhode\" official site",
+      "t": 3.727,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E26",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1600033/000160003325000040/elf-20250630.htm",
+      "title": "SEC EDGAR 10-Q e.l.f. Beauty, Inc. (ELF) (CIK 0001600033)",
+      "text": "SEC filing (form 10-Q, filed 2025-08-07) by e.l.f. Beauty, Inc. (ELF) (CIK 0001600033) mentions \"Hailey Bieber\" \"rhode\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-08-07",
+      "query": "Hailey Bieber\" \"rhode",
+      "t": 4.399
+    },
+    {
+      "id": "E27",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "HRBeauty LLC, d.b.a. rhode (stylized in all lowercase), is an American skincare brand founded by model and entrepreneur Hailey Bieber, alongside Michael D. and Lauren Ratner, in 2022. It is based in Beverly Hills, California. Rhode products are distributed through its official website, Sephora, and available in multiple regions, including the United States, Canada, the United Kingdom, and Australia.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E28",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "Originally launched offering three products, Rhode's product line has since grown to include facial cleansers, lotions, lip balms and blushes. It was acquired by e.l.f. Beauty in May 2025 in a US$1 billion deal.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E29",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "In 2019, Hailey Bieber began conceptualizing a cosmetics brand and filed to trademark \"Bieber Beauty\". It was rejected, as her husband Justin Bieber had already trademarked the name in 2010.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E30",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "Bieber later launched rhode skin on June 15, 2022, alongside Lauren and Michael D. Ratner, choosing the name as a direct reference to her own middle name, Rhode, after her initial \"Bieber Beauty\" trademark application was rejected.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "Rhode was funded primarily by Bieber, with investment firm One Luxury Group as a strategic partner.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "One week following the launch, a fashion brand named Rhode co-founded by Purna Khatau and Phoebe Vickers filed a trademark infringement claim against Bieber, claiming her use of the name caused consumer confusion. A judge denied the motion \"for a preliminary injunction without prejudice.\"",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "In 2024, Rhode's Lip Case was recognized by TIME as one of the Best Inventions of the year.[1] The case features a built-in holder designed to carry the brand's Peptide Lip Treatment which sold out following its initial release.[2]",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "In May 2025, Rhode announced it would be acquired by e.l.f. in a deal that consists of $800 million in cash and stock, with an additional $200 million based on future sales. The acquisition was completed in August.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "After debuting at Sephora in September 2025, Rhode passed $10 million in sales within two days. In September 2026, the brand expanded into Sephora stores in Europe, marking the launch with a Caf\u00e9 Rhode pop-up in Paris from September 30 to October 4, 2026.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+      "title": "Wikipedia: Rhode (brand)",
+      "text": "Rhode's marketing has relied heavily on influencer, celebrity, and social media partnerships. Vogue has reported that the brand has collaborated with content creators, used viral marketing strategies, and product launches to build its visibility. Hailey Bieber's strong presence on social media has also helped the brand's marketing through beauty and skincare content. In 2024, Rhode generated $248 million in earned media value, according to influencer marketing company CreatorIQ, as reported by Vogue.",
+      "date": "2026-12-12",
+      "query": "rhode brand company",
+      "t": 4.49
+    },
+    {
+      "id": "E37",
+      "kind": "fetched_article",
+      "url": "https://www.sephora.com/buy/brand/rhode?msockid=149a7bc9186362eb256363fc19296396",
+      "title": "rhode : New & Featured Products | Sephora",
+      "text": "test-id=\"title-validation\" style=\" padding-top:8px; padding-bottom:8px; \" > Brand Collection ONLY AT SEPHORA NEW LIMITED EDITION 59 $58 <span class=\"opt-sephora-puck-card__favorite-link\" aria-hidden",
+      "date": null,
+      "query": "\"rhode\" official site",
+      "t": 5.975
+    }
+  ],
+  "events": [
+    {
+      "t": 0.47,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.423
+    },
+    {
+      "t": 0.47,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.423
+    },
+    {
+      "t": 0.47,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.423
+    },
+    {
+      "t": 0.615,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Hailey Bieber",
+      "n": 4,
+      "dt": 0.567
+    },
+    {
+      "t": 0.742,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.695
+    },
+    {
+      "t": 0.742,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hailey Bieber\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.695
+    },
+    {
+      "t": 0.742,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.695
+    },
+    {
+      "t": 0.82,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.773
+    },
+    {
+      "t": 0.82,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hailey Bieber\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.773
+    },
+    {
+      "t": 0.82,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.773
+    },
+    {
+      "t": 1.039,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Hailey Bieber",
+      "n": 10,
+      "dt": 0.992
+    },
+    {
+      "t": 3.539,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.000661083,
+      "prompt_s": 0.621478833,
+      "gen_s": 2.847764042
+    },
+    {
+      "t": 3.539,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.499,
+      "tin": 208,
+      "tout": 96
+    },
+    {
+      "t": 3.539,
+      "event": "extraction",
+      "out": {
+        "speaker": "Hailey Bieber",
+        "brands": [
+          "rhode"
+        ],
+        "claims": [
+          "one product I never leave the house without"
+        ],
+        "lookup_terms": [
+          "Hailey Bieber Rhode peptide lip treatment",
+          "Hailey Bieber Rhode restock"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.539,
+      "event": "brands",
+      "brands": [
+        "rhode"
+      ]
+    },
+    {
+      "t": 3.54,
+      "event": "hop1_done",
+      "evidence": 20
+    },
+    {
+      "t": 3.688,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.148
+    },
+    {
+      "t": 3.688,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.148
+    },
+    {
+      "t": 3.688,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.148
+    },
+    {
+      "t": 3.727,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"rhode\" official site",
+      "n": 5,
+      "dt": 0.187
+    },
+    {
+      "t": 3.727,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"rhode\" official site",
+      "n": 0,
+      "dt": 0.187
+    },
+    {
+      "t": 3.727,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"rhode\" official site",
+      "n": 5,
+      "dt": 0.187
+    },
+    {
+      "t": 3.755,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"rhode\" brand ambassador OR partners OR creators \"Hailey Bieber\"",
+      "n": 5,
+      "dt": 0.215
+    },
+    {
+      "t": 3.755,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"rhode\" brand ambassador OR partners OR creators \"Hailey Bieber\"",
+      "n": 0,
+      "dt": 0.215
+    },
+    {
+      "t": 3.755,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"rhode\" brand ambassador OR partners OR creators \"Hailey Bieber\"",
+      "n": 5,
+      "dt": 0.215
+    },
+    {
+      "t": 3.96,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" sponsor promo code",
+      "n": 5,
+      "dt": 0.42
+    },
+    {
+      "t": 3.96,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Hailey Bieber\" \"rhode\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 3.96,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" sponsor promo code",
+      "n": 5,
+      "dt": 0.42
+    },
+    {
+      "t": 4.03,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.49
+    },
+    {
+      "t": 4.03,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.49
+    },
+    {
+      "t": 4.03,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.49
+    },
+    {
+      "t": 4.079,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"rhode\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.539
+    },
+    {
+      "t": 4.079,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"rhode\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.539
+    },
+    {
+      "t": 4.079,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"rhode\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.539
+    },
+    {
+      "t": 4.159,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.619
+    },
+    {
+      "t": 4.159,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.619
+    },
+    {
+      "t": 4.159,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hailey Bieber\" \"rhode\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.619
+    },
+    {
+      "t": 4.399,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Hailey Bieber\" \"rhode",
+      "n": 4,
+      "dt": 0.237
+    },
+    {
+      "t": 4.49,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "rhode brand company",
+      "n": 10,
+      "dt": 0.329
+    },
+    {
+      "t": 5.148,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "rhode",
+      "n": 0,
+      "dt": 0.989
+    },
+    {
+      "t": 6.077,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "rhode",
+      "n": 5,
+      "dt": 1.914
+    },
+    {
+      "t": 7.284,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "rhode",
+      "n": 1,
+      "domain": "rhodeskin.com",
+      "dt": 3.121
+    },
+    {
+      "t": 7.284,
+      "event": "hop2_done",
+      "evidence": 37
+    },
+    {
+      "t": 7.284,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Hailey Bieber",
+        "object": "Rhode",
+        "summary": "Wikipedia says Rhode was founded by Hailey Bieber alongside Michael D. and Lauren Ratner in 2022.",
+        "evidence_ids": [
+          "E27"
+        ],
+        "evidence_quote": "founded by model and entrepreneur Hailey Bieber, alongside Michael D. and Lauren Ratner, in 2022",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "dates": {
+          "start": "2022",
+          "end": null,
+          "as_of": "2026-12-12"
+        },
+        "entities": [
+          "Hailey Bieber",
+          "Rhode"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Rhode_(brand)",
+            "title": "Wikipedia: Rhode (brand)",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "acquired_by",
+        "subject": "Rhode",
+        "object": "e.l.f. Beauty",
+        "summary": "Wikipedia says e.l.f. announced its acquisition of Rhode for $1 billion in May 2025, including shares to existing equity holders and an earn out, and that Bieber remains chief creative officer.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "e.l.f. cosmetics announced its acquisition of Rhode for $1 billion",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "dates": {
+          "start": "2025-05",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "entities": [
+          "Rhode",
+          "e.l.f. Beauty"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Hailey_Bieber",
+            "title": "Wikipedia: Hailey Bieber",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Hailey Bieber co-founded Rhode in 2022 [F1]. It also says Rhode was acquired in a $1 billion deal and that Bieber remains as chief creative officer [F2].",
+    "not_found": "Retrieved sources did not document her personal proceeds or ongoing equity or earn-out terms.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

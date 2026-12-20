@@ -1,0 +1,1104 @@
+{
+  "input": {
+    "handle": "alexcooper",
+    "name": "Alex Cooper",
+    "caption": "Unwell Hydration is here",
+    "transcript": "My company Unwell launched hydration, it's the clean option. Use code CALLHERDADDY.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [
+      "CALLHERDADDY"
+    ],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [
+    {
+      "field": "transcript",
+      "phrase": "Use code CALLHERDADDY",
+      "brand": null,
+      "code": "CALLHERDADDY"
+    }
+  ],
+  "brands": [
+    "Unwell"
+  ],
+  "disclosure_findings": [
+    {
+      "id": "S1",
+      "relationship": "affiliate",
+      "subject": "Alex Cooper",
+      "object": "unnamed brand",
+      "summary": "The creator's own transcript reads: \"Use code CALLHERDADDY\" (code CALLHERDADDY). Sponsor language in the post; the payment terms are not stated.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "sources": [
+        {
+          "url": "https://www.instagram.com/alexcooper/",
+          "kind": "post_sponsor_read"
+        }
+      ]
+    }
+  ],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": 0.0,
+    "first_evidence": 0.577,
+    "brands_extracted": 3.546,
+    "hop1_done": 3.546,
+    "hop2_done": 4.94,
+    "fast_done": 4.94,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 218,
+    "llm_out": 98,
+    "llm_calls": 1,
+    "search_calls": 11,
+    "usd": 0.002124
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "post_sponsor_read",
+      "url": "https://www.instagram.com/alexcooper/",
+      "title": "Sponsor/offer language in @alexcooper's transcript",
+      "text": "The creator's own transcript contains: \"Use code CALLHERDADDY\" (code: CALLHERDADDY)",
+      "date": "2026-12-01",
+      "query": null,
+      "t": 0.0
+    },
+    {
+      "id": "E2",
+      "kind": "linkinbio",
+      "url": "https://bio.site/alexcooper",
+      "title": "Link-in-bio page for @alexcooper",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Alex Cooper \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/alexcooper",
+      "t": 0.577
+    },
+    {
+      "id": "E3",
+      "kind": "linkinbio",
+      "url": "https://lnk.bio/alexcooper",
+      "title": "Link-in-bio page for @alexcooper",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: ['https://bingotingo.com/best-social-media-platforms/', 'https://bingotingo.com/best-social-media-platforms/']. Page title:",
+      "date": null,
+      "query": "https://lnk.bio/alexcooper",
+      "t": 0.619
+    },
+    {
+      "id": "E4",
+      "kind": "discount_code",
+      "url": "https://www.amazon.com/amazonprime",
+      "title": "Amazon.com: Amazon Prime",
+      "text": "Amazon Music with Prime Get all the music ad-free + millions of podcast episodes.",
+      "date": null,
+      "query": "\"CALLHERDADDY\" discount code",
+      "t": 0.74
+    },
+    {
+      "id": "E5",
+      "kind": "discount_code",
+      "url": "https://www.amazon.com/amazonprime?path=%2Famazonprime",
+      "title": "Amazon.com: Amazon Prime",
+      "text": "Amazon Music with Prime Get all the music ad-free + millions of podcast episodes.",
+      "date": null,
+      "query": "\"CALLHERDADDY\" discount code",
+      "t": 0.74
+    },
+    {
+      "id": "E6",
+      "kind": "discount_code",
+      "url": "https://www.amazon.com/businessprime",
+      "title": "Amazon Prime Business",
+      "text": "Amazon Prime is a membership program available on Amazon. It offers household and entertainment benefits such as Prime Video, \u2026 Read more",
+      "date": null,
+      "query": "\"CALLHERDADDY\" discount code",
+      "t": 0.74
+    },
+    {
+      "id": "E7",
+      "kind": "regulatory",
+      "url": "https://aleks.com/",
+      "title": "ALEKS \u2013 Adaptive Learning & Assessment for Math, Chemistry, \u2026",
+      "text": "ALEKS is a research-based, online learning program that offers course products for Math, Chemistry, Statistics, and more.",
+      "date": null,
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.812,
+      "also": [
+        "creator_sponsors",
+        "creator_ventures",
+        "press",
+        "coupon",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E8",
+      "kind": "regulatory",
+      "url": "https://alabamalearningexchange.org/home",
+      "title": "ALEX Home",
+      "text": "ALEX is a dynamic Learning Object Repository (LOR) that helps educators access high-quality, standards-aligned instructional \u2026 Read more",
+      "date": null,
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.812,
+      "also": [
+        "creator_sponsors",
+        "creator_ventures",
+        "press",
+        "coupon",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E9",
+      "kind": "regulatory",
+      "url": "https://en.wikipedia.org/wiki/Alex",
+      "title": "Alex - Wikipedia",
+      "text": "Alex is a unisex name, employed either as a hypocoristic or a standalone given name, derived from the Greek element \u1f00\u03bb\u03ad\u03be\u03b5\u03b9\u03bd \u2026 Read more",
+      "date": null,
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.812,
+      "also": [
+        "creator_sponsors",
+        "creator_ventures",
+        "press",
+        "coupon",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E10",
+      "kind": "regulatory",
+      "url": "https://www.youtube.com/@Alexalexalexalexalexalexalex",
+      "title": "alex \u2661 - YouTube",
+      "text": "i'm alex and i vlog here about my lifexox,alex currently obsessed with strawberry milk and chilaquiles (not together though pls \u2026 Read more",
+      "date": null,
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.812,
+      "also": [
+        "creator_sponsors",
+        "creator_ventures",
+        "press",
+        "coupon",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E11",
+      "kind": "regulatory",
+      "url": "https://slate.com/news-and-politics/2026/12/jesus-ochoa-charged-alex-pretti-murder-trump-plans.html",
+      "title": "Jesus Ochoa charged with Alex Pretti's murder. Trump plans to help him.",
+      "text": "4 days ago \u00b7 Jurisprudence Trump Lied to Protect the ICE Agent Charged With Alex Pretti\u2019s Murder. He\u2019s Not Done Yet.",
+      "date": null,
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.812,
+      "also": [
+        "creator_sponsors",
+        "creator_ventures",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "Alexandra Cooper (born August 21, 1994) is an American podcaster who co-created and hosts Call Her Daddy, a weekly comedy and advice podcast with her co-host Sofia Franklyn. In 2020, she signed a three-year exclusive deal with Spotify worth $60 million. Making $20 million per year made her Spotify's highest-earning female podcaster and the second-highest-paid podcaster, behind only Joe Rogan. The show was also the second-most-popular podcast globally on Spotify for 2024, behind Rogan.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "After college, Cooper moved to New York City and worked in advertising sales. In 2018, Cooper and her roommate, Sofia Franklyn, created the Call Her Daddy podcast. One month after its first episode, it was acquired by Barstool Sports. The podcast rapidly increased in popularity, with downloads rising from 12,000 to 2 million in two months. In May 2020, following a publicized contract and intellectual property dispute with Barstool Sports founder David Portnoy, Cooper accepted a separate deal with Barstool to continue Call Her Daddy solo, while Franklyn departed the podcast.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "In June 2021, Cooper signed a three-year exclusive deal with Spotify worth $60 million. Following her public split with Franklyn, Cooper transitioned the show to an interview format where the second voice was always provided by her guests. The podcast amassed over 4.4 million followers on Spotify.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "In August 2024, Cooper signed a $125 million, three-year deal with SiriusXM which replaced Spotify as her distribution and advertising partner beginning in 2025.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "In November 2024, Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestl\u00e9 and aimed at women's wellness. Introduced as an electrolyte-infused drink, it debuted exclusively at Target stores and online in the United States on January 1, 2025. Cooper stated that the drink was developed in response to a market she perceived as predominantly targeting men.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "In October 2025, Cooper launched Unwell Creative Agency, an advertising and creative agency operating under her media company, Unwell. The agency positioned itself as a conduit for brands seeking to reach Gen Z audiences through podcasts, live events, and original productions. The agency secured its first reported client through a multiyear creative and media agreement with Google, involving the production of social media advertising and live event activations tied to Google's Pixel and Android products. Unwell produced the reality series Let's Marry Harry, starring Harry Jowsey, for Netflix.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+      "title": "Wikipedia: Alex Cooper (podcaster)",
+      "text": "In 2025, Cooper was the subject of Call Her Alex, a two-part documentary series that premiered at the Tribeca Festival before streaming on Hulu and Disney+. Directed by Ry Russo-Young, the docuseries traced Cooper's life and career from her childhood in Pennsylvania through the launch and massive success of the Call Her Daddy podcast. It featured behind-the-scenes footage of her first live tour and provided insight into the end of her professional partnership with Sofia Franklyn. The documentary also included an account of her collegiate athletic career, during which Cooper alleged she was subjected to years of sexual harassment by her former Boston University soccer coach.",
+      "date": "2026-12-19",
+      "query": "Alex Cooper",
+      "t": 1.171,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E19",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/2145470/000165495426010629/a8055h.htm",
+      "title": "SEC EDGAR 6-K DS SMITH PLC (SMDS) (CIK 0002145470)",
+      "text": "SEC filing (form 6-K, filed 2026-12-17) by DS SMITH PLC (SMDS) (CIK 0002145470) mentions \"Alex Cooper\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-12-17",
+      "query": "Alex Cooper",
+      "t": 1.404
+    },
+    {
+      "id": "E20",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1644427/000164442715000003/primary_doc.xml",
+      "title": "SEC EDGAR D GoPay, LLC (CIK 0001644427)",
+      "text": "SEC filing (form D, filed 2015-06-09) by GoPay, LLC (CIK 0001644427) mentions \"Alex Cooper\". Full-text match only; filing contents not read in fast path.",
+      "date": "2015-06-09",
+      "query": "Alex Cooper",
+      "t": 1.404
+    },
+    {
+      "id": "E21",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1644427/000164442715000001/primary_doc.xml",
+      "title": "SEC EDGAR D GoPay, LLC (CIK 0001644427)",
+      "text": "SEC filing (form D, filed 2015-06-09) by GoPay, LLC (CIK 0001644427) mentions \"Alex Cooper\". Full-text match only; filing contents not read in fast path.",
+      "date": "2015-06-09",
+      "query": "Alex Cooper",
+      "t": 1.404
+    },
+    {
+      "id": "E22",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1644427/000164442715000002/primary_doc.xml",
+      "title": "SEC EDGAR D GoPay, LLC (CIK 0001644427)",
+      "text": "SEC filing (form D, filed 2015-06-09) by GoPay, LLC (CIK 0001644427) mentions \"Alex Cooper\". Full-text match only; filing contents not read in fast path.",
+      "date": "2015-06-09",
+      "query": "Alex Cooper",
+      "t": 1.404
+    },
+    {
+      "id": "E23",
+      "kind": "brand_partner",
+      "url": "https://4kwallpapers.com/",
+      "title": "4K Wallpapers for PC , Desktop & Mobile Phones",
+      "text": "Ultra HD 4K wallpapers for PC desktop, laptop, Apple, Android mobile phones, tablets in high quality 4K UHD, 5K, 8K Super UHD \u2026",
+      "date": null,
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "t": 3.675
+    },
+    {
+      "id": "E24",
+      "kind": "brand_partner",
+      "url": "https://alphacoders.com/resolution/4k-wallpapers",
+      "title": "4K Wallpapers - Download For FREE - Alpha Coders",
+      "text": "Every wallpaper is free to download. We also have great cropping and personalization options! All of these wallpapers are exactly \u2026",
+      "date": null,
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "t": 3.675
+    },
+    {
+      "id": "E25",
+      "kind": "brand_partner",
+      "url": "https://www.pexels.com/search/4k%20wallpaper/",
+      "title": "4k Wallpaper Photos, Download The BEST Free 4k ... - Pexels",
+      "text": "Finding wallpapers just got a lot easier We organized thousands of free HD and 4K wallpapers by mood, color, and device so you \u2026",
+      "date": null,
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "t": 3.675
+    },
+    {
+      "id": "E26",
+      "kind": "brand_partner",
+      "url": "https://www.pinterest.com/ideas/4k-desktop-wallpapers-pc/924430953828/",
+      "title": "4k Desktop Wallpapers Pc - Pinterest",
+      "text": "Discover Pinterest\u2019s best ideas and inspiration for 4k desktop wallpapers pc. Get inspired and try out new things. 66k people \u2026",
+      "date": null,
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "t": 3.675
+    },
+    {
+      "id": "E27",
+      "kind": "brand_partner",
+      "url": "https://wallpapercat.com/desktop",
+      "title": "Desktop Wallpapers - WallpaperCat",
+      "text": "Browse 100,000+ desktop wallpapers in 4K, Full HD and ultrawide. Anime, cars, nature, gaming, and more.",
+      "date": null,
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "t": 3.675
+    },
+    {
+      "id": "E28",
+      "kind": "brand_official",
+      "url": "https://mail.google.com/mail",
+      "title": "Gmail - Email from Google",
+      "text": "Gmail is email that's intuitive, efficient, and useful. 15 GB of storage, less spam, and mobile access.",
+      "date": null,
+      "query": "\"Unwell\" official site",
+      "t": 3.738
+    },
+    {
+      "id": "E29",
+      "kind": "brand_official",
+      "url": "https://accounts.google.com/InteractiveLogin?emr=1&ltmpl=default&nojavascript=1&rm=false&service=mail&ss=1",
+      "title": "Gmail - Google Accounts",
+      "text": "Gmail is email that\u2019s intuitive, efficient, and useful. 15 GB of storage, less spam, and mobile access.",
+      "date": null,
+      "query": "\"Unwell\" official site",
+      "t": 3.738
+    },
+    {
+      "id": "E30",
+      "kind": "brand_official",
+      "url": "https://accounts.google.com/",
+      "title": "Sign in - Google Accounts",
+      "text": "Not your computer? Use a private browsing window to sign in. Learn more about using Guest mode Next Create account",
+      "date": null,
+      "query": "\"Unwell\" official site",
+      "t": 3.738
+    },
+    {
+      "id": "E31",
+      "kind": "brand_official",
+      "url": "https://workspace.google.com/products/gmail/",
+      "title": "Gmail : Private & Secure Email for Personal or Business ...",
+      "text": "Access your inbox anytime, anywhere Gmail is available on your computer, phone, watch or tablet, so you can stay connected when \u2026",
+      "date": null,
+      "query": "\"Unwell\" official site",
+      "t": 3.738
+    },
+    {
+      "id": "E32",
+      "kind": "brand_official",
+      "url": "https://support.google.com/mail/?hl=en",
+      "title": "Gmail Help",
+      "text": "Official Gmail Help Center where you can find tips and tutorials on using Gmail and other answers to frequently asked questions.",
+      "date": null,
+      "query": "\"Unwell\" official site",
+      "t": 3.738
+    },
+    {
+      "id": "E33",
+      "kind": "brand_ownership",
+      "url": "https://www.verywellfit.com/",
+      "title": "Verywell Fit - Know More. Be Healthier.",
+      "text": "Verywell Fit is your trusted source for information on eating well and exercising. Let our expert advice, creative workouts, and \u2026",
+      "date": null,
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "t": 3.912
+    },
+    {
+      "id": "E34",
+      "kind": "brand_ownership",
+      "url": "https://www.verywellfit.com/best-infrared-sauna-blanket-6979789",
+      "title": "The 10 Best Infrared Sauna Blankets of 2026, Tested - Verywell Fit",
+      "text": "Jun 3, 2026 \u00b7 With help from experts, we spent over 30 days testing the best infrared sauna blankets for relaxation and post-workout \u2026",
+      "date": null,
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "t": 3.912
+    },
+    {
+      "id": "E35",
+      "kind": "brand_ownership",
+      "url": "https://www.verywellfit.com/top-flavorings-for-your-water-bottle-3435428",
+      "title": "The 9 Best Water Flavorings of 2026, Tested - Verywell Fit",
+      "text": "May 4, 2026 \u00b7 The best water flavorings can make drinking fluids more enjoyable, especially for those who tire of drinking plain water. \u2026",
+      "date": null,
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "t": 3.912
+    },
+    {
+      "id": "E36",
+      "kind": "brand_ownership",
+      "url": "https://www.verywellfit.com/best-meal-replacement-bars-5113614",
+      "title": "The 12 Best Meal Replacement Bars of 2026, Reviewed - Verywell Fit",
+      "text": "Jun 4, 2026 \u00b7 Lainey Younkin, MS, RD, is a writer for Verywell Fit focused on nutrition content and a registered dietitian specializing \u2026",
+      "date": null,
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "t": 3.912
+    },
+    {
+      "id": "E37",
+      "kind": "brand_ownership",
+      "url": "https://www.verywellfit.com/dash-diet-pros-and-cons-3973825",
+      "title": "Pros and Cons of the DASH Diet - Verywell Fit",
+      "text": "Jan 17, 2020 \u00b7 See a complete list DASH diet pros and cons for people who are trying to lower blood pressure, lose weight or \u2026",
+      "date": null,
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "t": 3.912
+    },
+    {
+      "id": "E38",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/908937/000090893725000008/siriq12025earningsrelease.htm",
+      "title": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937)",
+      "text": "SEC filing (form 8-K, filed 2025-05-01) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions \"Alex Cooper\" \"Unwell\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-05-01",
+      "query": "Alex Cooper\" \"Unwell",
+      "t": 4.463
+    },
+    {
+      "id": "E39",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/908937/000090893724000026/siriq32024earningsreleases.htm",
+      "title": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937)",
+      "text": "SEC filing (form 8-K, filed 2024-10-31) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions \"Alex Cooper\" \"Unwell\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-10-31",
+      "query": "Alex Cooper\" \"Unwell",
+      "t": 4.463
+    },
+    {
+      "id": "E40",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/908937/000110465925034663/tm255385-2_def14a.htm",
+      "title": "SEC EDGAR DEF 14A SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937)",
+      "text": "SEC filing (form DEF 14A, filed 2025-04-14) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions \"Alex Cooper\" \"Unwell\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-04-14",
+      "query": "Alex Cooper\" \"Unwell",
+      "t": 4.463
+    },
+    {
+      "id": "E41",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/908937/000110465926041777/tm261591-1_def14a.htm",
+      "title": "SEC EDGAR DEF 14A SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937)",
+      "text": "SEC filing (form DEF 14A, filed 2026-04-10) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions \"Alex Cooper\" \"Unwell\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-04-10",
+      "query": "Alex Cooper\" \"Unwell",
+      "t": 4.463
+    }
+  ],
+  "events": [
+    {
+      "t": 0.0,
+      "event": "finding",
+      "stage": "local",
+      "id": "S1",
+      "relationship": "affiliate"
+    },
+    {
+      "t": 0.577,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/alexcooper",
+      "n": 12,
+      "dt": 0.502
+    },
+    {
+      "t": 0.619,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://lnk.bio/alexcooper",
+      "n": 38,
+      "dt": 0.543
+    },
+    {
+      "t": 0.74,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"CALLHERDADDY\" discount code",
+      "n": 3,
+      "dt": 0.667
+    },
+    {
+      "t": 0.74,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"CALLHERDADDY\" discount code",
+      "n": 0,
+      "dt": 0.667
+    },
+    {
+      "t": 0.74,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"CALLHERDADDY\" discount code",
+      "n": 3,
+      "dt": 0.667
+    },
+    {
+      "t": 0.812,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.74
+    },
+    {
+      "t": 0.812,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.74
+    },
+    {
+      "t": 0.812,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.74
+    },
+    {
+      "t": 0.835,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.763
+    },
+    {
+      "t": 0.835,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alex Cooper\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.763
+    },
+    {
+      "t": 0.835,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.763
+    },
+    {
+      "t": 0.899,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.827
+    },
+    {
+      "t": 0.899,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alex Cooper\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.827
+    },
+    {
+      "t": 0.899,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.827
+    },
+    {
+      "t": 1.171,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Alex Cooper",
+      "n": 7,
+      "dt": 1.099
+    },
+    {
+      "t": 1.404,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Alex Cooper",
+      "n": 4,
+      "dt": 1.331
+    },
+    {
+      "t": 3.546,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.000836792,
+      "prompt_s": 0.638170625,
+      "gen_s": 2.743594958
+    },
+    {
+      "t": 3.546,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.481,
+      "tin": 218,
+      "tout": 98
+    },
+    {
+      "t": 3.546,
+      "event": "extraction",
+      "out": {
+        "speaker": "Alex Cooper",
+        "brands": [
+          "Unwell"
+        ],
+        "claims": [
+          "clean option"
+        ],
+        "lookup_terms": [
+          "Alex Cooper Unwell",
+          "Alex Cooper Unwell Hydration"
+        ],
+        "self_disclosure": false,
+        "discount_codes": [
+          "CALLHERDADDY"
+        ]
+      }
+    },
+    {
+      "t": 3.546,
+      "event": "brands",
+      "brands": [
+        "Unwell"
+      ]
+    },
+    {
+      "t": 3.546,
+      "event": "hop1_done",
+      "evidence": 22
+    },
+    {
+      "t": 3.675,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "n": 5,
+      "dt": 0.128
+    },
+    {
+      "t": 3.675,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "n": 0,
+      "dt": 0.128
+    },
+    {
+      "t": 3.675,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Unwell\" brand ambassador OR partners OR creators \"Alex Cooper\"",
+      "n": 5,
+      "dt": 0.128
+    },
+    {
+      "t": 3.712,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.165
+    },
+    {
+      "t": 3.712,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.165
+    },
+    {
+      "t": 3.712,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.165
+    },
+    {
+      "t": 3.721,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.174
+    },
+    {
+      "t": 3.721,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.174
+    },
+    {
+      "t": 3.721,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.174
+    },
+    {
+      "t": 3.738,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Unwell\" official site",
+      "n": 5,
+      "dt": 0.191
+    },
+    {
+      "t": 3.738,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Unwell\" official site",
+      "n": 0,
+      "dt": 0.191
+    },
+    {
+      "t": 3.738,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Unwell\" official site",
+      "n": 5,
+      "dt": 0.191
+    },
+    {
+      "t": 3.912,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.365
+    },
+    {
+      "t": 3.912,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.365
+    },
+    {
+      "t": 3.912,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Unwell\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.365
+    },
+    {
+      "t": 3.924,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.377
+    },
+    {
+      "t": 3.924,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.377
+    },
+    {
+      "t": 3.925,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.378
+    },
+    {
+      "t": 4.212,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" sponsor promo code",
+      "n": 5,
+      "dt": 0.665
+    },
+    {
+      "t": 4.212,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Alex Cooper\" \"Unwell\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.212,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alex Cooper\" \"Unwell\" sponsor promo code",
+      "n": 5,
+      "dt": 0.665
+    },
+    {
+      "t": 4.217,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Unwell",
+      "n": 0,
+      "note": "no official domain found",
+      "dt": 0.0
+    },
+    {
+      "t": 4.463,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Alex Cooper\" \"Unwell",
+      "n": 4,
+      "dt": 0.248
+    },
+    {
+      "t": 4.535,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Unwell brand company",
+      "n": 7,
+      "dt": 0.321
+    },
+    {
+      "t": 4.774,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Unwell",
+      "n": 5,
+      "dt": 0.557
+    },
+    {
+      "t": 4.94,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Unwell",
+      "n": 0,
+      "dt": 0.728
+    },
+    {
+      "t": 4.94,
+      "event": "hop2_done",
+      "evidence": 41
+    },
+    {
+      "t": 4.94,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Alex Cooper",
+        "object": "Unwell Hydration",
+        "summary": "Wikipedia states Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestl\u00e9.",
+        "evidence_ids": [
+          "E16"
+        ],
+        "evidence_quote": "Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestl\u00e9",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "dates": {
+          "start": "2024-11",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "entities": [
+          "Alex Cooper",
+          "Unwell Hydration"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+            "title": "Wikipedia: Alex Cooper (podcaster)",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "affiliate",
+        "subject": "Alex Cooper",
+        "object": "unnamed brand",
+        "summary": "The creator's own transcript contains the offer language \"Use code CALLHERDADDY\"; payment terms are not stated.",
+        "evidence_ids": [
+          "E1"
+        ],
+        "evidence_quote": "Use code CALLHERDADDY",
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-01"
+        },
+        "entities": [
+          "Alex Cooper",
+          "unnamed brand"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.instagram.com/alexcooper/",
+            "title": "Sponsor/offer language in @alexcooper's transcript",
+            "date": "2026-12-01",
+            "kind": "post_sponsor_read"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "owner",
+        "subject": "Alex Cooper",
+        "object": "Unwell (media company)",
+        "summary": "Wikipedia describes Unwell as her media company, under which Unwell Creative Agency operates.",
+        "evidence_ids": [
+          "E17"
+        ],
+        "evidence_quote": "an advertising and creative agency operating under her media company, Unwell",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "dates": {
+          "start": "2025-10",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "entities": [
+          "Alex Cooper",
+          "Unwell (media company)"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+            "title": "Wikipedia: Alex Cooper (podcaster)",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F4",
+        "relationship": "paid_sponsorship",
+        "subject": "Alex Cooper",
+        "object": "SiriusXM",
+        "summary": "Wikipedia reports a $125 million, three-year deal with SiriusXM as her distribution and advertising partner from 2025.",
+        "evidence_ids": [
+          "E15"
+        ],
+        "evidence_quote": "In August 2024, Cooper signed a $125 million, three-year deal with SiriusXM",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "yes",
+        "dates": {
+          "start": "2025",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "entities": [
+          "Alex Cooper",
+          "SiriusXM"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Alex_Cooper_(podcaster)",
+            "title": "Wikipedia: Alex Cooper (podcaster)",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Cooper launched Unwell Hydration, a beverage line made in partnership with Nestl\u00e9 [F1]. Wikipedia also describes Unwell as her media company [F3]. The post's own transcript includes the offer language \"Use code CALLHERDADDY\", with payment terms unstated [F2]. Separately, she has a documented SiriusXM distribution and advertising deal [F4].",
+    "not_found": "Retrieved sources did not document the terms of any payment tied to the promo code, or her ownership share of Unwell Hydration.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

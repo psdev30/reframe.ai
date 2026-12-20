@@ -1,0 +1,68 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "paid_sponsorship",
+   "subject": "Huberman Lab podcast",
+   "object": "AG1",
+   "summary": "Wikipedia, citing Jonathan Jarry, says the Huberman Lab podcast has been sponsored by companies including AG1 (formerly Athletic Greens).",
+   "evidence_ids": [
+    "E11"
+   ],
+   "evidence_quote": "The Huberman Lab podcast has been sponsored by",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Huberman Lab podcast",
+    "AG1"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "endorsement_deal",
+   "subject": "Andrew Huberman",
+   "object": "AG1",
+   "summary": "Wikipedia's AG1 article says AG1 has partnered with Andrew Huberman, and that AG1 uses affiliate marketing to give content creators a cut of referred sales.",
+   "evidence_ids": [
+    "E20",
+    "E19"
+   ],
+   "evidence_quote": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman.",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "entities": [
+    "Andrew Huberman",
+    "AG1"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says the Huberman Lab podcast has been sponsored by companies including AG1 [F1]. Wikipedia's AG1 article lists Andrew Huberman among AG1's partners [F2]. The retrieved sources do not state the terms or dates of that partnership [F2].",
+ "not_found": "Retrieved sources did not document payment terms, dates, or whether Huberman receives affiliate payments from AG1.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1",
+   "F2"
+  ],
+  "evidence_kinds": [
+   "creator_wiki",
+   "brand_wiki"
+  ]
+ }
+}

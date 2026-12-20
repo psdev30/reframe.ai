@@ -1,0 +1,989 @@
+{
+  "input": {
+    "handle": "kevinhart",
+    "name": "Kevin Hart",
+    "caption": "Hartbeat new Laugh Out Loud show",
+    "transcript": "My company Hartbeat makes comedy you can watch anywhere.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "Hartbeat"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.98,
+    "brands_extracted": 3.59,
+    "hop1_done": 3.59,
+    "hop2_done": 5.436,
+    "fast_done": 5.436,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 203,
+    "llm_out": 94,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.002019
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/kevinhart",
+      "title": "Link-in-bio page for @kevinhart",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: kevinhart (@kevinhart) | TikTok, Instagram | Beacons",
+      "date": null,
+      "query": "https://beacons.ai/kevinhart",
+      "t": 0.98
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Kevin",
+      "title": "Kevin - Wikipedia",
+      "text": "Kevin is the anglicized form of the Irish masculine given name Caoimh\u00edn (Irish pronunciation: [\u02c8ki\u02d0v\u02b2i\u02d0n\u02b2]; Middle Irish: Caoimhgh\u00edn \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 1.122,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://m.imdb.com/title/tt32499838/",
+      "title": "Kevin (TV Series 2026) - IMDb",
+      "text": "Kevin : Created by Aubrey Plaza, Joe Wengert. With Jason Schwartzman, Amy Sedaris, Aparna Nancherla, Gil Ozeri. A life-long \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 1.122
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/@Kevin-Gabor",
+      "title": "K3VIN_G - YouTube",
+      "text": "SUBSCRIBE - GOAL: PLAY BUTTONKEVIN \"K3VIN_G\" GABOR brings to life the journey through adulthood while dealing with \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 1.122,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Kevin_(TV_Series)",
+      "title": "Kevin (TV series) - Wikipedia",
+      "text": "Kevin is an American adult animated sitcom created by Joe Wengert and Aubrey Plaza for Amazon Prime Video. The show depicts \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 1.122,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://www.primevideo.com/detail/0OO8PF39MZSOG86MYL5MVJAJDN/",
+      "title": "Prime Video: Kevin",
+      "text": "After the unexpected break-up of his human owners, lovable and neurotic housecat Kevin (played by Jason Schwartzman) moves \u2026 Read more",
+      "date": null,
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 1.122,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E7",
+      "kind": "regulatory",
+      "url": "https://m.imdb.com/title/tt32499838/",
+      "title": "Kevin (TV Series 2026) - IMDb",
+      "text": "Kevin: Created by Aubrey Plaza, Joe Wengert. With Jason Schwartzman, Amy Sedaris, Aparna Nancherla, Gil Ozeri. A life-long \u2026",
+      "date": null,
+      "query": "\"Kevin Hart\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 1.159,
+      "also": [
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E8",
+      "kind": "linkinbio",
+      "url": "https://bio.site/kevinhart",
+      "title": "Link-in-bio page for @kevinhart",
+      "text": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Kevin Hart \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/kevinhart",
+      "t": 1.205
+    },
+    {
+      "id": "E9",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Kevin Darnell Hart (born July 6, 1979) is an American comedian and actor. After winning several stand-up comedy competitions, Hart had his first breakthrough when Judd Apatow cast him in a recurring role on the TV series Undeclared (2001). Hart's comedic reputation continued to grow with the release of his first stand-up album I'm a Grown Little Man (2009). He has since released four more comedy albums: Seriously Funny (2010), Laugh at My Pain (2011), Let Me Explain (2013), and What Now? (2016).",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.223,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "As an actor, Hart has had roles in films such as Paper Soldiers (2002), Scary Movie 3 (2003), Soul Plane (2004), In the Mix (2005), Little Fockers (2010), Think Like a Man (2012), Grudge Match (2013), Ride Along (2014), About Last Night (2014), Get Hard (2015), Central Intelligence (2016), The Secret Life of Pets film franchise (2016\u20132019), Ride Along 2 (2016), Captain Underpants: The First Epic Movie (2017), the Jumanji film franchise (2017\u2013present), and Night School (2018). He also created and starred as a fictionalized version of himself in Real Husbands of Hollywood (2013\u20132016). In 2017, he launched the Laugh Out Loud Network, a subscription video streaming service in partnership with Lionsgate.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.223,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Kevin Darnell Hart was born in Philadelphia on July 6, 1979, to Nancy Hart (died 2007) and Henry Robert Witherspoon (died 2022). He has an older brother named Robert. He was raised in a single-parent household by his mother, who worked as a systems analyst for the Office of Student Registration and Financial Services at the University of Pennsylvania. His father was a cocaine addict who was in and out of jail throughout most of Hart's childhood, prompting Hart to use humor as a way to cope with his troubled family life. His relationship with his father improved after his father recovered from his addiction. He would also later talk about his mother in his stand-up routine, portraying her as a loving yet intimidating woman.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.223,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Hart's first stand-up performance took place at The Laff House in his native Philadelphia under the name of Lil Kev, which did not go well. His career suffered a slow start and he was booed offstage several times, once even having a piece of chicken thrown at him. After those initial unsuccessful shows, he began entering comedy competitions throughout Massachusetts, with audience receptions eventually improving. It took time for Hart to develop a unique comedic style. After an early period of attempting to imitate comedians like Chris Tucker, he found his own rhythm by delving into his insecurities and life experiences. He said: \"Because of what I do, it has to be an open book. But right now, this is a book that is being written.\"",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.223,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Hart had a guest appearance in the 2002 sitcom, Undeclared. He made his film debut in the 2002 film Paper Soldiers. Hart then had other film roles such as the Scary Movie franchise, Soul Plane, The 40-Year-Old Virgin, Death at a Funeral and Little Fockers. He turned down a role in the 2008 film Tropic Thunder because the character is gay, citing his own \"insecurities\".",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.223,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "He played Doug in the film The Five-Year Engagement (2012) and appeared in Think Like a Man which was a box office success. He also appeared in the sequel. He had a cameo as himself in This Is the End. In 2013, Hart played a boxing promoter in Grudge Match and appeared in Exit Strategy as Mannequin Head Man. He also appeared in 35 and Ticking. In 2013, Hart co-created Real Husbands of Hollywood with Chris Spencer. The show follows Hart along with other married celebrities (each playing a comical fictionalized version of themselves) within the series including: Boris Kodjoe, Nelly, Duane Martin, J. B. Smoove, Nick Cannon and Robin Thicke. Thicke did not return for the second season due to his music career, though Hart has stated that the door is open for him to return. The series is filmed in a style similar to Bravo's The Real Housewives. Episodes often hinge on the \"real\" Hart's desperately unsuccessful attempts to climb Hollywood's celebrity social ladder (which always backfire in humiliating ways), and the character's barely-hidden envy of his more successful celebrity friends. A sneak peek was shown as a segment during the 2012 BET Awards and the official promo was released in October 2012.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.223,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "In 2014, Hart starred as Ben in Ride Along, opposite Ice Cube. The film received generally negative reviews from critics, but was a major box office success. Hart returned in the sequel, Ride Along 2, which was released in 2016. In 2015, Hart starred in the films Get Hard with Will Ferrell and The Wedding Ringer. In 2016, he starred in Central Intelligence with Dwayne Johnson and the animated The Secret Life of Pets. In 2017, he starred in Captain Underpants: The First Epic Movie (in a voice role), and Jumanji: Welcome to the Jungle with Jack Black, Karen Gillan, and reteaming again with Johnson. He earned an estimated $32.5 million in 2017. In 2018, he produced his first film under his production company HartBeat Productions, Night School. In October 2018, his production company announced that he signed a first-look deal with Nickelodeon. Under the deal, Hart and his HartBeat Productions banner will develop and produce live-action, scripted kids content for the network. Hart also has a first-look film deal with Universal Studios. In 2019, Hart's film The Upside, his first headlining role in a drama, was theatrically released. It also starred Bryan Cranston and Nicole Kidman. Hart also reprised his role of Snowball in the sequel The Secret Life of Pets 2, and Franklin Finbar in Jumanji: The Next Level. In 2021, Hart starred in Fatherhood, a drama about a man whose wife dies shortly after childbirth, leaving him to raise their daughter on his own. It premiered on Netflix on Ju",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.224,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "In July 2020, his series Die Hart premiered on Quibi on July 20 and had a strong first weekend. In March 2023, Roku and Hart's multi-platform comedy brand Laugh Out Loud debuted the series' second season on The Roku Channel. In addition to returning to his starring role, Hart executive produced the second season; Laugh Out Loud CEO and Hart's longtime business partner, Jeff Clanagan, served as a producer on the project. Hart signed a first look deal with Netflix in January 2021. He later played Arnold Drummond in the Diff'rent Strokes portion of the third edition of Live in Front of a Studio Audience. In 2022, Hart starred alongside Mark Wahlberg in the comedy film, Me Time. The film shows how Sonny (Hart) experiences a wild journey with his friend after finding a much-longed-for free weekend. In January 2024, Hart starred (alongside \u00darsula Corber\u00f3 from Money Heist and Vincent D'Onofrio) as a master thief in the Netflix comedy heist film Lift, directed by F. Gary Gray. A month later, he competed in season eleven of The Masked Singer as \"Book\". He purposely unmasked himself in the season eleven premiere as part of a prank on host Nick Cannon.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.224,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "In 2017, Hart founded Laugh Out Loud (LOL), a global media and production company to provide opportunities for top comedic talent of all ethnicities worldwide. Originally partnered with Lionsgate, Hart became majority owner in 2019 after buying out most of Lionsgate's stake. LOL spans the full range of media channels, including digital, audio, linear and experiential, with four divisions: LOL Network, LOL Studios, LOL Audio and LOL X!",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.224,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kevin_Hart",
+      "title": "Wikipedia: Kevin Hart",
+      "text": "Hart has aggressively expanded LOL's reach since its founding, securing partnership deals with PlutoTV, Roku, Snap, Facebook, Peacock, and YouTube. In 2020, he extended his company's agreement with SiriusXM. LOL has won numerous accolades, including nominations and awards from the Producers Guild of America, Critics' Choice Movie Awards, Realscreen, Streamy, and Webby.",
+      "date": "2026-12-19",
+      "query": "Kevin Hart",
+      "t": 1.224,
+      "also": [
+        "brand_wiki"
+      ]
+    },
+    {
+      "id": "E19",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390026035613/ea028334301ex99-5.htm",
+      "title": "SEC EDGAR 40-F/A Titan Mining Corp (TII) (CIK 0001791703)",
+      "text": "SEC filing (form 40-F/A, filed 2026-03-27) by Titan Mining Corp (TII) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-03-27",
+      "query": "Kevin Hart",
+      "t": 1.307
+    },
+    {
+      "id": "E20",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390026007403/ea027384902ex99-1_titan.htm",
+      "title": "SEC EDGAR 6-K Titan Mining Corp (TII) (CIK 0001791703)",
+      "text": "SEC filing (form 6-K, filed 2026-01-26) by Titan Mining Corp (TII) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-01-26",
+      "query": "Kevin Hart",
+      "t": 1.307
+    },
+    {
+      "id": "E21",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390026031504/ea028155701ex99-5.htm",
+      "title": "SEC EDGAR 40-F Titan Mining Corp (TII) (CIK 0001791703)",
+      "text": "SEC filing (form 40-F, filed 2026-03-19) by Titan Mining Corp (TII) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-03-19",
+      "query": "Kevin Hart",
+      "t": 1.307
+    },
+    {
+      "id": "E22",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791703/000121390025109899/ea026065501ex99-67_titan.htm",
+      "title": "SEC EDGAR 40FR12B Titan Mining Corp (TII, TIMCD) (CIK 0001791703)",
+      "text": "SEC filing (form 40FR12B, filed 2025-11-13) by Titan Mining Corp (TII, TIMCD) (CIK 0001791703) mentions \"Kevin Hart\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-11-13",
+      "query": "Kevin Hart",
+      "t": 1.307
+    },
+    {
+      "id": "E23",
+      "kind": "brand_official",
+      "url": "https://www.zhihu.com/question/2114116331079587041",
+      "title": "Google \u7684 Gemini \u989d\u5ea6\u7591\u4f3c\u7f29\u6c34\u8fd1\u534a\uff0c\u7f13\u5b58\u547d\u4e2d\u7387\u66b4\u8dcc\u81f3\uff0c SSD \u7f13\u5b58 \u2026",
+      "text": "Dec 9, 2026 \u00b7 \u5c31 8 \u53f7\u7684\u65f6\u5019\uff0c\u6211\u4eec\u624d\u804a\u8fc7 Google \u5ba3\u5e03Gemini 4\u5f15\u5165 SSD \u6301\u4e45\u5316 KV Cache\uff0c\u5168\u7403\u7f13\u5b58\u672a\u547d\u4e2d\u91cf\u51cf\u534a \uff0c\u7ed3\u679c 8 \u53f7\u5f00 \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" official site",
+      "t": 3.719
+    },
+    {
+      "id": "E24",
+      "kind": "brand_official",
+      "url": "https://www.zhihu.com/question/2106628033834767756",
+      "title": "\u5982\u4f55\u8bc4\u4ef7 Google \u53d1\u5e03\u7684 Gemini 4 Neon\uff1f - \u77e5\u4e4e",
+      "text": "\u6211\u521a\u5410\u69fdGemini 4\u5751\u7239\uff0c\u6298\u817e\u534a\u5929\u5c31\u53ea\u6709 hydrogen \u80fd\u65e5\u5e38\u7528\uff0c argon \u989d\u5ea6\u6d88\u8017\u592a\u5927\uff0ccarbon\u5e72\u8106\u4e0d\u7ed9\u7528\uff0c\u539f\u4ef7\u4ed8\u4e86\u5e74\u8d39AI pro\uff0c \u53d1\u73b0 \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" official site",
+      "t": 3.719
+    },
+    {
+      "id": "E25",
+      "kind": "brand_official",
+      "url": "https://www.astrologyanswers.com/horoscopes/gemini-daily-horoscope/",
+      "title": "Gemini Daily Horoscope - Astrology Answers",
+      "text": "1 day ago \u00b7 Read your free online Gemini daily horoscope for today! Use these expert astrology predictions and discover what your \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" official site",
+      "t": 3.719
+    },
+    {
+      "id": "E26",
+      "kind": "brand_official",
+      "url": "https://www.astrologyanswers.com/",
+      "title": "Read Your Daily Horoscope! | Astrology Answers",
+      "text": "Read Astrology Answers' online daily horoscopes for your zodiac sign, Tarot readings, article content, Chinese astrology, \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" official site",
+      "t": 3.719
+    },
+    {
+      "id": "E27",
+      "kind": "brand_official",
+      "url": "https://www.zhihu.com/question/2109717560790889537",
+      "title": "gemini\u65b0\u7528\u6237\u9ed1\u4e94\u4f18\u60e0\u5f00\u59cb\u4e86\u5417\uff1f - \u77e5\u4e4e",
+      "text": "\u7b2c\u4e00\u9636\u6bb5\uff1a\u9ad8\u8c03\u5b98\u5ba3\u201c\u4e24\u6ce2\u4f18\u60e0\u201d\uff0c\u5b98\u65b9\u8d1f\u8d23\u4eba\u7ed9\u65b0\u7528\u6237\u753b\u997c\uff0811\u670820\u65e5\u201326\u65e5\uff09 \u7f8e\u897f\u65f6\u95f4 11 \u6708 20 \u65e5\uff0c\u8d1f\u8d23 Google Gemini \u8ba2\u9605\u4e1a\u52a1 \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" official site",
+      "t": 3.719
+    },
+    {
+      "id": "E28",
+      "kind": "brand_partner",
+      "url": "https://www.booking.com/city/us/katy.html?msockid=1cc5c76a25d36ab53eb3df5f24f46b82",
+      "title": "10 Best Katy Hotels, United States (From $72) - Booking.com",
+      "text": "Dec 1, 2026 \u00b7 Located in Katy, Element by Marriott Houston Katy is 1.3 mi from Typhoon Texas and features facilities like outdoor \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "t": 3.723
+    },
+    {
+      "id": "E29",
+      "kind": "brand_partner",
+      "url": "https://www.hotels.com/?msockid=1cc5c76a25d36ab53eb3df5f24f46b82",
+      "title": "Hotels.com - Deals & Discounts for Hotel Reservations from ...",
+      "text": "Find cheap hotels and discounts when you book on Hotels.com. Compare hotel deals, offers and read unbiased reviews on hotels.",
+      "date": null,
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "t": 3.723
+    },
+    {
+      "id": "E30",
+      "kind": "brand_partner",
+      "url": "https://www.tripadvisor.com/Hotels-g56062-Katy_Texas-Hotels.html",
+      "title": "THE 10 BEST Hotels in Katy, TX 2026 (from $61) - Tripadvisor",
+      "text": "Situated just off I-10, the Country Inn & Suites by Radisson, Katy (Houston West), TX places you across the street from great \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "t": 3.723
+    },
+    {
+      "id": "E31",
+      "kind": "brand_partner",
+      "url": "https://www.expedia.com/Katy-Hotels.d6058897.Travel-Guide-Hotels?msockid=1cc5c76a25d36ab53eb3df5f24f46b82",
+      "title": "Top 10 Hotels in Katy, TX (from $59) 2027 - Expedia",
+      "text": "Katy, Texas, is a hidden gem for family, city, and business travelers alike. Explore vibrant urban parks, attend exciting events at \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "t": 3.723
+    },
+    {
+      "id": "E32",
+      "kind": "brand_partner",
+      "url": "https://www.hotels.com/de1644301/hotels-katy-and-vicinity-texas/?msockid=1cc5c76a25d36ab53eb3df5f24f46b82",
+      "title": "Discover Katy Hotels for Your 2027 Getaway | Hotels.com",
+      "text": "2 days ago \u00b7 Book hotels in Katy, TX from $58. Compare prices in seconds with most hotels fully refundable to find the perfect stay \u2026 Read more",
+      "date": null,
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "t": 3.723
+    },
+    {
+      "id": "E33",
+      "kind": "brand_ownership",
+      "url": "https://translate.google.com/?hl=vi",
+      "title": "Google D\u1ecbch",
+      "text": "D\u1ecbch v\u1ee5 c\u1ee7a Google, \u0111\u01b0\u1ee3c cung c\u1ea5p mi\u1ec5n ph\u00ed, d\u1ecbch nhanh c\u00e1c t\u1eeb, c\u1ee5m t\u1eeb v\u00e0 trang web gi\u1eefa ti\u1ebfng Anh v\u00e0 h\u01a1n 100 ng\u00f4n ng\u1eef kh\u00e1c.",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 3.875
+    },
+    {
+      "id": "E34",
+      "kind": "brand_ownership",
+      "url": "https://translate.google.com/intl/vi/about/",
+      "title": "Google D\u1ecbch \u2013 Phi\u00ean d\u1ecbch vi\u00ean c\u00e1 nh\u00e2n ngay tr\u00ean \u0111i\u1ec7n tho\u1ea1i v\u00e0 m\u00e1y \u2026",
+      "text": "T\u00ecm hi\u1ec3u c\u00e1ch s\u1eed d\u1ee5ng Google D\u1ecbch \u0111\u1ec3 d\u1ecbch v\u0103n b\u1ea3n, l\u1eddi n\u00f3i, h\u00ecnh \u1ea3nh, t\u00e0i li\u1ec7u, trang web, v.v.",
+      "date": null,
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "t": 3.875
+    },
+    {
+      "id": "E35",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1950228/000195022824000001/primary_doc.xml",
+      "title": "SEC EDGAR D/A HARTBEAT VENTURES I, LP (CIK 0001950228)",
+      "text": "SEC filing (form D/A, filed 2024-01-29) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-01-29",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 4.362
+    },
+    {
+      "id": "E36",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1950228/000195022822000001/primary_doc.xml",
+      "title": "SEC EDGAR D HARTBEAT VENTURES I, LP (CIK 0001950228)",
+      "text": "SEC filing (form D, filed 2022-10-17) by HARTBEAT VENTURES I, LP (CIK 0001950228) mentions \"Kevin Hart\" \"Hartbeat\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-10-17",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 4.362
+    },
+    {
+      "id": "E37",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/908937/000090893723000013/siriq12023earningsrelease.htm",
+      "title": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937)",
+      "text": "SEC filing (form 8-K, filed 2023-04-27) by SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) mentions \"Kevin Hart\" \"Hartbeat\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-04-27",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 4.362
+    },
+    {
+      "id": "E38",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/929351/000092935118000033/lgf201863010-q.htm",
+      "title": "SEC EDGAR 10-Q LIONS GATE ENTERTAINMENT CORP /CN/ (LGF-A, LGF-B) (CIK 0000929351)",
+      "text": "SEC filing (form 10-Q, filed 2018-08-09) by LIONS GATE ENTERTAINMENT CORP /CN/ (LGF-A, LGF-B) (CIK 0000929351) mentions \"Kevin Hart\" \"Hartbeat\". Full-text match only; filing contents not read in fast path.",
+      "date": "2018-08-09",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 4.362
+    },
+    {
+      "id": "E39",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/908937/000090893723000013/siriq12023earningsrelease.htm",
+      "title": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) (contents read)",
+      "text": "red to the prior year period. Expanded Content Offering In the first quarter of 2023, SiriusXM continued to strengthen its content slate with strategic renewals of content arrangements and channel launches. In the first quarter of 2023, the company signed a new multi-year deal with global superstar Kevin Hart and his entertainment company Hartbeat which will see the continuation of Kevin Hart\u2019s Laugh Out Loud Radio and the expansion of the popular podcast Gold Minds with Kevin Hart. Within SiriusXM\u2019s sports portfolio, the company signed extended agreements with the NHL and NASCAR enabling subscribers to",
+      "date": "2023-04-27",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 5.345
+    },
+    {
+      "id": "E40",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1950228/000195022824000001/primary_doc.xml",
+      "title": "SEC EDGAR D/A HARTBEAT VENTURES I, LP (CIK 0001950228) (contents read)",
+      "text": "WARE None None Limited Partnership true 2022 GENERAL PARTNER HARTBEAT VENTURES I GP, LLC 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter GENERAL PARTNER OF THE ISSUER TAKESHI NAKANISHI 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter MANAGING PARTNER OF THE ISSUER KEVIN HART 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter MANAGING PARTNER OF THE ISSUER Pooled Investment Fund Venture Capital Fund false Decline to Disclose 06c 3C 3C.1 3C.7 true 0001950228-22-000001 2022-10-18 true true false 0 Indefinite 28030000 Indefinite false 17 0 0 0 true The Issue ... 001 2022-10-18 true true false 0 Indefinite 28030000 Indefinite false 17 0 0 0 true The Issuer's General Partner, or an Affiliate of the Issuer's General Partner, may be entitled to receive a Management Fee in accordance with the Issuer's governing documentation, as amended from time",
+      "date": "2024-01-29",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 5.356
+    },
+    {
+      "id": "E41",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1950228/000195022822000001/primary_doc.xml",
+      "title": "SEC EDGAR D HARTBEAT VENTURES I, LP (CIK 0001950228) (contents read)",
+      "text": "WARE None None Limited Partnership true 2022 GENERAL PARTNER HARTBEAT VENTURES I GP, LLC 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter GENERAL PARTNER OF THE ISSUER TAKESHI NAKANISHI 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter MANAGING PARTNER OF THE ISSUER KEVIN HART 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter MANAGING PARTNER OF THE ISSUER Pooled Investment Fund Venture Capital Fund false Decline to Disclose 06c 3C 3C.1 3C.7 false true false true false 0 Indefinite 0 Indefinite false 0 0 0 0 true The Issuer's General Partner, or an Affili ... 3C.1 3C.7 false true false true false 0 Indefinite 0 Indefinite false 0 0 0 0 true The Issuer's General Partner, or an Affiliate of the Issuer's General Partner, may be entitled to receive a Management Fee in accordance with the Issuer's governing documentation, as amended from time",
+      "date": "2022-10-17",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "t": 5.436
+    }
+  ],
+  "events": [
+    {
+      "t": 0.98,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/kevinhart",
+      "n": 38,
+      "dt": 0.933
+    },
+    {
+      "t": 1.122,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 1.077
+    },
+    {
+      "t": 1.122,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 1.077
+    },
+    {
+      "t": 1.122,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 1.077
+    },
+    {
+      "t": 1.159,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.114
+    },
+    {
+      "t": 1.159,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kevin Hart\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 1.114
+    },
+    {
+      "t": 1.159,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.114
+    },
+    {
+      "t": 1.205,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/kevinhart",
+      "n": 8,
+      "dt": 1.158
+    },
+    {
+      "t": 1.224,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Kevin Hart",
+      "n": 10,
+      "dt": 1.179
+    },
+    {
+      "t": 1.266,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 1.221
+    },
+    {
+      "t": 1.266,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kevin Hart\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 1.221
+    },
+    {
+      "t": 1.266,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 1.221
+    },
+    {
+      "t": 1.307,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kevin Hart",
+      "n": 4,
+      "dt": 1.262
+    },
+    {
+      "t": 3.589,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.000665084,
+      "prompt_s": 0.624924666,
+      "gen_s": 2.909045458
+    },
+    {
+      "t": 3.589,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.55,
+      "tin": 203,
+      "tout": 94
+    },
+    {
+      "t": 3.59,
+      "event": "extraction",
+      "out": {
+        "speaker": "Kevin Hart",
+        "brands": [
+          "Hartbeat"
+        ],
+        "claims": [
+          "Hartbeat makes comedy you can watch anywhere"
+        ],
+        "lookup_terms": [
+          "Kevin Hart Hartbeat",
+          "Kevin Hart Laugh Out Loud show"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.59,
+      "event": "brands",
+      "brands": [
+        "Hartbeat"
+      ]
+    },
+    {
+      "t": 3.59,
+      "event": "hop1_done",
+      "evidence": 22
+    },
+    {
+      "t": 3.719,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" official site",
+      "n": 5,
+      "dt": 0.129
+    },
+    {
+      "t": 3.719,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hartbeat\" official site",
+      "n": 0,
+      "dt": 0.129
+    },
+    {
+      "t": 3.719,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" official site",
+      "n": 5,
+      "dt": 0.129
+    },
+    {
+      "t": 3.723,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "n": 5,
+      "dt": 0.133
+    },
+    {
+      "t": 3.723,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "n": 0,
+      "dt": 0.133
+    },
+    {
+      "t": 3.723,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" brand ambassador OR partners OR creators \"Kevin Hart\"",
+      "n": 5,
+      "dt": 0.133
+    },
+    {
+      "t": 3.775,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.185
+    },
+    {
+      "t": 3.775,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.185
+    },
+    {
+      "t": 3.776,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.186
+    },
+    {
+      "t": 3.875,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "n": 2,
+      "dt": 0.285
+    },
+    {
+      "t": 3.875,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.285
+    },
+    {
+      "t": 3.875,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Hartbeat\" parent company OR acquired OR investors OR owned by",
+      "n": 2,
+      "dt": 0.285
+    },
+    {
+      "t": 3.937,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.347
+    },
+    {
+      "t": 3.937,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.347
+    },
+    {
+      "t": 3.937,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.347
+    },
+    {
+      "t": 4.048,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.458
+    },
+    {
+      "t": 4.048,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.458
+    },
+    {
+      "t": 4.048,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.458
+    },
+    {
+      "t": 4.122,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" sponsor promo code",
+      "n": 5,
+      "dt": 0.532
+    },
+    {
+      "t": 4.122,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Kevin Hart\" \"Hartbeat\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.122,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kevin Hart\" \"Hartbeat\" sponsor promo code",
+      "n": 5,
+      "dt": 0.532
+    },
+    {
+      "t": 4.126,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Hartbeat",
+      "n": 0,
+      "note": "no official domain found",
+      "dt": 0.0
+    },
+    {
+      "t": 4.353,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Hartbeat brand company",
+      "n": 10,
+      "dt": 0.229
+    },
+    {
+      "t": 4.362,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kevin Hart\" \"Hartbeat",
+      "n": 4,
+      "dt": 0.237
+    },
+    {
+      "t": 4.665,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Hartbeat",
+      "n": 0,
+      "dt": 0.543
+    },
+    {
+      "t": 4.879,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Hartbeat",
+      "n": 5,
+      "dt": 0.753
+    },
+    {
+      "t": 5.436,
+      "event": "lookup_done",
+      "source": "read_filings",
+      "query": "Hartbeat",
+      "n": 3,
+      "dt": 0.409
+    },
+    {
+      "t": 5.436,
+      "event": "hop2_done",
+      "evidence": 41
+    },
+    {
+      "t": 5.436,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "owner",
+        "subject": "Kevin Hart",
+        "object": "Hartbeat Ventures I, LP",
+        "entities": [
+          "Kevin Hart",
+          "Hartbeat Ventures I, LP"
+        ],
+        "summary": "SEC Form D filings list Kevin Hart as a managing partner (promoter) of Hartbeat Ventures I, LP.",
+        "evidence_ids": [
+          "E41"
+        ],
+        "evidence_quote": "KEVIN HART 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter MANAGING PARTNER OF THE ISSUER",
+        "dates": {
+          "start": "2022",
+          "end": null,
+          "as_of": "2022-10-17"
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/1950228/000195022822000001/primary_doc.xml",
+            "title": "SEC EDGAR D HARTBEAT VENTURES I, LP (CIK 0001950228) (contents read)",
+            "date": "2022-10-17",
+            "kind": "sec_filing_text"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "SiriusXM",
+        "object": "Kevin Hart / Hartbeat",
+        "entities": [
+          "SiriusXM",
+          "Kevin Hart / Hartbeat"
+        ],
+        "summary": "SiriusXM's Q1 2023 8-K says it signed a multi-year deal with Kevin Hart and his entertainment company Hartbeat.",
+        "evidence_ids": [
+          "E39"
+        ],
+        "evidence_quote": "signed a new multi-year deal with global superstar Kevin Hart and his entertainment company Hartbeat",
+        "dates": {
+          "start": "2023-04",
+          "end": null,
+          "as_of": "2023-04-27"
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/908937/000090893723000013/siriq12023earningsrelease.htm",
+            "title": "SEC EDGAR 8-K SIRIUS XM HOLDINGS INC. (SIRI) (CIK 0000908937) (contents read)",
+            "date": "2023-04-27",
+            "kind": "sec_filing_text"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "SEC Form D filings list Kevin Hart as a managing partner of Hartbeat Ventures I, LP [F1]. SiriusXM reported a multi-year deal with Kevin Hart and Hartbeat in 2023 [F2].",
+    "not_found": "Whether the post's Hartbeat show involves any sponsor was not found.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

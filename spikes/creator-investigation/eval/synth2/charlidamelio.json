@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "endorsement_deal",
+   "subject": "Charli D'Amelio",
+   "object": "Dunkin'",
+   "summary": "Wikipedia says Dunkin' Donuts offered a limited-time drink dedicated to D'Amelio called \"The Charli\" in September 2020.",
+   "evidence_ids": [
+    "E19"
+   ],
+   "evidence_quote": "Dunkin' Donuts offered a limited-time drink on their menu dedicated to D'Amelio and based on her \"go-to\" order called \"The Charli\" in September 2020.",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "dates": {
+    "start": "2020-09",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Charli D'Amelio",
+    "Dunkin'"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "brand_ambassador",
+   "subject": "Charli D'Amelio",
+   "object": "Lightricks",
+   "summary": "Wikipedia says she and her family became brand ambassadors and advisors for Lightricks under an equity deal.",
+   "evidence_ids": [
+    "E22"
+   ],
+   "evidence_quote": "became brand ambassadors and advisors for software company Lightricks, under an equity deal",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "dates": {
+    "start": "2022-02",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Charli D'Amelio",
+    "Lightricks"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia documents that Dunkin' offered a limited-time drink named \"The Charli\" in September 2020 [F1]. Whether that arrangement was active at this post's date is not stated in the retrieved sources [F1]. A separate documented tie is a Lightricks ambassador and equity deal [F2].",
+ "not_found": "Retrieved sources did not document payment terms for the Dunkin' drink or any 2026 Dunkin' arrangement.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "creator_wiki"
+  ]
+ }
+}

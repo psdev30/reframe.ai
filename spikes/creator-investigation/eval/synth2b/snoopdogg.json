@@ -1,0 +1,40 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "endorsement_deal",
+   "subject": "Solo Brands",
+   "object": "Snoop Dogg",
+   "entities": [
+    "Solo Brands",
+    "Snoop Dogg"
+   ],
+   "summary": "Solo Brands' 10-K says brand awareness grew from marketing campaigns such as the Snoop Dogg campaigns; the deal terms are not stated.",
+   "evidence_ids": [
+    "E39"
+   ],
+   "evidence_quote": "such as the Snoop Dogg campaigns",
+   "dates": {
+    "start": "2023",
+    "end": null,
+    "as_of": "2025-03-12"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Solo Brands' annual report credits campaigns featuring Snoop Dogg for increased brand awareness [F1].",
+ "not_found": "Payment terms, equity or length of any Snoop Dogg arrangement were not found.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "sec_filing_text"
+  ]
+ }
+}

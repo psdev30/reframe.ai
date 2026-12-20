@@ -1,0 +1,10 @@
+{
+ "findings": [],
+ "explanation": "",
+ "not_found": "Retrieved sources did not document any tie between Cristiano Ronaldo and Nike: Nike's homepage was fetched with no mention of him, and the SEC hits that name both were full-text matches whose contents were not read, so this does not show the absence of a tie.",
+ "tie_to_post_brand": {
+  "level": "none",
+  "finding_ids": [],
+  "evidence_kinds": []
+ }
+}

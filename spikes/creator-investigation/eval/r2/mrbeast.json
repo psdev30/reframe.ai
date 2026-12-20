@@ -1,0 +1,1202 @@
+{
+  "input": {
+    "handle": "mrbeast",
+    "name": "MrBeast",
+    "caption": "Okay these new Feastables bars are insane, use code BEAST at checkout #ad",
+    "transcript": "I tried every flavor of Feastables chocolate and honestly the crunchy one wins. Grab one at your local store.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [
+      "#ad"
+    ],
+    "codes": [
+      "BEAST"
+    ],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [
+    {
+      "field": "caption",
+      "phrase": "use code BEAST",
+      "brand": null,
+      "code": "BEAST"
+    },
+    {
+      "field": "caption",
+      "phrase": "#ad",
+      "brand": null,
+      "code": null
+    }
+  ],
+  "brands": [
+    "Feastables"
+  ],
+  "disclosure_findings": [
+    {
+      "id": "D1",
+      "relationship": "paid_sponsorship",
+      "subject": "MrBeast",
+      "object": "unspecified brand",
+      "summary": "The post itself carries a disclosure marker (#ad).",
+      "evidence_ids": [
+        "E1"
+      ],
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "sources": [
+        {
+          "url": "https://www.instagram.com/mrbeast/",
+          "kind": "post_disclosure"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "relationship": "affiliate",
+      "subject": "MrBeast",
+      "object": "unnamed brand",
+      "summary": "The creator's own caption reads: \"use code BEAST\" (code BEAST). Sponsor language in the post; the payment terms are not stated.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "sources": [
+        {
+          "url": "https://www.instagram.com/mrbeast/",
+          "kind": "post_sponsor_read"
+        }
+      ]
+    }
+  ],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": 0.0,
+    "first_evidence": 0.81,
+    "brands_extracted": 4.58,
+    "hop1_done": 4.58,
+    "hop2_done": 7.729,
+    "fast_done": 7.729,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 231,
+    "llm_out": 135,
+    "llm_calls": 1,
+    "search_calls": 11,
+    "usd": 0.002718
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "post_disclosure",
+      "url": "https://www.instagram.com/mrbeast/",
+      "title": "Disclosure in @mrbeast's caption",
+      "text": "Caption contains disclosure marker: #ad",
+      "date": "2026-12-01",
+      "query": null,
+      "t": 0.0
+    },
+    {
+      "id": "E2",
+      "kind": "post_sponsor_read",
+      "url": "https://www.instagram.com/mrbeast/",
+      "title": "Sponsor/offer language in @mrbeast's caption",
+      "text": "The creator's own caption contains: \"use code BEAST\" (code: BEAST)",
+      "date": "2026-12-01",
+      "query": null,
+      "t": 0.0
+    },
+    {
+      "id": "E3",
+      "kind": "post_sponsor_read",
+      "url": "https://www.instagram.com/mrbeast/",
+      "title": "Sponsor/offer language in @mrbeast's caption",
+      "text": "The creator's own caption contains: \"#ad\"",
+      "date": "2026-12-01",
+      "query": null,
+      "t": 0.0
+    },
+    {
+      "id": "E4",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/mrbeast",
+      "title": "Link-in-bio page for @mrbeast",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Beacons",
+      "date": null,
+      "query": "https://beacons.ai/mrbeast",
+      "t": 0.81
+    },
+    {
+      "id": "E5",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1892492/000149315226024742/ex99-1.htm",
+      "title": "SEC EDGAR 8-K Eightco Holdings Inc. (ORBS) (CIK 0001892492)",
+      "text": "SEC filing (form 8-K, filed 2026-05-21) by Eightco Holdings Inc. (ORBS) (CIK 0001892492) mentions \"MrBeast\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-05-21",
+      "query": "MrBeast",
+      "t": 0.873
+    },
+    {
+      "id": "E6",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1892492/000149315226030042/ex99-1.htm",
+      "title": "SEC EDGAR 8-K Eightco Holdings Inc. (ORBS) (CIK 0001892492)",
+      "text": "SEC filing (form 8-K, filed 2026-06-25) by Eightco Holdings Inc. (ORBS) (CIK 0001892492) mentions \"MrBeast\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-06-25",
+      "query": "MrBeast",
+      "t": 0.873
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1829311/000149315226002335/ex99-1.htm",
+      "title": "SEC EDGAR 8-K BITMINE IMMERSION TECHNOLOGIES, INC. (BMNR) (CIK 0001829311)",
+      "text": "SEC filing (form 8-K, filed 2026-01-15) by BITMINE IMMERSION TECHNOLOGIES, INC. (BMNR) (CIK 0001829311) mentions \"MrBeast\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-01-15",
+      "query": "MrBeast",
+      "t": 0.873,
+      "also": []
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1892492/000149315226029211/ex99-1.htm",
+      "title": "SEC EDGAR 8-K Eightco Holdings Inc. (ORBS) (CIK 0001892492)",
+      "text": "SEC filing (form 8-K, filed 2026-06-18) by Eightco Holdings Inc. (ORBS) (CIK 0001892492) mentions \"MrBeast\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-06-18",
+      "query": "MrBeast",
+      "t": 0.873
+    },
+    {
+      "id": "E9",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA",
+      "title": "MrBeast - YouTube",
+      "text": "Watch how Gemini helped contestants solve problems in real time to survive the game. Want to be a contestant in a future video?",
+      "date": null,
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.875,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E10",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/MrBeast",
+      "title": "MrBeast - Wikipedia",
+      "text": "James Stephen \" Jimmy \" Donaldson[b] (born May 7, 1998), better known as MrBeast (formerly MrBeast6000), is an American \u2026",
+      "date": null,
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.875,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E11",
+      "kind": "creator_sponsors",
+      "url": "https://mrbeast.store/pages/mrbeast-youtube",
+      "title": "MrBeast Youtube",
+      "text": "500M+ subscribers. And counting. Home to massive challenges, huge giveaways, wild experiments, and the videos that made \u2026",
+      "date": null,
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.875,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E12",
+      "kind": "creator_sponsors",
+      "url": "https://mrbeast.store/",
+      "title": "MrBeast .Store | The ONLY Official Merch Store for MrBeast in the world",
+      "text": "MrBeast.Store is the official merch store of MrBeast. There are no others. If you see those they are most likely counterfeit. Thank you \u2026",
+      "date": null,
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.875,
+      "also": [
+        "creator_ventures"
+      ]
+    },
+    {
+      "id": "E13",
+      "kind": "creator_sponsors",
+      "url": "https://x.com/MrBeast",
+      "title": "MrBeast (@ MrBeast ) / X",
+      "text": "MrBeast \ud83e\udd1d Whop We're excited to announce MrBeast's business Vyro is powered by Whop. Join a campaign today & get paid to post. \u2026",
+      "date": null,
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.875,
+      "also": [
+        "creator_ventures"
+      ]
+    },
+    {
+      "id": "E14",
+      "kind": "discount_code",
+      "url": "https://www.youtube.com/@MrBeast",
+      "title": "MrBeast - YouTube",
+      "text": "Grab your squad, drop into Flaming Fields and play free now.",
+      "date": null,
+      "query": "\"BEAST\" discount code",
+      "t": 0.945
+    },
+    {
+      "id": "E15",
+      "kind": "discount_code",
+      "url": "https://en.wikipedia.org/wiki/The_Beast_(2026_film)",
+      "title": "The Beast (2026 film) - Wikipedia",
+      "text": "The Beast is a 2026 American action thriller film directed by Renny Harlin and written by Umair Aleem. It stars Samuel L. Jackson, \u2026",
+      "date": null,
+      "query": "\"BEAST\" discount code",
+      "t": 0.945
+    },
+    {
+      "id": "E16",
+      "kind": "discount_code",
+      "url": "https://www.imdb.com/title/tt29256561/",
+      "title": "The Beast (2026) - IMDb",
+      "text": "When a militia of unidentified hostiles coordinates a coup against the U.S., the president uncovers the extent of The Beast's highly \u2026",
+      "date": null,
+      "query": "\"BEAST\" discount code",
+      "t": 0.945
+    },
+    {
+      "id": "E17",
+      "kind": "linkinbio",
+      "url": "https://bio.site/mrbeast",
+      "title": "Link-in-bio page for @mrbeast",
+      "text": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Beast \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/mrbeast",
+      "t": 1.007
+    },
+    {
+      "id": "E18",
+      "kind": "regulatory",
+      "url": "https://mrbeast.store/",
+      "title": "MrBeast .Store | The ONLY Official Merch Store for MrBeast in the world",
+      "text": "MrBeast .Store is the official merch store of MrBeast . There are no others. If you see those they are most likely counterfeit. Thank \u2026 Read more",
+      "date": null,
+      "query": "\"MrBeast\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 1.294,
+      "also": [
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E19",
+      "kind": "regulatory",
+      "url": "https://x.com/MrBeast",
+      "title": "MrBeast (@ MrBeast ) / X",
+      "text": "MrBeast \ud83e\udd1d Whop We're excited to announce MrBeast 's business Vyro is powered by Whop. Join a campaign today & get paid to \u2026 Read more",
+      "date": null,
+      "query": "\"MrBeast\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 1.294,
+      "also": [
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "James Stephen \"Jimmy\" Donaldson (born May 7, 1998), better known as MrBeast (formerly MrBeast6000), is an American YouTuber, internet personality, entrepreneur, and philanthropist. He is the founder of Beast Industries, a conglomerate that holds various media channels, MrBeast Burger, Feastables, Lunchly, and more. He produces high-paced YouTube videos built around elaborate challenges and philanthropic efforts that are noted for their high production values. With more than 529 million subscribers, his main channel is the most subscribed on YouTube. He is also the third most followed account on TikTok.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "Donaldson was born in Wichita, Kansas, and raised in Greenville, North Carolina. He began posting videos to YouTube in early 2012 under the original username MrBeast6000. His early uploads ranged from Let's Play videos to estimations of other YouTubers' wealth. In January 2017, after his video \"I Counted to 100,000!\" drew tens of thousands of views within days, his productions quickly became more extravagant. As the audience expanded, Donaldson brought longtime friends into the brand and launched companion channels including Beast Reacts (inactive as of 2026, formerly BeastHacks), MrBeast Gaming, MrBeast 2 (formerly MrBeast Shorts), and Beast Philanthropy.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "He co-founded Team Trees\u2014a fundraiser for the Arbor Day Foundation that has raised more than $24 million\u2014and launched Lunchly, a food and snack brand meant to compete with Lunchables. He also co-founded Team Seas, a fundraiser for Ocean Conservancy and The Ocean Cleanup that has raised over $30 million, and created the reality competition series Beast Games. In 2025, he co-founded Team Water, another fundraiser that raised over $40 million for WaterAid.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "Donaldson won the Creator of the Year award at the Streamy Awards in 2020, 2021, 2022, and 2023. He also won Favorite Male Creator at the 2022, 2023, 2024, and 2025 Nickelodeon Kids' Choice Awards. In 2023 and 2026, Time named him one of the world's 100 most influential people, and the magazine included him in its 2025 Time 100 Creators list and Beast Industries in the 2026 100 Most Influential Companies list. Forbes ranked him first among the highest-paid YouTube creators in 2026. Fortune estimated his net worth at approximately $2.6 billion in 2026.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "James Stephen Donaldson was born in Wichita, Kansas, on May 7, 1998, to Susan Parisher and Charles Donaldson. He was primarily raised in Greenville, North Carolina. He moved frequently and was often cared for by au pairs because his parents worked long hours and served in the military. His parents divorced in 2007. In 2016, Donaldson graduated from Greenville Christian Academy, a private Christian high school in the area. While at Greenville Christian, Donaldson played baseball as an outfielder for several years. He was diagnosed with Crohn's disease as a teenager, which led him to stop playing sports. He briefly attended Pitt Community College in Winterville, North Carolina, before dropping out.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "On January 9, 2017, Donaldson published an almost day-long video of himself counting to 100,000, which became his breakthrough viral video. The ordeal took him 40 hours, with some parts sped up to \"keep it under 24 hours\". Donaldson gained popularity during this period with stunts, such as attempting to break glass using a hundred megaphones, watching paint dry for an hour, staying underwater for 24 hours, which ended up failing due to health issues, and an unsuccessful attempt to spin a fidget spinner for a day. By 2018, Donaldson had given out $1 million through his stunts, earning him the title \"YouTube's biggest philanthropist\".",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E26",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "In June 2017, Donaldson gained his first brand deal, from a digital collectibles app called Quidd. This partnership funded his first philanthropic video in June 2017, where he gave the entirety of the $10,000 sponsor's fee to a homeless person. This set the stage for his now-famous brand of large-scale giveaways and philanthropic stunts.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E27",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "In March 2019, Donaldson organized and filmed a real-life battle royale competition in Los Angeles with prizes totaling $200,000 (two games were played, each awarding $100,000) in collaboration with Apex Legends. Apex Legends publisher Electronic Arts sponsored the event and prize pool.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E28",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "On January 1, 2021, Donaldson released the \"YouTube Rewind 2020, Thank God It's Over\" video. In Donaldson's video, he explains that he had always believed that YouTubers \"should get more say in Rewind\", and with this in mind, he decided to call \"hundreds of YouTubers\". At the end of the video, Donaldson gives a shout-out to PewDiePie, citing him and his 2018 Rewind as the inspiration for Donaldson's Rewind. Donaldson signed a Facebook and Snapchat content distribution deal with Jellysmack a month later.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E29",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/MrBeast",
+      "title": "Wikipedia: MrBeast",
+      "text": "In April 2021, Donaldson announced a sponsorship with mobile banking app Current, marking the first time he took an ownership stake as part of a sponsorship deal. Donaldson stated he struck the deal with Current's SVP of Marketing Adam Hadi, who worked with Donaldson on his first brand deal with Quidd in 2017.",
+      "date": "2026-12-19",
+      "query": "MrBeast",
+      "t": 1.401
+    },
+    {
+      "id": "E30",
+      "kind": "brand_official",
+      "url": "https://feastables.com/",
+      "title": "Feastables",
+      "text": "Together with MrBeast, we created delicious snacks with ingredients you can trust. Now, at the core of Feastables is a new mission: \u2026 Read more",
+      "date": null,
+      "query": "\"Feastables\" official site",
+      "t": 4.722,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E31",
+      "kind": "brand_official",
+      "url": "https://en.m.wikipedia.org/wiki/Feastables",
+      "title": "Feastables - Wikipedia",
+      "text": "Feastables Inc.[1] is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast. In \u2026 Read more",
+      "date": null,
+      "query": "\"Feastables\" official site",
+      "t": 4.722,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E32",
+      "kind": "brand_official",
+      "url": "https://feastables.com/collections/all",
+      "title": "All - Feastables",
+      "text": "Explore our collection of MrBeast Feastables chocolate bars, cups, and limited time products. Indulge in the rich, creamy flavors of \u2026 Read more",
+      "date": null,
+      "query": "\"Feastables\" official site",
+      "t": 4.722,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E33",
+      "kind": "brand_official",
+      "url": "https://at.feastables.com/",
+      "title": "Feastables",
+      "text": "We are on a mission to change the way you snack. Together with MrBeast, we created delicious snacks with ingredients you can trust.",
+      "date": null,
+      "query": "\"Feastables\" official site",
+      "t": 4.722,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E34",
+      "kind": "brand_official",
+      "url": "https://www.amazon.com/stores/Feastables/page/95910128-A29F-4995-A3FE-723442E8DFC3",
+      "title": "Feastables - amazon.com",
+      "text": "Feastables is on a mission to help end child labor in the chocolate industry\u2014because doing good should taste good too. BEAST \u2026 Read more",
+      "date": null,
+      "query": "\"Feastables\" official site",
+      "t": 4.722,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "Feastables Inc. is a chocolate and snack brand created by American YouTuber James Donaldson, better known as MrBeast. In January 2022, Donaldson announced the creation of his company which launched its own brand of chocolate bars called \"MrBeast Bar\". Feastables' chocolate products are manufactured in Peru by Machu Picchu Foods SAC.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.401
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "In 2021, Jimmy \"MrBeast\" Donaldson involved Jim Murray, formerly the president of Rxbar, in the creation of Feastables. Murray subsequently became a co-founder and the CEO of the company. The company was incorporated on July 8, 2021.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.401
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "The launch was accompanied by a sweepstakes campaign offering over $1 million in prizes. Ten grand prize winners were offered the opportunity to compete for a chocolate factory in a future MrBeast video, referencing Charlie and the Chocolate Factory. The video, released in June 2022, featured Gordon Ramsay as a cake judge and included a $500,000 cash prize. Competitive eaters Matt Stonie and Joey Chestnut made appearances in the video. On February 2, 2022, Feastables announced partnerships with Turtle Beach Corporation and Roccat to provide prizes for the sweepstakes. In its initial months, Feastables reportedly achieved $10 million in chocolate bar sales.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.401
+    },
+    {
+      "id": "E38",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "In March 2023, Donaldson faced criticism after asking fans on Twitter to \"clean up\" Feastables displays in stores, offering entry into a $5,000 raffle for providing proof. This prompted accusations of exploiting fans for unpaid labor.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.402
+    },
+    {
+      "id": "E39",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "Initially available at Walmart, Feastables expanded to other retail locations in May 2023. The brand was launched in the UK in July 2023 and expanded to Australia and New Zealand in September 2023. Expansion into South Africa occurred in October 2023.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.402
+    },
+    {
+      "id": "E40",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "On October 2, 2023, Feastables entered into a partnership with the Charlotte Hornets, becoming their official jersey patch sponsor for the 2023\u201324 NBA season and introducing a new logo. This partnership has since ended.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.402
+    },
+    {
+      "id": "E41",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "In February 2024, Feastables introduced a new logo on its product packaging, and the formulation of the chocolate bar was revised. The \"MrBeast Bar\" name was discontinued, and the \"Deez Nutz\" flavor was renamed \"Peanut Butter\" following a legal claim by the peanut company \"Dee's Nuts\".",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.402
+    },
+    {
+      "id": "E42",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "In April 2024, Feastables expanded its distribution to Canada. In May 2024, the brand began sales in the European Union, initially in Denmark and the Netherlands. Distribution expanded to Germany in September 2024. The brand was launched in India in November 2024.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.402
+    },
+    {
+      "id": "E43",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Feastables",
+      "title": "Wikipedia: Feastables",
+      "text": "In February 2025, Feastables announced it had received kosher certification from OU Kosher. In July 2025, it was announced that celebrity chef Nick DiGiovanni had partnered with the company as an official brand partner. Feastables also began to be sold in Russia in the Pyaterochka chain. Before that, they could be purchased on the Wildberries and Ozon marketplaces.",
+      "date": "2026-12-18",
+      "query": "Feastables brand company",
+      "t": 5.402
+    },
+    {
+      "id": "E44",
+      "kind": "discount_probe",
+      "url": "https://feastables.com/discount/BEAST",
+      "title": "Discount-code probe BEAST on feastables.com",
+      "text": "GET https://feastables.com/discount/BEAST -> HTTP 429, final URL https://feastables.com/discount/BEAST, redirect hops 0. Set-cookie discount_code present: False. A probe cannot show who is paid; a 200/redirect with a discount cookie only shows the code works on a Shopify-style store.",
+      "date": null,
+      "query": "BEAST",
+      "t": 7.02
+    },
+    {
+      "id": "E45",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q115273234",
+      "title": "Wikidata: Feastables",
+      "text": "Feastables (American brand). owned by: MrBeast; founded by: MrBeast; founded by: Jim Murray",
+      "date": null,
+      "query": "Feastables",
+      "t": 7.593
+    },
+    {
+      "id": "E46",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1892492/000149315226009788/ex99-1.htm",
+      "title": "SEC EDGAR 8-K Eightco Holdings Inc. (ORBS) (CIK 0001892492)",
+      "text": "SEC filing (form 8-K, filed 2026-03-12) by Eightco Holdings Inc. (ORBS) (CIK 0001892492) mentions \"MrBeast\" \"Feastables\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-03-12",
+      "query": "MrBeast\" \"Feastables",
+      "t": 7.729
+    }
+  ],
+  "events": [
+    {
+      "t": 0.0,
+      "event": "finding",
+      "stage": "local",
+      "id": "D1",
+      "relationship": "paid_sponsorship"
+    },
+    {
+      "t": 0.0,
+      "event": "finding",
+      "stage": "local",
+      "id": "S2",
+      "relationship": "affiliate"
+    },
+    {
+      "t": 0.81,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/mrbeast",
+      "n": 40,
+      "dt": 0.763
+    },
+    {
+      "t": 0.873,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "MrBeast",
+      "n": 4,
+      "dt": 0.828
+    },
+    {
+      "t": 0.875,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.83
+    },
+    {
+      "t": 0.875,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.83
+    },
+    {
+      "t": 0.875,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.83
+    },
+    {
+      "t": 0.945,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"BEAST\" discount code",
+      "n": 3,
+      "dt": 0.9
+    },
+    {
+      "t": 0.945,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"BEAST\" discount code",
+      "n": 0,
+      "dt": 0.9
+    },
+    {
+      "t": 0.945,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"BEAST\" discount code",
+      "n": 3,
+      "dt": 0.9
+    },
+    {
+      "t": 1.007,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/mrbeast",
+      "n": 8,
+      "dt": 0.96
+    },
+    {
+      "t": 1.07,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 1.025
+    },
+    {
+      "t": 1.07,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"MrBeast\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 1.025
+    },
+    {
+      "t": 1.07,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 1.025
+    },
+    {
+      "t": 1.294,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.249
+    },
+    {
+      "t": 1.294,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"MrBeast\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 1.249
+    },
+    {
+      "t": 1.294,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.249
+    },
+    {
+      "t": 1.401,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "MrBeast",
+      "n": 10,
+      "dt": 1.356
+    },
+    {
+      "t": 4.58,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.003466083,
+      "prompt_s": 0.707207542,
+      "gen_s": 3.813959583
+    },
+    {
+      "t": 4.58,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 4.541,
+      "tin": 231,
+      "tout": 135
+    },
+    {
+      "t": 4.58,
+      "event": "extraction",
+      "out": {
+        "speaker": "MrBeast",
+        "brands": [
+          "Feastables"
+        ],
+        "claims": [
+          "the crunchy one wins",
+          "these new Feastables bars are insane"
+        ],
+        "lookup_terms": [
+          "MrBeast Feastables review",
+          "MrBeast Feastables crunchy bar",
+          "MrBeast Feastables discount code",
+          "MrBeast Feastables local store"
+        ],
+        "self_disclosure": true,
+        "discount_codes": [
+          "BEAST"
+        ]
+      }
+    },
+    {
+      "t": 4.58,
+      "event": "brands",
+      "brands": [
+        "Feastables"
+      ]
+    },
+    {
+      "t": 4.58,
+      "event": "hop1_done",
+      "evidence": 29
+    },
+    {
+      "t": 4.721,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.141
+    },
+    {
+      "t": 4.721,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"MrBeast\" \"Feastables\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.141
+    },
+    {
+      "t": 4.721,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.141
+    },
+    {
+      "t": 4.722,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Feastables\" official site",
+      "n": 5,
+      "dt": 0.142
+    },
+    {
+      "t": 4.722,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Feastables\" official site",
+      "n": 0,
+      "dt": 0.142
+    },
+    {
+      "t": 4.722,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Feastables\" official site",
+      "n": 5,
+      "dt": 0.142
+    },
+    {
+      "t": 4.736,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.156
+    },
+    {
+      "t": 4.736,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"MrBeast\" \"Feastables\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.156
+    },
+    {
+      "t": 4.736,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.156
+    },
+    {
+      "t": 4.772,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Feastables\" brand ambassador OR partners OR creators \"MrBeast\"",
+      "n": 5,
+      "dt": 0.192
+    },
+    {
+      "t": 4.772,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Feastables\" brand ambassador OR partners OR creators \"MrBeast\"",
+      "n": 0,
+      "dt": 0.192
+    },
+    {
+      "t": 4.772,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Feastables\" brand ambassador OR partners OR creators \"MrBeast\"",
+      "n": 5,
+      "dt": 0.192
+    },
+    {
+      "t": 5.034,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" sponsor promo code",
+      "n": 5,
+      "dt": 0.454
+    },
+    {
+      "t": 5.034,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"MrBeast\" \"Feastables\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 5.034,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" sponsor promo code",
+      "n": 5,
+      "dt": 0.454
+    },
+    {
+      "t": 5.072,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Feastables\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.492
+    },
+    {
+      "t": 5.072,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Feastables\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.492
+    },
+    {
+      "t": 5.072,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Feastables\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.492
+    },
+    {
+      "t": 5.106,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.526
+    },
+    {
+      "t": 5.106,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"MrBeast\" \"Feastables\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.526
+    },
+    {
+      "t": 5.106,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"MrBeast\" \"Feastables\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.526
+    },
+    {
+      "t": 5.402,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Feastables brand company",
+      "n": 9,
+      "dt": 0.294
+    },
+    {
+      "t": 6.436,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Feastables",
+      "n": 1,
+      "domain": "feastables.com",
+      "dt": 1.326
+    },
+    {
+      "t": 6.692,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Feastables",
+      "n": 5,
+      "dt": 1.582
+    },
+    {
+      "t": 7.593,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Feastables",
+      "n": 3,
+      "dt": 2.487
+    },
+    {
+      "t": 7.729,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "MrBeast\" \"Feastables",
+      "n": 2,
+      "dt": 2.62
+    },
+    {
+      "t": 7.729,
+      "event": "hop2_done",
+      "evidence": 46
+    },
+    {
+      "t": 7.729,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "paid_sponsorship",
+        "subject": "MrBeast",
+        "object": "Feastables",
+        "entities": [
+          "MrBeast",
+          "Feastables"
+        ],
+        "summary": "The post's own caption carries the disclosure marker #ad and a promo code; payment terms are not stated.",
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "evidence_quote": "The creator's own caption contains: \"use code BEAST\" (code: BEAST)",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-01"
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.instagram.com/mrbeast/",
+            "title": "Disclosure in @mrbeast's caption",
+            "date": "2026-12-01",
+            "kind": "post_disclosure"
+          },
+          {
+            "url": "https://www.instagram.com/mrbeast/",
+            "title": "Sponsor/offer language in @mrbeast's caption",
+            "date": "2026-12-01",
+            "kind": "post_sponsor_read"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "owner",
+        "subject": "MrBeast",
+        "object": "Feastables",
+        "entities": [
+          "MrBeast",
+          "Feastables"
+        ],
+        "summary": "Wikidata lists Feastables as owned by and founded by MrBeast.",
+        "evidence_ids": [
+          "E45"
+        ],
+        "evidence_quote": "owned by: MrBeast; founded by: MrBeast; founded by: Jim Murray",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.wikidata.org/wiki/Q115273234",
+            "title": "Wikidata: Feastables",
+            "date": null,
+            "kind": "brand_wikidata"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "owner",
+        "subject": "MrBeast",
+        "object": "Beast Industries / Feastables",
+        "entities": [
+          "MrBeast",
+          "Beast Industries",
+          "Feastables"
+        ],
+        "summary": "Wikipedia says MrBeast is the founder of Beast Industries, a conglomerate that holds Feastables among other brands.",
+        "evidence_ids": [
+          "E20"
+        ],
+        "evidence_quote": "He is the founder of Beast Industries, a conglomerate that holds various media channels, MrBeast Burger, Feastables, Lunchly, and more.",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/MrBeast",
+            "title": "Wikipedia: MrBeast",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F4",
+        "relationship": "cofounder",
+        "subject": "MrBeast",
+        "object": "Feastables",
+        "entities": [
+          "MrBeast",
+          "Feastables"
+        ],
+        "summary": "Feastables' own site says the snacks were created together with MrBeast.",
+        "evidence_ids": [
+          "E30"
+        ],
+        "evidence_quote": "Together with MrBeast, we created delicious snacks with ingredients you can trust.",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://feastables.com/",
+            "title": "Feastables",
+            "date": null,
+            "kind": "brand_official"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "The post's caption contains the marker #ad and a promo code, but it does not state payment terms [F1]. Feastables' own website says the snacks were created together with MrBeast [F4]. Wikidata lists MrBeast as owner and founder of Feastables [F2], and Wikipedia describes Feastables as part of the conglomerate Beast Industries, which he founded [F3].",
+    "not_found": "Retrieved sources did not state ownership percentages or the terms of any payment tied to the post; the discount-code probe returned HTTP 429 and showed nothing, and SEC hits were full-text matches only.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

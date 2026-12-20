@@ -1,0 +1,988 @@
+{
+  "input": {
+    "handle": "markwahlberg",
+    "name": "Mark Wahlberg",
+    "caption": "Performance Inspired nutrition, link in bio",
+    "transcript": "Protein and creatine, it's what I take after every workout.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [
+    {
+      "field": "caption",
+      "phrase": "link in bio",
+      "brand": null,
+      "code": null
+    }
+  ],
+  "brands": [
+    "Performance Inspired"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.703,
+    "brands_extracted": 3.374,
+    "hop1_done": 3.374,
+    "hop2_done": 6.923,
+    "fast_done": 6.923,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 207,
+    "llm_out": 100,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.002121
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://www.biblegateway.com/passage/?search=mark%201&version=NIV",
+      "title": "Mark 1 NIV - John the Baptist Prepares the Way - The - Bible Gateway",
+      "text": "Mark 1:40 The Greek word traditionally translated leprosy was used for various diseases affecting the skin.",
+      "date": null,
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.704,
+      "also": [
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://en.wikipedia.org/wiki/Mark",
+      "title": "Mark - Wikipedia",
+      "text": "This disambiguation page lists articles associated with the title Mark . If an internal link incorrectly led you here, you may wish to \u2026 Read more",
+      "date": null,
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.704,
+      "also": [
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://www.merriam-webster.com/dictionary/mark",
+      "title": "MARK Definition & Meaning - Merriam-Webster",
+      "text": "4 days ago \u00b7 mark suggests something impressed on or inherently characteristic of a thing often in contrast to general outward \u2026 Read more",
+      "date": null,
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.704,
+      "also": [
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.marks.com/en/sale-clearance/sale.html",
+      "title": "Sales | Mark 's",
+      "text": "Shop the clothing you want from Marks and L\u2019\u00c9quipeur at prices you\u2019ll love! No matter what you need for work, you\u2019ll find everything \u2026 Read more",
+      "date": null,
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.704,
+      "also": [
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://www.markandgraham.com/",
+      "title": "Monogrammed + Personalized Bags, Accessories + Gifts | Mark and \u2026",
+      "text": "Mark and Graham offers colorful and timeless gifts, totes, bags, jewelry, linens, glassware + more, personalized with a choice of 100 \u2026 Read more",
+      "date": null,
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.704,
+      "also": [
+        "regulatory",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "regulatory",
+      "url": "https://en.wikipedia.org/wiki/Mark",
+      "title": "Mark - Wikipedia",
+      "text": "This disambiguation page lists articles associated with the title Mark. If an internal link incorrectly led you here, you may wish to \u2026",
+      "date": null,
+      "query": "\"Mark Wahlberg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "t": 0.809
+    },
+    {
+      "id": "E7",
+      "kind": "creator_ventures",
+      "url": "https://municipal.com/pages/about-us",
+      "title": "About MUNICIPAL | Creators of Sport Utility Performance Apparel",
+      "text": "It's the main reason our Co-Founder, Mark Wahlberg, was so insistent on starting MUNICIPAL; there wasn't a single brand that \u2026",
+      "date": null,
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.826
+    },
+    {
+      "id": "E8",
+      "kind": "creator_ventures",
+      "url": "https://www.entrepreneur.com/business-news/what-businesses-does-mark-wahlbergs-own-f45-to-wahlburgers/453641",
+      "title": "What Businesses Does Mark Wahlberg Own? F45 to Wahlburgers - Entrepreneur",
+      "text": "Jun 7, 2023 \u00b7 Mark Wahlberg owns businesses in several categories, including entertainment production, apparel, fitness, and nutrition.",
+      "date": null,
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.826
+    },
+    {
+      "id": "E9",
+      "kind": "creator_ventures",
+      "url": "https://pitchbook.com/profiles/investor/125234-47",
+      "title": "Mark Wahlberg investment portfolio | PitchBook",
+      "text": "Feb 2, 2019 \u00b7 Mark Wahlberg General Information Description Mr. Mark Wahlberg is a Co-Founder, Co-Owner & serves as Board \u2026",
+      "date": null,
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.826
+    },
+    {
+      "id": "E10",
+      "kind": "creator_ventures",
+      "url": "https://www.restaurantbusinessonline.com/emerging-brands/amid-strategic-review-portfolio-wahlburgers-plots-growth-2027",
+      "title": "Amid strategic review of portfolio, Wahlburgers plots growth in 2027",
+      "text": "Nov 2, 2026 \u00b7 Wahlburgers has been shrinking in its home market of Massachusetts, with two restaurants closed there in recent \u2026",
+      "date": null,
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.826
+    },
+    {
+      "id": "E11",
+      "kind": "creator_ventures",
+      "url": "https://www.discoverychepe.com.mx/en/articles/showbiz/mark-wahlberg-as-businessman.html",
+      "title": "How Many Businesses Does Mark Wahlberg REALLY Own?",
+      "text": "Jun 17, 2024 \u00b7 Gyms: Wahlberg is co-founder of the gym chain F45 Training, which offers high-intensity group workouts. Fashion: He \u2026",
+      "date": null,
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.826
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1941829/000194182922000004/issac_look_book_1.pdf",
+      "title": "SEC EDGAR C ISSAC MOVIE LLC (CIK 0001941829)",
+      "text": "SEC filing (form C, filed 2022-08-23) by ISSAC MOVIE LLC (CIK 0001941829) mentions \"Mark Wahlberg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-08-23",
+      "query": "Mark Wahlberg",
+      "t": 0.921
+    },
+    {
+      "id": "E13",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312523091003/d483488dex102.htm",
+      "title": "SEC EDGAR 8-K F45 Training Holdings Inc. (FXLV) (CIK 0001788717)",
+      "text": "SEC filing (form 8-K, filed 2023-04-04) by F45 Training Holdings Inc. (FXLV) (CIK 0001788717) mentions \"Mark Wahlberg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-04-04",
+      "query": "Mark Wahlberg",
+      "t": 0.921
+    },
+    {
+      "id": "E14",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1532390/000108503719000081/ex99.htm",
+      "title": "SEC EDGAR 425 ALKALINE WATER Co INC (WTER) (CIK 0001532390)",
+      "text": "SEC filing (form 425, filed 2019-09-09) by ALKALINE WATER Co INC (WTER) (CIK 0001532390) mentions \"Mark Wahlberg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-09-09",
+      "query": "Mark Wahlberg",
+      "t": 0.921
+    },
+    {
+      "id": "E15",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312523091003/d483488d8k.htm",
+      "title": "SEC EDGAR 8-K F45 Training Holdings Inc. (FXLV) (CIK 0001788717)",
+      "text": "SEC filing (form 8-K, filed 2023-04-04) by F45 Training Holdings Inc. (FXLV) (CIK 0001788717) mentions \"Mark Wahlberg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-04-04",
+      "query": "Mark Wahlberg",
+      "t": 0.921,
+      "also": []
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "Mark Robert Michael Wahlberg (born June 5, 1971), formerly known by his stage name Marky Mark, is an American actor, producer, and former rapper. His work as a leading man spans the comedy, drama, and action genres. He has received multiple accolades, including a BAFTA TV Award and a Sports Emmy Award, and nominations for two Academy Awards, three Golden Globes, and nine Primetime Emmy Awards.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "In the early 2000s, Wahlberg ventured into big-budget action movies, such as The Perfect Storm (2000), Planet of the Apes (2001), and The Italian Job (2003). He was nominated for the Academy Award for Best Supporting Actor for playing a police officer in the crime drama The Departed (2006). He was nominated for the Golden Globe Award for Best Actor for portraying Micky Ward in the sports drama biopic The Fighter (2010); as co-producer, he was nominated for the Academy Award for Best Picture. During the 2010s, Wahlberg landed successful comedy roles with The Other Guys (2010), Ted (2012), Ted 2 (2015), Daddy's Home (2015), and Daddy's Home 2 (2017). He also starred in the Transformers films Age of Extinction (2014) and The Last Knight (2017). He was the world's highest-paid actor in 2017.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "Wahlberg served as executive producer of five HBO series: the comedy-drama Entourage (2004\u20132011), the period crime drama Boardwalk Empire (2010\u20132014), the comedy-dramas How to Make It in America (2010\u20132011) and Ballers (2015\u20132019), and the documentary McMillions (2020). He is co-owner of the Wahlburgers chain and co-starred in the reality TV series about it. Wahlberg received a star on the Hollywood Walk of Fame in 2010.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "Mark Robert Michael Wahlberg was born on June 5, 1971, in the Dorchester neighborhood of Boston, Massachusetts. He is the youngest of nine children, including actor Robert and singer/actor Donnie. His mother, Alma Elaine (n\u00e9e Donnelly), was a bank clerk and a nurse's aide, and his father, Donald Edmond Wahlberg Sr., was a U.S. Army veteran of the Korean War. After his parents divorced in 1982, he divided his time between them.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "In 1990, Wahlberg began recording with dancers/rappers Scott Ross (Scottie Gee), Hector Barros (Hector the Booty Inspector), Anthony Thomas (Ashley Ace), and Terry Yancey (DJ-T) as Marky Mark and the Funky Bunch, earning a hit with \"Good Vibrations\" from their debut album Music for the People. The record, produced by brother Donnie, hit number one on the Billboard Hot 100, later becoming certified as a platinum single. The second single, \"Wildside\", peaked at number five on Billboard's Hot Singles Sales chart and number 10 on the Billboard Hot 100. It was certified as a gold single. Marky Mark opened for the New Kids on the Block during their last tour. Marky Mark and the Funky Bunch also had their own video game, titled Marky Mark and the Funky Bunch: Make My Video, which, despite the band's success, was a huge flop. The second Marky Mark and the Funky Bunch LP, You Gotta Believe, was not as successful as the first, yielding only a minor hit single in the title track.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "Despite his felony conviction, which legally prohibits him from handling firearms, Wahlberg prepared for his role in Shooter (2007) by attending long-range shooting training at Front Sight Firearms Training Institute near Pahrump, Nevada. He was able to hit a target at 1,100 yards on his second day, a feat which usually takes weeks to achieve. He had said in a number of interviews that he would retire at the age of 40 to concentrate on parenthood and professional golf. However, in early 2007, he indicated that the latter was no longer the plan as \"his golf game is horrible\". In 2007, he starred opposite Joaquin Phoenix in We Own the Night, a movie about a family of police officers in New York City.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "Wahlberg topped the list of the world's highest-paid actors in 2017. In 2018, his salary of $1.5 million for the reshoots for All the Money in the World stirred a gender pay gap controversy, as his co-star Michelle Williams had received less than $1,000 for the same reshoots. Wahlberg donated the money to the Time's Up initiative, a movement against sexual harassment co-founded by Williams. In 2018, he starred in the family comedy-drama film Instant Family.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "In 2012, Wahlberg began serving as a brand ambassador for Marked, a line of sports nutrition supplements by GNC.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E24",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "Wahlberg is a co-owner of Wahlburgers, along with his brothers Donnie and Paul. It was Mark's idea to expand Paul's restaurant in Hingham, Massachusetts into a full-fledged chain, with a reality show to promote it.",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E25",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mark_Wahlberg",
+      "title": "Wikipedia: Mark Wahlberg",
+      "text": "In July 2013, Wahlberg bought an equity interest of the Barbados Tridents cricket team. Wahlberg was introduced to the game by his friend Ajmal Khan, the club's chairman and Caribbean Premier League founder. Following the announcement, Wahlberg stated, \"I am a huge cricket fan now. I'm excited to be a part of the Limacol Caribbean Premier League because I know cricket is huge in the Caribbean and a rich part of the region's heritage. Sports and entertainment are a powerful combination, and the LCPL will appeal to a huge audience worldwide.\"",
+      "date": "2026-12-19",
+      "query": "Mark Wahlberg",
+      "t": 1.101
+    },
+    {
+      "id": "E26",
+      "kind": "brand_partner",
+      "url": "https://www.columbuscjd.com/",
+      "title": "Performance Chrysler Jeep Dodge RAM Georgesville",
+      "text": "Our certified technicians maintain the exceptional performance of your Chrysler, Dodge, Jeep, or Ram.",
+      "date": null,
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "t": 3.512,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E27",
+      "kind": "brand_partner",
+      "url": "https://dictionary.cambridge.org/dictionary/english/performance",
+      "title": "PERFORMANCE | English meaning - Cambridge Dictionary",
+      "text": "PERFORMANCE definition: 1. how well a person, machine, etc. does a piece of work or an activity: 2. the action of\u2026. Learn more.",
+      "date": null,
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "t": 3.512,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E28",
+      "kind": "brand_partner",
+      "url": "https://www.performancefoodservice.com/",
+      "title": "Performance Foodservice | Home",
+      "text": "A leading food distributor and supplier, Performance Foodservice provides quality products, innovative technology, and custom \u2026",
+      "date": null,
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "t": 3.512,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E29",
+      "kind": "brand_partner",
+      "url": "https://www.columbuscjd.com/about-us",
+      "title": "About Performance CJDR Georgesville | CDJR Dealer in Columbus, OH",
+      "text": "At Performance Chrysler Jeep Dodge Ram Georgesville, we offer the best lineup of new American cars, vans, SUVs, and trucks, as \u2026",
+      "date": null,
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "t": 3.512,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E30",
+      "kind": "brand_partner",
+      "url": "https://www.merriam-webster.com/dictionary/performance",
+      "title": "PERFORMANCE Definition & Meaning - Merriam-Webster",
+      "text": "Nov 18, 2026 \u00b7 The meaning of PERFORMANCE is the execution of an action. How to use performance in a sentence.",
+      "date": null,
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "t": 3.512,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E31",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1138978/000149315221020507/ex99-1.htm",
+      "title": "SEC EDGAR 8-K Novo Integrated Sciences, Inc. (NVOS) (CIK 0001138978)",
+      "text": "SEC filing (form 8-K, filed 2021-08-18) by Novo Integrated Sciences, Inc. (NVOS) (CIK 0001138978) mentions \"Mark Wahlberg\" \"Performance Inspired\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-08-18",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "t": 4.133
+    },
+    {
+      "id": "E32",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312523091003/d483488dex991.htm",
+      "title": "SEC EDGAR 8-K F45 Training Holdings Inc. (FXLV) (CIK 0001788717)",
+      "text": "SEC filing (form 8-K, filed 2023-04-04) by F45 Training Holdings Inc. (FXLV) (CIK 0001788717) mentions \"Mark Wahlberg\" \"Performance Inspired\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-04-04",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "t": 4.133
+    },
+    {
+      "id": "E33",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312521194050/d144166dex1013.htm",
+      "title": "SEC EDGAR S-1 F45 Training Holdings Inc. (FXLV) (CIK 0001788717)",
+      "text": "SEC filing (form S-1, filed 2021-06-21) by F45 Training Holdings Inc. (FXLV) (CIK 0001788717) mentions \"Mark Wahlberg\" \"Performance Inspired\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-06-21",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "t": 4.133
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Spider-Man: Brand New Day is a 2026 American superhero film based on the Marvel Comics character Spider-Man. Produced by Columbia Pictures, Marvel Studios, and Pascal Pictures, and distributed by Sony Pictures Releasing, it is the 38th film in the Marvel Cinematic Universe (MCU) and the fourth film in the MCU Spider-Man film series following Spider-Man: No Way Home (2021). The film was directed by Destin Daniel Cretton, written by Chris McKenna and Erik Sommers, and stars Tom Holland as Peter Parker / Spider-Man alongside Zendaya, Sadie Sink, Jacob Batalon, Jon Bernthal, Florence Pugh, Tramell Tillman, Marisa Tomei, and Mark Ruffalo. In the film, Parker is on his own and dedicated to protecting New York City as the hero Spider-Man. His personal struggles and overworking cause his superpowers to evolve while he faces a new telepathic threat.",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Sony was developing a fourth MCU Spider-Man film by August 2019, and producer Amy Pascal revealed in November 2021 that it was intended to be the first in a new trilogy starring Holland. Work on the story began that December, with Holland more involved in development than he was for the previous films. McKenna and Sommers returned as writers by February 2023, Cretton was hired to direct by October 2024, and the title\u2014derived from the 2008 comic book storyline \"Brand New Day\" that reset Spider-Man's status quo\u2014was announced in March 2025. The producers wanted Holland's Parker to be a \"proper Spider-Man\" for the first time, on his own and fighting street-level crime. Cretton rewrote the script with Justin Kuritzkes. Ahead of filming, Bernthal and Ruffalo were revealed to be reprising their MCU roles of Frank Castle / Punisher and Bruce Banner / Hulk. Filming took place from August to December 2025, with location filming in Glasgow, Scotland, and throughout England. Soundstage work occurred at Pinewood Studios in England.",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Spider-Man: Brand New Day premiered at the Dolby Theatre in Hollywood, Los Angeles, on July 27, 2026, and was released in the United States on July 31 as part of Phase Six of the MCU. The film received largely positive reviews from critics, with praise for Holland's performance, the action sequences, and the more mature, character-driven story compared to the previous MCU Spider-Man films. It grossed $2.541 billion worldwide and set multiple box office records, becoming the highest-grossing Spider-Man film, the highest-grossing film of 2026, the highest-grossing film in the United States and Canada, and the third-highest-grossing film of all time. An extended cut, subtitled [Brand New] Brand New Day, was released on December 4.",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Parker stops Frank Castle from causing collateral damage while in pursuit of a tank that crashes into a Department of Damage Control (DODC) prison. The driver is possessed by a telepath who body hops from person to person to help Gargan escape, but is unable to enter Parker's mind. Yelena Belova informs Parker that multiple DODC facilities have been attacked by someone searching for \"V-Max\". DODC director Bill Metzger, now using the Hand for security, denies any knowledge of \"V-Max\" to Parker.",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E38",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Parker takes MJ to Castle's hideout for protection, where she helps complete his inhibitor and a universal inhibitor. Jean attacks the DODC's headquarters with a possessed Banner, whose inhibitor is removed, causing him to become the Hulk. While Parker fights the Hulk, Jean possesses Castle to open a vault hiding DODC agents. Parker calms the Hulk, then blocks Jean's powers with the universal inhibitor while Metzger tranquilizes her. Jean mentions \"Sara\" before losing consciousness; Metzger claims he remembers thinking of a colleague by that name while possessed by Jean. Parker returns to MJ, who has found the letter. He apologizes for not telling her and declares his love, but MJ does not remember him nor reciprocate his feelings. Despite this, she invites him to her and Ned's apartment, where a masked Parker bonds with them both. After MJ describes not remembering anything while possessed, Parker realizes Metzger lied. Parker contacts Yelena, who learns from redacted DODC files that Sara is Jean's sister, another telepath kidnapped by the DODC.",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E39",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Parker wakes up in a hospital with a remorseful Castle, who says Jean remotely kept him alive with her powers. Jean leaves the city, Metzger disappears, and the DODC comes under investigation. At May's grave, Parker vows to stop trying to do everything alone, later agreeing to let DeWolff handle a robbery while he recovers. Seeing Ned again, Parker reintroduces himself with their old handshake.",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E40",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",
+      "title": "Wikipedia: Spider-Man: Brand New Day",
+      "text": "Tom Holland as Peter Parker / Spider-Man:A former Avenger who received spider-like abilities after being bitten by a radioactive spider. Following Dr. Stephen Strange's spell at the end of the film Spider-Man: No Way Home (2021), the world has forgotten that Parker exists and he is now focused on anonymously protecting New York City from street-level crime. Director Destin Daniel Cretton said Parker is \"dedicating his entire existence\" to being Spider-Man. Holland felt this was a unique and \"profound\" superhero story to tell, and said Parker's dedication to selflessness and sacrifice would have consequences for his personal life and health. He said the film focuses on Parker's search for identity as he transitions from youth to adulthood, inspired by Holland's own journey into adulthood. In Brand New Day, Parker's superpowers begin to evolve: his eyes turn fully black at times; his senses are heightened; and he gains the ability to generate organic webs from his wrists instead of relying on mechanical web-shooters, similar to Tobey Maguire's version of the character in Sam Raimi's Spider-Man film series (2002\u20132007).",
+      "date": "2026-12-19",
+      "query": "Performance Inspired brand company",
+      "t": 4.344
+    },
+    {
+      "id": "E41",
+      "kind": "brand_page_checked",
+      "url": "https://performancefoodservice.com/",
+      "title": "Performance Inspired official site homepage fetched; creator not mentioned",
+      "text": "Fetched https://performancefoodservice.com/; no mention of Mark Wahlberg.",
+      "date": null,
+      "query": "performancefoodservice.com",
+      "t": 5.774
+    },
+    {
+      "id": "E42",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1138978/000149315221020507/ex99-1.htm",
+      "title": "SEC EDGAR 8-K Novo Integrated Sciences, Inc. (NVOS) (CIK 0001138978) (contents read)",
+      "text": "EX-99.1 2 ex99-1.htm Exhibit 99.1 Novo Integrated Sciences\u2019 Subsidiary, Acenzia, Signs Exclusive Licensing Agreement with Performance Inspired Nutrition to Manufacture and Distribute in the Middle East Co-Founded by multiple time Oscar-award nominee, Mark Wahlberg, and retail health and wellness executive, Tom Dowd, PI Nutrition offers honest, all-natural, and clean health and wellness products PI Nutrition products will be manufactured for Middle East distribution leveraging Acenzia\u2019s advanced manufacturing capabilities. BELLEVUE, Wash., August 18, 2021 - N ... -year licensing agreement with Performance Inspired Nutrition (\u201cPI Nutrition\u201d) to manufacture and distribute nutritional products, natural supplements, proteins, vitamins and other PI Nutrition branded health and wellness products in the Middle East. Co-Founded by multiple-time Oscar-award nominee, Mark Wahlberg, and proven indus",
+      "date": "2021-08-18",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "t": 6.008
+    },
+    {
+      "id": "E43",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312521194050/d144166dex1013.htm",
+      "title": "SEC EDGAR S-1 F45 Training Holdings Inc. (FXLV) (CIK 0001788717) (contents read)",
+      "text": "EX-10.13 20 d144166dex1013.htm EX-10.13 EX-10.13 Exhibit 10.13 EXECUTION VERSION PROMOTIONAL AGREEMENT THIS PROMOTIONAL AGREEMENT (\u201c Agreement \u201d) is entered into this 15th day of March, 2019 (the \u201c Effective Date \u201d) by and between F45 Training Holdings Inc., a Delaware corporation (\u201c Company \u201d) and Mark Wahlberg (\u201c Provider \u201d). Company and Provider are referred to herein collectively as the \u201c Parties \u201d and each as a \u201c Party .\u201d RECITALS A. Provider is an internationally renowned actor, producer, executive producer and entrepreneur. B. Company is an international franchisor of fitness/group training faciliti ... n of receipt. All communications shall be sent to the respective parties at their address as set forth below, or to such e-mail address, facsimile number or address as subsequently modified by written notice given in accordance with this Section 13. Notices shall be sent as follows",
+      "date": "2021-06-21",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "t": 6.215
+    },
+    {
+      "id": "E44",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312523091003/d483488dex991.htm",
+      "title": "SEC EDGAR 8-K F45 Training Holdings Inc. (FXLV) (CIK 0001788717) (contents read)",
+      "text": "EX-99.1 4 d483488dex991.htm EX-99.1 EX-99.1 Exhibit 99.1 F45 Names Tom Dowd as Chief Executive Officer and Mark Wahlberg as Chief Brand Officer Health & Wellness Veteran Dowd and F45 Ambassador and Board Member Wahlberg Bring Wealth of Industry Expertise and Brand Building Track Record to F45 Strengthened Leadership Team to Accelerate Refinement of Go-Forward Strategy and Take F45 to the Next Level AUSTIN, TX, March ... confident will remain the cornerstones of our future success. I look forward to collaborating with the talented and passionate F45 team, as well as the Board, to take the business and brand to the next level for the benefit of all of our stakeholders.\u201d In addition, F45 investor and brand ambassador Mark Wahlberg, who has been a member of the Company\u2019s Board since March 2019, has been named F45\u2019s Chief Brand Officer, effective immediately. Beyond being a renowned actor an",
+      "date": "2023-04-04",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "t": 6.923
+    }
+  ],
+  "events": [
+    {
+      "t": 0.703,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.635
+    },
+    {
+      "t": 0.704,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.636
+    },
+    {
+      "t": 0.704,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.636
+    },
+    {
+      "t": 0.809,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.741
+    },
+    {
+      "t": 0.809,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mark Wahlberg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.741
+    },
+    {
+      "t": 0.809,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.741
+    },
+    {
+      "t": 0.826,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.758
+    },
+    {
+      "t": 0.826,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.758
+    },
+    {
+      "t": 0.826,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.758
+    },
+    {
+      "t": 0.921,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Mark Wahlberg",
+      "n": 4,
+      "dt": 0.852
+    },
+    {
+      "t": 1.101,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Mark Wahlberg",
+      "n": 10,
+      "dt": 1.033
+    },
+    {
+      "t": 3.374,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.002060792,
+      "prompt_s": 0.119690667,
+      "gen_s": 3.168938042
+    },
+    {
+      "t": 3.374,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.311,
+      "tin": 207,
+      "tout": 100
+    },
+    {
+      "t": 3.374,
+      "event": "extraction",
+      "out": {
+        "speaker": "Mark Wahlberg",
+        "brands": [
+          "Performance Inspired"
+        ],
+        "claims": [
+          "Protein and creatine, it's what I take after every workout."
+        ],
+        "lookup_terms": [
+          "Mark Wahlberg Performance Inspired",
+          "Mark Wahlberg protein creatine"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.374,
+      "event": "brands",
+      "brands": [
+        "Performance Inspired"
+      ]
+    },
+    {
+      "t": 3.374,
+      "event": "hop1_done",
+      "evidence": 25
+    },
+    {
+      "t": 3.512,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "n": 5,
+      "dt": 0.138
+    },
+    {
+      "t": 3.512,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "n": 0,
+      "dt": 0.138
+    },
+    {
+      "t": 3.512,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Performance Inspired\" brand ambassador OR partners OR creators \"Mark Wahlberg\"",
+      "n": 5,
+      "dt": 0.138
+    },
+    {
+      "t": 3.536,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.161
+    },
+    {
+      "t": 3.536,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.161
+    },
+    {
+      "t": 3.536,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.161
+    },
+    {
+      "t": 3.541,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Performance Inspired\" official site",
+      "n": 5,
+      "dt": 0.167
+    },
+    {
+      "t": 3.541,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Performance Inspired\" official site",
+      "n": 0,
+      "dt": 0.167
+    },
+    {
+      "t": 3.541,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Performance Inspired\" official site",
+      "n": 5,
+      "dt": 0.167
+    },
+    {
+      "t": 3.734,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Performance Inspired\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.359
+    },
+    {
+      "t": 3.734,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Performance Inspired\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.359
+    },
+    {
+      "t": 3.734,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Performance Inspired\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.359
+    },
+    {
+      "t": 3.734,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.359
+    },
+    {
+      "t": 3.734,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.359
+    },
+    {
+      "t": 3.734,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.359
+    },
+    {
+      "t": 3.904,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.529
+    },
+    {
+      "t": 3.904,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.529
+    },
+    {
+      "t": 3.904,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.529
+    },
+    {
+      "t": 3.962,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" sponsor promo code",
+      "n": 5,
+      "dt": 0.587
+    },
+    {
+      "t": 3.962,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 3.962,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mark Wahlberg\" \"Performance Inspired\" sponsor promo code",
+      "n": 5,
+      "dt": 0.587
+    },
+    {
+      "t": 4.133,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Mark Wahlberg\" \"Performance Inspired",
+      "n": 4,
+      "dt": 0.168
+    },
+    {
+      "t": 4.344,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Performance Inspired brand company",
+      "n": 7,
+      "dt": 0.38
+    },
+    {
+      "t": 5.753,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Performance Inspired",
+      "n": 5,
+      "dt": 1.787
+    },
+    {
+      "t": 5.774,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Performance Inspired",
+      "n": 1,
+      "domain": "performancefoodservice.com",
+      "dt": 1.808
+    },
+    {
+      "t": 6.923,
+      "event": "lookup_done",
+      "source": "read_filings",
+      "query": "Performance Inspired",
+      "n": 3,
+      "dt": 2.056
+    },
+    {
+      "t": 6.923,
+      "event": "hop2_done",
+      "evidence": 44
+    },
+    {
+      "t": 6.923,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Mark Wahlberg",
+        "object": "Performance Inspired Nutrition",
+        "entities": [
+          "Mark Wahlberg",
+          "Performance Inspired Nutrition"
+        ],
+        "summary": "An SEC-filed press release says Performance Inspired Nutrition was co-founded by Mark Wahlberg and Tom Dowd.",
+        "evidence_ids": [
+          "E42"
+        ],
+        "evidence_quote": "Co-Founded by multiple time Oscar-award nominee, Mark Wahlberg, and retail health and wellness executive, Tom Dowd",
+        "dates": {
+          "start": "2021",
+          "end": null,
+          "as_of": "2021-08-18"
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/1138978/000149315221020507/ex99-1.htm",
+            "title": "SEC EDGAR 8-K Novo Integrated Sciences, Inc. (NVOS) (CIK 0001138978) (contents read)",
+            "date": "2021-08-18",
+            "kind": "sec_filing_text"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "brand_ambassador",
+        "subject": "Mark Wahlberg",
+        "object": "F45 Training",
+        "entities": [
+          "Mark Wahlberg",
+          "F45 Training"
+        ],
+        "summary": "A 2019 promotional agreement between F45 Training Holdings and Mark Wahlberg is filed with the SEC.",
+        "evidence_ids": [
+          "E43"
+        ],
+        "evidence_quote": "PROMOTIONAL AGREEMENT THIS PROMOTIONAL AGREEMENT",
+        "dates": {
+          "start": "2019-03",
+          "end": null,
+          "as_of": "2021-06-21"
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": false,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/1788717/000119312521194050/d144166dex1013.htm",
+            "title": "SEC EDGAR S-1 F45 Training Holdings Inc. (FXLV) (CIK 0001788717) (contents read)",
+            "date": "2021-06-21",
+            "kind": "sec_filing_text"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "A press release filed with the SEC says Performance Inspired Nutrition was co-founded by Mark Wahlberg and Tom Dowd [F1]. Separately, a 2019 promotional agreement between F45 Training and Wahlberg is on file with the SEC [F2].",
+    "not_found": "Ownership percentage and current status of Performance Inspired were not found.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

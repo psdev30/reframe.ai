@@ -1,0 +1,339 @@
+{
+ "alexcooper": {
+  "s": 3.02,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Unwell Hydration"
+  ],
+  "not_in_text": [],
+  "codes": [
+   "CALLHERDADDY"
+  ],
+  "self": false
+ },
+ "badgalriri": {
+  "s": 3.08,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Fenty Beauty"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "charlidamelio": {
+  "s": 3.35,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Dunkin'"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "cristiano": {
+  "s": 2.86,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Nike"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "emmachamberlain": {
+  "s": 2.86,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Chamberlain Coffee"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "georgeclooney": {
+  "s": 2.59,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Casamigos"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "gwynethpaltrow": {
+  "s": 2.55,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "goop"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "haileybieber": {
+  "s": 2.86,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Rhode"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "hankgreen": {
+  "s": 2.4,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Complexly"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": true
+ },
+ "hubermanlab": {
+  "s": 2.72,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "AG1"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "jessicaalba": {
+  "s": 2.38,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Honest Company"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "joerogan": {
+  "s": 2.88,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Alpha Brain",
+   "Onnit"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "johnnyharris": {
+  "s": 2.91,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Surfshark"
+  ],
+  "not_in_text": [],
+  "codes": [
+   "JOHNNY"
+  ],
+  "self": true
+ },
+ "kevinhart": {
+  "s": 2.5,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Hartbeat"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "kimkardashian": {
+  "s": 3.34,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "SKIMS"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "kourtneykardash": {
+  "s": 3.44,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Lemme"
+  ],
+  "not_in_text": [],
+  "codes": [
+   "KOURT"
+  ],
+  "self": false
+ },
+ "ksi": {
+  "s": 2.36,
+  "json_ok": true,
+  "brand_hit": false,
+  "brands": [
+   "Lunchly"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "kyliejenner": {
+  "s": 3.15,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Kylie Cosmetics"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "lewishamilton": {
+  "s": 2.59,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Almave"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": true
+ },
+ "lexfridman": {
+  "s": 2.48,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Eight Sleep"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": true
+ },
+ "loganpaul": {
+  "s": 3.15,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Prime"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "markwahlberg": {
+  "s": 2.46,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Performance Inspired"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "mrbeast": {
+  "s": 4.32,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Feastables"
+  ],
+  "not_in_text": [],
+  "codes": [
+   "BEAST"
+  ],
+  "self": true
+ },
+ "pewdiepie": {
+  "s": 2.5,
+  "json_ok": true,
+  "brand_hit": false,
+  "brands": [
+   "Linux"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": true
+ },
+ "selenagomez": {
+  "s": 2.79,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Rare Beauty"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "snoopdogg": {
+  "s": 2.63,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Solo Stove"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "therock": {
+  "s": 2.41,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Teremana"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "tombrady": {
+  "s": 2.58,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Brady"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "vancityreynolds": {
+  "s": 2.78,
+  "json_ok": true,
+  "brand_hit": true,
+  "brands": [
+   "Mint Mobile"
+  ],
+  "not_in_text": [],
+  "codes": [],
+  "self": false
+ },
+ "vsauce": {
+  "s": 2.09,
+  "json_ok": true,
+  "brand_hit": false,
+  "brands": [],
+  "not_in_text": [],
+  "codes": [],
+  "self": true
+ }
+}

@@ -1,0 +1,6 @@
+{"findings":[
+{"id":"F1","relationship":"paid_sponsorship","subject":"Lex Fridman","object":"Eight Sleep","entities":["Lex Fridman","Eight Sleep"],"summary":"The post's own transcript says the episode is brought to you by Eight Sleep, indicating a sponsorship claimed in the post; payment terms are not stated.","evidence_ids":["E1"],"evidence_quote":"brought to you by Eight Sleep","dates":{"start":null,"end":null,"as_of":"2026-12-01"},"status":"documented","strength":"strong","relevant_to_post":true,"active_at_post_date":"yes","supports":[]}
+],
+"explanation":"The creator's own transcript says the episode is brought to you by Eight Sleep, so a sponsorship is claimed in the post itself, though payment terms are not stated [F1].",
+"not_found":"No retrieved source documented payment terms, ownership or investment between Lex Fridman and Eight Sleep beyond the sponsor language in the post.",
+"tie_to_post_brand":{"level":"strong","finding_ids":["F1"],"evidence_kinds":["post_sponsor_read"]}}

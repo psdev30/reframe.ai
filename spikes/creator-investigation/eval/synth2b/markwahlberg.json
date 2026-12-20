@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Mark Wahlberg",
+   "object": "Performance Inspired Nutrition",
+   "entities": [
+    "Mark Wahlberg",
+    "Performance Inspired Nutrition"
+   ],
+   "summary": "An SEC-filed press release says Performance Inspired Nutrition was co-founded by Mark Wahlberg and Tom Dowd.",
+   "evidence_ids": [
+    "E42"
+   ],
+   "evidence_quote": "Co-Founded by multiple time Oscar-award nominee, Mark Wahlberg, and retail health and wellness executive, Tom Dowd",
+   "dates": {
+    "start": "2021",
+    "end": null,
+    "as_of": "2021-08-18"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "brand_ambassador",
+   "subject": "Mark Wahlberg",
+   "object": "F45 Training",
+   "entities": [
+    "Mark Wahlberg",
+    "F45 Training"
+   ],
+   "summary": "A 2019 promotional agreement between F45 Training Holdings and Mark Wahlberg is filed with the SEC.",
+   "evidence_ids": [
+    "E43"
+   ],
+   "evidence_quote": "PROMOTIONAL AGREEMENT THIS PROMOTIONAL AGREEMENT",
+   "dates": {
+    "start": "2019-03",
+    "end": null,
+    "as_of": "2021-06-21"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "A press release filed with the SEC says Performance Inspired Nutrition was co-founded by Mark Wahlberg and Tom Dowd [F1]. Separately, a 2019 promotional agreement between F45 Training and Wahlberg is on file with the SEC [F2].",
+ "not_found": "Ownership percentage and current status of Performance Inspired were not found.",
+ "tie_to_post_brand": {
+  "level": "strong",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "sec_filing_text"
+  ]
+ }
+}

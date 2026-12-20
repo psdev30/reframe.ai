@@ -1,0 +1,68 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "George Clooney",
+   "object": "Casamigos",
+   "summary": "Wikipedia says Clooney co-founded Casamigos Tequila in 2013 with Rande Gerber and Michael Meldman; Wikidata also lists him as founder.",
+   "evidence_ids": [
+    "E17",
+    "E29"
+   ],
+   "evidence_quote": "In 2013, Clooney co-founded Casamigos Tequila with Rande Gerber and Michael Meldman.",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "dates": {
+    "start": "2013",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "George Clooney",
+    "Casamigos"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "acquired_by",
+   "subject": "Casamigos",
+   "object": "Diageo",
+   "summary": "Wikipedia says Casamigos was sold to Diageo for $700 million in June 2017, with up to $300 million more depending on performance over the next ten years.",
+   "evidence_ids": [
+    "E17"
+   ],
+   "evidence_quote": "It was sold to Diageo for $700 million in June 2017, with an additional $300 million possible depending on the company's performance over the next ten years.",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "dates": {
+    "start": "2017-06",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Casamigos",
+    "Diageo"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia and Wikidata say Clooney co-founded Casamigos [F1]. Wikipedia says the company was sold to Diageo in 2017, with an additional payment possible depending on performance over ten years [F2]. The retrieved sources do not state whether he still receives any payment as of the post date [F2].",
+ "not_found": "Retrieved sources did not document Clooney's current financial interest in Casamigos after the 2017 sale.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1",
+   "F2"
+  ],
+  "evidence_kinds": [
+   "creator_wiki",
+   "brand_wikidata"
+  ]
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "entities": [
+    "Selena Gomez",
+    "Rare Beauty"
+   ],
+   "summary": "Wikidata lists Rare Beauty as owned by and founded by Selena Gomez.",
+   "evidence_ids": [
+    "E39"
+   ],
+   "evidence_quote": "owned by: Selena Gomez; founded by: Selena Gomez",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "cofounder",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "entities": [
+    "Selena Gomez",
+    "Rare Beauty"
+   ],
+   "summary": "Wikipedia's Rare Beauty article says the cosmetics company was founded by Selena Gomez and launched on September 3, 2020.",
+   "evidence_ids": [
+    "E31"
+   ],
+   "evidence_quote": "Rare Beauty is an American cosmetics company founded by singer and actress Selena Gomez.",
+   "dates": {
+    "start": "2019-02",
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "owner",
+   "subject": "Selena Gomez",
+   "object": "Rare Beauty",
+   "entities": [
+    "Selena Gomez",
+    "Rare Beauty"
+   ],
+   "summary": "Wikipedia's Selena Gomez article says she founded Rare Beauty, valued at $2 billion.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "She founded the cosmetic company Rare Beauty, which was valued at $2 billion",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": null
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Selena Gomez founded the cosmetics company Rare Beauty [F2][F3]. Wikidata lists her as both owner and founder of the brand, without giving an ownership share [F1].",
+ "not_found": "No primary source such as a company page or SEC filing stating her ownership stake was retrieved; SEC hits mentioning both names were full-text matches only, and the brand-page search returned unrelated dictionary results.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "evidence_kinds": [
+   "brand_wikidata",
+   "brand_wiki",
+   "creator_wiki"
+  ]
+ }
+}

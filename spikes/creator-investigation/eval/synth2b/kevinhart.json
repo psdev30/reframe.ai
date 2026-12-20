@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Kevin Hart",
+   "object": "Hartbeat Ventures I, LP",
+   "entities": [
+    "Kevin Hart",
+    "Hartbeat Ventures I, LP"
+   ],
+   "summary": "SEC Form D filings list Kevin Hart as a managing partner (promoter) of Hartbeat Ventures I, LP.",
+   "evidence_ids": [
+    "E41"
+   ],
+   "evidence_quote": "KEVIN HART 3635 INGLEWOOD BOULEVARD LOS ANGELES CA CALIFORNIA 90066 Promoter MANAGING PARTNER OF THE ISSUER",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2022-10-17"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "other",
+   "subject": "SiriusXM",
+   "object": "Kevin Hart / Hartbeat",
+   "entities": [
+    "SiriusXM",
+    "Kevin Hart / Hartbeat"
+   ],
+   "summary": "SiriusXM's Q1 2023 8-K says it signed a multi-year deal with Kevin Hart and his entertainment company Hartbeat.",
+   "evidence_ids": [
+    "E39"
+   ],
+   "evidence_quote": "signed a new multi-year deal with global superstar Kevin Hart and his entertainment company Hartbeat",
+   "dates": {
+    "start": "2023-04",
+    "end": null,
+    "as_of": "2023-04-27"
+   },
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": false,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "SEC Form D filings list Kevin Hart as a managing partner of Hartbeat Ventures I, LP [F1]. SiriusXM reported a multi-year deal with Kevin Hart and Hartbeat in 2023 [F2].",
+ "not_found": "Whether the post's Hartbeat show involves any sponsor was not found.",
+ "tie_to_post_brand": {
+  "level": "strong",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "sec_filing_text"
+  ]
+ }
+}

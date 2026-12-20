@@ -1,0 +1,776 @@
+{
+  "input": {
+    "handle": "lexfridman",
+    "name": "Lex Fridman",
+    "caption": "Sleep and AI",
+    "transcript": "This episode is brought to you by Eight Sleep, check out their Pod.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [
+    {
+      "field": "transcript",
+      "phrase": "brought to you by Eight Sleep",
+      "brand": "Eight Sleep"
+    }
+  ],
+  "brands": [
+    "Eight Sleep"
+  ],
+  "disclosure_findings": [
+    {
+      "id": "S1",
+      "relationship": "paid_sponsorship",
+      "subject": "Lex Fridman",
+      "object": "Eight Sleep",
+      "summary": "The creator's own transcript reads: \"brought to you by Eight Sleep\". Sponsor language in the post; the payment terms are not stated.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "status": "documented",
+      "strength": "strong",
+      "relevant_to_post": true,
+      "active_at_post_date": "yes",
+      "sources": [
+        {
+          "url": "https://www.instagram.com/lexfridman/",
+          "kind": "post_sponsor_read"
+        }
+      ]
+    }
+  ],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": 0.0,
+    "first_evidence": 0.761,
+    "brands_extracted": 3.482,
+    "hop1_done": 3.482,
+    "hop2_done": 8.329,
+    "fast_done": 8.329,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 205,
+    "llm_out": 95,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.00204
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "post_sponsor_read",
+      "url": "https://www.instagram.com/lexfridman/",
+      "title": "Sponsor/offer language in @lexfridman's transcript",
+      "text": "The creator's own transcript contains: \"brought to you by Eight Sleep\" (brand: Eight Sleep)",
+      "date": "2026-12-01",
+      "query": null,
+      "t": 0.0
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://www.lex18.com/",
+      "title": "LEX 18 News: Lexington Kentucky Breaking News, Weather, Sports | WLEX-TV",
+      "text": "WLEX Lex 18 News brings you breaking and developing city news, weather, traffic and sports coverage from the Lexington metro \u2026 Read more",
+      "date": null,
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.761,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://wingspan-dev.infosysapps.com/web/en/login",
+      "title": "Login | Lex",
+      "text": "Cloud-first and mobile-first solution that enables organizations to focus on training their talent of today, to be ready for tomorrow.",
+      "date": null,
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.761,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://lex.infosysapps.com/web/en/login",
+      "title": "Wingspan",
+      "text": "Cloud-first and mobile-first solution that enables organizations to focus on training their talent of today, to be ready for tomorrow.",
+      "date": null,
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.761,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://www.kentucky.com/",
+      "title": "Lexington KY Breaking News & Sports | Lexington Herald Leader",
+      "text": "Read today's latest news headlines from Lexington, Kentucky and Fayette County. Follow politics, sports, local business, crime and \u2026 Read more",
+      "date": null,
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.761,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Lex",
+      "title": "Lex - Wikipedia",
+      "text": "Look up lex or Lex in Wiktionary, the free dictionary. This disambiguation page lists articles associated with the title Lex. If an internal \u2026 Read more",
+      "date": null,
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.761,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E7",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Alexei \"Lex\" Fridman (; born 15 August 1983) is an American computer scientist and podcaster. Since 2018, he has hosted the Lex Fridman Podcast, where he interviews notable figures from various fields such as science, technology, sports, the arts, and politics.",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 1.118
+    },
+    {
+      "id": "E8",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Fridman rose to prominence in 2019 after Elon Musk praised a study Fridman authored at MIT, which concluded that drivers remained focused while using Tesla's semi-autonomous driving system. The study was not peer-reviewed and was criticized by AI experts. That year Fridman transitioned to an unpaid role at MIT AgeLab, and since 2022 has worked as a research scientist at the MIT Laboratory for Information and Decision Systems (LIDS). As of February 2024, Fridman lives in Texas and is employed at MIT.",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 1.118
+    },
+    {
+      "id": "E9",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "When he was about 11, soon after the collapse of the Soviet Union, Fridman's family moved from Russia to the Chicago area. He attended Neuqua Valley High School in Naperville, Illinois. He then went on to obtain B.S. and M.S. degrees in computer science at Drexel University in 2010, and completed his Ph.D. in electrical and computer engineering at Drexel in 2014. His doctoral dissertation, Learning of Identity from Behavioral Biometrics for Active Authentication, was completed under the advisement of engineering educators Moshe Kam and Steven Weber and sought to \"investigate the problem of active authentication on desktop computers and mobile devices\".",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 1.118
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Following the publication of the study, he left AgeLab and took up an unpaid role in MIT's Department of Aeronautics and Astronautics. As of 2022, he is a research scientist at the MIT Laboratory for Information and Decision Systems (LIDS). By 2024, Fridman was living in Texas but was still paid by MIT and was on campus \"regularly\". He remains at LIDS, and until December 2025 conducted research for the Center for Complex Engineering Systems, a collaboration between MIT and King Abdulaziz City for Science and Technology (KACST).",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 1.118
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Lex_Fridman",
+      "title": "Wikipedia: Lex Fridman",
+      "text": "Nathan J. Robinson of Current Affairs wrote, \"Fridman is not an idealogue [sic] and seems genuine in his desire to empathetically understand leftists (he has also interviewed Richard Wolff, Steve Keen, and Noam Chomsky) and to be fair to all sides, he has hosted a debate between 'skeptical environmentalist' Bj\u00f8rn Lomborg and climate journalist Andrew Revkin. But as with [Joe] Rogan, it is hard to avoid noticing a certain lack of balance. There are far more right-leaning 'intellectual dark web' types than leftists [...].\" Robinson added that \"the Fridman podcast is an excellent way to see how the posture of neutrality actually fails to adequately challenge falsehoods and toxic beliefs.\"",
+      "date": "2026-12-19",
+      "query": "Lex Fridman",
+      "t": 1.118
+    },
+    {
+      "id": "E12",
+      "kind": "brand_partner",
+      "url": "https://en.wikipedia.org/wiki/8",
+      "title": "8 - Wikipedia",
+      "text": "8 (eight) is the natural number following 7 and preceding 9.",
+      "date": null,
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "t": 3.622,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E13",
+      "kind": "brand_partner",
+      "url": "https://www.merriam-webster.com/dictionary/eight",
+      "title": "EIGHT Definition & Meaning - Merriam-Webster",
+      "text": "Nov 9, 2026 \u00b7 The meaning of EIGHT is a number that is one more than seven. How to use eight in a sentence.",
+      "date": null,
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "t": 3.622,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E14",
+      "kind": "brand_partner",
+      "url": "https://simple.wikipedia.org/wiki/8_(number)",
+      "title": "8 (number) - Simple English Wikipedia , the free encyclopedia",
+      "text": "The number eight is a natural number that comes after the number seven, before the number nine, and two before ten. In Roman \u2026 Read more",
+      "date": null,
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "t": 3.622,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E15",
+      "kind": "brand_partner",
+      "url": "https://en.wikipedia.org/wiki/8_(disambiguation)",
+      "title": "8 (disambiguation) - Wikipedia",
+      "text": "8 is a number, numeral, and glyph. 8 or eight may also refer to: This disambiguation page lists articles associated with the same \u2026 Read more",
+      "date": null,
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "t": 3.622,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E16",
+      "kind": "brand_partner",
+      "url": "https://number.academy/8",
+      "title": "Number 8 facts",
+      "text": "8 eyes has the spider. Pok\u00e9mon Wartortle (Kam\u0113ru, Kameil) is a Pok\u00e9mon number # 008 of the National Pok\u00e9dex. Wartortle is a \u2026 Read more",
+      "date": null,
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "t": 3.622,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "Spring Air Company is a mattress company based in the United States. It was founded in Chicago in 1926 when Francis Karr patented a mattress design with free-end coils. Because of the heavy weight, high transportation costs, and low value per unit weight of mattresses, they are often manufactured locally. The company is thus a licensing organization, with local licensees manufacturing the mattresses under a common name for national marketing. Like a cooperative, the licensees own the Spring Air name. Spring Air has factories across the world.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "As of 2006, it is the fourth largest US brand of mattresses (behind Sealy, Serta, and Simmons). It is based in Elk Grove Village, Illinois.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "In 2007 The Spring Air Company merged with Consolidated Bedding, Inc. of Tampa, FL, Spring Air's largest licensee and simultaneously acquired six other Spring Air licensees operating eight mattress manufacturing facilities in the United States. The unified Company will employ 1,150 employees in 14 locations, including its headquarters facility that will remain in the Chicago area. The merger will solidify Spring Air's position as the leading value \"S\" brand on every retail floor. The acquired manufacturing facilities are in: Atlanta, GA; Birmingham, AL; Chelsea, MA (Boston); Denver, CO; Phoenix, AZ; St. Louis, MO; Salt Lake City, UT; and Lacey, WA (Seattle). They will join Consolidated Bedding's existing facilities in: Columbus, OH; Carrollton, TX (Dallas); City of Industry, CA (Los Angeles); New Brunswick, NJ; and Tampa, FL.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "H.I.G. Capital LLC, a private equity investment firm with more than",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "$4 billion of equity capital under management, provided the equity funding for the",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    },
+    {
+      "id": "E22",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "In May 2009 the company that owned the Spring Air name - Consolidated Bedding - went bankrupt.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    },
+    {
+      "id": "E23",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Spring_Air_Company",
+      "title": "Wikipedia: Spring Air Company",
+      "text": "In May 2009 Spring Air abruptly ceased operations and in June emerged under new ownership and management as SAI (Spring Air International). Spring Air was repurchased by one of its original owners Edward Bates. Today Spring Air has expanded its presence around the world adding over 15 new facilities globally.",
+      "date": "2026-12-12",
+      "query": "Eight Sleep brand company",
+      "t": 4.341
+    }
+  ],
+  "events": [
+    {
+      "t": 0.0,
+      "event": "finding",
+      "stage": "local",
+      "id": "S1",
+      "relationship": "paid_sponsorship"
+    },
+    {
+      "t": 0.638,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Lex Fridman",
+      "n": 0,
+      "dt": 0.589
+    },
+    {
+      "t": 0.761,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.713
+    },
+    {
+      "t": 0.761,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.713
+    },
+    {
+      "t": 0.761,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.713
+    },
+    {
+      "t": 0.791,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.743
+    },
+    {
+      "t": 0.791,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.743
+    },
+    {
+      "t": 0.791,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.743
+    },
+    {
+      "t": 0.795,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.747
+    },
+    {
+      "t": 0.795,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Lex Fridman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.747
+    },
+    {
+      "t": 0.795,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.747
+    },
+    {
+      "t": 1.118,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Lex Fridman",
+      "n": 5,
+      "dt": 1.07
+    },
+    {
+      "t": 3.482,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.00080575,
+      "prompt_s": 0.099348042,
+      "gen_s": 3.16754025
+    },
+    {
+      "t": 3.482,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.439,
+      "tin": 205,
+      "tout": 95
+    },
+    {
+      "t": 3.482,
+      "event": "extraction",
+      "out": {
+        "speaker": "Lex Fridman",
+        "brands": [
+          "Eight Sleep"
+        ],
+        "claims": [
+          "This episode is brought to you by Eight Sleep"
+        ],
+        "lookup_terms": [
+          "Lex Fridman Eight Sleep",
+          "Lex Fridman Eight Sleep Pod"
+        ],
+        "self_disclosure": true,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.482,
+      "event": "brands",
+      "brands": [
+        "Eight Sleep"
+      ]
+    },
+    {
+      "t": 3.482,
+      "event": "hop1_done",
+      "evidence": 11
+    },
+    {
+      "t": 3.622,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "n": 5,
+      "dt": 0.14
+    },
+    {
+      "t": 3.622,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "n": 0,
+      "dt": 0.14
+    },
+    {
+      "t": 3.622,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" brand ambassador OR partners OR creators \"Lex Fridman\"",
+      "n": 5,
+      "dt": 0.14
+    },
+    {
+      "t": 3.64,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" official site",
+      "n": 5,
+      "dt": 0.158
+    },
+    {
+      "t": 3.64,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Eight Sleep\" official site",
+      "n": 0,
+      "dt": 0.158
+    },
+    {
+      "t": 3.64,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" official site",
+      "n": 5,
+      "dt": 0.158
+    },
+    {
+      "t": 3.653,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.171
+    },
+    {
+      "t": 3.653,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.171
+    },
+    {
+      "t": 3.653,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.171
+    },
+    {
+      "t": 3.838,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.356
+    },
+    {
+      "t": 3.838,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.356
+    },
+    {
+      "t": 3.838,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.356
+    },
+    {
+      "t": 3.86,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.378
+    },
+    {
+      "t": 3.86,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.378
+    },
+    {
+      "t": 3.861,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Eight Sleep\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.379
+    },
+    {
+      "t": 3.885,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.403
+    },
+    {
+      "t": 3.885,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.403
+    },
+    {
+      "t": 3.886,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.404
+    },
+    {
+      "t": 4.028,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" sponsor promo code",
+      "n": 5,
+      "dt": 0.546
+    },
+    {
+      "t": 4.028,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.028,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Lex Fridman\" \"Eight Sleep\" sponsor promo code",
+      "n": 5,
+      "dt": 0.546
+    },
+    {
+      "t": 4.031,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Eight Sleep",
+      "n": 0,
+      "note": "no official domain found",
+      "dt": 0.0
+    },
+    {
+      "t": 4.203,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Lex Fridman\" \"Eight Sleep",
+      "n": 0,
+      "dt": 0.173
+    },
+    {
+      "t": 4.341,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Eight Sleep brand company",
+      "n": 7,
+      "dt": 0.312
+    },
+    {
+      "t": 4.771,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Eight Sleep",
+      "n": 0,
+      "dt": 0.743
+    },
+    {
+      "t": 8.328,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Eight Sleep",
+      "n": 5,
+      "dt": 4.297
+    },
+    {
+      "t": 8.329,
+      "event": "hop2_done",
+      "evidence": 23
+    },
+    {
+      "t": 8.329,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "paid_sponsorship",
+        "subject": "Lex Fridman",
+        "object": "Eight Sleep",
+        "entities": [
+          "Lex Fridman",
+          "Eight Sleep"
+        ],
+        "summary": "The post's own transcript says the episode is brought to you by Eight Sleep, indicating a sponsorship claimed in the post; payment terms are not stated.",
+        "evidence_ids": [
+          "E1"
+        ],
+        "evidence_quote": "brought to you by Eight Sleep",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-01"
+        },
+        "status": "documented",
+        "strength": "strong",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.instagram.com/lexfridman/",
+            "title": "Sponsor/offer language in @lexfridman's transcript",
+            "date": "2026-12-01",
+            "kind": "post_sponsor_read"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "The creator's own transcript says the episode is brought to you by Eight Sleep, so a sponsorship is claimed in the post itself, though payment terms are not stated [F1].",
+    "not_found": "No retrieved source documented payment terms, ownership or investment between Lex Fridman and Eight Sleep beyond the sponsor language in the post.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

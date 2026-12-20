@@ -1,0 +1,1013 @@
+{
+  "input": {
+    "handle": "vancityreynolds",
+    "name": "Ryan Reynolds",
+    "caption": "Mint Mobile deal: $15 a month, switch today",
+    "transcript": "Seriously switch to Mint, it's cheap and I basically own it. Well, I used to.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "Mint Mobile"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.903,
+    "brands_extracted": 3.073,
+    "hop1_done": 3.073,
+    "hop2_done": 6.96,
+    "fast_done": 6.96,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 220,
+    "llm_out": 93,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.002055
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1484769/000149315223021559/ex99-1.htm",
+      "title": "SEC EDGAR 8-K fuboTV Inc. /FL (FUBO) (CIK 0001484769)",
+      "text": "SEC filing (form 8-K, filed 2023-06-16) by fuboTV Inc. /FL (FUBO) (CIK 0001484769) mentions \"Ryan Reynolds\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-06-16",
+      "query": "Ryan Reynolds",
+      "t": 0.903
+    },
+    {
+      "id": "E2",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1484769/000149315223021872/ex99-1.htm",
+      "title": "SEC EDGAR 8-K fuboTV Inc. /FL (FUBO) (CIK 0001484769)",
+      "text": "SEC filing (form 8-K, filed 2023-06-20) by fuboTV Inc. /FL (FUBO) (CIK 0001484769) mentions \"Ryan Reynolds\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-06-20",
+      "query": "Ryan Reynolds",
+      "t": 0.903,
+      "also": []
+    },
+    {
+      "id": "E3",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1484769/000149315223021463/ex99-1.htm",
+      "title": "SEC EDGAR 8-K fuboTV Inc. /FL (FUBO) (CIK 0001484769)",
+      "text": "SEC filing (form 8-K, filed 2023-06-15) by fuboTV Inc. /FL (FUBO) (CIK 0001484769) mentions \"Ryan Reynolds\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-06-15",
+      "query": "Ryan Reynolds",
+      "t": 0.903
+    },
+    {
+      "id": "E4",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/835403/000165495420009225/a3244w.htm",
+      "title": "SEC EDGAR 6-K DIAGEO PLC (DEO, DGEAF) (CIK 0000835403)",
+      "text": "SEC filing (form 6-K, filed 2020-08-17) by DIAGEO PLC (DEO, DGEAF) (CIK 0000835403) mentions \"Ryan Reynolds\". Full-text match only; filing contents not read in fast path.",
+      "date": "2020-08-17",
+      "query": "Ryan Reynolds",
+      "t": 0.903
+    },
+    {
+      "id": "E5",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/channel/UChGJGhZ9SOOHvBB0Y4DOO_w",
+      "title": "Ryan's World - YouTube",
+      "text": "Welcome To Ryan's World!!! Ryan loves doing lots of fun things like pretend play, science experiments, music videos, skits, \u2026",
+      "date": null,
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.924,
+      "also": [
+        "creator_sponsors",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "creator_ventures",
+      "url": "https://www.ryan.com/",
+      "title": "Ryan Tax Firm",
+      "text": "Ryan is purpose-built for tax, providing the global reach and specialized expertise necessary to navigate today\u2019s evolving regulatory \u2026",
+      "date": null,
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.924,
+      "also": [
+        "creator_sponsors",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E7",
+      "kind": "creator_ventures",
+      "url": "https://www.ryanair.com/",
+      "title": "Official Ryanair website | Cheap flights in Europe | Ryanair",
+      "text": "Book Cheap Flights direct at the official Ryanair website for Europe's lowest fares. Fully allocated seating and much more now \u2026",
+      "date": null,
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.924,
+      "also": [
+        "creator_sponsors",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E8",
+      "kind": "creator_ventures",
+      "url": "https://www.youtube.com/@RYANAnimationsAndMore",
+      "title": "RYAN - YouTube",
+      "text": "Welcome to RYAN, where you can find all of your favorite RYAN videos, created by the one and only RYAN! From hilarious skits to \u2026",
+      "date": null,
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.924,
+      "also": [
+        "creator_sponsors",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E9",
+      "kind": "creator_ventures",
+      "url": "https://music.youtube.com/channel/UChGJGhZ9SOOHvBB0Y4DOO_w",
+      "title": "Ryan 's World - YouTube Music",
+      "text": "Halloween SING ALONG with Ryan! NEW Song & Music Video! \ud83c\udf83\ud83c\udfb6. ABCs + More Songs! Bloppies Cute Puppies! Nursery Rhymes & \u2026",
+      "date": null,
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.924,
+      "also": [
+        "creator_sponsors",
+        "regulatory",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Ryan Rodney Reynolds (born October 23, 1976) is a Canadian and American actor, entrepreneur, and film producer. Known for starring in comedic and superhero films, he was the world's second-highest-paid actor in 2020 and 2024. Reynolds has received numerous accolades, including two Primetime Emmy Awards and nominations for two Grammy Awards and a Golden Globe Award. His films as a leading actor have grossed $6.6 billion worldwide.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "In 2017, Time included Reynolds in Time 100\u2014its list of the 100 most influential people in the world. He was named People's Sexiest Man Alive in 2010, and was awarded a star on the Hollywood Walk of Fame in 2017. A businessman, he holds an ownership stake in Mint Mobile and is a co-owner of Welsh soccer club Wrexham; the latter is documented in the Emmy Award-winning television series Welcome to Wrexham (2022\u2013present). Divorced from actress Scarlett Johansson, Reynolds has been married to Blake Lively since 2012, with whom he has four children.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Reynolds has been involved in acting since the age of thirteen. As a teenager, he attended acting classes\u2014which he failed\u2014and briefly held a day job as a busboy at a restaurant, while also working night shifts at a grocery store in Vancouver. He described his co-workers as \"the funniest people on Earth\" and called them \"some of my biggest impressions...as a performer\". Reynolds attended Prince of Wales Secondary School for grades nine and ten before getting expelled for stealing a teacher's car. He attended grades eleven and twelve at Kitsilano Secondary School alongside actor Joshua Jackson and graduated in 1994. Reynolds initially took on minor roles in various television series but became discouraged and left acting at nineteen to enroll at Kwantlen Polytechnic University. A few months later, he encountered fellow actor Chris William Martin, who encouraged him to move with him to Los Angeles and give acting another chance.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "His breakthrough role was as medical student Michael \"Berg\" Bergen in Two Guys and a Girl (1998\u20132001; initially titled Two Guys, a Girl and a Pizza Place). Although the show was neither as critically or commercially successful as contemporary shows, Reynolds's performance received praise, with Variety\u2014in a retrospective review\u2014noting that his \"talent and charisma [were] apparent\" and that his \"star quality was already in place\". He later took on the minor roles of Henry Lipschitz and Chip in the comedies Coming Soon (1999) and Dick (1999), respectively. In the horror comedy Boltneck (2000), Reynolds starred as Karl, a bullied teenager who is killed and later revived by a \"science nerd\" named Frank Stein, while he portrayed Quigley in the drama thriller Finder's Fee (2001). He played the titular character in the romantic comedy National Lampoon's Van Wilder (2002), which was critically panned but achieved box office success. Reynolds portrayed Mark Tobias in the commercially unsuccessful action comedy film The In-Laws (2003). In the film, he is about to marry Melissa (Lindsay Sloane), before her father finds out that Mark's father is a CIA operative. He starred alongside Kristin Booth in William Phillips's heist film Foolproof (2003).",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Reynolds had a cameo appearance as the nurse in Harold & Kumar Go to White Castle (2004), which Entertainment Weekly described as a \"single, though memorable scene\". Later that year, he made his voice acting debut in the animated television series Zeroman (2004), lending his voice to former secret agent Ty Cheese. Reynolds played the role of Hannibal King in David S. Goyer's Blade: Trinity (2004), a vampire hunter who joins Blade (Wesley Snipes) and Abigail Whistler (Jessica Biel) to battle Dracula and the vampire clan. To prepare for the role, Reynolds focused on gaining muscle mass, training six days a week and adhering to a 3,200-calorie diet. He gained 24 pounds (11 kg) of muscle in three months. The film was a critical failure but a commercial success, grossing $132 million on a $65 million budget.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Reynolds starred as George Lutz in the supernatural horror film The Amityville Horror (2005)\u2014an adaptation of the 1977 novel and remake of the 1979 film of the same name. He portrayed a man who moves into a supposedly haunted house with his wife, Kathy (Melissa George), and her children. Collider's Shawn Van Horn liked his performance, stating that he was \"funny and charming, but toned down, as if he's not performing for a camera\". Reynolds then starred as a charismatic waiter named Monty in Rob McKittrick's comedy Waiting... (2005). In the romantic comedy Just Friends (2005), he played Chris Brander, an overweight high schooler trying to escape the \"friend zone\" with his best friend (Amy Smart), during a Christmas visit to his hometown. To portray this character, he wore a fat suit and makeup. He later played FBI agent Richard Messner in the crime action film Smokin' Aces (2006) alongside Ray Liotta. In the science fiction film The Nines (2007), Reynolds played three characters\u2014Gary, Gavin, and Gabriel\u2014in three storylines, exploring themes of reality, identity, and the nature of existence.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Reynolds starred in Greg Mottola's romantic comedy Adventureland (2009), in which he played Mike Connell, a technician and part-time musician who is having an affair with Em (Kristen Stewart). The film was praised by many critics; Collider retrospectively called his performance one of the most underrated of his career. He later played the role of Wade Wilson / Deadpool / Weapon XI in the superhero film X-Men Origins: Wolverine (2009). As early as 2005, Reynolds had expressed interest in and involvement with a potential Deadpool film adaptation, again collaborating with Goyer. The film received mixed but generally negative reviews from critics; Reynolds himself described developing it as a \"frustrating experience\", arguing that \"it's the wrong version...Deadpool isn't correct in it\". Reynolds starred as Andrew Paxton in Anne Fletcher's commercially successful romantic comedy The Proposal (2009). Critics praised the on-screen chemistry between Reynolds and co-star Sandra Bullock. He played Captain Excellent in the poorly-received comedy drama film Paper Man (2009).",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "In 2012, Reynolds starred alongside Denzel Washington in the action thriller Safe House, directed by Daniel Espinosa. Set in Cape Town, South Africa, Reynolds played Matt Weston, a CIA agent. His safe house is breached by mercenaries after Tobin Frost (Washington) is captured, forcing them to escape and find another house. While the film received mixed reviews, some critics praised Reynolds's performance, with The Hollywood Reporter describing it as \"surprisingly well acted\" and IGN highlighting it as a \"terrific performance that is sure to be a highlight in his...career\". He made a cameo appearance as Jared in the comedy Ted (2012). In 2013, Reynolds had starring voice roles in two DreamWorks Animation feature films. The first was in The Croods, in which he voiced Guy, an inventive teenage caveboy who lives with his pet sloth, Belt. The second was in Turbo, where he portrayed the titular protagonist, a garden snail who gains superspeed during a street race and dreams of becoming a champion in the Indianapolis 500 and 24 Hours of Le Mans.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Reynolds starred as Curtis in Anna Boden and Ryan Fleck's comedy-drama Mississippi Grind (2015). Gerry (Ben Mendelsohn), a gambling addict, believes that Curtis brings good fortune and takes him on a road trip to participate in a high-stakes poker game in New Orleans. The film received mixed reviews, though some critics liked Reynolds's performance, with Helen O'Hara of British GQ calling it his \"best performance in years\" and Variety's Justin Chang stating that he and Mendelsohn gave \"terrific performances [...] in this bittersweet, beautifully textured road movie\". In Simon Curtis's biographical drama Woman in Gold (2015), Reynolds portrayed E. Randol Schoenberg, a young lawyer who assists Maria Altmann (Helen Mirren) in her legal fight to recover her family's stolen Gustav Klimt painting, Portrait of Adele Bloch-Bauer I (1907). He later starred in the science fiction film Self/less (2015), which was critically panned and underperformed at the box office.",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Reynolds",
+      "title": "Wikipedia: Ryan Reynolds",
+      "text": "Reynolds found critical and commercial success with the superhero film Deadpool (2016), which had been in development since as early as 2000. In the Cable and Deadpool #2 comic published in 2004, Deadpool says he looks like \"Ryan [Reynolds] crossed with Shar-Pei\". Eventually, he portrayed Wade Wilson / Weapon XI in X-Men Origins: Wolverine (2009) and became heavily involved in the development of a film based on Deadpool. The film rebooted the character, dismissing the events of X-Men Origins: Wolverine and establishing a new backstory that aligns more closely with the original Marvel Comics. Reynolds chose not to get paid for Deadpool to ensure the film's release and used the small amount he did receive to have co-writers Rhett Reese and Paul Wernick on set with him. Deadpool was a commercial success, grossing $782 million, making it the ninth-highest-grossing film of 2016. Several critics praised Reynolds's performance in Deadpool, with Michael O'Sullivan from The Washington Post praising Reynolds for making Deadpool a likeable character as well as the film's action scenes. IGN's Daniel Krupa was impressed by his \"charismatic, exuberant, and larger-than-life [performance], which isn't easy considering how much of the film he spends either in a full-body costume or beneath heavy prosthetics\".",
+      "date": "2026-12-19",
+      "query": "Ryan Reynolds",
+      "t": 1.061
+    },
+    {
+      "id": "E20",
+      "kind": "brand_partner",
+      "url": "https://www.mintmobile.com/?msockid=1986e25f160b60fe2f83fa6a1792617c",
+      "title": "Mint Mobile | Wireless that's Easy, Online, $15 Bucks a Month",
+      "text": "Mint Mobile re-imagined the wireless shopping experience and made it easy and online-only. No stores. No salespeople. Just huge \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "t": 3.237,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E21",
+      "kind": "brand_partner",
+      "url": "https://mint.intuit.com/",
+      "title": "Budget Tracker & Planner | Free Online Money Management | Mint",
+      "text": "Take charge of your finances with Mint\u2019s online budget planner. Our free budget tracker helps you understand your spending for a \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "t": 3.237,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E22",
+      "kind": "brand_partner",
+      "url": "https://www.livemint.com/",
+      "title": "Mint",
+      "text": "Business News: Read latest Business News headlines, LIVE share market news and updates, financial, economic and banking news \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "t": 3.237,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E23",
+      "kind": "brand_partner",
+      "url": "https://www.linuxmint.com/",
+      "title": "Home - Linux Mint",
+      "text": "Linux Mint is an operating system for desktop and laptop computers. It is designed to work 'out of the box' and comes fully equipped \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "t": 3.237,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E24",
+      "kind": "brand_partner",
+      "url": "https://www.usmint.gov/",
+      "title": "The United States Mint",
+      "text": "United States Mint Homepage - Coins and Medals, Shop, Product Schedule, Customer Service, Education, News and Media and More.",
+      "date": null,
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "t": 3.237,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "brand_official",
+      "url": "https://my.mintmobile.com/login",
+      "title": "Login - Mint Mobile",
+      "text": "Download our app for the easiest way to manage your account. Need help logging in? If it's your first time logging in, check your \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" official site",
+      "t": 3.279
+    },
+    {
+      "id": "E26",
+      "kind": "brand_official",
+      "url": "https://www.mintmobile.com/plans/?msockid=1986e25f160b60fe2f83fa6a1792617c",
+      "title": "Phone Plans with Unlimited Talk, Text, & Data | Mint Mobile",
+      "text": "Once the 3 months are up on your New Customer Offer, you can renew with a 3, 6 or 12-month plan to keep the savings going. Min. \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" official site",
+      "t": 3.279
+    },
+    {
+      "id": "E27",
+      "kind": "brand_official",
+      "url": "http://app.mintmobile.com/",
+      "title": "Mint Mobile",
+      "text": "Welcome to Mint Mobile! By providing your phone number, you agree to receive a one-time automated text message with a link to \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" official site",
+      "t": 3.279
+    },
+    {
+      "id": "E28",
+      "kind": "brand_official",
+      "url": "https://my.mintmobile.com/account/payment-method",
+      "title": "Login - Mint Mobile",
+      "text": "Download our app for the easiest way to manage your account. This is where you manage your Mint account. Login to refer a friend \u2026 Read more",
+      "date": null,
+      "query": "\"Mint Mobile\" official site",
+      "t": 3.279
+    },
+    {
+      "id": "E29",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "Mint Mobile, LLC is a mobile virtual network operator owned by T-Mobile US that offers prepaid mobile phone plans.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E30",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "In November 2019, the corporate spin-off of Mint Mobile from Ultra Mobile was completed and Ryan Reynolds acquired 25% ownership in the company. Reynolds and founder Glickman had both served on the board of directors for The Michael J. Fox Foundation, and Glickman was impressed with Reynolds' marketing for Deadpool.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "In May 2024, T-Mobile US acquired Mint Mobile for $1.3 billion in cash and stock. Reynolds received $300 million for his interest and remains in a creative role with the company.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "For Super Bowl LIII in 2019, Mint Mobile aired an ad featuring a fictional advertisement for \"chunky style milk\", showing a family happily drinking spoiled milk, with the company's anthropomorphic fox mascot comparing it to paying too much for wireless. The ad was controversial due to the gross nature of its subject material. Eric Nathan of Barstool Sports commented \"Show me people drinking chunky milk and I'll show you me not buying your product ever.\"",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "In February 2023, Mint Mobile launched an anti-Super Bowl campaign in which Harvey Fierstein and Ryan Reynolds poked fun at big wireless companies for spending millions on ad campaigns during the game.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "In March 2024, Mint Mobile launched its \u201cExplicity Premium Wireless\u201d campaign, which promoted affordable wireless plans. The company promoted the campaign with a commercial in which Ryan Reynolds \u201cexplicitly\u201d explains the offer. Also in 2024, Reynolds utilized his upcoming film, If, in a series of commercials to promote both the wireless brand and the film.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "In October 2025, the company began offering a home internet service: \u201cMINTernet\u201d. Reynolds enlisted Tilley Norwood, a Mint customer, to help promote the new service. In the commercial, the company plays on the use of AI advertising and notes that Norwood is a \u201creal, not AI\u201d Mint customer.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+      "title": "Wikipedia: Mint Mobile",
+      "text": "In October 2026, Mint recruited Julia Stiles to celebrate the company\u2019s 10 year anniversary. In a parody of Stiles\u2019 1999 movie, 10 Things I Hate About You, Stiles and Reynolds list 10 things they hate about traditional big wireless in the commercial. In November 2026, the company launched \u201cT-Mix\u201d, a campaign allowing customers to choose their benefits and change them every 90 days.",
+      "date": "2026-12-12",
+      "query": "Mint Mobile brand company",
+      "t": 3.863
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wikidata",
+      "url": "https://www.wikidata.org/wiki/Q30595490",
+      "title": "Wikidata: Mint Mobile",
+      "text": "Mint Mobile (US telecommunications company). owned by: Q192682 (from 2019-00-00) (until 2024-00-00); owned by: T-Mobile US (from 2024-00-00); parent organization: Ultra Mobile",
+      "date": null,
+      "query": "Mint Mobile",
+      "t": 4.832
+    },
+    {
+      "id": "E38",
+      "kind": "fetched_article",
+      "url": "https://www.mintmobile.com/?msockid=1986e25f160b60fe2f83fa6a1792617c",
+      "title": "Mint Mobile | Wireless that's Easy, Online, $15 Bucks a Month",
+      "text": "MINTernet Shop Phones by Brand Apple Phones Samsung Phones Google Phones Service Features 5G Coverage What is 5G? Family Phone Plans Bring Your Own Phone Bring Your Own Number International Calling International Roaming Wi-Fi Calling Mobile Hotspot eSIM About Mint Mobile Who We Are Is Mint Mobile Good Savings Calculator Careers Reviews Ryan Reynolds Press Refer A Friend Become A Partner Mint vs. Big Wireless Mint vs. Big Cable Share Your Post Blog Support The Help Center Order Status Returns & Exchanges Unlock Policy \u00a9 2026 M",
+      "date": null,
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "t": 5.07
+    },
+    {
+      "id": "E39",
+      "kind": "brand_page",
+      "url": "https://www.mintmobile.com/",
+      "title": "Mint Mobile official site (/) mentions the creator",
+      "text": "s 5G? Family Phone Plans Bring Your Own Phone Bring Your Own Number International Calling International Roaming Wi-Fi Calling Mobile Hotspot eSIM About Mint Mobile Who We Are Is Mint Mobile Good Savings Calculator Careers Reviews Ryan Reynolds Press Refer A Friend Become A Partner Mint vs. Big Wireless Mint vs. Big Cable Share Your Post Blog Support The Help Center Order Status Returns & Exchanges Unlock Policy \u00a9 2026 Mint Mobile, LLC. Plan Terms & Conditions \u2022 Privacy",
+      "date": null,
+      "query": "mintmobile.com/",
+      "t": 5.652
+    },
+    {
+      "id": "E40",
+      "kind": "brand_page",
+      "url": "https://www.mintmobile.com/press/",
+      "title": "Mint Mobile official site (/press) mentions the creator",
+      "text": "s 5G? Family Phone Plans Bring Your Own Phone Bring Your Own Number International Calling International Roaming Wi-Fi Calling Mobile Hotspot eSIM About Mint Mobile Who We Are Is Mint Mobile Good Savings Calculator Careers Reviews Ryan Reynolds Press Refer A Friend Become A Partner Mint vs. Big Wireless Mint vs. Big Cable Share Your Post Blog Support The Help Center Order Status Returns & Exchanges Unlock Policy \u00a9 2026 Mint Mobile, LLC. Plan Terms & Conditions Privacy N",
+      "date": null,
+      "query": "mintmobile.com/press",
+      "t": 6.235
+    }
+  ],
+  "events": [
+    {
+      "t": 0.903,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Ryan Reynolds",
+      "n": 4,
+      "dt": 0.84
+    },
+    {
+      "t": 0.924,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.862
+    },
+    {
+      "t": 0.924,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.862
+    },
+    {
+      "t": 0.924,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.862
+    },
+    {
+      "t": 1.001,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.939
+    },
+    {
+      "t": 1.001,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Ryan Reynolds\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.939
+    },
+    {
+      "t": 1.001,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.939
+    },
+    {
+      "t": 1.061,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Ryan Reynolds",
+      "n": 10,
+      "dt": 0.999
+    },
+    {
+      "t": 1.165,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.103
+    },
+    {
+      "t": 1.165,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Ryan Reynolds\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 1.103
+    },
+    {
+      "t": 1.165,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.103
+    },
+    {
+      "t": 3.073,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.010334583,
+      "prompt_s": 0.090486292,
+      "gen_s": 2.751414875
+    },
+    {
+      "t": 3.073,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.019,
+      "tin": 220,
+      "tout": 93
+    },
+    {
+      "t": 3.073,
+      "event": "extraction",
+      "out": {
+        "speaker": "Ryan Reynolds",
+        "brands": [
+          "Mint Mobile"
+        ],
+        "claims": [
+          "$15 a month",
+          "cheap"
+        ],
+        "lookup_terms": [
+          "Ryan Reynolds Mint Mobile",
+          "Ryan Reynolds Mint Mobile deal"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.073,
+      "event": "brands",
+      "brands": [
+        "Mint Mobile"
+      ]
+    },
+    {
+      "t": 3.073,
+      "event": "hop1_done",
+      "evidence": 19
+    },
+    {
+      "t": 3.237,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "n": 5,
+      "dt": 0.164
+    },
+    {
+      "t": 3.237,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "n": 0,
+      "dt": 0.164
+    },
+    {
+      "t": 3.237,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mint Mobile\" brand ambassador OR partners OR creators \"Ryan Reynolds\"",
+      "n": 5,
+      "dt": 0.164
+    },
+    {
+      "t": 3.279,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mint Mobile\" official site",
+      "n": 5,
+      "dt": 0.206
+    },
+    {
+      "t": 3.279,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mint Mobile\" official site",
+      "n": 0,
+      "dt": 0.206
+    },
+    {
+      "t": 3.279,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mint Mobile\" official site",
+      "n": 5,
+      "dt": 0.206
+    },
+    {
+      "t": 3.324,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.251
+    },
+    {
+      "t": 3.324,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.251
+    },
+    {
+      "t": 3.324,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.251
+    },
+    {
+      "t": 3.434,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mint Mobile\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.361
+    },
+    {
+      "t": 3.434,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Mint Mobile\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.361
+    },
+    {
+      "t": 3.434,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Mint Mobile\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.361
+    },
+    {
+      "t": 3.484,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.411
+    },
+    {
+      "t": 3.484,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.411
+    },
+    {
+      "t": 3.484,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.411
+    },
+    {
+      "t": 3.507,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.434
+    },
+    {
+      "t": 3.507,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.434
+    },
+    {
+      "t": 3.507,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.434
+    },
+    {
+      "t": 3.554,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" sponsor promo code",
+      "n": 5,
+      "dt": 0.481
+    },
+    {
+      "t": 3.554,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 3.554,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Ryan Reynolds\" \"Mint Mobile\" sponsor promo code",
+      "n": 5,
+      "dt": 0.481
+    },
+    {
+      "t": 3.863,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Mint Mobile brand company",
+      "n": 8,
+      "dt": 0.308
+    },
+    {
+      "t": 4.062,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Ryan Reynolds\" \"Mint Mobile",
+      "n": 1,
+      "dt": 0.506
+    },
+    {
+      "t": 4.832,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Mint Mobile",
+      "n": 3,
+      "dt": 1.278
+    },
+    {
+      "t": 5.633,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Mint Mobile",
+      "n": 5,
+      "dt": 2.076
+    },
+    {
+      "t": 6.959,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Mint Mobile",
+      "n": 1,
+      "domain": "mintmobile.com",
+      "dt": 3.402
+    },
+    {
+      "t": 6.96,
+      "event": "hop2_done",
+      "evidence": 40
+    },
+    {
+      "t": 6.96,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "equity_investor",
+        "subject": "Ryan Reynolds",
+        "object": "Mint Mobile",
+        "entities": [
+          "Ryan Reynolds",
+          "Mint Mobile"
+        ],
+        "summary": "Wikipedia says Reynolds acquired 25% ownership in Mint Mobile in November 2019.",
+        "evidence_ids": [
+          "E30"
+        ],
+        "evidence_quote": "Ryan Reynolds acquired 25% ownership in the company",
+        "dates": {
+          "start": "2019-11",
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "no",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+            "title": "Wikipedia: Mint Mobile",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "acquired_by",
+        "subject": "Mint Mobile",
+        "object": "T-Mobile US",
+        "entities": [
+          "Mint Mobile",
+          "T-Mobile US",
+          "Ryan Reynolds"
+        ],
+        "summary": "Wikipedia says T-Mobile US acquired Mint Mobile in May 2024 and that Reynolds received $300 million for his interest and remains in a creative role with the company.",
+        "evidence_ids": [
+          "E31"
+        ],
+        "evidence_quote": "Reynolds received $300 million for his interest and remains in a creative role with the company.",
+        "dates": {
+          "start": "2024-05",
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Mint_Mobile",
+            "title": "Wikipedia: Mint Mobile",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F3",
+        "relationship": "parent_company",
+        "subject": "Mint Mobile",
+        "object": "T-Mobile US",
+        "entities": [
+          "Mint Mobile",
+          "T-Mobile US"
+        ],
+        "summary": "Wikidata lists Mint Mobile's ownership by another party from 2019 until 2024 and by T-Mobile US from 2024.",
+        "evidence_ids": [
+          "E37"
+        ],
+        "evidence_quote": "owned by: T-Mobile US (from 2024-00-00)",
+        "dates": {
+          "start": "2024",
+          "end": null,
+          "as_of": null
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.wikidata.org/wiki/Q30595490",
+            "title": "Wikidata: Mint Mobile",
+            "date": null,
+            "kind": "brand_wikidata"
+          }
+        ]
+      },
+      {
+        "id": "F4",
+        "relationship": "other",
+        "subject": "Ryan Reynolds",
+        "object": "Mint Mobile",
+        "entities": [
+          "Ryan Reynolds",
+          "Mint Mobile"
+        ],
+        "summary": "Mint Mobile's own site navigation lists a \"Ryan Reynolds\" page; the retrieved text does not describe his role.",
+        "evidence_ids": [
+          "E39"
+        ],
+        "evidence_quote": "Reviews Ryan Reynolds Press Refer A Friend",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026"
+        },
+        "status": "documented",
+        "strength": "weak",
+        "relevant_to_post": true,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.mintmobile.com/",
+            "title": "Mint Mobile official site (/) mentions the creator",
+            "date": null,
+            "kind": "brand_page"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says Ryan Reynolds acquired 25% ownership of Mint Mobile in November 2019 [F1]. It also says T-Mobile US acquired Mint Mobile in May 2024, that Reynolds received $300 million for his interest, and that he remains in a creative role [F2]. Wikidata likewise lists T-Mobile US as owner from 2024 [F3], and Mint Mobile's own site includes a page labeled with his name [F4].",
+    "not_found": "Retrieved sources did not state the terms of any current compensation for his creative role, or any payment tied to this specific post.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

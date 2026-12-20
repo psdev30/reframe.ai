@@ -1,0 +1,36 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "endorsement_deal",
+   "subject": "Joe Rogan",
+   "object": "Spotify",
+   "entities": [
+    "Joe Rogan",
+    "Spotify"
+   ],
+   "summary": "Wikipedia states Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million and a 2024 renewal was estimated at $250 million; this is not a tie to Onnit or Alpha Brain.",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million.",
+   "dates": {
+    "start": "2020",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "yes",
+   "supports": []
+  }
+ ],
+ "explanation": "The only financial relationship in the retrieved sources is a Spotify distribution deal for his podcast, which is unrelated to the brand in this post [F1]. Nothing in the retrieved sources documented a tie between Joe Rogan and Onnit or Alpha Brain, beyond that unrelated deal [F1].",
+ "not_found": "No retrieved source documented a sponsorship, ownership, affiliate or other tie between Joe Rogan and Onnit or Alpha Brain; this is not proof that none exists.",
+ "tie_to_post_brand": {
+  "level": "none",
+  "finding_ids": [],
+  "evidence_kinds": []
+ }
+}

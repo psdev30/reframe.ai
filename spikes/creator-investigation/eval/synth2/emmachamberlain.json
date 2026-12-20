@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Emma Chamberlain",
+   "object": "Chamberlain Coffee",
+   "summary": "Wikipedia says Chamberlain launched her own online mail order coffee company, Chamberlain Coffee, towards the end of 2019.",
+   "evidence_ids": [
+    "E18"
+   ],
+   "evidence_quote": "Chamberlain launched her own online mail order coffee company, Chamberlain Coffee.",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2019-12",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Emma Chamberlain",
+    "Chamberlain Coffee"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "brand_ambassador",
+   "subject": "Emma Chamberlain",
+   "object": "Louis Vuitton; Cartier",
+   "summary": "Wikipedia says she has been an ambassador for Louis Vuitton since 2019 and Cartier since 2022.",
+   "evidence_ids": [
+    "E11"
+   ],
+   "evidence_quote": "She also has been an ambassador for Louis Vuitton since 2019 and Cartier since 2022.",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2019",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Emma Chamberlain",
+    "Louis Vuitton; Cartier"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Chamberlain launched her own coffee company, Chamberlain Coffee, in late 2019 [F1]. Separately, it documents ambassador roles with Louis Vuitton and Cartier [F2].",
+ "not_found": "Retrieved sources did not document her ownership percentage in Chamberlain Coffee; SEC filings by Chamberlain Coffee Inc. mention her but their contents were not read.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "creator_wiki"
+  ]
+ }
+}

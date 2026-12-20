@@ -1,0 +1,918 @@
+{
+  "input": {
+    "handle": "therock",
+    "name": "Dwayne Johnson",
+    "caption": "Teremana tequila, made with love and mana",
+    "transcript": "Sip Teremana neat or on the rocks. Drink responsibly.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "Teremana"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.579,
+    "brands_extracted": 2.932,
+    "hop1_done": 2.932,
+    "hop2_done": 6.3,
+    "fast_done": 6.3,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 209,
+    "llm_out": 91,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.0019920000000000003
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/therock",
+      "title": "Link-in-bio page for @therock",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: therock (@therock) | TikTok, Instagram | Beacons",
+      "date": null,
+      "query": "https://beacons.ai/therock",
+      "t": 0.579
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Dwayne Johnson - Wikipedia",
+      "text": "Dwayne Douglas Johnson (born May 2, 1972), also known by his ring name \" the Rock \", is an American actor and semi-retired \u2026",
+      "date": null,
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.636,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://www.imdb.com/name/nm0425005/",
+      "title": "Dwayne Johnson - IMDb",
+      "text": "Dwayne Douglas Johnson, also known as The Rock, was born on May 2, 1972 in Hayward, California. He is the son of Ata Johnson \u2026",
+      "date": null,
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.636,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.britannica.com/biography/Dwayne-Johnson",
+      "title": "Dwayne Johnson | Biography, Wrestling, Films, & Facts ...",
+      "text": "Nov 22, 2026 \u00b7 Dwayne Johnson, or The Rock, is a professional actor and wrestler. His skills easily translated from his wrestling \u2026",
+      "date": null,
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.636,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://people.com/dwayne-johnson-kids-everything-to-know-12389071",
+      "title": "Meet Dwayne Johnson\u2019s 3 Daughters - People.com",
+      "text": "2 days ago \u00b7 Dwayne \u201cThe Rock\u201d Johnson has three daughters, one with his ex-wife Dany Garcia and two with his second wife, \u2026",
+      "date": null,
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.636,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://en.wikipedia.org/wiki/Dwayne",
+      "title": "Dwayne - Wikipedia",
+      "text": "Dwayne ... Dwayne or Dewayne is a traditionally male name, a variant of Duane. It is Gaelic in origin, deriving from the Irish saint \u2026",
+      "date": null,
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.636,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E7",
+      "kind": "linkinbio",
+      "url": "https://bio.site/therock",
+      "title": "Link-in-bio page for @therock",
+      "text": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Rashed \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/therock",
+      "t": 1.019
+    },
+    {
+      "id": "E8",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "Dwayne Douglas Johnson (born May 2, 1972), also known by his ring name \"the Rock\", is an American actor and semi-retired professional wrestler. He is signed to WWE, where he performs on a part-time basis. Widely regarded as one of the greatest professional wrestlers of all time, Johnson was integral to the development and success of the World Wrestling Federation (WWF, now WWE) during the Attitude Era. He wrestled for the WWF full-time for eight years before pursuing an acting career. His films have grossed over $11.4 billion worldwide, making him one of the world's highest-grossing actors of all time. He is a co-owner of the United Football League, a member of the board of directors of TKO Group Holdings\u2014the parent company of UFC and WWE\u2014and co-founder of Seven Bucks Productions.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.218
+    },
+    {
+      "id": "E9",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "After accepting an athletic scholarship to play football at the University of Miami as a defensive tackle, Johnson was a member of the 1991 national championship team but was largely a backup player. Despite aspirations to play professional football, he went undrafted in the 1995 NFL draft, and briefly signed with the Calgary Stampeders before being cut in his first season. In 1996, with assistance from his father in securing a contract, Johnson debuted in the WWF's New Generation Era as Rocky Maivia. The next year, Johnson adopted the more famous gimmick of The Rock, a charismatic trash talker, and soon rose to global prominence in the company's Attitude Era. Johnson left the WWE in 2004; he returned in 2011 as a part-time performer until 2013 and made sporadic appearances until his retirement in 2019; in 2023, he returned once again on a part-time basis. A 10-time world champion\u2014including the promotion's first of African descent\u2014he is also a two-time Intercontinental Champion, a five-time Tag Team Champion, the 2000 Royal Rumble winner, and WWE's sixth Triple Crown champion. Johnson headlined multiple pay-per-view events, including WWE's flagship event WrestleMania six times (15, 16, 17, 28, 29, and 40 \u2013 Night 1) which includes the most-bought professional wrestling pay-per-view (WrestleMania 28) and main evented the most-watched episodes of WWE's flagship television series (Raw and SmackDown).",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.218
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "Johnson's mother is Samoan, while his father was a Black Nova Scotian with a small amount of Irish ancestry. His father and Tony Atlas were the first black tag team champions in WWE history, in 1983. Johnson's uncle Ricky was also a wrestler. His mother is the adopted daughter of Peter Maivia, who was also a professional wrestler. Johnson's maternal grandmother Lia was one of the first female pro wrestling promoters, taking over Polynesian Pacific Pro Wrestling after her husband's death in 1982 and managing it until 1988. Through his maternal grandfather Maivia, Johnson is a non-blood relative of the Anoa\u02bbi wrestling family. In 2008, he inducted his father and grandfather into the WWE Hall of Fame.Johnson attended Montclaire Elementary School in Charlotte, North Carolina, and then moved to Hamden, Connecticut, where he attended Shepherd Glen Elementary School and then Hamden Middle School. He attended President William McKinley High School in Honolulu and then Glencliff High School and McGavock High School, both in Nashville, Tennessee, and then Freedom High School in Bethlehem Township, Pennsylvania, in the Lehigh Valley region of the state, where he graduated in 1990.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.218
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "As he did in high school, Johnson continued to play defensive tackle at the University of Miami, where he was a member of the Miami Hurricanes 1991 team, which won that year's national championship. Despite playing four years there, however, Johnson found himself behind elite players on the depth chart, including future NFL star and Pro Football Hall of Fame inductee Warren Sapp, and appeared mostly in backup roles. In his time at Miami, Johnson played in 39 games with one start. He recorded 4.5 sacks and 77 tackles.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.218
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "After being cut by Calgary, Johnson began his professional wrestling career the next year, in 1996. Veteran wrestler Pat Patterson secured several tryout matches for Johnson with the World Wrestling Federation (WWF) in 1996. Wrestling at first under his real name, Johnson defeated the Brooklyn Brawler at a house show on March 10 in Houston, TX. Then lost matches to Chris Candido and Owen Hart. After wrestling at Jerry Lawler's United States Wrestling Association under the name Flex Kavana and winning the USWA tag team championship twice with his partner Bart Sawyer in the summer of 1996, Johnson was signed to a WWF contract. He received additional training from Tom Prichard, alongside Brakkus and Mark Henry.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.218
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "Johnson's first WrestleMania match came at WrestleMania 13 on March 23, where he was victorious in his Intercontinental Championship defense against The Sultan. WWF fans started to reject his character and push from the company. He defeated Bret Hart by disqualification in a title defense on the March 31 episode of Raw is War. Behind the scenes, Hart mentored Johnson for his first year in WWF and refused to be booked to take the title from him. On April 20, at In Your House 14: Revenge of the 'Taker, he lost to Savio Vega by countout but retained the title. Audiences became increasingly hostile toward Maivia, with chants of \"die, Rocky, die\" and \"Rocky sucks\" being heard during his matches.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.218
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "In the following weeks, the Rock continued his feud with Triple H and eventually won his fourth WWF Championship, which he won on April 30, at Backlash, after Stone Cold Steve Austin intervened on his behalf. The following night on Raw is War, the Rock successfully defended his title against Shane McMahon in a Steel Cage match. On May 21, at Judgment Day, the Rock faced Triple H in an Iron Man match with Shawn Michaels as the special guest referee. With the score tied at five falls each, and with seconds left on the time limit, the Rock was disqualified when the Undertaker attacked Triple H, thus giving Triple H the 6\u20135 win and the title. The Rock won the WWF Championship for a fifth time at King of the Ring on June 25 by scoring the winning pin in a six-man tag team match, teaming with Kane and the Undertaker against Shane McMahon, Triple H and Vince McMahon, whom he pinned. The Rock successfully defended the championship against Chris Benoit on July 23 at Fully Loaded. The next month, he successfully defended his title against Kurt Angle and Triple H at SummerSlam on August 27. The Rock had another successful title defense against Benoit, Kane and the Undertaker on September 24 at Unforgiven.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.219
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "The Rock returned in late July when the WWF was feuding with rival promotions World Championship Wrestling (WCW) and Extreme Championship Wrestling (ECW) during what is known as the Invasion storyline. In reality, WCW was purchased by Vince McMahon and the WWF, and ECW had gone out of business in early 2001. Many former WCW and ECW wrestlers were then brought onto WWF television and formed the Alliance to compete with the WWF in storyline. The Alliance and Vince McMahon then both attempted to persuade the Rock to join their team. The Rock then aligned with McMahon and the WWF. The next month, the Rock defeated Booker T at SummerSlam on August 19 to win the WCW Championship for the first time. The Rock later lost the title to Chris Jericho at No Mercy on October 21. The next night on Raw, the Rock teamed with Jericho to win the WWF Tag Team Championship from the Dudley Boyz. The Rock and Jericho then lost the tag titles to Booker T and Test on the November 1, 2001, episode of SmackDown!. The Rock defeated Jericho on the November 5 episode of Raw for his second WCW Championship.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.219
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "As part of the WWF's battle against the Alliance, the Rock wrestled in a \"winner takes all\" five-on-five elimination tag team match at Survivor Series on November 18 where the losing team's company would be dissolved in storyline. The Rock was a member of Team WWF along with Chris Jericho, the Undertaker, Kane, and Big Show. The Alliance's team consisted of Stone Cold Steve Austin, Kurt Angle, Booker T, Rob Van Dam, and Shane McMahon. In the end, it came down to a one-on-one between the Rock and Stone Cold Steve Austin. the Rock seemed to have the upper hand, until his teammate Jericho entered the ring and attacked the Rock. Austin tried to capitalize on this by pinning the Rock, but Kurt Angle revealed his true allegiance by attacking Austin. The Rock then pinned Austin, giving Team WWF the victory and forcing the Alliance to disband. The Rock's WCW Championship was renamed the unbranded \"World Championship\" following the Alliance's loss. At the next pay-per-view, Vengeance on December 9, the Rock lost the World Championship to Jericho, who would then unify the WWF and World titles later that night. The Rock then unsuccessfully challenged Jericho for the now Undisputed WWF Championship at Royal Rumble on January 20, 2002.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.219
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dwayne_Johnson",
+      "title": "Wikipedia: Dwayne Johnson",
+      "text": "At the next pay-per-view, No Way Out on February 17, the Rock defeated the Undertaker in a singles match. No Way Out also saw the WWF debut of the famed WCW faction New World Order (nWo), which at the time consisted of \"Hollywood\" Hulk Hogan, Kevin Nash, and Scott Hall. This later led to a match between the Rock and Hogan at WrestleMania X8 on March 17. The match was billed as \"icon versus icon\", with both men representing the top tier of two generations of wrestling; ultimately the Rock pinned Hogan at WrestleMania X8 to win the match. Despite the Rock portraying a heroic character and Hogan a villain, a portion of the crowd attending the SkyDome was rooting heavily for Hogan. In an interview in 2013, Hogan said he and the Rock changed the style of the match on the fly based on the crowd's response. After the introduction of the first-ever brand extension, the WWF held a \"draft lottery\" on the March 25, 2002, episode of Raw. The Rock was the number one overall pick, going to the SmackDown! brand before taking a sabbatical from wrestling.",
+      "date": "2026-12-19",
+      "query": "Dwayne Johnson",
+      "t": 1.219
+    },
+    {
+      "id": "E18",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1973266/000156276224000038/tko-20231231xex10_30.htm",
+      "title": "SEC EDGAR 10-K TKO Group Holdings, Inc. (TKO) (CIK 0001973266)",
+      "text": "SEC filing (form 10-K, filed 2024-02-27) by TKO Group Holdings, Inc. (TKO) (CIK 0001973266) mentions \"Dwayne Johnson\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-02-27",
+      "query": "Dwayne Johnson",
+      "t": 1.23
+    },
+    {
+      "id": "E19",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/2004737/000095017024006786/tko-ex24.htm",
+      "title": "SEC EDGAR 3 Johnson Dwayne D. (CIK 0002004737), TKO Group Holdings, Inc. (TKO) (CIK 0001973266)",
+      "text": "SEC filing (form 3, filed 2024-01-23) by Johnson Dwayne D. (CIK 0002004737), TKO Group Holdings, Inc. (TKO) (CIK 0001973266) mentions \"Dwayne Johnson\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-01-23",
+      "query": "Dwayne Johnson",
+      "t": 1.23
+    },
+    {
+      "id": "E20",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1859795/000119312526104950/nvx-ex99_1.htm",
+      "title": "SEC EDGAR 6-K NOVONIX Ltd (NVX, NVNXF) (CIK 0001859795)",
+      "text": "SEC filing (form 6-K, filed 2026-03-13) by NOVONIX Ltd (NVX, NVNXF) (CIK 0001859795) mentions \"Dwayne Johnson\". Full-text match only; filing contents not read in fast path.",
+      "date": "2026-03-13",
+      "query": "Dwayne Johnson",
+      "t": 1.23
+    },
+    {
+      "id": "E21",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1859795/000119312525307420/nvx-ex99_1.htm",
+      "title": "SEC EDGAR 6-K NOVONIX Ltd (NVX, NVNXF) (CIK 0001859795)",
+      "text": "SEC filing (form 6-K, filed 2025-12-04) by NOVONIX Ltd (NVX, NVNXF) (CIK 0001859795) mentions \"Dwayne Johnson\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-12-04",
+      "query": "Dwayne Johnson",
+      "t": 1.23
+    },
+    {
+      "id": "E22",
+      "kind": "brand_official",
+      "url": "https://teremana.com/",
+      "title": "Teremana Tequila",
+      "text": "TEREMANA combines two words that are meaningful. 'TERE' derived from the Latin 'terra' meaning earth and 'MANA', the \u2026 Read more",
+      "date": null,
+      "query": "\"Teremana\" official site",
+      "t": 3.07,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E23",
+      "kind": "brand_official",
+      "url": "https://www.totalwine.com/theme/teremana-tequila?msockid=328d14dc2cd16fc70c140ce92d4b6e65",
+      "title": "Teremana Tequila - Total Wine & More",
+      "text": "Shop for the best teremana tequila at the lowest prices at Total Wine & More. Explore our wide selection of Wine, spirits, beer and \u2026 Read more",
+      "date": null,
+      "query": "\"Teremana\" official site",
+      "t": 3.07,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E24",
+      "kind": "brand_official",
+      "url": "https://www.totalwine.com/spirits/brand/teremana?msockid=328d14dc2cd16fc70c140ce92d4b6e65",
+      "title": "Teremana Tequila The Rock's Tequila | Total Wine & More",
+      "text": "Shop for Dwayne \"The Rock\" Johnson's Teremana tequila at Total Wine & More. Explore our wide selection of tequila reposado, \u2026 Read more",
+      "date": null,
+      "query": "\"Teremana\" official site",
+      "t": 3.07,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "brand_official",
+      "url": "https://www.honestbrandreviews.com/reviews/teremana-tequila-review/",
+      "title": "Teremana Tequila Review - Must Read This Before Buying",
+      "text": "Jul 5, 2024 \u00b7 Teremana Tequila is a distinguished brand that has captured the hearts of tequila enthusiasts and spirit connoisseurs \u2026 Read more",
+      "date": null,
+      "query": "\"Teremana\" official site",
+      "t": 3.07,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E26",
+      "kind": "brand_official",
+      "url": "https://www.drinkhacker.com/2026/07/30/review-teremana-tequila-complete-lineup-updated-2026/",
+      "title": "Review: Teremana Tequila, Complete Lineup (Updated 2026)",
+      "text": "Jul 30, 2026 \u00b7 Review: Teremana Tequila, Complete Lineup (Updated 2026) - 2020 saw a raft of celebrity-branded wines and spirits, \u2026 Read more",
+      "date": null,
+      "query": "\"Teremana\" official site",
+      "t": 3.07,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E27",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1973266/000119312524012566/d713319d8k.htm",
+      "title": "SEC EDGAR 8-K TKO Group Holdings, Inc. (TKO) (CIK 0001973266)",
+      "text": "SEC filing (form 8-K, filed 2024-01-23) by TKO Group Holdings, Inc. (TKO) (CIK 0001973266) mentions \"Dwayne Johnson\" \"Teremana\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-01-23",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 3.558
+    },
+    {
+      "id": "E28",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1973266/000119312524012570/d713319d424b3.htm",
+      "title": "SEC EDGAR 424B3 TKO Group Holdings, Inc. (TKO) (CIK 0001973266)",
+      "text": "SEC filing (form 424B3, filed 2024-01-23) by TKO Group Holdings, Inc. (TKO) (CIK 0001973266) mentions \"Dwayne Johnson\" \"Teremana\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-01-23",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 3.558
+    },
+    {
+      "id": "E29",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1491419/000121390020045294/ea132443ex99-1_livexlive.htm",
+      "title": "SEC EDGAR 8-K LiveXLive Media, Inc. (LVO) (CIK 0001491419)",
+      "text": "SEC filing (form 8-K, filed 2020-12-30) by LiveXLive Media, Inc. (LVO) (CIK 0001491419) mentions \"Dwayne Johnson\" \"Teremana\". Full-text match only; filing contents not read in fast path.",
+      "date": "2020-12-30",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 3.558
+    },
+    {
+      "id": "E30",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1946261/000194626123000005/offeringmemoformc.2A.pdf",
+      "title": "SEC EDGAR C-AR FREE RANGE DISTILLING COMPANY, LTD (CIK 0001946261)",
+      "text": "SEC filing (form C-AR, filed 2023-05-01) by FREE RANGE DISTILLING COMPANY, LTD (CIK 0001946261) mentions \"Dwayne Johnson\" \"Teremana\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-05-01",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 3.558
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dany_Garcia",
+      "title": "Wikipedia: Dany Garcia",
+      "text": "Dany Garcia Rienzi (born November 29, 1968) is an American film producer and businesswoman. She is the founder of GSTQ and the CEO and chair of The Garcia Companies overseeing a portfolio of brands in business, entertainment, and food, including Teremana Tequila, Athleticon, and the Project Rock Collection at Under Armour, VOSS, Atom Tickets, Salt & Straw, ZOA Energy, Acorns, and the UFL.",
+      "date": "2026-12-19",
+      "query": "Teremana brand company",
+      "t": 3.651
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dany_Garcia",
+      "title": "Wikipedia: Dany Garcia",
+      "text": "Following her graduation from the University of Miami's School of Business, she began her career in finance at Merrill Lynch in 1992. In 2008, she began managing her ex-husband Dwayne Johnson's career. In 2012, Garcia co-founded the production company Seven Bucks Productions, for which she has since produced several films starring Johnson, including Baywatch, Jumanji: Welcome to the Jungle (both 2017), Shazam!, Hobbs & Shaw, Jumanji: The Next Level (all 2019), Jungle Cruise, Red Notice (both 2021), DC League of Super-Pets, and Black Adam (both 2022).",
+      "date": "2026-12-19",
+      "query": "Teremana brand company",
+      "t": 3.651
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dany_Garcia",
+      "title": "Wikipedia: Dany Garcia",
+      "text": "In 2012, Garcia and Johnson co-founded their production company, Seven Bucks Productions. Garcia then produced the action film Snitch (2013), directed by Ric Roman Waugh and starring Johnson, followed by the reality television series The Hero. She later founded her multi-platform enterprise, The Garcia Companies and TGC Management, a global brand development and management company, representing actors Henry Cavill and Dwayne Johnson. That same year, TNT ordered eight hour-long episodes for the reality television series Wake Up Call, which premiered in 2014 and into 2015. Garcia was executive producer for all eight episodes, which was described as The Hero's \"natural successor.\" Another reality TV series, Clash of the Corps, premiered in 2016 with Fuse TV. Garcia and Johnson later launched a digital channel for the short-TV series Millennials the Musical (2016).",
+      "date": "2026-12-19",
+      "query": "Teremana brand company",
+      "t": 3.651
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dany_Garcia",
+      "title": "Wikipedia: Dany Garcia",
+      "text": "In August 2020, Garcia and Johnson led the consortium that purchased the XFL out of bankruptcy from its founder, Vince McMahon, the first woman to own an equal or majority ownership stake in a major professional sports league in the United States. Garcia has followed the iterations of the XFL as both a fan and businesswoman since its original 2001 incarnation. As Chairwoman, Garcia led the XFL\u2019s ownership group alongside Dwayne Johnson and Gerry Cardinale's RedBird Capital Partners, which launched on February 18, 2023. At the end of 2023, the XFL was merged with the Fox Corporation owned USFL to form the United Football League with Garcia retaining partial ownership.",
+      "date": "2026-12-19",
+      "query": "Teremana brand company",
+      "t": 3.651
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Dany_Garcia",
+      "title": "Wikipedia: Dany Garcia",
+      "text": "Garcia met Dwayne Johnson while both were University of Miami college students, and they were married on May 3, 1997. They have one child together, Simone Johnson. On June 1, 2007, the couple announced they were divorcing amicably. The divorce was finalized in May 2008, and Garcia took the role of Johnson's global strategic advisor. In 2014, Garcia married bodybuilder and The Garcia Companies' Chief Health and Fitness Brand Officer Dave Rienzi. They reside in Los Angeles and Orlando.",
+      "date": "2026-12-19",
+      "query": "Teremana brand company",
+      "t": 3.651
+    },
+    {
+      "id": "E36",
+      "kind": "fetched_article",
+      "url": "https://www.honestbrandreviews.com/reviews/teremana-tequila-review/",
+      "title": "Teremana Tequila Review - Must Read This Before Buying",
+      "text": "oggle-type=\"slidetoggle\" data-toggle-duration=\"250\" aria-expanded=\"false\"> Albany Furniture Anecdote Candles Apt2B Furniture Boutique Rugs Cozey Sofa Eternity Modern Chairs Humanscale Chair Lovesac Furniture view all Reviews Shop Food & Beverage July 05, 2024 Teremana Tequila Review Written by Susie Johnson Written by Susie Johnson View full bio Edited by Carine Ribeiro Edited on Carine Ribeiro ... Sustainable Practices and Social Responsibility Does The Rock Really Own Teremana? Who Is Teremana Tequila For? Alternatives Teremana Tequila Reviews: What Do Custome",
+      "date": null,
+      "query": "\"Teremana\" official site",
+      "t": 5.233
+    },
+    {
+      "id": "E37",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1973266/000119312524012570/d713319d424b3.htm",
+      "title": "SEC EDGAR 424B3 TKO Group Holdings, Inc. (TKO) (CIK 0001973266) (contents read)",
+      "text": "ded, by and among the Company, Endeavor Group Holdings, Inc. (\u201c Endeavor \u201d), Endeavor Operating Company, LLC, January Capital Sub, LLC, January Capital Holdco, LLC, TKO Operating Company, LLC and Vincent K. McMahon (the \u201c Amended Governance Agreement \u201d) and appointed, effective as of the same date, Dwayne Johnson as a WWE director designee on the TKO Board and Bradley A. Keywell as an EDR director designee on the TKO Board (in each case as defined below) to fill the newly created vacancies and to serve on the TKO Board until their respective successors are duly elected and qualified. Under the Amended Gover ... ay be designated by Endeavor to serve on the TKO Board was increased from six to seven (collectively, the \u201c EDR director designees \u201d), and those designated by WWE, inclusive of those who may be designated by Mr. McMahon, was increased from five to six (collectively, the \u201c WWE dire",
+      "date": "2024-01-23",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 6.291
+    },
+    {
+      "id": "E38",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1491419/000121390020045294/ea132443ex99-1_livexlive.htm",
+      "title": "SEC EDGAR 8-K LiveXLive Media, Inc. (LVO) (CIK 0001491419) (contents read)",
+      "text": "ocial media and marketing reach, to create and distribute unique and limited-edition personalized clothing, jewelry, toys as well as virtual goods. In addition, LiveXLive will work with artists and celebrities to manufacture custom products and licensing partnerships similar to Teremana Tequila and Dwayne Johnson (aka The Rock). Digital and physical distribution of merchandise will be mainly online, but is also expected to include numerous big-box retailers like Walmart, which further opens up promotional and marketing opportunities for LiveXLive and its partners. \u201cThe worlds of custom merchandise, real tim",
+      "date": "2020-12-30",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 6.297
+    },
+    {
+      "id": "E39",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1973266/000119312524012566/d713319d8k.htm",
+      "title": "SEC EDGAR 8-K TKO Group Holdings, Inc. (TKO) (CIK 0001973266) (contents read)",
+      "text": "ded, by and among the Company, Endeavor Group Holdings, Inc. (\u201c Endeavor \u201d), Endeavor Operating Company, LLC, January Capital Sub, LLC, January Capital Holdco, LLC, TKO Operating Company, LLC and Vincent K. McMahon (the \u201c Amended Governance Agreement \u201d) and appointed, effective as of the same date, Dwayne Johnson as a WWE director designee on the TKO Board and Bradley A. Keywell as an EDR director designee on the TKO Board (in each case as defined below) to fill the newly created vacancies and to serve on the TKO Board until their respective successors are duly elected and qualified. Under the Amended Gover ... ay be designated by Endeavor to serve on the TKO Board was increased from six to seven (collectively, the \u201c EDR director designees \u201d), and those designated by WWE, inclusive of those who may be designated by Mr. McMahon, was increased from five to six (collectively, the \u201c WWE dire",
+      "date": "2024-01-23",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "t": 6.3
+    }
+  ],
+  "events": [
+    {
+      "t": 0.579,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/therock",
+      "n": 37,
+      "dt": 0.528
+    },
+    {
+      "t": 0.636,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.588
+    },
+    {
+      "t": 0.636,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.588
+    },
+    {
+      "t": 0.636,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.588
+    },
+    {
+      "t": 0.73,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.682
+    },
+    {
+      "t": 0.73,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Dwayne Johnson\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.682
+    },
+    {
+      "t": 0.731,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.683
+    },
+    {
+      "t": 1.019,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/therock",
+      "n": 8,
+      "dt": 0.968
+    },
+    {
+      "t": 1.03,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.982
+    },
+    {
+      "t": 1.03,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Dwayne Johnson\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.982
+    },
+    {
+      "t": 1.03,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.982
+    },
+    {
+      "t": 1.219,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Dwayne Johnson",
+      "n": 10,
+      "dt": 1.171
+    },
+    {
+      "t": 1.23,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Dwayne Johnson",
+      "n": 4,
+      "dt": 1.182
+    },
+    {
+      "t": 2.932,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.000598334,
+      "prompt_s": 0.095785291,
+      "gen_s": 2.627774709
+    },
+    {
+      "t": 2.932,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 2.89,
+      "tin": 209,
+      "tout": 91
+    },
+    {
+      "t": 2.932,
+      "event": "extraction",
+      "out": {
+        "speaker": "@therock",
+        "brands": [
+          "Teremana"
+        ],
+        "claims": [
+          "made with love and mana"
+        ],
+        "lookup_terms": [
+          "@therock Teremana",
+          "Dwayne Johnson Teremana"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 2.932,
+      "event": "brands",
+      "brands": [
+        "Teremana"
+      ]
+    },
+    {
+      "t": 2.932,
+      "event": "hop1_done",
+      "evidence": 21
+    },
+    {
+      "t": 3.07,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Teremana\" official site",
+      "n": 5,
+      "dt": 0.138
+    },
+    {
+      "t": 3.07,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Teremana\" official site",
+      "n": 0,
+      "dt": 0.138
+    },
+    {
+      "t": 3.07,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Teremana\" official site",
+      "n": 5,
+      "dt": 0.138
+    },
+    {
+      "t": 3.081,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.149
+    },
+    {
+      "t": 3.081,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.149
+    },
+    {
+      "t": 3.081,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.149
+    },
+    {
+      "t": 3.118,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Teremana\" brand ambassador OR partners OR creators \"Dwayne Johnson\"",
+      "n": 5,
+      "dt": 0.186
+    },
+    {
+      "t": 3.118,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Teremana\" brand ambassador OR partners OR creators \"Dwayne Johnson\"",
+      "n": 0,
+      "dt": 0.186
+    },
+    {
+      "t": 3.119,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Teremana\" brand ambassador OR partners OR creators \"Dwayne Johnson\"",
+      "n": 5,
+      "dt": 0.187
+    },
+    {
+      "t": 3.275,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.343
+    },
+    {
+      "t": 3.275,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.343
+    },
+    {
+      "t": 3.275,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.343
+    },
+    {
+      "t": 3.283,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Teremana\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.351
+    },
+    {
+      "t": 3.283,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Teremana\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.351
+    },
+    {
+      "t": 3.283,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Teremana\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.351
+    },
+    {
+      "t": 3.356,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.424
+    },
+    {
+      "t": 3.356,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.424
+    },
+    {
+      "t": 3.356,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.424
+    },
+    {
+      "t": 3.374,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" sponsor promo code",
+      "n": 5,
+      "dt": 0.442
+    },
+    {
+      "t": 3.374,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Dwayne Johnson\" \"Teremana\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 3.374,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Dwayne Johnson\" \"Teremana\" sponsor promo code",
+      "n": 5,
+      "dt": 0.442
+    },
+    {
+      "t": 3.558,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Dwayne Johnson\" \"Teremana",
+      "n": 4,
+      "dt": 0.181
+    },
+    {
+      "t": 3.651,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Teremana brand company",
+      "n": 5,
+      "dt": 0.275
+    },
+    {
+      "t": 4.811,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Teremana",
+      "n": 1,
+      "domain": "teremana.com",
+      "dt": 1.433
+    },
+    {
+      "t": 5.393,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Teremana",
+      "n": 5,
+      "dt": 2.015
+    },
+    {
+      "t": 6.3,
+      "event": "lookup_done",
+      "source": "read_filings",
+      "query": "Teremana",
+      "n": 3,
+      "dt": 2.02
+    },
+    {
+      "t": 6.3,
+      "event": "hop2_done",
+      "evidence": 39
+    },
+    {
+      "t": 6.3,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "other",
+        "subject": "Total Wine",
+        "object": "Teremana Tequila",
+        "entities": [
+          "Total Wine",
+          "Teremana Tequila"
+        ],
+        "summary": "A retailer listing calls Teremana Dwayne Johnson's tequila; ownership is not stated.",
+        "evidence_ids": [
+          "E23"
+        ],
+        "evidence_quote": "Teremana tequila at Total Wine & More",
+        "dates": {
+          "start": "",
+          "end": null,
+          "as_of": ""
+        },
+        "status": "documented",
+        "strength": "weak",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.totalwine.com/theme/teremana-tequila?msockid=328d14dc2cd16fc70c140ce92d4b6e65",
+            "title": "Teremana Tequila - Total Wine & More",
+            "date": null,
+            "kind": "brand_official"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "A retailer listing describes Teremana as Dwayne Johnson's tequila, without stating who owns it [F1].",
+    "not_found": "",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

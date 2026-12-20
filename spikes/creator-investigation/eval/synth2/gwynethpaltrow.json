@@ -1,0 +1,68 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Gwyneth Paltrow",
+   "object": "goop",
+   "summary": "Goop Kitchen's own site says it was founded by Gwyneth Paltrow, and Wikipedia describes her as founder and CEO of Goop.",
+   "evidence_ids": [
+    "E23",
+    "E12"
+   ],
+   "evidence_quote": "Founded by Gwyneth Paltrow",
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2008",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Gwyneth Paltrow",
+    "goop"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "regulatory_action",
+   "subject": "goop",
+   "object": "California Consumer Protection Office",
+   "summary": "Wikipedia says California officials sued Goop for false advertising over health claims, and Goop settled out of court.",
+   "evidence_ids": [
+    "E30"
+   ],
+   "evidence_quote": "California officials from the Consumer Protection Office have sued Goop for false advertising",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "no",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "entities": [
+    "goop",
+    "California Consumer Protection Office"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Goop's own site says it was founded by Gwyneth Paltrow, and Wikipedia calls her founder and CEO of Goop [F1]. Wikipedia also reports a California false-advertising suit against Goop over health claims that was settled out of court [F2].",
+ "not_found": "Retrieved sources did not document any outside investors or payment arrangements tied to this specific post.",
+ "tie_to_post_brand": {
+  "level": "strong",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "brand_official",
+   "creator_wiki",
+   "brand_wikidata"
+  ]
+ }
+}

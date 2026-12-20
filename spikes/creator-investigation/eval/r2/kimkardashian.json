@@ -1,0 +1,1041 @@
+{
+  "input": {
+    "handle": "kimkardashian",
+    "name": "Kim Kardashian",
+    "caption": "SKIMS new drop is live, link in bio",
+    "transcript": "Our new shapewear collection is the softest thing we've made, I wear it under everything.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [
+    {
+      "field": "caption",
+      "phrase": "link in bio",
+      "brand": null,
+      "code": null
+    }
+  ],
+  "brands": [
+    "SKIMS"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.541,
+    "brands_extracted": 4.027,
+    "hop1_done": 4.341,
+    "hop2_done": 6.255,
+    "fast_done": 6.255,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 217,
+    "llm_out": 110,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.002301
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/kimkardashian",
+      "title": "Link-in-bio page for @kimkardashian",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: kimkardashian (@kimkardashian) | TikTok, Instagram | Beacons",
+      "date": null,
+      "query": "https://beacons.ai/kimkardashian",
+      "t": 0.541
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Kim Kardashian - Wikipedia",
+      "text": "Kimberly Noel Kardashian (born October 21, 1980) is an American media personality, socialite, and businesswoman. She first gained \u2026 Read more",
+      "date": null,
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.552,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://www.instagram.com/kimkardashian/",
+      "title": "Kim Kardashian (@ kimkardashian ) \u2022 Instagram photos and videos",
+      "text": "342M Followers, 235 Following, 6,739 Posts - Kim Kardashian (@kimkardashian) on Instagram: \"@SKIMS @drinkupdate\"",
+      "date": null,
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.552,
+      "also": [
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.britannica.com/biography/Kim-Kardashian",
+      "title": "Kim Kardashian | Biography, Children, & Facts | Britannica",
+      "text": "1 day ago \u00b7 Kim Kardashian, American television personality and entrepreneur who garnered international fame for her personal life, \u2026 Read more",
+      "date": null,
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.552,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://www.usmagazine.com/celebrities/kim-kardashian/",
+      "title": "Kim Kardashian News - Us",
+      "text": "Kim Kardashian is a reality tv star, entrepreneur and member of the famed Kardashian family. Kim was born to parents Robert and \u2026 Read more",
+      "date": null,
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.552,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Kim_(novel)",
+      "title": "Kim (novel ) - Wikipedia",
+      "text": "Kim (Kimball O'Hara) is the orphaned son of an Irish soldier (Kimball O'Hara Sr., a former colour sergeant) and an Irish mother. \u2026 Read more",
+      "date": null,
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.552,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E7",
+      "kind": "creator_ventures",
+      "url": "https://www.instagram.com/kimkardashian/",
+      "title": "Kim Kardashian (@ kimkardashian ) \u2022 Instagram photos and videos",
+      "text": "342M Followers, 235 Following, 6,739 Posts - Kim Kardashian (@ kimkardashian ) on Instagram: \"@SKIMS @drinkupdate\"",
+      "date": null,
+      "query": "\"Kim Kardashian\" founder OR co-founder OR owner OR stake brand company",
+      "t": 0.65
+    },
+    {
+      "id": "E8",
+      "kind": "linkinbio",
+      "url": "https://bio.site/kimkardashian",
+      "title": "Link-in-bio page for @kimkardashian",
+      "text": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: kimk \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/kimkardashian",
+      "t": 0.672
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1024305/000119312521001516/d101512dex991.htm",
+      "title": "SEC EDGAR 8-K COTY INC. (COTY) (CIK 0001024305)",
+      "text": "SEC filing (form 8-K, filed 2021-01-05) by COTY INC. (COTY) (CIK 0001024305) mentions \"Kim Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-01-05",
+      "query": "Kim Kardashian",
+      "t": 1.021,
+      "also": []
+    },
+    {
+      "id": "E10",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1024305/000095012320006453/d947698dex991.htm",
+      "title": "SEC EDGAR 8-K COTY INC. (COTY) (CIK 0001024305)",
+      "text": "SEC filing (form 8-K, filed 2020-06-29) by COTY INC. (COTY) (CIK 0001024305) mentions \"Kim Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2020-06-29",
+      "query": "Kim Kardashian",
+      "t": 1.021,
+      "also": []
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1366246/000155837016009832/gluu-20160930ex1001528ba.htm",
+      "title": "SEC EDGAR 10-Q GLU MOBILE INC (CIK 0001366246)",
+      "text": "SEC filing (form 10-Q, filed 2016-11-09) by GLU MOBILE INC (CIK 0001366246) mentions \"Kim Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-11-09",
+      "query": "Kim Kardashian",
+      "t": 1.021
+    },
+    {
+      "id": "E12",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1366246/000155837016003851/gluu-20151231x10k.htm",
+      "title": "SEC EDGAR 10-K GLU MOBILE INC (CIK 0001366246)",
+      "text": "SEC filing (form 10-K, filed 2016-03-04) by GLU MOBILE INC (CIK 0001366246) mentions \"Kim Kardashian\". Full-text match only; filing contents not read in fast path.",
+      "date": "2016-03-04",
+      "query": "Kim Kardashian",
+      "t": 1.021
+    },
+    {
+      "id": "E13",
+      "kind": "linkinbio",
+      "url": "https://allmylinks.com/kimkardashian",
+      "title": "Link-in-bio page for @kimkardashian",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: baddie (@kimkardashian) | AllMyLinks",
+      "date": null,
+      "query": "https://allmylinks.com/kimkardashian",
+      "t": 1.023
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "Kimberly Noel Kardashian (born October 21, 1980) is an American media personality, socialite, and businesswoman. She first gained media attention in 2007 following the release of a sex tape with American singer Ray J. Afterwards, she and her family began to appear on the E! reality television series Keeping Up with the Kardashians. The show aired until 2021, and its success led to the formation of several spin-offs before its revival in the form of Hulu's The Kardashians (2022\u2013present) as part of her and her family's multi-year deal with the streaming service.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "Kardashian founded KKW Beauty and KKW Fragrance in 2017, both of which operated until 2022; the former was valued at over US$1 billion in 2021. She founded the shaping underwear and foundation garment company Skims in 2019, which was valued at $5 billion in November 2025. Kardashian founded her skincare line, SKKN by Kim, in 2022. She has released a variety of products tied to her name, including the 2014 mobile game Kim Kardashian: Hollywood, the 2015 photo book Selfish, and the 2015 emoji app Kimoji. Her acting credits include the films Disaster Movie (2008), Temptation: Confessions of a Marriage Counselor (2013), two PAW Patrol films (2021 and 2023), the twelfth season of the anthology horror series American Horror Story (2023\u20132024), and the legal drama series All's Fair (2025\u2013present).",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "Kimberly Noel Kardashian was born on October 21, 1980, at Cedars-Sinai Medical Center in Los Angeles, California, to Robert and Kris Kardashian (n\u00e9e Houghton). She has an older sister, Kourtney, a younger sister, Khlo\u00e9, and a younger brother, Rob. Their mother is of Scottish and Dutch ancestry, while their father is of Armenian descent. In 1991, their parents divorced and their mother married Caitlyn Jenner, the 1976 Summer Olympics decathlon winner then known as Bruce. As a result of her mother's remarriage, Kim Kardashian acquired stepbrothers Burt, Brandon, and Brody; stepsister Casey; and, later, two half-sisters, Kendall and Kylie Jenner.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "By 2003, Kardashian was working as a personal stylist to the R&B singer and actress Brandy Norwood, the sister of Ray J. In 2006, Kardashian, along with sisters Kourtney and Khlo\u00e9, opened the fashion boutique DASH in Calabasas, California. The chain would expand to Miami, West Hollywood, and New York City before closing its doors in 2018. Also in 2006, Kardashian began working as a stylist for Paris Hilton, a childhood friend of hers. She appeared in several episodes of the reality series The Simple Life and was frequently photographed accompanying Hilton to events and parties. Sheeraz Hasan, a PR strategist working with Hilton, had previously met Kardashian and her mother Kris Jenner in 2005, and stated in a 2020 20/20 television special that Kardashian was \"ready to do whatever it takes\" to create a successful brand. Rick Mendozza, a freelance photographer on assignment for the tabloid TMZ, remarked in the same interview that, when Kardashian accompanied Hilton to nightclub Hyde, which was a Hollywood hotspot at the time, he continued to get assignments from tabloids to get photographs of Kardashian for the next three years. In 2021, Kardashian said that Hilton \"literally gave me a career. And I totally acknowledge that.\"",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "In February 2007, a sex tape made by Kardashian and singer Ray J in 2003 was leaked on the internet and gained national attention. Kardashian filed a lawsuit against Vivid Entertainment for distributing the film as Kim Kardashian, Superstar. She dropped the suit 3 months later and settled for a reported US$5 million, giving Vivid permission to market and sell copies of the tape. Sales from the film reportedly generated nearly US$1.5 million in revenue in the first six weeks. Several media outlets later criticized her and her family for using the sex tape's release as a publicity stunt to promote their forthcoming reality show.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "In October 2007, Kardashian and her mother Kris Jenner, her step-parent Caitlyn Jenner (then Bruce Jenner), her siblings Kourtney, Khlo\u00e9, and Rob Kardashian, and half-sisters Kendall and Kylie Jenner, began to appear in the reality television series Keeping Up with the Kardashians. The series proved successful for E!, and led to the creation of a number of spin-offs, including Kourtney and Kim Take New York and Kourtney and Kim Take Miami. The flagship series concluded in June 2021 after 294 episodes.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "Kardashian posed in a nude pictorial for the December 2007 issue of Playboy, and appeared on the cover of the November 2010 issue of Romanian Playboy, promoting a pictorial titled \"Poezia Unui Fund Bombat\" (The Poetry of a Bulging Ass). In 2008, Kardashian made her feature film debut in the disaster film spoof Disaster Movie, in which she appeared as a character named Lisa. The same year, she was a participant on season seven of Dancing with the Stars, where she was partnered with Mark Ballas. She was the third contestant to be eliminated. In 2009, Kardashian posed for the cover of Maxim for the magazines April/May issue. In September 2009, Fusion Beauty and Seven Bar Foundation launched \"Kiss Away Poverty\", with Kardashian as the face of the campaign. For each LipFusion lipgloss sold, US$1 went to the Foundation to fund female entrepreneurs in the United States. In October, she launched her first fragrance, self-titled \"Kim Kardashian\". That year, she also released a workout DVD series, became a guest host\u2013judge of WrestleMania XXIV on America's Next Top Model, and guest-starred in How I Met Your Mother, Beyond the Break, and CBS's CSI: NY.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "By 2010, Kardashian had ventured into several new endorsement deals, including endorsing various food products for Carl's Jr. On July 1, 2010, the New York City branch of Madame Tussauds revealed a wax figure of Kardashian. Kim, Kourtney, and Khlo\u00e9 wrote an autobiography titled Kardashian Konfidential, which was released in stores on November 23, 2010, and appeared on New York Times Best Seller List. Kardashian also served as producer for The Spin Crowd, a reality television show about a New York City public relations firm run by Jonathan Cheban and Simon Huck, appeared on season ten of The Apprentice, and guest starred with Khlo\u00e9 and Kourtney as themselves on the season three premiere episode of the series 90210.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "In December 2010, Kardashian worked with The Dream and Tricky Stewart to produce her first musical single \"Jam (Turn It Up)\". The music video was directed by Hype Williams; Kanye West makes a cameo in the video. Kardashian premiered the song during a New Year's Eve party at TAO Las Vegas on December 31, 2010. When asked if an album was in the works, Kardashian replied, \"There's no album in the works or anything\u2014just one song we did for Kourtney and Kim Take New York, and a video Hype Williams directed, half of the proceeds we're giving away to a cancer foundation, because The-Dream's and one of my parents passed away from cancer. It's just all having fun\u2014with a good cause\". Jim Farber, writing for the Daily News, called the song a \"dead-brained piece of generic dance music, without a single distinguishing feature\", and suggested that the single made Kardashian the \"worst singer in the reality TV universe\".",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E23",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+      "title": "Wikipedia: Kim Kardashian",
+      "text": "In 2011, the Kardashian sisters partnered with department store Sears to launch the Kardashian Kollection. The line launched in September in 700 Sears locations and consisted of apparel, accessories, footwear, jewelry, and lingerie. The sisters would only receive a split 6% of the lines proceeds despite sales of $600 million in 2013. Sears confirmed the lines discontinuance in May 2015. Kardashian would release her third fragrance, \"Gold\", in September 2011 as well as a novel, Dollhouse, along with sisters Kourtney and Khlo\u00e9 in November. In 2012, E! renewed Keeping Up with the Kardashians for two additional seasons, in a deal reported to be worth $50 million. That year, Kardashian released her fourth fragrance, \"True Reflection\", which she worked with the company Dress for Success to promote, and her fifth fragrance, \"Glam\", which was made available through Debenhams. In Temptation: Confessions of a Marriage Counselor (2013), a romantic drama produced, written, and directed by Tyler Perry, Kardashian obtained the role of the co-worker of an ambitious therapist. While the film was a moderate box office success, with a worldwide gross of US$53.1 million, critical response was negative and Kardashian won the Razzie Award for Worst Supporting Actress.",
+      "date": "2026-12-19",
+      "query": "Kim Kardashian",
+      "t": 1.162
+    },
+    {
+      "id": "E24",
+      "kind": "brand_official",
+      "url": "https://skims.com/",
+      "title": "SKIMS | Solutions For Every Body",
+      "text": "SKIMS is a solutions oriented brand creating the next generation of underwear, loungewear and shapewear.",
+      "date": null,
+      "query": "\"SKIMS\" official site",
+      "t": 4.163,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "brand_official",
+      "url": "https://skims.com/collections/new-arrivals",
+      "title": "New Arrivals | Latest Styles & Essentials | SKIMS",
+      "text": "New arrivals at SKIMS feature the latest women's & men's essentials in soft, sculpting, flattering styles. Shop now.",
+      "date": null,
+      "query": "\"SKIMS\" official site",
+      "t": 4.163
+    },
+    {
+      "id": "E26",
+      "kind": "brand_official",
+      "url": "https://skims.com/collections/skims-sale",
+      "title": "SKIMS Sale | Shapewear, Underwear & More On Sale | SKIMS",
+      "text": "Get up to 50% off hundreds of styles before they\u2019re gone! The SKIMS sale features sculpting, comfortable styles at reduced prices. \u2026 Read more",
+      "date": null,
+      "query": "\"SKIMS\" official site",
+      "t": 4.163
+    },
+    {
+      "id": "E27",
+      "kind": "brand_official",
+      "url": "https://skims.com/collections/clothing",
+      "title": "Women's Clothing | Bodysuits, Loungewear & More | SKIMS",
+      "text": "Women's clothing at SKIMS is designed to fit, shape, & support. Shop bodysuits, loungewear, tops, dresses, & more.",
+      "date": null,
+      "query": "\"SKIMS\" official site",
+      "t": 4.163
+    },
+    {
+      "id": "E28",
+      "kind": "brand_official",
+      "url": "https://skims.com/products",
+      "title": "SKIMS | SKIMS",
+      "text": "SKIMS is a solutions oriented brand creating the next generation of underwear, loungewear and shapewear.",
+      "date": null,
+      "query": "\"SKIMS\" official site",
+      "t": 4.163
+    },
+    {
+      "id": "E29",
+      "kind": "brand_partner",
+      "url": "https://skims.com/collections/menswear",
+      "title": "Men's Clothing | Soft, Comfortable Essentials | SKIMS",
+      "text": "Men's clothing at SKIMS is designed for comfort, fit, & everyday wear. Shop essential styles in soft, premium fabrics.",
+      "date": null,
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "t": 4.194,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E30",
+      "kind": "brand_partner",
+      "url": "https://www.thenorthface.com/en-us/c/shop-all/the-north-face-x-skims-829919",
+      "title": "The North Face x SKIMS Collab - Expanded Lineup",
+      "text": "The North Face x SKIMS is back. TNF performance technology meets signature SKIMS shades and silhouettes for a limited-edition \u2026 Read more",
+      "date": null,
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "t": 4.194,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E31",
+      "kind": "brand_partner",
+      "url": "https://www.nordstrom.com/brands/skims--74974321?msockid=2c65c1ba596f6a990007d98f58e46ba6",
+      "title": "Shop SKIMS Online | Nordstrom",
+      "text": "SKIMS is creating the next generation of underwear, loungewear and shapewear. Free shipping and returns on SKIMS at \u2026 Read more",
+      "date": null,
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "t": 4.194,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E32",
+      "kind": "brand_partner",
+      "url": "https://www.bloomingdales.com/shop/skims?id=1273844&msockid=2c65c1ba596f6a990007d98f58e46ba6",
+      "title": "SKIMS - Bloomingdale's",
+      "text": "Shop SKIMS at Bloomingdale's, where you'll find underwear, pajamas & more for men and women. Free shipping & free returns \u2026 Read more",
+      "date": null,
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "t": 4.194,
+      "also": [
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E33",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1835963/000119312521180646/d138837dex991.htm",
+      "title": "SEC EDGAR 6-K Global-E Online Ltd. (GLBE) (CIK 0001835963)",
+      "text": "SEC filing (form 6-K, filed 2021-06-03) by Global-E Online Ltd. (GLBE) (CIK 0001835963) mentions \"Kim Kardashian\" \"SKIMS\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-06-03",
+      "query": "Kim Kardashian\" \"SKIMS",
+      "t": 4.631
+    },
+    {
+      "id": "E34",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1827328/000121390021061571/ea151300-425_brightlights.htm",
+      "title": "SEC EDGAR 425 Bright Lights Acquisition Corp. (CIK 0001827328)",
+      "text": "SEC filing (form 425, filed 2021-11-23) by Bright Lights Acquisition Corp. (CIK 0001827328) mentions \"Kim Kardashian\" \"SKIMS\". Full-text match only; filing contents not read in fast path.",
+      "date": "2021-11-23",
+      "query": "Kim Kardashian\" \"SKIMS",
+      "t": 4.631
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "SKIMS is an American shapewear and clothing brand co-founded by Kim Kardashian and Jens Grede. The business was valued at over $5 billion as of 2025.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "The company was \u0441o-founded in June 2019 by Swedish businessman and entrepreneur Jens Grede and American media personality and businesswoman Kim Kardashian. The company's founding partners are Kardashian, Grede, and British businesswoman and entrepreneur Emma Grede. Before becoming a founding partner in the company, Emma co-founded the denim company, Good American, with Kardashian's sister, Khlo\u00e9.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "Kardashian's then-husband Kanye West was credited as being her \"Ghost Creative Director\" and for creating the company's logo. Prior to creation of this line, Kardashian was inspired by her own creative work of altering clothes, stating she \"[has been] designing shapewear for 15 years\".",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E38",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "Skims' initial launch resulted in more than $2 million in profit and the company selling out of merchandise in 10 minutes. The company claims to have sold more than three million products in its first year in business.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E39",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "In April 2021, the company was reported to be worth over $1.6 billion. After further investments, the valuation of Skims was reported at $3.2 billion in January 2022.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E40",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "In October 2023, Skims announced the company's first venture into menswear with a collection of underwear, t-shirts, socks, and tank tops designed for men.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E41",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "The company was originally named Kimono Intimates, by Kardashian and Jens Grede. The company's initial name was criticized by critics which argued that it disrespected Japanese culture and ignored the significance behind the country's traditional outfit. The mayor of Kyoto, Daisaku Kadokawa, wrote to Kardashian asking her to reconsider the company name and trademark for Kimono. Later, Kardashian announced that she would change the company's name to Skims.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E42",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "Skims produces clothes in sizes ranging from XXS to 5XL. The brand's shapewear was designed to accommodate different skin tones and comes in nine shades. In addition to shapewear, Skims has released an array of collections in loungewear, lingerie, and accessories, including bras, underwear, bodysuits, dresses, shorts, sweatpants, tops, hoodies, sweaters, and slides, and facial masks.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E43",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "In 2026, Skims offered an $150 advent calendar, featuring twelve branded-items. The brand later offered refunds to customers who had purchased the calendar, in response to a backlash against the perceived quality of the contents.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E44",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Skims",
+      "title": "Wikipedia: Skims",
+      "text": "In 2021, the company established a partnership with the United States Olympics team, providing Team USA with Skims-branded athleisure for its athletes. The athletes wore the clothing during the 2020 Summer Olympics and Paralympics in Tokyo, and at the 2022 Winter Olympics in Beijing.",
+      "date": "2026-12-12",
+      "query": "SKIMS brand company",
+      "t": 4.78
+    },
+    {
+      "id": "E45",
+      "kind": "fetched_article",
+      "url": "https://www.usmagazine.com/celebrities/kim-kardashian/",
+      "title": "Kim Kardashian News - Us",
+      "text": "ers\u2019 work on their co-owned clothing store, Dash. The show ended in 2021, and the family began starring on the Hulu series The Kardashians the following year. Kim has also launched multiple successful businesses, including her own makeup line, KKW Beauty, and Skims, a shapewear and underwear line. Following in her late father\u2019s footsteps, she also began reading law in preparation for the bar exam and has demonstrated a passion for criminal justice over the years. She has been linked to multiple stars over the years. She ... f=\"https://www.usmagazine.com/stylish/news/kim-kardashian-kids-support-lewis-hamilton-at-abu-dhabi-race/\" > News Kim Kardashian and Her Kids Match at Lewis Hamilton's Abu",
+      "date": null,
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 5.753
+    }
+  ],
+  "events": [
+    {
+      "t": 0.541,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/kimkardashian",
+      "n": 37,
+      "dt": 0.493
+    },
+    {
+      "t": 0.552,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.506
+    },
+    {
+      "t": 0.552,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.506
+    },
+    {
+      "t": 0.552,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.506
+    },
+    {
+      "t": 0.65,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.604
+    },
+    {
+      "t": 0.65,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kim Kardashian\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.604
+    },
+    {
+      "t": 0.65,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.604
+    },
+    {
+      "t": 0.672,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/kimkardashian",
+      "n": 8,
+      "dt": 0.623
+    },
+    {
+      "t": 0.755,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.709
+    },
+    {
+      "t": 0.755,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kim Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.709
+    },
+    {
+      "t": 0.755,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.709
+    },
+    {
+      "t": 1.021,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kim Kardashian",
+      "n": 4,
+      "dt": 0.975
+    },
+    {
+      "t": 1.023,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://allmylinks.com/kimkardashian",
+      "n": 15,
+      "dt": 0.974
+    },
+    {
+      "t": 1.162,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Kim Kardashian",
+      "n": 10,
+      "dt": 1.116
+    },
+    {
+      "t": 4.026,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.000647291,
+      "prompt_s": 0.740717125,
+      "gen_s": 3.229248833
+    },
+    {
+      "t": 4.026,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.988,
+      "tin": 217,
+      "tout": 110
+    },
+    {
+      "t": 4.027,
+      "event": "extraction",
+      "out": {
+        "speaker": "Kim Kardashian",
+        "brands": [
+          "SKIMS"
+        ],
+        "claims": [
+          "new shapewear collection is the softest thing we've made",
+          "I wear it under everything"
+        ],
+        "lookup_terms": [
+          "Kim Kardashian SKIMS new drop",
+          "Kim Kardashian SKIMS shapewear review"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 4.027,
+      "event": "brands",
+      "brands": [
+        "SKIMS"
+      ]
+    },
+    {
+      "t": 4.163,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"SKIMS\" official site",
+      "n": 5,
+      "dt": 0.136
+    },
+    {
+      "t": 4.163,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"SKIMS\" official site",
+      "n": 0,
+      "dt": 0.136
+    },
+    {
+      "t": 4.163,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"SKIMS\" official site",
+      "n": 5,
+      "dt": 0.136
+    },
+    {
+      "t": 4.194,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "n": 5,
+      "dt": 0.167
+    },
+    {
+      "t": 4.194,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "n": 0,
+      "dt": 0.167
+    },
+    {
+      "t": 4.194,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"SKIMS\" brand ambassador OR partners OR creators \"Kim Kardashian\"",
+      "n": 5,
+      "dt": 0.167
+    },
+    {
+      "t": 4.222,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.195
+    },
+    {
+      "t": 4.222,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.195
+    },
+    {
+      "t": 4.222,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.195
+    },
+    {
+      "t": 4.341,
+      "event": "hop1_done",
+      "evidence": 32
+    },
+    {
+      "t": 4.413,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.386
+    },
+    {
+      "t": 4.413,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.386
+    },
+    {
+      "t": 4.413,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.386
+    },
+    {
+      "t": 4.437,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"SKIMS\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.41
+    },
+    {
+      "t": 4.437,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"SKIMS\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.41
+    },
+    {
+      "t": 4.437,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"SKIMS\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.41
+    },
+    {
+      "t": 4.44,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.413
+    },
+    {
+      "t": 4.44,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.413
+    },
+    {
+      "t": 4.44,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.413
+    },
+    {
+      "t": 4.469,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" sponsor promo code",
+      "n": 5,
+      "dt": 0.442
+    },
+    {
+      "t": 4.469,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Kim Kardashian\" \"SKIMS\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.469,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Kim Kardashian\" \"SKIMS\" sponsor promo code",
+      "n": 5,
+      "dt": 0.442
+    },
+    {
+      "t": 4.631,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Kim Kardashian\" \"SKIMS",
+      "n": 4,
+      "dt": 0.16
+    },
+    {
+      "t": 4.78,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "SKIMS brand company",
+      "n": 10,
+      "dt": 0.31
+    },
+    {
+      "t": 5.89,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "SKIMS",
+      "n": 1,
+      "domain": "skims.com",
+      "dt": 1.418
+    },
+    {
+      "t": 5.985,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "SKIMS",
+      "n": 5,
+      "dt": 1.512
+    },
+    {
+      "t": 6.254,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "SKIMS",
+      "n": 0,
+      "dt": 1.785
+    },
+    {
+      "t": 6.255,
+      "event": "hop2_done",
+      "evidence": 45
+    },
+    {
+      "t": 6.255,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Kim Kardashian",
+        "object": "SKIMS",
+        "entities": [
+          "Kim Kardashian",
+          "SKIMS",
+          "Jens Grede"
+        ],
+        "summary": "Wikipedia states SKIMS was co-founded by Kim Kardashian and Jens Grede and valued at over $5 billion as of 2025.",
+        "evidence_ids": [
+          "E35",
+          "E15",
+          "E45"
+        ],
+        "evidence_quote": "SKIMS is an American shapewear and clothing brand co-founded by Kim Kardashian and Jens Grede.",
+        "dates": {
+          "start": "2019",
+          "end": null,
+          "as_of": "2026-12-12"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Skims",
+            "title": "Wikipedia: Skims",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+            "title": "Wikipedia: Kim Kardashian",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          },
+          {
+            "url": "https://www.usmagazine.com/celebrities/kim-kardashian/",
+            "title": "Kim Kardashian News - Us",
+            "date": null,
+            "kind": "fetched_article"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "owner",
+        "subject": "Kim Kardashian",
+        "object": "KKW Beauty",
+        "entities": [
+          "Kim Kardashian",
+          "KKW Beauty",
+          "KKW Fragrance"
+        ],
+        "summary": "Wikipedia says she founded KKW Beauty and KKW Fragrance in 2017, both of which operated until 2022.",
+        "evidence_ids": [
+          "E15"
+        ],
+        "evidence_quote": "Kardashian founded KKW Beauty and KKW Fragrance in 2017, both of which operated until 2022",
+        "dates": {
+          "start": "2017",
+          "end": "2022",
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "no",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Kim_Kardashian",
+            "title": "Wikipedia: Kim Kardashian",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia states that SKIMS, the brand in this post, was co-founded by Kim Kardashian and Jens Grede [F1]. The retrieved sources also say she earlier founded KKW Beauty and KKW Fragrance, which operated until 2022 and are not the brand in this post [F2].",
+    "not_found": "The retrieved sources did not state Kardashian's current ownership percentage in SKIMS or any compensation terms.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

@@ -1,0 +1,1188 @@
+{
+  "input": {
+    "handle": "joerogan",
+    "name": "Joe Rogan",
+    "caption": "Joe Rogan clip: alpha brain",
+    "transcript": "I use Alpha Brain before long podcasts, it helps me think. Onnit makes it.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "Alpha Brain",
+    "Onnit"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.464,
+    "brands_extracted": 3.928,
+    "hop1_done": 3.928,
+    "hop2_done": 8.108,
+    "fast_done": 8.108,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 211,
+    "llm_out": 103,
+    "llm_calls": 1,
+    "search_calls": 17,
+    "usd": 0.002178
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://www.youtube.com/channel/UC0fzS8ZTBti6L0In-HTeqmQ",
+      "title": "Joe - YouTube",
+      "text": "Official YouTube Channel of Joe - With a smooth, soulful voice and a collection of heartfelt and captivating songs, Joe has \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.465,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Joe_(singer)",
+      "title": "Joe (singer ) - Wikipedia",
+      "text": "Joseph Lewis Thomas (born July 5, 1973), known mononymously as Joe, is an American contemporary R&B singer. He signed to \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.465,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://connect.eaton.com/pbs/html/helpfiles/popup_login_help_index.jsp",
+      "title": "Eaton Portal",
+      "text": "Help Logging in to JOE Please select the method you use to log in to JOE (portalapps) I am a remote access user using my \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.465,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.aeaweb.org/joe/",
+      "title": "JOE Network - American Economic Association",
+      "text": "The AEA\u2019s JOE Network is the preferred hiring tool for the economics job market, matching qualified candidates with relevant \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.465,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://www.traderjoes.com/home.html",
+      "title": "Home | Trader Joe's",
+      "text": "They pair most pleasantly with a cup of coffee or Drinking Chocolate, and they\u2019re also easy and cost-effective stocking stuffers. The \u2026 Read more",
+      "date": null,
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.465,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "press",
+        "podcast_sponsor",
+        "creator_brand"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/joerogan",
+      "title": "Link-in-bio page for @joerogan",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: ['https://amzn.to/4w2pDCE']. Page title: @joerogan | YouTube, Shure SM7B | Beacons",
+      "date": null,
+      "query": "https://beacons.ai/joerogan",
+      "t": 0.531
+    },
+    {
+      "id": "E7",
+      "kind": "linkinbio",
+      "url": "https://bio.site/joerogan",
+      "title": "Link-in-bio page for @joerogan",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: JRE Shoutout \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/joerogan",
+      "t": 0.692
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1830081/000121390022016777/ea157755-425_cfacq6.htm",
+      "title": "SEC EDGAR 425 CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081)",
+      "text": "SEC filing (form 425, filed 2022-03-31) by CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-03-31",
+      "query": "Joe Rogan",
+      "t": 0.747
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1981519/000149315225003513/ex99-1.htm",
+      "title": "SEC EDGAR 6-K MIXED MARTIAL ARTS GROUP LTD (MMA) (CIK 0001981519)",
+      "text": "SEC filing (form 6-K, filed 2025-01-24) by MIXED MARTIAL ARTS GROUP LTD (MMA) (CIK 0001981519) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-01-24",
+      "query": "Joe Rogan",
+      "t": 0.747
+    },
+    {
+      "id": "E10",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1830081/000121390022048820/ea164512ex99-1_cfacq6.htm",
+      "title": "SEC EDGAR 425 CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081)",
+      "text": "SEC filing (form 425, filed 2022-08-17) by CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-08-17",
+      "query": "Joe Rogan",
+      "t": 0.747
+    },
+    {
+      "id": "E11",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1830081/000121390022048819/ea164512ex99-1_cfacq6.htm",
+      "title": "SEC EDGAR 8-K CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081)",
+      "text": "SEC filing (form 8-K, filed 2022-08-17) by CF Acquisition Corp. VI (RUM, RUMBW) (CIK 0001830081) mentions \"Joe Rogan\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-08-17",
+      "query": "Joe Rogan",
+      "t": 0.747
+    },
+    {
+      "id": "E12",
+      "kind": "linkinbio",
+      "url": "https://allmylinks.com/joerogan",
+      "title": "Link-in-bio page for @joerogan",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: joerogan- (@joerogan) | AllMyLinks",
+      "date": null,
+      "query": "https://allmylinks.com/joerogan",
+      "t": 0.759
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Joseph James Rogan Jr. (born August 11, 1967) is an American podcaster, sports commentator, comedian, actor, and former television host. Since 2009, he has hosted The Joe Rogan Experience, which is one of the most popular podcasts in the world and has been the most streamed podcast on Spotify as of 2020.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Rogan was born in Newark, New Jersey, and began his career in comedy in 1988 in the Boston area. After relocating to Los Angeles in 1994, he signed an exclusive developmental deal with Disney and appeared as an actor on several television shows, including Hardball and NewsRadio. In 1997, he started working for the UFC as an interviewer and color commentator. He released his first comedy special, I'm Gonna Be Dead Someday..., in 2000 and hosted the game show Fear Factor from 2001 to 2006.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "After leaving Fear Factor, Rogan focused on his stand-up career and hosted more comedy specials. He launched The Joe Rogan Experience in 2009; by 2015, it was one of the most popular podcasts in the world, regularly receiving millions of plays per episode. Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million. Rogan's audience has since grown significantly, and in 2024, he renewed his deal with Spotify for an estimated $250 million, but will no longer be exclusive to them.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Although not a traditional political figure, significant attention has been given to Rogan's political views and his role as a political influencer. Rogan has voiced support for politicians and stances across the political spectrum, including socially liberal causes such as same-sex marriage, recreational drug legalization and universal health care, while also supporting gun rights and free speech and opposing cancel culture and military adventurism. Rogan has faced criticism for promoting conspiracy theories, COVID-19 misinformation, transphobia, and for hosting guests who spread misinformation and pseudoscience. In the 2024 presidential election, Rogan made a widely covered public endorsement of Donald Trump, though later criticized some of Trump's policies, while continuing to make public appearances with him.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Joseph James Rogan was born in Newark, New Jersey. His paternal grandfather was Irish, while his three other grandparents were all of Italian descent. His parents, James Joseph Rogan Sr. and Susan Lembo, divorced when he was five, and he has not been in contact with his father, an architect, since he was seven. He recalled, \"All I remember of my dad are these brief, violent flashes of domestic violence. [...] But I don't want to complain about my childhood. Nothing bad ever really happened to me. I don't hate the guy.\" At the age of seven, he moved with his mother to San Francisco, California, and when he was 11 they moved to Gainesville, Florida. They later settled in Newton Upper Falls, Massachusetts. He graduated from Newton South High School in 1985.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Rogan participated in Little League Baseball and developed an interest in martial arts in his early teens. He recalled being \"terrified of being a loser\" as a child and said, \"Martial arts gave me not just confidence, but also a different perspective of myself and what I was capable of. I knew that I could do something I was terrified of, and that was really difficult, and that I could excel at it. It was a big deal for me.\" Martial arts were \"the first thing that ever gave me hope that I wasn't going to be a loser. So I really, really gravitated toward it\". At age 14, he took up karate and started taekwondo a year later. When he was 19, he won the US Open Championship taekwondo tournament as a lightweight. He was a Massachusetts full-contact state champion for four consecutive years and became a taekwondo instructor. He also practiced amateur kickboxing and held a 2\u20131 record; he retired from competition at age 21, as he began to suffer from frequent headaches and feared he might sustain worse injuries. He attended the University of Massachusetts Boston but found the endeavor \"pointless\" and dropped out early.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "Rogan had no intention of being a professional comedian. He was a fan of comedy from a young age, saying of Richard Pryor's 1982 special Live on the Sunset Strip, \"It affected me in such a profound way. Nothing had made me laugh like that.\" His friends from gym and Taekwondo school, whom he would make laugh with impressions and jokes, convinced him to try stand-up. At 21, after six months preparing material and practicing his delivery, he performed his first stand-up routine on August 27, 1988, at an open-mic night at a Stitches comedy club in Boston.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E20",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "While living in Boston and working on his stand-up, Rogan held several jobs to secure himself financially, including teaching martial arts at Boston University and in nearby Revere, delivering newspapers, driving a limousine, doing construction work, and assisting a private investigator. Meanwhile, his blue comedy style earned him gigs at bachelor parties and strip clubs. One night, he persuaded the owner of a comedy club in Boston to allow him to try a new five-minute routine. At the show was talent manager Jeff Sussman, who liked the act and offered to become his manager, which Rogan accepted.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E21",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "In 1994, Rogan relocated to Los Angeles, and shortly thereafter had his first national television spot on the MTV comedy show Half-Hour Comedy Hour. The appearance led to the network offering him a three-year exclusive contract and a role in a pilot episode of a \"dopey game show\" for $500. Rogan declined, but it prompted Sussman to send tapes of Rogan's performances to several networks, which sparked a bidding war. After a period of negotiation, Rogan accepted a development deal with the Disney network. He secured his first major acting role in the 1994 nine-episode Fox sitcom Hardball as Frank Valente, a young, egocentric star player on a professional baseball team. Rogan called the hiring process \"weird\", as the network had no idea if he could act until he was asked by Dean Valentine, then-president of Walt Disney Television, to whom he replied: \"If you can lie, you can act, and if you can lie to crazy girlfriends, you can act under pressure\". The filming schedule was a new experience for Rogan, who started to work 12-hour days. Rogan later said: \"It was a great show on paper until a horrible executive producer with a big ego was hired by Fox to run the show and he rewrote it\". Around this time, Rogan began performing at The Comedy Store in Hollywood and was hired as a paid regular by owner Mitzi Shore. According to Rogan, he performed at the club for the next 13 years for free and paid for the venue's new sound system.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E22",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+      "title": "Wikipedia: Joe Rogan",
+      "text": "In 1999, Rogan secured a three-album deal with Warner Bros. Records and began tentative plans to star in his own prime-time televised sitcom on Fox named The Joe Rogan Show. The show, co-written by Seinfeld writer Bill Masters, was to feature Rogan as \"a second-string sportscaster who lands a spot as the token male on a View-style women's show\". In December 1999, he recorded his first stand-up comedy album in two shows at the Comedy Connection at Faneuil Hall in Boston, which was released as I'm Gonna Be Dead Some Day... in August 2000. It received national exposure on The Howard Stern Show and downloads from Napster. \"Voodoo Punanny\", a song Rogan wrote after Warner suggested to produce a song they could play on the radio, was subsequently released as a single. Around this time, Rogan also worked on ideas for a film and a cartoon with his comedian friend Chris McGuire, and began to operate a blog on his website, JoeRogan.net, which he used to discuss various topics that helped him develop his stand-up routines.",
+      "date": "2026-12-19",
+      "query": "Joe Rogan",
+      "t": 1.175
+    },
+    {
+      "id": "E23",
+      "kind": "brand_official",
+      "url": "https://en.wikipedia.org/wiki/Alpha",
+      "title": "Alpha - Wikipedia",
+      "text": "Therefore, Alpha, both as a symbol and term, is used to refer to the \"first\", or \"primary\", or \"principal\" (most significant) occurrence or \u2026",
+      "date": null,
+      "query": "\"Alpha Brain\" official site",
+      "t": 4.091,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E24",
+      "kind": "brand_official",
+      "url": "https://wumbo.net/symbols/alpha/",
+      "title": "Alpha Symbol (\u03b1)",
+      "text": "The '\u03b1' is a letter of the Greek alphabet. In mathematics, physics, and engineering, it is often used to denote an angle, a coefficient of \u2026",
+      "date": null,
+      "query": "\"Alpha Brain\" official site",
+      "t": 4.091,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "brand_official",
+      "url": "https://www.alpha.org/",
+      "title": "Alpha \u2014 Explore Faith",
+      "text": "Alpha is an experience that unpacks the basics of the Christian faith in an open, friendly environment. It\u2019s for anyone who\u2019s curious, \u2026",
+      "date": null,
+      "query": "\"Alpha Brain\" official site",
+      "t": 4.091,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E26",
+      "kind": "brand_official",
+      "url": "https://www.merriam-webster.com/dictionary/alpha",
+      "title": "ALPHA Definition & Meaning - Merriam-Webster",
+      "text": "Nov 14, 2026 \u00b7 The meaning of ALPHA is the 1st letter of the Greek alphabet. How to use alpha in a sentence.",
+      "date": null,
+      "query": "\"Alpha Brain\" official site",
+      "t": 4.091,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E27",
+      "kind": "brand_official",
+      "url": "https://fr.wikipedia.org/wiki/Alpha",
+      "title": "Alpha \u2014 Wikip\u00e9dia",
+      "text": "La lettre alpha repr\u00e9sente divers concepts en physique et chimie, dont la radioactivit\u00e9 \u03b1, l' acc\u00e9l\u00e9ration angulaire, les particules \u03b1, la \u2026",
+      "date": null,
+      "query": "\"Alpha Brain\" official site",
+      "t": 4.091,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E28",
+      "kind": "brand_official",
+      "url": "https://www.onnit.com/",
+      "title": "ONNIT \u2013 Onnit",
+      "text": "Onnit products may qualify for HSA/FSA with a Letter of Medical Necessity (LMN) from Truemed. At checkout, choose \u201cTruemed \u2013 \u2026",
+      "date": null,
+      "query": "\"Onnit\" official site",
+      "t": 4.489,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E29",
+      "kind": "brand_official",
+      "url": "https://www.onnit.com/collections/shop-all",
+      "title": "All Onnit Supplements | High-Performance Dietary Supplements",
+      "text": "Shop authentic Onnit supplements: Alpha BRAIN\u00ae, Shroom Tech\u00ae SPORT, Total Human\u00ae, and more. Fast shipping, bundles, and \u2026",
+      "date": null,
+      "query": "\"Onnit\" official site",
+      "t": 4.489,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E30",
+      "kind": "brand_official",
+      "url": "https://www.amazon.com/onnit/s?k=onnit",
+      "title": "Amazon.com: Onnit",
+      "text": "ONNIT Alpha Brain Instant Nootropic Drink Mix, BlackBerry Lemonade, 30 Ct Nootropic drink mix packets; L-Theanine, Alpha GPC \u2026",
+      "date": null,
+      "query": "\"Onnit\" official site",
+      "t": 4.489,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E31",
+      "kind": "brand_official",
+      "url": "https://onitathlete.com/",
+      "title": "ONIT Athlete - Officially Licensed Collegiate Trading Cards",
+      "text": "Put on-card autographs at the center of your Gravity Football chase. Each Hobby Box includes 10 packs of eight cards, with two on \u2026",
+      "date": null,
+      "query": "\"Onnit\" official site",
+      "t": 4.489,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E32",
+      "kind": "brand_official",
+      "url": "https://www.onnit.com/products/total-human-30-day-supply",
+      "title": "Total Human\u00ae : Multivitamin Packs For The Everyday Hero | Onnit",
+      "text": "Total Human\u00ae combines day and night supplement packs with vitamins, minerals, and nutrients to support focus, energy, recovery, \u2026",
+      "date": null,
+      "query": "\"Onnit\" official site",
+      "t": 4.489,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "Generation Alpha, often shortened to Gen Alpha, is the demographic cohort succeeding Generation Z and preceding Generation Beta. While researchers and popular media loosely identify the early 2010s as the starting birth years and the mid 2020s as the ending birth years, these ranges are not precisely defined and may vary depending on the source. Named after alpha, the first letter of the Greek alphabet, Generation Alpha is the first to be born entirely in the 21st century and the third millennium. The majority of Generation Alpha are the children of younger Generation X, Millennials and older Generation Z.",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.192
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "The name Generation Alpha originated from a 2008 survey conducted by the Australian consulting agency McCrindle Research, according to founder Mark McCrindle, who is generally credited with the term. McCrindle describes how his team arrived at the name in a 2015 interview:",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.193
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "When I was researching my book The ABC of XYZ: Understanding the Global Generations (published in 2009) it became apparent that a new generation was about to commence and there was no name for them. So I conducted a survey (we're researchers after all) to find out what people think the generation after Z should be called and while many names emerged, and Generation A was the most mentioned, Generation Alpha got some mentions too and so I settled on that for the title of the chapter Beyond Z: Meet Generation Alpha. It just made sense as it is in keeping with scientific nomenclature of using the Greek alphabet in lieu of the Latin and it didn't make sense to go back to A, after all they are the first generation wholly born in the 21st Century and so they are the start of something new not a return to the old.",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.193
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "There is no consensus yet on the birth years for Generation Alpha. McCrindle Research uses 2010\u20132024 with some news outlets citing them, while others using shorter ranges, such as 2011\u20132021 or 2013\u20132021. However other sources, while they have not specified a range for Generation Alpha, have specified end years for Generation Z of 2012 or 2013, which implies the generation would start in 2013 or 2014 and suggests a later date range instead of McCrindle's for Generation Alpha. For example, psychologist Jean Twenge defines Generation Alpha as those born from 2013 to 2029. The Annie E. Casey Foundation defines Generation Alpha as those born from 2013 to 2025. The Cambridge Dictionary, which added Gen Alpha to its corpus in 2025, defines this cohort generally as people born during the 2010s and 2020s.",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.193
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "Surveys conducted in developed economies suggest that women's desired family sizes tend to be higher than the one they end up building. Stagnant wages and eroding welfare programs are the contributing factors. While some countries like Sweden and Singapore have tried various incentives to raise their birth rates, such policies have not been particularly successful. Moreover, birth rates following the COVID-19 global pandemic might drop significantly due to economic recession. Data from late 2020 and early 2021 suggests that in spite of expectations of a baby boom occurring due to COVID-19 lockdowns, the opposite ended up happening in developed nations, though developing countries were not heavily affected.",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.193
+    },
+    {
+      "id": "E38",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "Effects of intensifying wealth inequality in the early twenty-first century is expected to be seen in the next generation, as parental income and educational level are positively correlated with children's success. In the United States, children from families in the highest income quintile are the most likely to live with married parents (94% in 2018), followed by children of the middle class (74%) and the bottom quintile (35%).",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.193
+    },
+    {
+      "id": "E39",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Generation_Alpha",
+      "title": "Wikipedia: Generation Alpha",
+      "text": "In 2020, the government of Vietnamese Prime Minister Nguy\u1ec5n Xu\u00e2n Ph\u00fac recommended a series of education reforms in order to raise the fertility rates of localities that found themselves below the replacement level, including the construction of daycare facilities and kindergartens in urban and industrial zones, housing subsidies for couples with two children in sub-replacement areas, and priority admission for children of said couples in public schools.",
+      "date": "2026-12-18",
+      "query": "Alpha Brain brand company",
+      "t": 5.193
+    },
+    {
+      "id": "E40",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_Unilever_brands",
+      "title": "Wikipedia: List of Unilever brands",
+      "text": "This is a list of brands owned by the British multinational consumer goods company Unilever.",
+      "date": "2026-12-10",
+      "query": "Onnit brand company",
+      "t": 6.513
+    },
+    {
+      "id": "E41",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_Unilever_brands",
+      "title": "Wikipedia: List of Unilever brands",
+      "text": "In 2003, Unilever announced the strategic decision to sell off the Dalda brand in both India and Pakistan. In 2003, Bunge Limited acquired the Dalda brand from Hindustan Unilever Limited for reportedly under \u20b91,000,000,000 (equivalent to \u20b94.0 billion or US$43 million in 2026). On 30 March 2004, Unilever Pakistan accepted an offer of \u20b91,330,000,000 (equivalent to \u20b95.1 billion or US$55 million in 2026) for the sale of its Dalda brand and related business of edible oils and fats to the newly incorporated company Dalda Foods (Pvt.) Limited. On 16 January 2014, Unilever Philippines sold the Royal pasta brand to Philippine company RFM Corporation for around \u20b12.1 billion (US$42.64 million).",
+      "date": "2026-12-10",
+      "query": "Onnit brand company",
+      "t": 6.513
+    },
+    {
+      "id": "E42",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_Unilever_brands",
+      "title": "Wikipedia: List of Unilever brands",
+      "text": "In 2018, Unilever spun-off their margarine and spreads division and sold it to KKR, forming Upfield (now called the Flora Food Group). In 2021, they split a handful of 'non-core' beauty brands into a standalone unit called Elida Beauty, which they later sold to investment firm Yellow Wood Partners in 2023. Also in 2021, their tea division split into a unit called Ekaterra and sold to CVC Capital Partners. In December 2025, Unilever demerged their ice cream business into the standalone Magnum Ice Cream Company.",
+      "date": "2026-12-10",
+      "query": "Onnit brand company",
+      "t": 6.513
+    }
+  ],
+  "events": [
+    {
+      "t": 0.464,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.419
+    },
+    {
+      "t": 0.464,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.419
+    },
+    {
+      "t": 0.465,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.42
+    },
+    {
+      "t": 0.531,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/joerogan",
+      "n": 38,
+      "dt": 0.483
+    },
+    {
+      "t": 0.607,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.562
+    },
+    {
+      "t": 0.607,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.562
+    },
+    {
+      "t": 0.607,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.562
+    },
+    {
+      "t": 0.692,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/joerogan",
+      "n": 9,
+      "dt": 0.644
+    },
+    {
+      "t": 0.733,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.688
+    },
+    {
+      "t": 0.733,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.688
+    },
+    {
+      "t": 0.733,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.688
+    },
+    {
+      "t": 0.747,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Joe Rogan",
+      "n": 4,
+      "dt": 0.701
+    },
+    {
+      "t": 0.759,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://allmylinks.com/joerogan",
+      "n": 9,
+      "dt": 0.71
+    },
+    {
+      "t": 1.175,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Joe Rogan",
+      "n": 10,
+      "dt": 1.13
+    },
+    {
+      "t": 3.928,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.001024958,
+      "prompt_s": 0.616863,
+      "gen_s": 3.252378541
+    },
+    {
+      "t": 3.928,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.89,
+      "tin": 211,
+      "tout": 103
+    },
+    {
+      "t": 3.928,
+      "event": "extraction",
+      "out": {
+        "speaker": "Joe Rogan",
+        "brands": [
+          "Alpha Brain",
+          "Onnit"
+        ],
+        "claims": [
+          "helps me think",
+          "use before long podcasts"
+        ],
+        "lookup_terms": [
+          "Joe Rogan Alpha Brain",
+          "Joe Rogan Onnit"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.928,
+      "event": "brands",
+      "brands": [
+        "Alpha Brain",
+        "Onnit"
+      ]
+    },
+    {
+      "t": 3.928,
+      "event": "hop1_done",
+      "evidence": 22
+    },
+    {
+      "t": 4.091,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alpha Brain\" official site",
+      "n": 5,
+      "dt": 0.163
+    },
+    {
+      "t": 4.091,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alpha Brain\" official site",
+      "n": 0,
+      "dt": 0.163
+    },
+    {
+      "t": 4.091,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alpha Brain\" official site",
+      "n": 5,
+      "dt": 0.163
+    },
+    {
+      "t": 4.105,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.177
+    },
+    {
+      "t": 4.105,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.177
+    },
+    {
+      "t": 4.105,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.177
+    },
+    {
+      "t": 4.108,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alpha Brain\" brand ambassador OR partners OR creators \"Joe Rogan\"",
+      "n": 5,
+      "dt": 0.18
+    },
+    {
+      "t": 4.108,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alpha Brain\" brand ambassador OR partners OR creators \"Joe Rogan\"",
+      "n": 0,
+      "dt": 0.18
+    },
+    {
+      "t": 4.109,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alpha Brain\" brand ambassador OR partners OR creators \"Joe Rogan\"",
+      "n": 5,
+      "dt": 0.181
+    },
+    {
+      "t": 4.46,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.532
+    },
+    {
+      "t": 4.46,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.532
+    },
+    {
+      "t": 4.46,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.532
+    },
+    {
+      "t": 4.489,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" official site",
+      "n": 5,
+      "dt": 0.561
+    },
+    {
+      "t": 4.489,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Onnit\" official site",
+      "n": 0,
+      "dt": 0.561
+    },
+    {
+      "t": 4.489,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" official site",
+      "n": 5,
+      "dt": 0.561
+    },
+    {
+      "t": 4.512,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" sponsor promo code",
+      "n": 5,
+      "dt": 0.584
+    },
+    {
+      "t": 4.512,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.512,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" sponsor promo code",
+      "n": 5,
+      "dt": 0.584
+    },
+    {
+      "t": 4.529,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.601
+    },
+    {
+      "t": 4.529,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.601
+    },
+    {
+      "t": 4.529,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.601
+    },
+    {
+      "t": 4.547,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alpha Brain\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.619
+    },
+    {
+      "t": 4.547,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Alpha Brain\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.619
+    },
+    {
+      "t": 4.547,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Alpha Brain\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.619
+    },
+    {
+      "t": 4.553,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" brand ambassador OR partners OR creators \"Joe Rogan\"",
+      "n": 5,
+      "dt": 0.625
+    },
+    {
+      "t": 4.553,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Onnit\" brand ambassador OR partners OR creators \"Joe Rogan\"",
+      "n": 0,
+      "dt": 0.625
+    },
+    {
+      "t": 4.553,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" brand ambassador OR partners OR creators \"Joe Rogan\"",
+      "n": 5,
+      "dt": 0.625
+    },
+    {
+      "t": 4.611,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.683
+    },
+    {
+      "t": 4.611,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.683
+    },
+    {
+      "t": 4.611,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.683
+    },
+    {
+      "t": 4.689,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.761
+    },
+    {
+      "t": 4.689,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.761
+    },
+    {
+      "t": 4.689,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Onnit\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.761
+    },
+    {
+      "t": 4.756,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.828
+    },
+    {
+      "t": 4.756,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.828
+    },
+    {
+      "t": 4.756,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Alpha Brain\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.828
+    },
+    {
+      "t": 4.761,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Alpha Brain",
+      "n": 0,
+      "note": "no official domain found",
+      "dt": 0.001
+    },
+    {
+      "t": 4.777,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.849
+    },
+    {
+      "t": 4.777,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.849
+    },
+    {
+      "t": 4.777,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.849
+    },
+    {
+      "t": 4.825,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" sponsor promo code",
+      "n": 5,
+      "dt": 0.897
+    },
+    {
+      "t": 4.825,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Joe Rogan\" \"Onnit\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.825,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Joe Rogan\" \"Onnit\" sponsor promo code",
+      "n": 5,
+      "dt": 0.897
+    },
+    {
+      "t": 5.193,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Alpha Brain brand company",
+      "n": 7,
+      "dt": 0.435
+    },
+    {
+      "t": 5.73,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Alpha Brain",
+      "n": 0,
+      "dt": 0.974
+    },
+    {
+      "t": 6.424,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Onnit",
+      "n": 1,
+      "domain": "onnit.com",
+      "dt": 1.595
+    },
+    {
+      "t": 6.431,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Joe Rogan\" \"Alpha Brain",
+      "n": 0,
+      "dt": 1.672
+    },
+    {
+      "t": 6.441,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Joe Rogan\" \"Onnit",
+      "n": 0,
+      "dt": 1.613
+    },
+    {
+      "t": 6.513,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Onnit brand company",
+      "n": 3,
+      "dt": 1.686
+    },
+    {
+      "t": 7.244,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Onnit",
+      "n": 0,
+      "dt": 2.419
+    },
+    {
+      "t": 8.104,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Onnit",
+      "n": 5,
+      "dt": 3.275
+    },
+    {
+      "t": 8.108,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Alpha Brain",
+      "n": 5,
+      "dt": 3.347
+    },
+    {
+      "t": 8.108,
+      "event": "hop2_done",
+      "evidence": 42
+    },
+    {
+      "t": 8.108,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "endorsement_deal",
+        "subject": "Joe Rogan",
+        "object": "Spotify",
+        "entities": [
+          "Joe Rogan",
+          "Spotify"
+        ],
+        "summary": "Wikipedia states Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million and a 2024 renewal was estimated at $250 million; this is not a tie to Onnit or Alpha Brain.",
+        "evidence_ids": [
+          "E15"
+        ],
+        "evidence_quote": "Spotify obtained exclusive distribution rights to The Joe Rogan Experience in 2020 for $200 million.",
+        "dates": {
+          "start": "2020",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": false,
+        "active_at_post_date": "yes",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Joe_Rogan",
+            "title": "Wikipedia: Joe Rogan",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "The only financial relationship in the retrieved sources is a Spotify distribution deal for his podcast, which is unrelated to the brand in this post [F1]. Nothing in the retrieved sources documented a tie between Joe Rogan and Onnit or Alpha Brain, beyond that unrelated deal [F1].",
+    "not_found": "No retrieved source documented a sponsorship, ownership, affiliate or other tie between Joe Rogan and Onnit or Alpha Brain; this is not proof that none exists.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

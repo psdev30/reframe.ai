@@ -1,0 +1,70 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Rihanna",
+   "object": "Fenty Beauty",
+   "summary": "LVMH's own site says Rihanna created Fenty Beauty; Wikidata lists her as founder and as an owner.",
+   "evidence_ids": [
+    "E28",
+    "E51"
+   ],
+   "evidence_quote": "Rihanna created Fenty Beauty “so that women everywhere would be included,”",
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2017",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "entities": [
+    "Rihanna",
+    "Fenty Beauty"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "parent_company",
+   "subject": "Fenty Beauty",
+   "object": "LVMH",
+   "summary": "Wikipedia describes Fenty Beauty as a brand by Rihanna and LVMH, developed under a 2016 deal with LVMH.",
+   "evidence_ids": [
+    "E37",
+    "E38"
+   ],
+   "evidence_quote": "She developed the line with luxury conglomerate Louis Vuitton Moët Hennessey (LVMH), signing a deal in 2016",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2016",
+    "end": null,
+    "as_of": "2026-12-18"
+   },
+   "entities": [
+    "Fenty Beauty",
+    "LVMH"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "LVMH's own brand page says Rihanna created Fenty Beauty [F1]. Wikipedia says the brand was developed with LVMH under a deal signed in 2016 [F2].",
+ "not_found": "Retrieved sources did not document her ownership percentage or any separate paid sponsorship for this post.",
+ "tie_to_post_brand": {
+  "level": "strong",
+  "finding_ids": [
+   "F1",
+   "F2"
+  ],
+  "evidence_kinds": [
+   "brand_official",
+   "brand_wikidata",
+   "brand_wiki"
+  ]
+ }
+}

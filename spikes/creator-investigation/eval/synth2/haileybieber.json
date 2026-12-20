@@ -1,0 +1,67 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "cofounder",
+   "subject": "Hailey Bieber",
+   "object": "Rhode",
+   "summary": "Wikipedia says Rhode was founded by Hailey Bieber alongside Michael D. and Lauren Ratner in 2022.",
+   "evidence_ids": [
+    "E27"
+   ],
+   "evidence_quote": "founded by model and entrepreneur Hailey Bieber, alongside Michael D. and Lauren Ratner, in 2022",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2022",
+    "end": null,
+    "as_of": "2026-12-12"
+   },
+   "entities": [
+    "Hailey Bieber",
+    "Rhode"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "acquired_by",
+   "subject": "Rhode",
+   "object": "e.l.f. Beauty",
+   "summary": "Wikipedia says e.l.f. announced its acquisition of Rhode for $1 billion in May 2025, including shares to existing equity holders and an earn out, and that Bieber remains chief creative officer.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "e.l.f. cosmetics announced its acquisition of Rhode for $1 billion",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2025-05",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Rhode",
+    "e.l.f. Beauty"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Hailey Bieber co-founded Rhode in 2022 [F1]. It also says Rhode was acquired in a $1 billion deal and that Bieber remains as chief creative officer [F2].",
+ "not_found": "Retrieved sources did not document her personal proceeds or ongoing equity or earn-out terms.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1",
+   "F2"
+  ],
+  "evidence_kinds": [
+   "brand_wiki",
+   "creator_wiki"
+  ]
+ }
+}

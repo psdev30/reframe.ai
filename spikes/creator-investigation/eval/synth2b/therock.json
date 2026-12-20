@@ -1,0 +1,40 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Total Wine",
+   "object": "Teremana Tequila",
+   "entities": [
+    "Total Wine",
+    "Teremana Tequila"
+   ],
+   "summary": "A retailer listing calls Teremana Dwayne Johnson's tequila; ownership is not stated.",
+   "evidence_ids": [
+    "E23"
+   ],
+   "evidence_quote": "Teremana tequila at Total Wine & More",
+   "dates": {
+    "start": "",
+    "end": null,
+    "as_of": ""
+   },
+   "status": "documented",
+   "strength": "weak",
+   "relevant_to_post": true,
+   "active_at_post_date": "unknown",
+   "supports": []
+  }
+ ],
+ "explanation": "A retailer listing describes Teremana as Dwayne Johnson's tequila, without stating who owns it [F1].",
+ "not_found": "",
+ "tie_to_post_brand": {
+  "level": "weak",
+  "finding_ids": [
+   "F1"
+  ],
+  "evidence_kinds": [
+   "brand_official"
+  ]
+ }
+}

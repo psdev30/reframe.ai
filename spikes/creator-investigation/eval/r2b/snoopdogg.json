@@ -1,0 +1,951 @@
+{
+  "input": {
+    "handle": "snoopdogg",
+    "name": "Snoop Dogg",
+    "caption": "Solo Stove bonfire",
+    "transcript": "Sitting round this Solo Stove with the homies, perfect fire.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "Solo Stove"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 2.334,
+    "brands_extracted": 3.144,
+    "hop1_done": 4.07,
+    "hop2_done": 6.383,
+    "fast_done": 6.383,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 207,
+    "llm_out": 94,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.002031
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "linkinbio",
+      "url": "https://bio.site/snoopdogg",
+      "title": "Link-in-bio page for @snoopdogg",
+      "text": "Outbound links: ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Snoop \u2014 Bio Sites",
+      "date": null,
+      "query": "https://bio.site/snoopdogg",
+      "t": 2.334
+    },
+    {
+      "id": "E2",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "Calvin Cordozar Broadus Jr. (born October 20, 1971), known professionally as Snoop Dogg, is an American rapper, singer, record producer, record executive, songwriter, and actor. A key figure in West Coast hip-hop, he helped define G-funk and gangsta rap, and is often regarded as one of the greatest rappers of all time. Known for his signature drawled delivery and melodic flow, his lyrics frequently address social issues such as recreational drug use and gun violence.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E3",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "He rose to prominence in 1992 through his collaborations with Dr. Dre, first on the single \"Deep Cover\" and later on The Chronic, including \"Nuthin' but a 'G' Thang\". Produced by Dr. Dre, his debut album Doggystyle (1993) debuted atop the Billboard 200 with 806,000 copies sold in its first week. The album spawned the hit singles \"What's My Name?\" and \"Gin and Juice\", later receiving quadruple platinum certification by the Recording Industry Association of America (RIAA). His second album, Tha Doggfather (1996), also debuted at number one.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E4",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "After leaving Death Row Records, Snoop Dogg signed with Master P's No Limit Records, and saw continued success with his albums Da Game Is to Be Sold, Not to Be Told (1998), No Limit Top Dogg (1999), and Tha Last Meal (2000). His album R&G (Rhythm & Gangsta): The Masterpiece (2004) spawned the single \"Drop It Like It's Hot\" (featuring Pharrell), his first Billboard Hot 100 number one. In later years, he adopted the alias Snoop Lion, under which he released a reggae album, Reincarnated (2013), and a namesake documentary film about his experience in Jamaica. The album was followed by the Pharrell-produced Bush (2015) and the gospel album Bible of Love (2018). In 2022, he acquired Death Row Records from MNRK Music Group and released BODR (2022).",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E5",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "Calvin Cordozar Broadus Jr. was born on October 20, 1971, in Long Beach, California, to Beverly Tate (1951\u20132021) and Vernell Varnado. Varnado, who was a Vietnam War veteran, singer, and mail carrier, left the family only three months after Snoop Dogg's birth, and thus he was named after his stepfather, Calvin Cordozar Broadus Sr. (1948\u20131984). His biological father remained largely absent from his life. As a boy, his mother nicknamed him \"Snoopy\" due to his love for and likeness to the cartoon character from Peanuts. He was the second of his mother's three sons.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E6",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "In 1993, Snoop Dogg was charged with first-degree murder for the shooting death of a rival gang member, who was actually killed by Snoop Dogg's bodyguard. Snoop Dogg was acquitted on February 20, 1996, and the case was finally closed in 2024. According to Snoop Dogg, after he was acquitted, he did not want to continue living the \"gangsta\" lifestyle, because he felt that continuing his behavior would result in his assassination or a prison term. A short film about Snoop Dogg's murder trial, Murder Was the Case, was released in 1994, along with an accompanying soundtrack. On July 6, 1995, Doggy Style Records, Inc., a record label founded by Snoop Dogg, was registered with the California Secretary of State as business entity number C1923139.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E7",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "By the time Snoop Dogg's second album, Tha Doggfather, was released in November 1996, the price of appearing to be a gang member \"living the gangsta life\" had become very evident. Among the many notable hip-hop industry deaths and convictions were the death of Snoop Dogg's friend and labelmate Tupac Shakur and the racketeering indictment of Death Row co-founder Suge Knight. Dr. Dre had left Death Row earlier in 1996 because of a contract dispute, so Snoop Dogg co-produced Tha Doggfather with Daz Dillinger and DJ Pooh.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E8",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "In 2002, he released the album Paid tha Cost to Be da Bo$$, on Priority/Capitol/EMI, selling over 1,310,000 copies. The album featured the hit singles \"From tha Chuuuch to da Palace\" and \"Beautiful\", featuring guest vocals by Pharrell. In the same year, he featured in the remix of \"Welcome to Atlanta\" by Jermaine Dupri. By this stage in his career, Snoop Dogg had left behind his \"gangster\" image and embraced a \"pimp\" image.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E9",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "Snoop's 2006 album Tha Blue Carpet Treatment debuted on the Billboard 200 at No.5 and sold over 850,000 copies. The album and the second single \"That's That Shit\" featuring R. Kelly were well received by critics. In the album, he collaborated in a video with E-40 and other West Coast rappers on the single \"Candy (Drippin' Like Water)\".",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "In July 2007, Snoop Dogg made history by becoming the first artist to release a track as a ringtone before its release as a single, \"It's the D.O.G\". On July 7, 2007, Snoop Dogg performed at the Live Earth concert, Hamburg. Snoop Dogg ventured into singing for Bollywood with his first ever rap for an Indian movie, Singh Is Kinng; the song title is also \"Singh is Kinng\". He appears in the movie as himself. The album featuring the song was released on June 8, 2008, on Junglee Music Records. He released his ninth studio album, Ego Trippin' (selling 400,000 copies in the U.S.), along with the first single, \"Sexual Eruption\". The single peaked at No. 7 on the Billboard 100, featuring Snoop Dogg using autotune. The album featured production from QDT (Quik-Dogg-Teddy).",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Wikipedia: Snoop Dogg",
+      "text": "Snoop Dogg collaborated with Katy Perry on \"California Gurls\", the first single from her album Teenage Dream, which was released on May 7, 2010. Snoop Dogg can also be heard on the track \"Flashing\" by Dr. Dre and on Curren$y's song \"Seat Change\". He was also featured on a new single from Australian singer Jessica Mauboy, titled \"Get 'em Girls\" (released September 2010). Snoop's latest effort was backing American recording artist, Emii, on her second single entitled \"Mr. Romeo\" (released October 26, 2010, as a follow-up to \"Magic\"). Snoop Dogg also collaborated with American comedy troupe the Lonely Island in their song \"Turtleneck & Chain\", in their 2011 album Turtleneck & Chain.",
+      "date": "2026-12-19",
+      "query": "Snoop Dogg",
+      "t": 2.684
+    },
+    {
+      "id": "E12",
+      "kind": "creator_sponsors",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Snoop Dogg - Wikipedia",
+      "text": "According to Snoop Dogg , after he was acquitted, he did not want to continue living the \"gangsta\" lifestyle, because he felt that \u2026 Read more",
+      "date": null,
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 2.869
+    },
+    {
+      "id": "E13",
+      "kind": "creator_sponsors",
+      "url": "https://www.britannica.com/biography/Snoop-Dogg",
+      "title": "Snoop Dogg | Biography, Songs, Movies, Real Name, Olympics, \u2026",
+      "text": "Snoop Dogg is an American rapper and songwriter who became one of the best-known figures in gangsta rap in the 1990s and was \u2026 Read more",
+      "date": null,
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 2.869,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E14",
+      "kind": "creator_sponsors",
+      "url": "https://www.merriam-webster.com/dictionary/snoop",
+      "title": "SNOOP Definition & Meaning - Merriam-Webster",
+      "text": "Nov 4, 2026 \u00b7 The meaning of SNOOP is to look or pry especially in a sneaking or meddlesome manner.",
+      "date": null,
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 2.869,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E15",
+      "kind": "creator_sponsors",
+      "url": "https://www.snopes.com/",
+      "title": "Snopes.com | The definitive fact-checking site and reference source \u2026",
+      "text": "Dec 16, 2010 \u00b7 The definitive Internet reference source for urban legends, folklore, myths, rumors, and misinformation.",
+      "date": null,
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 2.869,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E16",
+      "kind": "creator_sponsors",
+      "url": "https://snoopdogg.com/",
+      "title": "Home - Snoop Dogg",
+      "text": "Fore Play (feat. BJ The Chicago Kid) \u00b7 Snoop Dogg, Dr. Dre, BJ The Chicago Kid",
+      "date": null,
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 2.869,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E17",
+      "kind": "creator_ventures",
+      "url": "https://en.wikipedia.org/wiki/Snoop_Dogg",
+      "title": "Snoop Dogg - Wikipedia",
+      "text": "According to Snoop Dogg, after he was acquitted, he did not want to continue living the \"gangsta\" lifestyle, because he felt that \u2026",
+      "date": null,
+      "query": "\"Snoop Dogg\" founder OR co-founder OR owner OR stake brand company",
+      "t": 2.974,
+      "also": [
+        "regulatory",
+        "coupon",
+        "press",
+        "creator_brand",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E18",
+      "kind": "linkinbio",
+      "url": "https://lnk.bio/snoopdogg",
+      "title": "Link-in-bio page for @snoopdogg",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title:",
+      "date": null,
+      "query": "https://lnk.bio/snoopdogg",
+      "t": 3.036
+    },
+    {
+      "id": "E19",
+      "kind": "linkinbio",
+      "url": "https://allmylinks.com/snoopdogg",
+      "title": "Link-in-bio page for @snoopdogg",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Jerry lewis (@snoopdogg) | AllMyLinks",
+      "date": null,
+      "query": "https://allmylinks.com/snoopdogg",
+      "t": 3.083
+    },
+    {
+      "id": "E20",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1839360/000121390022010957/ea156551-425_brileyprincipal.htm",
+      "title": "SEC EDGAR 425 B. Riley Principal 150 Merger Corp. (CIK 0001839360)",
+      "text": "SEC filing (form 425, filed 2022-03-07) by B. Riley Principal 150 Merger Corp. (CIK 0001839360) mentions \"Snoop Dogg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-03-07",
+      "query": "Snoop Dogg",
+      "t": 3.162
+    },
+    {
+      "id": "E21",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1661600/000121390019020609/f8k101419_seedocorp.htm",
+      "title": "SEC EDGAR 8-K SEEDO CORP. (SATT) (CIK 0001661600)",
+      "text": "SEC filing (form 8-K, filed 2019-10-18) by SEEDO CORP. (SATT) (CIK 0001661600) mentions \"Snoop Dogg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2019-10-18",
+      "query": "Snoop Dogg",
+      "t": 3.162
+    },
+    {
+      "id": "E22",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1688804/000168880422000022/rsecex13x40.htm",
+      "title": "SEC EDGAR 1-A POS RSE Collection, LLC (RSRUS) (CIK 0001688804)",
+      "text": "SEC filing (form 1-A POS, filed 2022-04-13) by RSE Collection, LLC (RSRUS) (CIK 0001688804) mentions \"Snoop Dogg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-04-13",
+      "query": "Snoop Dogg",
+      "t": 3.162
+    },
+    {
+      "id": "E23",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1839360/000121390022014159/ea157255-425_briley150.htm",
+      "title": "SEC EDGAR 425 B. Riley Principal 150 Merger Corp. (CIK 0001839360)",
+      "text": "SEC filing (form 425, filed 2022-03-22) by B. Riley Principal 150 Merger Corp. (CIK 0001839360) mentions \"Snoop Dogg\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-03-22",
+      "query": "Snoop Dogg",
+      "t": 3.162
+    },
+    {
+      "id": "E24",
+      "kind": "brand_partner",
+      "url": "https://solofunds.com/",
+      "title": "SoLo Funds: Borrow, Lend, Bank and Earn on One Platform",
+      "text": "The financial intelligence ecosystem for every class. Borrow with no credit check, lend to earn returns, and bank with SoLo, all in one \u2026 Read more",
+      "date": null,
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "t": 3.283,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "brand_partner",
+      "url": "https://www.solostove.com/us/en-us",
+      "title": "Solo Stove\u00ae \u2014 Fire Pits, Pizza Ovens & Outdoor Gear",
+      "text": "Explore Solo Stove's lineup of smokeless fire pits, outdoor pizza ovens, camp stoves, griddles, and more. Built for real moments \u2026 Read more",
+      "date": null,
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "t": 3.283,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E26",
+      "kind": "brand_partner",
+      "url": "https://solofunds.com/borrow",
+      "title": "Borrow $20\u2013$650 With No Credit Check | SoLo Funds",
+      "text": "Request $20\u2013$650 from the SoLo community with no credit check and no APR. You set the repayment date, and tips are optional. \u2026 Read more",
+      "date": null,
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "t": 3.283,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E27",
+      "kind": "brand_partner",
+      "url": "https://us.solo.global/",
+      "title": "Home - Solo",
+      "text": "SOLO \u00ae products are German engineered, built tough and made to last. That\u2019s why they are the first choice of farmers, professional \u2026 Read more",
+      "date": null,
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "t": 3.283,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E28",
+      "kind": "brand_partner",
+      "url": "https://solo-apparel.com/",
+      "title": "Solo",
+      "text": "Just dropped a small restock! A few items are back, along with some brand-new designs. Build your fit, Piece by piece. Be the first to \u2026 Read more",
+      "date": null,
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "t": 3.283,
+      "also": [
+        "brand_official",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E29",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1870600/000187060025000029/dtc-20241231.htm",
+      "title": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600)",
+      "text": "SEC filing (form 10-K, filed 2025-03-12) by Solo Brands, Inc. (DTC) (CIK 0001870600) mentions \"Snoop Dogg\" \"Solo Stove\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-03-12",
+      "query": "Snoop Dogg\" \"Solo Stove",
+      "t": 3.811
+    },
+    {
+      "id": "E30",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1870600/000187060024000024/dtc-20231231.htm",
+      "title": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600)",
+      "text": "SEC filing (form 10-K, filed 2024-03-14) by Solo Brands, Inc. (DTC) (CIK 0001870600) mentions \"Snoop Dogg\" \"Solo Stove\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-03-14",
+      "query": "Snoop Dogg\" \"Solo Stove",
+      "t": 3.811
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "The Kraft Heinz Company, commonly known as Kraft Heinz, is an American multinational food company formed on July 2, 2015, through the merger of Kraft Foods Group and the H.J. Heinz Company. It is co-headquartered in Chicago and Pittsburgh and manufactures and markets packaged foods and beverages under brands including Kraft, Heinz, Oscar Mayer, Philadelphia, Lunchables, Velveeta, Maxwell House, and Jell-O. In fiscal 2025, the company reported net sales of US$24.9 billion and employed approximately 35,000 people in 40 countries.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "Since the merger, Kraft Heinz has made an unsuccessful takeover approach for Unilever, recorded large brand write-downs, faced an accounting investigation by the U.S. Securities and Exchange Commission, and reshaped its portfolio through acquisitions and divestitures. In September 2025, the company announced a proposed separation into two publicly traded companies. Its board paused work on the separation in February 2026, and Kraft Heinz said in May 2026 that the timing and completion of the proposal remained uncertain.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "Private equity firm 3G Capital and Berkshire Hathaway had jointly taken H. J. Heinz private in 2013. In January 2015, 3G Capital managing partner Alex Behring met with new Kraft CEO John Cahill to propose a merger between Kraft and Heinz. Cahill brought the idea to Kraft's board the following month.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "In March 2015, the boards of Kraft Foods Group and H.J. Heinz agreed to merge, subject to shareholder and regulatory approval. Heinz Chief Executive Officer Bernardo Hees would lead the new company, with Alex Behring becoming Chairman and John Cahill Vice Chairman. The transaction was completed on July 2, 2015, creating the Kraft Heinz Company. At the time it was announced, the combined company was described as the world's fifth-largest food and beverage company.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "In February 2017, Kraft Heinz made a $143 billion takeover approach for the British-Dutch consumer-goods company Unilever. Unilever rejected the proposal, and Kraft Heinz abandoned the approach two days later.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E36",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "In October 2017, Mondelez sold most of its sauce business in Europe (Primarily Kraft-Branded Condiments and Bull's-Eye Barbecue Sauce in Germany) to Kraft Heinz as a result of Mondelez's licence to use the Kraft name expiring. As a result, Kraft Heinz again had the rights to use the Kraft trademark in Europe, excluding Mondelez's European Grocery Business and the ownership for Miracle Whip in Germany and Philadelphia Cream Cheese in Europe.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E37",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/Kraft_Heinz",
+      "title": "Wikipedia: Kraft Heinz",
+      "text": "Kraft Heinz subsequently acquired Cerebos Pacific in March 2018 and Primal Kitchen in January 2019. The acquisitions cost $244 million and $201 million, respectively.",
+      "date": "2026-12-18",
+      "query": "Solo Stove brand company",
+      "t": 3.947
+    },
+    {
+      "id": "E38",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/snoopdogg",
+      "title": "Link-in-bio page for @snoopdogg",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: snoopdogg (@snoopdogg) | Snoopermarket.com, TikTok | Beacons",
+      "date": null,
+      "query": "https://beacons.ai/snoopdogg",
+      "t": 4.07
+    },
+    {
+      "id": "E39",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1870600/000187060025000029/dtc-20241231.htm",
+      "title": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600) (contents read)",
+      "text": "drives customer engagement. While our in-house marketing team remains the primary focus, we continue to leverage the expertise and enhanced penetration available through industry leading external marketing agencies, which led to increased brand awareness from campaigns in 2023 and 2024, such as the Snoop Dogg campaigns. With loyal customers already rooted with each of our brands, we also believe a large opportunity exists for effective cross-marketing. Sales Channels We are an omni-channel company that leverages the power of e-commerce as well as physical retail stores. In addition to our DTC execution,",
+      "date": "2025-03-12",
+      "query": "Snoop Dogg\" \"Solo Stove",
+      "t": 6.118
+    },
+    {
+      "id": "E40",
+      "kind": "sec_filing_text",
+      "url": "https://www.sec.gov/Archives/edgar/data/1870600/000187060024000024/dtc-20231231.htm",
+      "title": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600) (contents read)",
+      "text": "ar below what it would cost to outsource to marketing agencies. While our in-house marketing team remains the primary focus, we have leveraged the expertise and enhanced penetration available through external marketing agencies, which led to increased brand awareness from campaigns in 2023, such as Snoop Dogg and the Macy\u2019s Day Parade. With loyal customers already rooted with each of our brands, we also believe a large opportunity exists for effective cross-marketing. Sales Channels We are an omni-channel company that leverages the power of both e-commerce as well as physical retail stores. In addition",
+      "date": "2024-03-14",
+      "query": "Snoop Dogg\" \"Solo Stove",
+      "t": 6.173
+    }
+  ],
+  "events": [
+    {
+      "t": 2.334,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://bio.site/snoopdogg",
+      "n": 8,
+      "dt": 2.285
+    },
+    {
+      "t": 2.684,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Snoop Dogg",
+      "n": 10,
+      "dt": 2.638
+    },
+    {
+      "t": 2.869,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 2.823
+    },
+    {
+      "t": 2.869,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 2.823
+    },
+    {
+      "t": 2.869,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 2.823
+    },
+    {
+      "t": 2.974,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 2.928
+    },
+    {
+      "t": 2.974,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Snoop Dogg\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 2.928
+    },
+    {
+      "t": 2.974,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 2.928
+    },
+    {
+      "t": 3.036,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://lnk.bio/snoopdogg",
+      "n": 33,
+      "dt": 2.986
+    },
+    {
+      "t": 3.057,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 3.011
+    },
+    {
+      "t": 3.057,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Snoop Dogg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 3.011
+    },
+    {
+      "t": 3.057,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 3.011
+    },
+    {
+      "t": 3.083,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://allmylinks.com/snoopdogg",
+      "n": 9,
+      "dt": 3.034
+    },
+    {
+      "t": 3.144,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.002195209,
+      "prompt_s": 0.095375333,
+      "gen_s": 2.825064916
+    },
+    {
+      "t": 3.144,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.103,
+      "tin": 207,
+      "tout": 94
+    },
+    {
+      "t": 3.144,
+      "event": "extraction",
+      "out": {
+        "speaker": "Snoop Dogg",
+        "brands": [
+          "Solo Stove"
+        ],
+        "claims": [
+          "perfect fire"
+        ],
+        "lookup_terms": [
+          "Snoop Dogg Solo Stove",
+          "Snoop Dogg Solo Stove review"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.144,
+      "event": "brands",
+      "brands": [
+        "Solo Stove"
+      ]
+    },
+    {
+      "t": 3.162,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Snoop Dogg",
+      "n": 4,
+      "dt": 3.116
+    },
+    {
+      "t": 3.283,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "n": 5,
+      "dt": 0.139
+    },
+    {
+      "t": 3.283,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "n": 0,
+      "dt": 0.139
+    },
+    {
+      "t": 3.283,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Solo Stove\" brand ambassador OR partners OR creators \"Snoop Dogg\"",
+      "n": 5,
+      "dt": 0.139
+    },
+    {
+      "t": 3.33,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Solo Stove\" official site",
+      "n": 5,
+      "dt": 0.186
+    },
+    {
+      "t": 3.33,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Solo Stove\" official site",
+      "n": 0,
+      "dt": 0.186
+    },
+    {
+      "t": 3.33,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Solo Stove\" official site",
+      "n": 5,
+      "dt": 0.186
+    },
+    {
+      "t": 3.386,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.242
+    },
+    {
+      "t": 3.386,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.242
+    },
+    {
+      "t": 3.386,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.242
+    },
+    {
+      "t": 3.557,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.413
+    },
+    {
+      "t": 3.557,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.413
+    },
+    {
+      "t": 3.557,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.413
+    },
+    {
+      "t": 3.561,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Solo Stove\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.417
+    },
+    {
+      "t": 3.561,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Solo Stove\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.417
+    },
+    {
+      "t": 3.561,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Solo Stove\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.417
+    },
+    {
+      "t": 3.582,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.438
+    },
+    {
+      "t": 3.582,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.438
+    },
+    {
+      "t": 3.582,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.438
+    },
+    {
+      "t": 3.634,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" sponsor promo code",
+      "n": 5,
+      "dt": 0.49
+    },
+    {
+      "t": 3.634,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 3.634,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Snoop Dogg\" \"Solo Stove\" sponsor promo code",
+      "n": 5,
+      "dt": 0.49
+    },
+    {
+      "t": 3.811,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Snoop Dogg\" \"Solo Stove",
+      "n": 2,
+      "dt": 0.175
+    },
+    {
+      "t": 3.947,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Solo Stove brand company",
+      "n": 7,
+      "dt": 0.312
+    },
+    {
+      "t": 4.07,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/snoopdogg",
+      "n": 33,
+      "dt": 4.022
+    },
+    {
+      "t": 4.07,
+      "event": "hop1_done",
+      "evidence": 38
+    },
+    {
+      "t": 4.81,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Solo Stove",
+      "n": 0,
+      "dt": 1.176
+    },
+    {
+      "t": 6.173,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Solo Stove",
+      "n": 5,
+      "dt": 2.535
+    },
+    {
+      "t": 6.173,
+      "event": "lookup_done",
+      "source": "read_filings",
+      "query": "Solo Stove",
+      "n": 2,
+      "dt": 1.633
+    },
+    {
+      "t": 6.383,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Solo Stove",
+      "n": 1,
+      "domain": "solostove.com",
+      "dt": 2.746
+    },
+    {
+      "t": 6.383,
+      "event": "hop2_done",
+      "evidence": 40
+    },
+    {
+      "t": 6.383,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "endorsement_deal",
+        "subject": "Solo Brands",
+        "object": "Snoop Dogg",
+        "entities": [
+          "Solo Brands",
+          "Snoop Dogg"
+        ],
+        "summary": "Solo Brands' 10-K says brand awareness grew from marketing campaigns such as the Snoop Dogg campaigns; the deal terms are not stated.",
+        "evidence_ids": [
+          "E39"
+        ],
+        "evidence_quote": "such as the Snoop Dogg campaigns",
+        "dates": {
+          "start": "2023",
+          "end": null,
+          "as_of": "2025-03-12"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/1870600/000187060025000029/dtc-20241231.htm",
+            "title": "SEC EDGAR 10-K Solo Brands, Inc. (DTC) (CIK 0001870600) (contents read)",
+            "date": "2025-03-12",
+            "kind": "sec_filing_text"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Solo Brands' annual report credits campaigns featuring Snoop Dogg for increased brand awareness [F1].",
+    "not_found": "Payment terms, equity or length of any Snoop Dogg arrangement were not found.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

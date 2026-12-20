@@ -1,0 +1,116 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "owner",
+   "subject": "Alex Cooper",
+   "object": "Unwell Hydration",
+   "summary": "Wikipedia states Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestlé.",
+   "evidence_ids": [
+    "E16"
+   ],
+   "evidence_quote": "Cooper announced the launch of Unwell Hydration, a beverage line produced in partnership with Nestlé",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2024-11",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Alex Cooper",
+    "Unwell Hydration"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "affiliate",
+   "subject": "Alex Cooper",
+   "object": "unnamed brand",
+   "summary": "The creator's own transcript contains the offer language \"Use code CALLHERDADDY\"; payment terms are not stated.",
+   "evidence_ids": [
+    "E1"
+   ],
+   "evidence_quote": "Use code CALLHERDADDY",
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-01"
+   },
+   "entities": [
+    "Alex Cooper",
+    "unnamed brand"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "owner",
+   "subject": "Alex Cooper",
+   "object": "Unwell (media company)",
+   "summary": "Wikipedia describes Unwell as her media company, under which Unwell Creative Agency operates.",
+   "evidence_ids": [
+    "E17"
+   ],
+   "evidence_quote": "an advertising and creative agency operating under her media company, Unwell",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2025-10",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Alex Cooper",
+    "Unwell (media company)"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F4",
+   "relationship": "paid_sponsorship",
+   "subject": "Alex Cooper",
+   "object": "SiriusXM",
+   "summary": "Wikipedia reports a $125 million, three-year deal with SiriusXM as her distribution and advertising partner from 2025.",
+   "evidence_ids": [
+    "E15"
+   ],
+   "evidence_quote": "In August 2024, Cooper signed a $125 million, three-year deal with SiriusXM",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": false,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2025",
+    "end": null,
+    "as_of": "2026-12-19"
+   },
+   "entities": [
+    "Alex Cooper",
+    "SiriusXM"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "Wikipedia says Cooper launched Unwell Hydration, a beverage line made in partnership with Nestlé [F1]. Wikipedia also describes Unwell as her media company [F3]. The post's own transcript includes the offer language \"Use code CALLHERDADDY\", with payment terms unstated [F2]. Separately, she has a documented SiriusXM distribution and advertising deal [F4].",
+ "not_found": "Retrieved sources did not document the terms of any payment tied to the promo code, or her ownership share of Unwell Hydration.",
+ "tie_to_post_brand": {
+  "level": "moderate",
+  "finding_ids": [
+   "F1",
+   "F3"
+  ],
+  "evidence_kinds": [
+   "creator_wiki"
+  ]
+ }
+}

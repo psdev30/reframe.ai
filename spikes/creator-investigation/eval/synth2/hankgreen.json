@@ -1,0 +1,95 @@
+{
+ "findings": [
+  {
+   "id": "F1",
+   "relationship": "other",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "summary": "The creator's own transcript contains \"made with support from Complexly.\" Payment terms are not stated.",
+   "evidence_ids": [
+    "E1"
+   ],
+   "evidence_quote": "made with support from Complexly.",
+   "status": "documented",
+   "strength": "strong",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-01"
+   },
+   "entities": [
+    "Hank Green",
+    "Complexly"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F2",
+   "relationship": "cofounder",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "summary": "Wikidata lists Hank Green as founder of Complexly, and Wikipedia says it was founded by him as EcoGeek LLC and later renamed.",
+   "evidence_ids": [
+    "E41",
+    "E28"
+   ],
+   "evidence_quote": "founded by: Hank Green",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": null,
+    "end": null,
+    "as_of": "2026-12-14"
+   },
+   "entities": [
+    "Hank Green",
+    "Complexly"
+   ],
+   "supports": []
+  },
+  {
+   "id": "F3",
+   "relationship": "other",
+   "subject": "Hank Green",
+   "object": "Complexly",
+   "summary": "Wikipedia says that in February 2026 John and Hank Green donated their equity to restructure Complexly as a nonprofit.",
+   "evidence_ids": [
+    "E27"
+   ],
+   "evidence_quote": "John and Hank Green donated their equity to restructure the company as a 501(c)(3) nonprofit",
+   "status": "documented",
+   "strength": "moderate",
+   "relevant_to_post": true,
+   "active_at_post_date": "yes",
+   "dates": {
+    "start": "2026-02",
+    "end": null,
+    "as_of": "2026-12-14"
+   },
+   "entities": [
+    "Hank Green",
+    "Complexly"
+   ],
+   "supports": []
+  }
+ ],
+ "explanation": "The post's own transcript says the video was made with support from Complexly, without stating payment terms [F1]. Wikidata and Wikipedia say Hank Green founded Complexly [F2]. Wikipedia also says he and John Green donated their equity in February 2026 when it became a nonprofit [F3].",
+ "not_found": "Retrieved sources did not document any salary or other compensation Hank Green receives from Complexly.",
+ "tie_to_post_brand": {
+  "level": "strong",
+  "finding_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "evidence_kinds": [
+   "post_sponsor_read",
+   "brand_wikidata",
+   "brand_wiki"
+  ]
+ }
+}

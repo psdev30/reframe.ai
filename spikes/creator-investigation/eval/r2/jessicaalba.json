@@ -1,0 +1,916 @@
+{
+  "input": {
+    "handle": "jessicaalba",
+    "name": "Jessica Alba",
+    "caption": "Honest Company clean diapers",
+    "transcript": "Safe ingredients for your baby, that's why I founded Honest.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [],
+  "brands": [
+    "Honest Company"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.479,
+    "brands_extracted": 2.831,
+    "hop1_done": 2.831,
+    "hop2_done": 5.436,
+    "fast_done": 5.436,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 203,
+    "llm_out": 88,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.001929
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Jessica_(given_name)",
+      "title": "Jessica (given name) - Wikipedia",
+      "text": "Jessica (originally Iessica, also Jesica, Jesika, Jessicah, Jessika, or Jessikah) [1] is a female given name of English origin. The \u2026 Read more",
+      "date": null,
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.479,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://www.parents.com/jessica-name-meaning-origin-popularity-8630944",
+      "title": "Jessica : Name Meaning, Origin, Popularity - Parents",
+      "text": "May 6, 2026 \u00b7 Explore the history and charm of the name Jessica, from its Shakespearean roots to its status as a beloved choice \u2026 Read more",
+      "date": null,
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.479,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Jessica Alba - Wikipedia",
+      "text": "Jessica Marie Alba (/ \u02c8\u00e6lb\u0259 / AL-b\u0259; born April 28, 1981) is an American actress and businesswoman. She rose to prominence at age \u2026 Read more",
+      "date": null,
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.479,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://trending.knowyourmeme.com/editorials/guides/what-is-the-jessica-trend-and-how-does-it-work-the-viral-toddler-tantrum-trick-from-tiktok-explained",
+      "title": "What Is The ' Jessica Trend' And How Does It Work? The Viral ...",
+      "text": "Apr 16, 2026 \u00b7 The so-called \"Jessica Trend\" has been spreading across sites like TikTok and Instagram Reels since the end of \u2026 Read more",
+      "date": null,
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.479,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://momlovesbest.com/jessica-name-meaning",
+      "title": "Jessica Name Meaning: The Name Shakespeare Invented",
+      "text": "Nov 27, 2026 \u00b7 What Does Jessica Mean? Jessica means to behold, God beholds, or to see before. The idea underneath all three \u2026 Read more",
+      "date": null,
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.479,
+      "also": [
+        "regulatory",
+        "creator_ventures",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1530979/000153097924000042/exhibit991finalprivateandc.htm",
+      "title": "SEC EDGAR 8-K Honest Company, Inc. (HNST) (CIK 0001530979)",
+      "text": "SEC filing (form 8-K, filed 2024-04-09) by Honest Company, Inc. (HNST) (CIK 0001530979) mentions \"Jessica Alba\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-04-09",
+      "query": "Jessica Alba",
+      "t": 0.868,
+      "also": []
+    },
+    {
+      "id": "E7",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1530979/000153097925000031/a2025definitiveproxystatem.htm",
+      "title": "SEC EDGAR DEF 14A Honest Company, Inc. (HNST) (CIK 0001530979)",
+      "text": "SEC filing (form DEF 14A, filed 2025-04-17) by Honest Company, Inc. (HNST) (CIK 0001530979) mentions \"Jessica Alba\". Full-text match only; filing contents not read in fast path.",
+      "date": "2025-04-17",
+      "query": "Jessica Alba",
+      "t": 0.868,
+      "also": []
+    },
+    {
+      "id": "E8",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1530979/000153097923000053/a2023definitiveproxystatem.htm",
+      "title": "SEC EDGAR DEF 14A Honest Company, Inc. (HNST) (CIK 0001530979)",
+      "text": "SEC filing (form DEF 14A, filed 2023-04-13) by Honest Company, Inc. (HNST) (CIK 0001530979) mentions \"Jessica Alba\". Full-text match only; filing contents not read in fast path.",
+      "date": "2023-04-13",
+      "query": "Jessica Alba",
+      "t": 0.868,
+      "also": []
+    },
+    {
+      "id": "E9",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1530979/000153097922000037/honest-2022agmproxystateme.htm",
+      "title": "SEC EDGAR DEF 14A Honest Company, Inc. (HNST) (CIK 0001530979)",
+      "text": "SEC filing (form DEF 14A, filed 2022-04-14) by Honest Company, Inc. (HNST) (CIK 0001530979) mentions \"Jessica Alba\". Full-text match only; filing contents not read in fast path.",
+      "date": "2022-04-14",
+      "query": "Jessica Alba",
+      "t": 0.868
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "Jessica Marie Alba ( AL-b\u0259; born April 28, 1981) is an American actress and businesswoman. She rose to prominence at age 19 for portraying Max Guevara, the lead character in the television series Dark Angel (2000\u20132002), for which she received a Golden Globe nomination. Her cinematic breakthrough came shortly after with the lead role in Honey (2003).",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "Alba began her acting career at age 13 in Camp Nowhere, followed by The Secret World of Alex Mack (both 1994). She soon established herself as a Hollywood actress, and has starred in numerous box office hits throughout her career, including Fantastic Four (2005), Fantastic Four: Rise of the Silver Surfer (2007), Good Luck Chuck (2007), The Eye (2008), Valentine's Day (2010), Little Fockers (2010), and Mechanic: Resurrection (2016). She is a frequent collaborator with director Robert Rodriguez, having starred in Sin City (2005), Machete (2010), Spy Kids: All the Time in the World (2011), Machete Kills (2013), and Sin City: A Dame to Kill For (2014). From 2019 to 2020, Alba starred in the Spectrum action crime series L.A.'s Finest.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E12",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "In 2011, Alba co-founded the Honest Company, a consumer goods company that sells baby, personal, and household products. Based in Los Angeles, the company was valued at roughly $550 million as of February 2022, and currently (as of May 2026) has a valuation of around $380 million. Several magazines, including Men's Health, Vanity Fair and FHM, have included Alba on their lists of the world's most beautiful women.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E13",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "Alba was born in Pomona, California, on April 28, 1981, to Catherine Louisa Alba (n\u00e9e Jensen) and Mark David Alba. Her mother has Danish, English, French, German, and Welsh ancestry; while her father is of Mexican descent with small amount of Sephardic Jewish ancestry. She has a younger brother. Her third cousin, once removed, is writer Gustavo Arellano. Her father's Air Force career took the family to Biloxi, Mississippi, and Del Rio, Texas, before they settled in Claremont, California, when she was nine years old. Alba has described her family as \"very conservative\u2026 a traditional, Catholic, Latin American family\", and herself as very liberal; she says she identified as a \"feminist\" as early as age five.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E14",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "Alba's early life was marked by a multitude of physical maladies. During childhood, she suffered from pneumonia four to five times a year and had partially collapsed lungs twice, as well as a ruptured appendix and tonsillar cyst. She has also had asthma since she was a child. She became isolated from other children at school because she was hospitalized so often; no one knew her well enough to befriend her. She has said that her family's frequent moving also contributed to her isolation from her peers. She graduated from Claremont High School at age 16 and subsequently attended the Atlantic Theater Company.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E15",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "Alba appeared in two national television commercials for Nintendo and J. C. Penney as a child. She was later featured in several independent films. She branched out into television in 1994 with a recurring role as the vain Jessica in three episodes of the Nickelodeon comedy series The Secret World of Alex Mack. She then performed the role of Maya in the first two seasons of the 1995 television series Flipper. Under the tutelage of her lifeguard mother, Alba learned to swim before she could walk, and had PADI certified scuba diving skills which were put to use on the show, which was filmed in Australia.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E16",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "In 1998, she appeared as Melissa Hauer in a first-season episode of the Steven Bochco crime drama Brooklyn South, as Leanne in two episodes of Beverly Hills, 90210, and as Layla in an episode of Love Boat: The Next Wave. In 1999, she appeared in the Randy Quaid comedy feature P.U.N.K.S.. After Alba graduated from high school, she studied acting with William H. Macy and his wife, Felicity Huffman, at the Atlantic Theater Company, which was developed by Macy and Pulitzer Prize-winning playwright and film director, David Mamet. Alba rose to greater prominence in Hollywood in 1999 after appearing as a member of a snobby high school clique tormenting an insecure copy editor in the romantic comedy Never Been Kissed, opposite Drew Barrymore, and as the female lead in the little seen comedy horror film Idle Hands, alongside Devon Sawa.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E17",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "Alba worked once again with director Rodriguez for two film sequels. She reprised her role of an Immigration Officer, in an uncredited cameo appearance, in Machete Kills (2013), which flopped with critics and audiences, and her much larger role of stripper Nancy Callahan, seeking to avenge her late protector, in Sin City: A Dame to Kill For, which was released in August 2014, on 2D and 3D. Unlike the first film, A Dame to Kill For was a commercial failure, grossing US$39 million against its US$65 million production budget, and received mixed reviews from film critics. Variety felt it was a \"late, limp attempt to turn Alba's character from an exploited figure into an empowered one\". She next took on the roles of a cabaret show performer in the dramedy Dear Eleanor (2014), the athletic girlfriend of a successful and well-respected English professor in the romantic comedy Some Kind of Beautiful (2014), a receptionist at a limo company in the thriller Stretch (also 2014), an emotionally vulnerable weapons trafficker in the crime comedy Barely Lethal (2015), and that of a documentary filmmaker in the horror film The Veil (2016); all films were released for limited theatrical runs and VOD.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E18",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "In 2020, it was announced that Alba would star in and executive produce a new documentary series for Disney+ called Parenting Without Borders (working title), which would focus on families around the world and their beliefs and culture, it was never released.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E19",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+      "title": "Wikipedia: Jessica Alba",
+      "text": "In January 2012, Alba and business partner Christopher Gavigan launched the Honest Company, selling a collection of household goods, diapers, and body care products. The company was successful, and was valued at US$1 billion as of 2014.",
+      "date": "2026-12-19",
+      "query": "Jessica Alba",
+      "t": 1.455
+    },
+    {
+      "id": "E20",
+      "kind": "brand_official",
+      "url": "https://www.honest.com/",
+      "title": "Honest Baby and Beauty Company | The Honest Company",
+      "text": "Shop The Honest Company for innovative formulas and designs on beauty, baby, cleaning products, and more.",
+      "date": null,
+      "query": "\"Honest Company\" official site",
+      "t": 2.962,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E21",
+      "kind": "brand_official",
+      "url": "https://www.merriam-webster.com/thesaurus/honest",
+      "title": "HONEST Synonyms: 401 Similar and Opposite Words | Merriam ...",
+      "text": "Dec 5, 2016 \u00b7 Some common synonyms of honest are conscientious, honorable, just, scrupulous, and upright. While all these words \u2026",
+      "date": null,
+      "query": "\"Honest Company\" official site",
+      "t": 2.962,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E22",
+      "kind": "brand_official",
+      "url": "https://www.merriam-webster.com/dictionary/honest",
+      "title": "HONEST Definition & Meaning - Merriam-Webster",
+      "text": "Nov 21, 2026 \u00b7 The meaning of HONEST is free from fraud or deception : legitimate, truthful. How to use honest in a sentence. \u2026",
+      "date": null,
+      "query": "\"Honest Company\" official site",
+      "t": 2.962,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E23",
+      "kind": "brand_official",
+      "url": "https://dictionary.cambridge.org/dictionary/english/honest",
+      "title": "HONEST | English meaning - Cambridge Dictionary",
+      "text": "HONEST definition: 1. telling the truth or able to be trusted and not likely to steal, cheat, or lie: 2. telling the\u2026. Learn more.",
+      "date": null,
+      "query": "\"Honest Company\" official site",
+      "t": 2.962,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E24",
+      "kind": "brand_official",
+      "url": "https://en.wiktionary.org/wiki/honest",
+      "title": "honest - Wiktionary, the free dictionary",
+      "text": "Dec 6, 2026 \u00b7 Adjective honest (comparative more honest or (nonstandard) honester, superlative most honest or (nonstandard) \u2026",
+      "date": null,
+      "query": "\"Honest Company\" official site",
+      "t": 2.962,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E25",
+      "kind": "sec_fulltext",
+      "url": "https://www.sec.gov/Archives/edgar/data/1530979/000153097924000049/a2024definitiveproxyadditi.htm",
+      "title": "SEC EDGAR DEFA14A Honest Company, Inc. (HNST) (CIK 0001530979)",
+      "text": "SEC filing (form DEFA14A, filed 2024-04-10) by Honest Company, Inc. (HNST) (CIK 0001530979) mentions \"Jessica Alba\" \"Honest Company\". Full-text match only; filing contents not read in fast path.",
+      "date": "2024-04-10",
+      "query": "Jessica Alba\" \"Honest Company",
+      "t": 3.703
+    },
+    {
+      "id": "E26",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "The Honest Company, Inc. is an American digital-first consumer goods company, based in Los Angeles and founded by actress Jessica Alba (listed in company records by her married name, Jessica Warren), Christopher Gavigan, and Brian Lee. The company had $319 million in 2021 sales, and was valued at roughly $550 million as of February 2022. Carla Vern\u00f3n, Chief Executive Officer, is one of the first Afro-Latina CEOs of a U.S. publicly traded company. The Honest Company has raised multiple rounds of venture capital, and went public via an initial public offering in May 2021, generating over $100 million in capital. Honest serves the United States, China, Canada, and Europe.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E27",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "Company co-founder Jessica Alba was inspired by the 2008 birth of her first child and her own history of childhood illnesses to create a company that provided an alternative to baby products with ingredients such as petrochemicals and synthetic fragrances. The company was launched in 2012 with 17 products.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E28",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "In 2013, The Honest Company's sales reached $50 million. Honest raised $70 million from venture capitalists in the summer of 2014 in preparation for an initial public offering. The financing put a value on the company of $1 billion. Prior to the 2014 round of financing led by Wellington Management Company, the company had raised $52 million in financing from ICONIQ Capital, General Catalyst Partners, Institutional Venture Partners and Lightspeed Venture Partners.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E29",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "In 2016, The Honest Company moved its headquarters from Santa Monica to the Playa Vista neighborhood of Los Angeles. The following month, it announced a new round of funding that generated an additional $100 million of venture capital, implying a valuation of $1.7 billion. In late 2015, the company acquired Alt12 Apps, the makers of popular apps such as Baby Bump, Pink Pad, and Kidfolio.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E30",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "In March 2017, The Honest Company announced that Nick Vlahos would replace Brian Lee as chief executive officer. Vlahos worked on several Clorox brands, including Burt's Bees, Brita and Green Works. Brian Lee would remain on the board in an advisory role.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E31",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "In October 2017, The Honest Company closed a series E round of funding. After settling two lawsuits in the summer of 2017, the valuation was set at $19.60 per share down from the Series D shares sold in 2015 at $45.75, and market value of less than $1 billion.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E32",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "In April 2021, The Honest Company officially filed for an initial public offering. The company began trading on the NASDAQ exchange with ticker symbol HNST on May 5, 2021. The IPO raised $412.8 million.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E33",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "In April 2024, Alba stepped down from her role as Chief Creative Officer, a leadership change that led to the removal of her name and likeness from certain packaging and a short-term market reaction in the company\u2019s shares.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E34",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "The Honest Company offers a wide range of consumer products focused on baby care products, personal care, home cleaning, and beauty. Product lines include diapers and wipes made with sustainably harvested materials, gentle skin and body wash, lotions, shampoos, conditioners, and fragrances, many of which are free from parabens, phthalates, synthetic fragrances, and other ingredients the company excludes via its \u201cNo List\u201d. The beauty line features skincare and color cosmetics formulated with naturally-derived ingredients, and in 2021 the company redesigned over 100 SKUs to use post-consumer recycled or \"tree-free\" packaging.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E35",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+      "title": "Wikipedia: The Honest Company",
+      "text": "The Honest Company markets its products as safe and eco-friendly. The company does not use \"health-compromising chemicals or compounds\", including the \"No List\" of ingredients that it promises to never allow in its products. Whole Foods and Costco were The Honest Company's initial retail distributors. The company began selling in Target Corporation on June 15, 2014. Other stores that carried the company's products by mid 2014 included Buy Buy Baby and Nordstrom. By the end of the third quarter of 2014, the company carried 90 products. Its leading seller was diapers.",
+      "date": "2026-12-12",
+      "query": "Honest Company brand company",
+      "t": 3.834
+    },
+    {
+      "id": "E36",
+      "kind": "fetched_article",
+      "url": "https://momlovesbest.com/jessica-name-meaning",
+      "title": "Jessica Name Meaning: The Name Shakespeare Invented",
+      "text": "the closest stylistic sister to Jessica. Ariana : frilly and feminine. Famous People Named Jessica The name carries a long list of actresses, singers, and producers. Jessica Alba: American actress and entrepreneur known for Fantastic Four and for founding The Honest Company. Jessica Biel: American actress and producer known for 7th Heaven and The Sinner . Jessica Chastain: Academy Award-winning American actress known for Zero Dark Thirty . Jessie J: British singer and songwriter known for her range. Jessica Lange: American actre",
+      "date": null,
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 4.917
+    }
+  ],
+  "events": [
+    {
+      "t": 0.479,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.434
+    },
+    {
+      "t": 0.479,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.434
+    },
+    {
+      "t": 0.479,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.434
+    },
+    {
+      "t": 0.571,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.526
+    },
+    {
+      "t": 0.571,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Jessica Alba\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 0.526
+    },
+    {
+      "t": 0.571,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 0.526
+    },
+    {
+      "t": 0.593,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.548
+    },
+    {
+      "t": 0.593,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Jessica Alba\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.548
+    },
+    {
+      "t": 0.593,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.548
+    },
+    {
+      "t": 0.868,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Jessica Alba",
+      "n": 4,
+      "dt": 0.823
+    },
+    {
+      "t": 1.455,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Jessica Alba",
+      "n": 10,
+      "dt": 1.41
+    },
+    {
+      "t": 2.831,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.000860625,
+      "prompt_s": 0.089889083,
+      "gen_s": 2.448632458
+    },
+    {
+      "t": 2.831,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 2.794,
+      "tin": 203,
+      "tout": 88
+    },
+    {
+      "t": 2.831,
+      "event": "extraction",
+      "out": {
+        "speaker": "Jessica Alba",
+        "brands": [
+          "Honest Company"
+        ],
+        "claims": [
+          "Safe ingredients for your baby"
+        ],
+        "lookup_terms": [
+          "Jessica Alba Honest Company",
+          "Jessica Alba clean diapers"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 2.831,
+      "event": "brands",
+      "brands": [
+        "Honest Company"
+      ]
+    },
+    {
+      "t": 2.831,
+      "event": "hop1_done",
+      "evidence": 19
+    },
+    {
+      "t": 2.962,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Honest Company\" official site",
+      "n": 5,
+      "dt": 0.131
+    },
+    {
+      "t": 2.962,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Honest Company\" official site",
+      "n": 0,
+      "dt": 0.131
+    },
+    {
+      "t": 2.962,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Honest Company\" official site",
+      "n": 5,
+      "dt": 0.131
+    },
+    {
+      "t": 2.974,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Honest Company\" brand ambassador OR partners OR creators \"Jessica Alba\"",
+      "n": 5,
+      "dt": 0.143
+    },
+    {
+      "t": 2.974,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Honest Company\" brand ambassador OR partners OR creators \"Jessica Alba\"",
+      "n": 0,
+      "dt": 0.143
+    },
+    {
+      "t": 2.975,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Honest Company\" brand ambassador OR partners OR creators \"Jessica Alba\"",
+      "n": 5,
+      "dt": 0.144
+    },
+    {
+      "t": 3.053,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.222
+    },
+    {
+      "t": 3.053,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.222
+    },
+    {
+      "t": 3.053,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.222
+    },
+    {
+      "t": 3.313,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Honest Company\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.482
+    },
+    {
+      "t": 3.313,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Honest Company\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.482
+    },
+    {
+      "t": 3.313,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Honest Company\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.482
+    },
+    {
+      "t": 3.344,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.513
+    },
+    {
+      "t": 3.344,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.513
+    },
+    {
+      "t": 3.344,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.513
+    },
+    {
+      "t": 3.395,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.564
+    },
+    {
+      "t": 3.395,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.564
+    },
+    {
+      "t": 3.395,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.564
+    },
+    {
+      "t": 3.478,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" sponsor promo code",
+      "n": 5,
+      "dt": 0.647
+    },
+    {
+      "t": 3.478,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Jessica Alba\" \"Honest Company\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 3.478,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Jessica Alba\" \"Honest Company\" sponsor promo code",
+      "n": 5,
+      "dt": 0.647
+    },
+    {
+      "t": 3.703,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Jessica Alba\" \"Honest Company",
+      "n": 4,
+      "dt": 0.22
+    },
+    {
+      "t": 3.834,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Honest Company brand company",
+      "n": 10,
+      "dt": 0.353
+    },
+    {
+      "t": 4.803,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "Honest Company",
+      "n": 1,
+      "domain": "honest.com",
+      "dt": 1.319
+    },
+    {
+      "t": 5.247,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "Honest Company",
+      "n": 0,
+      "dt": 1.768
+    },
+    {
+      "t": 5.436,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "Honest Company",
+      "n": 5,
+      "dt": 1.952
+    },
+    {
+      "t": 5.436,
+      "event": "hop2_done",
+      "evidence": 36
+    },
+    {
+      "t": 5.436,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "cofounder",
+        "subject": "Jessica Alba",
+        "object": "The Honest Company",
+        "entities": [
+          "Jessica Alba",
+          "The Honest Company"
+        ],
+        "summary": "Wikipedia states Alba co-founded The Honest Company.",
+        "evidence_ids": [
+          "E12",
+          "E26"
+        ],
+        "evidence_quote": "In 2011, Alba co-founded the Honest Company, a consumer goods company that sells baby, personal, and household products.",
+        "dates": {
+          "start": "2011",
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Jessica_Alba",
+            "title": "Wikipedia: Jessica Alba",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+            "title": "Wikipedia: The Honest Company",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "other",
+        "subject": "Jessica Alba",
+        "object": "The Honest Company",
+        "entities": [
+          "Jessica Alba",
+          "The Honest Company"
+        ],
+        "summary": "Wikipedia says Alba stepped down as Chief Creative Officer in April 2024; it does not state whether she retains an ownership stake.",
+        "evidence_ids": [
+          "E33"
+        ],
+        "evidence_quote": "In April 2024, Alba stepped down from her role as Chief Creative Officer",
+        "dates": {
+          "start": null,
+          "end": "2024-04",
+          "as_of": "2026-12-12"
+        },
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/The_Honest_Company",
+            "title": "Wikipedia: The Honest Company",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia states that Jessica Alba co-founded The Honest Company, the brand named in this post [F1]. The same source says she stepped down as Chief Creative Officer in April 2024, and the retrieved sources do not say whether she still holds a stake [F2].",
+    "not_found": "The retrieved sources did not state Alba's current ownership stake or compensation; SEC filing hits only matched her name without readable contents.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

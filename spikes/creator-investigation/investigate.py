@@ -61,7 +61,15 @@ class Evidence:
 
     def add(self, kind, url, title, text, date=None, query=None):
         key = (url, (text or "")[:80])
-        if not url or key in self.seen:
+        if url and key in self.seen:
+            for it in self.items:
+                if it["url"] == url and it["text"][:60] == clean(text or "")[:60]:
+                    it.setdefault("also", [])
+                    if kind not in it["also"] and kind != it["kind"]:
+                        it["also"].append(kind)
+                    return it["id"]
+            return
+        if not url:
             return
         self.seen.add(key)
         eid = f"E{len(self.items)+1}"
@@ -71,7 +79,7 @@ class Evidence:
 
 
 # ---------------------------------------------------------------- search providers
-async def search(client, ev, query, kind="web", n=5):
+async def search(client, ev, query, kind="web", n=5, brave=False):
     prov = os.environ.get("REFRAME_SEARCH") or ("tavily" if os.environ.get("TAVILY_API_KEY") else "exa" if os.environ.get("EXA_API_KEY") else "brave" if os.environ.get("BRAVE_API_KEY") else "bing_scrape")
     t = now()
     try:
@@ -94,13 +102,41 @@ async def search(client, ev, query, kind="web", n=5):
             res = [(x["url"], x.get("title", ""), " ".join([x.get("description", "")] + x.get("extra_snippets", [])), x.get("page_age", "")[:10] or None)
                    for x in r.json().get("web", {}).get("results", [])]
         else:
-            res = await bing_scrape(client, query, n)
+            both = await asyncio.gather(bing_scrape(client, query, n), brave_scrape(client, query, n) if brave else asyncio.sleep(0, []), return_exceptions=True)
+            res = []
+            for x, tag in zip(both, ("bing", "brave")):
+                if isinstance(x, Exception):
+                    emit("lookup_error", source=tag, query=query, error=str(x)[:100])
+                else:
+                    emit("lookup_done", source=tag + "_scrape", query=query, n=len(x), dt=round(now() - t, 3))
+                    res += x
     except Exception as e:
         emit("lookup_error", source=prov, query=query, error=str(e)[:200])
         return []
     ids = [ev.add(kind, u, ti, tx, d, query) for u, ti, tx, d in res]
     emit("lookup_done", source=prov, query=query, n=len(res), dt=round(now() - t, 3))
     return ids
+
+
+async def brave_scrape(client, query, n):
+    r = await client.get("https://search.brave.com/search", params={"q": query, "source": "web"}, timeout=8, headers={"User-Agent": UA_BROWSER, "Accept-Language": "en-US"})
+    if r.status_code == 429:
+        raise RuntimeError("brave 429 rate limited")
+    out = []
+    for blk in r.text.split('data-type="web"')[1:]:
+        cite = re.search(r'<cite[^>]*>(.*?)</cite>', blk, re.S)
+        if not cite:
+            continue
+        u = re.sub(r"\s*›\s*", "/", clean(re.sub(r"<!--.*?-->", "", cite.group(1))))
+        u = re.sub(r"\s+", "", u.split("/", 1)[0]) + ("/" + u.split("/", 1)[1].replace(" ", "-") if "/" in u else "")
+        t = re.search(r'class="title[^"]*"[^>]*>(.*?)</div>', blk, re.S)
+        d = re.search(r'class="content[^"]*"[^>]*>(.*?)</div>', blk, re.S)
+        desc = clean(re.sub(r"<!--.*?-->", "", d.group(1))) if d else ""
+        dm = re.match(r"([A-Z][a-z]+ \d{1,2}, \d{4}) - ", desc)
+        out.append((u, clean(t.group(1)) if t else "", desc[len(dm.group(0)):] if dm else desc, None))
+        if len(out) >= n:
+            break
+    return out
 
 
 async def bing_scrape(client, query, n):
@@ -228,6 +264,191 @@ async def resolve_url(client, ev, url, handle):
     except Exception as e:
         emit("lookup_error", source="resolve_url", query=u, error=str(e)[:200])
 
+
+
+# ---------------------------------------------------------------- retrieval v2 (round 2)
+SPONSOR_RE = re.compile(
+    r"(?:brought to you by|sponsored by|(?:today'?s|this (?:video|episode|reel|post)'?s?) sponsor(?: is| of (?:today'?s|this) \w+)?|sponsor(?:ing)? (?:of )?(?:today'?s|this) (?:video|episode)|thanks to|thank you to|made possible by|made with support from|partnered with|in partnership with|partnership with|paid partnership|supported by|ad (?:from|for)|gifted by|presented by)\s*(?:our friends at\s+|the folks at\s+|our sponsor\s+)?([A-Z0-9][\w&'.-]*(?:\s+[A-Z0-9][\w&'.-]*){0,2})?", re.I)
+SPONSOR_STOP = {"the", "our", "my", "all", "you", "everyone", "your", "a", "an", "this", "today", "patreon", "supporters"}
+OFFER_RE = re.compile(r"(?:use|with|enter)\s+(?:the\s+)?(?:promo\s+|discount\s+|coupon\s+)?code\s+[\"']?([A-Za-z0-9]{3,20})|\bcode\s+([A-Z0-9]{3,20})\b|(?:link|links)\s+in\s+(?:the\s+)?(?:description|bio|comments)|#ad\b|#sponsored|sponsor(?:ed)?\b|paid promotion", re.I)
+BLOCK_DOMAINS = ("wikipedia.org", "youtube.com", "youtu.be", "instagram.com", "facebook.com", "x.com", "twitter.com", "amazon.", "reddit.com", "tiktok.com", "imdb.com", "pinterest.", "linkedin.com", "wikidata.org", "britannica.com", "fandom.com", "wikimedia.org", "bing.com", "google.com")
+PRESS_DOMAINS = ("prnewswire.com", "businesswire.com", "globenewswire.com", "newswire.com", "accesswire.com", "sec.gov")
+
+
+def sponsor_reads(post):
+    out = []
+    for field, text in (("caption", post.get("caption", "")), ("transcript", post.get("transcript", ""))):
+        for m in SPONSOR_RE.finditer(text):
+            brand = (m.group(1) or "").strip(" .,!")
+            if brand and brand.lower().split()[0] in SPONSOR_STOP:
+                brand = ""
+            out.append({"field": field, "phrase": m.group(0).strip(), "brand": brand or None})
+        for m in OFFER_RE.finditer(text):
+            code = m.group(1) or m.group(2)
+            out.append({"field": field, "phrase": m.group(0).strip(), "brand": None, "code": code.upper() if code else None})
+    return out
+
+
+def domain_of(u):
+    return re.sub(r"^www\.", "", urllib.parse.urlparse(u).netloc.lower())
+
+
+def blocked(u):
+    d = domain_of(u)
+    return any(b in d for b in BLOCK_DOMAINS)
+
+
+async def fetch_text(client, url, timeout=4.0):
+    try:
+        r = await client.get(url, timeout=timeout, follow_redirects=True, headers={"User-Agent": UA_BROWSER, "Accept-Language": "en-US"})
+        if r.status_code >= 400 or "html" not in r.headers.get("content-type", "html"):
+            return None, r
+        t = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", r.text[:600000])
+        return clean(t), r
+    except Exception:
+        return None, None
+
+
+def windows(text, terms, width=230, maxn=2):
+    low, out, last = text.lower(), [], -10**9
+    for term in terms:
+        t = term.lower()
+        for m in re.finditer(re.escape(t), low):
+            if m.start() - last < width * 1.5:
+                continue
+            out.append(text[max(0, m.start() - width): m.end() + width])
+            last = m.start()
+            if len(out) >= maxn:
+                return out
+    return out
+
+
+def name_terms(post):
+    n = post.get("name") or post["handle"]
+    parts = n.split()
+    return [n] + ([parts[-1]] if len(parts) > 1 and len(parts[-1]) > 3 else []) + [post["handle"]]
+
+
+async def linkinbio(client, ev, post):
+    h = post["handle"]
+    hosts = [f"https://linktr.ee/{h}", f"https://beacons.ai/{h}", f"https://bio.site/{h}", f"https://linkin.bio/{h}", f"https://allmylinks.com/{h}", f"https://stan.store/{h}", f"https://shopmy.us/{h}", f"https://lnk.bio/{h}"]
+
+    async def one(u):
+        t = now()
+        try:
+            r = await client.get(u, timeout=3.5, follow_redirects=True, headers={"User-Agent": UA_BROWSER})
+            if r.status_code != 200:
+                return
+            low = r.text.lower()
+            if h.lower() not in low or re.search(r"not found|make your own|404", clean(re.search(r"<title[^>]*>(.*?)</title>", r.text[:30000], re.S | re.I).group(1)).lower() if re.search(r"<title", r.text[:30000], re.I) else ""):
+                return
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
+            links = []
+            if m:
+                pp = json.loads(m.group(1))["props"]["pageProps"]
+                for l in (pp.get("links") or []) + (pp.get("shopLinks") or []):
+                    if l.get("url"):
+                        links.append((l.get("title") or "", l["url"]))
+                extra = f' Linktree flags profileHasAffiliateContent={pp.get("profileHasAffiliateContent")}. Bio: {pp.get("description") or pp.get("metaDescription")}'
+            else:
+                title = clean((re.search(r"<title[^>]*>(.*?)</title>", r.text[:30000], re.S | re.I) or [None, ""])[1])
+                links = [("", x) for x in re.findall(r'href="(https?://[^"]+)"', r.text)[:40]]
+                extra = f" Page title: {title}"
+            ext = [(a, b) for a, b in links if not any(k in b for k in ("instagram.com", "tiktok.com", "youtube.com", "facebook.com", "x.com", "twitter.com", "spotify.com"))]
+            aff = [b for a, b in ext if AFFILIATE_HINTS.search(b)]
+            body = "; ".join(f"{a[:50]} <{b[:90]}>" for a, b in ext[:14])
+            ev.add("linkinbio", str(r.url), f"Link-in-bio page for @{h}", f"Outbound links: {body or 'none'}. Affiliate/tracking-style links: {aff[:5] or 'none'}.{extra}", None, u)
+            emit("lookup_done", source="linkinbio", query=u, n=len(ext), dt=round(now() - t, 3))
+        except Exception as e:
+            emit("lookup_error", source="linkinbio", query=u, error=str(e)[:100])
+    await asyncio.gather(*[one(u) for u in hosts])
+    return []
+
+
+BRAND_PATHS = ["/", "/pages/ambassadors", "/pages/partners", "/pages/about", "/pages/about-us", "/pages/creators", "/pages/affiliates", "/about", "/about-us", "/press", "/our-story", "/pages/our-story", "/pages/press"]
+
+
+async def brand_site(client, ev, post, brand, search_ids):
+    """Find the brand's own site from search results, fetch partner/ambassador/about pages, look for the creator; probe discount codes."""
+    t = now()
+    cand = [e for e in ev.items if e["id"] in (search_ids or []) and not blocked(e["url"])]
+    dom = None
+    for e in cand:
+        d = domain_of(e["url"])
+        key = re.sub(r"[^a-z0-9]", "", brand.lower())[:6]
+        if key and key in re.sub(r"[^a-z0-9]", "", d):
+            dom = d
+            break
+    if not dom:
+        emit("lookup_done", source="brand_site", query=brand, n=0, note="no official domain found", dt=round(now() - t, 3))
+        return
+    terms = name_terms(post)
+
+    async def one(path):
+        txt, r = await fetch_text(client, f"https://{dom}{path}", 3.5)
+        if not txt:
+            return
+        w = windows(txt, terms)
+        if w:
+            ev.add("brand_page", str(r.url), f"{brand} official site ({path}) mentions the creator", " ... ".join(w), None, dom + path)
+        elif path == "/":
+            ev.add("brand_page_checked", str(r.url), f"{brand} official site homepage fetched; creator not mentioned", f"Fetched {r.url}; no mention of {terms[0]}.", None, dom)
+    await asyncio.gather(*[one(pth) for pth in BRAND_PATHS])
+    emit("lookup_done", source="brand_site", query=brand, n=1, domain=dom, dt=round(now() - t, 3))
+    for c in post_codes(post)[:2]:
+        try:
+            r = await client.get(f"https://{dom}/discount/{c}", timeout=3.5, follow_redirects=True, headers={"User-Agent": UA_BROWSER})
+            ev.add("discount_probe", str(r.url), f"Discount-code probe {c} on {dom}", f"GET https://{dom}/discount/{c} -> HTTP {r.status_code}, final URL {r.url}, redirect hops {len(r.history)}. Set-cookie discount_code present: {'discount_code' in r.headers.get('set-cookie', '')}. A probe cannot show who is paid; a 200/redirect with a discount cookie only shows the code works on a Shopify-style store.", None, c)
+        except Exception as e:
+            emit("lookup_error", source="discount_probe", query=c, error=str(e)[:100])
+
+
+def post_codes(post):
+    return sorted({(r.get("code") or "") for r in sponsor_reads(post) if r.get("code")} | {c for c in local_signals(post)["codes"]})
+
+
+async def read_filings(client, ev, post, brand, limit=3):
+    """Open the SEC filings that matched creator AND brand together and keep text windows around the creator."""
+    t = now()
+    name = post.get("name") or post["handle"]
+    hits = [e for e in ev.items if e["kind"] == "sec_fulltext" and e.get("query") == f'{name}" "{brand}'][:limit]
+    terms = name_terms(post)[:2]
+
+    async def one(e):
+        try:
+            r = await client.get(e["url"], timeout=9, follow_redirects=True, headers={"User-Agent": UA_SEC})
+            txt = clean(re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", r.text[:3000000]))
+            w = windows(txt, terms, 300, 2)
+            if w:
+                ev.add("sec_filing_text", e["url"], e["title"] + " (contents read)", " ... ".join(w)[:900], e.get("date"), e.get("query"))
+        except Exception as ex:
+            emit("lookup_error", source="read_filings", query=e["url"][:80], error=str(ex)[:80])
+    await asyncio.gather(*[one(e) for e in hits])
+    emit("lookup_done", source="read_filings", query=brand, n=len(hits), dt=round(now() - t, 3))
+
+
+async def fetch_articles(client, ev, post, brand, ids, limit=5):
+    """Fetch full pages behind search hits (press releases, podcast pages, articles) and keep windows around creator/brand."""
+    t = now()
+    items = [e for e in ev.items if e["id"] in ids and not blocked(e["url"])]
+    seen, picks = set(), []
+    for e in sorted(items, key=lambda e: 0 if any(p in e["url"] for p in PRESS_DOMAINS) else 1):
+        if e["url"] not in seen:
+            seen.add(e["url"]); picks.append(e)
+    picks = picks[:limit]
+    terms_n, terms_b = name_terms(post)[:2], [brand]
+
+    async def one(e):
+        txt, r = await fetch_text(client, e["url"], 4.0)
+        if not txt:
+            return
+        both = [w for w in windows(txt, terms_b, 260, 6) if any(n.lower() in w.lower() for n in terms_n)]
+        w = both[:2] or (windows(txt, terms_n, 260, 1) if any(b.lower() in txt.lower() for b in terms_b) else [])
+        if w:
+            kind = "press_release" if any(p in e["url"] for p in PRESS_DOMAINS) else "fetched_article"
+            ev.add(kind, e["url"], e["title"], " ... ".join(w)[:700], e.get("date"), e.get("query"))
+    await asyncio.gather(*[one(e) for e in picks])
+    emit("lookup_done", source="fetch_articles", query=brand, n=len(picks), dt=round(now() - t, 3))
 
 # ---------------------------------------------------------------- LLM
 OLLAMA_MODEL = os.environ.get("REFRAME_OLLAMA_MODEL", "qwen3.5:9b")
@@ -387,13 +608,16 @@ async def synthesize(client, post, sig, brands, ev, tier, label):
 
 
 # ---------------------------------------------------------------- pipeline
-async def fast_path(post, deep=False, no_llm=False):
+async def fast_path(post, deep=False, no_llm=False, no_synth=False):
     global T0
     T0 = time.monotonic()
     EVENTS.clear()
     for k in COST: COST[k] = 0 if k != "usd" else 0.0
+    if os.environ.get("REFRAME_IGNORE_BRANDS"):
+        post = {k: v for k, v in post.items() if k != "brands"}
     name, handle = post.get("name") or post["handle"], post["handle"]
     sig = local_signals(post)
+    reads = sponsor_reads(post)
     ev = Evidence()
     instant = []
     for d in sig["disclosures"]:
@@ -402,69 +626,91 @@ async def fast_path(post, deep=False, no_llm=False):
                         "summary": f"The post itself carries a disclosure marker ({d}).", "evidence_ids": [eid], "status": "documented", "strength": "strong",
                         "relevant_to_post": True, "active_at_post_date": "yes", "sources": [{"url": f"https://www.instagram.com/{handle}/", "kind": "post_disclosure"}]})
         emit("finding", stage="local", id=instant[-1]["id"], relationship="paid_sponsorship")
-    async with httpx.AsyncClient(http2=False, limits=httpx.Limits(max_connections=40)) as client:
+    for r in reads:
+        ph = r["phrase"]
+        if r.get("code") or r["brand"] or "sponsor" in ph.lower() or "partner" in ph.lower() or "brought to you" in ph.lower() or "#ad" in ph.lower():
+            eid = ev.add("post_sponsor_read", f"https://www.instagram.com/{handle}/", f"Sponsor/offer language in @{handle}'s {r['field']}", f'The creator\'s own {r["field"]} contains: "{ph}"' + (f' (brand: {r["brand"]})' if r["brand"] else "") + (f' (code: {r["code"]})' if r.get("code") else ""), post.get("post_date"))
+            if eid and (r["brand"] or r.get("code")) and "thank" not in ph.lower() and "thanks" not in ph.lower():
+                instant.append({"id": f"S{len(instant)+1}", "relationship": "paid_sponsorship" if r["brand"] else "affiliate", "subject": name, "object": r["brand"] or "unnamed brand",
+                                "summary": f'The creator\'s own {r["field"]} reads: "{ph}"' + (f" (code {r['code']})" if r.get("code") else "") + ". Sponsor language in the post; the payment terms are not stated.",
+                                "evidence_ids": [eid], "status": "documented", "strength": "strong", "relevant_to_post": True, "active_at_post_date": "yes",
+                                "sources": [{"url": f"https://www.instagram.com/{handle}/", "kind": "post_sponsor_read"}]})
+                emit("finding", stage="local", id=instant[-1]["id"], relationship=instant[-1]["relationship"])
+    async with httpx.AsyncClient(http2=False, limits=httpx.Limits(max_connections=60)) as client:
         mention_terms = " ".join(sig["mentions"][:2])
-        hop1 = [
-            search(client, ev, f'"{name}" founder OR co-founder OR owner OR stake brand company', "creator_ventures"),
-            search(client, ev, f'"{name}" sponsorship OR "brand ambassador" OR "paid partnership" OR endorsement deal {mention_terms}', "creator_sponsors"),
-            search(client, ev, f'"{name}" SEC OR FTC settlement OR charged promoting undisclosed payment', "regulatory"),
-            wikipedia(client, ev, name, "creator_wiki"),
-            edgar(client, ev, name, "sec_fulltext"),
-        ] + [search(client, ev, f'"{c}" discount code', "discount_code", n=3) for c in sig["codes"][:2]] \
+        codes = post_codes(post)
+        sr = [search(client, ev, f'"{name}" founder OR co-founder OR owner OR stake brand company', "creator_ventures"),
+              search(client, ev, f'"{name}" sponsorship OR "brand ambassador" OR "paid partnership" OR endorsement deal {mention_terms}', "creator_sponsors"),
+              search(client, ev, f'"{name}" SEC OR FTC settlement OR charged promoting undisclosed payment', "regulatory")]
+        hop1 = sr + [wikipedia(client, ev, name, "creator_wiki"), edgar(client, ev, name, "sec_fulltext"), linkinbio(client, ev, post)] \
+          + [search(client, ev, f'"{c}" discount code', "discount_code", n=3) for c in codes[:2]] \
           + [resolve_url(client, ev, u, handle) for u in sig["urls"][:3]]
-        brands_task = asyncio.create_task(extract_brands(client, post, sig, no_llm))
+        brands_task = asyncio.create_task(extract_brands(client, post, sig, no_llm, reads))
         hop1_task = asyncio.gather(*hop1)
-
         brands = await brands_task
         emit("brands", brands=brands)
-        hop2 = []
-        for b in brands[:2]:
-            hop2 += [search(client, ev, f'"{name}" "{b}" owner OR founder OR investor OR partnership OR sponsored OR ambassador', "creator_brand"),
-                     search(client, ev, f'"{b}" parent company OR acquired OR investors OR owned by', "brand_ownership"),
-                     wikidata(client, ev, b, "brand_wikidata"),
-                     wikipedia(client, ev, f"{b} brand company", "brand_wiki", extra_terms=[b, name.split()[-1]])]
-        hop2_task = asyncio.gather(*hop2)
+
+        async def read_filings_later(client, ev, post, b):
+            await asyncio.sleep(0.9)
+            await read_filings(client, ev, post, b)
+
+        async def per_brand(b):
+            sid = lambda r: [i for i in r if i]
+            s_off, s_amb, s_pr, s_pod, s_cp, s_cb, s_own = await asyncio.gather(
+                search(client, ev, f'"{b}" official site', "brand_official", n=5),
+                search(client, ev, f'"{b}" brand ambassador OR partners OR creators "{name}"', "brand_partner", n=5),
+                search(client, ev, f'"{name}" "{b}" press release OR announces OR partnership OR investment', "press", n=5),
+                search(client, ev, f'"{name}" "{b}" sponsor promo code', "podcast_sponsor", n=5, brave=True),
+                search(client, ev, f'"{name}" "{b}" promo code OR discount code OR affiliate', "coupon", n=4),
+                search(client, ev, f'"{name}" "{b}" owner OR founder OR investor OR partnership OR sponsored OR ambassador', "creator_brand"),
+                search(client, ev, f'"{b}" parent company OR acquired OR investors OR owned by', "brand_ownership"),
+            )
+            await asyncio.gather(wikidata(client, ev, b, "brand_wikidata"), wikipedia(client, ev, f"{b} brand company", "brand_wiki", extra_terms=[b, name.split()[-1]]),
+                                 edgar(client, ev, f'{name}" "{b}', "sec_fulltext"),
+                                 brand_site(client, ev, post, b, sid(s_off)),
+                                 read_filings_later(client, ev, post, b),
+                                 fetch_articles(client, ev, post, b, set(sid(s_amb) + sid(s_pr) + sid(s_pod) + sid(s_cp) + sid(s_cb) + sid(s_own))))
+        hop2_task = asyncio.gather(*[per_brand(b) for b in brands[:2]])
         await hop1_task
         emit("hop1_done", evidence=len(ev.items))
-        early = None
-        if not no_llm:
-            early_task = asyncio.create_task(synthesize(client, post, sig, brands, ev, "early", "early"))
         await hop2_task
         emit("hop2_done", evidence=len(ev.items))
-        if no_llm:
-            final = {"findings": [], "explanation": "", "note": "no LLM key: lookup-only run"}
+        early = None
+        if no_llm or no_synth:
+            final = {"findings": [], "explanation": "", "note": "lookup-only run"}
         else:
-            early = await early_task
             final = await synthesize(client, post, sig, brands, ev, "synth", "final")
         emit("fast_done")
         deep_out = None
-        if deep and not no_llm:
+        if deep and not no_llm and not no_synth:
             deep_out = await deep_path(client, post, sig, brands, ev, final)
             emit("deep_done")
-    times = {"first_finding_any": next((e["t"] for e in EVENTS if e["event"] == "finding"), None),
-             "first_web_finding": next((e["t"] for e in EVENTS if e["event"] == "finding" and e.get("stage") != "local"), None),
+    times = {"first_local_finding": next((e["t"] for e in EVENTS if e["event"] == "finding"), None),
+             "first_evidence": min([e["t"] for e in EVENTS if e["event"] == "lookup_done" and e.get("n", 0) > 0] or [None]),
+             "brands_extracted": next((e["t"] for e in EVENTS if e["event"] == "brands"), None),
              "hop1_done": next((e["t"] for e in EVENTS if e["event"] == "hop1_done"), None),
              "hop2_done": next((e["t"] for e in EVENTS if e["event"] == "hop2_done"), None),
              "fast_done": next((e["t"] for e in EVENTS if e["event"] == "fast_done"), None),
              "deep_done": next((e["t"] for e in EVENTS if e["event"] == "deep_done"), None)}
-    return {"input": post, "signals": sig, "brands": brands, "disclosure_findings": instant,
+    return {"input": post, "signals": sig, "sponsor_reads": reads, "brands": brands, "disclosure_findings": instant,
             "early": early, "fast": final, "deep": deep_out, "timings_s": times, "cost": dict(COST),
-            "providers": {"search": os.environ.get("REFRAME_SEARCH") or ("tavily" if os.environ.get("TAVILY_API_KEY") else "exa" if os.environ.get("EXA_API_KEY") else "brave" if os.environ.get("BRAVE_API_KEY") else "bing_scrape"),
-                          "llm": llm_model("synth")}, "evidence": ev.items, "events": EVENTS[:]}
+            "providers": {"search": os.environ.get("REFRAME_SEARCH") or "bing_scrape", "llm": llm_model("extract")}, "evidence": ev.items, "events": EVENTS[:]}
 
 
-async def extract_brands(client, post, sig, no_llm):
+async def extract_brands(client, post, sig, no_llm, reads=()):
     if post.get("brands"):
         return post["brands"]
-    heur = [m for m in sig["mentions"]][:3]
+    heur = [r["brand"] for r in reads if r.get("brand")] + list(sig["mentions"])
     if no_llm:
-        return heur
+        return heur[:3]
     try:
-        r = await llm(client, EXTRACT_SYS, post_block(post, sig, "?"), tier="extract", max_tokens=300)
-        return [b for b in (r.get("brands") or []) if b][:3] or heur
+        r = await llm(client, EXTRACT_SYS2 if os.environ.get("REFRAME_LLM") == "ollama" else EXTRACT_SYS, post_block(post, sig, "?"), tier="extract", max_tokens=250)
+        got = [b for b in (r.get("brands") or []) if b]
+        emit("extraction", out=r)
+        return (got + [h for h in heur if h.lower() not in [g.lower() for g in got]])[:3]
     except Exception as e:
         emit("llm_error", tier="extract", error=str(e)[:200])
-        return heur
+        return heur[:3]
 
 
 async def deep_path(client, post, sig, brands, ev, fast):
@@ -489,7 +735,7 @@ def main():
     ap.add_argument("--handle"); ap.add_argument("--name"); ap.add_argument("--caption", default="")
     ap.add_argument("--transcript", default=""); ap.add_argument("--post-date", default=None)
     ap.add_argument("--json", help="input JSON file with handle/name/caption/transcript/post_date")
-    ap.add_argument("--deep", action="store_true"); ap.add_argument("--no-llm", action="store_true")
+    ap.add_argument("--deep", action="store_true"); ap.add_argument("--no-synth", action="store_true"); ap.add_argument("--no-llm", action="store_true")
     ap.add_argument("--out", help="write full result JSON here")
     ap.add_argument("--finalize", nargs=2, metavar=("RESULT_JSON", "FINDINGS_JSON"), help="validate agent-written findings against saved evidence (no network)")
     a = ap.parse_args()
@@ -502,7 +748,7 @@ def main():
                           "unverified_quotes": [f["id"] for f in out["findings"] if not f.get("quote_verified")]}))
         return
     post = json.load(open(a.json)) if a.json else {"handle": a.handle, "name": a.name, "caption": a.caption, "transcript": a.transcript, "post_date": a.post_date}
-    res = asyncio.run(fast_path(post, deep=a.deep, no_llm=a.no_llm))
+    res = asyncio.run(fast_path(post, deep=a.deep, no_llm=a.no_llm, no_synth=a.no_synth))
     if a.out:
         json.dump(res, open(a.out, "w"), indent=2)
     view = {k: res[k] for k in ("brands", "disclosure_findings", "timings_s", "cost", "providers")}

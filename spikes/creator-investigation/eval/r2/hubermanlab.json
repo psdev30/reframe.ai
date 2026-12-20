@@ -1,0 +1,779 @@
+{
+  "input": {
+    "handle": "hubermanlab",
+    "name": "Andrew Huberman",
+    "caption": "Morning routine: AG1, sunlight, cold exposure",
+    "transcript": "I take AG1 every morning for foundational nutrition, I've been doing this for years. Link in bio for a free year of vitamin D.",
+    "post_date": "2026-12-01",
+    "note": "SYNTHETIC post text written for the spike, not a scraped real post"
+  },
+  "signals": {
+    "disclosures": [],
+    "codes": [],
+    "urls": [],
+    "mentions": []
+  },
+  "sponsor_reads": [
+    {
+      "field": "transcript",
+      "phrase": "Link in bio",
+      "brand": null,
+      "code": null
+    }
+  ],
+  "brands": [
+    "AG1"
+  ],
+  "disclosure_findings": [],
+  "early": null,
+  "fast": {
+    "findings": [],
+    "explanation": "",
+    "note": "lookup-only run"
+  },
+  "deep": null,
+  "timings_s": {
+    "first_local_finding": null,
+    "first_evidence": 0.616,
+    "brands_extracted": 3.606,
+    "hop1_done": 3.606,
+    "hop2_done": 9.349,
+    "fast_done": 9.349,
+    "deep_done": null
+  },
+  "cost": {
+    "llm_in": 225,
+    "llm_out": 97,
+    "llm_calls": 1,
+    "search_calls": 10,
+    "usd": 0.00213
+  },
+  "providers": {
+    "search": "bing_scrape",
+    "llm": [
+      "ollama",
+      "qwen3.5:9b"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "creator_sponsors",
+      "url": "https://www.andrew.com/",
+      "title": "ANDREW \u00ae - An Amphenol Company | Future-Proof Wireless Networks",
+      "text": "ANDREW \u00ae equips mobile network operators and enterprises with the essential capabilities to enhance outdoor networks and \u2026 Read more",
+      "date": null,
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.616,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Andrew",
+      "title": "Andrew - Wikipedia",
+      "text": "Andrew is the English form from the Old French name Andreu[1] / Andrieu (now French surnames), themselves from Latin Andreas, \u2026 Read more",
+      "date": null,
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.616,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "creator_sponsors",
+      "url": "https://en.m.wikipedia.org/wiki/Andrew_Mountbatten-Windsor",
+      "title": "Andrew Mountbatten-Windsor - Wikipedia",
+      "text": "Andrew Albert Christian Edward Mountbatten-Windsor (born 19 February 1960), formerly Prince Andrew, Duke of York, is the third \u2026 Read more",
+      "date": null,
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.616,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "creator_sponsors",
+      "url": "https://www.hellomagazine.com/tags/prince-andrew/",
+      "title": "Andrew Mountbatten -Windsor - Latest News and Photos - HELLO!",
+      "text": "6 days ago \u00b7 The couple divorced in 1996 but remain on cordial terms. Andrew stepped back from royal duties in 2019 following \u2026 Read more",
+      "date": null,
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.616,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "coupon",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "creator_sponsors",
+      "url": "https://www.andrew.com/products/",
+      "title": "Products - andrew .com",
+      "text": "Explore ANDREW\u00ae products for outdoor and indoor wireless networks, including antennas, cables, connectivity, and infrastructure \u2026 Read more",
+      "date": null,
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "t": 0.616,
+      "also": [
+        "creator_ventures",
+        "regulatory",
+        "creator_brand",
+        "press",
+        "podcast_sponsor"
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "linkinbio",
+      "url": "https://beacons.ai/hubermanlab",
+      "title": "Link-in-bio page for @hubermanlab",
+      "text": "Outbound links: ; ; ; ; ; ; ; ; ; ; ; ; ; . Affiliate/tracking-style links: none. Page title: Beacons",
+      "date": null,
+      "query": "https://beacons.ai/hubermanlab",
+      "t": 1.001
+    },
+    {
+      "id": "E7",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Andrew_Huberman",
+      "title": "Wikipedia: Andrew Huberman",
+      "text": "Andrew David Huberman (born September 26, 1975) is an American neuroscientist, author, and podcaster. He is an associate professor of neurobiology and ophthalmology at the Stanford University School of Medicine. He has been the host of the health and science-focused podcast Huberman Lab since 2021, and has a Google H-index of 46 with over 14,742 citations. Huberman has drawn criticism from scientists for promoting dietary supplements and for making poorly evidenced health claims.",
+      "date": "2026-12-19",
+      "query": "Andrew Huberman",
+      "t": 1.391
+    },
+    {
+      "id": "E8",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Andrew_Huberman",
+      "title": "Wikipedia: Andrew Huberman",
+      "text": "As a child, Huberman was involved in athletics, including soccer and swimming. His parents divorced when he was 12 years old. After his parents' divorce, he withdrew from academics, developed an interest in skateboarding, and considered a career as a firefighter. He attended Gunn High School. After developing interests in therapy and biopsychology, he attended Foothill College.",
+      "date": "2026-12-19",
+      "query": "Andrew Huberman",
+      "t": 1.391
+    },
+    {
+      "id": "E9",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Andrew_Huberman",
+      "title": "Wikipedia: Andrew Huberman",
+      "text": "In 2016, Huberman was the senior author of a mouse study investigating optic-nerve regeneration using high-contrast visual stimulation combined with gene therapy. The researchers reported retinal-axon regrowth and partial recovery of some visual behaviors, but the approach was not ready for use in humans. The lab also researched non-pharmacological interventions for anxiety disorders, including VR exposure to controlled stressors and breathing techniques.",
+      "date": "2026-12-19",
+      "query": "Andrew Huberman",
+      "t": 1.391
+    },
+    {
+      "id": "E10",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Andrew_Huberman",
+      "title": "Wikipedia: Andrew Huberman",
+      "text": "In 2021, Huberman launched the Huberman Lab podcast. In the same year, Huberman and Mohr co-founded Scicomm Media to produce science-related content. By 2023, a portion of the net proceeds from Huberman Lab's paid subscriptions was being donated to scientific research. In 2024, Columbia University reported that the podcast had given its eating-disorders center $100,000 to support research. As of 2023, the podcast had become the third most popular podcast in the US on Spotify platforms and the most followed show on Apple Podcasts. In 2023, GQ magazine called it \"one of the most listened to shows in the world.\" His YouTube channel has 7.5 million subscribers and his Instagram account has 7.4 million. In 2025, The Huberman Lab podcast won the 'Best Wellness & Fitness Podcast' award at the iHeartPodcast Awards. In 2026, Huberman Lab surpassed 250 million plays on Spotify. In Spotify's 2026 year-end rankings, Huberman Lab ranked fifth among podcasts globally and ninth in the United States.",
+      "date": "2026-12-19",
+      "query": "Andrew Huberman",
+      "t": 1.391
+    },
+    {
+      "id": "E11",
+      "kind": "creator_wiki",
+      "url": "https://en.wikipedia.org/wiki/Andrew_Huberman",
+      "title": "Wikipedia: Andrew Huberman",
+      "text": "Jonathan Jarry from the Office for Science and Society has questioned Huberman's promotion of \"poorly regulated\" dietary supplements. According to Jarry, The Huberman Lab podcast has been sponsored by \"companies offering questionable products from the perspective of science-based medicine\", including AG1 (formerly Athletic Greens). Joseph Zundell, a cancer biologist, trusts Huberman's expertise in neuroscience but also criticized him for extrapolating animal research for human use without appropriate scientific justification and straying from his area of expertise. These criticisms were echoed by New York Magazine, which also stated that Huberman often \"posits certainty where there is ambiguity\". Neuroscientist David Berson, who has known Huberman since his postdoctoral research and has been a guest on his podcast, says that Huberman's research is respected among neuroscientists and described his podcast as \"a fabulous service for the world\" and a way to \"open the doors\" to the world of science. However, Berson also noted that the research community did not always approve of Huberman's monetization of his podcast through sponsors and partnerships. His promotion of unregulated health supplements has been particularly controversial, as these products often have little scientific evidence supporting their effectiveness. In a 2024 article, biomedical scientist Andrea Love contended Huberman\u2019s podcast frequently makes pseudoscientific claims that appear scientific but lack evidenc",
+      "date": "2026-12-19",
+      "query": "Andrew Huberman",
+      "t": 1.391
+    },
+    {
+      "id": "E12",
+      "kind": "brand_official",
+      "url": "https://drinkag1.com/onepowerfulscoop",
+      "title": "Greens Powder in One Powerful Scoop | AG1",
+      "text": "If you're looking for a probiotic, greens powder, and multivitamin all in one you've found it in one scoop.",
+      "date": null,
+      "query": "\"AG1\" official site",
+      "t": 3.735,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E13",
+      "kind": "brand_official",
+      "url": "https://drinkag1.com/",
+      "title": "AG1 Official | More Than A Greens Powder | Best Price",
+      "text": "Rated one of the best greens powder for a reason. Support your daily nutrition and sleep with AG1 and AGZ\u2014science-backed \u2026",
+      "date": null,
+      "query": "\"AG1\" official site",
+      "t": 3.735,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E14",
+      "kind": "brand_official",
+      "url": "https://www.costco.com/p/-/ag1-daily-foundational-nutrition-40-count/4000349261",
+      "title": "AG1 Daily Foundational Nutrition, 40-count | Costco",
+      "text": "AG1 Daily Foundational Nutrition, 40-count, Daily Foundational Nutrition, Vitamins, Minerals, and Probiotics, Superfoods and \u2026",
+      "date": null,
+      "query": "\"AG1\" official site",
+      "t": 3.735,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E15",
+      "kind": "brand_official",
+      "url": "https://www.forbes.com/health/supplements/ag1-review/",
+      "title": "AG1 Review: Is It Worth Using? \u2013 Forbes Health",
+      "text": "Dec 18, 2025 \u00b7 AG1 is a daily greens powder designed to serve as your daily multivitamin, probiotic and other supplements, \u2026",
+      "date": null,
+      "query": "\"AG1\" official site",
+      "t": 3.735,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E16",
+      "kind": "brand_official",
+      "url": "https://www.amazon.com/stores/AG1/page/54FF2217-CCE7-4E18-98D4-245C03FB1EA7",
+      "title": "Amazon.com: AG1",
+      "text": "AG1 RESEARCH-BACKED DAILY HEALTH SUPPLEMENT: AG1 is a research-backed daily health supplement that combines a \u2026",
+      "date": null,
+      "query": "\"AG1\" official site",
+      "t": 3.736,
+      "also": [
+        "brand_partner",
+        "brand_ownership"
+      ]
+    },
+    {
+      "id": "E17",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+      "title": "Wikipedia: AG1 (company)",
+      "text": "AG1, formerly known as Athletic Greens, is an American company whose best known product is a brand of a daily health supplement in powder form of the same name. The company was founded in 2010 by Chris Ashenden, a former New Zealand police officer. The product is advertised as a green powder that combines multiple supplements to meet a consumer's nutritional needs. It heavily relies on influencer marketing, particularly on podcasts. Its usefulness as a dietary supplement has been subject of criticism, with critics questioning the company\u2019s claims regarding the product's effectiveness, and high price.",
+      "date": "2026-12-12",
+      "query": "AG1 brand company",
+      "t": 4.555
+    },
+    {
+      "id": "E18",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+      "title": "Wikipedia: AG1 (company)",
+      "text": "In December 2021, Athletic Greens hired Kat Cole, former president and COO of Focus Brands as its President and COO and rebranded as AG1. The company reported a revenue growth from US$160 million in 2021 to roughly US$600 million in 2024.",
+      "date": "2026-12-12",
+      "query": "AG1 brand company",
+      "t": 4.555
+    },
+    {
+      "id": "E19",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+      "title": "Wikipedia: AG1 (company)",
+      "text": "AG1 uses influencer marketing to promote its supplements. In particular, the company has focused heavily on podcast advertising. It uses affiliate marketing to give content creators a cut of sales referred by them. Tim Ferriss was one of the first podcasters to promote the product and later became an investor in the company. The product has been popular on TikTok and has had celebrity investors including Hugh Jackman, Cindy Crawford and Lewis Hamilton.",
+      "date": "2026-12-12",
+      "query": "AG1 brand company",
+      "t": 4.555
+    },
+    {
+      "id": "E20",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+      "title": "Wikipedia: AG1 (company)",
+      "text": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman. As of January 2025, the company is valued at US$1.2 billion.",
+      "date": "2026-12-12",
+      "query": "AG1 brand company",
+      "t": 4.555
+    },
+    {
+      "id": "E21",
+      "kind": "brand_wiki",
+      "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+      "title": "Wikipedia: AG1 (company)",
+      "text": "According to Jonathan Jarry of McGill University, the AG1 blend is backed by very little scientific support and has a high cost (around $79 USD per month in 2024) relative to any likely benefit offered.",
+      "date": "2026-12-12",
+      "query": "AG1 brand company",
+      "t": 4.555
+    }
+  ],
+  "events": [
+    {
+      "t": 0.616,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.571
+    },
+    {
+      "t": 0.616,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 0,
+      "dt": 0.571
+    },
+    {
+      "t": 0.616,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" sponsorship OR \"brand ambassador\" OR \"paid partnership\" OR endorsement deal ",
+      "n": 5,
+      "dt": 0.571
+    },
+    {
+      "t": 0.629,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Andrew Huberman",
+      "n": 0,
+      "dt": 0.584
+    },
+    {
+      "t": 1.001,
+      "event": "lookup_done",
+      "source": "linkinbio",
+      "query": "https://beacons.ai/hubermanlab",
+      "n": 40,
+      "dt": 0.954
+    },
+    {
+      "t": 1.028,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.983
+    },
+    {
+      "t": 1.028,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Andrew Huberman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 0,
+      "dt": 0.983
+    },
+    {
+      "t": 1.028,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" founder OR co-founder OR owner OR stake brand company",
+      "n": 5,
+      "dt": 0.983
+    },
+    {
+      "t": 1.249,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.204
+    },
+    {
+      "t": 1.249,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Andrew Huberman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 0,
+      "dt": 1.204
+    },
+    {
+      "t": 1.249,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" SEC OR FTC settlement OR charged promoting undisclosed payment",
+      "n": 5,
+      "dt": 1.204
+    },
+    {
+      "t": 1.391,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "Andrew Huberman",
+      "n": 5,
+      "dt": 1.346
+    },
+    {
+      "t": 3.605,
+      "event": "ollama_timing",
+      "tier": "extract",
+      "load_s": 0.001000791,
+      "prompt_s": 0.755352708,
+      "gen_s": 2.791817167
+    },
+    {
+      "t": 3.605,
+      "event": "llm_done",
+      "tier": "extract",
+      "model": "qwen3.5:9b",
+      "dt": 3.567,
+      "tin": 225,
+      "tout": 97
+    },
+    {
+      "t": 3.606,
+      "event": "extraction",
+      "out": {
+        "speaker": "Andrew Huberman",
+        "brands": [
+          "AG1"
+        ],
+        "claims": [
+          "foundational nutrition",
+          "free year of vitamin D"
+        ],
+        "lookup_terms": [
+          "Andrew Huberman AG1",
+          "Andrew Huberman morning routine"
+        ],
+        "self_disclosure": false,
+        "discount_codes": []
+      }
+    },
+    {
+      "t": 3.606,
+      "event": "brands",
+      "brands": [
+        "AG1"
+      ]
+    },
+    {
+      "t": 3.606,
+      "event": "hop1_done",
+      "evidence": 11
+    },
+    {
+      "t": 3.735,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"AG1\" official site",
+      "n": 5,
+      "dt": 0.129
+    },
+    {
+      "t": 3.735,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"AG1\" official site",
+      "n": 0,
+      "dt": 0.129
+    },
+    {
+      "t": 3.736,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"AG1\" official site",
+      "n": 5,
+      "dt": 0.13
+    },
+    {
+      "t": 3.757,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.151
+    },
+    {
+      "t": 3.757,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" promo code OR discount code OR affiliate",
+      "n": 0,
+      "dt": 0.151
+    },
+    {
+      "t": 3.757,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" promo code OR discount code OR affiliate",
+      "n": 4,
+      "dt": 0.151
+    },
+    {
+      "t": 3.834,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"AG1\" brand ambassador OR partners OR creators \"Andrew Huberman\"",
+      "n": 5,
+      "dt": 0.228
+    },
+    {
+      "t": 3.834,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"AG1\" brand ambassador OR partners OR creators \"Andrew Huberman\"",
+      "n": 0,
+      "dt": 0.228
+    },
+    {
+      "t": 3.834,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"AG1\" brand ambassador OR partners OR creators \"Andrew Huberman\"",
+      "n": 5,
+      "dt": 0.228
+    },
+    {
+      "t": 3.967,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.361
+    },
+    {
+      "t": 3.967,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 0,
+      "dt": 0.361
+    },
+    {
+      "t": 3.967,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" owner OR founder OR investor OR partnership OR sponsored OR ambassador",
+      "n": 5,
+      "dt": 0.361
+    },
+    {
+      "t": 4.016,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.41
+    },
+    {
+      "t": 4.016,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" press release OR announces OR partnership OR investment",
+      "n": 0,
+      "dt": 0.41
+    },
+    {
+      "t": 4.016,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" press release OR announces OR partnership OR investment",
+      "n": 5,
+      "dt": 0.41
+    },
+    {
+      "t": 4.037,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"AG1\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.431
+    },
+    {
+      "t": 4.037,
+      "event": "lookup_done",
+      "source": "brave_scrape",
+      "query": "\"AG1\" parent company OR acquired OR investors OR owned by",
+      "n": 0,
+      "dt": 0.431
+    },
+    {
+      "t": 4.037,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"AG1\" parent company OR acquired OR investors OR owned by",
+      "n": 5,
+      "dt": 0.431
+    },
+    {
+      "t": 4.28,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" sponsor promo code",
+      "n": 5,
+      "dt": 0.674
+    },
+    {
+      "t": 4.28,
+      "event": "lookup_error",
+      "source": "brave",
+      "query": "\"Andrew Huberman\" \"AG1\" sponsor promo code",
+      "error": "brave 429 rate limited"
+    },
+    {
+      "t": 4.28,
+      "event": "lookup_done",
+      "source": "bing_scrape",
+      "query": "\"Andrew Huberman\" \"AG1\" sponsor promo code",
+      "n": 5,
+      "dt": 0.674
+    },
+    {
+      "t": 4.457,
+      "event": "lookup_done",
+      "source": "edgar",
+      "query": "Andrew Huberman\" \"AG1",
+      "n": 0,
+      "dt": 0.174
+    },
+    {
+      "t": 4.555,
+      "event": "lookup_done",
+      "source": "wikipedia",
+      "query": "AG1 brand company",
+      "n": 5,
+      "dt": 0.273
+    },
+    {
+      "t": 5.384,
+      "event": "lookup_done",
+      "source": "wikidata",
+      "query": "AG1",
+      "n": 0,
+      "dt": 1.104
+    },
+    {
+      "t": 6.021,
+      "event": "lookup_done",
+      "source": "brand_site",
+      "query": "AG1",
+      "n": 1,
+      "domain": "drinkag1.com",
+      "dt": 1.737
+    },
+    {
+      "t": 9.349,
+      "event": "lookup_done",
+      "source": "fetch_articles",
+      "query": "AG1",
+      "n": 5,
+      "dt": 5.065
+    },
+    {
+      "t": 9.349,
+      "event": "hop2_done",
+      "evidence": 21
+    },
+    {
+      "t": 9.349,
+      "event": "fast_done"
+    }
+  ],
+  "agent_synthesis": {
+    "findings": [
+      {
+        "id": "F1",
+        "relationship": "paid_sponsorship",
+        "subject": "Huberman Lab podcast",
+        "object": "AG1",
+        "summary": "Wikipedia, citing Jonathan Jarry, says the Huberman Lab podcast has been sponsored by companies including AG1 (formerly Athletic Greens).",
+        "evidence_ids": [
+          "E11"
+        ],
+        "evidence_quote": "The Huberman Lab podcast has been sponsored by",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-19"
+        },
+        "entities": [
+          "Huberman Lab podcast",
+          "AG1"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Andrew_Huberman",
+            "title": "Wikipedia: Andrew Huberman",
+            "date": "2026-12-19",
+            "kind": "creator_wiki"
+          }
+        ]
+      },
+      {
+        "id": "F2",
+        "relationship": "endorsement_deal",
+        "subject": "Andrew Huberman",
+        "object": "AG1",
+        "summary": "Wikipedia's AG1 article says AG1 has partnered with Andrew Huberman, and that AG1 uses affiliate marketing to give content creators a cut of referred sales.",
+        "evidence_ids": [
+          "E20",
+          "E19"
+        ],
+        "evidence_quote": "AG1 has partnered with Ripper GC of the LIV Golf League, Andrew Huberman, Joe Rogan, and Lex Fridman.",
+        "status": "documented",
+        "strength": "moderate",
+        "relevant_to_post": true,
+        "active_at_post_date": "unknown",
+        "dates": {
+          "start": null,
+          "end": null,
+          "as_of": "2026-12-12"
+        },
+        "entities": [
+          "Andrew Huberman",
+          "AG1"
+        ],
+        "supports": [],
+        "quote_verified": true,
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+            "title": "Wikipedia: AG1 (company)",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/AG1_(company)",
+            "title": "Wikipedia: AG1 (company)",
+            "date": "2026-12-12",
+            "kind": "brand_wiki"
+          }
+        ]
+      }
+    ],
+    "dropped": [],
+    "explanation": "Wikipedia says the Huberman Lab podcast has been sponsored by companies including AG1 [F1]. Wikipedia's AG1 article lists Andrew Huberman among AG1's partners [F2]. The retrieved sources do not state the terms or dates of that partnership [F2].",
+    "not_found": "Retrieved sources did not document payment terms, dates, or whether Huberman receives affiliate payments from AG1.",
+    "explanation_checks": {
+      "unknown_citations": [],
+      "uncited_sentences": []
+    }
+  }
+}

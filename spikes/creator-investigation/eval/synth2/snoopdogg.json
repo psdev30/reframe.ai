@@ -1,0 +1,10 @@
+{
+ "findings": [],
+ "explanation": "",
+ "not_found": "Searches, link-in-bio pages, and the brand-site check turned up no documented tie to Solo Stove; two Solo Brands 10-K filings mention both \"Snoop Dogg\" and \"Solo Stove\" but were full-text matches only, with contents unread, so they do not establish a relationship.",
+ "tie_to_post_brand": {
+  "level": "none",
+  "finding_ids": [],
+  "evidence_kinds": []
+ }
+}
