@@ -18,7 +18,7 @@ import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from llm import (
     LLMProvider,
@@ -194,12 +194,17 @@ def _llm_synthesize(
         for r in raw.get("receipts", [])
         if isinstance(r, dict)
     ]
+    raw_level = int(raw.get("level", 0))
+    level = max(0, min(3, raw_level))
+    valid_categories = set(get_args(TieCategory))
+    raw_cat = str(raw.get("tie_category", "none") or "none")
+    tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
     verdict = Stage2Verdict(
-        level=int(raw.get("level", 0)),
+        level=level,
         badge=raw.get("badge"),
         takeaway=str(raw.get("takeaway", "")),
         receipts=receipts,
-        tie_category=raw.get("tie_category", "none"),
+        tie_category=tie_category,
         gate2_relevant=bool(raw.get("gate2_relevant", False)),
         identity_resolved=bool(raw.get("identity_resolved", reg_bundle.get("identity_resolved", False))),
     )

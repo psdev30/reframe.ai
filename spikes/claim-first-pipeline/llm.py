@@ -200,7 +200,7 @@ def call_llm_json(
         api_key = get_groq_api_key()
         if not api_key:
             raise RuntimeError("GROQ_API_KEY is not set; required for llm_provider='groq'.")
-        max_tokens = 512 if stage == "stage1" else 1200
+        max_tokens = 1024 if stage == "stage1" else 2048
         payload = build_groq_payload(
             model=chosen_model,
             system_prompt=system_prompt,

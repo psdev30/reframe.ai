@@ -34,11 +34,15 @@ def _format_markdown_report(
     cc_window: float,
     rows: list[dict[str, Any]],
     summary: dict[str, Any],
+    llm_label: str = "",
+    use_cache: bool = True,
 ) -> str:
     lines = [
         f"# Claim-First Pipeline Eval Results (`--mode {mode}`, `--search-provider {search_provider}`, `cc_window={cc_window:.1f}s`)",
         "",
         f"**Run date:** {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}  ",
+        f"**LLM:** {llm_label or ('offline (deterministic)' if mode == 'offline' else 'live')}  ",
+        f"**Cache:** {'enabled' if use_cache else 'disabled (cold)'}  ",
         f"**Cases evaluated:** {summary['total_cases']}",
         "",
         "## Headline Metrics",
@@ -301,7 +305,20 @@ def main() -> int:
         "source_counts": source_counts,
     }
 
-    report = _format_markdown_report(args.mode, args.search_provider, args.cc_window, rows, summary)
+    llm_label = (
+        f"{args.llm_provider} (stage1={stage1_model}, stage2={stage2_model})"
+        if args.mode == "live"
+        else "offline (deterministic)"
+    )
+    report = _format_markdown_report(
+        args.mode,
+        args.search_provider,
+        args.cc_window,
+        rows,
+        summary,
+        llm_label=llm_label,
+        use_cache=not args.no_cache,
+    )
     out_path = Path(args.out) if args.out else (HERE / f"results-{args.mode}.md")
     out_path.write_text(report, encoding="utf-8")
 
