@@ -1,30 +1,38 @@
 """Stage 0 deterministic fast-path and Stage 1 on-device claim triage.
 
-Supports two modes:
+Supports:
 - `heuristic`: lightweight deterministic classifier (0 ms, $0 spend) that
   simulates on-device Gate 1 triage without sending raw transcripts anywhere.
-- `gemini`: small-model classification via Gemini 3.5 Flash-Lite free tier
-  (requires `GEMINI_API_KEY`; no billing card needed). Output is sanitized so
-  verbatim transcript phrases never leak into `claim_query`.
+- `llm` (or `groq` / `gemini`): calls pluggable LLM via `llm.py`
+  (`openai/gpt-oss-20b` on Groq Free Tier by default; `gemini-3.5-flash-lite`
+  on Gemini). Output is sanitized so verbatim transcript phrases never leak
+  into `claim_query`.
 """
 
 from __future__ import annotations
 
-import json
-import os
 import re
 import time
-import urllib.error
-import urllib.request
-from typing import Any, Literal
+from typing import Literal
 
+from llm import (
+    LLMProvider,
+    build_gemini_stage1_payload,
+    call_llm_json,
+    default_model_for,
+    extract_gemini_text,
+)
 from schemas import DomainType, ReelCaptureInput, Stage1TriageOutput
 
-DEFAULT_STAGE1_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_STAGE1_MODEL = default_model_for("groq", "stage1")
 
-
-def _gemini_endpoint(model: str) -> str:
-    return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+__all__ = [
+    "DEFAULT_STAGE1_MODEL",
+    "build_gemini_stage1_payload",
+    "extract_gemini_text",
+    "normalize_handle",
+    "run_stage1",
+]
 
 _BRAND_STOP_WORDS = {
     "for",
@@ -294,42 +302,19 @@ def _sanitize_gemini_query(raw_query: str, source_text: str, domain: DomainType,
     return cleaned
 
 
-def build_gemini_stage1_payload(prompt: str, thinking_level: str = "MINIMAL") -> dict[str, Any]:
-    """Build Gemini 3.5+ Stage 1 payload (no deprecated temperature param)."""
-    return {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "maxOutputTokens": 512,
-            "thinkingConfig": {"thinkingLevel": thinking_level},
-        },
-    }
-
-
-def extract_gemini_text(payload: dict[str, Any]) -> str:
-    """Extract final response text, skipping internal thought summary parts."""
-    parts = payload["candidates"][0]["content"]["parts"]
-    text_parts = [
-        str(p.get("text", ""))
-        for p in parts
-        if isinstance(p, dict) and not p.get("thought", False) and "text" in p
-    ]
-    return "".join(text_parts).strip()
-
-
-def _call_gemini_stage1(
+def _call_llm_stage1(
     handle: str,
     display_name: str,
     caption_line_1: str,
     early_text: str,
-    model: str = DEFAULT_STAGE1_MODEL,
+    provider: LLMProvider = "groq",
+    model: str | None = None,
 ) -> dict:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not set; required for Stage 1 mode='gemini'.")
-
-    prompt = (
-        "You are Reframe's fast on-device Reel triage classifier.\n"
+    system_prompt = (
+        "You are Reframe's fast on-device Reel triage classifier. "
+        "Return strict JSON only."
+    )
+    user_prompt = (
         "Decide whether this Instagram Reel is actually making a factual/health/finance/"
         "political/policy claim, taking a stance, framing news, or pitching a product/service.\n"
         "Pure entertainment, comedy, skits, office jokes, sports play-by-play, music, or "
@@ -345,33 +330,21 @@ def _call_gemini_stage1(
         '"finance_crypto"|"product_promo"|"corporate_tech"|"sports_entertainment"|'
         '"general_claim"|"none", "claim_query": str, "mentioned_entities": [str]}'
     )
-    body = json.dumps(build_gemini_stage1_payload(prompt)).encode("utf-8")
-
-    req = urllib.request.Request(
-        _gemini_endpoint(model),
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
-            "User-Agent": "ReframeSpike/0.1 (contact@reframe.ai)",
-        },
-        method="POST",
+    return call_llm_json(
+        provider=provider,
+        model=model,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        stage="stage1",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=10.0) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"Gemini Stage 1 ({model}) HTTP {exc.code}: {detail}") from exc
-
-    return json.loads(extract_gemini_text(payload))
 
 
 def run_stage1(
     reel: ReelCaptureInput,
-    mode: Literal["heuristic", "gemini"] = "heuristic",
+    mode: Literal["heuristic", "llm", "groq", "gemini"] = "heuristic",
     cc_window_sec: float = 5.0,
-    model: str = DEFAULT_STAGE1_MODEL,
+    llm_provider: LLMProvider = "groq",
+    model: str | None = None,
 ) -> Stage1TriageOutput:
     """Run Stage 0 deterministic fast-path followed by Stage 1 Gate 1 triage."""
     t0 = time.perf_counter()
@@ -474,8 +447,16 @@ def run_stage1(
     trigger_time = early_chunks[-1].t_sec if early_chunks else 0.0
 
     # Stage 1 classifier
-    if mode == "gemini":
-        data = _call_gemini_stage1(handle, reel.display_name, caption, early_cc_text, model=model)
+    if mode in {"llm", "groq", "gemini"}:
+        provider: LLMProvider = llm_provider if mode == "llm" else mode  # type: ignore[assignment]
+        data = _call_llm_stage1(
+            handle,
+            reel.display_name,
+            caption,
+            early_cc_text,
+            provider=provider,
+            model=model,
+        )
         entities = [str(e).strip() for e in data.get("mentioned_entities", []) if str(e).strip()][:5]
         raw_domain = str(data.get("domain", "none"))
         allowed_domains = set(_DOMAIN_LABELS.keys())

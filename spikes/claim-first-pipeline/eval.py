@@ -14,9 +14,10 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+from llm import default_model_for
 from schemas import ReelCaptureInput
-from stage1 import DEFAULT_STAGE1_MODEL, run_stage1
-from stage2 import DEFAULT_STAGE2_MODEL, run_stage2_with_meta
+from stage1 import run_stage1
+from stage2 import run_stage2_with_meta
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -56,6 +57,7 @@ def _format_markdown_report(
         f"| `stage1_ms` (p50 / p95) | {summary['stage1_p50']} ms / {summary['stage1_p95']} ms |",
         f"| `registries_ms` (Stage 2 network cases, p50 / p95) | {summary['reg_p50']} ms / {summary['reg_p95']} ms |",
         f"| `web_search_ms` (Stage 2 network cases, p50 / p95) | {summary['search_p50']} ms / {summary['search_p95']} ms |",
+        f"| `synth_ms` (Stage 2 network cases, p50 / p95) | {summary['synth_p50']} ms / {summary['synth_p95']} ms |",
         f"| `first_signal_ms` (Stage 2 network cases, p50 / p95) | {summary['first_p50']} ms / {summary['first_p95']} ms |",
         f"| `total_ms` (all cases, p50 / p95) | {summary['total_p50']} ms / {summary['total_p95']} ms |",
         "",
@@ -90,6 +92,21 @@ def _format_markdown_report(
             f"`{r['trigger_reason']}` | {exp_band}/L{r['level']} | {badge} | {reg_compact} | {r['total_ms']:.0f} | {val_str} |"
         )
 
+    notable = [r for r in rows if r["level"] > 0 or r["exp_g1"] != r["got_g1"] or r["validation_errors"]]
+    if notable:
+        lines.extend(["", "## Findings & Receipts", ""])
+        for r in notable:
+            badge_str = f"`{r['badge']}`" if r["badge"] else "*(silent)*"
+            lines.append(f"- **`{r['reel_id']}` (`@{r['handle']}` · L{r['level']} · {badge_str} · `stage1={r['stage1_ms']:.0f}ms` / `total={r['total_ms']:.0f}ms`):**")
+            if r["claim_query"]:
+                lines.append(f"  - *Claim query:* `{r['claim_query']}`")
+            if r["takeaway"]:
+                lines.append(f"  - *Takeaway:* {r['takeaway']}")
+            if r["validation_errors"]:
+                lines.append(f"  - *Validator errors:* `{'; '.join(r['validation_errors'])}`")
+            for rcpt in r["receipts"]:
+                lines.append(f"  - *Receipt:* [{rcpt['title']}]({rcpt['url']}) ({rcpt['date']})")
+
     return "\n".join(lines) + "\n"
 
 
@@ -107,9 +124,10 @@ def _has_cc_leak(cc_texts: list[str], serialized_triage: str) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate Reframe Claim-First Two-Stage Pipeline.")
     parser.add_argument("--mode", choices=["offline", "live"], default="offline")
-    parser.add_argument("--stage1-mode", choices=["heuristic", "gemini"], default=None)
-    parser.add_argument("--stage1-model", type=str, default=DEFAULT_STAGE1_MODEL)
-    parser.add_argument("--stage2-model", type=str, default=DEFAULT_STAGE2_MODEL)
+    parser.add_argument("--llm-provider", choices=["groq", "gemini"], default="groq")
+    parser.add_argument("--stage1-mode", choices=["heuristic", "llm", "groq", "gemini"], default=None)
+    parser.add_argument("--stage1-model", type=str, default=None)
+    parser.add_argument("--stage2-model", type=str, default=None)
     parser.add_argument(
         "--search-provider",
         choices=["free", "serper", "perplexity", "exa", "none"],
@@ -122,7 +140,9 @@ def main() -> int:
     parser.add_argument("--out", type=str, default=None)
     args = parser.parse_args()
 
-    stage1_mode = args.stage1_mode or ("gemini" if args.mode == "live" else "heuristic")
+    stage1_mode = args.stage1_mode or ("llm" if args.mode == "live" else "heuristic")
+    stage1_model = args.stage1_model or default_model_for(args.llm_provider, "stage1")
+    stage2_model = args.stage2_model or default_model_for(args.llm_provider, "stage2")
     raw_items = json.loads(Path(args.dataset).read_text(encoding="utf-8"))
     if args.limit > 0:
         raw_items = raw_items[: args.limit]
@@ -139,6 +159,7 @@ def main() -> int:
     stage1_latencies: list[float] = []
     reg_latencies: list[float] = []
     search_latencies: list[float] = []
+    synth_latencies: list[float] = []
     first_latencies: list[float] = []
     total_latencies: list[float] = []
 
@@ -146,9 +167,9 @@ def main() -> int:
     source_counts: dict[str, dict[str, int]] = {s: {} for s in source_names}
 
     print(
-        f"Running {len(raw_items)} Reels | mode={args.mode} | stage1={stage1_mode} ({args.stage1_model}) "
-        f"| stage2={args.stage2_model} | search={args.search_provider} "
-        f"| cc_window={args.cc_window:.1f}s | cache={not args.no_cache}"
+        f"Running {len(raw_items)} Reels | mode={args.mode} | llm={args.llm_provider} "
+        f"| stage1={stage1_mode} ({stage1_model}) | stage2={stage2_model} "
+        f"| search={args.search_provider} | cc_window={args.cc_window:.1f}s | cache={not args.no_cache}"
     )
     for item in raw_items:
         reel = ReelCaptureInput(**{k: item[k] for k in ReelCaptureInput.model_fields if k in item})
@@ -156,14 +177,16 @@ def main() -> int:
             reel,
             mode=stage1_mode,
             cc_window_sec=args.cc_window,
-            model=args.stage1_model,
+            llm_provider=args.llm_provider,
+            model=stage1_model,
         )
         verdict, meta = run_stage2_with_meta(
             triage,
             mode=args.mode,
             use_cache=not args.no_cache,
             search_provider=args.search_provider,
-            stage2_model=args.stage2_model,
+            llm_provider=args.llm_provider,
+            stage2_model=stage2_model,
         )
 
         exp_g1 = bool(item["expected_gate1"])
@@ -202,6 +225,7 @@ def main() -> int:
             stage2_network_calls += 1
             reg_latencies.append(verdict.timing_ms.get("registries_ms", 0.0))
             search_latencies.append(verdict.timing_ms.get("web_search_ms", 0.0))
+            synth_latencies.append(verdict.timing_ms.get("synth_ms", 0.0))
             first_latencies.append(verdict.timing_ms.get("first_signal_ms", 0.0))
 
         src_statuses: dict[str, str] = {}
@@ -220,12 +244,15 @@ def main() -> int:
                 "exp_g1": exp_g1,
                 "got_g1": got_g1,
                 "trigger_reason": triage.trigger_reason,
+                "claim_query": triage.claim_query,
                 "exp_min": exp_min,
                 "exp_max": exp_max,
                 "level": verdict.level,
                 "badge": verdict.badge,
                 "takeaway": verdict.takeaway,
+                "receipts": [rc.model_dump() for rc in verdict.receipts],
                 "source_statuses": src_statuses,
+                "stage1_ms": triage.latency_ms,
                 "total_ms": verdict.timing_ms.get("total_ms", 0.0),
                 "validation_errors": verdict.validation_errors,
             }
@@ -233,7 +260,7 @@ def main() -> int:
         print(
             f"  [{reel.reel_id:<30}] G1={int(exp_g1)}/{int(got_g1)} ({triage.trigger_reason:<18}) "
             f"L{verdict.level} {verdict.badge or '-':<18} ws={wst:<4}({meta.get('web_search_results_count', 0)}) "
-            f"{verdict.timing_ms.get('total_ms', 0.0):6.0f}ms "
+            f"s1={triage.latency_ms:5.0f}ms tot={verdict.timing_ms.get('total_ms', 0.0):6.0f}ms "
             f"val={'OK' if not verdict.validation_errors else verdict.validation_errors}"
         )
 
@@ -265,6 +292,8 @@ def main() -> int:
         "reg_p95": _percentile(reg_latencies, 95),
         "search_p50": _percentile(search_latencies, 50),
         "search_p95": _percentile(search_latencies, 95),
+        "synth_p50": _percentile(synth_latencies, 50),
+        "synth_p95": _percentile(synth_latencies, 95),
         "first_p50": _percentile(first_latencies, 50),
         "first_p95": _percentile(first_latencies, 95),
         "total_p50": _percentile(total_latencies, 50),
@@ -284,7 +313,8 @@ def main() -> int:
     print(f"Privacy:    {privacy_ok}/{n} clean | Gossip stripped pre-LLM: {filtered_gossip_total}")
     print(
         f"Latency:    stage1 p50={summary['stage1_p50']}ms | reg p50/p95={summary['reg_p50']}/{summary['reg_p95']}ms "
-        f"| search p50/p95={summary['search_p50']}/{summary['search_p95']}ms | total p50/p95={summary['total_p50']}/{summary['total_p95']}ms"
+        f"| search p50/p95={summary['search_p50']}/{summary['search_p95']}ms | synth p50/p95={summary['synth_p50']}/{summary['synth_p95']}ms "
+        f"| total p50/p95={summary['total_p50']}/{summary['total_p95']}ms"
     )
     print(f"Stage 2 network call rate: {summary['stage2_call_rate_per_100']:.1f} / 100 Reels")
     print(f"Report written to: {out_path}")

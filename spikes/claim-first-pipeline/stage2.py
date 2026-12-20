@@ -7,32 +7,38 @@ Modes:
 - `live`: runs free official registries in parallel with pluggable web search
   (strictly sending `{handle, display_name, domain, claim_query,
   mentioned_entities}` — never raw transcripts), then synthesizes the verdict
-  via `gemini-helium` (Free Tier, no billing needed) under
-  `docs/wording-rules.md` with strict URL allowlist checking.
+  via pluggable LLM (`groq` -> `openai/gpt-oss-120b` Free Tier by default;
+  `gemini` -> `gemini-helium`) under `docs/wording-rules.md` with strict URL
+  allowlist checking.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import re
 import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Literal
 
+from llm import (
+    LLMProvider,
+    build_gemini_stage2_payload,
+    call_llm_json,
+    default_model_for,
+)
 from registries import run_all_registries
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
 from search import SearchProvider, search_web
-from stage1 import extract_gemini_text
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
-DEFAULT_STAGE2_MODEL = "gemini-helium"
+DEFAULT_STAGE2_MODEL = default_model_for("groq", "stage2")
 
-
-def _gemini_endpoint(model: str) -> str:
-    return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+__all__ = [
+    "DEFAULT_STAGE2_MODEL",
+    "build_gemini_stage2_payload",
+    "run_stage2",
+    "run_stage2_with_meta",
+]
 
 
 def _format_usd(amount: float) -> str:
@@ -71,41 +77,67 @@ def _collect_allowed_urls_from_registries(reg_bundle: dict[str, Any]) -> set[str
     return urls
 
 
-def build_gemini_stage2_payload(
-    system_rules: str,
-    user_prompt: str,
-    thinking_level: str = "LOW",
-) -> dict[str, Any]:
-    """Build Gemini 4 Helium request payload (no deprecated temperature param)."""
-    return {
-        "systemInstruction": {"parts": [{"text": system_rules}]},
-        "contents": [{"parts": [{"text": user_prompt}]}],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "maxOutputTokens": 2048,
-            "thinkingConfig": {"thinkingLevel": thinking_level},
-        },
+def _compact_evidence_for_llm(
+    reg_bundle: dict[str, Any],
+    web_search: dict[str, Any],
+    allowed_urls: set[str],
+) -> str:
+    """Keep Stage 2 evidence compact (~5.5k chars max) to stay well under Groq's 8K TPM cap."""
+    sources = reg_bundle.get("sources", {})
+    compact_regs: dict[str, Any] = {}
+    for name, payload in sources.items():
+        status = (payload or {}).get("status", "skipped")
+        if status == "skipped":
+            continue
+        if status != "hit":
+            compact_regs[name] = {"status": status}
+            continue
+        data = (payload or {}).get("data")
+        if name == "wikidata" and isinstance(data, dict):
+            compact_regs[name] = {
+                "status": "hit",
+                "label": data.get("label"),
+                "description": data.get("description"),
+                "employers": (data.get("employers") or [])[:4],
+                "parties": (data.get("parties") or [])[:3],
+                "owners": (data.get("owners") or [])[:3],
+                "founded_orgs": (data.get("founded_orgs") or [])[:4],
+                "affiliations": (data.get("affiliations") or [])[:4],
+                "wikipedia_extract": str(data.get("wikipedia_extract") or "")[:240],
+                "url": data.get("wikipedia_url") or data.get("wikidata_url"),
+            }
+        else:
+            compact_regs[name] = {"status": "hit", "data": data}
+
+    compact_web = [
+        {
+            "title": str(r.get("title") or "")[:120],
+            "publisher": str(r.get("publisher") or ""),
+            "date": str(r.get("date") or "")[:16],
+            "url": str(r.get("url") or ""),
+            "snippet": str(r.get("snippet") or "")[:180],
+        }
+        for r in (web_search.get("results") or [])[:6]
+        if r.get("url")
+    ]
+    blob = {
+        "registries": compact_regs,
+        "web_search": compact_web,
+        "allowed_urls": sorted(allowed_urls)[:16],
     }
+    return json.dumps(blob, ensure_ascii=False)[:5500]
 
 
-def _gemini_synthesize(
+def _llm_synthesize(
     triage: Stage1TriageOutput,
     reg_bundle: dict[str, Any],
     web_search: dict[str, Any],
     allowed_urls: set[str],
-    model: str = DEFAULT_STAGE2_MODEL,
+    provider: LLMProvider = "groq",
+    model: str | None = None,
 ) -> tuple[Stage2Verdict, float]:
     t0 = time.perf_counter()
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is required for live synthesis.")
-
-    compact_evidence = {
-        "registries": reg_bundle.get("sources", {}),
-        "web_search_provider": web_search.get("provider", "none"),
-        "web_search_results": web_search.get("results", []),
-        "allowed_urls": sorted(allowed_urls),
-    }
+    evidence_str = _compact_evidence_for_llm(reg_bundle, web_search, allowed_urls)
 
     system_rules = (
         "You are Reframe's evidence synthesizer. Strictly follow docs/wording-rules.md:\n"
@@ -134,7 +166,7 @@ def _gemini_synthesize(
         f"Domain: {triage.domain}\n"
         f"Claim summary: {triage.claim_query}\n"
         f"Entities: {triage.mentioned_entities}\n\n"
-        f"Evidence JSON:\n{json.dumps(compact_evidence)[:14000]}\n\n"
+        f"Evidence JSON:\n{evidence_str}\n\n"
         "Return strict JSON matching:\n"
         '{"level": 0|1|2|3, "badge": str|null, "takeaway": str, '
         '"tie_category": "in_post_ad"|"ownership_equity"|"medical_pharma"|'
@@ -144,25 +176,13 @@ def _gemini_synthesize(
         '"url": str, "date": str, "detail": str}]}'
     )
 
-    body = json.dumps(build_gemini_stage2_payload(system_rules, user_prompt)).encode("utf-8")
-    req = urllib.request.Request(
-        _gemini_endpoint(model),
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
-            "User-Agent": "ReframeSpike/0.1 (contact@reframe.ai)",
-        },
-        method="POST",
+    raw = call_llm_json(
+        provider=provider,
+        model=model,
+        system_prompt=system_rules,
+        user_prompt=user_prompt,
+        stage="stage2",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=15.0) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"Gemini Stage 2 ({model}) HTTP {exc.code}: {detail}") from exc
-
-    raw = json.loads(extract_gemini_text(payload))
     receipts = [
         Receipt(
             title=str(r.get("title", "Source")),
@@ -420,7 +440,8 @@ def run_stage2_with_meta(
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
     search_provider: SearchProvider = "free",
-    stage2_model: str = DEFAULT_STAGE2_MODEL,
+    llm_provider: LLMProvider = "groq",
+    stage2_model: str | None = None,
 ) -> tuple[Stage2Verdict, dict[str, Any]]:
     """Execute Stage 2 and return `(Stage2Verdict, meta)` for evaluation reporting."""
     t_total = time.perf_counter()
@@ -513,8 +534,13 @@ def run_stage2_with_meta(
 
     synth_ms = 0.0
     if mode == "live":
-        verdict, synth_ms = _gemini_synthesize(
-            triage, reg_bundle, web_search, allowed_urls, model=stage2_model
+        verdict, synth_ms = _llm_synthesize(
+            triage,
+            reg_bundle,
+            web_search,
+            allowed_urls,
+            provider=llm_provider,
+            model=stage2_model,
         )
     else:
         verdict = _offline_synthesize(triage, reg_bundle)
@@ -557,7 +583,8 @@ def run_stage2(
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
     search_provider: SearchProvider = "free",
-    stage2_model: str = DEFAULT_STAGE2_MODEL,
+    llm_provider: LLMProvider = "groq",
+    stage2_model: str | None = None,
 ) -> Stage2Verdict:
     """Convenience wrapper returning only `Stage2Verdict`."""
     verdict, _ = run_stage2_with_meta(
@@ -565,6 +592,7 @@ def run_stage2(
         mode=mode,
         use_cache=use_cache,
         search_provider=search_provider,
+        llm_provider=llm_provider,
         stage2_model=stage2_model,
     )
     return verdict
