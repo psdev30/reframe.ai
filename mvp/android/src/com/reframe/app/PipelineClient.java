@@ -170,7 +170,7 @@ public final class PipelineClient {
     }
 
     private static HttpURLConnection openConnection(String endpoint, String method) throws IOException {
-        URL url = new URL(endpoint);
+        URL url = java.net.URI.create(endpoint).toURL();
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod(method);
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);

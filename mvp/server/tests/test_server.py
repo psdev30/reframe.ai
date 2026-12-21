@@ -498,7 +498,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         )
         self.assertEqual(status, 200)
         triage = Stage1TriageOutput.model_validate(data)
-        self.assertTrue(triage.should_investigate)
+        self.assertFalse(triage.should_investigate)
         self.assertEqual(triage.trigger_reason, "ig_ad")
         self.assertEqual(triage.handle, "drinkag1")
 

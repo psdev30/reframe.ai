@@ -55,7 +55,7 @@ class TestStage0FastPath(unittest.TestCase):
     def test_normalize_handle_collab(self) -> None:
         self.assertEqual(normalize_handle("@nightcapshow_\u00a0and 4 others"), "nightcapshow_")
 
-    def test_ig_ad_instant_l3(self) -> None:
+    def test_ig_ad_stays_silent_unless_manual_tap(self) -> None:
         reel = ReelCaptureInput(
             reel_id="ad_1",
             handle="drinkag1",
@@ -64,13 +64,18 @@ class TestStage0FastPath(unittest.TestCase):
             caption_line_1="Foundational nutrition",
         )
         triage = run_stage1(reel)
-        self.assertTrue(triage.should_investigate)
+        self.assertFalse(triage.should_investigate)
         self.assertEqual(triage.trigger_reason, "ig_ad")
         self.assertEqual(triage.trigger_time_sec, 0.0)
         verdict = run_stage2(triage, mode="offline")
-        self.assertEqual(verdict.level, 3)
-        self.assertEqual(verdict.badge, "Paid promo")
+        self.assertEqual(verdict.level, 0)
+        self.assertIsNone(verdict.badge)
         self.assertEqual(verdict.validation_errors, [])
+
+        # Manual tap still overrides disclosed-promo silence.
+        manual = run_stage1(reel.model_copy(update={"manual_tap": True}))
+        self.assertTrue(manual.should_investigate)
+        self.assertEqual(manual.trigger_reason, "manual_tap")
 
     def test_hashtag_ad_disclosure(self) -> None:
         reel = ReelCaptureInput(
@@ -81,7 +86,7 @@ class TestStage0FastPath(unittest.TestCase):
         )
         triage = run_stage1(reel)
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
-        self.assertTrue(triage.should_investigate)
+        self.assertFalse(triage.should_investigate)
 
     def test_use_code_disclosure(self) -> None:
         reel = ReelCaptureInput(
@@ -92,7 +97,7 @@ class TestStage0FastPath(unittest.TestCase):
         )
         triage = run_stage1(reel)
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
-        self.assertIn("SAVE20", triage.mentioned_entities)
+        self.assertFalse(triage.should_investigate)
 
     def test_paid_partnership_brand_extraction(self) -> None:
         reel = ReelCaptureInput(
@@ -104,6 +109,7 @@ class TestStage0FastPath(unittest.TestCase):
         triage = run_stage1(reel)
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
         self.assertEqual(triage.in_post_brand, "AG1")
+        self.assertFalse(triage.should_investigate)
 
     def test_spoken_disclosure_in_cc_window(self) -> None:
         reel = ReelCaptureInput(
@@ -117,6 +123,7 @@ class TestStage0FastPath(unittest.TestCase):
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
         self.assertEqual(triage.in_post_brand, "BetterHelp")
         self.assertEqual(triage.trigger_time_sec, 2.4)
+        self.assertFalse(triage.should_investigate)
 
     def test_no_cc_empty_caption_stays_silent(self) -> None:
         reel = ReelCaptureInput(

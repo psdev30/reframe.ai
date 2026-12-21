@@ -57,6 +57,7 @@ public final class ReelDwellController {
     private final Clock clock;
     private final Scheduler scheduler;
     private final Listener listener;
+    private final Stage1Classifier stage1Classifier;
 
     private boolean devRemoteStage1Enabled = false;
     private ReelSnapshot pendingSnapshot = null;
@@ -73,12 +74,22 @@ public final class ReelDwellController {
     private Cancellable lateRecheck2Timer = null;
 
     public ReelDwellController(Clock clock, Scheduler scheduler, Listener listener) {
-        if (clock == null || scheduler == null || listener == null) {
-            throw new IllegalArgumentException("Clock, Scheduler, and Listener must be non-null");
+        this(clock, scheduler, listener, new HeuristicStage1Classifier());
+    }
+
+    public ReelDwellController(
+            Clock clock,
+            Scheduler scheduler,
+            Listener listener,
+            Stage1Classifier stage1Classifier) {
+        if (clock == null || scheduler == null || listener == null || stage1Classifier == null) {
+            throw new IllegalArgumentException(
+                    "Clock, Scheduler, Listener, and Stage1Classifier must be non-null");
         }
         this.clock = clock;
         this.scheduler = scheduler;
         this.listener = listener;
+        this.stage1Classifier = stage1Classifier;
     }
 
     public void setDevRemoteStage1Enabled(boolean enabled) {
@@ -147,7 +158,7 @@ public final class ReelDwellController {
                 activeSnapshot.displayName,
                 false,
                 "");
-        Stage1TriageOutput stage0c = LocalStage1Triage.runStage1(
+        Stage1TriageOutput stage0c = stage1Classifier.classify(
                 ccOnlySnap,
                 Collections.singletonList(chunk),
                 false,
@@ -191,7 +202,7 @@ public final class ReelDwellController {
             return;
         }
 
-        Stage1TriageOutput triage = LocalStage1Triage.runStage1(snap, snapshotChunks, true, 30.0);
+        Stage1TriageOutput triage = stage1Classifier.classify(snap, snapshotChunks, true, 30.0);
         listener.onRequestStage2(snap.reelKey, triage, true);
     }
 
@@ -257,7 +268,7 @@ public final class ReelDwellController {
         listener.onReelSettled(snapshot);
 
         // Stage 0a (ig_ad) & Stage 0b (caption line-1 disclosure): already disclosed — stay silent, 0 Stage 2 calls.
-        Stage1TriageOutput stage0 = LocalStage1Triage.runStage1(
+        Stage1TriageOutput stage0 = stage1Classifier.classify(
                 snapshot, Collections.<CCChunk>emptyList(), false, 0.0);
         if ("ig_ad".equals(stage0.triggerReason)
                 || "in_post_disclosure".equals(stage0.triggerReason)) {
@@ -317,7 +328,7 @@ public final class ReelDwellController {
             listener.onRequestDevStage1(activeSnapshot.reelKey, activeSnapshot, snapshotChunks, false);
             return;
         }
-        Stage1TriageOutput triage = LocalStage1Triage.runStage1(
+        Stage1TriageOutput triage = stage1Classifier.classify(
                 activeSnapshot, snapshotChunks, false, ccWindowSec);
         if (triage.shouldInvestigate) {
             investigated = true;

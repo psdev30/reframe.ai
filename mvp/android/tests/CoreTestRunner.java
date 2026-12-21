@@ -7,6 +7,7 @@ import com.reframe.app.core.Receipt;
 import com.reframe.app.core.ReelDwellController;
 import com.reframe.app.core.ReelSnapshot;
 import com.reframe.app.core.ReelTreeParser;
+import com.reframe.app.core.Stage1Classifier;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
 
@@ -75,6 +76,7 @@ public final class CoreTestRunner {
         testDwellIgnoresStaleCallbacksAfterSwipe();
         testDwellLeaveAndNullTreeClearState();
         testDwellManualTapNoCcAndDebugSummaryPrivacy();
+        testDwellCustomStage1Classifier();
 
         finish();
     }
@@ -568,7 +570,7 @@ public final class CoreTestRunner {
     }
 
     private static void testStage0DisclosuresAndVerdict() {
-        runTest("LocalStage1Triage Stage 0a/0b/0c and buildStage0Verdict", new Runnable() {
+        runTest("LocalStage1Triage Stage 0a/0b/0c disclosed-promo silence", new Runnable() {
             @Override
             public void run() {
                 // 0a: ig_ad stays silent (already disclosed by IG), manual tap still allowed.
@@ -581,8 +583,6 @@ public final class CoreTestRunner {
                 assertEquals("none", tAd.domain, "ig_ad domain none");
                 assertEquals("", tAd.claimQuery, "ig_ad empty query");
                 assertEquals(Collections.<String>emptyList(), tAd.mentionedEntities, "ig_ad empty entities");
-                Stage2Verdict vAd = LocalStage1Triage.buildStage0Verdict(tAd);
-                assertEquals(Integer.valueOf(0), Integer.valueOf(vAd.level), "buildStage0Verdict returns L0");
 
                 Stage1TriageOutput tAdManual = LocalStage1Triage.runStage1(
                         new ReelSnapshot("drinkag1", null, "AG1", true, "Daily greens"),
@@ -627,13 +627,6 @@ public final class CoreTestRunner {
                         true, 5.0);
                 assertTrue(tSpokenManual.shouldInvestigate, "spoken disclosure manual tap investigates");
                 assertEquals("manual_tap", tSpokenManual.triggerReason, "spoken manual_tap reason");
-
-                // Non-Stage-0 returns emptyLevel0(false)
-                Stage1TriageOutput tSilent = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("espn", null, "ESPN", false, "Mirror"),
-                        Collections.singletonList(new CCChunk(1.0, "get your hair done")), false, 5.0);
-                Stage2Verdict vEmpty = LocalStage1Triage.buildStage0Verdict(tSilent);
-                assertEquals(Integer.valueOf(0), Integer.valueOf(vEmpty.level), "non-Stage-0 -> L0");
             }
         });
     }
@@ -1094,6 +1087,66 @@ public final class CoreTestRunner {
                 assertEquals(Collections.singletonList(bakery.reelKey), l.manualLoadingKeys, "loading fired");
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "immediate Stage 2 on manual tap");
                 assertTrue(l.stage2ManualFlags.get(0).booleanValue(), "manualTap flag true");
+            }
+        });
+    }
+
+    private static void testDwellCustomStage1Classifier() {
+        runTest("ReelDwellController invokes plugged-in Stage1Classifier at 4.5s gate", new Runnable() {
+            @Override
+            public void run() {
+                final int[] calls = new int[]{0};
+                Stage1Classifier custom = new Stage1Classifier() {
+                    @Override
+                    public String backendName() {
+                        return "fake_slm";
+                    }
+
+                    @Override
+                    public boolean isAvailable() {
+                        return true;
+                    }
+
+                    @Override
+                    public Stage1TriageOutput classify(
+                            ReelSnapshot snapshot,
+                            List<CCChunk> ccChunks,
+                            boolean manualTap,
+                            double ccWindowSec) {
+                        calls[0]++;
+                        boolean hasChunks = ccChunks != null && !ccChunks.isEmpty();
+                        if (hasChunks) {
+                            return new Stage1TriageOutput(
+                                    true, "claim_detected", ccChunks.get(0).tSec,
+                                    snapshot.handle, snapshot.displayName, false,
+                                    null, "politics_policy", "zoning ordinance housing policy",
+                                    Collections.<String>emptyList(), 42.0);
+                        }
+                        return new Stage1TriageOutput(
+                                false, "silent_no_cc", 0.0,
+                                snapshot.handle, snapshot.displayName, false,
+                                null, "none", "", Collections.<String>emptyList(), 1.0);
+                    }
+                };
+
+                FakeScheduler fs = new FakeScheduler();
+                RecordingListener l = new RecordingListener();
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, custom);
+
+                ReelSnapshot zoning = new ReelSnapshot("urbanism_daily", null, "Urbanism Daily", false, "Duplex ban");
+                ctrl.onTreeObserved(zoning);
+                fs.advanceBy(400); // settle -> calls custom for Stage 0 check (no chunks -> silent_no_cc)
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "no Stage 2 at settle");
+
+                fs.advanceBy(1000);
+                ctrl.onCaptionText("City council tabled the upzoning ordinance again");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held before 3s");
+
+                fs.advanceBy(3500); // t=4500ms -> primary gate invokes custom classifier with CC chunk
+                assertTrue(calls[0] >= 3, "custom classifier invoked for settle, Stage 0c, and 4.5s gate");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "Stage 2 fired from custom classifier");
+                assertEquals("zoning ordinance housing policy", l.stage2Requests.get(0).claimQuery, "custom query forwarded");
+                assertEquals("politics_policy", l.stage2Requests.get(0).domain, "custom domain forwarded");
             }
         });
     }

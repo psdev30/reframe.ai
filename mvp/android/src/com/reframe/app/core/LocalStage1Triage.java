@@ -50,10 +50,6 @@ public final class LocalStage1Triage {
                     "\\buse\\s+(?:my\\s+)?(?:promo\\s+|discount\\s+)?code\\s+([A-Z0-9]{3,16})\\b",
                     Pattern.CASE_INSENSITIVE));
 
-    private static final Pattern CODE_PATTERN = Pattern.compile(
-            "\\buse\\s+(?:my\\s+)?(?:promo\\s+|discount\\s+)?code\\s+([A-Z0-9]{3,16})\\b",
-            Pattern.CASE_INSENSITIVE);
-
     private static final Pattern HASHTAG_PATTERN = Pattern.compile("#\\S+");
     private static final Pattern WORD_TOKEN_PATTERN = Pattern.compile("[A-Za-z0-9]{2,}");
 
@@ -315,24 +311,6 @@ public final class LocalStage1Triage {
                 buildSafeQuery(ds.domain, ds.topics, entities),
                 entities,
                 elapsedMs(t0));
-    }
-
-    /**
-     * Already-disclosed promos (ig_ad and in_post_disclosure) stay silent with no badge.
-     */
-    public static Stage2Verdict buildStage0Verdict(Stage1TriageOutput triage) {
-        return Stage2Verdict.emptyLevel0(false);
-    }
-
-    private static List<String> disclosureEntities(String text, String brand) {
-        if (nonEmpty(brand)) {
-            return Collections.singletonList(brand);
-        }
-        Matcher codeMatcher = CODE_PATTERN.matcher(text);
-        if (codeMatcher.find()) {
-            return Collections.singletonList(codeMatcher.group(1).toUpperCase(Locale.ROOT));
-        }
-        return Collections.emptyList();
     }
 
     private static String cleanBrand(String raw) {
