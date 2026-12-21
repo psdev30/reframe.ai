@@ -1,0 +1,74 @@
+package com.reframe.app.core;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Final UI-ready verdict adhering to docs/wording-rules.md.
+ */
+public final class Stage2Verdict {
+    public final int level;
+    public final String badge;
+    public final String takeaway;
+    public final List<Receipt> receipts;
+    public final String tieCategory;
+    public final boolean gate2Relevant;
+    public final boolean identityResolved;
+    public final List<String> validationErrors;
+
+    public Stage2Verdict(
+            int level,
+            String badge,
+            String takeaway,
+            List<Receipt> receipts,
+            String tieCategory,
+            boolean gate2Relevant,
+            boolean identityResolved,
+            List<String> validationErrors) {
+        this.level = level;
+        this.badge = badge;
+        this.takeaway = takeaway == null ? "" : takeaway;
+        if (receipts == null || receipts.isEmpty()) {
+            this.receipts = Collections.emptyList();
+        } else {
+            List<Receipt> copy = new ArrayList<Receipt>(receipts.size());
+            for (Receipt r : receipts) {
+                if (r != null) {
+                    copy.add(r);
+                }
+            }
+            this.receipts = copy.isEmpty()
+                    ? Collections.<Receipt>emptyList()
+                    : Collections.unmodifiableList(copy);
+        }
+        this.tieCategory = tieCategory == null ? "none" : tieCategory;
+        this.gate2Relevant = gate2Relevant;
+        this.identityResolved = identityResolved;
+        if (validationErrors == null || validationErrors.isEmpty()) {
+            this.validationErrors = Collections.emptyList();
+        } else {
+            List<String> copy = new ArrayList<String>(validationErrors.size());
+            for (String err : validationErrors) {
+                if (err != null) {
+                    copy.add(err);
+                }
+            }
+            this.validationErrors = copy.isEmpty()
+                    ? Collections.<String>emptyList()
+                    : Collections.unmodifiableList(copy);
+        }
+    }
+
+    public static Stage2Verdict emptyLevel0(boolean manualTap) {
+        return new Stage2Verdict(
+                0,
+                null,
+                manualTap ? LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY : "",
+                Collections.<Receipt>emptyList(),
+                "none",
+                false,
+                false,
+                Collections.<String>emptyList());
+    }
+}

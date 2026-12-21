@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Reframe</string>
+    <string name="service_desc">Reframe is not an accessibility tool for disabilities. While you scroll Instagram Reels, it passively reads visible creator handles, caption previews, and live closed captions to surface documented public context in a small corner overlay. It does not log in, automate actions, take screenshots, or record audio. By default, raw caption text stays on your device; only the creator handle and a brief claim topic are sent to your configured lookup server when a claim or promotion is detected.</string>
+</resources>
