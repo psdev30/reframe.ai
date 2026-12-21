@@ -35,7 +35,10 @@ mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex"
     "$BUILD_DIR/res.zip"
 
 # 3. Compile Java sources (do NOT use --release 11 with Android android.jar).
-mapfile -t JAVA_FILES < <(find "$SCRIPT_DIR/src" "$BUILD_DIR/gen" -name '*.java' | sort)
+JAVA_FILES=()
+while IFS= read -r f; do
+    JAVA_FILES+=("$f")
+done < <(find "$SCRIPT_DIR/src" "$BUILD_DIR/gen" -name '*.java' | sort)
 if [[ "${#JAVA_FILES[@]}" -eq 0 ]]; then
     echo "ERROR: No Java sources found" >&2
     exit 1
@@ -50,7 +53,10 @@ javac \
     "${JAVA_FILES[@]}"
 
 # 4. Dex compiled classes for minSdk 26.
-mapfile -t CLASS_FILES < <(find "$BUILD_DIR/classes" -name '*.class' | sort)
+CLASS_FILES=()
+while IFS= read -r f; do
+    CLASS_FILES+=("$f")
+done < <(find "$BUILD_DIR/classes" -name '*.class' | sort)
 "$BUILD_TOOLS/d8" \
     --min-api 26 \
     --lib "$ANDROID_JAR" \

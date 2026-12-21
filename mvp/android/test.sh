@@ -15,7 +15,10 @@ fi
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-mapfile -t JAVA_FILES < <(find "$SRC_DIR" "$TEST_DIR" -name '*.java' | sort)
+JAVA_FILES=()
+while IFS= read -r f; do
+  JAVA_FILES+=("$f")
+done < <(find "$SRC_DIR" "$TEST_DIR" -name '*.java' | sort)
 javac -source 11 -target 11 -encoding UTF-8 -Xlint:all,-options -Werror -d "$BUILD_DIR" "${JAVA_FILES[@]}"
 
 java -cp "$BUILD_DIR" CoreTestRunner "$@"

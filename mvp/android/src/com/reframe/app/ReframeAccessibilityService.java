@@ -28,7 +28,9 @@ import com.reframe.app.ui.OverlayController;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Passive AccessibilityService reading visible Instagram Reels metadata and live native CC,
@@ -46,7 +48,8 @@ public class ReframeAccessibilityService extends AccessibilityService {
     private static final String SYSTEMUI_PACKAGE = "com.android.systemui";
 
     private static final int MAX_TREE_DEPTH = 32;
-    private static final int MAX_TREE_NODES = 500;
+    private static final int MAX_TREE_NODES = 1500;
+    private static final int MAX_DIAG_VIEW_IDS = 25;
     private static final long IDLE_TREE_SCAN_THROTTLE_MS = 250L;
 
     private Handler mainHandler;
@@ -59,6 +62,9 @@ public class ReframeAccessibilityService extends AccessibilityService {
     private long lastTreeScanMs = 0L;
     private boolean hasActiveOrPendingReel = false;
     private boolean receiverRegistered = false;
+    private int lastScanNodes = 0;
+    private boolean lastScanTruncated = false;
+    private List<String> lastVisibleViewIds = Collections.emptyList();
 
     private final BroadcastReceiver debugReceiver = new BroadcastReceiver() {
         @Override
@@ -71,7 +77,11 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 syncDevPref();
             } else if (ACTION_DUMP_STATE.equals(action)) {
                 if (dwellController != null) {
-                    Log.i(TAG, dwellController.getDebugSummary());
+                    String extra = " scanNodes=" + lastScanNodes + " truncated=" + lastScanTruncated;
+                    if (!hasActiveOrPendingReel) {
+                        extra += " visibleIds=" + lastVisibleViewIds;
+                    }
+                    Log.i(TAG, dwellController.getDebugSummary() + extra);
                 } else {
                     Log.i(TAG, "state=uninitialized");
                 }
@@ -353,6 +363,15 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 return;
             }
 
+            CharSequence srcText = src.getText();
+            CharSequence srcDesc = src.getContentDescription();
+            if ((srcText != null && srcText.toString().toLowerCase(java.util.Locale.ROOT).contains("watch this series"))
+                    || (srcDesc != null && srcDesc.toString().toLowerCase(java.util.Locale.ROOT).contains("watch this series"))) {
+                hasActiveOrPendingReel = false;
+                dwellController.onTreeObserved(null);
+                return;
+            }
+
             String parentDesc = null;
             AccessibilityNodeInfo parent = null;
             try {
@@ -393,7 +412,12 @@ public class ReframeAccessibilityService extends AccessibilityService {
             }
             DisplayMetrics dm = getResources().getDisplayMetrics();
             int[] nodeBudget = new int[]{MAX_TREE_NODES};
-            NodeView rootView = toNodeView(root, null, 0, nodeBudget);
+            Set<String> viewIds = new LinkedHashSet<>();
+            NodeView rootView = toNodeView(
+                    root, null, 0, nodeBudget, dm.widthPixels, dm.heightPixels, viewIds);
+            lastScanNodes = MAX_TREE_NODES - nodeBudget[0];
+            lastScanTruncated = (nodeBudget[0] <= 0);
+            lastVisibleViewIds = new ArrayList<>(viewIds);
             ReelSnapshot snap = ReelTreeParser.parseReel(rootView, dm.widthPixels, dm.heightPixels);
             hasActiveOrPendingReel = (snap != null);
             dwellController.onTreeObserved(snap);
@@ -420,13 +444,41 @@ public class ReframeAccessibilityService extends AccessibilityService {
         );
     }
 
-    private NodeView toNodeView(AccessibilityNodeInfo node, String parentDesc, int depth, int[] remaining) {
+    private NodeView toNodeView(
+            AccessibilityNodeInfo node,
+            String parentDesc,
+            int depth,
+            int[] remaining,
+            int screenWidth,
+            int screenHeight,
+            Set<String> diagViewIds) {
         if (node == null || depth > MAX_TREE_DEPTH || remaining[0] <= 0) {
             return null;
         }
-        remaining[0]--;
+        if (!node.isVisibleToUser()) {
+            return null;
+        }
         Rect r = new Rect();
         node.getBoundsInScreen(r);
+        boolean hasBounds = r.left != 0 || r.top != 0 || r.right != 0 || r.bottom != 0;
+        if (screenWidth > 0 && screenHeight > 0 && hasBounds) {
+            boolean intersects = r.left < screenWidth
+                    && r.right > 0
+                    && r.top < screenHeight
+                    && r.bottom > 0;
+            if (!intersects) {
+                return null;
+            }
+        }
+        remaining[0]--;
+        String fullViewId = node.getViewIdResourceName();
+        if (fullViewId != null && !fullViewId.isEmpty() && diagViewIds.size() < MAX_DIAG_VIEW_IDS) {
+            int marker = fullViewId.indexOf(":id/");
+            String shortId = marker >= 0 ? fullViewId.substring(marker + 4) : fullViewId;
+            if (!shortId.isEmpty()) {
+                diagViewIds.add(shortId);
+            }
+        }
         String desc = node.getContentDescription() != null ? node.getContentDescription().toString() : null;
 
         int childCount = depth < MAX_TREE_DEPTH ? node.getChildCount() : 0;
@@ -438,7 +490,8 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 try {
                     child = node.getChild(i);
                     if (child != null) {
-                        NodeView childView = toNodeView(child, desc, depth + 1, remaining);
+                        NodeView childView = toNodeView(
+                                child, desc, depth + 1, remaining, screenWidth, screenHeight, diagViewIds);
                         if (childView != null) {
                             children.add(childView);
                         }
@@ -454,12 +507,12 @@ public class ReframeAccessibilityService extends AccessibilityService {
         }
 
         return new NodeView(
-                node.getViewIdResourceName(),
+                fullViewId,
                 node.getClassName() != null ? node.getClassName().toString() : null,
                 node.getText() != null ? node.getText().toString() : null,
                 desc,
                 parentDesc,
-                node.isVisibleToUser(),
+                true,
                 r.left,
                 r.top,
                 r.right,

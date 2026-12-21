@@ -140,7 +140,7 @@ public final class ReelDwellController {
             return;
         }
 
-        // Stage 0c: spoken disclosure triggers instant L3 even before 3.0s.
+        // Stage 0c: spoken disclosure is already disclosed — stay silent, 0 badge, 0 Stage 2 calls.
         ReelSnapshot ccOnlySnap = new ReelSnapshot(
                 activeSnapshot.handle,
                 activeSnapshot.coHandles,
@@ -156,11 +156,6 @@ public final class ReelDwellController {
             investigated = true;
             devStage1InFlight = false;
             cancelGateTimers();
-            listener.onVerdictReady(
-                    activeSnapshot.reelKey,
-                    activeSnapshot,
-                    LocalStage1Triage.buildStage0Verdict(stage0c),
-                    false);
             return;
         }
 
@@ -261,17 +256,12 @@ public final class ReelDwellController {
 
         listener.onReelSettled(snapshot);
 
-        // Stage 0a (ig_ad) & Stage 0b (caption line-1 disclosure): instant L3, 0 Stage 2 calls.
+        // Stage 0a (ig_ad) & Stage 0b (caption line-1 disclosure): already disclosed — stay silent, 0 Stage 2 calls.
         Stage1TriageOutput stage0 = LocalStage1Triage.runStage1(
                 snapshot, Collections.<CCChunk>emptyList(), false, 0.0);
         if ("ig_ad".equals(stage0.triggerReason)
                 || "in_post_disclosure".equals(stage0.triggerReason)) {
             investigated = true;
-            listener.onVerdictReady(
-                    snapshot.reelKey,
-                    snapshot,
-                    LocalStage1Triage.buildStage0Verdict(stage0),
-                    false);
             return;
         }
 

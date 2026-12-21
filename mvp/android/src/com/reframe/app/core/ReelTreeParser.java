@@ -26,14 +26,30 @@ public final class ReelTreeParser {
             return null;
         }
         ParseState state = new ParseState();
-        walk(root, screenWidth, screenHeight, false, state);
+        walk(root, screenWidth, screenHeight, false, false, state);
 
-        if (state.isSeriesPromo || state.rawAuthor.isEmpty()) {
+        if (state.isSeriesPromo) {
+            return null;
+        }
+        String effectiveRawAuthor = state.rawAuthor;
+        if (effectiveRawAuthor.isEmpty() && state.isAd) {
+            if (!state.authorInfoFallback.isEmpty()) {
+                effectiveRawAuthor = state.authorInfoFallback;
+            } else if (!state.mediaDisplayName.isEmpty()) {
+                effectiveRawAuthor = state.mediaDisplayName;
+            } else if (!state.followDisplayName.isEmpty()) {
+                effectiveRawAuthor = state.followDisplayName;
+            }
+        }
+        if (effectiveRawAuthor.isEmpty()) {
             return null;
         }
 
-        ParsedAuthor author = parseAuthor(state.rawAuthor);
+        ParsedAuthor author = parseAuthor(effectiveRawAuthor);
         if (author.handle.isEmpty()) {
+            return null;
+        }
+        if (!state.isAd && author.handle.contains(" ")) {
             return null;
         }
 
@@ -90,6 +106,7 @@ public final class ReelTreeParser {
             int screenWidth,
             int screenHeight,
             boolean insideCaption,
+            boolean insideAuthorInfo,
             ParseState state) {
         if (node == null || !node.visibleToUser) {
             return;
@@ -101,10 +118,28 @@ public final class ReelTreeParser {
         String textTrim = node.text.trim();
         String descTrim = node.contentDesc.trim();
 
-        if ("Watch this series".equalsIgnoreCase(textTrim)
-                || "Watch this series".equalsIgnoreCase(descTrim)) {
+        if (textTrim.toLowerCase(Locale.ROOT).contains("watch this series")
+                || descTrim.toLowerCase(Locale.ROOT).contains("watch this series")) {
             state.isSeriesPromo = true;
             return;
+        }
+
+        boolean isAuthorInfoRoot = matchesViewId(node.viewId, "clips_author_info_component");
+        boolean childInsideAuthorInfo = insideAuthorInfo || isAuthorInfoRoot;
+
+        if (insideAuthorInfo && !isAuthorInfoRoot) {
+            if (startsWithIgnoreCase(textTrim, "From ") || startsWithIgnoreCase(descTrim, "From ")) {
+                state.isSeriesPromo = true;
+                return;
+            }
+            if (state.authorInfoFallback.isEmpty()
+                    && !matchesViewId(node.viewId, "inline_follow_button")
+                    && !matchesViewId(node.viewId, "clips_author_profile_pic")) {
+                String candidate = !textTrim.isEmpty() ? textTrim : descTrim;
+                if (!isIgnoredAuthorInfoText(candidate)) {
+                    state.authorInfoFallback = candidate;
+                }
+            }
         }
 
         boolean isCaptionRoot = matchesViewId(node.viewId, "clips_caption_component");
@@ -150,7 +185,7 @@ public final class ReelTreeParser {
         }
 
         for (NodeView child : node.children) {
-            walk(child, screenWidth, screenHeight, childInsideCaption, state);
+            walk(child, screenWidth, screenHeight, childInsideCaption, childInsideAuthorInfo, state);
         }
     }
 
@@ -183,6 +218,26 @@ public final class ReelTreeParser {
         return "Not interested".equalsIgnoreCase(text)
                 || "Interested".equalsIgnoreCase(text)
                 || "Watch this series".equalsIgnoreCase(text);
+    }
+
+    private static boolean startsWithIgnoreCase(String s, String prefix) {
+        return s != null && s.length() >= prefix.length()
+                && s.regionMatches(true, 0, prefix, 0, prefix.length());
+    }
+
+    private static boolean isIgnoredAuthorInfoText(String text) {
+        if (text == null || text.isEmpty()) {
+            return true;
+        }
+        return "Follow".equalsIgnoreCase(text)
+                || "Following".equalsIgnoreCase(text)
+                || "Ad".equalsIgnoreCase(text)
+                || "Sponsored".equalsIgnoreCase(text)
+                || "Verified".equalsIgnoreCase(text)
+                || "AI content".equalsIgnoreCase(text)
+                || startsWithIgnoreCase(text, "Follow ")
+                || startsWithIgnoreCase(text, "Profile picture")
+                || startsWithIgnoreCase(text, "Original audio");
     }
 
     private static boolean isIgnoredCaptionLine(String text) {
@@ -259,6 +314,7 @@ public final class ReelTreeParser {
 
     private static final class ParseState {
         String rawAuthor = "";
+        String authorInfoFallback = "";
         String followDisplayName = "";
         String mediaDisplayName = "";
         boolean isAd = false;

@@ -84,6 +84,7 @@ public final class LocalStage1Triage {
                 rule("\\b(energy\\s+policy|climate\\s+bill|oil\\s+and\\s+gas|renewables?|grid|epa)\\b", "energy and climate policy", 3),
                 rule("\\b(maga|republicans?|democrats?|gop|dnc|white\\s+house|administration|cabinet)\\b", "partisan politics", 2),
                 rule("\\b(abortion|gun\\s+control|second\\s+amendment|lobbying|pac|regulation|deregulation|policy|speech)\\b", "policy framing", 2),
+                rule("\\b(mayor|governor|city\\s+council|union|unioniz\\w*|labor\\s+law|minimum\\s+wage|regulat\\w*|socialis\\w*|progressive|conservative)\\b", "labor and municipal policy", 3),
                 rule("\\b(american\\s+workers?|working\\s+class|economic\\s+revival|rally|town\\s+hall|healthcare\\s+bill)\\b", "civic policy", 2)));
         topics.put("finance_crypto", Arrays.asList(
                 rule("\\b(hedging|gpu\\s+compute|compute\\s+prices?|derivatives?|options\\s+trading)\\b", "compute and derivatives hedging", 3),
@@ -202,45 +203,52 @@ public final class LocalStage1Triage {
             combinedText = earlyCcText;
         }
 
-        // Stage 0a: Native Instagram Ad flag (0 ms, guaranteed signal).
+        // Stage 0a: Native Instagram Ad flag — already disclosed by IG, so stay silent (unless manual tap).
         if (snapshot.isAd) {
             DisclosureResult capDisc = detectDisclosure(caption);
             String brand = nonEmpty(capDisc.brand)
                     ? capDisc.brand
                     : (nonEmpty(displayName) ? displayName.trim() : handle);
-            List<String> entities = nonEmpty(brand)
-                    ? Collections.singletonList(brand)
-                    : Collections.<String>emptyList();
-            String query = nonEmpty(brand) ? ("disclosed ad by " + brand) : "disclosed Instagram ad";
+            if (manualTap) {
+                return new Stage1TriageOutput(
+                        true, "manual_tap", 0.0, handle, displayName, true,
+                        nonEmpty(brand) ? brand : null,
+                        "none", "manual creator context lookup",
+                        extractEntities(caption), elapsedMs(t0));
+            }
             return new Stage1TriageOutput(
-                    true, "ig_ad", 0.0, handle, displayName, true,
+                    false, "ig_ad", 0.0, handle, displayName, true,
                     nonEmpty(brand) ? brand : null,
-                    "product_promo", query, entities, elapsedMs(t0));
+                    "none", "", Collections.<String>emptyList(), elapsedMs(t0));
         }
 
-        // Stage 0b: Explicit in-post disclosure in caption line 1 (t=0.0).
+        // Stage 0b: Explicit in-post disclosure in caption line 1 — already disclosed, stay silent (unless manual tap).
         DisclosureResult capDisclosure = detectDisclosure(caption);
         if (capDisclosure.disclosed) {
-            List<String> entities = disclosureEntities(caption, capDisclosure.brand);
-            String query = nonEmpty(capDisclosure.brand)
-                    ? ("paid promo disclosure for " + capDisclosure.brand)
-                    : "in-post sponsorship disclosure";
+            if (manualTap) {
+                return new Stage1TriageOutput(
+                        true, "manual_tap", 0.0, handle, displayName, false,
+                        capDisclosure.brand, "none", "manual creator context lookup",
+                        extractEntities(caption), elapsedMs(t0));
+            }
             return new Stage1TriageOutput(
-                    true, "in_post_disclosure", 0.0, handle, displayName, false,
-                    capDisclosure.brand, "product_promo", query, entities, elapsedMs(t0));
+                    false, "in_post_disclosure", 0.0, handle, displayName, false,
+                    capDisclosure.brand, "none", "", Collections.<String>emptyList(), elapsedMs(t0));
         }
 
-        // Stage 0c: Explicit in-post disclosure spoken in early CC window.
+        // Stage 0c: Explicit in-post disclosure spoken in early CC — already disclosed, stay silent (unless manual tap).
         for (CCChunk chunk : earlyChunks) {
             DisclosureResult ccDisc = detectDisclosure(chunk.text);
             if (ccDisc.disclosed) {
-                List<String> entities = disclosureEntities(chunk.text, ccDisc.brand);
-                String query = nonEmpty(ccDisc.brand)
-                        ? ("paid promo disclosure for " + ccDisc.brand)
-                        : "in-post sponsorship disclosure";
+                if (manualTap) {
+                    return new Stage1TriageOutput(
+                            true, "manual_tap", chunk.tSec, handle, displayName, false,
+                            ccDisc.brand, "none", "manual creator context lookup",
+                            extractEntities(chunk.text), elapsedMs(t0));
+                }
                 return new Stage1TriageOutput(
-                        true, "in_post_disclosure", chunk.tSec, handle, displayName, false,
-                        ccDisc.brand, "product_promo", query, entities, elapsedMs(t0));
+                        false, "in_post_disclosure", chunk.tSec, handle, displayName, false,
+                        ccDisc.brand, "none", "", Collections.<String>emptyList(), elapsedMs(t0));
             }
         }
 
@@ -310,37 +318,10 @@ public final class LocalStage1Triage {
     }
 
     /**
-     * Builds the instant L3 "Paid promo" verdict for Stage 0 triggers,
-     * matching spikes/claim-first-pipeline/stage2.py lines 502-531.
+     * Already-disclosed promos (ig_ad and in_post_disclosure) stay silent with no badge.
      */
     public static Stage2Verdict buildStage0Verdict(Stage1TriageOutput triage) {
-        if (triage == null
-                || (!"ig_ad".equals(triage.triggerReason)
-                        && !"in_post_disclosure".equals(triage.triggerReason))) {
-            return Stage2Verdict.emptyLevel0(false);
-        }
-        String brand = nonEmpty(triage.inPostBrand)
-                ? triage.inPostBrand
-                : (nonEmpty(triage.displayName) ? triage.displayName : triage.handle);
-        String takeaway = "ig_ad".equals(triage.triggerReason)
-                ? ("Disclosed paid ad from " + brand + " in this post.")
-                : ("Disclosed paid partnership with " + brand + " in this post.");
-        Receipt receipt = new Receipt(
-                "In-post disclosure",
-                "in_post",
-                "in-post://" + triage.handle,
-                "in this post",
-                String.format(Locale.US, "Detected via %s at %.1fs.",
-                        triage.triggerReason, triage.triggerTimeSec));
-        return new Stage2Verdict(
-                3,
-                "Paid promo",
-                takeaway,
-                Collections.singletonList(receipt),
-                "in_post_ad",
-                true,
-                true,
-                Collections.<String>emptyList());
+        return Stage2Verdict.emptyLevel0(false);
     }
 
     private static List<String> disclosureEntities(String text, String brand) {

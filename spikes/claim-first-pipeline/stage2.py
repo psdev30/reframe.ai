@@ -169,13 +169,16 @@ def _llm_synthesize(
         "   - Level 1: single verified public event/appearance (e.g. campaign rally appearance) -> state literally, no permanent label.\n"
         "   - Level 2: documented institutional/ideological/lobbying/donor/pharma tie (e.g. think tank, political strategist/commentator, Senate LDA filings, FEC donations, CMS Open Payments, relevant lawsuit).\n"
         "   - Level 3: explicit paid role, product/brand co-founder or owner, political party/media network founder, disclosed ad, or repeated first-party advocacy.\n"
-        "5. Gate 2 relevance (domain-aware):\n"
-        "   - Structured creator affiliations from registries/Wikidata DO count when the Reel's domain matches: "
-        "partisan think tank, political party, political strategist, or partisan media founder/host on a politics_policy Reel; "
-        "brand owner/co-founder on a product_promo Reel about that product; pharma/device payments on a health_pharma Reel; lobbying org on a policy/health Reel.\n"
+        "5. Gate 2 relevance (two general ways a documented tie matters):\n"
+        "   - (a) Direct tie to a mentioned entity: financial, ownership, employment, agency, legal, donor, or campaign tie to a brand, org, or person named in the Reel.\n"
+        "   - (b) Documented stake in the arena: when the Reel argues a stance on public policy, politics, labor, regulation, healthcare, or finance "
+        "(even if domain is corporate_tech or finance_crypto because a company is used as an example in a policy or regulatory debate), "
+        "a creator's documented partisan media founder/host role, political party/campaign role, think tank, lobbying group, pharma/industry payments, or investment fund IS relevant. "
+        "Do NOT return level=0 merely because they lack a direct tie to a company mentioned as an example — surface their documented ideological, media, lobbying, or financial stake in that arena.\n"
         "   - News results: IGNORE articles that are only hot takes, opinion reactions, or generic topic coverage. "
         "ONLY cite a news article if it documents an actual financial, ownership, employment, legal/lobbying, donor, or campaign tie.\n"
-        "   - If no verified tie relates to the Reel's domain/claim, or identity does not clearly match the creator, return level=0.\n"
+        "   - Guardrail: Return level=0 if the creator only has a generic job title with no partisan/lobbying/financial/ownership stake, "
+        "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
         "6. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
@@ -233,6 +236,20 @@ def _llm_synthesize(
         gate2_relevant=bool(raw.get("gate2_relevant", False)),
         identity_resolved=bool(raw.get("identity_resolved", reg_bundle.get("identity_resolved", False))),
     )
+    if not verdict.gate2_relevant and verdict.level > 0:
+        verdict = Stage2Verdict(
+            level=0,
+            badge=None,
+            takeaway=(
+                MANUAL_TAP_EMPTY_TAKEAWAY
+                if triage.trigger_reason == "manual_tap"
+                else "No relevant documented ties found as of 2026."
+            ),
+            receipts=[],
+            tie_category="none",
+            gate2_relevant=False,
+            identity_resolved=verdict.identity_resolved,
+        )
     return verdict, round((time.perf_counter() - t0) * 1000.0, 2)
 
 

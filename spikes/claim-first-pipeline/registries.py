@@ -144,7 +144,7 @@ def _split_person_name(full_name: str) -> tuple[str, str] | None:
     return parts[0], parts[-1]
 
 
-def fetch_wikidata(handle: str) -> dict[str, Any]:
+def fetch_wikidata(handle: str, use_cache: bool = True) -> dict[str, Any]:
     """Query Wikidata P2003 (exact Instagram handle) + Wikipedia REST summary."""
     t0 = time.perf_counter()
     clean_handle = handle.strip().lstrip("@")
@@ -154,6 +154,16 @@ def fetch_wikidata(handle: str) -> dict[str, Any]:
             variants.append(cand)
     if not variants:
         return {"status": "skipped", "elapsed_ms": 0.0, "data": None}
+
+    safe_handle = re.sub(r"[^a-zA-Z0-9._-]+", "_", clean_handle.lower())
+    wd_cache = CACHE_DIR / f"wd_{safe_handle}.json"
+    if use_cache:
+        cached = _cache_read(wd_cache, CREATOR_CACHE_TTL_SEC)
+        if isinstance(cached, dict) and cached.get("status") in {"hit", "miss"}:
+            out = dict(cached)
+            out["cached"] = True
+            out["elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+            return out
 
     values_clause = " ".join(f'"{v}"' for v in variants)
     sparql = f"""
@@ -192,14 +202,17 @@ WHERE {{
 """.strip()
     url = "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(sparql)
     try:
-        res = _http_get_json(url, timeout=SOURCE_TIMEOUT_SEC)
+        res = _http_get_json(url, timeout=6.0)
         bindings = res.get("results", {}).get("bindings", [])
         if not bindings:
-            return {
+            miss_res = {
                 "status": "miss",
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                 "data": None,
             }
+            if use_cache:
+                _cache_write(wd_cache, miss_res)
+            return miss_res
 
         def _collect(key: str) -> list[str]:
             seen: list[str] = []
@@ -240,11 +253,14 @@ WHERE {{
             "founded_orgs": _collect("foundedOrgLabel"),
             "instances": _collect("instanceLabel"),
         }
-        return {
+        hit_res = {
             "status": "hit",
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             "data": data,
         }
+        if use_cache:
+            _cache_write(wd_cache, hit_res)
+        return hit_res
     except Exception as exc:
         return {
             "status": "error",
@@ -664,13 +680,15 @@ def run_all_registries(triage: Stage1TriageOutput, use_cache: bool = True) -> di
     if use_cache:
         cached = _cache_read(creator_cache, CREATOR_CACHE_TTL_SEC)
         if isinstance(cached, dict):
-            # Re-run FARA match from local cache? Already included; note cache hit.
-            cached["cache_hit"] = True
-            cached["total_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-            return cached
+            cached_wd_status = ((cached.get("sources") or {}).get("wikidata") or {}).get("status")
+            if cached_wd_status != "error":
+                # Re-run FARA match from local cache? Already included; note cache hit.
+                cached["cache_hit"] = True
+                cached["total_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+                return cached
 
-    # Step 1: Resolve creator identity via Wikidata P2003 (fast, <1s).
-    wd = fetch_wikidata(triage.handle)
+    # Step 1: Resolve creator identity via Wikidata P2003 (cached per handle).
+    wd = fetch_wikidata(triage.handle, use_cache=use_cache)
     wd_data = wd.get("data") or {}
     instances = {i.lower() for i in wd_data.get("instances", [])}
     is_human = "human" in instances
@@ -759,6 +777,6 @@ def run_all_registries(triage: Stage1TriageOutput, use_cache: bool = True) -> di
         "sources": results,
         "total_ms": round((time.perf_counter() - t0) * 1000.0, 2),
     }
-    if use_cache:
+    if use_cache and wd.get("status") != "error":
         _cache_write(creator_cache, bundle)
     return bundle

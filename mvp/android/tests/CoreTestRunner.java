@@ -55,6 +55,7 @@ public final class CoreTestRunner {
         testParseReelIgnoresThreadsAndSeries();
         testParseReelCollabHandles();
         testParseReelAdDetectionAndDisplayNameFallback();
+        testParseReelAdWithoutUsernameAndSeriesFrom();
         testExtractLiveCaptionFilters();
 
         // LocalStage1Triage
@@ -445,6 +446,64 @@ public final class CoreTestRunner {
         });
     }
 
+    private static void testParseReelAdWithoutUsernameAndSeriesFrom() {
+        runTest("ReelTreeParser Ad without clips_author_username and Series From suppression", new Runnable() {
+            @Override
+            public void run() {
+                // Single-brand Ad with inline_follow_button and no clips_author_username.
+                NodeView singleAdInfo = node(
+                        "com.instagram.android:id/clips_author_info_component",
+                        "android.view.ViewGroup", "", "", "", true, 40, 1600, 700, 1700,
+                        Arrays.asList(
+                                node("com.instagram.android:id/clips_author_profile_pic", "android.widget.ImageView", "", "Profile picture", "", true, 40, 1610, 120, 1690, null),
+                                node("", "android.view.ViewGroup", "googleplay", "googleplay", "", true, 140, 1610, 380, 1690, null),
+                                node("com.instagram.android:id/inline_follow_button", "android.widget.Button", "Follow", "Follow googleplay", "", true, 400, 1610, 580, 1690, null)));
+                NodeView singleAdRoot = node("", "android.widget.FrameLayout", "", "", "", true, 0, 0, 1080, 2400,
+                        Arrays.asList(
+                                singleAdInfo,
+                                node("", "android.widget.TextView", "Ad", "Ad", "", true, 960, 2100, 1040, 2160, null)));
+                ReelSnapshot s1 = ReelTreeParser.parseReel(singleAdRoot, 1080, 2400);
+                assertNotNull(s1, "single-brand Ad parsed");
+                assertTrue(s1.isAd, "single-brand Ad flag");
+                assertEquals("googleplay", s1.handle, "single-brand Ad handle");
+
+                // Collab Ad without inline_follow_button or clips_author_username.
+                NodeView collabAdInfo = node(
+                        "com.instagram.android:id/clips_author_info_component",
+                        "android.view.ViewGroup", "", "", "", true, 40, 1600, 820, 1700,
+                        Arrays.asList(
+                                node("com.instagram.android:id/clips_author_profile_pic", "android.widget.ImageView", "", "Profile picture", "", true, 40, 1610, 120, 1690, null),
+                                node("", "android.widget.TextView", "Verified", "Verified", "", true, 130, 1610, 170, 1690, null),
+                                node("", "android.view.ViewGroup", "leannemorgancomedy and foundayo_us", "leannemorgancomedy and foundayo_us", "", true, 140, 1610, 800, 1690, null)));
+                NodeView collabAdRoot = node("", "android.widget.FrameLayout", "", "", "", true, 0, 0, 1080, 2400,
+                        Arrays.asList(
+                                collabAdInfo,
+                                node("", "android.widget.TextView", "Ad", "Ad", "", true, 960, 2100, 1040, 2160, null)));
+                ReelSnapshot s2 = ReelTreeParser.parseReel(collabAdRoot, 1080, 2400);
+                assertNotNull(s2, "collab Ad parsed");
+                assertTrue(s2.isAd, "collab Ad flag");
+                assertEquals("leannemorgancomedy", s2.handle, "collab Ad primary handle");
+                assertEquals(Collections.singletonList("foundayo_us"), s2.coHandles, "collab Ad co-handle");
+
+                // Non-Ad with multi-word Series title in clips_author_username must be rejected.
+                NodeView seriesTitleRoot = node("com.instagram.android:id/clips_author_username",
+                        "android.widget.TextView", "Blueberry Fudge", "", "", true, 40, 1600, 500, 1680, null);
+                assertNull(ReelTreeParser.parseReel(seriesTitleRoot, 1080, 2400), "non-Ad multi-word title rejected");
+
+                // Series promo with "From dramabox_official" inside clips_author_info_component rejected before pill mounts.
+                NodeView seriesFromInfo = node(
+                        "com.instagram.android:id/clips_author_info_component",
+                        "android.view.ViewGroup", "", "", "", true, 40, 1600, 700, 1700,
+                        Arrays.asList(
+                                node("", "android.widget.TextView", "Rescued by the Rugged Mountain Man", "", "", true, 140, 1610, 680, 1650, null),
+                                node("", "android.widget.TextView", "From dramabox_official", "", "", true, 140, 1650, 520, 1690, null)));
+                NodeView seriesFromRoot = node("", "android.widget.FrameLayout", "", "", "", true, 0, 0, 1080, 2400,
+                        Collections.singletonList(seriesFromInfo));
+                assertNull(ReelTreeParser.parseReel(seriesFromRoot, 1080, 2400), "Series From line rejected");
+            }
+        });
+    }
+
     private static void testExtractLiveCaptionFilters() {
         runTest("ReelTreeParser.extractLiveCaption filters", new Runnable() {
             @Override
@@ -512,46 +571,62 @@ public final class CoreTestRunner {
         runTest("LocalStage1Triage Stage 0a/0b/0c and buildStage0Verdict", new Runnable() {
             @Override
             public void run() {
-                // 0a: ig_ad
+                // 0a: ig_ad stays silent (already disclosed by IG), manual tap still allowed.
                 Stage1TriageOutput tAd = LocalStage1Triage.runStage1(
                         new ReelSnapshot("drinkag1", null, "AG1", true, "Daily greens"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
-                assertTrue(tAd.shouldInvestigate, "ig_ad investigates");
+                assertFalse(tAd.shouldInvestigate, "ig_ad stays silent");
                 assertEquals("ig_ad", tAd.triggerReason, "ig_ad reason");
                 assertEquals("AG1", tAd.inPostBrand, "ig_ad brand");
+                assertEquals("none", tAd.domain, "ig_ad domain none");
+                assertEquals("", tAd.claimQuery, "ig_ad empty query");
+                assertEquals(Collections.<String>emptyList(), tAd.mentionedEntities, "ig_ad empty entities");
                 Stage2Verdict vAd = LocalStage1Triage.buildStage0Verdict(tAd);
-                assertEquals(Integer.valueOf(3), Integer.valueOf(vAd.level), "L3");
-                assertEquals("Paid promo", vAd.badge, "Paid promo");
-                assertTrue(vAd.takeaway.contains("in this post"), "takeaway time token");
-                assertEquals("in-post://drinkag1", vAd.receipts.get(0).url, "in-post url");
-                assertEquals("in_post_ad", vAd.tieCategory, "tieCategory");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(vAd.level), "buildStage0Verdict returns L0");
 
-                // 0b: caption disclosures
+                Stage1TriageOutput tAdManual = LocalStage1Triage.runStage1(
+                        new ReelSnapshot("drinkag1", null, "AG1", true, "Daily greens"),
+                        Collections.<CCChunk>emptyList(), true, 5.0);
+                assertTrue(tAdManual.shouldInvestigate, "ig_ad manual tap investigates");
+                assertEquals("manual_tap", tAdManual.triggerReason, "ig_ad manual_tap reason");
+
+                // 0b: caption disclosures stay silent (already disclosed in-post).
                 Stage1TriageOutput tHashAd = LocalStage1Triage.runStage1(
                         new ReelSnapshot("creator1", null, "C1", false, "Love this #ad"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
+                assertFalse(tHashAd.shouldInvestigate, "#ad stays silent");
                 assertEquals("in_post_disclosure", tHashAd.triggerReason, "#ad");
 
                 Stage1TriageOutput tPartner = LocalStage1Triage.runStage1(
                         new ReelSnapshot("wellness_maya", null, "Maya", false, "Paid partnership with AG1 — morning routine"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
+                assertFalse(tPartner.shouldInvestigate, "paid partnership stays silent");
                 assertEquals("in_post_disclosure", tPartner.triggerReason, "paid partnership");
                 assertEquals("AG1", tPartner.inPostBrand, "extracted AG1");
 
                 Stage1TriageOutput tCode = LocalStage1Triage.runStage1(
                         new ReelSnapshot("fitwithalex", null, "Alex", false, "Use code SAVE20 at checkout for 20% off"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
+                assertFalse(tCode.shouldInvestigate, "promo code stays silent");
                 assertEquals("in_post_disclosure", tCode.triggerReason, "promo code");
-                assertEquals(Collections.singletonList("SAVE20"), tCode.mentionedEntities, "code entity");
+                assertEquals(Collections.<String>emptyList(), tCode.mentionedEntities, "code empty entities");
 
-                // 0c: spoken CC disclosure
+                // 0c: spoken CC disclosure stays silent (already disclosed), manual tap still allowed.
                 Stage1TriageOutput tSpoken = LocalStage1Triage.runStage1(
                         new ReelSnapshot("podcaster", null, "Pod", false, "New episode out"),
                         Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp for everyone")),
                         false, 5.0);
+                assertFalse(tSpoken.shouldInvestigate, "spoken disclosure stays silent");
                 assertEquals("in_post_disclosure", tSpoken.triggerReason, "spoken disclosure");
                 assertEquals("BetterHelp", tSpoken.inPostBrand, "spoken brand");
                 assertEquals(Double.valueOf(1.4), Double.valueOf(tSpoken.triggerTimeSec), "trigger time");
+
+                Stage1TriageOutput tSpokenManual = LocalStage1Triage.runStage1(
+                        new ReelSnapshot("podcaster", null, "Pod", false, "New episode out"),
+                        Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp for everyone")),
+                        true, 5.0);
+                assertTrue(tSpokenManual.shouldInvestigate, "spoken disclosure manual tap investigates");
+                assertEquals("manual_tap", tSpokenManual.triggerReason, "spoken manual_tap reason");
 
                 // Non-Stage-0 returns emptyLevel0(false)
                 Stage1TriageOutput tSilent = LocalStage1Triage.runStage1(
@@ -801,7 +876,7 @@ public final class CoreTestRunner {
     }
 
     private static void testDwellStage0InstantAndCaptionClaimWaits() {
-        runTest("ReelDwellController Stage 0 instant L3; caption claim waits for 4.5s gate", new Runnable() {
+        runTest("ReelDwellController Stage 0 stays silent; caption claim waits for 4.5s gate", new Runnable() {
             @Override
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
@@ -811,8 +886,7 @@ public final class CoreTestRunner {
                 ReelSnapshot ad = new ReelSnapshot("drinkag1", null, "AG1", true, "Daily scoop");
                 ctrl.onTreeObserved(ad);
                 fs.advanceBy(400);
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.verdicts.size()), "instant Stage 0 verdict");
-                assertEquals(Integer.valueOf(3), Integer.valueOf(l.verdicts.get(0).level), "L3");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "ig_ad stays silent");
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "0 Stage 2 calls");
 
                 // Non-Stage-0 caption claim must NOT emit L0 at settle; must call Stage 2 at 4.5s.
@@ -820,7 +894,7 @@ public final class CoreTestRunner {
                         "Why I talk to patients about GLP-1 weight loss drugs");
                 ctrl.onTreeObserved(claimCap);
                 fs.advanceBy(400);
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.verdicts.size()), "no premature Stage 0 verdict");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "no premature Stage 0 verdict");
                 fs.advanceBy(4499);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held before 4.5s");
                 fs.advanceBy(1);
@@ -831,7 +905,7 @@ public final class CoreTestRunner {
     }
 
     private static void testDwellStage0cSpokenDisclosureBefore3s() {
-        runTest("ReelDwellController Stage 0c spoken disclosure fires instantly before 3s", new Runnable() {
+        runTest("ReelDwellController Stage 0c spoken disclosure stays silent and cancels timers", new Runnable() {
             @Override
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
@@ -842,8 +916,7 @@ public final class CoreTestRunner {
                 fs.advanceBy(400);
                 fs.advanceBy(1100);
                 ctrl.onCaptionText("This clip is sponsored by BetterHelp.");
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.verdicts.size()), "instant Stage 0c L3");
-                assertEquals(Integer.valueOf(3), Integer.valueOf(l.verdicts.get(0).level), "L3");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "spoken disclosure stays silent");
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "0 Stage 2 calls");
                 assertEquals(Integer.valueOf(0), Integer.valueOf(fs.pendingActiveCount()), "remaining timers cancelled");
             }
