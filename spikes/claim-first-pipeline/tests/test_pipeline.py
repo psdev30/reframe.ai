@@ -372,6 +372,66 @@ class TestSenateLdaAmounts(unittest.TestCase):
             self.assertEqual(verdict.takeaway, expected)
             self.assertEqual(validate_verdict(verdict), [])
 
+    def _live_verdict(self, handle: str, takeaway: str, receipts: list[dict]) -> Stage2Verdict:
+        """Run live synthesis with a canned model answer and one Senate filing as evidence."""
+        from stage2 import _llm_synthesize
+
+        filing = {
+            "query_org": "PhRMA", "client_name": "PHRMA", "years": [2025], "lobbying_spend_usd": 8410000.0,
+            "spend_period": "Q4 2025", "filing_document_url": "https://lda.gov/own/",
+        }
+        triage = Stage1TriageOutput(
+            should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1.0, handle=handle,
+            display_name=handle, is_ad=False, domain="health_pharma", claim_query="drug prices",
+        )
+        answer = {"level": 2, "badge": "Pharma lobby", "takeaway": takeaway, "gate2_relevant": True,
+                  "tie_category": "institutional_lobbying", "identity_resolved": True, "receipts": receipts}
+        with patch("stage2.call_llm_json", return_value=answer):
+            return _llm_synthesize(triage, {"sources": {"senate_lda": {"data": [filing]}}}, {}, set())[0]
+
+    def test_lobbying_wording_comes_from_the_filing(self) -> None:
+        lda = {"title": "x", "url": "https://lda.gov/own/", "date": "2025", "detail": "Shows its influence on policy."}
+        summary = "reported $8.4M in lobbying expenses for Q4 2025"
+
+        own = self._live_verdict("phrma", "PhRMA spent $8,410,000 in Q4 2025, influencing healthcare policy.", [lda])
+        self.assertEqual(own.badge, "Lobbies Congress")
+        self.assertEqual(own.takeaway, f"PhRMA {summary} (Senate LDA, 2025).")
+        self.assertEqual(own.receipts[0].detail, f"PHRMA {summary}.")
+        self.assertEqual(validate_verdict(own), [])
+
+        # Someone else's tie to the filer must survive; only the unproven ending goes.
+        person = self._live_verdict("jane", "Fellow at PhRMA (2022–present), influencing $1.5M policy.", [lda])
+        self.assertEqual(person.badge, "Pharma lobby")
+        self.assertEqual(person.takeaway, "Fellow at PhRMA (2022–present).")
+
+        for wording, expected in (
+            ("Think tank founded in 1973 influencing policy debates.", "Think tank founded in 1973."),
+            ("Filed lobbying reports for 2023, showing its role in policy influence.", "Filed lobbying reports for 2023."),
+            ("Has a role in influencing policy (2025).", "Has a role in influencing policy (2025)."),  # Left to the validator.
+        ):
+            self.assertEqual(self._live_verdict("jane", wording, [lda]).takeaway, expected)
+
+        news = {"title": "How PhRMA influences Congress", "url": "https://apnews.com/a", "date": "2026",
+                "detail": "PhRMA sued CMS, reflecting its active role in influencing drug pricing."}
+        mixed = self._live_verdict("phrma", "PhRMA sued CMS over drug prices in 2026.", [news, lda])
+        self.assertEqual(mixed.takeaway, "PhRMA sued CMS over drug prices in 2026.")
+        self.assertEqual(mixed.receipts[0].detail, "PhRMA sued CMS.")
+        self.assertEqual(validate_verdict(mixed), [])
+
+    def test_validator_rejects_unproven_effects(self) -> None:
+        def errors(takeaway: str) -> list[str]:
+            receipt = Receipt(title="AP", source_type="news", url="https://apnews.com/a", date="2025", detail="")
+            return validate_verdict(Stage2Verdict(
+                level=2, badge="Lobbies Congress", takeaway=takeaway, receipts=[receipt],
+                tie_category="institutional_lobbying", gate2_relevant=True, identity_resolved=True))
+
+        for bad in ("Acme influenced health policy in 2025.", "Acme swayed votes in 2025.",
+                    "Acme shaped federal drug policy in 2025."):
+            self.assertEqual(errors(bad), ["unproven_effect:takeaway"], bad)
+        for ok in ("Co-founder of Influence Media (2019–present).", "Paid influencer for Acme in 2025.",
+                   "Owns a body shaping brand (2025)."):
+            self.assertEqual(errors(ok), [], ok)
+
     def test_validator_rejects_money_paid_to_congress(self) -> None:
         def errors(takeaway: str) -> list[str]:
             return validate_verdict(

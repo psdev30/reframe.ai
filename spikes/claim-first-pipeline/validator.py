@@ -56,6 +56,13 @@ BANNED_PHRASE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("trustworthy", re.compile(r"\btrustworthy\b", re.IGNORECASE)),
 ]
 
+# A receipt shows a payment, role or filing, never its effect. Lower case only, so names such as
+# "Influence Media" pass. Receipt titles are exempt: they may quote a published headline.
+_EFFECT_CLAIM_RE = re.compile(
+    r"\b(?:influenc(?:e|es|ed|ing)|sway(?:s|ed|ing)?"
+    r"|shap(?:e|es|ed|ing)\s+(?:\w+\s+){0,2}(?:policy|policies|legislation|laws?|regulations?|opinions?))\b"
+)
+
 BANNED_DOMAINS: set[str] = {
     "reddit.com",
     "tmz.com",
@@ -117,6 +124,10 @@ def validate_verdict(
     for idx, rcpt in enumerate(verdict.receipts):
         errors.extend(_check_banned_phrases(rcpt.title, f"receipt[{idx}].title"))
         errors.extend(_check_banned_phrases(rcpt.detail, f"receipt[{idx}].detail"))
+
+    prose = [("badge", verdict.badge or ""), ("takeaway", verdict.takeaway)]
+    prose += [(f"receipt[{i}].detail", r.detail) for i, r in enumerate(verdict.receipts)]
+    errors.extend(f"unproven_effect:{name}" for name, text in prose if _EFFECT_CLAIM_RE.search(text))
 
     if verdict.level == 0:
         if verdict.badge is not None:

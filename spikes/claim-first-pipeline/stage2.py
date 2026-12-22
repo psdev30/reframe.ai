@@ -26,7 +26,7 @@ from llm import (
     call_llm_json,
     default_model_for,
 )
-from registries import run_all_registries
+from registries import is_matching_lda_client, run_all_registries
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
 from search import SearchProvider, search_web
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
@@ -162,7 +162,8 @@ def _llm_synthesize(
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
         "including a year/date (e.g. '2025', '2022-present', '1973', 'in this post'). "
         "Every receipt MUST also include a non-empty date/year.\n"
-        "2. State the documented tie — NEVER claim motive or guess why they posted.\n"
+        "2. State the documented tie — NEVER claim motive or guess why they posted. Receipts prove payments, roles and filings, not effects: "
+        "never say or imply that anyone influenced, shaped or swayed policy, lawmakers or opinion.\n"
         "3. Primary receipts only — cite ONLY exact URLs from allowed_urls (prefer registry/Wikipedia URLs over news links when both document the tie).\n"
         "4. Evidence Strength Scale:\n"
         "   - Level 0: weak/unverified/common-name mismatch/irrelevant to domain -> badge=null, receipts=[].\n"
@@ -239,6 +240,7 @@ def _llm_synthesize(
         gate2_relevant=bool(raw.get("gate2_relevant", False)),
         identity_resolved=bool(raw.get("identity_resolved", reg_bundle.get("identity_resolved", False))),
     )
+    _state_only_what_sources_show(verdict, triage, reg_bundle)
     if not verdict.gate2_relevant and verdict.level > 0:
         verdict = Stage2Verdict(
             level=0,
@@ -254,6 +256,45 @@ def _llm_synthesize(
             identity_resolved=verdict.identity_resolved,
         )
     return verdict, round((time.perf_counter() - t0) * 1000.0, 2)
+
+
+# A trailing clause that adds an effect the sources do not show, e.g. ", influencing policy".
+# Without a comma, only "influencing"/"swaying" are cut, and never right after a word that needs them.
+_EFFECT_CLAUSE_RE = re.compile(
+    r"(?:,\s*(?:(?:and|thereby|thus)\s+)?"
+    r"(?:influenc|shap|sway|affect|impact|reflect|show|demonstrat|highlight|indicat|underscor)ing"
+    r"|(?<!\bin)(?<!\bof)(?<!\bat)(?<!\bby)(?<!\bfor)(?<!\band)\s+(?:influenc|sway)ing)"
+    r"\b(?:[^.;(]|\.(?=\d))*",
+    re.IGNORECASE,
+)
+
+
+def _state_only_what_sources_show(
+    verdict: Stage2Verdict, triage: Stage1TriageOutput, reg_bundle: dict[str, Any]
+) -> None:
+    """Drop unproven effects from LLM wording; word Senate lobbying filings from the data itself."""
+    lda = (reg_bundle.get("sources", {}).get("senate_lda") or {}).get("data") or []
+    by_url = {m["filing_document_url"]: m for m in lda if m.get("filing_document_url")}
+    for r in verdict.receipts:
+        if match := by_url.get(r.url):
+            r.title, r.source_type = "U.S. Senate LDA", "senate_lda"
+            r.date = str((match.get("years") or [r.date])[0])
+            r.detail = f"{_lda_summary(match)}."
+        else:
+            r.detail = _EFFECT_CLAUSE_RE.sub("", r.detail)
+    verdict.takeaway = _EFFECT_CLAUSE_RE.sub("", verdict.takeaway)
+
+    # The whole sentence is safe to replace only when the creator is the org that filed;
+    # otherwise it may also carry the person's own tie to that org.
+    cited = [by_url.get(r.url) for r in verdict.receipts]
+    if verdict.level > 0 and cited and all(cited):
+        match = cited[0]
+        org = match.get("query_org") or match["client_name"]
+        if any(is_matching_lda_client(org, name) for name in (triage.handle, triage.display_name)):
+            verdict.badge = "Lobbies Congress"
+            verdict.takeaway = (
+                f"{_lda_summary({**match, 'client_name': org})} (Senate LDA, {verdict.receipts[0].date})."
+            )
 
 
 def _lda_summary(match: dict[str, Any]) -> str:

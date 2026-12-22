@@ -86,4 +86,4 @@ The app ran on an Android 8.1 emulator against two made-up Reels (`mvp/android/t
 
 The old keyword rules stay silent on both. Not covered: the model loading inside the app, and real Instagram with this build.
 
-Found on the way: one takeaway ended with "influencing healthcare policy", which the filing does not show. The wording check does not catch this yet.
+Found on the way: one takeaway ended with "influencing healthcare policy", which the filing does not show. Fixed since: lobbying sentences now come from the filing itself, and such endings are trimmed or blocked.
