@@ -100,8 +100,10 @@ public final class ModelStage1Classifier implements Stage1Classifier {
                         + "\nCaption: " + truncate(caption, MAX_CAPTION_CHARS)
                         + "\nSpeech: " + truncate(speech, MAX_SPEECH_CHARS),
                 ANSWER_PATTERN));
-        if (!Boolean.TRUE.equals(answer.get("should_investigate"))) {
-            return Stage0Rules.noClaim(snapshot, manualTap, "silent_banter", triggerTime, t0);
+        Object decision = answer.get("should_investigate");
+        if (!Boolean.TRUE.equals(decision)) {
+            String reason = decision == null ? "silent_bad_answer" : "silent_banter";
+            return Stage0Rules.noClaim(snapshot, manualTap, reason, triggerTime, t0);
         }
 
         Object rawDomain = answer.get("domain");

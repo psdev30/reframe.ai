@@ -26,7 +26,8 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class PipelineClient {
     public static final int CONNECT_TIMEOUT_MS = 3000;
-    public static final int READ_TIMEOUT_MS = 10000;
+    // The server checks registries, then researches on the web. Swiping away cancels sooner.
+    public static final int READ_TIMEOUT_MS = 20000;
 
     private static final int MAX_RESPONSE_BYTES = 256 * 1024;
 

@@ -10,7 +10,7 @@ Only `android.permission.INTERNET` is requested — no `SYSTEM_ALERT_WINDOW`, no
 bash mvp/android/run_emulator.sh
 ```
 
-Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Set `GROQ_API_KEY` first for full lookups. The emulator has no GPU driver the model can use, so it runs on the CPU, slower than on a phone.
+Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Set `GROQ_API_KEY` first for full lookups. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md). The emulator's simulated GPU loads the model but fails on every question, so on emulators only, Reframe uses the CPU. Phones use the GPU, with no CPU fallback.
 
 ## 1. Build APK
 
@@ -61,7 +61,7 @@ Open **Reframe** → **Claim Detection Model** → **Download model (2.4 GB)**. 
 
 The model (Gemma 4 E2B, Apache-2.0) runs only on the phone. It loads when you open Instagram and is unloaded two minutes after you leave. There is no keyword fallback: until the model is loaded, or if it cannot run, Reframe stays silent unless you tap the edge mark.
 
-To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `litert_gpu` or `litert_cpu` is the model, `no_model` means it is not loaded. `MODEL_LOADED` in the log shows how long loading took.
+To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `litert_gpu` or `litert_cpu` is the model, `no_model` means it is not loaded. `MODEL_LOADED` in the log shows how long loading took. `STAGE1` shows why each check ended as it did and how long it took, never caption text: `silent_banter` means no claim, while `silent_model_error` and `silent_bad_answer` mean the model failed.
 
 `bench_phone_model.sh MODEL.litertlm` scores the same code and model file on the test Reels on a computer.
 

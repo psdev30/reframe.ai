@@ -139,7 +139,7 @@ final class ModelStore {
 
     /**
      * How many starts in a row never finished. A graphics driver can kill the whole app, so the
-     * count is written to disk before each start: after one, use the CPU; after two, give up.
+     * count is written to disk before each start. After two, give up.
      */
     int badStarts() {
         return prefs.getInt(KEY_BAD_STARTS, 0);
