@@ -471,6 +471,44 @@ def pick_lda_spend_report(org: str, rows: list[dict[str, Any]]) -> dict[str, Any
     )
 
 
+def _is_acronym_of(short: str, full_name: str) -> bool:
+    """True if `short` is built from the leading letters of every main word, in order.
+
+    Allows several letters per word, e.g. PhRMA = PHarmaceutical Research Manufacturers America.
+    """
+    minor = {"of", "and", "the", "for", "in", "on"}
+    words = [w for w in re.findall(r"[a-z0-9]+", full_name.lower()) if w not in minor]
+    if len(words) < 2:
+        return False
+
+    def _fits(rest: str, idx: int) -> bool:
+        if idx == len(words):
+            return not rest
+        return any(
+            rest.startswith(words[idx][:n]) and _fits(rest[n:], idx + 1)
+            for n in range(1, min(len(rest), len(words[idx])) + 1)
+        )
+
+    return _fits(re.sub(r"[^a-z0-9]", "", short.lower()), 0)
+
+
+def resolve_lda_full_name(org: str, rows: list[dict[str, Any]]) -> str | None:
+    """Full legal name behind a short name, from clients listed as "Full Name (SHORT)".
+
+    Attributing a filing to the wrong org is worse than showing no amount, so this needs a
+    true acronym, two different registrants agreeing, and no competing full name.
+    """
+    registrants: dict[str, set[str]] = {}
+    for row in rows:
+        m = re.fullmatch(r"\s*(.+?)\s*\(([^()]+)\)\s*", _lda_name(row, "client"))
+        if m and is_matching_lda_client(org, m[2]) and _is_acronym_of(org, m[1]):
+            registrants.setdefault(m[1].upper(), set()).add(_lda_name(row, "registrant").upper())
+    if len(registrants) != 1:
+        return None
+    full_name, sources = next(iter(registrants.items()))
+    return full_name if len(sources) >= 2 else None
+
+
 def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
     """Query U.S. Senate LDA filings (`lda.gov`) for recent (2024-2025) verified org entities.
 
@@ -497,11 +535,15 @@ def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
                 continue
             # Large clients have several pages of outside-firm filings, so ask for the
             # org's own reports directly instead of hoping they are on page 1.
+            full_name = None
             try:
                 own_rows = _filings(year, client_name=org, registrant_name=org)
+                spend = pick_lda_spend_report(org, own_rows + rows)
+                if spend is None and (full_name := resolve_lda_full_name(org, rows)):
+                    own_rows = _filings(year, client_name=full_name, registrant_name=full_name)
+                    spend = pick_lda_spend_report(full_name, own_rows)
             except Exception:
-                own_rows = []  # The tie still stands; only the amount is unknown.
-            spend = pick_lda_spend_report(org, own_rows + rows)
+                spend = None  # The tie still stands; only the amount is unknown.
             matched = [r for r in rows if is_matching_lda_client(org, _lda_name(r, "client"))]
             if spend is None and not matched:
                 continue
@@ -510,7 +552,9 @@ def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
             return (
                 {
                     "query_org": org,
-                    "client_name": _lda_name(cited, "client") or org,
+                    "client_name": f"{_lda_name(cited, 'client')} ({org})"
+                    if spend and full_name
+                    else _lda_name(cited, "client") or org,
                     "years": [year],
                     "lobbying_spend_usd": float(spend["expenses"]) if spend else None,
                     "spend_period": f"{_LDA_QUARTERS[spend['filing_period']]} {year}" if spend else None,

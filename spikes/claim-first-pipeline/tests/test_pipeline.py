@@ -18,6 +18,7 @@ from registries import (
     fetch_senate_lda,
     is_matching_lda_client,
     pick_lda_spend_report,
+    resolve_lda_full_name,
     select_unique_npi,
 )
 from schemas import CCChunk, Receipt, ReelCaptureInput, Stage1TriageOutput, Stage2Verdict
@@ -325,6 +326,28 @@ class TestSenateLdaAmounts(unittest.TestCase):
         match = self._fetch([], [registration, report])
         self.assertIsNone(match["lobbying_spend_usd"])
         self.assertEqual(match["filing_document_url"], "https://lda.gov/report/")
+
+    def test_full_name_needs_acronym_and_two_agreeing_registrants(self) -> None:
+        phrma = "PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA"
+
+        def rows(*pairs: tuple[str, str]) -> list[dict]:
+            return [_lda_row(firm, client={"name": client}) for firm, client in pairs]
+
+        two = rows(("FIRM A", f"{phrma} (PHRMA)"), ("FIRM B", f"{phrma} (PHRMA)"))
+        self.assertEqual(resolve_lda_full_name("PhRMA", two), phrma)
+        self.assertIsNone(resolve_lda_full_name("PhRMA", two[:1]))
+        self.assertIsNone(resolve_lda_full_name("PhRMA", [two[0], two[0]]))
+        # A parenthetical that names an end client is not an acronym.
+        self.assertIsNone(
+            resolve_lda_full_name("Meta", rows(("FIRM A", "MERCURY STRATEGIES (META)"), ("FIRM B", "MERCURY STRATEGIES (META)")))
+        )
+        # Two orgs share the acronym: stay unresolved.
+        ambiguous = rows(
+            ("FIRM A", "AMERICAN MEDICAL ASSOCIATION (AMA)"),
+            ("FIRM B", "AMERICAN MEDICAL ASSOCIATION (AMA)"),
+            ("FIRM C", "AMERICAN MARKETING ASSOCIATION (AMA)"),
+        )
+        self.assertIsNone(resolve_lda_full_name("AMA", ambiguous))
 
     def test_offline_wording_passes_validator(self) -> None:
         from stage2 import _offline_synthesize
