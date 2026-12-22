@@ -65,6 +65,16 @@ To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `lite
 
 `bench_phone_model.sh MODEL.litertlm` scores the same code and model file on the test Reels on a computer.
 
+### Testing without an Instagram login
+
+`test_reels/` is a small stand-in for emulators. It shows two made-up Reels, a joke and a claim, with the screen structure recorded from real ones. It borrows Instagram's package name because Reframe reads no other app, so it cannot be installed beside Instagram. Never put it on a real phone or share it. Swipe up for the next Reel.
+
+```bash
+bash mvp/android/test_reels/build.sh      # after build.sh
+adb install mvp/android/build/test_reels/test-reels.apk
+adb shell am start -n com.instagram.android/.TestReelsActivity
+```
+
 ## 6. Debug Broadcast Commands
 
 Preview overlays directly (works inside the Reframe app or over Instagram once the Accessibility Service is enabled):
