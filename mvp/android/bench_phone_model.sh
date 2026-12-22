@@ -4,6 +4,9 @@
 # Run build.sh once first: it downloads the shared libraries.
 set -euo pipefail
 
+# macOS may only have shasum.
+command -v sha256sum >/dev/null || sha256sum() { shasum -a 256 "$@"; }
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIBS="$SCRIPT_DIR/build/libs"
 OUT="$SCRIPT_DIR/build/bench"

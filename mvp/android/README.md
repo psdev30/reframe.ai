@@ -4,6 +4,14 @@ CLI-only debug APK (`com.reframe.app`, `minSdk=26`, `targetSdk=35`) pairing a pa
 
 Only `android.permission.INTERNET` is requested — no `SYSTEM_ALERT_WINDOW`, no audio capture, and no screenshot permissions.
 
+## Quick start on an emulator
+
+```bash
+bash mvp/android/run_emulator.sh
+```
+
+Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Set `GROQ_API_KEY` first for full lookups. The emulator has no GPU driver the model can use, so it runs on the CPU, slower than on a phone.
+
 ## 1. Build APK
 
 Requires JDK 21, `curl`, `zip`, and Android SDK (`platforms;android-35` + `build-tools;35.0.0`):
