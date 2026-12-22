@@ -28,6 +28,35 @@ The prompt was fixed before the held-out run and was not tuned on it.
 
 No model leaked five or more consecutive transcript words.
 
+## The phone's own model file and code
+
+`mvp/android/bench_phone_model.sh` runs the app's Java classifier with the exact `.litertlm` file the app downloads, on a computer's CPU:
+
+| Dataset | Claims caught | False alarms | F1 |
+|---|---:|---:|---:|
+| Tuning | 11/12 | 0/16 | 95.7% |
+| Held-out | 20/21 | 2/11 | 93.0% |
+
+Two runtime bugs turned up only here, and both are fixed in the app: emoji in a caption aborted the whole process, and an answer pattern with spaces after colons made every call fail.
+
+## Lighter models, with a tuned yes/no cutoff
+
+`bench_ondevice_cutoff.py` reads the probability of "yes" and picks the cutoff on the tuning set only. Held-out results:
+
+| Model | 4-bit GGUF | Cutoff | Caught | False alarms | F1 | At the normal 0.5 cutoff |
+|---|---:|---:|---:|---:|---:|---|
+| Gemma 4 E2B | 3.1 GB | 0.000 | 21/21 | 4/11 | 91.3% | 20/21, 2/11 |
+| Qwen3 1.7B | 1.1 GB | 0.003 | 20/21 | 2/11 | 93.0% | 13/21, 1/11 |
+| LFM3 1.7B | 1.1 GB | 0.588 | 21/21 | 4/11 | 91.3% | 21/21, 6/11 |
+| LFM2.5 1.2B | 0.7 GB | 1.000 | 21/21 | 7/11 | 85.7% | 21/21, 8/11 |
+| Qwen3.5 0.8B | 0.5 GB | 0.443 | 16/21 | 2/11 | 82.1% | 10/21, 1/11 |
+
+- Gemma needs no cutoff, which is why the app does not use one.
+- Qwen3 1.7B is the best lighter option (0.98 GB phone file), but it only works with a cutoff near zero, set from 27 Reels. That may not hold on real Reels.
+- LFM3 1.7B gave every held-out claim at least 0.93 and most non-claims less, so it may do better with more tuning data. Raising its cutoff now would be tuning on the held-out set.
+- Both need token probabilities on the phone; whether LiteRT-LM exposes them is unchecked.
+- Not scored: Ministral 3 3B (download stalled).
+
 ## Why Gemma 4 E2B
 
 Accuracy is level with Qwen3.5 2B, and it is lighter and faster on phones. Published LiteRT-LM figures (vendor/community model cards, not measured by us; Galaxy S26 family, GPU):
@@ -43,4 +72,4 @@ Phones with Gemini Nano may be able to use Gemma 4 through Android AICore with n
 
 - **The false-alarm bar is not met** (18% vs ≤10%). With 11 negatives, one mistake is 9 points, so the rate is rough. Remaining errors: a casual sponsor thank-you (`unseen_disc_05`) and an FDA office joke (`unseen_neg_03`).
 - The held-out Reels look hand-written, not transcribed. Real Reel transcripts are still needed.
-- Phones would run a different quantization (LiteRT-LM), so accuracy and speed must be rechecked on a device.
+- Speed, memory and GPU accuracy still have to be checked on a real phone.

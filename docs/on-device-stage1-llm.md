@@ -4,7 +4,7 @@
 **Goal:** Replace hardcoded topic/entity regexes in [`LocalStage1Triage.java`](../mvp/android/src/com/reframe/app/core/LocalStage1Triage.java) with real on-device language understanding so raw Instagram Closed Caption transcripts **never leave the phone**, API cost stays **$0**, and new topics require zero code patches.
 
 
-> **Update (2026-12-22):** real phone-sized models were tested ([results](../spikes/claim-first-pipeline/results-stage1-ondevice.md)). **Use Gemma 4 E2B**, not the Gemma 3 1B / Qwen2.5 fallback named below: those flagged most jokes and sports clips as claims. The download is about 2.4 GB, not 300–700 MB. `ReelDwellController` now runs a model on a worker thread; no model backend is wired in yet.
+> **Update (2026-12-22):** real phone-sized models were tested ([results](../spikes/claim-first-pipeline/results-stage1-ondevice.md)). **Use Gemma 4 E2B**, not the Gemma 3 1B / Qwen2.5 fallback named below: those flagged most jokes and sports clips as claims. The download is about 2.4 GB, not 300–700 MB. The app now uses it through `ModelStage1Classifier` and `LiteRtModel`, with keywords only as the fallback while no model is loaded. Not yet run on an emulator or phone.
 
 ---
 
