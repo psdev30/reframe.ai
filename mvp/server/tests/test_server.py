@@ -176,7 +176,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 "phrma_l2",
                 _make_triage(handle="phrma", display_name="PhRMA", domain="politics_policy"),
                 2,
-                "PhRMA lobbying payments",
+                "Lobbies Congress",
                 "institutional_lobbying",
                 True,
             ),

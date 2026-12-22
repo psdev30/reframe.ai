@@ -13,7 +13,13 @@ if str(PIPELINE_DIR) not in sys.path:
 import os
 from unittest.mock import patch
 
-from registries import can_query_openfec, is_matching_lda_client, select_unique_npi
+from registries import (
+    can_query_openfec,
+    fetch_senate_lda,
+    is_matching_lda_client,
+    pick_lda_spend_report,
+    select_unique_npi,
+)
 from schemas import CCChunk, Receipt, ReelCaptureInput, Stage1TriageOutput, Stage2Verdict
 from search import parse_google_news_rss, search_web
 from stage1 import (
@@ -271,6 +277,113 @@ class TestRegistryDisambiguation(unittest.TestCase):
         self.assertTrue(is_matching_lda_client("Heritage Foundation", "HERITAGE FOUNDATION INC"))
         self.assertTrue(is_matching_lda_client("PhRMA", "PHRMA"))
         self.assertFalse(is_matching_lda_client("PhRMA", "PHRMA COALITION OF TEXAS"))
+
+
+def _lda_row(registrant: str, period: str = "first_quarter", **fields: object) -> dict:
+    return {
+        "registrant": {"name": registrant},
+        "client": {"name": "ACME TRADE GROUP"},
+        "filing_period": period,
+        "income": None,
+        "expenses": None,
+        "dt_posted": "2025-04-20",
+        "filing_document_url": "https://lda.gov/filings/default/",
+        **fields,
+    }
+
+
+class TestSenateLdaAmounts(unittest.TestCase):
+    ORG = "Acme Trade Group"
+
+    def test_uses_latest_self_filed_report_and_never_sums(self) -> None:
+        rows = [
+            _lda_row("OUTSIDE FIRM LLC", "fourth_quarter", income="50000.00"),
+            _lda_row(self.ORG, "second_quarter", expenses="900000.00"),
+            _lda_row(self.ORG, "third_quarter", expenses="100000.00", dt_posted="2025-10-20"),
+            _lda_row(self.ORG, "third_quarter", expenses="120000.00", dt_posted="2025-11-02"),
+        ]
+        self.assertEqual(pick_lda_spend_report(self.ORG, rows)["expenses"], "120000.00")
+        self.assertIsNone(pick_lda_spend_report(self.ORG, rows[:1]))
+
+    def _fetch(self, own: list[dict], every: list[dict]) -> dict:
+        def fake_get(url: str, timeout: float) -> dict:
+            return {"results": own if "registrant_name=" in url else every}
+
+        with patch("registries._http_get_json", side_effect=fake_get):
+            return fetch_senate_lda([self.ORG])["data"][0]
+
+    def test_amount_and_receipt_come_from_the_same_filing(self) -> None:
+        own = _lda_row(self.ORG, "fourth_quarter", expenses="8410000.00", filing_document_url="https://lda.gov/own/")
+        match = self._fetch([own], [_lda_row("OUTSIDE FIRM LLC", income="50000.00")])
+        self.assertEqual(match["lobbying_spend_usd"], 8410000.0)
+        self.assertEqual(match["spend_period"], "Q4 2025")
+        self.assertEqual(match["filing_document_url"], "https://lda.gov/own/")
+
+    def test_no_amount_without_self_filed_report(self) -> None:
+        registration = _lda_row("OUTSIDE FIRM LLC")
+        report = _lda_row("OUTSIDE FIRM LLC", income="50000.00", filing_document_url="https://lda.gov/report/")
+        match = self._fetch([], [registration, report])
+        self.assertIsNone(match["lobbying_spend_usd"])
+        self.assertEqual(match["filing_document_url"], "https://lda.gov/report/")
+
+    def test_offline_wording_passes_validator(self) -> None:
+        from stage2 import _offline_synthesize
+
+        triage = Stage1TriageOutput(
+            should_investigate=True,
+            trigger_reason="claim_detected",
+            trigger_time_sec=1.0,
+            handle="acme",
+            display_name="Acme",
+            is_ad=False,
+            domain="politics_policy",
+            claim_query="drug pricing bill",
+        )
+        base = {"client_name": "ACME", "years": [2025], "filing_document_url": "https://lda.gov/own/"}
+        for spend, period, expected in (
+            (8410000.0, "Q4 2025", "ACME reported $8.4M in lobbying expenses for Q4 2025 (Senate LDA, 2025)."),
+            (None, None, "ACME is a named client in federal lobbying filings (Senate LDA, 2025)."),
+        ):
+            match = {**base, "lobbying_spend_usd": spend, "spend_period": period}
+            verdict = _offline_synthesize(triage, {"sources": {"senate_lda": {"data": [match]}}})
+            self.assertEqual(verdict.takeaway, expected)
+            self.assertEqual(validate_verdict(verdict), [])
+
+    def test_validator_rejects_money_paid_to_congress(self) -> None:
+        def errors(takeaway: str) -> list[str]:
+            return validate_verdict(
+                Stage2Verdict(
+                    level=2,
+                    badge="Lobbies Congress",
+                    takeaway=takeaway,
+                    receipts=[Receipt(title="LDA", source_type="senate_lda", url="https://lda.gov/x/", date="2025", detail="")],
+                    tie_category="institutional_lobbying",
+                    gate2_relevant=True,
+                    identity_resolved=True,
+                )
+            )
+
+        for bad in (
+            "PhRMA reported $656,500 in lobbying payments to the Senate in 2025.",
+            "Acme paid $2M to Congress in 2025.",
+            "Acme reported payments of $2M to U.S. lawmakers in 2025.",
+        ):
+            self.assertTrue(errors(bad), bad)
+        for ok in (
+            "Acme reported $8.4M in lobbying expenses for Q4 2025.",
+            "Org X spent $380K lobbying Congress on energy policy (Senate LDA, 2025).",
+            "Gave $3,300 to Senate candidate Jane Roe (FEC, 2025).",
+        ):
+            self.assertEqual(errors(ok), [], ok)
+
+
+class TestEvalScoring(unittest.TestCase):
+    def test_wide_open_bands_are_not_scored(self) -> None:
+        from eval import _has_known_level
+
+        self.assertTrue(_has_known_level(0, 0))
+        self.assertTrue(_has_known_level(2, 3))
+        self.assertFalse(_has_known_level(0, 3))
 
 
 class TestSearchAdapter(unittest.TestCase):

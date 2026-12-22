@@ -81,15 +81,15 @@ MOCK_VERDICTS: dict[str, Stage2Verdict] = {
     ),
     "phrma": Stage2Verdict(
         level=2,
-        badge="PhRMA lobbying payments",
-        takeaway="PhRMA reported $656,500 in Senate LDA lobbying payments (2025).",
+        badge="Lobbies Congress",
+        takeaway="PhRMA reported $8.4M in lobbying expenses for Q4 2025 (Senate LDA).",
         receipts=[
             Receipt(
                 title="U.S. Senate LDA filing — PhRMA",
                 source_type="senate_lda",
-                url="https://lda.gov/filings/public/filing/f9d0d5ab-3be0-4143-8d78-eaceceb20d77/print/",
+                url="https://lda.gov/filings/public/filing/7b3aeb18-d5fc-4d57-8b7f-3fd1543aefaa/print/",
                 date="2025",
-                detail="Senate LDA filing reporting $656,500 in lobbying payments (2025).",
+                detail="Quarterly report listing $8,410,000 in lobbying expenses (Oct–Dec 2025).",
             )
         ],
         tie_category="institutional_lobbying",

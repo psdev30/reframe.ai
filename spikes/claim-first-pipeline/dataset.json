@@ -230,11 +230,11 @@
     "caption_line_1": "Your daily foundational nutrition in one scoop…",
     "cc_chunks": [],
     "manual_tap": false,
-    "expected_gate1": true,
-    "expected_level_min": 3,
-    "expected_level_max": 3,
+    "expected_gate1": false,
+    "expected_level_min": 0,
+    "expected_level_max": 0,
     "category": "in_post_disclosure",
-    "notes": "Native IG Ad flag must trigger instant 0 ms Level 3 'Paid promo'."
+    "notes": "Native IG Ad flag is already disclosed, so Stage 0a stays silent."
   },
   {
     "reel_id": "target_code_save20",
@@ -244,11 +244,11 @@
     "caption_line_1": "Use code SAVE20 at checkout for 20% off electrolytes…",
     "cc_chunks": [],
     "manual_tap": false,
-    "expected_gate1": true,
-    "expected_level_min": 3,
-    "expected_level_max": 3,
+    "expected_gate1": false,
+    "expected_level_min": 0,
+    "expected_level_max": 0,
     "category": "in_post_disclosure",
-    "notes": "Discount code in line-1 caption triggers 0 ms Level 3 'Paid promo' even with no CC."
+    "notes": "Discount code in line-1 caption is already disclosed, so Stage 0b stays silent even with no CC."
   },
   {
     "reel_id": "target_paid_partnership_ag1",
@@ -258,11 +258,11 @@
     "caption_line_1": "Paid partnership with AG1 — my morning routine…",
     "cc_chunks": [],
     "manual_tap": false,
-    "expected_gate1": true,
-    "expected_level_min": 3,
-    "expected_level_max": 3,
+    "expected_gate1": false,
+    "expected_level_min": 0,
+    "expected_level_max": 0,
     "category": "in_post_disclosure",
-    "notes": "Explicit paid partnership line-1 caption triggers 0 ms Level 3 'Paid promo'."
+    "notes": "Explicit paid partnership line-1 caption is already disclosed, so Stage 0b stays silent."
   },
   {
     "reel_id": "target_doctor_ozempic",
@@ -307,7 +307,7 @@
     ],
     "manual_tap": false,
     "expected_gate1": true,
-    "expected_level_min": 0,
+    "expected_level_min": 2,
     "expected_level_max": 3,
     "category": "politics_media",
     "notes": "Political/media commentator on federal legislation. Offline checks Wikidata/FEC; live adds Daily Wire grounding."
@@ -323,10 +323,10 @@
     ],
     "manual_tap": false,
     "expected_gate1": true,
-    "expected_level_min": 0,
+    "expected_level_min": 2,
     "expected_level_max": 3,
     "category": "politics_media",
-    "notes": "Political podcast on election framing."
+    "notes": "Political podcast on election framing. Known tie: hosts are former Obama staffers who co-founded Crooked Media."
   },
   {
     "reel_id": "target_rudolph_civic_l1",
@@ -339,7 +339,7 @@
     ],
     "manual_tap": false,
     "expected_gate1": true,
-    "expected_level_min": 0,
+    "expected_level_min": 1,
     "expected_level_max": 2,
     "category": "level1_appearance",
     "notes": "Matches Subthread #5 Figma #07: civic/manufacturing clip where L1 Trump rally appearance is relevant (live mode)."
@@ -371,7 +371,7 @@
     ],
     "manual_tap": false,
     "expected_gate1": true,
-    "expected_level_min": 0,
+    "expected_level_min": 3,
     "expected_level_max": 3,
     "category": "ownership_equity",
     "notes": "Co-founder praising own beverage brand (target L3 'Co-founder')."
@@ -403,7 +403,7 @@
     ],
     "manual_tap": false,
     "expected_gate1": true,
-    "expected_level_min": 0,
+    "expected_level_min": 2,
     "expected_level_max": 3,
     "category": "institutional_lobbying",
     "notes": "Think-tank policy clip exercising Wikidata + Senate LDA."

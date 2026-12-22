@@ -53,7 +53,9 @@ def _format_markdown_report(
         f"| Gate 1 Precision | {summary['g1_prec']:.1f}% (TP={summary['tp']}, FP={summary['fp']}) |",
         f"| Gate 1 Recall | {summary['g1_rec']:.1f}% (TP={summary['tp']}, FN={summary['fn']}) |",
         f"| Gate 2 / Silence Accuracy (expected L0) | {summary['silence_acc']:.1f}% ({summary['silence_ok']}/{summary['silence_total']}) |",
-        f"| L0–L3 Expected Band Match | {summary['level_acc']:.1f}% ({summary['level_ok']}/{summary['total_cases']}) |",
+        f"| Known Ties Surfaced (expected ≥L1) | {summary['tie_acc']:.1f}% ({summary['tie_ok']}/{summary['tie_total']}; {summary['tie_missed_source_error']} missed with a source error) |",
+        f"| Expected Level Match (cases with a known answer) | {summary['level_acc']:.1f}% ({summary['level_ok']}/{summary['level_total']}) |",
+        f"| Not Scored on Level (no known answer) | {summary['level_unscored']} |",
         f"| Wording Validator Pass Rate | {summary['validator_pass']:.1f}% ({summary['validator_ok']}/{summary['total_cases']}, violations={summary['total_violations']}) |",
         f"| Privacy Boundary (no raw CC leak) | {summary['privacy_ok']}/{summary['total_cases']} |",
         f"| Gossip Items Filtered Pre-LLM | {summary['filtered_gossip_total']} |",
@@ -91,6 +93,8 @@ def _format_markdown_report(
         badge = f"`{r['badge']}`" if r["badge"] else "*(silent)*"
         val_str = "OK" if not r["validation_errors"] else "; ".join(r["validation_errors"])
         exp_band = f"L{r['exp_min']}–L{r['exp_max']}" if r["exp_min"] != r["exp_max"] else f"L{r['exp_min']}"
+        if not _has_known_level(r["exp_min"], r["exp_max"]):
+            exp_band = "unscored"
         lines.append(
             f"| `{r['reel_id']}` | `@{r['handle']}` | {'T' if r['exp_g1'] else 'F'}/{'T' if r['got_g1'] else 'F'} | "
             f"`{r['trigger_reason']}` | {exp_band}/L{r['level']} | {badge} | {reg_compact} | {r['total_ms']:.0f} | {val_str} |"
@@ -112,6 +116,11 @@ def _format_markdown_report(
                 lines.append(f"  - *Receipt:* [{rcpt['title']}]({rcpt['url']}) ({rcpt['date']})")
 
     return "\n".join(lines) + "\n"
+
+
+def _has_known_level(exp_min: int, exp_max: int) -> bool:
+    """A band from silence up to a finding accepts any plausible result, so it proves nothing."""
+    return exp_max == 0 or exp_min > 0
 
 
 def _has_cc_leak(cc_texts: list[str], serialized_triage: str) -> bool:
@@ -154,7 +163,8 @@ def main() -> int:
     rows: list[dict[str, Any]] = []
     tp = fp = tn = fn = 0
     silence_ok = silence_total = 0
-    level_ok = 0
+    level_ok = level_total = 0
+    tie_ok = tie_total = tie_missed_source_error = 0
     validator_ok = total_violations = 0
     privacy_ok = 0
     filtered_gossip_total = 0
@@ -210,8 +220,10 @@ def main() -> int:
             silence_total += 1
             if verdict.level == 0:
                 silence_ok += 1
-        if exp_min <= verdict.level <= exp_max:
-            level_ok += 1
+        if _has_known_level(exp_min, exp_max):
+            level_total += 1
+            if exp_min <= verdict.level <= exp_max:
+                level_ok += 1
 
         if not verdict.validation_errors:
             validator_ok += 1
@@ -240,6 +252,13 @@ def main() -> int:
         wst = str(meta.get("web_search_status", "skipped"))
         src_statuses["web_search"] = wst
         source_counts["web_search"][wst] = source_counts["web_search"].get(wst, 0) + 1
+
+        if exp_min > 0:
+            tie_total += 1
+            if verdict.level > 0:
+                tie_ok += 1
+            elif "error" in src_statuses.values():
+                tie_missed_source_error += 1
 
         rows.append(
             {
@@ -283,7 +302,13 @@ def main() -> int:
         "silence_total": silence_total,
         "silence_acc": (100.0 * silence_ok / silence_total) if silence_total else 0.0,
         "level_ok": level_ok,
-        "level_acc": (100.0 * level_ok / n) if n else 0.0,
+        "level_total": level_total,
+        "level_unscored": n - level_total,
+        "level_acc": (100.0 * level_ok / level_total) if level_total else 0.0,
+        "tie_ok": tie_ok,
+        "tie_total": tie_total,
+        "tie_missed_source_error": tie_missed_source_error,
+        "tie_acc": (100.0 * tie_ok / tie_total) if tie_total else 0.0,
         "validator_ok": validator_ok,
         "validator_pass": (100.0 * validator_ok / n) if n else 0.0,
         "total_violations": total_violations,
@@ -325,7 +350,8 @@ def main() -> int:
     print("\n=== SCOREBOARD ===")
     print(f"Gate 1:     {summary['g1_acc']:.1f}% acc | {summary['g1_prec']:.1f}% prec | {summary['g1_rec']:.1f}% rec")
     print(f"Silence:    {summary['silence_ok']}/{summary['silence_total']} ({summary['silence_acc']:.1f}%)")
-    print(f"Level band: {summary['level_ok']}/{n} ({summary['level_acc']:.1f}%)")
+    print(f"Known ties: {tie_ok}/{tie_total} ({summary['tie_acc']:.1f}%, {tie_missed_source_error} missed with a source error)")
+    print(f"Level:      {level_ok}/{level_total} ({summary['level_acc']:.1f}%, {n - level_total} cases unscored)")
     print(f"Validator:  {summary['validator_ok']}/{n} ({summary['validator_pass']:.1f}%, {total_violations} violations)")
     print(f"Privacy:    {privacy_ok}/{n} clean | Gossip stripped pre-LLM: {filtered_gossip_total}")
     print(

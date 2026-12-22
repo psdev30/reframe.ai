@@ -179,11 +179,14 @@ def _llm_synthesize(
         "ONLY cite a news article if it documents an actual financial, ownership, employment, legal/lobbying, donor, or campaign tie.\n"
         "   - Guardrail: Return level=0 if the creator only has a generic job title with no partisan/lobbying/financial/ownership stake, "
         "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
-        "6. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
+        "6. Senate LDA filings report what an org SPENT on lobbying. The money goes to staff and lobbying firms, "
+        "never to the Senate, Congress, or lawmakers. Use badge 'Lobbies Congress'. Say '[Org] reported $X in lobbying expenses "
+        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount.\n"
+        "7. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
         "may have a material connection, potential affiliation, could be influenced by, "
-        "clean, unbiased, independent, no conflicts, trustworthy.\n"
+        "clean, unbiased, independent, no conflicts, trustworthy, lobbying payments, payments to Congress/the Senate.\n"
         "If level==0 and manual_tap is true, takeaway MUST be exactly: "
         f"'{MANUAL_TAP_EMPTY_TAKEAWAY}'"
     )
@@ -251,6 +254,16 @@ def _llm_synthesize(
             identity_resolved=verdict.identity_resolved,
         )
     return verdict, round((time.perf_counter() - t0) * 1000.0, 2)
+
+
+def _lda_summary(match: dict[str, Any]) -> str:
+    """State the lobbying tie, with an amount only when the cited filing prints one."""
+    if match.get("lobbying_spend_usd"):
+        return (
+            f"{match['client_name']} reported {_format_usd(match['lobbying_spend_usd'])} "
+            f"in lobbying expenses for {match['spend_period']}"
+        )
+    return f"{match['client_name']} is a named client in federal lobbying filings"
 
 
 def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) -> Stage2Verdict:
@@ -412,7 +425,7 @@ def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) 
                             source_type="senate_lda",
                             url=l0["filing_document_url"],
                             date=lyr,
-                            detail=f"{l0['client_name']} — {l0['filing_count']} lobbying filings.",
+                            detail=f"{_lda_summary(l0)}.",
                         )
                     )
                 return Stage2Verdict(
@@ -429,18 +442,17 @@ def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) 
     if lda_list and triage.domain in {"politics_policy", "health_pharma", "corporate_tech", "finance_crypto"}:
         m = lda_list[0]
         yr = str((m.get("years") or [2025])[0])
-        amt_note = f", sample reported {_format_usd(m['sample_reported_usd'])}" if m.get("sample_reported_usd", 0) > 0 else ""
         return Stage2Verdict(
             level=2,
             badge="Lobbies Congress",
-            takeaway=f"{m['client_name']} has {m['filing_count']} Senate LDA lobbying filings{amt_note} (LDA, {yr}).",
+            takeaway=f"{_lda_summary(m)} (Senate LDA, {yr}).",
             receipts=[
                 Receipt(
                     title="U.S. Senate LDA",
                     source_type="senate_lda",
                     url=m["filing_document_url"],
                     date=yr,
-                    detail=f"Matched entity {m['query_org']} ({m['filing_count']} filings).",
+                    detail=f"{_lda_summary(m)}.",
                 )
             ],
             tie_category="institutional_lobbying",

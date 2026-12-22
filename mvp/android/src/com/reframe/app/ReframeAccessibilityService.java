@@ -555,14 +555,14 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 List<Receipt> receipts = Collections.singletonList(new Receipt(
                         "PhRMA federal lobbying filing",
                         "senate_lda",
-                        "https://lda.senate.gov/filings/public/filing/search/",
+                        "https://lda.gov/filings/public/filing/7b3aeb18-d5fc-4d57-8b7f-3fd1543aefaa/print/",
                         "2025",
-                        "Quarterly Senate LDA disclosure covering prescription drug pricing advocacy."
+                        "Quarterly report listing $8,410,000 in lobbying expenses (Oct-Dec 2025)."
                 ));
                 Stage2Verdict v = new Stage2Verdict(
                         2,
-                        "PhRMA lobbying payments",
-                        "Trade association that reported $28.1M in federal lobbying on drug policy (Senate LDA, 2025).",
+                        "Lobbies Congress",
+                        "PhRMA reported $8.4M in lobbying expenses for Q4 2025 (Senate LDA).",
                         receipts,
                         "institutional_lobbying",
                         true,

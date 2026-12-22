@@ -436,56 +436,90 @@ def is_matching_lda_client(query_org: str, client_name: str) -> bool:
     return q_tokens == c_tokens
 
 
+_LDA_QUARTERS = {
+    "first_quarter": "Q1",
+    "second_quarter": "Q2",
+    "third_quarter": "Q3",
+    "fourth_quarter": "Q4",
+}
+
+
+def _lda_name(row: dict[str, Any], role: str) -> str:
+    return (row.get(role) or {}).get("name") or ""
+
+
+def pick_lda_spend_report(org: str, rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Latest quarterly report the org filed about its own lobbying, or None.
+
+    Only a self-filed report states what the org spent. Outside firms' `income` is not
+    added: it is already part of the org's own total, so summing filings double-counts.
+    """
+    own_reports = [
+        r
+        for r in rows
+        if r.get("expenses") is not None
+        and r.get("filing_period") in _LDA_QUARTERS
+        and is_matching_lda_client(org, _lda_name(r, "client"))
+        and is_matching_lda_client(org, _lda_name(r, "registrant"))
+    ]
+    if not own_reports:
+        return None
+    # Within a quarter the most recently posted filing wins, so amendments supersede.
+    return max(
+        own_reports,
+        key=lambda r: (_LDA_QUARTERS[r["filing_period"]], str(r.get("dt_posted") or "")),
+    )
+
+
 def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
-    """Query U.S. Senate LDA filings (`lda.gov`) for recent (2024-2025) verified org entities."""
+    """Query U.S. Senate LDA filings (`lda.gov`) for recent (2024-2025) verified org entities.
+
+    `lobbying_spend_usd` is always the figure printed on the filing at
+    `filing_document_url`; it is None when no self-filed report was found.
+    """
     t0 = time.perf_counter()
     clean_orgs = [o.strip() for o in org_names if o and len(o.strip()) >= 3][:2]
     if not clean_orgs:
         return {"status": "skipped", "elapsed_ms": 0.0, "data": None}
 
+    def _filings(year: int, **names: str) -> list[dict[str, Any]]:
+        params = {**names, "filing_year": year, "page_size": 25, "ordering": "-dt_posted"}
+        url = f"https://lda.gov/api/v1/filings/?{urllib.parse.urlencode(params)}"
+        return _http_get_json(url, timeout=SOURCE_TIMEOUT_SEC).get("results") or []
+
     def _query_one(org: str) -> tuple[dict[str, Any] | None, str | None]:
         for year in (2025, 2024):
-            url = (
-                f"https://lda.gov/api/v1/filings/?client_name={urllib.parse.quote(org)}"
-                f"&filing_year={year}&page_size=25"
-            )
             try:
-                res = _http_get_json(url, timeout=SOURCE_TIMEOUT_SEC)
-                results = res.get("results", []) or []
-                matched_rows = [
-                    r
-                    for r in results
-                    if is_matching_lda_client(org, (r.get("client") or {}).get("name") or "")
-                ]
-                if matched_rows:
-                    latest = matched_rows[0]
-                    total_reported = 0.0
-                    for r in matched_rows:
-                        for field in ("income", "expenses"):
-                            val = r.get(field)
-                            if val is not None:
-                                try:
-                                    total_reported += float(val)
-                                except (TypeError, ValueError):
-                                    pass
-                    raw_count = int(res.get("count") or len(matched_rows))
-                    verified_count = raw_count if len(matched_rows) == len(results) else len(matched_rows)
-                    client_name = (latest.get("client") or {}).get("name") or org
-                    return (
-                        {
-                            "query_org": org,
-                            "client_name": client_name,
-                            "filing_count": verified_count,
-                            "years": [year],
-                            "sample_reported_usd": round(total_reported, 2),
-                            "filing_document_url": latest.get("filing_document_url")
-                            or latest.get("url")
-                            or "https://lda.gov/filings/public/filing/search/",
-                        },
-                        None,
-                    )
+                rows = _filings(year, client_name=org)
             except Exception as exc:
                 return None, str(exc)[:120]
+            if not rows:
+                continue
+            # Large clients have several pages of outside-firm filings, so ask for the
+            # org's own reports directly instead of hoping they are on page 1.
+            try:
+                own_rows = _filings(year, client_name=org, registrant_name=org)
+            except Exception:
+                own_rows = []  # The tie still stands; only the amount is unknown.
+            spend = pick_lda_spend_report(org, own_rows + rows)
+            matched = [r for r in rows if is_matching_lda_client(org, _lda_name(r, "client"))]
+            if spend is None and not matched:
+                continue
+            # Without a spend figure, prefer an activity report over a bare registration.
+            cited = spend or next((r for r in matched if r.get("income") is not None), matched[0])
+            return (
+                {
+                    "query_org": org,
+                    "client_name": _lda_name(cited, "client") or org,
+                    "years": [year],
+                    "lobbying_spend_usd": float(spend["expenses"]) if spend else None,
+                    "spend_period": f"{_LDA_QUARTERS[spend['filing_period']]} {year}" if spend else None,
+                    "filing_document_url": cited.get("filing_document_url")
+                    or cited.get("url")
+                    or "https://lda.gov/filings/public/filing/search/",
+                },
+                None,
+            )
         return None, None
 
     matches: list[dict[str, Any]] = []
@@ -676,7 +710,7 @@ def run_all_registries(triage: Stage1TriageOutput, use_cache: bool = True) -> di
     """Run all applicable free registries using Wikidata identity gating first."""
     t0 = time.perf_counter()
     cache_key = re.sub(r"[^a-zA-Z0-9._-]+", "_", f"{triage.handle}_{triage.domain}")
-    creator_cache = CACHE_DIR / f"reg_{cache_key}.json"
+    creator_cache = CACHE_DIR / f"reg_v2_{cache_key}.json"
     if use_cache:
         cached = _cache_read(creator_cache, CREATOR_CACHE_TTL_SEC)
         if isinstance(cached, dict):

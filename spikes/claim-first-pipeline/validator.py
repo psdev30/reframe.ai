@@ -25,6 +25,18 @@ BANNED_PHRASE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("corrupt", re.compile(r"\bcorrupt(?:ion|ed)?\b", re.IGNORECASE)),
     ("bought", re.compile(r"\bbought\b", re.IGNORECASE)),
     ("conflict of interest", re.compile(r"\bconflicts?\s+of\s+interest\b", re.IGNORECASE)),
+    # Misreads LDA filings: lobbying spend goes to staff and firms, never to Congress.
+    # Donations to a named campaign or PAC ("Senate candidate X") stay allowed.
+    ("lobbying payments", re.compile(r"\blobbying\s+payments?\b", re.IGNORECASE)),
+    (
+        "payments to congress",
+        re.compile(
+            r"\b(?:paid|pays|payments?|gave|spent|spending|expenses)\b[^.;]{0,40}?\bto\s+(?:the\s+)?(?:u\.?s\.?\s+)?"
+            r"(?:senate|congress|house|senators|lawmakers)\b"
+            r"(?!\s+(?:candidates?|campaigns?|races?|majority|leadership|democrats?|republicans?|conservatives))",
+            re.IGNORECASE,
+        ),
+    ),
     # Gossip / hedging
     ("allegedly", re.compile(r"\ballegedly\b", re.IGNORECASE)),
     ("rumored", re.compile(r"\brumou?red\b", re.IGNORECASE)),

@@ -47,6 +47,6 @@ python3 spikes/claim-first-pipeline/eval.py --mode live --llm-provider gemini --
 - `registries.py` — Parallel live clients for Wikidata `P2003` + Wikipedia, NPPES NPI + CMS Open Payments, exact-match Senate LDA, gated OpenFEC, and cached DOJ FARA.
 - `validator.py` — Automated enforcement of [`docs/wording-rules.md`](../../docs/wording-rules.md).
 - `stage2.py` — Orchestrates parallel retrieval + deterministic (`offline`) or LLM (`live`) synthesis.
-- `dataset.json` — 28 test Reels (14 real Reels from `spikes/ig-a11y-probe/cc-coverage-sample.md` + 14 targeted tie/guardrail cases).
+- `dataset.json` — 28 test Reels (14 real Reels from `spikes/ig-a11y-probe/cc-coverage-sample.md` + 14 targeted tie/guardrail cases). Set `expected_level_min` ≥ 1 when a tie is known; a 0-to-N band means "answer unknown" and is not scored.
 - `eval.py` — CLI benchmark + Markdown report generator.
 - `tests/test_pipeline.py` — Offline deterministic unit tests.

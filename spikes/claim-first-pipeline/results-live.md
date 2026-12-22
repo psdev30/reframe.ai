@@ -5,6 +5,11 @@
 **Cache:** disabled (cold)  
 **Cases evaluated:** 28
 
+> **Correction (2026-12-22), this run predates the eval and LDA fixes:**
+> - **PhRMA figure is wrong.** `$656,500` was a partial sum of outside-firm filings, the linked filing is a registration with no amount, and lobbying spend is not paid "to the Senate".
+> - **Level score is loose.** Most tie cases accepted anything from silence up. Under the current expected levels, this run surfaced **4 of 6** known ties; `@podsaveamerica` and `@rudolph2mason` were missed.
+> - **Disclosed promos** (`Paid promo` rows) now stay silent.
+
 ## Headline Metrics
 
 | Metric | Result |
