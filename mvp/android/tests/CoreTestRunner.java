@@ -2,6 +2,9 @@ import com.reframe.app.core.CCChunk;
 import com.reframe.app.core.ContractJson;
 import com.reframe.app.core.LocalStage1Triage;
 import com.reframe.app.core.MiniJson;
+import com.reframe.app.core.LocalModel;
+import com.reframe.app.core.ModelStage1Classifier;
+import com.reframe.app.core.NativeText;
 import com.reframe.app.core.NodeView;
 import com.reframe.app.core.Receipt;
 import com.reframe.app.core.ReelDwellController;
@@ -78,6 +81,8 @@ public final class CoreTestRunner {
         testDwellManualTapNoCcAndDebugSummaryPrivacy();
         testDwellCustomStage1Classifier();
         testDwellBackgroundStage1();
+        testModelStage1Classifier();
+        testNativeTextDropsEmoji();
 
         finish();
     }
@@ -1089,6 +1094,77 @@ public final class CoreTestRunner {
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "immediate Stage 2 on manual tap");
                 assertTrue(l.stage2ManualFlags.get(0).booleanValue(), "manualTap flag true");
             }
+        });
+    }
+
+    private static void testModelStage1Classifier() {
+        runTest("ModelStage1Classifier follows the model, fails closed, and strips copied wording", () -> {
+            final String[] answer = new String[]{""};
+            final int[] calls = new int[]{0};
+            final boolean[] ready = new boolean[]{true};
+            ModelStage1Classifier c = new ModelStage1Classifier(new LocalModel() {
+                @Override public String name() { return "fake"; }
+                @Override public boolean isReady() { return ready[0]; }
+                @Override public String generate(String system, String user, String pattern) {
+                    calls[0]++;
+                    if (!answer[0].isEmpty() && answer[0].startsWith("{\"should")) {
+                        assertTrue(answer[0].matches(pattern), "test answer is one the model can give");
+                    }
+                    return answer[0];
+                }
+            });
+            // Keywords miss this claim; the model decides.
+            ReelSnapshot reel = new ReelSnapshot("@maker", null, "Maker", false, "Look at this");
+            List<CCChunk> cc = Collections.singletonList(
+                    new CCChunk(2.0, "this lamp repairs your cells in under ten minutes a day"));
+            assertFalse(LocalStage1Triage.runStage1(reel, cc, false, 5.0).shouldInvestigate, "keywords miss it");
+
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\",\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput out = c.classify(reel, cc, false, 5.0);
+            assertTrue(out.shouldInvestigate, "model claim wins");
+            assertEquals("health_pharma", out.domain, "domain");
+            assertEquals("light therapy benefits", out.claimQuery, "query");
+            assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "entities");
+            assertEquals("maker", out.handle, "normalized handle");
+
+            // Copied transcript wording never leaves the phone.
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\","
+                    + "\"mentioned_entities\":[\"your cells in under ten minutes\",\"Lumina\"]}";
+            out = c.classify(reel, cc, false, 5.0);
+            assertTrue(out.shouldInvestigate, "still a claim");
+            assertFalse(out.claimQuery.contains("repairs your cells"), "query rebuilt: " + out.claimQuery);
+            assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "long phrase dropped");
+
+            // "No" and unreadable answers are silent, unless the user tapped.
+            for (String quiet : new String[]{"{\"should_investigate\":false}", "not json", ""}) {
+                answer[0] = quiet;
+                assertFalse(c.classify(reel, cc, false, 5.0).shouldInvestigate, "silent for: " + quiet);
+                assertEquals("manual_tap", c.classify(reel, cc, true, 5.0).triggerReason, "tap still works");
+            }
+
+            // Ads, disclosures and empty Reels never reach the model.
+            calls[0] = 0;
+            c.classify(new ReelSnapshot("a", null, "A", true, "Buy now"), cc, false, 5.0);
+            c.classify(new ReelSnapshot("a", null, "A", false, "#ad so good"), cc, false, 5.0);
+            c.classify(new ReelSnapshot("a", null, "A", false, "#fyp"), null, false, 5.0);
+            assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "no model calls");
+
+            // No model loaded: keywords.
+            ready[0] = false;
+            assertEquals("heuristic_legacy", c.backendName(), "backend name");
+            assertFalse(c.classify(reel, cc, false, 5.0).shouldInvestigate, "keyword fallback");
+            assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "model not called when unloaded");
+        });
+    }
+
+    private static void testNativeTextDropsEmoji() {
+        runTest("NativeText drops emoji and keeps styled names readable", () -> {
+            assertEquals("hair  day", NativeText.clean("hair \uD83D\uDE02 day"), "emoji");
+            assertEquals("Dr Bo", NativeText.clean("Dr \uD835\uDC01\uD835\uDC28"), "bold letters");
+            assertEquals("cut", NativeText.clean("cut\uD83D"), "half an emoji");
+            assertEquals("caf\u00e9 \u00f1", NativeText.clean("caf\u00e9 \u00f1"), "accents kept");
         });
     }
 

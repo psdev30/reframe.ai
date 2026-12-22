@@ -19,18 +19,23 @@ import com.reframe.app.core.CCChunk;
 import com.reframe.app.core.LocalStage1Triage;
 import com.reframe.app.core.NodeView;
 import com.reframe.app.core.Receipt;
+import com.reframe.app.core.ModelStage1Classifier;
 import com.reframe.app.core.ReelDwellController;
 import com.reframe.app.core.ReelSnapshot;
 import com.reframe.app.core.ReelTreeParser;
+import com.reframe.app.core.Stage1Classifier;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
 import com.reframe.app.ui.OverlayController;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Passive AccessibilityService reading visible Instagram Reels metadata and live native CC,
@@ -51,6 +56,8 @@ public class ReframeAccessibilityService extends AccessibilityService {
     private static final int MAX_TREE_NODES = 1500;
     private static final int MAX_DIAG_VIEW_IDS = 25;
     private static final long IDLE_TREE_SCAN_THROTTLE_MS = 250L;
+    /** Frees the model's memory this long after Instagram is closed. */
+    private static final long MODEL_UNLOAD_DELAY_MS = 120_000L;
 
     private Handler mainHandler;
     private AppPrefs prefs;
@@ -58,6 +65,17 @@ public class ReframeAccessibilityService extends AccessibilityService {
     private OverlayController overlay;
     private ReelDwellController dwellController;
     private ReelDwellController.Cancellable inFlightRequest;
+
+    private ModelStore modelStore;
+    private final LiteRtModel claimModel = new LiteRtModel();
+    private final Stage1Classifier stage1Classifier = new ModelStage1Classifier(claimModel);
+    /** Loads, runs and unloads the model, always one at a time. */
+    private ExecutorService modelWorker;
+    private boolean modelWanted = false;
+    private final Runnable unloadModel = () -> {
+        modelWanted = false;
+        modelWorker.execute(claimModel::close);
+    };
 
     private long lastTreeScanMs = 0L;
     private boolean hasActiveOrPendingReel = false;
@@ -75,9 +93,12 @@ public class ReframeAccessibilityService extends AccessibilityService {
             String action = intent.getAction();
             if (ACTION_SYNC_PREFS.equals(action)) {
                 syncDevPref();
+                if (modelWanted) {
+                    modelWorker.execute(ReframeAccessibilityService.this::loadModel);
+                }
             } else if (ACTION_DUMP_STATE.equals(action)) {
                 if (dwellController != null) {
-                    String extra = " scanNodes=" + lastScanNodes + " truncated=" + lastScanTruncated;
+                    String extra = " stage1=" + stage1Classifier.backendName() + " scanNodes=" + lastScanNodes + " truncated=" + lastScanTruncated;
                     if (!hasActiveOrPendingReel) {
                         extra += " visibleIds=" + lastVisibleViewIds;
                     }
@@ -261,11 +282,14 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 hasActiveOrPendingReel = false;
                 dwellController.onLeaveInstagram();
                 cancelInFlight();
+                mainHandler.removeCallbacks(unloadModel);
+                mainHandler.postDelayed(unloadModel, MODEL_UNLOAD_DELAY_MS);
                 return;
             }
             if (!IG_PACKAGE.equals(pkg)) {
                 return;
             }
+            wantModel();
             scanActiveTree(SystemClock.uptimeMillis());
             return;
         }
@@ -273,6 +297,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
         if (!IG_PACKAGE.equals(pkg)) {
             return;
         }
+        wantModel();
 
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             scanActiveTree(SystemClock.uptimeMillis());
@@ -311,6 +336,11 @@ public class ReframeAccessibilityService extends AccessibilityService {
         if (pipelineClient != null) {
             pipelineClient.shutdown();
         }
+        if (modelWorker != null) {
+            mainHandler.removeCallbacks(unloadModel);
+            modelWorker.execute(claimModel::close);
+            modelWorker.shutdown();
+        }
         super.onDestroy();
     }
 
@@ -327,7 +357,41 @@ public class ReframeAccessibilityService extends AccessibilityService {
             mainHandler.postDelayed(task, delayMs);
             return () -> mainHandler.removeCallbacks(task);
         };
-        dwellController = new ReelDwellController(clock, scheduler, dwellListener);
+        modelStore = new ModelStore(this);
+        modelWorker = Executors.newSingleThreadExecutor();
+        dwellController = new ReelDwellController(
+                clock, scheduler, dwellListener, stage1Classifier, modelWorker);
+    }
+
+    /** Keeps the model in memory only while Instagram is in use. */
+    private void wantModel() {
+        mainHandler.removeCallbacks(unloadModel);
+        if (!modelWanted) {
+            modelWanted = true;
+            modelWorker.execute(this::loadModel);
+        }
+    }
+
+    /** Worker thread only. Until this succeeds, Stage 1 falls back to keywords. */
+    private void loadModel() {
+        File file = modelStore.finishDownload();
+        if (file == null) {
+            claimModel.close(); // The user deleted the model.
+            return;
+        }
+        int badStarts = modelStore.badStarts();
+        if (claimModel.isReady() || badStarts >= 2) {
+            return;
+        }
+        modelStore.setBadStarts(badStarts + 1);
+        try {
+            long t0 = SystemClock.uptimeMillis();
+            claimModel.load(file.getPath(), getCacheDir().getPath(), badStarts == 0);
+            modelStore.setBadStarts(badStarts);
+            Log.i(TAG, "MODEL_LOADED " + claimModel.name() + " ms=" + (SystemClock.uptimeMillis() - t0));
+        } catch (RuntimeException | LinkageError e) {
+            Log.w(TAG, "MODEL_LOAD_FAILED " + e.getClass().getSimpleName());
+        }
     }
 
     private void syncDevPref() {

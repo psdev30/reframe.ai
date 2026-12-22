@@ -6,13 +6,13 @@ Only `android.permission.INTERNET` is requested — no `SYSTEM_ALERT_WINDOW`, no
 
 ## 1. Build APK
 
-Requires JDK 11+ (tested with OpenJDK 21), `zip`, and Android SDK (`platforms;android-35` + `build-tools;35.0.0`):
+Requires JDK 21, `curl`, `zip`, and Android SDK (`platforms;android-35` + `build-tools;35.0.0`):
 
 ```bash
 bash mvp/android/build.sh
 ```
 
-Output: `mvp/android/build/reframe-mvp-debug.apk` (aligned and debug-signed). Override `ANDROID_HOME` if your SDK is not under `/opt/android-sdk`.
+Output: `mvp/android/build/reframe-mvp-debug.apk` (aligned and debug-signed). Override `ANDROID_HOME` if your SDK is not under `/opt/android-sdk`. The first build downloads the on-device model runtime (LiteRT-LM), pinned by checksum.
 
 ## 2. Install & Connect to the Local Stage 2 Server
 
@@ -47,7 +47,17 @@ Native IG closed captions cover roughly **~65%–74% of spoken English organic R
 
 By default, raw caption text stays on-device; the optional **Dev: Use local server Groq Stage 1** switch is **OFF** by default.
 
-## 5. Debug Broadcast Commands
+## 5. Install the Claim Detection Model
+
+Open **Reframe** → **Claim Detection Model** → **Download model (2.4 GB)**. It downloads once, over Wi-Fi only, and is checked before use. It needs 6 GB of memory and about 3.5 GB of free storage.
+
+The model (Gemma 4 E2B, Apache-2.0) runs only on the phone. It loads when you open Instagram and is unloaded two minutes after you leave. Until it is installed and loaded, or if it cannot run, Reframe falls back to keyword matching, which misses most claims.
+
+To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `litert_gpu` or `litert_cpu` is the model, `heuristic_legacy` is keywords. `MODEL_LOADED` in the log shows how long loading took.
+
+`bench_phone_model.sh MODEL.litertlm` scores the same code and model file on the test Reels on a computer.
+
+## 6. Debug Broadcast Commands
 
 Preview overlays directly (works inside the Reframe app or over Instagram once the Accessibility Service is enabled):
 

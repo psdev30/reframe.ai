@@ -35,6 +35,11 @@ public class MainActivity extends Activity {
     private TextView serverStatusText;
     private TextView previewHintText;
     private Switch devStage1Switch;
+    private ModelStore modelStore;
+    private TextView modelStatusText;
+    private TextView modelButton;
+    private boolean checkingModel = false;
+    private final Runnable modelTick = this::updateModelCard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -150,6 +155,23 @@ public class MainActivity extends Activity {
         ccCard.addView(ccNote);
         root.addView(ccCard, cardLayoutParams());
 
+        // Card: on-device claim detection model.
+        modelStore = new ModelStore(this);
+        LinearLayout modelCard = createCard();
+        modelCard.addView(createSectionTitle("Claim Detection Model"));
+        modelStatusText = createBodyText("");
+        modelStatusText.setPadding(0, ReframeTokens.dp(this, 8), 0, 0);
+        modelCard.addView(modelStatusText);
+        modelButton = createButton(
+                "",
+                ReframeTokens.COLOR_L2_BG,
+                ReframeTokens.COLOR_L2_BG,
+                ReframeTokens.COLOR_L2_TEXT
+        );
+        modelButton.setOnClickListener(v -> onModelButton());
+        modelCard.addView(modelButton, fullWidthMarginTop(12));
+        root.addView(modelCard, cardLayoutParams());
+
         // Card 3: Stage 2 Server URL.
         LinearLayout serverCard = createCard();
         serverCard.addView(createSectionTitle("Stage 2 Lookup Server"));
@@ -224,9 +246,7 @@ public class MainActivity extends Activity {
         devStage1Switch.setChecked(prefs.isDevRemoteStage1Enabled());
         devStage1Switch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             prefs.setDevRemoteStage1Enabled(isChecked);
-            Intent sync = new Intent(ReframeAccessibilityService.ACTION_SYNC_PREFS);
-            sync.setPackage(getPackageName());
-            sendBroadcast(sync);
+            notifyService();
         });
         devCard.addView(devStage1Switch, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -297,7 +317,93 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateServiceStatus();
+        updateModelCard();
         devStage1Switch.setChecked(prefs.isDevRemoteStage1Enabled());
+    }
+
+    @Override
+    protected void onPause() {
+        modelStatusText.removeCallbacks(modelTick);
+        super.onPause();
+    }
+
+    private void updateModelCard() {
+        modelStatusText.removeCallbacks(modelTick);
+        ModelStore.State state = modelStore.state();
+        String unsupported = modelStore.unsupportedReason();
+        String button = "Download model (2.4 GB)";
+        switch (state) {
+            case READY:
+                modelStatusText.setText("Installed. Runs on this phone only; captions are not uploaded.");
+                button = "Delete model";
+                break;
+            case DOWNLOADING:
+                modelStatusText.setText("Downloading: " + modelStore.percent() + "%");
+                button = "Cancel download";
+                break;
+            case WAITING:
+                modelStatusText.setText("Waiting for Wi-Fi…");
+                button = "Cancel download";
+                break;
+            case UNCHECKED:
+                modelStatusText.setText("Checking the download…");
+                button = null;
+                checkModel();
+                break;
+            case FAILED:
+                modelStatusText.setText("The download failed. Try again.");
+                break;
+            default:
+                modelStatusText.setText(unsupported != null
+                        ? unsupported + " Reframe will use simple keyword matching."
+                        : "Not installed. Reframe is using simple keyword matching, which misses most claims.");
+                button = unsupported != null ? null : button;
+        }
+        modelButton.setText(button);
+        modelButton.setVisibility(button == null ? View.GONE : View.VISIBLE);
+        if (state == ModelStore.State.DOWNLOADING || state == ModelStore.State.WAITING) {
+            modelStatusText.postDelayed(modelTick, 1000L);
+        }
+    }
+
+    private void onModelButton() {
+        ModelStore.State state = modelStore.state();
+        String error = null;
+        if (state == ModelStore.State.ABSENT || state == ModelStore.State.FAILED) {
+            error = modelStore.startDownload();
+        } else {
+            modelStore.remove();
+            notifyService();
+        }
+        updateModelCard();
+        if (error != null) {
+            modelStatusText.setText(error);
+        }
+    }
+
+    private void checkModel() {
+        if (checkingModel) {
+            return;
+        }
+        checkingModel = true;
+        new Thread(() -> {
+            boolean ok = modelStore.finishDownload() != null;
+            runOnUiThread(() -> {
+                checkingModel = false;
+                updateModelCard();
+                if (ok) {
+                    notifyService();
+                } else {
+                    modelStatusText.setText("The download was damaged and has been deleted. Try again.");
+                }
+            });
+        }).start();
+    }
+
+    private void notifyService() {
+        Intent sync = new Intent(ReframeAccessibilityService.ACTION_SYNC_PREFS);
+        sync.setPackage(getPackageName());
+        sendBroadcast(sync);
     }
 
     @Override

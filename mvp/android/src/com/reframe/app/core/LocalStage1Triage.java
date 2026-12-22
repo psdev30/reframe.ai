@@ -166,7 +166,12 @@ public final class LocalStage1Triage {
         return parts[0].trim();
     }
 
-    public static Stage1TriageOutput runStage1(
+    /**
+     * Deterministic silence shared by every classifier: native ads and in-post disclosures.
+     *
+     * @return the decision, or null when a classifier has to look at the Reel
+     */
+    static Stage1TriageOutput runStage0(
             ReelSnapshot snapshot,
             List<CCChunk> ccChunks,
             boolean manualTap,
@@ -175,29 +180,7 @@ public final class LocalStage1Triage {
         String handle = normalizeHandle(snapshot.handle);
         String displayName = snapshot.displayName;
         String caption = snapshot.captionLine1.trim();
-
-        List<CCChunk> earlyChunks = new ArrayList<CCChunk>();
-        StringBuilder earlyCcBuilder = new StringBuilder();
-        if (ccChunks != null) {
-            for (CCChunk chunk : ccChunks) {
-                if (chunk != null && chunk.tSec <= ccWindowSec) {
-                    earlyChunks.add(chunk);
-                    if (earlyCcBuilder.length() > 0) {
-                        earlyCcBuilder.append(' ');
-                    }
-                    earlyCcBuilder.append(chunk.text);
-                }
-            }
-        }
-        String earlyCcText = earlyCcBuilder.toString().trim();
-        String combinedText;
-        if (!caption.isEmpty() && !earlyCcText.isEmpty()) {
-            combinedText = caption + " " + earlyCcText;
-        } else if (!caption.isEmpty()) {
-            combinedText = caption;
-        } else {
-            combinedText = earlyCcText;
-        }
+        List<CCChunk> earlyChunks = chunksWithin(ccChunks, ccWindowSec);
 
         // Stage 0a: Native Instagram Ad flag — already disclosed by IG, so stay silent (unless manual tap).
         if (snapshot.isAd) {
@@ -247,6 +230,26 @@ public final class LocalStage1Triage {
                         ccDisc.brand, "none", "", Collections.<String>emptyList(), elapsedMs(t0));
             }
         }
+
+        return null;
+    }
+
+    public static Stage1TriageOutput runStage1(
+            ReelSnapshot snapshot,
+            List<CCChunk> ccChunks,
+            boolean manualTap,
+            double ccWindowSec) {
+        long t0 = System.nanoTime();
+        Stage1TriageOutput stage0 = runStage0(snapshot, ccChunks, manualTap, ccWindowSec);
+        if (stage0 != null) {
+            return stage0;
+        }
+        String handle = normalizeHandle(snapshot.handle);
+        String displayName = snapshot.displayName;
+        String caption = snapshot.captionLine1.trim();
+        List<CCChunk> earlyChunks = chunksWithin(ccChunks, ccWindowSec);
+        String earlyCcText = joinText(earlyChunks);
+        String combinedText = (caption + " " + earlyCcText).trim();
 
         // Stage 0d: No native IG CC and no substantive line-1 caption -> silent (unless manual tap).
         DomainScore capDomainScore = scoreDomains(caption);
@@ -393,7 +396,34 @@ public final class LocalStage1Triage {
         return new DomainScore(bestDomain, bestScore, bestTopics);
     }
 
-    private static boolean isEmptyCaption(String caption) {
+    static List<CCChunk> chunksWithin(List<CCChunk> ccChunks, double ccWindowSec) {
+        List<CCChunk> early = new ArrayList<CCChunk>();
+        if (ccChunks != null) {
+            for (CCChunk chunk : ccChunks) {
+                if (chunk != null && chunk.tSec <= ccWindowSec) {
+                    early.add(chunk);
+                }
+            }
+        }
+        return early;
+    }
+
+    static String joinText(List<CCChunk> chunks) {
+        StringBuilder sb = new StringBuilder();
+        for (CCChunk chunk : chunks) {
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            sb.append(chunk.text);
+        }
+        return sb.toString().trim();
+    }
+
+    static boolean isKnownDomain(String domain) {
+        return DOMAIN_LABELS.containsKey(domain);
+    }
+
+    static boolean isEmptyCaption(String caption) {
         String stripped = caption == null ? "" : caption.trim();
         if (stripped.isEmpty()) {
             return true;
@@ -415,7 +445,7 @@ public final class LocalStage1Triage {
         return true;
     }
 
-    private static String buildSafeQuery(String domain, List<String> topics, List<String> entities) {
+    static String buildSafeQuery(String domain, List<String> topics, List<String> entities) {
         String label = DOMAIN_LABELS.containsKey(domain) ? DOMAIN_LABELS.get(domain) : "claim";
         List<String> parts = new ArrayList<String>();
         if (!topics.isEmpty()) {
