@@ -77,6 +77,7 @@ public final class CoreTestRunner {
         testDwellLeaveAndNullTreeClearState();
         testDwellManualTapNoCcAndDebugSummaryPrivacy();
         testDwellCustomStage1Classifier();
+        testDwellBackgroundStage1();
 
         finish();
     }
@@ -1091,6 +1092,94 @@ public final class CoreTestRunner {
         });
     }
 
+    private static void testDwellBackgroundStage1() {
+        runTest("ReelDwellController runs Stage 1 on a worker, bounded, stale-safe, crash-safe", new Runnable() {
+            @Override
+            public void run() {
+                final int[] calls = new int[]{0};
+                final boolean[] crash = new boolean[]{false};
+                Stage1Classifier model = new Stage1Classifier() {
+                    @Override public String backendName() { return "fake_slm"; }
+                    @Override public boolean isAvailable() { return true; }
+                    @Override public Stage1TriageOutput classify(
+                            ReelSnapshot s, List<CCChunk> cc, boolean manualTap, double windowSec) {
+                        calls[0]++;
+                        if (crash[0]) {
+                            throw new IllegalStateException("model failed");
+                        }
+                        boolean claim = "claims".equals(s.handle);
+                        return new Stage1TriageOutput(
+                                claim, claim ? "claim_detected" : "silent_banter", 1.0,
+                                s.handle, s.displayName, false, null, "politics_policy", "zoning policy",
+                                Collections.<String>emptyList(), 900.0);
+                    }
+                };
+                final List<Runnable> worker = new ArrayList<Runnable>();
+                java.util.concurrent.Executor queue = new java.util.concurrent.Executor() {
+                    @Override public void execute(Runnable r) { worker.add(r); }
+                };
+                FakeScheduler fs = new FakeScheduler();
+                RecordingListener l = new RecordingListener();
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, model, queue);
+                ReelSnapshot claims = new ReelSnapshot("claims", null, "Claims", false, "Duplex ban");
+                ReelSnapshot banter = new ReelSnapshot("banter", null, "Banter", false, "Hello there");
+
+                // Work is queued rather than run inline, and only once while in flight.
+                ctrl.onTreeObserved(claims);
+                fs.advanceBy(400);
+                fs.advanceBy(3200);
+                ctrl.onCaptionText("the city tabled the duplex plan");
+                ctrl.onCaptionText("and rents keep climbing");
+                fs.advanceBy(1500);
+                assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "not run on caller thread");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(worker.size()), "one job in flight");
+
+                // Swiping away before the job starts skips the inference.
+                ctrl.onTreeObserved(banter);
+                worker.remove(0).run();
+                assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "stale job skipped");
+
+                // Swiping away after inference but before delivery drops the result.
+                ctrl.onTreeObserved(claims);
+                fs.advanceBy(3600);
+                ctrl.onCaptionText("the city tabled the duplex plan");
+                worker.remove(0).run();
+                ctrl.onTreeObserved(banter);
+                fs.advanceBy(400);
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "stale result dropped");
+
+                // Many captions on one Reel cost at most four inferences (3s, 4.5s, 9s, 15s).
+                calls[0] = 0;
+                for (int i = 0; i < 40; i++) {
+                    fs.advanceBy(500);
+                    ctrl.onCaptionText("line number " + i);
+                    while (!worker.isEmpty()) {
+                        worker.remove(0).run();
+                    }
+                }
+                assertTrue(calls[0] >= 2 && calls[0] <= 4, "bounded inferences, got " + calls[0]);
+
+                // A positive result reaches Stage 2.
+                ctrl.onTreeObserved(claims);
+                fs.advanceBy(3600);
+                ctrl.onCaptionText("the city tabled the duplex plan");
+                worker.remove(0).run();
+                fs.advanceBy(0);
+                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "claim sent to Stage 2");
+
+                // A crashing model falls back instead of killing the overlay; manual tap still works.
+                crash[0] = true;
+                ctrl.onTreeObserved(banter);
+                fs.advanceBy(400);
+                ctrl.onManualTap();
+                worker.remove(0).run();
+                fs.advanceBy(0);
+                assertEquals(Integer.valueOf(2), Integer.valueOf(l.stage2Requests.size()), "manual tap survives crash");
+                assertEquals("manual_tap", l.stage2Requests.get(1).triggerReason, "fallback reason");
+            }
+        });
+    }
+
     private static void testDwellCustomStage1Classifier() {
         runTest("ReelDwellController invokes plugged-in Stage1Classifier at 4.5s gate", new Runnable() {
             @Override
@@ -1135,7 +1224,7 @@ public final class CoreTestRunner {
 
                 ReelSnapshot zoning = new ReelSnapshot("urbanism_daily", null, "Urbanism Daily", false, "Duplex ban");
                 ctrl.onTreeObserved(zoning);
-                fs.advanceBy(400); // settle -> calls custom for Stage 0 check (no chunks -> silent_no_cc)
+                fs.advanceBy(400); // settle -> deterministic Stage 0 only
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "no Stage 2 at settle");
 
                 fs.advanceBy(1000);
@@ -1143,7 +1232,7 @@ public final class CoreTestRunner {
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held before 3s");
 
                 fs.advanceBy(3500); // t=4500ms -> primary gate invokes custom classifier with CC chunk
-                assertTrue(calls[0] >= 3, "custom classifier invoked for settle, Stage 0c, and 4.5s gate");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(calls[0]), "Stage 0 is deterministic; classifier runs only at the gate");
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "Stage 2 fired from custom classifier");
                 assertEquals("zoning ordinance housing policy", l.stage2Requests.get(0).claimQuery, "custom query forwarded");
                 assertEquals("politics_policy", l.stage2Requests.get(0).domain, "custom domain forwarded");

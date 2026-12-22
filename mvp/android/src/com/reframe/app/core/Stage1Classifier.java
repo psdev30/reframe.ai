@@ -7,7 +7,8 @@ import java.util.List;
  *
  * Implementations MUST enforce:
  *   1. Stage 0 deterministic silence runs BEFORE any LLM call (ig_ad, explicit
- *      in-post disclosures, empty no-CC Reels) unless manualTap is true.
+ *      in-post disclosures, empty no-CC Reels) unless manualTap is true. The controller
+ *      already handles ads and disclosures; implementations still cover empty no-CC Reels.
  *   2. Raw Instagram Closed Caption transcripts stay strictly on-device.
  *      Only the sanitized 11-field {@link Stage1TriageOutput} may leave the phone.
  *   3. No verbatim 5+ word overlap between raw CC chunks and claimQuery.
@@ -25,6 +26,9 @@ public interface Stage1Classifier {
     boolean isAvailable();
 
     /**
+     * Blocking call. {@link ReelDwellController} runs model-backed classifiers on a worker
+     * thread and drops results for Reels the user has swiped away from.
+     *
      * Classify a settled Reel's early caption window.
      *
      * @param snapshot    parsed Reel metadata (handle, displayName, isAd, captionLine1)

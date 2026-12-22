@@ -3,6 +3,7 @@ package com.reframe.app.core;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 /**
  * Dwell-time state machine enforcing docs/reel-dwell-time-research.md timing budgets.
@@ -58,7 +59,12 @@ public final class ReelDwellController {
     private final Scheduler scheduler;
     private final Listener listener;
     private final Stage1Classifier stage1Classifier;
+    /** Runs the classifier off the calling thread; null runs it inline (instant classifiers only). */
+    private final Executor stage1Worker;
 
+    /** Bumped whenever in-flight Stage 1 work becomes stale, so its result is dropped. */
+    private volatile int stage1Generation = 0;
+    private boolean stage1InFlight = false;
     private boolean devRemoteStage1Enabled = false;
     private ReelSnapshot pendingSnapshot = null;
     private ReelSnapshot activeSnapshot = null;
@@ -82,6 +88,19 @@ public final class ReelDwellController {
             Scheduler scheduler,
             Listener listener,
             Stage1Classifier stage1Classifier) {
+        this(clock, scheduler, listener, stage1Classifier, null);
+    }
+
+    /**
+     * @param stage1Worker single-threaded executor for model-backed classifiers. Results come back
+     *     through {@code scheduler}, which must therefore accept posts from the worker thread.
+     */
+    public ReelDwellController(
+            Clock clock,
+            Scheduler scheduler,
+            Listener listener,
+            Stage1Classifier stage1Classifier,
+            Executor stage1Worker) {
         if (clock == null || scheduler == null || listener == null || stage1Classifier == null) {
             throw new IllegalArgumentException(
                     "Clock, Scheduler, Listener, and Stage1Classifier must be non-null");
@@ -90,6 +109,7 @@ public final class ReelDwellController {
         this.scheduler = scheduler;
         this.listener = listener;
         this.stage1Classifier = stage1Classifier;
+        this.stage1Worker = stage1Worker;
     }
 
     public void setDevRemoteStage1Enabled(boolean enabled) {
@@ -158,7 +178,7 @@ public final class ReelDwellController {
                 activeSnapshot.displayName,
                 false,
                 "");
-        Stage1TriageOutput stage0c = stage1Classifier.classify(
+        Stage1TriageOutput stage0c = LocalStage1Triage.runStage1(
                 ccOnlySnap,
                 Collections.singletonList(chunk),
                 false,
@@ -166,6 +186,7 @@ public final class ReelDwellController {
         if ("in_post_disclosure".equals(stage0c.triggerReason)) {
             investigated = true;
             devStage1InFlight = false;
+            invalidateStage1();
             cancelGateTimers();
             return;
         }
@@ -174,7 +195,8 @@ public final class ReelDwellController {
             return;
         }
 
-        if (devRemoteStage1Enabled) {
+        // Remote and model-backed classifiers are costly: check once here, then at the timed gates.
+        if (devRemoteStage1Enabled || stage1Worker != null) {
             if (lastCheckedChunkCount == 0) {
                 evaluateGate(Math.max(10.0, tSec + 1.0), false);
             }
@@ -188,6 +210,7 @@ public final class ReelDwellController {
             return;
         }
         cancelGateTimers();
+        invalidateStage1();
         investigated = true;
         devStage1InFlight = false;
 
@@ -202,8 +225,7 @@ public final class ReelDwellController {
             return;
         }
 
-        Stage1TriageOutput triage = stage1Classifier.classify(snap, snapshotChunks, true, 30.0);
-        listener.onRequestStage2(snap.reelKey, triage, true);
+        runStage1(snap, snapshotChunks, true, 30.0);
     }
 
     public void onDevStage1Result(String reelKey, Stage1TriageOutput triage, boolean isManualTap) {
@@ -268,7 +290,7 @@ public final class ReelDwellController {
         listener.onReelSettled(snapshot);
 
         // Stage 0a (ig_ad) & Stage 0b (caption line-1 disclosure): already disclosed — stay silent, 0 Stage 2 calls.
-        Stage1TriageOutput stage0 = stage1Classifier.classify(
+        Stage1TriageOutput stage0 = LocalStage1Triage.runStage1(
                 snapshot, Collections.<CCChunk>emptyList(), false, 0.0);
         if ("ig_ad".equals(stage0.triggerReason)
                 || "in_post_disclosure".equals(stage0.triggerReason)) {
@@ -286,7 +308,8 @@ public final class ReelDwellController {
                 primaryGateTimer = null;
                 double elapsedSec = Math.max(0L, clock.uptimeMillis() - settledAtMs) / 1000.0;
                 double windowSec = Math.max(5.0, elapsedSec + 0.5);
-                boolean skipUnchangedDev = devRemoteStage1Enabled && lastCheckedChunkCount > 0;
+                boolean skipUnchangedDev =
+                        (devRemoteStage1Enabled || stage1Worker != null) && lastCheckedChunkCount > 0;
                 evaluateGate(windowSec, skipUnchangedDev);
             }
         });
@@ -315,7 +338,7 @@ public final class ReelDwellController {
     }
 
     private void evaluateGate(double ccWindowSec, boolean requireNewChunks) {
-        if (activeSnapshot == null || investigated || devStage1InFlight) {
+        if (activeSnapshot == null || investigated || devStage1InFlight || stage1InFlight) {
             return;
         }
         if (requireNewChunks && ccChunks.size() <= lastCheckedChunkCount) {
@@ -328,13 +351,67 @@ public final class ReelDwellController {
             listener.onRequestDevStage1(activeSnapshot.reelKey, activeSnapshot, snapshotChunks, false);
             return;
         }
-        Stage1TriageOutput triage = stage1Classifier.classify(
-                activeSnapshot, snapshotChunks, false, ccWindowSec);
-        if (triage.shouldInvestigate) {
+        runStage1(activeSnapshot, snapshotChunks, false, ccWindowSec);
+    }
+
+    private void runStage1(
+            final ReelSnapshot snapshot,
+            final List<CCChunk> chunks,
+            final boolean manualTap,
+            final double ccWindowSec) {
+        if (stage1Worker == null) {
+            onStage1Result(snapshot, classifySafely(snapshot, chunks, manualTap, ccWindowSec), manualTap);
+            return;
+        }
+        final int generation = stage1Generation;
+        stage1InFlight = true;
+        stage1Worker.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (generation != stage1Generation) {
+                    return; // Swiped away while queued: skip the inference entirely.
+                }
+                final Stage1TriageOutput triage =
+                        classifySafely(snapshot, chunks, manualTap, ccWindowSec);
+                scheduler.postDelayed(0L, new Runnable() {
+                    @Override
+                    public void run() {
+                        if (generation == stage1Generation) {
+                            stage1InFlight = false;
+                            onStage1Result(snapshot, triage, manualTap);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void onStage1Result(ReelSnapshot snapshot, Stage1TriageOutput triage, boolean manualTap) {
+        if (manualTap || triage.shouldInvestigate) {
             investigated = true;
             cancelGateTimers();
-            listener.onRequestStage2(activeSnapshot.reelKey, triage, false);
+            listener.onRequestStage2(snapshot.reelKey, triage, manualTap);
         }
+    }
+
+    /** A failing model must not crash the overlay: fall back to the deterministic triage. */
+    private Stage1TriageOutput classifySafely(
+            ReelSnapshot snapshot, List<CCChunk> chunks, boolean manualTap, double ccWindowSec) {
+        try {
+            Stage1TriageOutput triage =
+                    stage1Classifier.classify(snapshot, chunks, manualTap, ccWindowSec);
+            if (triage != null) {
+                return triage;
+            }
+        } catch (RuntimeException ignored) {
+            // Never log: the exception could carry transcript text.
+        }
+        return LocalStage1Triage.runStage1(snapshot, chunks, manualTap, ccWindowSec);
+    }
+
+    private void invalidateStage1() {
+        stage1Generation++;
+        stage1InFlight = false;
     }
 
     private List<CCChunk> snapshotCcChunks() {
@@ -347,6 +424,7 @@ public final class ReelDwellController {
     private void clearState(boolean notifyIfHadReel) {
         boolean hadReel = activeSnapshot != null || pendingSnapshot != null;
         cancelAllTimers();
+        invalidateStage1();
         ccChunks.clear();
         pendingSnapshot = null;
         activeSnapshot = null;
