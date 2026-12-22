@@ -74,3 +74,16 @@ Phones with Gemini Nano may be able to use Gemma 4 through Android AICore with n
 - **The false-alarm bar is not met** (18% vs ≤10%). With 11 negatives, one mistake is 9 points, so the rate is rough. Remaining errors: a casual sponsor thank-you (`unseen_disc_05`) and an FDA office joke (`unseen_neg_03`).
 - The held-out Reels look hand-written, not transcribed. Real Reel transcripts are still needed.
 - Speed, memory and GPU accuracy still have to be checked on a real phone.
+
+## End-to-end run (2026-12-22)
+
+The app ran on an Android 8.1 emulator against two made-up Reels (`mvp/android/test_reels/`), with live lookups. The emulator had no hardware acceleration, so Gemma ran beside it, through the same Stage 1 class, and the app reached it with the developer Stage 1 setting.
+
+| Reel | Gemma | On screen |
+|---|---|---|
+| Joke about claiming an office plant on taxes | no claim, 4.3 s | silent |
+| `phrma`: drug price controls mean fewer cures | claim, 8.4 s | "Lobbies Congress" badge, $8.41M Q4 2025 Senate filing |
+
+The old keyword rules stay silent on both. Not covered: the model loading inside the app, and real Instagram with this build.
+
+Found on the way: one takeaway ended with "influencing healthcare policy", which the filing does not show. The wording check does not catch this yet.
