@@ -1,8 +1,8 @@
-"""Stage 2 research: Groq decides what to search for, and we check what it cites.
+"""Stage 2 research: the model decides what to search for, and we check what it cites.
 
-Groq's built-in `browser_search` tool runs on Groq's servers. The model writes its own searches,
-opens pages and answers, all within one request. It also invents links and dates, so a receipt
-counts only if its quote names the organization and appears word for word on a page the model opened.
+The model asks for searches, we run them and hand back the passages, and it submits a finding.
+Models also invent quotes and dates, so a receipt counts only if its quote names the
+organization and appears word for word on a page we showed the model.
 """
 
 from __future__ import annotations
@@ -10,17 +10,31 @@ from __future__ import annotations
 import datetime
 import json
 import re
+from collections.abc import Callable
 from typing import Any, get_args
 from urllib.parse import unquote, urlsplit
 
 from schemas import Receipt, TieCategory
 from validator import is_banned_domain
 
+MAX_SEARCHES = 3
+MAX_TURNS = 7
 MIN_QUOTE_WORDS = 5
 MAX_DETAIL_CHARS = 240
 
-# The model answers by calling this. Left to answer in text, it often called a made-up tool
-# named "json" instead, which Groq rejects.
+SEARCH_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "web_search",
+        "description": "Search the web. Returns the matching passages of the best pages.",
+        "parameters": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"],
+        },
+    },
+}
+
 FINDING_TOOL: dict[str, Any] = {
     "type": "function",
     "function": {
@@ -59,41 +73,79 @@ FINDING_TOOL: dict[str, Any] = {
     },
 }
 
-_LINE_NUMBER_RE = re.compile(r"^L\d+: ?", re.MULTILINE)
-_LINK_RE = re.compile(r"【\d+†([^】†]*)(?:†[^】]*)?】")
-_CITATION_RE = re.compile(r"【[^】]*】")
+_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 _FOOTNOTE_RE = re.compile(r"\\?\[(?:\d+|[a-z])\\?\]")
 _ORG_EXTRAS_RE = re.compile(r"^the | (?:inc|llc|ltd|corp|co)$")
+_GAP_RE = re.compile(r"\u2026|\.{3}")
 _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 
 
-def read_browser_reply(raw: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
-    """Return the model's submitted answer and the text of each page it opened, by URL."""
-    message = raw["choices"][0]["message"]
-    if not message.get("executed_tools"):
-        raise ValueError("The model answered without searching.")
-    pages: dict[str, str] = {}
-    for tool in message.get("executed_tools") or []:
-        if tool.get("name") == "browser.search":
-            continue  # A list of titles. The model has not read these pages.
-        results = (tool.get("search_results") or {}).get("results") or []
-        url = str(results[0].get("url") or "") if results else ""
-        if url.startswith("https://"):
-            pages[url] = pages.get(url, "") + "\n" + str(tool.get("output") or "")
+Ask = Callable[[list[dict[str, Any]], list[dict[str, Any]]], dict[str, Any]]
+Search = Callable[[str], list[dict[str, str]]]
 
-    calls = message.get("tool_calls") or []
-    answer = calls[0]["function"]["arguments"] if calls else message.get("content")
-    text = _CITATION_RE.sub("", str(answer or ""))
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        raise ValueError("The model's answer contained no JSON object.")
-    return json.loads(text[start : end + 1]), pages
+
+def _read_arguments(text: Any) -> dict[str, Any]:
+    """The JSON object in the text, or {} if there is none."""
+    text = str(text or "")
+    try:
+        data = json.loads(text[text.find("{") : text.rfind("}") + 1])
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def run_research(
+    ask: Ask, search: Search, system_prompt: str, user_prompt: str
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Let the model search until it submits a finding.
+
+    Returns the finding and the text we showed the model for each page, by URL. Models sometimes
+    send their answer to a tool that does not exist, so an answer is recognized by its contents.
+    """
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    pages: dict[str, str] = {}
+    searches = 0
+    for _ in range(MAX_TURNS):
+        message = ask(messages, [SEARCH_TOOL, FINDING_TOOL])
+        calls = message.get("tool_calls") or []
+        messages.append({"role": "assistant", "content": message.get("content") or ""})
+        if not calls:
+            finding = _read_arguments(message.get("content"))
+            if "level" in finding and searches:
+                return finding, pages
+            messages.append({"role": "user", "content": "Search first, then answer by calling submit_finding."})
+            continue
+
+        messages[-1]["tool_calls"] = calls
+        for call in calls:
+            name = str(call["function"].get("name") or "")
+            arguments = _read_arguments(call["function"].get("arguments"))
+            if "level" in arguments:
+                if searches:
+                    return arguments, pages
+                answer = "Search first. Call web_search before submit_finding."
+            elif name.endswith("web_search") and arguments.get("query"):
+                if searches < MAX_SEARCHES:
+                    searches += 1
+                    results = search(str(arguments["query"]))
+                    for result in results:
+                        shown = pages.get(result["url"])
+                        pages[result["url"]] = f"{shown}\n...\n{result['text']}" if shown else result["text"]
+                    answer = json.dumps(results, ensure_ascii=False)
+                else:
+                    answer = "No searches left. Call submit_finding with what you have."
+            else:
+                answer = f"There is no tool called {name}. Use web_search or submit_finding."
+            messages.append({"role": "tool", "tool_call_id": call.get("id"), "content": answer})
+    raise ValueError("The model never submitted a finding.")
 
 
 def _words(text: str) -> str:
     """Only the words, so line breaks, footnotes, markup and dash styles do not matter."""
-    text = _LINK_RE.sub(r"\1", _LINE_NUMBER_RE.sub("", text))
-    text = _FOOTNOTE_RE.sub(" ", text).replace("_", " ").lower()
+    text = _FOOTNOTE_RE.sub(" ", _LINK_RE.sub(r"\1", text)).replace("_", " ").lower()
     return " ".join(re.findall(r"\w+", text))
 
 
@@ -102,8 +154,9 @@ def _proven_text(quote: str, page: str) -> str:
 
     The model sometimes joins passages with "..." or copies a heading on its own line.
     """
-    page_words = f" {_words(page)} "
-    parts = [part.strip() for part in re.split(r"\u2026|\.{3}|\n", quote) if _words(part)]
+    # "..." on the page marks text we were not given, so a quote may not run across it.
+    page_words = f" {_words(_GAP_RE.sub(' passagebreak ', page))} "
+    parts = [part.strip() for part in re.split(rf"{_GAP_RE.pattern}|\n", quote) if _words(part)]
     if not all(f" {_words(part)} " in page_words for part in parts):
         return ""
     return "\u2026 ".join(part for part in parts if len(_words(part).split()) >= MIN_QUOTE_WORDS)

@@ -5,21 +5,25 @@ Zero-spend evaluation harness validating Reframe's **Claim-First Two-Stage Pipel
 1. **Stage 0 (0 ms, on-device):** Deterministic fast-path for IG Ad flags and caption/CC disclosures (`#ad`, `Paid partnership`, `Use code ...`).
 2. **Stage 1 ("The Bouncer", on-device later):** Fast triage via `heuristic` rules or pluggable LLM (`llm.py`: **`openai/gpt-oss-20b`** on **Groq** Free Tier by default, or `gemini-3.5-flash-lite` on Gemini). Decides banter vs. claim and emits ONLY `{handle, display_name, domain, claim_query, mentioned_entities}` (raw CC transcripts never leave Stage 1).
 3. **Stage 2, registries:** Free official registries (**Wikidata `P2003` + Wikipedia**, **NPPES NPI + CMS Open Payments 2024–2025**, **Senate LDA 2024–2025** with exact normalized client-name matching, **OpenFEC** identity-gated, cached **DOJ FARA**).
-4. **Stage 2, research:** One request to **`openai/gpt-oss-120b`** on Groq with its built-in `browser_search` tool. The model writes its own searches, opens pages, and submits an L0–L3 finding. There are no search keywords in our code.
+4. **Stage 2, research:** The model asks for a web search, our code runs it through **Exa** and hands back the matching passages, and the model searches again (3 at most) or submits an L0–L3 finding. There are no search keywords in our code. Gemini goes first; if it fails, Groq starts over, reusing the searches already made.
 5. **Checks (`research.py`, `validator.py`):** The model invents links, quotes and years, so nothing it says is trusted. See below.
 
 ## What a web receipt must pass
 
-- The model actually opened that page, and it is not a gossip or social site.
-- The quote is at least 5 words and appears word for word on that page.
+- The page was in the search results we showed the model, and it is not a gossip or social site.
+- The quote is at least 5 words and appears word for word in the passages we showed. On 2026-12-22, all 31 Exa passages we compared matched the live pages.
 - The quote names the organization, unless the page is the organization's own site. The takeaway names it too.
 - Any year in the takeaway appears in the quote. Invented years are cut out, and the server adds "as of" this year if none is left.
 
 Official filings from the registries need no quote, but their years must match the filing. If no receipt is left, the result is silence. Not checked: whether the exact role in the badge ("owner", "founder") matches the quote.
 
-## LLM Providers (`--llm-provider`)
-- **`groq` (default, `$0`, no credit card):** `GROQ_API_KEY` from [console.groq.com/keys](https://console.groq.com/keys). Defaults: `openai/gpt-oss-20b` (Stage 1) + `openai/gpt-oss-120b` (Stage 2), `reasoning_effort="low"`.
-- **`gemini`:** `GEMINI_LIVE_API_KEY` or `GEMINI_API_KEY` from Google AI Studio (note: requires a non-depleted Free Tier or postpay/prepay project). Defaults: `gemini-3.5-flash-lite` + `gemini-helium`. It cannot search the web here, only use the registries.
+## Services
+
+| Service | Key | Used for | Free allowance |
+|---|---|---|---|
+| Gemini (`--llm-provider gemini`) | `GEMINI_API_KEY` | Stage 2: `gemini-helium` | Shown in AI Studio. The key must come from a Google project **without billing**; one with used-up prepaid credits returns HTTP 402. Google may use free-plan requests to improve its products. |
+| Groq (`--llm-provider groq`) | `GROQ_API_KEY` | Stage 2 backup: `openai/gpt-oss-120b` | 200,000 tokens a day, 8,000 a minute |
+| Exa | `EXA_API_KEY` | Web search, "lite" type | $10 of credit a month, about 2,500 searches |
 
 ## Prerequisites
 - Python 3.12+ with `pydantic` (zero extra `pip` packages; all HTTP uses stdlib `urllib.request`).
@@ -46,10 +50,11 @@ python3 spikes/claim-first-pipeline/eval.py --mode live --llm-provider gemini
 - `schemas.py` — Pydantic v2 contract (`ReelCaptureInput`, `Stage1TriageOutput`, `Receipt`, `Stage2Verdict`).
 - `llm.py` — Shared Groq / Gemini JSON client with HTTP 429/503 retry/backoff and markdown fence stripping.
 - `stage1.py` — Stage 0 fast-path + Stage 1 triage (`heuristic` / `llm` / `groq` / `gemini`).
-- `research.py` — The answer format for Groq, and the checks on what it cites.
+- `research.py` — The search loop, the answer format, and the checks on what the model cites.
+- `web_search.py` — Exa search.
 - `registries.py` — Parallel live clients for Wikidata `P2003` + Wikipedia, NPPES NPI + CMS Open Payments, exact-match Senate LDA, gated OpenFEC, and cached DOJ FARA.
 - `validator.py` — Automated enforcement of [`docs/wording-rules.md`](../../docs/wording-rules.md).
-- `stage2.py` — Runs the registries, then fixed rules (`offline`) or Groq research (`live`).
+- `stage2.py` — Runs the registries, then fixed rules (`offline`) or web research (`live`).
 - `dataset.json` — 28 test Reels (14 real Reels from `spikes/ig-a11y-probe/cc-coverage-sample.md` + 14 targeted tie/guardrail cases). Set `expected_level_min` ≥ 1 when a tie is known; a 0-to-N band means "answer unknown" and is not scored.
 - `eval.py` — CLI benchmark + Markdown report generator.
 - `tests/` — Offline unit tests.

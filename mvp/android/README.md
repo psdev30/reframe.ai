@@ -10,7 +10,7 @@ Only `android.permission.INTERNET` is requested — no `SYSTEM_ALERT_WINDOW`, no
 bash mvp/android/run_emulator.sh
 ```
 
-Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Set `GROQ_API_KEY` first for full lookups. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md). The emulator's simulated GPU loads the model but fails on every question, so on emulators only, Reframe uses the CPU. Phones use the GPU, with no CPU fallback.
+Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Load the API keys first for full lookups. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md). The emulator's simulated GPU loads the model but fails on every question, so on emulators only, Reframe uses the CPU. Phones use the GPU, with no CPU fallback.
 
 ## 1. Build APK
 

@@ -237,7 +237,7 @@ def main() -> int:
             st = (meta.get("sources", {}).get(s_name) or {}).get("status", "skipped")
             src_statuses[s_name] = st
             source_counts[s_name][st] = source_counts[s_name].get(st, 0) + 1
-        wst = "hit" if meta["pages_opened"] else "skipped"
+        wst = "hit" if meta["pages_read"] else "skipped"
         src_statuses["web_pages"] = wst
         source_counts["web_pages"][wst] = source_counts["web_pages"].get(wst, 0) + 1
 
@@ -270,7 +270,7 @@ def main() -> int:
         )
         print(
             f"  [{reel.reel_id:<30}] G1={int(exp_g1)}/{int(got_g1)} ({triage.trigger_reason:<18}) "
-            f"L{verdict.level} {verdict.badge or '-':<18} pages={len(meta['pages_opened'])} "
+            f"L{verdict.level} {verdict.badge or '-':<18} pages={len(meta['pages_read'])} "
             f"s1={triage.latency_ms:5.0f}ms tot={verdict.timing_ms.get('total_ms', 0.0):6.0f}ms "
             f"val={'OK' if not verdict.validation_errors else verdict.validation_errors}"
         )

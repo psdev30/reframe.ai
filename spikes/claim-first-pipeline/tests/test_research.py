@@ -1,4 +1,4 @@
-"""Tests for Stage 2 research: Groq picks the searches, the server checks what it cites."""
+"""Tests for Stage 2 research: the model picks the searches, the server checks what it cites."""
 
 from __future__ import annotations
 
@@ -18,43 +18,33 @@ if str(PIPELINE_DIR) not in sys.path:
 
 import llm
 import stage2
-from research import check_receipts, read_browser_reply, unsupported_years
+import web_search
+from research import check_receipts, unsupported_years
 from schemas import Stage1TriageOutput
 
 WIKI = "https://en.wikipedia.org/wiki/Jo_Doe_(doctor)"
 WIKI_TEXT = (
-    "L0: \nL1: URL: https://en.wikipedia.org/wiki/Jo_Doe_(doctor)\nL2: Jo Doe (doctor)\nL3: \n"
-    "L4: In 2021, Doe co-founded _Acme Labs_, \\[24\\] a membership-based\n"
-    "L5: 【7†diagnostic health platform†acme.com】 that sells lab tests."
+    "# Jo Doe (doctor)\n\nIn 2021, Doe co-founded _Acme Labs_, \\[24\\] a membership-based\n"
+    "[diagnostic health platform](https://acme.com) that sells lab tests."
 )
 QUOTE = "In 2021, Doe co\u2011founded Acme Labs, a membership-based diagnostic health platform"
 THIS_YEAR = str(datetime.date.today().year)
 
 
-def reply(answer: str, opened: bool = True, as_text: bool = False) -> dict:
-    """The shape Groq returned for a real browser_search call on 2026-12-22.
+def call(name: str, arguments: str) -> dict:
+    return {"id": "c1", "type": "function", "function": {"name": name, "arguments": arguments}}
 
-    The model normally submits its answer as a tool call, but can also write it as text.
-    """
-    tools = [
-        {
-            "name": "browser.search",
-            "output": "L1: URL: https://exa.ai/search?q=Jo+Doe\nL4: 【0†About Jo†jodoe.com】",
-            "search_results": {"results": [{"title": "About Jo", "url": "https://jodoe.com/about", "content": ""}]},
-        }
-    ]
-    if opened:
-        tools.append(
-            {
-                "name": "browser.open",
-                "output": WIKI_TEXT,
-                "search_results": {"results": [{"title": "viewing lines", "url": WIKI, "content": ""}]},
-            }
-        )
-    message = {"content": answer if as_text else "", "executed_tools": tools}
-    if not as_text:
-        message["tool_calls"] = [{"type": "function", "function": {"name": "submit_finding", "arguments": answer}}]
-    return {"choices": [{"message": message}]}
+
+def says(content: str = "", *calls: dict) -> dict:
+    return {"choices": [{"message": {"role": "assistant", "content": content, "tool_calls": list(calls)}}]}
+
+
+SEARCHES = says("", call("web_search", '{"query": "Jo Doe founder"}'))
+
+
+def reply(answer: str) -> list[dict]:
+    """A model that searches once, then submits its answer."""
+    return [SEARCHES, says("", call("submit_finding", answer))]
 
 
 def verdict_json(**changes) -> str:
@@ -85,25 +75,6 @@ def triage(**changes) -> Stage1TriageOutput:
 REGISTRIES = {"identity_resolved": False, "total_ms": 1.0, "sources": {}}
 
 
-class TestBrowserReply(unittest.TestCase):
-    def test_only_opened_pages_count_as_read(self) -> None:
-        _, pages = read_browser_reply(reply(verdict_json()))
-        self.assertEqual(list(pages), [WIKI])
-
-    def test_submitted_answer_is_read(self) -> None:
-        answer, _ = read_browser_reply(reply(verdict_json()))
-        self.assertEqual(answer["organization"], "Acme Labs")
-
-    def test_answer_survives_citation_marks_and_surrounding_text(self) -> None:
-        text = "Here it is:\n```json\n" + verdict_json(badge="Co-founder【1†L4-L5】") + "\n```"
-        answer, _ = read_browser_reply(reply(text, as_text=True))
-        self.assertEqual(answer["badge"], "Co-founder")
-
-    def test_answer_without_json_is_an_error(self) -> None:
-        with self.assertRaises(ValueError):
-            read_browser_reply(reply("I could not find anything.", as_text=True))
-
-
 class TestCheckReceipts(unittest.TestCase):
     def check(self, organization="Acme Labs", **changes):
         receipt = {"title": "Wikipedia", "url": WIKI, "quote": QUOTE, **changes}
@@ -119,7 +90,7 @@ class TestCheckReceipts(unittest.TestCase):
         self.assertEqual(kept[0].date, f"viewed {THIS_YEAR}")
 
     def test_lettered_footnotes_inside_a_sentence_do_not_matter(self) -> None:
-        page = "L29: Doe is the founder \\[a\\] of **Heart & Soil**, \\[b\\]Austin, Texas-based\nL30: company \\[18\\]"
+        page = "Doe is the founder \\[a\\] of **Heart & Soil**, \\[b\\]Austin, Texas-based\ncompany \\[18\\]"
         quote = "Doe is the founder of Heart & Soil, Austin, Texas\u2011based company"
         self.assertEqual(len(check_receipts([{"url": WIKI, "quote": quote}], {WIKI: page}, set(), "Heart & Soil")), 1)
 
@@ -141,7 +112,7 @@ class TestCheckReceipts(unittest.TestCase):
         self.assertEqual(len(self.check(organization="The Acme Labs, Inc.")), 1)
 
     def test_a_companys_own_site_need_not_repeat_its_name(self) -> None:
-        url, text = "https://www.acmelabs.com/about", "L1: For years our co-founder Jo Doe has fought for better testing"
+        url, text = "https://www.acmelabs.com/about", "For years our co-founder Jo Doe has fought for better testing"
         receipt = {"url": url, "quote": "For years our co-founder Jo Doe has fought"}
         self.assertEqual(len(check_receipts([receipt], {url: text}, set(), "Acme Labs")), 1)
 
@@ -169,39 +140,86 @@ class TestCheckReceipts(unittest.TestCase):
         self.assertEqual(unsupported_years("Co-founded Acme (2017).", WIKI_TEXT), ["2017"])
 
 
-class TestLiveStage2(unittest.TestCase):
-    def run_live(self, response: dict, **triage_changes):
-        sent = []
+KEYS = {"GROQ_API_KEY": "groq-key", "GEMINI_API_KEY": "gemini-key", "EXA_API_KEY": "exa-key"}
+
+
+class LiveCase(unittest.TestCase):
+    def run_live(self, replies: list, pages: dict | None = None, keys: dict = KEYS, **triage_changes):
+        """Run Stage 2 with scripted model replies. An exception in the list is raised instead."""
+        self.asked, self.searched = [], []
+        replies = list(replies)
+        pages = {WIKI: WIKI_TEXT} if pages is None else pages
 
         def fake_post(endpoint, payload, headers, **kwargs):
-            sent.append(payload)
-            return response
+            if "exa.ai" in endpoint:
+                self.searched.append(payload)
+                return {"results": [{"title": "t", "url": u, "highlights": [t]} for u, t in pages.items()]}
+            self.asked.append((endpoint, json.loads(json.dumps(payload))))
+            answer = replies.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
 
-        with patch.dict(os.environ, {"GROQ_API_KEY": "test"}), \
+        blank = {"GEMINI_LIVE_API_KEY": "", **dict.fromkeys(KEYS, "")}
+        with patch.dict(os.environ, {**blank, **keys}), \
                 patch.object(llm, "post_json_with_retry", fake_post), \
                 patch.object(stage2, "run_all_registries", lambda *a, **k: REGISTRIES):
-            verdict, _ = stage2.run_stage2_with_meta(triage(**triage_changes), mode="live")
-        return verdict, sent
+            verdict, self.meta = stage2.run_stage2_with_meta(triage(**triage_changes), mode="live")
+        return verdict, [payload for _, payload in self.asked]
 
-    def test_groq_gets_the_claim_and_a_browser_and_no_search_words(self) -> None:
+
+class TestLiveStage2(LiveCase):
+    def test_model_gets_the_claim_and_no_search_words(self) -> None:
         _, sent = self.run_live(reply(verdict_json()))
-        self.assertEqual(len(sent), 1)
-        self.assertEqual([tool["type"] for tool in sent[0]["tools"]], ["browser_search", "function"])
-        self.assertNotIn("response_format", sent[0])  # Groq rejects JSON mode with tools.
+        names = [tool["function"]["name"] for tool in sent[0]["tools"]]
+        self.assertEqual(names, ["web_search", "submit_finding"])
         prompt = sent[0]["messages"][-1]["content"]
         for expected in ("drjodoe", "Jo Doe, MD", "routine blood tests miss disease", "Acme Labs"):
             self.assertIn(expected, prompt)
         self.assertNotIn(" OR ", prompt)
 
-    def test_groq_is_not_forced_to_use_a_tool_for_its_final_answer(self) -> None:
+    def test_model_chooses_the_search_and_reads_the_results(self) -> None:
         _, sent = self.run_live(reply(verdict_json()))
-        self.assertNotIn("tool_choice", sent[0])
+        self.assertEqual([search["query"] for search in self.searched], ["Jo Doe founder"])
+        result = sent[1]["messages"][-1]
+        self.assertEqual((result["role"], result["tool_call_id"]), ("tool", "c1"))
+        self.assertIn(WIKI, result["content"])
+        self.assertIn("membership-based", result["content"])
 
-    def test_answer_without_any_research_is_an_error(self) -> None:
-        response = reply(verdict_json(level=0))
-        response["choices"][0]["message"]["executed_tools"] = []
+    def test_answer_before_searching_is_sent_back(self) -> None:
+        early = says("", call("submit_finding", verdict_json(level=0, badge=None, receipts=[])))
+        verdict, sent = self.run_live([early, *reply(verdict_json())])
+        self.assertIn("Search first", sent[1]["messages"][-1]["content"])
+        self.assertEqual(verdict.level, 3)
+
+    def test_wrong_tool_name_is_corrected_instead_of_losing_the_lookup(self) -> None:
+        verdict, sent = self.run_live([says("", call("open", '{"id": 0}')), *reply(verdict_json())])
+        self.assertIn("no tool called open", sent[1]["messages"][-1]["content"])
+        self.assertEqual(verdict.level, 3)
+
+    def test_answer_sent_to_a_made_up_tool_or_written_as_text_still_counts(self) -> None:
+        for last in (says("", call("json", verdict_json())), says("```json\n" + verdict_json() + "\n```")):
+            verdict, _ = self.run_live([SEARCHES, last])
+            self.assertEqual((verdict.level, verdict.validation_errors), (3, []))
+
+    def test_searching_stops_at_the_limit(self) -> None:
+        searches = [says("", call("web_search", json.dumps({"query": f"search {n}"}))) for n in range(4)]
+        self.run_live(searches + reply(verdict_json())[1:])
+        self.assertEqual(len(self.searched), 3)
+
+    def test_model_that_never_answers_is_an_error(self) -> None:
         with self.assertRaises(ValueError):
-            self.run_live(response)
+            self.run_live([SEARCHES] * 20, keys={"GROQ_API_KEY": "k", "EXA_API_KEY": "k"})
+
+    def test_text_joined_from_separate_excerpts_is_not_a_quote(self) -> None:
+        page = "Doe spoke about the founder of\n\n...\n\nAcme Labs sells lab tests to many people"
+        fake = [{"title": "x", "url": WIKI, "quote": "the founder of Acme Labs sells lab tests"}]
+        verdict, _ = self.run_live(reply(verdict_json(receipts=fake)), pages={WIKI: page})
+        self.assertEqual(verdict.level, 0)
+
+    def test_gossip_sites_are_not_shown_to_the_model(self) -> None:
+        _, sent = self.run_live(reply(verdict_json()), pages={"https://www.reddit.com/r/x": "Doe secret", WIKI: WIKI_TEXT})
+        self.assertNotIn("reddit", sent[1]["messages"][-1]["content"])
 
     def test_proven_tie_becomes_a_badge(self) -> None:
         verdict, _ = self.run_live(reply(verdict_json()))
@@ -212,7 +230,7 @@ class TestLiveStage2(unittest.TestCase):
         verdict, _ = self.run_live(reply(verdict_json(receipts=fake)))
         self.assertEqual((verdict.level, verdict.badge, verdict.receipts), (0, None, []))
 
-    def test_groq_is_told_when_there_is_no_particular_claim(self) -> None:
+    def test_model_is_told_when_there_is_no_particular_claim(self) -> None:
         _, sent = self.run_live(
             reply(verdict_json()), trigger_reason="manual_tap", domain="none",
             claim_query="manual creator context lookup",
@@ -220,9 +238,8 @@ class TestLiveStage2(unittest.TestCase):
         self.assertNotIn("manual creator context lookup", sent[0]["messages"][-1]["content"])
 
     def test_invented_year_is_removed_but_the_proven_tie_is_kept(self) -> None:
-        response = reply(verdict_json(takeaway="Co-founded Acme Labs in 2017, which sells lab tests."))
-        response["choices"][0]["message"]["executed_tools"][1]["output"] += "\nL9: Doe moved house in 2017."
-        verdict, _ = self.run_live(response)
+        answer = reply(verdict_json(takeaway="Co-founded Acme Labs in 2017, which sells lab tests."))
+        verdict, _ = self.run_live(answer, pages={WIKI: WIKI_TEXT + " Doe moved house in 2017."})
         self.assertEqual(verdict.takeaway, f"Co-founded Acme Labs, which sells lab tests (as of {THIS_YEAR}).")
         self.assertEqual(verdict.validation_errors, [])
 
@@ -258,29 +275,33 @@ class TestLiveStage2(unittest.TestCase):
         self.assertIn("unsupported_year:2019", bad.validation_errors)
 
 
-class TestBrowserRetry(unittest.TestCase):
-    def ask(self, outcomes: list):
-        calls = []
+class TestBackupModel(LiveCase):
+    def hosts(self) -> list[str]:
+        return ["gemini" if "googleapis" in endpoint else "groq" for endpoint, _ in self.asked]
 
-        def fake_post(*args, **kwargs):
-            calls.append(1)
-            outcome = outcomes[len(calls) - 1]
-            if isinstance(outcome, Exception):
-                raise outcome
-            return outcome
+    def test_gemini_goes_first(self) -> None:
+        self.run_live(reply(verdict_json()))
+        self.assertEqual(self.hosts(), ["gemini", "gemini"])
 
-        with patch.dict(os.environ, {"GROQ_API_KEY": "test"}), patch.object(llm, "post_json_with_retry", fake_post):
-            return llm.call_groq_browser("openai/gpt-oss-120b", "s", "u", {}), len(calls)
+    def test_groq_takes_over_when_gemini_is_out_of_quota(self) -> None:
+        verdict, _ = self.run_live([SEARCHES, llm.QuotaError("402"), *reply(verdict_json())])
+        self.assertEqual((verdict.level, self.hosts()), (3, ["gemini", "gemini", "groq", "groq"]))
+        self.assertEqual(len(self.searched), 1)  # The same search is not paid for twice.
+        self.assertEqual(self.meta["model_provider"], "groq")
 
-    def test_a_malformed_tool_call_is_tried_once_more(self) -> None:
-        slip = RuntimeError('HTTP 400: {"code":"tool_use_failed"}')
-        self.assertEqual(self.ask([slip, {"ok": 1}]), ({"ok": 1}, 2))
-        with self.assertRaises(RuntimeError):
-            self.ask([slip, slip, {"ok": 1}])
+    def test_a_provider_without_a_key_is_skipped(self) -> None:
+        self.run_live(reply(verdict_json()), keys={"GROQ_API_KEY": "k", "EXA_API_KEY": "k"})
+        self.assertEqual(self.hosts(), ["groq", "groq"])
 
-    def test_other_errors_are_not_retried(self) -> None:
-        with self.assertRaises(RuntimeError):
-            self.ask([RuntimeError("HTTP 401: bad key"), {"ok": 1}])
+    def test_error_is_raised_when_every_model_fails(self) -> None:
+        with self.assertRaises(llm.QuotaError):
+            self.run_live([llm.QuotaError("402"), llm.QuotaError("429")])
+
+    def test_failed_search_does_not_blame_the_model(self) -> None:
+        with patch.object(web_search, "search", side_effect=web_search.SearchError("down")):
+            with self.assertRaises(web_search.SearchError):
+                self.run_live([SEARCHES] * 4)
+        self.assertEqual(self.hosts(), ["gemini"])
 
 
 class TestQuota(unittest.TestCase):
@@ -292,6 +313,13 @@ class TestQuota(unittest.TestCase):
             with self.assertRaises(llm.QuotaError):
                 llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
             sleep.assert_not_called()
+
+    def test_used_up_credit_counts_as_quota(self) -> None:
+        def broke(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 402, "credits", {}, io.BytesIO(b"{}"))
+
+        with patch.object(llm.urllib.request, "urlopen", broke), self.assertRaises(llm.QuotaError):
+            llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
 
 
 if __name__ == "__main__":

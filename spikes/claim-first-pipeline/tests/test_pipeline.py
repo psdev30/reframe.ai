@@ -29,7 +29,7 @@ from stage1 import (
     normalize_handle,
     run_stage1,
 )
-from stage2 import build_gemini_stage2_payload, run_stage2
+from stage2 import run_stage2
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
 
@@ -416,13 +416,6 @@ class TestGeminiPayloads(unittest.TestCase):
         self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "MINIMAL")
         self.assertEqual(cfg["responseMimeType"], "application/json")
 
-    def test_stage2_payload_omits_temperature_and_sets_low_thinking(self) -> None:
-        payload = build_gemini_stage2_payload("rules", "prompt")
-        cfg = payload["generationConfig"]
-        self.assertNotIn("temperature", cfg)
-        self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "LOW")
-        self.assertEqual(cfg["responseMimeType"], "application/json")
-
     def test_extract_gemini_text_skips_thought_parts(self) -> None:
         fake_response = {
             "candidates": [
@@ -470,7 +463,7 @@ class TestGroqClient(unittest.TestCase):
 
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(RuntimeError) as ctx:
-                call_llm_json("groq", None, "sys", "user", stage="stage1")
+                call_llm_json("groq", None, "sys", "user")
             self.assertIn("GROQ_API_KEY", str(ctx.exception))
 
 

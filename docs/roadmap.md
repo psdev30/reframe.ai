@@ -36,9 +36,9 @@ Test results: [`results-stage1-ondevice.md`](../spikes/claim-first-pipeline/resu
 
 ### Remember findings instead of researching a creator again
 
-**Pick this up when** more than one person uses Reframe, or the Groq allowance gets in the way of testing.
+**Pick this up when** more than one person uses Reframe, or a free allowance gets in the way of testing.
 
-**Problem:** Every claim starts a new web search, even for a creator we looked up a minute ago. One lookup uses about 7,000 to 58,000 tokens, and Groq's free plan allows 200,000 a day.
+**Problem:** Every claim starts a new web search, even for a creator we looked up a minute ago. One lookup uses about 4,500 tokens or more and at least one paid-for search, and the free allowances are limited.
 
 **Idea:** save what we find about a creator for a week or so, then only decide whether it matters to the new claim.
 
@@ -46,4 +46,4 @@ Test results: [`results-stage1-ondevice.md`](../spikes/claim-first-pipeline/resu
 
 **Pick this up when** someone other than the owner tests the app.
 
-**Problem:** The app talks to a server on the same computer over USB. Other people cannot use it. The Groq key must stay on a server, never in the app.
+**Problem:** The app talks to a server on the same computer over USB. Other people cannot use it. The API keys must stay on a server, never in the app.

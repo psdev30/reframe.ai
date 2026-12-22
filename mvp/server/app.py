@@ -54,7 +54,7 @@ class ServerConfig:
     """Immutable runtime configuration attached to the HTTP server instance."""
 
     mode: ServerMode = "live"
-    llm_provider: LLMProvider = "groq"
+    llm_provider: LLMProvider = "gemini"
     no_cache: bool = False
     allow_dev_stage1: bool = False
     log_requests: bool = True
@@ -315,7 +315,7 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     mode: ServerMode = "live",
-    llm_provider: LLMProvider = "groq",
+    llm_provider: LLMProvider = "gemini",
     no_cache: bool = False,
     allow_dev_stage1: bool = False,
     log_requests: bool = True,
@@ -345,9 +345,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--llm-provider",
-        choices=("groq", "gemini"),
-        default="groq",
-        help="LLM provider for live mode (default: groq)",
+        choices=("gemini", "groq"),
+        default="gemini",
+        help="Model to try first in live mode; the other is the backup (default: gemini)",
     )
     parser.add_argument(
         "--no-cache",

@@ -2,12 +2,12 @@
 
 Modes:
 - `offline`: free official registries and fixed rules. No API key and no web search.
-- `live`: the same registries, then one Groq call in which the model searches the web itself and
-  writes the verdict (see research.py). It is sent only `{handle, display_name, domain,
-  claim_query, mentioned_entities}` and registry results, never captions. `gemini` gets the
-  registries but cannot search.
+- `live`: the same registries, then a model searches the web and submits a finding (see
+  research.py). If one model's allowance runs out, the next one takes over. The models are sent
+  only `{handle, display_name, domain, claim_query, mentioned_entities}`, registry results and
+  search results, never captions.
 
-Every live web receipt must carry a quote that we find on a page the model opened.
+Every live web receipt must carry a quote that we find on a page we showed the model.
 """
 
 from __future__ import annotations
@@ -18,30 +18,20 @@ import re
 import time
 from typing import Any, Literal, get_args
 
-from llm import (
-    LLMProvider,
-    build_gemini_stage2_payload,
-    call_groq_browser,
-    call_llm_json,
-    default_model_for,
-)
+import web_search
+from llm import DEFAULT_MODELS, LLMProvider, chat_with_tools, has_key
 from registries import run_all_registries
 from research import (
-    FINDING_TOOL,
     check_receipts,
     fix_dates,
     names_organization,
-    read_browser_reply,
+    run_research,
     unsupported_years,
 )
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
-DEFAULT_STAGE2_MODEL = default_model_for("groq", "stage2")
-
 __all__ = [
-    "DEFAULT_STAGE2_MODEL",
-    "build_gemini_stage2_payload",
     "run_stage2",
     "run_stage2_with_meta",
 ]
@@ -136,14 +126,46 @@ def _compact_registries(reg_bundle: dict[str, Any]) -> str:
     )
 
 
+def _research_with_backup(
+    first: LLMProvider,
+    model: str | None,
+    system_prompt: str,
+    user_prompt: str,
+    wait_for_quota: bool,
+) -> tuple[dict[str, Any], dict[str, str], str]:
+    """Research with the first provider, then start over with the next if it fails."""
+    done: dict[str, list[dict[str, str]]] = {}
+
+    def search(query: str) -> list[dict[str, str]]:
+        key = query.strip().lower()
+        if key not in done:
+            done[key] = web_search.search(query)
+        return done[key]
+
+    error: Exception = RuntimeError("Set GEMINI_API_KEY or GROQ_API_KEY for live lookups.")
+    for provider in [first, *(p for p in DEFAULT_MODELS if p != first)]:
+        if not has_key(provider):
+            continue
+        chosen = model if provider == first else None
+
+        def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            return chat_with_tools(provider, chosen, messages, tools, wait_for_quota)
+
+        try:
+            return *run_research(ask, search, system_prompt, user_prompt), provider
+        except (RuntimeError, OSError, ValueError, KeyError) as exc:
+            error = exc
+    raise error
+
+
 def _llm_synthesize(
     triage: Stage1TriageOutput,
     reg_bundle: dict[str, Any],
-    provider: LLMProvider = "groq",
+    provider: LLMProvider = "gemini",
     model: str | None = None,
     wait_for_quota: bool = True,
-) -> tuple[Stage2Verdict, dict[str, str]]:
-    """Return the checked verdict and the text of the pages the model opened."""
+) -> tuple[Stage2Verdict, dict[str, str], str]:
+    """Return the checked verdict, the pages shown to the model, and which provider answered."""
     evidence_str = _compact_registries(reg_bundle)
 
     system_rules = (
@@ -151,9 +173,11 @@ def _llm_synthesize(
         "tie of theirs that matters to that claim: a company they founded, own, work for or are paid by, "
         "or a political or lobbying role.\n"
         "Always work in this order:\n"
-        "A. Search the web. Never answer without searching, even when the registries found nothing: "
-        "they rarely list companies. Choose your own searches, starting with the creator's businesses.\n"
-        "B. Open the best page or two. Make sure they are about this creator, not a namesake.\n"
+        "A. Search the web, even when the registries found nothing: they rarely list companies. "
+        "Choose your own searches. In the first one, look for companies of theirs that sell something related to "
+        "the subject of the claim. Never put a company you remember in it: your memory is out of date. "
+        "Search again if the results do not fit the claim; you have at most 3 searches.\n"
+        "B. Read the passages. Make sure they are about this creator, not a namesake.\n"
         "C. List every business and role you found, and pick the one closest to the claim. "
         "If there is no particular claim, pick the most significant business.\n"
         "D. Write it up following docs/wording-rules.md:\n"
@@ -162,7 +186,7 @@ def _llm_synthesize(
         "or filing gives it for that tie; otherwise leave it out and we add the date.\n"
         "2. State the documented tie — NEVER claim motive or guess why they posted.\n"
         "3. Primary receipts only: official filings, the creator's or company's own pages, Wikipedia, or reputable news. "
-        "Cite only pages you opened. Copy into `quote` one sentence, word for word and at most 200 characters, that names the organization and proves the tie. "
+        "Cite only pages from your search results. Copy into `quote` one sentence, word for word and at most 200 characters, that names the organization and proves the tie. "
         "We check every quote against the page and discard the finding if it is not there. "
         "Official filings from the registries need no quote; give `date` and `detail` instead.\n"
         "4. Evidence Strength Scale:\n"
@@ -204,21 +228,7 @@ def _llm_synthesize(
         "When your research is done, answer with submit_finding."
     )
 
-    pages: dict[str, str] = {}
-    if provider == "groq":
-        reply = call_groq_browser(
-            model or default_model_for("groq", "stage2"), system_rules, user_prompt, FINDING_TOOL, wait_for_quota
-        )
-        raw, pages = read_browser_reply(reply)
-    else:
-        raw = call_llm_json(
-            provider=provider,
-            model=model,
-            system_prompt=system_rules,
-            user_prompt=user_prompt + "\nReturn its arguments as JSON:\n" + json.dumps(FINDING_TOOL["function"]["parameters"]),
-            stage="stage2",
-            wait_for_quota=wait_for_quota,
-        )
+    raw, pages, used = _research_with_backup(provider, model, system_rules, user_prompt, wait_for_quota)
     organization = str(raw.get("organization") or "")
     takeaway = str(raw.get("takeaway") or "")
     filing_urls = _filing_urls(reg_bundle)
@@ -254,7 +264,7 @@ def _llm_synthesize(
             gate2_relevant=False,
             identity_resolved=verdict.identity_resolved,
         )
-    return verdict, pages
+    return verdict, pages, used
 
 
 def _lda_summary(match: dict[str, Any]) -> str:
@@ -499,7 +509,7 @@ def run_stage2_with_meta(
     triage: Stage1TriageOutput,
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
-    llm_provider: LLMProvider = "groq",
+    llm_provider: LLMProvider = "gemini",
     stage2_model: str | None = None,
     wait_for_quota: bool = True,
 ) -> tuple[Stage2Verdict, dict[str, Any]]:
@@ -522,7 +532,7 @@ def run_stage2_with_meta(
         verdict.validation_errors = validate_verdict(verdict, manual_tap=False)
         return verdict, {
             "sources": {},
-            "pages_opened": [],
+            "pages_read": [],
             "cache_hit": False,
         }
 
@@ -559,7 +569,7 @@ def run_stage2_with_meta(
         verdict.validation_errors = validate_verdict(verdict, manual_tap=False)
         return verdict, {
             "sources": {},
-            "pages_opened": [],
+            "pages_read": [],
             "cache_hit": False,
         }
 
@@ -568,9 +578,10 @@ def run_stage2_with_meta(
 
     research_ms = 0.0
     pages: dict[str, str] = {}
+    used = ""
     if mode == "live":
         t_research = time.perf_counter()
-        verdict, pages = _llm_synthesize(
+        verdict, pages, used = _llm_synthesize(
             triage, reg_bundle, provider=llm_provider, model=stage2_model, wait_for_quota=wait_for_quota
         )
         research_ms = round((time.perf_counter() - t_research) * 1000.0, 2)
@@ -603,7 +614,8 @@ def run_stage2_with_meta(
         verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
     meta = {
         "sources": reg_bundle.get("sources", {}),
-        "pages_opened": list(pages),
+        "pages_read": list(pages),
+        "model_provider": used,
         "cache_hit": bool(reg_bundle.get("cache_hit", False)),
         "verified_name": reg_bundle.get("verified_name"),
     }
@@ -614,7 +626,7 @@ def run_stage2(
     triage: Stage1TriageOutput,
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
-    llm_provider: LLMProvider = "groq",
+    llm_provider: LLMProvider = "gemini",
     stage2_model: str | None = None,
     wait_for_quota: bool = True,
 ) -> Stage2Verdict:

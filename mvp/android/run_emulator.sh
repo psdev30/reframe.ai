@@ -75,10 +75,10 @@ adb_emu reverse tcp:8765 tcp:8765
 adb_emu shell am start -n com.reframe.app/.MainActivity >/dev/null
 
 MODE=offline
-if [[ -n "${GROQ_API_KEY:-}" ]]; then
+if [[ -n "${EXA_API_KEY:-}" && -n "${GEMINI_API_KEY:-}${GROQ_API_KEY:-}" ]]; then
     MODE=live
 else
-    echo "GROQ_API_KEY is not set: lookups use public registries only, so fewer Reels get a badge."
+    echo "EXA_API_KEY and a model key (GEMINI_API_KEY or GROQ_API_KEY) are not both set: lookups use public registries only, so fewer Reels get a badge."
 fi
 echo
 echo "Reframe is installed and on. In the emulator, tap 'Download model', wait for 'Installed',"

@@ -12,7 +12,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 |---|---|---|
 | Stage 0 | Phone, fixed rules | Skips ads, disclosed promos and Reels with no words |
 | Stage 1 | Phone, Gemma 4 E2B | Decides whether the Reel makes a claim worth looking into |
-| Stage 2 | Server (`mvp/server/`), Groq `gpt-oss-120b` | Checks official registries, then searches the web and writes the finding |
+| Stage 2 | Server (`mvp/server/`), Gemini with Groq as backup, Exa for search | Checks official registries, then the model picks web searches and writes the finding |
 | Checks | Server, fixed rules | Drops anything the sources do not prove, and anything that breaks the wording rules |
 
 - `mvp/android/`: the app. Built with a shell script, no Gradle.
@@ -25,7 +25,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 - **Captions never leave the phone and are never logged.** Only the handle, name, a short claim summary, topic and names mentioned are sent.
 - **No CPU fallback** for the phone model. The emulator is the only exception.
 - **Zero spend.** Ask before anything that costs money.
-- **Never commit or print the Groq key.** It is in `~/.reframe.env`, outside the repo.
+- **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
 - Write a failing test before changing behavior.
 - Test with creators who are not in `dataset.json` or `dataset_unseen.json`.
 - The owner is learning engineering through this project. Explain things briefly, in plain words.
@@ -33,7 +33,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 ## Set up (macOS)
 
 ```bash
-source ~/.reframe.env     # exports GROQ_API_KEY; free key from console.groq.com/keys
+source ~/.reframe.env     # exports GEMINI_API_KEY, GROQ_API_KEY and EXA_API_KEY
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # if installed with Homebrew
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -52,4 +52,4 @@ python3 -m unittest discover -s mvp/server/tests
 bash mvp/android/test.sh
 ```
 
-They need no key and no network. Live lookups use the free Groq allowance, which runs out quickly (see Known problems in `docs/context.md`).
+They need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).
