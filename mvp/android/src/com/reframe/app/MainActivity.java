@@ -355,8 +355,8 @@ public class MainActivity extends Activity {
                 break;
             default:
                 modelStatusText.setText(unsupported != null
-                        ? unsupported + " Reframe will use simple keyword matching."
-                        : "Not installed. Reframe is using simple keyword matching, which misses most claims.");
+                        ? unsupported + " You can still tap the edge mark to look up a creator."
+                        : "Not installed. Reframe can't spot claims until you download it. Tapping the edge mark still works.");
                 button = unsupported != null ? null : button;
         }
         modelButton.setText(button);

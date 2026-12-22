@@ -59,9 +59,9 @@ By default, raw caption text stays on-device; the optional **Dev: Use local serv
 
 Open **Reframe** → **Claim Detection Model** → **Download model (2.4 GB)**. It downloads once, over Wi-Fi only, and is checked before use. It needs 6 GB of memory and about 3.5 GB of free storage.
 
-The model (Gemma 4 E2B, Apache-2.0) runs only on the phone. It loads when you open Instagram and is unloaded two minutes after you leave. Until it is installed and loaded, or if it cannot run, Reframe falls back to keyword matching, which misses most claims.
+The model (Gemma 4 E2B, Apache-2.0) runs only on the phone. It loads when you open Instagram and is unloaded two minutes after you leave. There is no keyword fallback: until the model is loaded, or if it cannot run, Reframe stays silent unless you tap the edge mark.
 
-To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `litert_gpu` or `litert_cpu` is the model, `heuristic_legacy` is keywords. `MODEL_LOADED` in the log shows how long loading took.
+To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `litert_gpu` or `litert_cpu` is the model, `no_model` means it is not loaded. `MODEL_LOADED` in the log shows how long loading took.
 
 `bench_phone_model.sh MODEL.litertlm` scores the same code and model file on the test Reels on a computer.
 

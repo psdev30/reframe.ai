@@ -13,10 +13,7 @@ import java.util.List;
  *      Only the sanitized 11-field {@link Stage1TriageOutput} may leave the phone.
  *   3. No verbatim 5+ word overlap between raw CC chunks and claimQuery.
  *
- * Concrete planned backends (see docs/on-device-stage1-llm.md):
- *   - AiCoreNanoClassifier  (Gemini Nano via ML Kit GenAI Prompt API; Pixel 8/9+ NPU)
- *   - LiteRtGemmaClassifier (on-demand Gemma 3 1B / Qwen2.5 0.5B-1.5B INT4; universal fallback)
- *   - HeuristicFallback     (existing LocalStage1Triage; legacy shim only, no new regexes)
+ * The app uses {@link ModelStage1Classifier}.
  */
 public interface Stage1Classifier {
     /** Short identifier for diagnostics and MainActivity status display (e.g., "aicore_nano"). */

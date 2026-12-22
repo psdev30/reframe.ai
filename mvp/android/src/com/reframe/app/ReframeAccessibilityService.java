@@ -16,13 +16,13 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import com.reframe.app.core.CCChunk;
-import com.reframe.app.core.LocalStage1Triage;
 import com.reframe.app.core.NodeView;
 import com.reframe.app.core.Receipt;
 import com.reframe.app.core.ModelStage1Classifier;
 import com.reframe.app.core.ReelDwellController;
 import com.reframe.app.core.ReelSnapshot;
 import com.reframe.app.core.ReelTreeParser;
+import com.reframe.app.core.Stage0Rules;
 import com.reframe.app.core.Stage1Classifier;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
@@ -210,7 +210,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
         ) {
             cancelInFlight();
             String baseUrl = prefs.getServerUrl();
-            final double fallbackWindowSec = manualTap ? 30.0 : 20.0;
             final ReelDwellController.Cancellable[] handleRef = new ReelDwellController.Cancellable[1];
             ReelDwellController.Cancellable handle = pipelineClient.devTriage(
                     baseUrl,
@@ -230,13 +229,12 @@ public class ReframeAccessibilityService extends AccessibilityService {
 
                         @Override
                         public void onError(String error) {
-                            Log.w(TAG, "Dev Stage 1 failed, falling back to local heuristic: " + error);
+                            Log.w(TAG, "Dev Stage 1 failed, staying silent: " + error);
                             mainHandler.post(() -> {
                                 clearIfCurrent(handleRef[0]);
                                 if (dwellController != null) {
-                                    Stage1TriageOutput fallback = LocalStage1Triage.runStage1(
-                                            snapshot, ccChunks, manualTap, fallbackWindowSec
-                                    );
+                                    Stage1TriageOutput fallback = Stage0Rules.noClaim(
+                                            snapshot, manualTap, "silent_model_error", 0.0, System.nanoTime());
                                     dwellController.onDevStage1Result(reelKey, fallback, manualTap);
                                 }
                             });
@@ -372,7 +370,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
         }
     }
 
-    /** Worker thread only. Until this succeeds, Stage 1 falls back to keywords. */
+    /** Worker thread only. Until this succeeds, only taps trigger a lookup. */
     private void loadModel() {
         File file = modelStore.finishDownload();
         if (file == null) {
@@ -671,7 +669,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
         String badge = intent.getStringExtra("badge");
         String takeaway = intent.getStringExtra("takeaway");
         if (takeaway == null || takeaway.trim().isEmpty()) {
-            takeaway = level <= 0 ? LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY : "";
+            takeaway = level <= 0 ? Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY : "";
         }
         String url = intent.getStringExtra("url");
         List<Receipt> receipts = new ArrayList<>();

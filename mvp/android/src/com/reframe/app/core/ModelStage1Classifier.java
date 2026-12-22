@@ -12,7 +12,7 @@ import java.util.Set;
  * Stage 1 decided by an on-device language model instead of keywords.
  *
  * The transcript goes to the model only. What comes back is stripped of copied wording before it
- * can leave the phone. Keywords are used only while no model is loaded.
+ * can leave the phone. While no model is loaded, only a tap from the user triggers a lookup.
  */
 public final class ModelStage1Classifier implements Stage1Classifier {
     /** Keep in step with SYSTEM_PROMPT in spikes/claim-first-pipeline/bench_ondevice.py. */
@@ -37,6 +37,15 @@ public final class ModelStage1Classifier implements Stage1Classifier {
             + ",\"claim_query\":\"[^\"\\\\\\n]{1,100}\""
             + ",\"mentioned_entities\":\\[(\"[^\"\\\\\\n]{1,40}\"(,\"[^\"\\\\\\n]{1,40}\"){0,3})?\\]\\})";
 
+    private static final Map<String, String> TOPIC_LABELS = Map.of(
+            "health_pharma", "health or medication claim",
+            "politics_policy", "political or policy commentary",
+            "finance_crypto", "finance or market claim",
+            "product_promo", "product endorsement claim",
+            "corporate_tech", "tech or media industry commentary",
+            "sports_entertainment", "sports or entertainment commentary",
+            "general_claim", "factual claim");
+
     private static final int MAX_CAPTION_CHARS = 400;
     private static final int MAX_SPEECH_CHARS = 1500;
     private static final int MAX_QUERY_WORDS = 15;
@@ -54,7 +63,7 @@ public final class ModelStage1Classifier implements Stage1Classifier {
 
     @Override
     public String backendName() {
-        return model.isReady() ? model.name() : "heuristic_legacy";
+        return model.isReady() ? model.name() : "no_model";
     }
 
     @Override
@@ -65,55 +74,47 @@ public final class ModelStage1Classifier implements Stage1Classifier {
     @Override
     public Stage1TriageOutput classify(
             ReelSnapshot snapshot, List<CCChunk> ccChunks, boolean manualTap, double ccWindowSec) {
-        if (!model.isReady()) {
-            return LocalStage1Triage.runStage1(snapshot, ccChunks, manualTap, ccWindowSec);
-        }
         long t0 = System.nanoTime();
         Stage1TriageOutput stage0 =
-                LocalStage1Triage.runStage0(snapshot, ccChunks, manualTap, ccWindowSec);
+                Stage0Rules.check(snapshot, ccChunks, manualTap, ccWindowSec);
         if (stage0 != null) {
             return stage0;
         }
 
-        List<CCChunk> chunks = LocalStage1Triage.chunksWithin(ccChunks, ccWindowSec);
+        if (!model.isReady()) {
+            return Stage0Rules.noClaim(snapshot, manualTap, "silent_no_model", 0.0, t0);
+        }
+
+        List<CCChunk> chunks = Stage0Rules.chunksWithin(ccChunks, ccWindowSec);
         String caption = snapshot.captionLine1.trim();
-        String speech = LocalStage1Triage.joinText(chunks);
+        String speech = Stage0Rules.joinText(chunks);
         double triggerTime = chunks.isEmpty() ? 0.0 : chunks.get(chunks.size() - 1).tSec;
-        if (chunks.isEmpty() && LocalStage1Triage.isEmptyCaption(caption)) {
-            return noClaim(snapshot, manualTap, "silent_no_cc", triggerTime, t0);
+        if (chunks.isEmpty() && Stage0Rules.isEmptyCaption(caption)) {
+            return Stage0Rules.noClaim(snapshot, manualTap, "silent_no_cc", triggerTime, t0);
         }
 
         Map<String, Object> answer = parse(model.generate(
                 SYSTEM_PROMPT,
-                "Handle: @" + LocalStage1Triage.normalizeHandle(snapshot.handle)
+                "Handle: @" + Stage0Rules.normalizeHandle(snapshot.handle)
                         + "\nName: " + snapshot.displayName
                         + "\nCaption: " + truncate(caption, MAX_CAPTION_CHARS)
                         + "\nSpeech: " + truncate(speech, MAX_SPEECH_CHARS),
                 ANSWER_PATTERN));
         if (!Boolean.TRUE.equals(answer.get("should_investigate"))) {
-            return noClaim(snapshot, manualTap, "silent_banter", triggerTime, t0);
+            return Stage0Rules.noClaim(snapshot, manualTap, "silent_banter", triggerTime, t0);
         }
 
         Object rawDomain = answer.get("domain");
-        String domain = rawDomain instanceof String && LocalStage1Triage.isKnownDomain((String) rawDomain)
+        String domain = rawDomain instanceof String && TOPIC_LABELS.containsKey(rawDomain)
                 ? (String) rawDomain : "general_claim";
         String source = caption + " " + speech;
         List<String> entities = safeEntities(answer.get("mentioned_entities"), source);
         return new Stage1TriageOutput(
                 true, "claim_detected", triggerTime,
-                LocalStage1Triage.normalizeHandle(snapshot.handle), snapshot.displayName,
+                Stage0Rules.normalizeHandle(snapshot.handle), snapshot.displayName,
                 false, null, domain,
                 safeQuery(answer.get("claim_query"), source, domain, entities),
-                entities, elapsedMs(t0));
-    }
-
-    private static Stage1TriageOutput noClaim(
-            ReelSnapshot snapshot, boolean manualTap, String reason, double triggerTime, long t0) {
-        return new Stage1TriageOutput(
-                manualTap, manualTap ? "manual_tap" : reason, triggerTime,
-                LocalStage1Triage.normalizeHandle(snapshot.handle), snapshot.displayName,
-                false, null, "none", manualTap ? "manual creator context lookup" : "",
-                Collections.<String>emptyList(), elapsedMs(t0));
+                entities, Stage0Rules.elapsedMs(t0));
     }
 
     /** An unreadable answer counts as "no claim": stay silent rather than guess. */
@@ -134,8 +135,15 @@ public final class ModelStage1Classifier implements Stage1Classifier {
         }
         String query = sb.toString();
         return query.isEmpty() || copiesTranscript(query, source)
-                ? LocalStage1Triage.buildSafeQuery(domain, Collections.<String>emptyList(), entities)
+                ? plainQuery(domain, entities)
                 : query;
+    }
+
+    /** A query built only from the topic and names, for when the model copied the transcript. */
+    private static String plainQuery(String domain, List<String> entities) {
+        String label = TOPIC_LABELS.get(domain);
+        return entities.isEmpty() ? label : label + " involving "
+                + String.join(", ", entities.subList(0, Math.min(3, entities.size())));
     }
 
     /** Names are short; anything longer could be a copied phrase, so drop it. */
@@ -183,9 +191,5 @@ public final class ModelStage1Classifier implements Stage1Classifier {
 
     private static String truncate(String text, int max) {
         return text.length() <= max ? text : text.substring(0, max);
-    }
-
-    private static double elapsedMs(long t0) {
-        return (System.nanoTime() - t0) / 1_000_000.0;
     }
 }

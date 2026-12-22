@@ -79,10 +79,6 @@ public final class ReelDwellController {
     private Cancellable lateRecheck1Timer = null;
     private Cancellable lateRecheck2Timer = null;
 
-    public ReelDwellController(Clock clock, Scheduler scheduler, Listener listener) {
-        this(clock, scheduler, listener, new HeuristicStage1Classifier());
-    }
-
     public ReelDwellController(
             Clock clock,
             Scheduler scheduler,
@@ -178,12 +174,12 @@ public final class ReelDwellController {
                 activeSnapshot.displayName,
                 false,
                 "");
-        Stage1TriageOutput stage0c = LocalStage1Triage.runStage1(
+        Stage1TriageOutput stage0c = Stage0Rules.check(
                 ccOnlySnap,
                 Collections.singletonList(chunk),
                 false,
                 tSec + 1.0);
-        if ("in_post_disclosure".equals(stage0c.triggerReason)) {
+        if (stage0c != null) {
             investigated = true;
             devStage1InFlight = false;
             invalidateStage1();
@@ -290,10 +286,9 @@ public final class ReelDwellController {
         listener.onReelSettled(snapshot);
 
         // Stage 0a (ig_ad) & Stage 0b (caption line-1 disclosure): already disclosed — stay silent, 0 Stage 2 calls.
-        Stage1TriageOutput stage0 = LocalStage1Triage.runStage1(
+        Stage1TriageOutput stage0 = Stage0Rules.check(
                 snapshot, Collections.<CCChunk>emptyList(), false, 0.0);
-        if ("ig_ad".equals(stage0.triggerReason)
-                || "in_post_disclosure".equals(stage0.triggerReason)) {
+        if (stage0 != null) {
             investigated = true;
             return;
         }
@@ -394,7 +389,7 @@ public final class ReelDwellController {
         }
     }
 
-    /** A failing model must not crash the overlay: fall back to the deterministic triage. */
+    /** A failing model must not crash the overlay: stay silent, but still honour a tap. */
     private Stage1TriageOutput classifySafely(
             ReelSnapshot snapshot, List<CCChunk> chunks, boolean manualTap, double ccWindowSec) {
         try {
@@ -406,7 +401,7 @@ public final class ReelDwellController {
         } catch (RuntimeException ignored) {
             // Never log: the exception could carry transcript text.
         }
-        return LocalStage1Triage.runStage1(snapshot, chunks, manualTap, ccWindowSec);
+        return Stage0Rules.noClaim(snapshot, manualTap, "silent_model_error", 0.0, System.nanoTime());
     }
 
     private void invalidateStage1() {

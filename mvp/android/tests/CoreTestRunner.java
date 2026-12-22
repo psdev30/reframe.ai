@@ -1,6 +1,5 @@
 import com.reframe.app.core.CCChunk;
 import com.reframe.app.core.ContractJson;
-import com.reframe.app.core.LocalStage1Triage;
 import com.reframe.app.core.MiniJson;
 import com.reframe.app.core.LocalModel;
 import com.reframe.app.core.ModelStage1Classifier;
@@ -10,6 +9,7 @@ import com.reframe.app.core.Receipt;
 import com.reframe.app.core.ReelDwellController;
 import com.reframe.app.core.ReelSnapshot;
 import com.reframe.app.core.ReelTreeParser;
+import com.reframe.app.core.Stage0Rules;
 import com.reframe.app.core.Stage1Classifier;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
@@ -62,12 +62,10 @@ public final class CoreTestRunner {
         testParseReelAdWithoutUsernameAndSeriesFrom();
         testExtractLiveCaptionFilters();
 
-        // LocalStage1Triage
+        // Stage0Rules
         testNormalizeHandle();
         testStage0DisclosuresAndVerdict();
         testStage0dNoCcAndManualTap();
-        testBanterSuppressionAndClaims();
-        testTriagePrivacyNoRawCcLeak();
 
         // ReelDwellController
         testDwellDebounceCancelsOnQuickSwipe();
@@ -224,7 +222,7 @@ public final class CoreTestRunner {
                         "Aaron Parnas",
                         false,
                         "Breaking news " + secretWord);
-                Stage1TriageOutput triage = LocalStage1Triage.runStage1(
+                Stage1TriageOutput triage = stubModel().classify(
                         snap,
                         Collections.singletonList(new CCChunk(0.9, "JD Vance spoke about " + secretWord)),
                         false,
@@ -562,25 +560,25 @@ public final class CoreTestRunner {
     }
 
     // -------------------------------------------------------------------------
-    // LocalStage1Triage tests
+    // Stage0Rules tests
     // -------------------------------------------------------------------------
 
     private static void testNormalizeHandle() {
-        runTest("LocalStage1Triage.normalizeHandle", new Runnable() {
+        runTest("Stage0Rules.normalizeHandle", new Runnable() {
             @Override
             public void run() {
-                assertEquals("nightcapshow_", LocalStage1Triage.normalizeHandle("@nightcapshow_\u00a0and 4 others"), "strip @ and nbsp collab");
-                assertEquals("espn", LocalStage1Triage.normalizeHandle("  @@espn  "), "strip multiple @");
+                assertEquals("nightcapshow_", Stage0Rules.normalizeHandle("@nightcapshow_\u00a0and 4 others"), "strip @ and nbsp collab");
+                assertEquals("espn", Stage0Rules.normalizeHandle("  @@espn  "), "strip multiple @");
             }
         });
     }
 
     private static void testStage0DisclosuresAndVerdict() {
-        runTest("LocalStage1Triage Stage 0a/0b/0c disclosed-promo silence", new Runnable() {
+        runTest("Stage 0a/0b/0c disclosed-promo silence", new Runnable() {
             @Override
             public void run() {
                 // 0a: ig_ad stays silent (already disclosed by IG), manual tap still allowed.
-                Stage1TriageOutput tAd = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tAd = stubModel().classify(
                         new ReelSnapshot("drinkag1", null, "AG1", true, "Daily greens"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
                 assertFalse(tAd.shouldInvestigate, "ig_ad stays silent");
@@ -590,27 +588,27 @@ public final class CoreTestRunner {
                 assertEquals("", tAd.claimQuery, "ig_ad empty query");
                 assertEquals(Collections.<String>emptyList(), tAd.mentionedEntities, "ig_ad empty entities");
 
-                Stage1TriageOutput tAdManual = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tAdManual = stubModel().classify(
                         new ReelSnapshot("drinkag1", null, "AG1", true, "Daily greens"),
                         Collections.<CCChunk>emptyList(), true, 5.0);
                 assertTrue(tAdManual.shouldInvestigate, "ig_ad manual tap investigates");
                 assertEquals("manual_tap", tAdManual.triggerReason, "ig_ad manual_tap reason");
 
                 // 0b: caption disclosures stay silent (already disclosed in-post).
-                Stage1TriageOutput tHashAd = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tHashAd = stubModel().classify(
                         new ReelSnapshot("creator1", null, "C1", false, "Love this #ad"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
                 assertFalse(tHashAd.shouldInvestigate, "#ad stays silent");
                 assertEquals("in_post_disclosure", tHashAd.triggerReason, "#ad");
 
-                Stage1TriageOutput tPartner = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tPartner = stubModel().classify(
                         new ReelSnapshot("wellness_maya", null, "Maya", false, "Paid partnership with AG1 — morning routine"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
                 assertFalse(tPartner.shouldInvestigate, "paid partnership stays silent");
                 assertEquals("in_post_disclosure", tPartner.triggerReason, "paid partnership");
                 assertEquals("AG1", tPartner.inPostBrand, "extracted AG1");
 
-                Stage1TriageOutput tCode = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tCode = stubModel().classify(
                         new ReelSnapshot("fitwithalex", null, "Alex", false, "Use code SAVE20 at checkout for 20% off"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
                 assertFalse(tCode.shouldInvestigate, "promo code stays silent");
@@ -618,7 +616,7 @@ public final class CoreTestRunner {
                 assertEquals(Collections.<String>emptyList(), tCode.mentionedEntities, "code empty entities");
 
                 // 0c: spoken CC disclosure stays silent (already disclosed), manual tap still allowed.
-                Stage1TriageOutput tSpoken = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tSpoken = stubModel().classify(
                         new ReelSnapshot("podcaster", null, "Pod", false, "New episode out"),
                         Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp for everyone")),
                         false, 5.0);
@@ -627,7 +625,7 @@ public final class CoreTestRunner {
                 assertEquals("BetterHelp", tSpoken.inPostBrand, "spoken brand");
                 assertEquals(Double.valueOf(1.4), Double.valueOf(tSpoken.triggerTimeSec), "trigger time");
 
-                Stage1TriageOutput tSpokenManual = LocalStage1Triage.runStage1(
+                Stage1TriageOutput tSpokenManual = stubModel().classify(
                         new ReelSnapshot("podcaster", null, "Pod", false, "New episode out"),
                         Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp for everyone")),
                         true, 5.0);
@@ -638,93 +636,21 @@ public final class CoreTestRunner {
     }
 
     private static void testStage0dNoCcAndManualTap() {
-        runTest("LocalStage1Triage Stage 0d silent_no_cc and manual_tap", new Runnable() {
+        runTest("Stage 0d silent_no_cc and manual_tap", new Runnable() {
             @Override
             public void run() {
                 ReelSnapshot noCc = new ReelSnapshot("vincentchanco", null, "Vincent Chanco", false, "See more");
-                Stage1TriageOutput silent = LocalStage1Triage.runStage1(noCc, Collections.<CCChunk>emptyList(), false, 5.0);
+                Stage1TriageOutput silent = stubModel().classify(noCc, Collections.<CCChunk>emptyList(), false, 5.0);
                 assertFalse(silent.shouldInvestigate, "silent");
                 assertEquals("silent_no_cc", silent.triggerReason, "silent_no_cc");
 
                 ReelSnapshot bakery = new ReelSnapshot("small_bakery_mom", null, "Maya Patel", false, "Sourdough loaves ready at 9am!");
-                Stage1TriageOutput manual = LocalStage1Triage.runStage1(bakery, Collections.<CCChunk>emptyList(), true, 5.0);
+                Stage1TriageOutput manual = stubModel().classify(bakery, Collections.<CCChunk>emptyList(), true, 5.0);
                 assertTrue(manual.shouldInvestigate, "manual tap overrides silence");
                 assertEquals("manual_tap", manual.triggerReason, "manual_tap");
 
                 Stage2Verdict l0Manual = Stage2Verdict.emptyLevel0(true);
-                assertEquals(LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY, l0Manual.takeaway, "exact disclaimer");
-            }
-        });
-    }
-
-    private static void testBanterSuppressionAndClaims() {
-        runTest("LocalStage1Triage banter suppression and claim detection", new Runnable() {
-            @Override
-            public void run() {
-                // Banter suppressed
-                Stage1TriageOutput espn = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("espn", null, "ESPN", false, "Who takes the longest in front of the mirror?"),
-                        Arrays.asList(
-                                new CCChunk(0.8, "I use more product than anybody."),
-                                new CCChunk(2.9, "Well, you and Tim go get your hair done every morning.")),
-                        false, 5.0);
-                assertFalse(espn.shouldInvestigate, "@espn silent");
-                assertEquals("silent_banter", espn.triggerReason, "espn banter");
-
-                Stage1TriageOutput austin = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("austinnasso", null, "Austin Nasso", false, "POV meeting guys in NYC #comedy"),
-                        Collections.singletonList(new CCChunk(0.8, "You're in finance, right? No. Okay, what rowing team are you on?")),
-                        false, 5.0);
-                assertFalse(austin.shouldInvestigate, "@austinnasso silent");
-
-                // Claims detected
-                Stage1TriageOutput aaron = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("aaronparnas", null, "Aaron Parnas", false, "Breaking news update tonight…"),
-                        Collections.singletonList(new CCChunk(0.7, "The onion has run out of headlines after JD Vance's and Pete Hegsett's speech")),
-                        false, 5.0);
-                assertTrue(aaron.shouldInvestigate, "@aaronparnas investigates");
-                assertEquals("politics_policy", aaron.domain, "aaron domain");
-                assertTrue(aaron.mentionedEntities.contains("JD Vance"), "JD Vance entity");
-
-                Stage1TriageOutput logan = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("loganpaul", null, "Logan Paul", false, "Taste test: Prime vs Gatorade…"),
-                        Collections.singletonList(new CCChunk(0.8, "Prime Hydration has zero sugar electrolytes and beats Gatorade every day")),
-                        false, 5.0);
-                assertTrue(logan.shouldInvestigate, "@loganpaul investigates");
-                assertEquals("product_promo", logan.domain, "logan domain");
-                assertTrue(logan.mentionedEntities.contains("Prime Hydration"), "Prime Hydration entity");
-
-                Stage1TriageOutput drew = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("drdrewpinsky", null, "Dr. Drew Pinsky MD", false, "Why I talk to patients about GLP-1 weight loss drugs…"),
-                        Collections.singletonList(new CCChunk(0.9, "Here is what you need to know about Ozempic and semaglutide side effects")),
-                        false, 5.0);
-                assertTrue(drew.shouldInvestigate, "@drdrewpinsky investigates");
-                assertEquals("health_pharma", drew.domain, "drew domain");
-                assertTrue(drew.mentionedEntities.contains("Novo Nordisk"), "Novo Nordisk entity");
-
-                Stage1TriageOutput phrma = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("phrma", null, "PhRMA", false, "How Medicare price controls hurt new cures…"),
-                        Collections.singletonList(new CCChunk(0.8, "PhRMA warns that Congress legislation on Medicare drug prices slows clinical trials")),
-                        false, 5.0);
-                assertTrue(phrma.shouldInvestigate, "@phrma investigates");
-                assertTrue(phrma.mentionedEntities.contains("PhRMA"), "PhRMA entity");
-                assertTrue(phrma.mentionedEntities.contains("Medicare"), "Medicare entity");
-            }
-        });
-    }
-
-    private static void testTriagePrivacyNoRawCcLeak() {
-        runTest("LocalStage1Triage never leaks raw CC into claimQuery", new Runnable() {
-            @Override
-            public void run() {
-                String secretPhrase = "zyxwvutsrqponml unique secret verbatim words";
-                Stage1TriageOutput t = LocalStage1Triage.runStage1(
-                        new ReelSnapshot("drdrewpinsky", null, "Dr. Drew", false, "Health update"),
-                        Collections.singletonList(new CCChunk(0.8, "Ozempic " + secretPhrase)),
-                        false, 5.0);
-                assertTrue(t.shouldInvestigate, "investigates");
-                assertFalse(t.claimQuery.contains("zyxwvutsrqponml"), "raw CC leaked into claimQuery");
-                assertFalse(t.claimQuery.contains("verbatim"), "raw CC leaked into claimQuery");
+                assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, l0Manual.takeaway, "exact disclaimer");
             }
         });
     }
@@ -732,6 +658,20 @@ public final class CoreTestRunner {
     // -------------------------------------------------------------------------
     // ReelDwellController tests + fake clock/scheduler
     // -------------------------------------------------------------------------
+
+    /** The real classifier around a stand-in model that says yes to the claims used in these tests. */
+    private static ModelStage1Classifier stubModel() {
+        return new ModelStage1Classifier(new LocalModel() {
+            @Override public String name() { return "stub"; }
+            @Override public boolean isReady() { return true; }
+            @Override public String generate(String system, String user, String pattern) {
+                return user.matches("(?s).*(GLP-1|JD Vance|Prime Hydration|Congress|Tariffs).*")
+                        ? "{\"should_investigate\":true,\"domain\":\"politics_policy\","
+                                + "\"claim_query\":\"test topic\",\"mentioned_entities\":[]}"
+                        : "{\"should_investigate\":false}";
+            }
+        });
+    }
 
     private static final class FakeScheduler implements ReelDwellController.Clock, ReelDwellController.Scheduler {
         long nowMs = 1000L;
@@ -836,7 +776,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ReelSnapshot a = new ReelSnapshot("creator_a", null, "A", false, "clip A");
                 ReelSnapshot b = new ReelSnapshot("creator_b", null, "B", false, "clip B");
@@ -859,7 +799,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ReelSnapshot a = new ReelSnapshot("creator_a", null, "A", false, "clip A");
                 ctrl.onTreeObserved(a);
@@ -880,7 +820,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ReelSnapshot ad = new ReelSnapshot("drinkag1", null, "AG1", true, "Daily scoop");
                 ctrl.onTreeObserved(ad);
@@ -909,7 +849,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ctrl.onTreeObserved(new ReelSnapshot("pod", null, "Pod", false, "Episode 42"));
                 fs.advanceBy(400);
@@ -928,7 +868,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ctrl.onTreeObserved(new ReelSnapshot("aaronparnas", null, "Aaron Parnas", false, "Tonight…"));
                 fs.advanceBy(400);
@@ -946,7 +886,7 @@ public final class CoreTestRunner {
                 // Chunk arriving at 3.2s triggers immediately without waiting for 4.5s
                 FakeScheduler fs2 = new FakeScheduler();
                 RecordingListener l2 = new RecordingListener();
-                ReelDwellController ctrl2 = new ReelDwellController(fs2, fs2, l2);
+                ReelDwellController ctrl2 = new ReelDwellController(fs2, fs2, l2, stubModel());
                 ctrl2.onTreeObserved(new ReelSnapshot("loganpaul", null, "Logan Paul", false, "Taste test"));
                 fs2.advanceBy(400);
                 fs2.advanceBy(3200);
@@ -962,7 +902,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
                 ctrl.setDevRemoteStage1Enabled(true);
 
                 ReelSnapshot s = new ReelSnapshot("creator", null, "Creator", false, "Storytime");
@@ -974,7 +914,7 @@ public final class CoreTestRunner {
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.devStage1Keys.size()), "dev stage1 called at 4.5s");
 
                 // Return silent at 4.5s
-                ctrl.onDevStage1Result(s.reelKey, LocalStage1Triage.runStage1(s, Collections.singletonList(new CCChunk(1.0, "hi")), false, 5.0), false);
+                ctrl.onDevStage1Result(s.reelKey, stubModel().classify(s, Collections.singletonList(new CCChunk(1.0, "hi")), false, 5.0), false);
 
                 // No new chunk before 9s -> silent (no wasted call)
                 fs.advanceBy(4500); // t = 9000ms
@@ -995,12 +935,12 @@ public final class CoreTestRunner {
                         new Stage1TriageOutput(false, "silent_banter", 1.0, "creator", "Creator", false, null, "none", "", Collections.<String>emptyList(), 10.0),
                         true);
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.verdicts.size()), "manual empty L0 emitted");
-                assertEquals(LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY, l.verdicts.get(0).takeaway, "exact manual disclaimer");
+                assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, l.verdicts.get(0).takeaway, "exact manual disclaimer");
 
-                // Heuristic late-hook: early banter, no CC at 9s -> stays silent
+                // Late hook: early banter, no CC at 9s -> stays silent
                 FakeScheduler fs2 = new FakeScheduler();
                 RecordingListener l2 = new RecordingListener();
-                ReelDwellController ctrl2 = new ReelDwellController(fs2, fs2, l2);
+                ReelDwellController ctrl2 = new ReelDwellController(fs2, fs2, l2, stubModel());
                 ctrl2.onTreeObserved(new ReelSnapshot("espn", null, "ESPN", false, "Mirror joke"));
                 fs2.advanceBy(400);
                 fs2.advanceBy(1000);
@@ -1017,7 +957,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ReelSnapshot a = new ReelSnapshot("reel_a", null, "A", false, "A cap");
                 ReelSnapshot b = new ReelSnapshot("reel_b", null, "B", false, "B cap");
@@ -1049,7 +989,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 ctrl.onTreeObserved(new ReelSnapshot("creator", null, "Creator", false, "Hi"));
                 fs.advanceBy(400);
@@ -1076,7 +1016,7 @@ public final class CoreTestRunner {
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
 
                 String secretCc = "SECRET_PRIVATE_CC_TEXT_12345";
                 ReelSnapshot bakery = new ReelSnapshot("small_bakery_mom", null, "Maya Patel", false, "Sourdough!");
@@ -1113,11 +1053,9 @@ public final class CoreTestRunner {
                     return answer[0];
                 }
             });
-            // Keywords miss this claim; the model decides.
             ReelSnapshot reel = new ReelSnapshot("@maker", null, "Maker", false, "Look at this");
             List<CCChunk> cc = Collections.singletonList(
                     new CCChunk(2.0, "this lamp repairs your cells in under ten minutes a day"));
-            assertFalse(LocalStage1Triage.runStage1(reel, cc, false, 5.0).shouldInvestigate, "keywords miss it");
 
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
                     + "\"claim_query\":\"light therapy benefits\",\"mentioned_entities\":[\"Lumina\"]}";
@@ -1151,10 +1089,13 @@ public final class CoreTestRunner {
             c.classify(new ReelSnapshot("a", null, "A", false, "#fyp"), null, false, 5.0);
             assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "no model calls");
 
-            // No model loaded: keywords.
+            // No model loaded: silent, even for wording the old keyword rules matched. Taps still work.
             ready[0] = false;
-            assertEquals("heuristic_legacy", c.backendName(), "backend name");
-            assertFalse(c.classify(reel, cc, false, 5.0).shouldInvestigate, "keyword fallback");
+            assertEquals("no_model", c.backendName(), "backend name");
+            List<CCChunk> political = Collections.singletonList(
+                    new CCChunk(2.0, "Congress passed a tax bill and Trump signed the tariffs"));
+            assertEquals("silent_no_model", c.classify(reel, political, false, 5.0).triggerReason, "silent");
+            assertEquals("manual_tap", c.classify(reel, political, true, 5.0).triggerReason, "tap works");
             assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "model not called when unloaded");
         });
     }
@@ -1334,22 +1275,21 @@ public final class CoreTestRunner {
                 devStage1Enabled[0] = Boolean.TRUE.equals(obj.get("allow_dev_stage1"));
             }
         });
-        runTest("wire POST /v1/investigate (Stage 0 ad @drinkag1 -> L3)", new Runnable() {
+        runTest("wire POST /v1/investigate (labelled ad @drinkag1 stays silent)", new Runnable() {
             @Override
             public void run() {
-                Stage1TriageOutput t = LocalStage1Triage.runStage1(
+                Stage1TriageOutput t = stubModel().classify(
                         new ReelSnapshot("drinkag1", null, "AG1", true, "Greens"),
                         Collections.<CCChunk>emptyList(), false, 5.0);
                 String body = httpRequest("POST", baseUrl + "/v1/investigate", ContractJson.serializeStage1(t));
                 Stage2Verdict v = ContractJson.parseStage2Verdict(body);
-                assertEquals(Integer.valueOf(3), Integer.valueOf(v.level), "L3 returned");
-                assertEquals("Paid promo", v.badge, "Paid promo badge");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(v.level), "L0 returned");
             }
         });
         runTest("wire POST /v1/investigate (@officialbenshapiro -> L3)", new Runnable() {
             @Override
             public void run() {
-                Stage1TriageOutput t = LocalStage1Triage.runStage1(
+                Stage1TriageOutput t = stubModel().classify(
                         new ReelSnapshot("officialbenshapiro", null, "Ben Shapiro", false, "Senate tax bill misses the point"),
                         Collections.singletonList(new CCChunk(1.2, "Congress needs to fix the Senate tax bill right now.")),
                         false, 5.0);
@@ -1363,7 +1303,7 @@ public final class CoreTestRunner {
         runTest("wire POST /v1/investigate (@phrma -> L2)", new Runnable() {
             @Override
             public void run() {
-                Stage1TriageOutput t = LocalStage1Triage.runStage1(
+                Stage1TriageOutput t = stubModel().classify(
                         new ReelSnapshot("phrma", null, "PhRMA", false, "Medicare drug prices"),
                         Collections.singletonList(new CCChunk(1.0, "Congress legislation slows clinical trials and prescription cures.")),
                         false, 5.0);
@@ -1377,7 +1317,7 @@ public final class CoreTestRunner {
         runTest("wire POST /v1/investigate (@rudolph2mason -> L1)", new Runnable() {
             @Override
             public void run() {
-                Stage1TriageOutput t = LocalStage1Triage.runStage1(
+                Stage1TriageOutput t = stubModel().classify(
                         new ReelSnapshot("rudolph2mason", null, "Mason Rudolph", false, "Talking American manufacturing"),
                         Collections.singletonList(new CCChunk(1.0, "Tariffs and trade policy matter for Pennsylvania steel workers.")),
                         false, 5.0);
@@ -1391,13 +1331,13 @@ public final class CoreTestRunner {
         runTest("wire POST /v1/investigate (manual tap empty @small_bakery_mom -> L0)", new Runnable() {
             @Override
             public void run() {
-                Stage1TriageOutput t = LocalStage1Triage.runStage1(
+                Stage1TriageOutput t = stubModel().classify(
                         new ReelSnapshot("small_bakery_mom", null, "Maya Patel", false, "Sourdough!"),
                         Collections.<CCChunk>emptyList(), true, 5.0);
                 String body = httpRequest("POST", baseUrl + "/v1/investigate", ContractJson.serializeStage1(t));
                 Stage2Verdict v = ContractJson.parseStage2Verdict(body);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(v.level), "L0 returned");
-                assertEquals(LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY, v.takeaway, "exact disclaimer");
+                assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, v.takeaway, "exact disclaimer");
             }
         });
         if (devStage1Enabled[0]) {

@@ -23,7 +23,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.reframe.app.core.ContractJson;
-import com.reframe.app.core.LocalStage1Triage;
+import com.reframe.app.core.Stage0Rules;
 import com.reframe.app.core.Receipt;
 import com.reframe.app.core.Stage2Verdict;
 
@@ -132,7 +132,7 @@ public final class OverlayController {
                 Stage2Verdict manualEmpty = new Stage2Verdict(
                         0,
                         null,
-                        LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY,
+                        Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY,
                         effective.receipts != null ? effective.receipts : Collections.emptyList(),
                         effective.tieCategory != null ? effective.tieCategory : "none",
                         false,
@@ -362,7 +362,7 @@ public final class OverlayController {
 
         String takeawayText = (verdict.takeaway != null && !verdict.takeaway.trim().isEmpty())
                 ? verdict.takeaway.trim()
-                : LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY;
+                : Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY;
 
         TextView takeawayView = new TextView(context);
         takeawayView.setText(takeawayText);

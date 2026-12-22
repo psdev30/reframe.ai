@@ -64,7 +64,7 @@ public final class Stage2Verdict {
         return new Stage2Verdict(
                 0,
                 null,
-                manualTap ? LocalStage1Triage.MANUAL_TAP_EMPTY_TAKEAWAY : "",
+                manualTap ? Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY : "",
                 Collections.<Receipt>emptyList(),
                 "none",
                 false,

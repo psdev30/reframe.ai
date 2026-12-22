@@ -9,7 +9,7 @@ The prompt was fixed before the held-out run and was not tuned on it.
 | Classifier | Claims caught | False alarms | F1 |
 |---|---:|---:|---:|
 | Bar (`docs/on-device-stage1-llm.md`) | | ≤10% | ≥85% |
-| Keyword rules (current) | 1/21 | 4/11 | 7.7% |
+| Keyword rules (removed from the app) | 1/21 | 4/11 | 7.7% |
 | **Gemma 4 E2B (pick)** | **20/21** | **2/11** | **93.0%** |
 | Qwen3.5 2B | 21/21 | 3/11 | 93.3% |
 | Qwen3.5 0.8B | 11/21 | 0/11 | 68.8% |
@@ -39,13 +39,14 @@ No model leaked five or more consecutive transcript words.
 
 Two runtime bugs turned up only here, and both are fixed in the app: emoji in a caption aborted the whole process, and an answer pattern with spaces after colons made every call fail.
 
-## Lighter models, with a tuned yes/no cutoff
+## Other models, with a tuned yes/no cutoff
 
 `bench_ondevice_cutoff.py` reads the probability of "yes" and picks the cutoff on the tuning set only. Held-out results:
 
 | Model | 4-bit GGUF | Cutoff | Caught | False alarms | F1 | At the normal 0.5 cutoff |
 |---|---:|---:|---:|---:|---:|---|
 | Gemma 4 E2B | 3.1 GB | 0.000 | 21/21 | 4/11 | 91.3% | 20/21, 2/11 |
+| Ministral 3 3B | 2.1 GB | 0.016 | 20/21 | 1/11 | 95.2% | 16/21, 0/11 |
 | Qwen3 1.7B | 1.1 GB | 0.003 | 20/21 | 2/11 | 93.0% | 13/21, 1/11 |
 | LFM3 1.7B | 1.1 GB | 0.588 | 21/21 | 4/11 | 91.3% | 21/21, 6/11 |
 | LFM2.5 1.2B | 0.7 GB | 1.000 | 21/21 | 7/11 | 85.7% | 21/21, 8/11 |
@@ -54,8 +55,8 @@ Two runtime bugs turned up only here, and both are fixed in the app: emoji in a 
 - Gemma needs no cutoff, which is why the app does not use one.
 - Qwen3 1.7B is the best lighter option (0.98 GB phone file), but it only works with a cutoff near zero, set from 27 Reels. That may not hold on real Reels.
 - LFM3 1.7B gave every held-out claim at least 0.93 and most non-claims less, so it may do better with more tuning data. Raising its cutoff now would be tuning on the held-out set.
-- Both need token probabilities on the phone; whether LiteRT-LM exposes them is unchecked.
-- Not scored: Ministral 3 3B (download stalled).
+- All of these need token probabilities on the phone; whether LiteRT-LM exposes them is unchecked.
+- Ministral 3 3B with a cutoff is the only result that meets both bars, by one Reel over Gemma. Not picked: at the normal cutoff it is too cautious (16/21), it is as big as Gemma, and published Galaxy S26 figures show it slower (22 vs 52 tok/s) with twice the memory. Worth retesting with more real Reels.
 
 ## Why Gemma 4 E2B
 
