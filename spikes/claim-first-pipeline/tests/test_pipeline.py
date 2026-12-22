@@ -22,7 +22,6 @@ from registries import (
     select_unique_npi,
 )
 from schemas import CCChunk, Receipt, ReelCaptureInput, Stage1TriageOutput, Stage2Verdict
-from search import parse_google_news_rss, search_web
 from stage1 import (
     _sanitize_gemini_query,
     build_gemini_stage1_payload,
@@ -409,67 +408,6 @@ class TestEvalScoring(unittest.TestCase):
         self.assertFalse(_has_known_level(0, 3))
 
 
-class TestSearchAdapter(unittest.TestCase):
-    def test_google_news_rss_filters_gossip_domains(self) -> None:
-        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"><channel>
-          <item>
-            <title>Mason Rudolph appears at rally - AP News</title>
-            <link>https://news.google.com/rss/articles/ap1</link>
-            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Event coverage.</description>
-            <source url="https://apnews.com">AP News</source>
-          </item>
-          <item>
-            <title>Rumor spotted online - TMZ</title>
-            <link>https://news.google.com/rss/articles/tmz1</link>
-            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Tabloid blurb.</description>
-            <source url="https://www.tmz.com">TMZ</source>
-          </item>
-          <item>
-            <title>Reddit thread explodes - Reddit</title>
-            <link>https://news.google.com/rss/articles/rd1</link>
-            <pubDate>Tue, 29 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Forum chatter.</description>
-            <source url="https://www.reddit.com">Reddit</source>
-          </item>
-          <item>
-            <title>Manufacturing speech recap - Reuters</title>
-            <link>https://news.google.com/rss/articles/r1</link>
-            <pubDate>Wed, 30 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Wire report.</description>
-            <source url="https://www.reuters.com">Reuters</source>
-          </item>
-        </channel></rss>"""
-        results, filtered = parse_google_news_rss(rss_xml)
-        self.assertEqual(filtered, 2)
-        self.assertEqual(len(results), 2)
-        self.assertEqual([r["publisher"] for r in results], ["AP News", "Reuters"])
-        self.assertEqual(results[0]["title"], "Mason Rudolph appears at rally")
-
-    def test_paid_search_providers_error_cleanly_without_keys(self) -> None:
-        triage = Stage1TriageOutput(
-            should_investigate=True,
-            trigger_reason="claim_detected",
-            trigger_time_sec=3.2,
-            handle="rudolph2mason",
-            display_name="Mason Rudolph",
-            domain="politics_policy",
-            claim_query="US manufacturing policy",
-            mentioned_entities=["Pennsylvania"],
-        )
-        with patch.dict(os.environ, {}, clear=True):
-            for provider, expected_env in (
-                ("serper", "SERPER_API_KEY"),
-                ("perplexity", "PERPLEXITY_API_KEY"),
-                ("exa", "EXA_API_KEY"),
-            ):
-                res = search_web(triage, provider=provider, use_cache=False)  # type: ignore[arg-type]
-                self.assertEqual(res["status"], "error")
-                self.assertIn(expected_env, res.get("error", ""))
-
-
 class TestGeminiPayloads(unittest.TestCase):
     def test_stage1_payload_omits_temperature_and_sets_minimal_thinking(self) -> None:
         payload = build_gemini_stage1_payload("classify this")
@@ -537,44 +475,17 @@ class TestGroqClient(unittest.TestCase):
 
 
 class TestStage2CompactionAndSocialBlock(unittest.TestCase):
-    def test_compact_evidence_preserves_valid_json_and_registry_urls(self) -> None:
+    def test_registry_results_reach_the_model_as_json_with_their_urls(self) -> None:
         import json
-        from stage2 import _compact_evidence_for_llm
+        from stage2 import _compact_registries
 
         reg_url = "https://en.wikipedia.org/wiki/Ben_Shapiro"
-        reg_bundle = {
-            "sources": {
-                "wikidata": {
-                    "status": "hit",
-                    "data": {
-                        "label": "Ben Shapiro",
-                        "description": "American conservative political commentator",
-                        "parties": ["Republican Party"],
-                        "founded_orgs": ["The Daily Wire"],
-                        "wikipedia_url": reg_url,
-                        "wikipedia_extract": "Short bio " * 40,
-                    },
-                }
-            }
-        }
-        long_web_results = [
-            {
-                "title": f"Long headline {i} " + ("word " * 20),
-                "publisher": "Example News",
-                "date": "2026-12-01",
-                "url": f"https://news.google.com/rss/articles/{i}/" + ("a" * 500),
-                "snippet": "Snippet text " * 20,
-            }
-            for i in range(6)
-        ]
-        allowed = {reg_url} | {r["url"] for r in long_web_results}
-        serialized = _compact_evidence_for_llm(reg_bundle, {"results": long_web_results}, allowed)
-        self.assertLessEqual(len(serialized), 6000)
-        parsed = json.loads(serialized)
-        self.assertIn(reg_url, parsed["allowed_urls"])
-        self.assertEqual(parsed["allowed_urls"][0], reg_url)
+        data = {"label": "Ben Shapiro", "founded_orgs": ["The Daily Wire"], "wikipedia_url": reg_url}
+        parsed = json.loads(_compact_registries({"sources": {"wikidata": {"status": "hit", "data": data}}}))
+        self.assertEqual(parsed["urls"], [reg_url])
+        self.assertEqual(parsed["registries"]["wikidata"]["founded_orgs"], ["The Daily Wire"])
 
-    def test_facebook_and_threads_filtered_pre_llm(self) -> None:
+    def test_facebook_and_threads_are_banned_sources(self) -> None:
         from validator import is_banned_domain
 
         for url in (
@@ -583,27 +494,6 @@ class TestStage2CompactionAndSocialBlock(unittest.TestCase):
             "https://www.threads.net/@user/post/abc",
         ):
             self.assertTrue(is_banned_domain(url), f"Expected banned: {url}")
-
-        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"><channel>
-          <item>
-            <title>Hot take clip - Facebook</title>
-            <link>https://news.google.com/rss/articles/fb1</link>
-            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Social repost.</description>
-            <source url="https://www.facebook.com">Facebook</source>
-          </item>
-          <item>
-            <title>Verified filing report - AP News</title>
-            <link>https://news.google.com/rss/articles/ap2</link>
-            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Primary reporting.</description>
-            <source url="https://apnews.com">AP News</source>
-          </item>
-        </channel></rss>"""
-        results, filtered = parse_google_news_rss(rss_xml)
-        self.assertEqual(filtered, 1)
-        self.assertEqual([r["publisher"] for r in results], ["AP News"])
 
 
 if __name__ == "__main__":

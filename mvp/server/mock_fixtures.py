@@ -19,8 +19,7 @@ from validator import MANUAL_TAP_EMPTY_TAKEAWAY
 _ZERO_TIMING: dict[str, float] = {
     "first_signal_ms": 0.0,
     "registries_ms": 0.0,
-    "web_search_ms": 0.0,
-    "synth_ms": 0.0,
+    "research_ms": 0.0,
     "total_ms": 0.0,
 }
 

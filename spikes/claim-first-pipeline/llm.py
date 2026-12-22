@@ -137,14 +137,22 @@ def parse_json_response(raw_text: str) -> dict[str, Any]:
     return data
 
 
+class QuotaError(RuntimeError):
+    """The provider refused because our allowance is used up for now."""
+
+
 def post_json_with_retry(
     endpoint: str,
     payload: dict[str, Any],
     headers: dict[str, str],
     timeout: float = 25.0,
     label: str = "LLM",
+    wait_for_quota: bool = True,
 ) -> dict[str, Any]:
-    """POST JSON with bounded retry/backoff on HTTP 429/503 (respects Retry-After)."""
+    """POST JSON with bounded retry/backoff on HTTP 429/503 (respects Retry-After).
+
+    Pass wait_for_quota=False when someone is waiting: the shortest wait outlasts a Reel.
+    """
     body = json.dumps(payload).encode("utf-8")
     backoffs = (12.0, 25.0, 40.0, 55.0)
     merged_headers = {
@@ -165,8 +173,9 @@ def post_json_with_retry(
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:350]
-            last_exc = RuntimeError(f"{label} HTTP {exc.code}: {detail}")
-            if exc.code in {429, 503} and attempt < len(backoffs):
+            error_type = QuotaError if exc.code == 429 else RuntimeError
+            last_exc = error_type(f"{label} HTTP {exc.code}: {detail}")
+            if wait_for_quota and exc.code in {429, 503} and attempt < len(backoffs):
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
                 wait_sec = backoffs[attempt]
                 if retry_after:
@@ -179,11 +188,49 @@ def post_json_with_retry(
             raise last_exc from exc
         except (urllib.error.URLError, TimeoutError) as exc:
             last_exc = exc
-            if attempt < len(backoffs):
+            if wait_for_quota and attempt < len(backoffs):
                 time.sleep(4.0)
                 continue
             raise
     raise last_exc or RuntimeError(f"{label} request failed")
+
+
+def call_groq_browser(
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    answer_tool: dict[str, Any],
+    wait_for_quota: bool = True,
+) -> dict[str, Any]:
+    """Let the model search and read the web, then return Groq's raw reply.
+
+    Groq runs the searches itself. It rejects JSON mode together with tools, so the model
+    answers by calling `answer_tool`.
+    """
+    api_key = get_groq_api_key()
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not set; required for llm_provider='groq'.")
+    payload = build_groq_payload(model, system_prompt, user_prompt, max_completion_tokens=2048)
+    del payload["response_format"]
+    payload["tools"] = [{"type": "browser_search"}, answer_tool]
+
+    def ask() -> dict[str, Any]:
+        return post_json_with_retry(
+            GROQ_CHAT_URL,
+            payload,
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=25.0,
+            label=f"Groq browser ({model})",
+            wait_for_quota=wait_for_quota,
+        )
+
+    try:
+        return ask()
+    except RuntimeError as exc:
+        # Now and then the model calls a tool wrongly. A second try usually works.
+        if "tool_use_failed" not in str(exc):
+            raise
+        return ask()
 
 
 def call_llm_json(
@@ -192,6 +239,7 @@ def call_llm_json(
     system_prompt: str,
     user_prompt: str,
     stage: Literal["stage1", "stage2"] = "stage1",
+    wait_for_quota: bool = True,
 ) -> dict[str, Any]:
     """Call configured LLM provider and return parsed JSON object."""
     chosen_model = model or default_model_for(provider, stage)
@@ -214,6 +262,7 @@ def call_llm_json(
             headers={"Authorization": f"Bearer {api_key}"},
             timeout=25.0,
             label=f"Groq {stage} ({chosen_model})",
+            wait_for_quota=wait_for_quota,
         )
         content = raw["choices"][0]["message"]["content"]
         return parse_json_response(str(content or ""))
@@ -235,6 +284,7 @@ def call_llm_json(
             headers={"x-goog-api-key": api_key},
             timeout=25.0,
             label=f"Gemini {stage} ({chosen_model})",
+            wait_for_quota=wait_for_quota,
         )
         return parse_json_response(extract_gemini_text(raw))
 

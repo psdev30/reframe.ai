@@ -1,34 +1,40 @@
-"""Stage 2 parallel retrieval (free registries + pluggable web search) and synthesis.
+"""Stage 2: look up the creator, then decide whether a documented tie is worth showing.
 
 Modes:
-- `offline`: Stage 0 fast-path + live free official registries + pluggable web
-  search (`free` = Google News RSS + Wikipedia Search by default) + deterministic
-  compliant synthesis ($0, no LLM API key required).
-- `live`: runs free official registries in parallel with pluggable web search
-  (strictly sending `{handle, display_name, domain, claim_query,
-  mentioned_entities}` — never raw transcripts), then synthesizes the verdict
-  via pluggable LLM (`groq` -> `openai/gpt-oss-120b` Free Tier by default;
-  `gemini` -> `gemini-helium`) under `docs/wording-rules.md` with strict URL
-  allowlist checking.
+- `offline`: free official registries and fixed rules. No API key and no web search.
+- `live`: the same registries, then one Groq call in which the model searches the web itself and
+  writes the verdict (see research.py). It is sent only `{handle, display_name, domain,
+  claim_query, mentioned_entities}` and registry results, never captions. `gemini` gets the
+  registries but cannot search.
+
+Every live web receipt must carry a quote that we find on a page the model opened.
 """
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import time
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Literal, get_args
 
 from llm import (
     LLMProvider,
     build_gemini_stage2_payload,
+    call_groq_browser,
     call_llm_json,
     default_model_for,
 )
 from registries import run_all_registries
+from research import (
+    FINDING_TOOL,
+    check_receipts,
+    fix_dates,
+    names_organization,
+    read_browser_reply,
+    unsupported_years,
+)
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
-from search import SearchProvider, search_web
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
 DEFAULT_STAGE2_MODEL = default_model_for("groq", "stage2")
@@ -77,12 +83,25 @@ def _collect_allowed_urls_from_registries(reg_bundle: dict[str, Any]) -> set[str
     return urls
 
 
-def _compact_evidence_for_llm(
-    reg_bundle: dict[str, Any],
-    web_search: dict[str, Any],
-    allowed_urls: set[str],
-) -> str:
-    """Keep Stage 2 evidence valid JSON (<=6000 chars) while preserving registry URLs."""
+def _filing_urls(reg_bundle: dict[str, Any]) -> set[str]:
+    """Official records. Wikipedia and Wikidata are not filings, so they need a quote."""
+    wd = ((reg_bundle.get("sources") or {}).get("wikidata") or {}).get("data") or {}
+    return _collect_allowed_urls_from_registries(reg_bundle) - {
+        wd.get("wikidata_url"), wd.get("wikipedia_url")
+    }
+
+
+def _date_evidence(receipts: list[Receipt], reg_bundle: dict[str, Any]) -> str:
+    """The text a stated year must appear in: the proven quotes, and any filings cited."""
+    filing_urls = _filing_urls(reg_bundle)
+    evidence = " ".join(r.detail for r in receipts if r.url not in filing_urls)
+    if any(r.url in filing_urls for r in receipts):
+        evidence += json.dumps(reg_bundle.get("sources", {}))
+    return evidence
+
+
+def _compact_registries(reg_bundle: dict[str, Any]) -> str:
+    """Registry results as short JSON, with the URLs the model may cite."""
     sources = reg_bundle.get("sources", {})
     compact_regs: dict[str, Any] = {}
     for name, payload in sources.items():
@@ -111,59 +130,41 @@ def _compact_evidence_for_llm(
         else:
             compact_regs[name] = {"status": "hit", "data": data}
 
-    registry_urls = sorted(_collect_allowed_urls_from_registries(reg_bundle))
-    compact_web = [
-        {
-            "title": str(r.get("title") or "")[:100],
-            "publisher": str(r.get("publisher") or ""),
-            "date": str(r.get("date") or "")[:16],
-            "url": str(r.get("url") or ""),
-            "snippet": str(r.get("snippet") or "")[:140],
-        }
-        for r in (web_search.get("results") or [])[:5]
-        if r.get("url")
-    ]
-
-    def _build_blob(web_items: list[dict[str, str]]) -> str:
-        ordered_urls: list[str] = list(registry_urls)
-        seen = set(ordered_urls)
-        for item in web_items:
-            u = item["url"]
-            if u in allowed_urls and u not in seen:
-                seen.add(u)
-                ordered_urls.append(u)
-        blob = {
-            "registries": compact_regs,
-            "web_search": web_items,
-            "allowed_urls": ordered_urls,
-        }
-        return json.dumps(blob, ensure_ascii=False)
-
-    serialized = _build_blob(compact_web)
-    while len(serialized) > 6000 and compact_web:
-        compact_web.pop()
-        serialized = _build_blob(compact_web)
-    return serialized
+    return json.dumps(
+        {"registries": compact_regs, "urls": sorted(_collect_allowed_urls_from_registries(reg_bundle))},
+        ensure_ascii=False,
+    )
 
 
 def _llm_synthesize(
     triage: Stage1TriageOutput,
     reg_bundle: dict[str, Any],
-    web_search: dict[str, Any],
-    allowed_urls: set[str],
     provider: LLMProvider = "groq",
     model: str | None = None,
-) -> tuple[Stage2Verdict, float]:
-    t0 = time.perf_counter()
-    evidence_str = _compact_evidence_for_llm(reg_bundle, web_search, allowed_urls)
+    wait_for_quota: bool = True,
+) -> tuple[Stage2Verdict, dict[str, str]]:
+    """Return the checked verdict and the text of the pages the model opened."""
+    evidence_str = _compact_registries(reg_bundle)
 
     system_rules = (
-        "You are Reframe's evidence synthesizer. Strictly follow docs/wording-rules.md:\n"
+        "You are Reframe's researcher. A creator is making a claim in a short video. Find any documented "
+        "tie of theirs that matters to that claim: a company they founded, own, work for or are paid by, "
+        "or a political or lobbying role.\n"
+        "Always work in this order:\n"
+        "A. Search the web. Never answer without searching, even when the registries found nothing: "
+        "they rarely list companies. Choose your own searches, starting with the creator's businesses.\n"
+        "B. Open the best page or two. Make sure they are about this creator, not a namesake.\n"
+        "C. List every business and role you found, and pick the one closest to the claim. "
+        "If there is no particular claim, pick the most significant business.\n"
+        "D. Write it up following docs/wording-rules.md:\n"
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
-        "including a year/date (e.g. '2025', '2022-present', '1973', 'in this post'). "
-        "Every receipt MUST also include a non-empty date/year.\n"
+        "naming the organization. State only what your quotes or filings say. Include a year only if the quote "
+        "or filing gives it for that tie; otherwise leave it out and we add the date.\n"
         "2. State the documented tie — NEVER claim motive or guess why they posted.\n"
-        "3. Primary receipts only — cite ONLY exact URLs from allowed_urls (prefer registry/Wikipedia URLs over news links when both document the tie).\n"
+        "3. Primary receipts only: official filings, the creator's or company's own pages, Wikipedia, or reputable news. "
+        "Cite only pages you opened. Copy into `quote` one sentence, word for word and at most 200 characters, that names the organization and proves the tie. "
+        "We check every quote against the page and discard the finding if it is not there. "
+        "Official filings from the registries need no quote; give `date` and `detail` instead.\n"
         "4. Evidence Strength Scale:\n"
         "   - Level 0: weak/unverified/common-name mismatch/irrelevant to domain -> badge=null, receipts=[].\n"
         "   - Level 1: single verified public event/appearance (e.g. campaign rally appearance) -> state literally, no permanent label.\n"
@@ -191,55 +192,55 @@ def _llm_synthesize(
         f"'{MANUAL_TAP_EMPTY_TAKEAWAY}'"
     )
 
+    # A tap with no detected claim arrives with a placeholder, which is no use as a search.
+    claim = triage.claim_query if triage.domain != "none" else "none in particular; the user asked who this is"
     user_prompt = (
         f"manual_tap={triage.trigger_reason == 'manual_tap'}\n"
         f"Creator: @{triage.handle} ({triage.display_name})\n"
         f"Domain: {triage.domain}\n"
-        f"Claim summary: {triage.claim_query}\n"
+        f"Claim summary: {claim}\n"
         f"Entities: {triage.mentioned_entities}\n\n"
-        f"Evidence JSON:\n{evidence_str}\n\n"
-        "Return strict JSON matching:\n"
-        '{"level": 0|1|2|3, "badge": str|null, "takeaway": str, '
-        '"tie_category": "in_post_ad"|"ownership_equity"|"medical_pharma"|'
-        '"political_media"|"political_donations"|"institutional_lobbying"|'
-        '"foreign_agent"|"agency_rep"|"none", "gate2_relevant": bool, '
-        '"identity_resolved": bool, "receipts": [{"title": str, "source_type": str, '
-        '"url": str, "date": str, "detail": str}]}'
+        f"Official registry results:\n{evidence_str}\n\n"
+        "When your research is done, answer with submit_finding."
     )
 
-    raw = call_llm_json(
-        provider=provider,
-        model=model,
-        system_prompt=system_rules,
-        user_prompt=user_prompt,
-        stage="stage2",
-    )
-    receipts = [
-        Receipt(
-            title=str(r.get("title", "Source")),
-            source_type=str(r.get("source_type", "web")),
-            url=str(r.get("url", "")),
-            date=str(r.get("date", "")),
-            detail=str(r.get("detail", "")),
+    pages: dict[str, str] = {}
+    if provider == "groq":
+        reply = call_groq_browser(
+            model or default_model_for("groq", "stage2"), system_rules, user_prompt, FINDING_TOOL, wait_for_quota
         )
-        for r in raw.get("receipts", [])
-        if isinstance(r, dict)
-    ]
-    raw_level = int(raw.get("level", 0))
-    level = max(0, min(3, raw_level))
+        raw, pages = read_browser_reply(reply)
+    else:
+        raw = call_llm_json(
+            provider=provider,
+            model=model,
+            system_prompt=system_rules,
+            user_prompt=user_prompt + "\nReturn its arguments as JSON:\n" + json.dumps(FINDING_TOOL["function"]["parameters"]),
+            stage="stage2",
+            wait_for_quota=wait_for_quota,
+        )
+    organization = str(raw.get("organization") or "")
+    takeaway = str(raw.get("takeaway") or "")
+    filing_urls = _filing_urls(reg_bundle)
+    receipts = check_receipts(raw.get("receipts") or [], pages, filing_urls, organization)
+    if not names_organization(takeaway, organization):
+        receipts = [r for r in receipts if r.url in filing_urls]  # The quotes prove some other tie.
+    level = max(0, min(3, int(raw.get("level", 0))))
+    if level > 0:
+        takeaway = fix_dates(takeaway, _date_evidence(receipts, reg_bundle))
     valid_categories = set(get_args(TieCategory))
     raw_cat = str(raw.get("tie_category", "none") or "none")
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
     verdict = Stage2Verdict(
         level=level,
         badge=raw.get("badge"),
-        takeaway=str(raw.get("takeaway", "")),
+        takeaway=takeaway,
         receipts=receipts,
         tie_category=tie_category,
         gate2_relevant=bool(raw.get("gate2_relevant", False)),
         identity_resolved=bool(raw.get("identity_resolved", reg_bundle.get("identity_resolved", False))),
     )
-    if not verdict.gate2_relevant and verdict.level > 0:
+    if verdict.level > 0 and not (verdict.gate2_relevant and verdict.receipts):
         verdict = Stage2Verdict(
             level=0,
             badge=None,
@@ -253,7 +254,7 @@ def _llm_synthesize(
             gate2_relevant=False,
             identity_resolved=verdict.identity_resolved,
         )
-    return verdict, round((time.perf_counter() - t0) * 1000.0, 2)
+    return verdict, pages
 
 
 def _lda_summary(match: dict[str, Any]) -> str:
@@ -498,9 +499,9 @@ def run_stage2_with_meta(
     triage: Stage1TriageOutput,
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
-    search_provider: SearchProvider = "free",
     llm_provider: LLMProvider = "groq",
     stage2_model: str | None = None,
+    wait_for_quota: bool = True,
 ) -> tuple[Stage2Verdict, dict[str, Any]]:
     """Execute Stage 2 and return `(Stage2Verdict, meta)` for evaluation reporting."""
     t_total = time.perf_counter()
@@ -516,14 +517,12 @@ def run_stage2_with_meta(
             tie_category="none",
             gate2_relevant=False,
             identity_resolved=False,
-            timing_ms={"first_signal_ms": 0.0, "registries_ms": 0.0, "web_search_ms": 0.0, "total_ms": 0.0},
+            timing_ms={"first_signal_ms": 0.0, "registries_ms": 0.0, "total_ms": 0.0},
         )
         verdict.validation_errors = validate_verdict(verdict, manual_tap=False)
         return verdict, {
             "sources": {},
-            "web_search_status": "skipped",
-            "web_search_provider": search_provider,
-            "filtered_gossip_count": 0,
+            "pages_opened": [],
             "cache_hit": False,
         }
 
@@ -554,53 +553,28 @@ def run_stage2_with_meta(
             timing_ms={
                 "first_signal_ms": 0.0,
                 "registries_ms": 0.0,
-                "web_search_ms": 0.0,
                 "total_ms": round((time.perf_counter() - t_total) * 1000.0, 2),
             },
         )
         verdict.validation_errors = validate_verdict(verdict, manual_tap=False)
         return verdict, {
             "sources": {},
-            "web_search_status": "skipped",
-            "web_search_provider": search_provider,
-            "filtered_gossip_count": 0,
+            "pages_opened": [],
             "cache_hit": False,
         }
 
-    # Run free official registries and pluggable web search in parallel.
-    web_search: dict[str, Any] = {
-        "status": "skipped",
-        "provider": search_provider,
-        "elapsed_ms": 0.0,
-        "filtered_gossip_count": 0,
-        "results": [],
-    }
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        reg_fut = pool.submit(run_all_registries, triage, use_cache)
-        search_fut = (
-            pool.submit(search_web, triage, search_provider, use_cache)
-            if search_provider != "none"
-            else None
-        )
-        reg_bundle = reg_fut.result()
-        if search_fut is not None:
-            web_search = search_fut.result()
-
+    reg_bundle = run_all_registries(triage, use_cache)
     allowed_urls = _collect_allowed_urls_from_registries(reg_bundle)
-    for item in web_search.get("results", []):
-        if item.get("url"):
-            allowed_urls.add(str(item["url"]))
 
-    synth_ms = 0.0
+    research_ms = 0.0
+    pages: dict[str, str] = {}
     if mode == "live":
-        verdict, synth_ms = _llm_synthesize(
-            triage,
-            reg_bundle,
-            web_search,
-            allowed_urls,
-            provider=llm_provider,
-            model=stage2_model,
+        t_research = time.perf_counter()
+        verdict, pages = _llm_synthesize(
+            triage, reg_bundle, provider=llm_provider, model=stage2_model, wait_for_quota=wait_for_quota
         )
+        research_ms = round((time.perf_counter() - t_research) * 1000.0, 2)
+        allowed_urls |= set(pages)
     else:
         verdict = _offline_synthesize(triage, reg_bundle)
 
@@ -611,13 +585,11 @@ def run_stage2_with_meta(
 
     total_ms = round((time.perf_counter() - t_total) * 1000.0, 2)
     reg_ms = float(reg_bundle.get("total_ms", 0.0))
-    search_ms = float(web_search.get("elapsed_ms", 0.0))
     first_signal_ms = reg_ms if verdict.level > 0 else total_ms
     verdict.timing_ms = {
         "first_signal_ms": first_signal_ms,
         "registries_ms": reg_ms,
-        "web_search_ms": search_ms,
-        "synth_ms": synth_ms,
+        "research_ms": research_ms,
         "total_ms": total_ms,
     }
     verdict.validation_errors = validate_verdict(
@@ -625,12 +597,13 @@ def run_stage2_with_meta(
         allowed_urls=allowed_urls,
         manual_tap=manual_tap,
     )
+    if mode == "live" and verdict.level > 0:
+        evidence = _date_evidence(verdict.receipts, reg_bundle)
+        stated = " ".join([verdict.takeaway, *(r.date for r in verdict.receipts)])
+        verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
     meta = {
         "sources": reg_bundle.get("sources", {}),
-        "web_search_status": web_search.get("status", "skipped"),
-        "web_search_provider": web_search.get("provider", search_provider),
-        "web_search_results_count": len(web_search.get("results", [])),
-        "filtered_gossip_count": int(web_search.get("filtered_gossip_count", 0)),
+        "pages_opened": list(pages),
         "cache_hit": bool(reg_bundle.get("cache_hit", False)),
         "verified_name": reg_bundle.get("verified_name"),
     }
@@ -641,17 +614,17 @@ def run_stage2(
     triage: Stage1TriageOutput,
     mode: Literal["offline", "live"] = "offline",
     use_cache: bool = True,
-    search_provider: SearchProvider = "free",
     llm_provider: LLMProvider = "groq",
     stage2_model: str | None = None,
+    wait_for_quota: bool = True,
 ) -> Stage2Verdict:
     """Convenience wrapper returning only `Stage2Verdict`."""
     verdict, _ = run_stage2_with_meta(
         triage,
         mode=mode,
         use_cache=use_cache,
-        search_provider=search_provider,
         llm_provider=llm_provider,
         stage2_model=stage2_model,
+        wait_for_quota=wait_for_quota,
     )
     return verdict
