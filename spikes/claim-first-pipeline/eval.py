@@ -214,15 +214,17 @@ def main() -> int:
         else:
             fn += 1
 
+        # The server downgrades any verdict that fails validation to L0, so score what users see.
+        shown_level = 0 if verdict.validation_errors else verdict.level
         exp_min = int(item["expected_level_min"])
         exp_max = int(item["expected_level_max"])
         if exp_max == 0:
             silence_total += 1
-            if verdict.level == 0:
+            if shown_level == 0:
                 silence_ok += 1
         if _has_known_level(exp_min, exp_max):
             level_total += 1
-            if exp_min <= verdict.level <= exp_max:
+            if exp_min <= shown_level <= exp_max:
                 level_ok += 1
 
         if not verdict.validation_errors:
@@ -255,7 +257,7 @@ def main() -> int:
 
         if exp_min > 0:
             tie_total += 1
-            if verdict.level > 0:
+            if shown_level > 0:
                 tie_ok += 1
             elif "error" in src_statuses.values():
                 tie_missed_source_error += 1

@@ -181,7 +181,7 @@ def _llm_synthesize(
         "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
         "6. Senate LDA filings report what an org SPENT on lobbying. The money goes to staff and lobbying firms, "
         "never to the Senate, Congress, or lawmakers. Use badge 'Lobbies Congress'. Say '[Org] reported $X in lobbying expenses "
-        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount.\n"
+        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. Do not say what the lobbying was about; the evidence does not state it.\n"
         "7. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
