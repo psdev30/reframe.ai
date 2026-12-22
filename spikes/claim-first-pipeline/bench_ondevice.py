@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import time
 from pathlib import Path
@@ -48,6 +49,9 @@ RESPONSE_SCHEMA: dict[str, Any] = {
 }
 
 
+_SILENT_RE = re.compile(r'\s*\{\s*"should_investigate"\s*:\s*false')
+
+
 def build_user_prompt(handle: str, display_name: str, caption: str, speech: str) -> str:
     return f"Handle: @{handle}\nName: {display_name}\nCaption: {caption}\nSpeech: {speech}"
 
@@ -58,7 +62,8 @@ def make_classifier(model_path: str, threads: int):
     llm = Llama(model_path=model_path, n_ctx=1024, n_threads=threads, verbose=False, seed=0)
 
     def _classify(handle, display_name, caption_line_1, early_text, provider=None, model=None) -> dict:
-        res = llm.create_chat_completion(
+        text = ""
+        for part in llm.create_chat_completion(
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": build_user_prompt(handle, display_name, caption_line_1, early_text)},
@@ -66,9 +71,13 @@ def make_classifier(model_path: str, threads: int):
             response_format={"type": "json_object", "schema": RESPONSE_SCHEMA},
             temperature=0.0,
             max_tokens=128,
-        )
+            stream=True,
+        ):
+            text += part["choices"][0]["delta"].get("content") or ""
+            if _SILENT_RE.match(text):
+                return {"should_investigate": False}  # Most Reels end here; skip the other fields.
         try:
-            return json.loads(res["choices"][0]["message"]["content"])
+            return json.loads(text)
         except json.JSONDecodeError:
             return {"should_investigate": False}  # Fail closed, as the app must.
 
