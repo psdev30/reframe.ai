@@ -73,3 +73,20 @@ test("ignores audio past the first 20 seconds", () => {
   for (const bytes of [header(), fragment(0, "a1"), fragment(20000, "b2")]) track.append(bytes);
   assert.deepEqual(sounds(track).sound, ["a1"]);
 });
+
+test("says how a video is delivered, without its address", () => {
+  const { describeSource } = globalThis.ReframeAudio;
+  const track = new AudioTrack();
+  track.append(Buffer.concat([header(), fragment(0, "a1")]));
+  const types = ['video/mp4; codecs="vp09.00"', 'audio/mp4; codecs="mp4a.40.5"'];
+  assert.equal(
+    describeSource({ address: "blob:https://www.instagram.com/secret-id", types, track, unreadable: 0 }),
+    'blob, buffers: [video/mp4; codecs="vp09.00" | audio/mp4; codecs="mp4a.40.5"], audio pieces: 1, unreadable: 0',
+  );
+  assert.equal(
+    describeSource({ address: "https://cdn.example.com/secret/clip.mp4?token=secret", unreadable: 0 }),
+    "https .mp4, buffers: [], audio pieces: 0, unreadable: 0",
+  );
+  assert.equal(describeSource({ address: "", hasObject: true, unreadable: 1 }), "object, buffers: [], audio pieces: 0, unreadable: 1");
+  assert.equal(describeSource({ address: "", unreadable: 0 }), "none, buffers: [], audio pieces: 0, unreadable: 0");
+});

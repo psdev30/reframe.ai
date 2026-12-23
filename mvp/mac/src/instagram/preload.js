@@ -2,7 +2,7 @@
 // anything to Instagram. (A test run's down arrow comes from main.js.)
 
 const { contextBridge, ipcRenderer } = require("electron");
-const { AudioTrack, MAX_SECONDS } = globalThis.ReframeAudio;
+const { AudioTrack, MAX_SECONDS, describeSource } = globalThis.ReframeAudio;
 const { problem, readReel } = globalThis.ReframeReader;
 
 const TICK_MS = 250;
@@ -11,6 +11,13 @@ const MAX_TRACKS = 12;
 const UNREAD_TICKS = 8; // Two seconds without a Reel is more than a swipe.
 
 const tracks = new Map(); // The video's blob: address -> its audio.
+
+const bufferTypes = new Map(); // The video's blob: address -> the kinds of data its player asked for.
+
+function onPlayerBuffer(address, type) {
+  bufferTypes.set(address, [...(bufferTypes.get(address) || []), String(type).slice(0, 80)]);
+  if (bufferTypes.size > MAX_TRACKS) bufferTypes.delete(bufferTypes.keys().next().value);
+}
 
 function onPlayerAudio(address, bytes) {
   let track = tracks.get(address);
@@ -23,7 +30,7 @@ function onPlayerAudio(address, bytes) {
 }
 
 /** Runs inside the page: copies the audio Instagram hands to its own player. */
-function copyPlayerAudio(onAudio) {
+function copyPlayerAudio(onAudio, onBuffer) {
   const addressOf = new WeakMap();
   const wrap = (object, name, after) => {
     const original = object[name];
@@ -42,6 +49,7 @@ function copyPlayerAudio(onAudio) {
   });
   wrap(MediaSource.prototype, "addSourceBuffer", function ([type], buffer) {
     if (/^audio\//.test(type)) addressOf.set(buffer, addressOf.get(this));
+    onBuffer(addressOf.get(this) || "", type);
   });
   wrap(SourceBuffer.prototype, "appendBuffer", function ([data]) {
     const address = addressOf.get(this);
@@ -57,11 +65,12 @@ function copyPlayerAudio(onAudio) {
   });
 }
 
-contextBridge.executeInMainWorld({ func: copyPlayerAudio, args: [onPlayerAudio] });
+contextBridge.executeInMainWorld({ func: copyPlayerAudio, args: [onPlayerAudio, onPlayerBuffer] });
 
 let current = null; // The Reel on screen: { id, video, address, handle, sentVersion, sentDone }
 let nextId = 1;
 let lastArea = "";
+let lastSource = "";
 let decoding = false;
 let unreadTicks = 0;
 
@@ -73,8 +82,8 @@ function tick() {
     && reel.video.src === current.address && reel.handle === current.handle;
   if (!same) {
     if (!reel && !current) return;
-    current = reel && { id: nextId++, video: reel.video, address: reel.video.src, handle: reel.handle, sentVersion: 0 };
-    lastArea = "";
+    current = reel && { id: nextId++, video: reel.video, address: reel.video.src, handle: reel.handle, sentVersion: 0, unreadable: 0 };
+    lastArea = lastSource = "";
     ipcRenderer.send("reel", current && {
       id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: reel.caption, isAd: reel.isAd,
     });
@@ -88,6 +97,16 @@ function tick() {
   }
   ipcRenderer.send("time", { id: current.id, seconds: current.video.currentTime });
   sendAudio(current);
+  sendSource(current);
+}
+
+function sendSource({ video, address, unreadable }) {
+  const source = describeSource({
+    address, hasObject: Boolean(video.srcObject), types: bufferTypes.get(address), track: tracks.get(address), unreadable,
+  });
+  if (source === lastSource) return;
+  lastSource = source;
+  ipcRenderer.send("source", source);
 }
 
 /** Sends the Reel's audio so far as plain samples, whenever there is more of it. */
@@ -110,6 +129,7 @@ async function sendAudio(reel) {
     }
   } catch {
     reel.sentVersion = version; // Unreadable: wait for more.
+    reel.unreadable++;
   } finally {
     decoding = false;
   }

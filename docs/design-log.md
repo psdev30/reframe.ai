@@ -325,7 +325,7 @@ Then a real lookup ran out of its free allowance. The app would have shown that 
 | Dec 22 | Can the model find ties by choosing its own searches? | Found a real company tie for four of four creators outside the test sets. Two made-up creators stayed silent | Handful of lookups, on versions from before Exa. One result had an invented year, and a repeat lookup failed |
 | Dec 22 | Does it still work through Exa? | One creator in 2.3 s, but not his most relevant company. One made-up creator stayed silent | Two lookups, on Groq only |
 | Dec 23 | Does the Mac app work on a real Mac? | Yes. Claim checks took 1.3 to 2.0 s on an M1 Pro's graphics chip. One real claim was looked up live in 2.8 s, with nothing found | Four Reels, logged out, not scored. Two of the four lookups we tried failed because Groq's free allowance ran out |
-| Dec 23 | Can the Mac app read a logged-in feed? | Yes: all 9 names read and one ad skipped. One claim was looked up live in 3.7 s, with nothing found. No words were heard in the last four Reels, cause not known yet | Nine Reels, one account, not scored. [`context.md`](context.md) |
+| Dec 23 | Can the Mac app read a logged-in feed? | Names yes, audio only partly. All 18 names were read and two ads skipped. One claim was looked up live in 3.7 s, with nothing found. In both runs no audio arrived from the fifth Reel on, cause not known yet | Two runs of 9 Reels, one account, not scored. [`context.md`](context.md) |
 
 ---
 
@@ -375,7 +375,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
-- First logged-in run of the Mac app: names, the ad label and live lookups work. The log could not tell "no audio" from "no speech", so it now records both amounts for each Reel. Source: section 5.
+- First logged-in runs of the Mac app: names, the ad label and live lookups work, but no audio arrives from the fifth Reel on. The first log could not tell "no audio" from "no speech". Recording both amounts showed that audio was missing, and the log now also says how each video is delivered. Source: section 5.
 - The Mac app can keep a results log and scroll a few Reels by itself for a test run (D25). Checked on real Instagram, logged out, on Linux. The cost is one capped exception to "it only reads".
 - `run_emulator.sh` no longer uninstalls Reframe, and its 2.4 GB model, when the signing key differs. Checkouts can share one key. The cost is copying that key once by hand (D24).
 - An automated review found three Mac bugs that our tests had missed, all fixed: the false "Nothing documented found" had come back, two Reels in a row with the same creator and caption counted as one, and audio heard during the first model download was lost. The first was missed because the test's stand-in server was tidier than the real one. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).

@@ -117,5 +117,15 @@
     }
   }
 
-  globalThis.ReframeAudio = { AudioTrack, MAX_SECONDS };
+  /** For the results log: how the page delivers a video. Leaves out its address, which can hold tokens. */
+  function describeSource({ address, hasObject = false, types = [], track, unreadable }) {
+    let kind = hasObject ? "object" : "none";
+    if (address) {
+      const { protocol, pathname } = new URL(address);
+      kind = protocol.slice(0, -1) + (protocol === "https:" ? ` ${pathname.match(/\.\w{1,5}$/)?.[0] || "file"}` : "");
+    }
+    return `${kind}, buffers: [${types.join(" | ")}], audio pieces: ${track ? track.fragments.size : 0}, unreadable: ${unreadable}`;
+  }
+
+  globalThis.ReframeAudio = { AudioTrack, MAX_SECONDS, describeSource };
 })();

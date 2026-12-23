@@ -26,6 +26,7 @@ const MOST_SCROLLS = 10;
 let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
+let source = ""; // How the page delivers its video.
 let unchecked = false; // The engine wanted to check this Reel before the claim model was loaded.
 const heard = new Heard();
 let log = new ResultsLog(null);
@@ -178,6 +179,10 @@ function startReel() {
   engine.showReel(reel && { ...reel, displayName: "" });
 }
 
+function noteSound() {
+  if (reel) log.note(`${heard.summary()}. Video: ${source}`, reel.handle);
+}
+
 function sendSpeech({ id, seconds }) {
   for (const { text } of heard.due(id, seconds)) {
     engine.send({ type: "speech", text });
@@ -194,8 +199,9 @@ function listen(channel, view, handler) {
 
 function connect() {
   listen("reel", instagram, (next) => {
-    if (reel) log.note(heard.summary(), reel.handle);
+    noteSound();
     reel = next;
+    source = "";
     area = null;
     heard.startReel(next?.id ?? null);
     setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
@@ -207,6 +213,7 @@ function connect() {
     placeBadge();
   });
   listen("unread", instagram, (problem) => log.note(`No Reel read: ${problem}`));
+  listen("source", instagram, (next) => (source = next));
   listen("time", instagram, sendSpeech);
   listen("audio", instagram, (audio) => {
     heard.addAudio(audio);
@@ -276,7 +283,7 @@ function scrollThrough(count) {
   const timer = setInterval(() => {
     if (left-- <= 0) {
       clearInterval(timer);
-      if (reel) log.note(heard.summary(), reel.handle);
+      noteSound();
       return log.note("Scrolling finished");
     }
     log.note("Down arrow");

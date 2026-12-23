@@ -17,7 +17,7 @@ bash mvp/mac/run.sh
 | Option | What it does |
 |---|---|
 | `--mock` | Shows sample findings instead of looking anything up |
-| `--log` | Saves each Reel's handle, the steps in the strip, their times, and how much audio and speech was found to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech or what a claim was about, and it starts over at each launch |
+| `--log` | Saves each Reel's handle, the steps in the strip, their times, and how much audio and speech was found, and how the page delivers each video to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech what a claim was about or a video's address, and it starts over at each launch |
 | `--scroll 8` | For a test run: presses the down arrow 8 times (10 at most), 20 seconds apart |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
@@ -68,8 +68,9 @@ The tests need no key, no model and no Instagram.
 ## Limits
 
 - **Run on one Mac so far**, an M1 Pro. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
-- **Logged-in pages have had one short test**, on 9 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
+- **Logged-in pages have had two short tests**, of 9 Reels each. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
+- **No speech after the fourth Reel, when logged in.** In both runs the app got no audio from the fifth Reel on, so it only had captions to go on. The cause is being looked for.
 - **Reels only.** Videos on the home feed or a profile are ignored.
 - **Ad labels** are matched by their English text, and we have seen only one on the website so far.
 - It starts from a script. There is no app to double-click yet.
