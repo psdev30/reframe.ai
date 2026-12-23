@@ -344,7 +344,12 @@ def _own_lobbying_finding(
     about_lobbying = (tie_category == "institutional_lobbying" and "$" in takeaway) or re.search(
         r"\b(?:lobb(?:y|ying|ied|ies|yists?)|LDA)\b", takeaway, re.IGNORECASE
     )
-    if len(cited) < len(receipts) and not (is_creator(organization) and about_lobbying):
+    # The model may give the org's full legal name, or name Congress as the other side.
+    legal_name = re.sub(r"\s*\([^()]*\)$", "", filings[cited[0].url]["client_name"])
+    about_itself = is_creator(organization) or is_matching_lda_client(legal_name, organization) or re.fullmatch(
+        r"(?:the )?(?:u\.?s\.? )?(?:congress|senate|house(?: of representatives)?)", organization.strip(), re.IGNORECASE
+    )
+    if len(cited) < len(receipts) and not (about_itself and about_lobbying):
         return None
     summary = _lda_summary({**filings[cited[0].url], "client_name": orgs[0]})
     return f"{summary} (Senate LDA, {cited[0].date}).", cited
