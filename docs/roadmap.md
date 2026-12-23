@@ -1,6 +1,6 @@
 # Reframe — Roadmap
 
-Work we have deliberately put off. Current work is in [`context.md`](context.md).
+Background for work we have deliberately put off. The status of each item is in Linear, in the [reframe.ai project](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If the two disagree, Linear wins.
 
 ## Later
 
