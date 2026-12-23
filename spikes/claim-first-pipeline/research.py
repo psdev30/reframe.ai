@@ -277,20 +277,34 @@ def check_receipts(
 
 
 def unsupported_years(text: str, evidence: str) -> list[str]:
-    """Years stated in the text that the evidence never mentions, apart from our own "checked in" note."""
-    text = re.sub(rf"\bchecked in {datetime.date.today().year}\b", "", text)
+    """Years stated in the text that the evidence never mentions, apart from our own note at the end."""
+    text = re.sub(rf"\(checked in {datetime.date.today().year}\)\.?$", "", text)
     return sorted(set(_YEAR_RE.findall(text)) - set(_YEAR_RE.findall(evidence)))
+
+
+# Cutting "in 2017" after one of these would break the sentence: "in 2012 and in 2017".
+_NEEDS_A_YEAR = ("and", "or", "but", "not", "until", "from", "to", "by", "early", "late", "later")
+
+
+def _cut_year(text: str, year: str) -> str:
+    """The text without an invented year, where that leaves a whole sentence."""
+    if year == str(datetime.date.today().year):
+        # Only for this year: "as of 2019" says that a fact is old, so that must not be lost.
+        text = re.sub(rf"^As of {year}, (\w)", lambda m: m[1].upper(), text)
+        text = re.sub(rf"\s*\(as of {year}\)|,? as of {year}(?:,|(?=\.?$))", "", text)
+    text = re.sub(rf"\s*\((?:in |since )?{year}\)", "", text)
+    before = "".join(rf"(?<!\b{word})" for word in _NEEDS_A_YEAR)
+    return re.sub(rf"{before},?\s(?:in|since) {year}(?=[.,;\s]|$)", "", text)
 
 
 def fix_dates(takeaway: str, evidence: str) -> str:
     """Cut out years the evidence does not give, then say when we checked if no year is left.
 
-    Only years that lift out cleanly, like "in 2017" or "(2017)", are cut. The caller must
-    still reject any other invented year that remains. We write "checked in" and not "as of",
-    which would make a tie that ended years ago look current.
+    The caller must still reject any invented year that remains. We write "checked in" and not
+    "as of", which would make a tie that ended years ago look current.
     """
     for year in unsupported_years(takeaway, evidence):
-        takeaway = re.sub(rf"\s*(?:\((?:in |since |as of )?{year}\)|,? ?\bas of {year}\b|\b(?:in|since) {year}\b)", "", takeaway)
+        takeaway = _cut_year(takeaway, year)
     if not takeaway or _YEAR_RE.search(takeaway):
         return takeaway
     return f"{takeaway.rstrip(' .')} (checked in {datetime.date.today().year})."

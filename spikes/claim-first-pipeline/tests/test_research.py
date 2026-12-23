@@ -138,7 +138,10 @@ class TestCheckReceipts(unittest.TestCase):
         self.assertEqual([(r.url, r.date) for r in kept], [(url, "2025")])
 
     def test_years_must_come_from_the_evidence(self) -> None:
-        self.assertEqual(unsupported_years(f"Co-founded Acme (2021), checked in {THIS_YEAR}", WIKI_TEXT), [])
+        self.assertEqual(unsupported_years(f"Co-founded Acme (2021) (checked in {THIS_YEAR}).", WIKI_TEXT), [])
+        for text in (f"Acme, whose tests were checked in {THIS_YEAR} by the FDA.", f"Acme (checked in {THIS_YEAR}) and more."):
+            self.assertEqual(unsupported_years(text, WIKI_TEXT), [THIS_YEAR])
+        self.assertEqual(unsupported_years("Co-founded Acme (checked in 2019).", WIKI_TEXT), ["2019"])
         self.assertEqual(unsupported_years(f"Co-founded Acme (2021), as of {THIS_YEAR}", WIKI_TEXT), [THIS_YEAR])
         self.assertEqual(unsupported_years("Co-founded Acme (2017).", WIKI_TEXT), ["2017"])
 
@@ -309,6 +312,37 @@ class TestLiveStage2(LiveCase):
             expected = f"Worked as a paid analyst at Acme Labs (checked in {THIS_YEAR})."
             self.assertEqual((verdict.takeaway, verdict.validation_errors), (expected, []), text)
 
+    def test_as_of_an_older_year_is_never_cut(self) -> None:
+        """The model is saying the fact is old. Cutting that would make it look current."""
+        for text in ("Co-founder of Acme Labs as of 2019.", "Co-founder of Acme Labs (as of 2019).", "As of 2019, Doe owned Acme Labs."):
+            self.assertIn("unsupported_year:2019", self.takeaway_verdict(text).validation_errors, text)
+
+    def test_cutting_a_year_leaves_a_whole_sentence(self) -> None:
+        checked = f"(checked in {THIS_YEAR})."
+        for text, shown in (
+            (f"As of {THIS_YEAR}, Doe has run Acme Labs since 2021.", "Doe has run Acme Labs since 2021."),
+            (f"As of {THIS_YEAR}, the founder of Acme Labs.", f"The founder of Acme Labs {checked}"),
+            (f"Has run Acme Labs since 2021 and, as of {THIS_YEAR}, still owns it.", "Has run Acme Labs since 2021 and still owns it."),
+            (f"Founder of Acme Labs, in {THIS_YEAR}, and its head.", f"Founder of Acme Labs, and its head {checked}"),
+            (f"Has run Acme Labs since {THIS_YEAR}.", f"Has run Acme Labs {checked}"),
+            (f"Runs Acme Labs (since {THIS_YEAR}).", f"Runs Acme Labs {checked}"),
+            ("Worked in 2017 at Acme Labs.", f"Worked at Acme Labs {checked}"),
+        ):
+            verdict = self.takeaway_verdict(text)
+            self.assertEqual((verdict.takeaway, verdict.validation_errors), (shown, []), text)
+
+    def test_year_is_not_cut_if_that_would_break_the_sentence(self) -> None:
+        for text in (
+            f"Worked at Acme Labs in 2021 and in {THIS_YEAR}.", f"Worked at Acme Labs until 2021 but not in {THIS_YEAR}.",
+            f"Worked at Acme Labs in {THIS_YEAR}\u2013present.", f"Founder of Acme Labs (founded in {THIS_YEAR}).",
+            f"Joined Acme Labs early in {THIS_YEAR}.", f"Worked at Acme Labs in {THIS_YEAR}'s first months.",
+        ):
+            verdict = self.takeaway_verdict(text)
+            self.assertEqual((verdict.takeaway.split(" (checked")[0], verdict.validation_errors), (text, [f"unsupported_year:{THIS_YEAR}"]))
+
+    def takeaway_verdict(self, text: str):
+        return self.run_live(reply(verdict_json(takeaway=text)))[0]
+
     def test_this_year_needs_proof_like_any_other(self) -> None:
         for changes in ({"takeaway": f"Ran Acme Labs from 2021 to {THIS_YEAR}."}, {"badge": f"Acme founder until {THIS_YEAR}"}):
             verdict, _ = self.run_live(reply(verdict_json(**changes)))
@@ -338,6 +372,7 @@ class TestLiveStage2(LiveCase):
     def test_model_is_told_to_say_when_a_tie_ended(self) -> None:
         _, sent = self.run_live(reply(verdict_json()))
         self.assertIn("If the tie is over, say so", sent[0]["messages"][0]["content"])
+        self.assertIn("If the quote or filing gives a year for that tie, include it", sent[0]["messages"][0]["content"])
 
     def test_model_must_give_a_badge_and_an_organization(self) -> None:
         _, sent = self.run_live(reply(verdict_json()))

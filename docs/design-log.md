@@ -235,8 +235,9 @@ Results on the 32 held-out Reels:
 - **What was wrong:** a finding without a year got "(as of 2026)". For someone who left a company in 2012, that read "worked as a paid analyst at Vitacore Labs (as of 2026)", as if it were recent.
 - **Chose:** "(checked in 2026)", which is true for current and past ties. The model is also told to give the year if the source has it, and to say so if the tie is over.
 - **This year needs proof too:** the model could write "(2026)" itself, because the current year was always allowed. Now it is cut or blocked like any other year the source does not give.
+- **A mistake caught in review:** the first version also cut "as of 2019", so "owns 12% as of 2019" became "owns 12% (checked in 2026)". That made an old fact look current, which this change was meant to stop. An unproven "as of 2019" now hides the finding.
 - **Instead of:** a list of words that mark a past tie. W5 showed that such a list always misses some.
-- **Cost:** "checked in" tells the viewer less than a real year. A finding is hidden if the model writes "2020 to 2026" and the source does not mention 2026.
+- **Cost:** "checked in" tells the viewer less than a real year. Some true findings are hidden because the model writes 2026 where it cannot be cleanly cut, such as "2020 to 2026" or "in May 2026".
 - **Not caught:** a badge or sentence that leaves out that a tie is over. In one Groq lookup of a former spokesperson, the sentence said "was" but the badge said only "Spokesperson".
 - **Evidence:** tests with scripted answers, and three Groq lookups of made-up people with web search stubbed out. The dates were right in all three.
 
