@@ -127,13 +127,20 @@ def _with_badge(ask: Ask, messages: list[dict[str, Any]], unanswered: list[dict[
         messages.append({"role": "user", "content": request})
     try:
         message = ask(messages, [FINDING_TOOL])
-    except (RuntimeError, OSError, ValueError, KeyError):
+        answers = [call["function"].get("arguments") for call in message.get("tool_calls") or []]
+        found = [_read_arguments(answer) for answer in [*answers, message.get("content")]]
+    except Exception:  # noqa: BLE001 - whatever went wrong, the first finding is already in hand.
         return finding
-    answers = [call["function"].get("arguments") for call in message.get("tool_calls") or []]
-    second = next((a for a in map(_read_arguments, [*answers, message.get("content")]) if "level" in a), None)
-    if second is None:
+    second = next((answer for answer in found if "badge" in answer or "level" in answer), {})
+    level = str(second.get("level", finding["level"]))
+    if level == "0":
+        return second
+    # A badge for another tie, or for a single event (level 1), would be wrong above this takeaway.
+    name, other = str(finding.get("organization") or ""), str(second.get("organization") or "")
+    same_tie = not other or names_organization(other, name) or names_organization(name, other)
+    if not same_tie or (level == "1" and str(finding["level"]) != "1"):
         return finding
-    return second if str(second["level"]) == "0" else {**finding, "badge": second.get("badge")}
+    return {**finding, "badge": second.get("badge") or finding.get("badge")}
 
 
 def run_research(

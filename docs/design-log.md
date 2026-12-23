@@ -214,7 +214,7 @@ Results on the 32 held-out Reels:
 
 ### D21. Ask the model again for a missing badge instead of writing one
 - **What was missing:** one of seven Groq lookups wrote a correct finding with no badge, so nothing was shown. The form the model fills in did not list the badge as required.
-- **Chose:** the badge and the organization are now required. If the badge is still missing, or longer than four words, the model is asked once more. Only the badge is taken from the second answer, and it goes through every check. If that fails, Reframe stays silent, as before.
+- **Chose:** the badge and the organization are now required. If the badge is still missing, or longer than four words, the model is asked once more. Only the badge is taken from the second answer, only if it is about the same organization, and it is checked like any other. The model may also withdraw the finding. If that fails, Reframe stays silent, as before.
 - **Tried first:** code wrote a stand-in from the organization, such as "PhRMA tie". It looked safe because it was vague. Review showed it was not: for someone who sued Acme it said "Acme tie", and only the badge shows until the viewer taps. It also replaced long badges before their wording was checked.
 - **Lesson:** a vague label is still a claim. Code cannot tell a tie from a lawsuit, but the model that read the page can.
 - **Cost:** one more model call in those cases, so more time and part of Groq's daily allowance.

@@ -835,7 +835,7 @@ def run_stage2_with_meta(
     )
     if mode == "live" and verdict.level > 0:
         evidence = _date_evidence(verdict.receipts, reg_bundle)
-        stated = " ".join([verdict.takeaway, *(r.date for r in verdict.receipts)])
+        stated = " ".join([verdict.badge or "", verdict.takeaway, *(r.date for r in verdict.receipts)])
         verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
         filing_texts = [text for r in verdict.receipts if r.source_type != "web" for text in (r.title, r.detail)]
         for text in (verdict.badge or "", verdict.takeaway, *filing_texts):
