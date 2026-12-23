@@ -45,10 +45,11 @@ function receiptRow(receipt) {
 }
 
 function openPanel() {
-  const { handle, report } = verdict;
+  const { handle, failed, report } = verdict;
   $("handle").textContent = `@${handle}`;
   $("level").textContent = LEVELS[report.level];
   $("level").className = `level-${report.level}`;
+  $("level").hidden = failed;
   $("takeaway").textContent = report.takeaway || NOTHING_FOUND;
   $("receipts").replaceChildren(...report.receipts.map(receiptRow));
   document.querySelector("h2").hidden = report.receipts.length === 0;

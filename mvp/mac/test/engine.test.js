@@ -11,14 +11,14 @@ const VERDICT = {
   level: 2, badge: "Owns a supplement brand", takeaway: "Founder of Example Co.", tie_category: "ownership",
   receipts: [{ title: "About", source_type: "company", url: "https://example.com/", date: "2026", detail: "Founder" }],
 };
-let server, engine, seen, requests, status;
+let server, engine, seen, requests, status, answer;
 
 before(async () => {
   server = createServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
     requests.push(JSON.parse(body));
-    response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(VERDICT));
+    response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(answer));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 });
@@ -28,6 +28,7 @@ beforeEach(async () => {
   seen = [];
   requests = [];
   status = 200;
+  answer = VERDICT;
   engine = new Engine(`http://127.0.0.1:${server.address().port}`);
   engine.on("message", (message) => seen.push(message));
   await until("ready");
@@ -83,13 +84,22 @@ test("a swipe drops the lookup for the last Reel", async () => {
   assert.equal(seen.at(-1).handle, "someone_else");
 });
 
-test("a failed lookup ends in nothing found, not a crash", async () => {
-  status = 500;
-  engine.showReel(REEL);
-  await until("settled");
-  engine.send({ type: "tap" });
-  assert.equal((await until("verdict")).report.level, 0);
-  assert.match((await until("lookup_failed")).reason, /HTTP 500/);
+test("a failed lookup says so, and never says that nothing was found", async () => {
+  // The server reports trouble as an HTTP error, or as an empty answer with an error in it.
+  const out = { level: 0, badge: null, takeaway: "", receipts: [], validation_errors: ["stage2_error:QuotaError"] };
+  for (const [code, body, reason] of [[500, VERDICT, /HTTP 500/], [200, out, /QuotaError/]]) {
+    status = code;
+    answer = body;
+    seen.length = 0;
+    engine.showReel({ ...REEL, handle: `maker_${code}` });
+    await until("settled");
+    engine.send({ type: "tap" });
+    const { report } = await until("verdict");
+    assert.equal(report.level, 0);
+    assert.match(report.takeaway, /lookup did not finish/);
+    assert.match((await until("lookup_failed")).reason, reason);
+    assert.equal(seen.some((message) => message.type === "lookup_done"), false);
+  }
 });
 
 test("restarts after a crash and picks up the same Reel", async () => {

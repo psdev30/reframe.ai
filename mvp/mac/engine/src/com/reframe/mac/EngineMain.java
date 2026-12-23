@@ -39,6 +39,8 @@ import java.util.concurrent.TimeUnit;
  * No message to the outside, and no log line, ever holds what was said in a Reel.
  */
 public final class EngineMain {
+    private static final String LOOKUP_FAILED = "The lookup did not finish. Try again in a minute.";
+
     private final PrintStream out;
     /** The one thread that touches the controller, like Android's main thread. */
     private final ScheduledExecutorService main = Executors.newSingleThreadScheduledExecutor();
@@ -164,12 +166,20 @@ public final class EngineMain {
             lookup = client.investigate(serverUrl, triage, new PipelineClient.VerdictCallback() {
                 @Override
                 public void onSuccess(Stage2Verdict verdict) {
+                    // The server sends an empty verdict when a lookup breaks, for example when a
+                    // free allowance runs out. That is not the same as finding nothing.
+                    for (String error : verdict.validationErrors) {
+                        if (error.startsWith("stage2_error:")) {
+                            onError(error);
+                            return;
+                        }
+                    }
                     finish(verdict, message("lookup_done", "level", verdict.level, "ms", msSince(t0)));
                 }
 
                 @Override
                 public void onError(String error) {
-                    finish(Stage2Verdict.emptyLevel0(isManualTap),
+                    finish(new Stage2Verdict(0, null, isManualTap ? LOOKUP_FAILED : "", null, "none", false, false, null),
                             message("lookup_failed", "reason", error, "ms", msSince(t0)));
                 }
 

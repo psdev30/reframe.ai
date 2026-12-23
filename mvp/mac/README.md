@@ -63,7 +63,7 @@ The tests need no key, no model and no Instagram.
 
 ## Limits
 
-- **Not yet run on a Mac.** It was built and tested on Linux, on real Instagram without a login. The first run on a Mac should check that the claim model runs on the graphics chip (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
+- **Run on one Mac so far**, an M1 Pro, without a login. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
 - **Logged-in pages are untested.** They may be laid out differently. If the strip never shows a name, `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
 - **Reels only.** Videos on the home feed or a profile are ignored.

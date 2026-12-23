@@ -41,7 +41,14 @@ These commits were made on the owner's Mac, oldest first.
 - **The first claim we have recorded from a real Reel being detected and sent for lookup:** a `@vickynguyentv` Reel about Costco tariff refunds was sent for lookup as "Costco tariff refund spending plans". Nothing was found, with registries only.
 - Jokes and holiday clips stayed silent.
 
-**Not done yet:** a run on an actual Mac, a logged-in feed, and a live web lookup from the Mac app.
+**First run on the owner's Mac** (2026-12-23, M1 Pro, logged out):
+
+- Gemma runs on the graphics chip. A claim check took 1.3 to 2.0 seconds. The models were ready 8 seconds after the download.
+- An American Airlines claim in a real Reel was detected and looked up live in 2.8 seconds. Nothing was found.
+- A lookup sent to the app's server by hand, for a creator outside the test sets, found a company tie with a source in 2.5 seconds. **No badge has appeared from a real Reel yet.**
+- It found three bugs that Linux had hidden: an older `JAVA_HOME`, macOS's own `sha256sum` (which also broke the Android build), and failed lookups shown as "Nothing documented found".
+
+**Not done yet:** a logged-in feed. Logged out, Instagram asks for a login after about three Reels.
 
 ### Loose ends in Git
 
@@ -88,6 +95,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.
+- **On Android, a failed lookup still reads "Nothing documented found" after a tap.** The Mac app now says the lookup did not finish. The same check belongs in `ReframeAccessibilityService.java` and `OverlayController.java`.
 - **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
 - **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).
 - **Findings can come too late.** One claim was found 11 seconds in, and nothing on screen says Reframe is checking.
