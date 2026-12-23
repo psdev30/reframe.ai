@@ -53,7 +53,7 @@
 | **Medical / Pharma (CMS)** | `Pharma payments` | *Received \$[Amount] in [consulting/speaking] fees from [Company] (CMS Open Payments, [year]).* | CMS Open Payments NPI record (year) |
 | **Political / Media Network** | `[Network] host` / `[Movement]-aligned`\* | **Level 3:** *Host at [Network] ([year]–present).* / **Level 2:** *Documented ties to [Movement] (donated \$[Amount] + spoke at [Event], [year]).* / **Level 1:** *Appeared at [Event] ([date]).* | Wikidata / FEC / primary video or post link (date) |
 | **Political Donations (FEC)** | `Campaign donor` | *Donated \$[Amount] to [Candidate/PAC] (FEC, [year]).* | OpenFEC filing link (date) |
-| **Institutional / Lobbying** | `Lobbies Congress` / `[Org] fellow` | *Fellow at [Org], which spent \$[Amount] lobbying Congress on [issue] (Senate LDA, [year]).* | Org bio + Senate LDA filing (year) |
+| **Institutional / Lobbying** | `Lobbies Congress` / `[Org] fellow` | *Fellow at [Org], which reported \$[Amount] in lobbying expenses for [quarter] (Senate LDA, [year]).* | Org bio + Senate LDA filing (year) |
 | **Foreign Agent (FARA)** | `FARA-linked org` | *Works with [Org/Firm], registered under FARA for [Foreign Principal] ([year]).* | DOJ FARA registration (date) |
 | **Representation / Agency** | `Rep: [Agency]` | *Represented by [Agency] (signed [year]).* | Trade-press signing / agency email (date) |
 
@@ -69,7 +69,7 @@
 | Finance creator talking about a trading app | *"This creator may have a potential commercial relationship with AppX."* (Bureaucratic legalese) | **`Paid promo`** — *Sponsored by AppX (affiliate code in caption; 3 prior paid posts in 2026).* |
 | Political commentator on election news | *"Right-wing propagandist pushing a MAGA agenda."* (Editorializing / motive) | **`Daily Wire host`** — *Host at The Daily Wire (2022–present); spoke at Turning Point USA (2025).* |
 | Athlete spotted at a political rally | *"MAGA activist."* (Overclaims from one event) | **`Rally appearance`** — *Appeared on stage at a Trump rally (Oct 2024).* |
-| Think-tank analyst on energy policy | *"Funded by oil companies to deny climate change."* (Infers motive) | **`Think tank fellow`** — *Senior fellow at Org X; Org X spent \$380K lobbying Congress on energy policy (Senate LDA, 2025).* |
+| Think-tank analyst on energy policy | *"Funded by oil companies to deny climate change."* (Infers motive) | **`Think tank fellow`** — *Senior fellow at Org X; Org X reported \$380K in lobbying expenses for Q4 2025 (Senate LDA, 2025).* |
 | Creator rumored on Reddit to have a secret brand deal | *"Rumored to be secretly paid by Brand Y."* (Secondhand gossip) | *(No badge — Level 0, stay silent until primary receipt exists.)* |
 | Creator with no public ties found | *"Verified independent — no conflicts found."* (False reassurance) | *(No badge. On manual tap: "Nothing documented found in public records. This does not mean no ties exist.")* |
 | Sports desk banter on `@espn` | *"Disney-owned media — Owned 80% by Walt Disney Co."* (Noise / no claim being made) | *(No badge — Gate 1 silent: banter/entertainment, not making a claim or pitch.)* |
@@ -82,5 +82,6 @@ Never output:
 - **Motive / editorializing:** `because`, `paid to say`, `paid off`, `shill`, `grifter`, `propaganda`, `biased`, `pushing an agenda`, `corrupt`, `bought`, `conflict of interest` (describe the actual tie instead)
 - **Gossip / hedging:** `allegedly`, `rumored`, `people say`, `critics claim`, `reportedly linked`, `accused of`
 - **Bureaucratic filler:** `may have a material connection`, `potential affiliation`, `could be influenced by`
-- **Misread lobbying filings:** `lobbying payments`, `payments to Congress` / `to the Senate` (lobbying money goes to staff and firms; say `reported $X in lobbying expenses for Q4 2025`, using one amount from the linked filing, never a sum)
-- **False clearance:** `clean`, `unbiased`, `independent`, `no conflicts`, `trustworthy`
+- **Misread lobbying filings:** `lobbying payments`, `payments to Congress` / `to the Senate` (lobbying money goes to staff and firms; say `reported $X in lobbying expenses for Q4 2025`, using one amount from the linked filing, never a sum). Add `on topics including X` only in a sentence about the organization itself, and only for official topic areas listed on that filing, and never say which side the organization took
+- **Unproven effects:** `influencing`, `shaping policy`, `swaying` (a filing shows money spent, not what it achieved). Word-for-word quotes from a web page are exempt.
+- **False clearance:** `clean` (except the official topic `Clean Air and Water`), `unbiased`, `independent`, `no conflicts`, `trustworthy`

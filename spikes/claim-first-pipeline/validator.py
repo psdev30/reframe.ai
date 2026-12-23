@@ -49,12 +49,23 @@ BANNED_PHRASE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("potential affiliation", re.compile(r"\bpotential\s+affiliation\b", re.IGNORECASE)),
     ("could be influenced by", re.compile(r"\bcould\s+be\s+influenced\s+by\b", re.IGNORECASE)),
     # False clearance
-    ("clean", re.compile(r"\bclean\b", re.IGNORECASE)),
+    # "Clean Air and Water", capitalized, is an official lobbying topic.
+    ("clean", re.compile(r"\bclean\b(?!(?-i:\s+Air\s+and\s+Water\b))", re.IGNORECASE)),
     ("unbiased", re.compile(r"\bunbiased\b", re.IGNORECASE)),
     ("independent", re.compile(r"\bindependent\b", re.IGNORECASE)),
     ("no conflicts", re.compile(r"\bno\s+conflicts\b", re.IGNORECASE)),
     ("trustworthy", re.compile(r"\btrustworthy\b", re.IGNORECASE)),
 ]
+
+# A receipt shows a payment, role or filing, never its effect. A capitalized "Influence" or "Sway" is
+# taken as part of a name, such as "Influence Media", unless a word like "over" follows it.
+_EFFECT_CLAIM_RE = re.compile(
+    r"\b(?!influence\s+marketing\b|(?<=foreign\s)influence\s+(?:law|transparency|registration)\b)"
+    r"(?:influence|sway|(?:Influence|Sway)(?=\s+(?:on|over|in|of)\b)|[Ii]nfluenc(?:es|ed|ing)|[Ss]way(?:s|ed|ing)"
+    r"|(?:shape|[Ss]hap(?:es|ed|ing))\s+(?:(?!(?:and|or|for|with|at|by)\b)(?:[Uu]\.[Ss]\.|[\w-]+)\s+){0,5}"
+    r"(?:policy|policies|legislation|laws?|regulations?|opinions?|debates?))\b"
+)
+_INFLUENCE_NAME_RE = re.compile(r"\b(?:Influence|Sway)\b(?!\s+(?:on|over|in|of)\b)")
 
 BANNED_DOMAINS: set[str] = {
     "reddit.com",
@@ -71,6 +82,8 @@ BANNED_DOMAINS: set[str] = {
     "fb.com",
     "threads.net",
 }
+
+MAX_TAKEAWAY_CHARS = 220
 
 _TIME_TOKEN_RE = re.compile(r"\b(?:19|20)\d{2}\b|\bpresent\b|\bin this post\b", re.IGNORECASE)
 
@@ -102,6 +115,22 @@ def _check_banned_phrases(text: str, field_name: str) -> list[str]:
     return errs
 
 
+def claims_effect(text: str) -> bool:
+    """True if the text says someone influenced, swayed or shaped something."""
+    return bool(_EFFECT_CLAIM_RE.search(text))
+
+
+def breaks_wording_rules(text: str) -> bool:
+    return claims_effect(text) or bool(_check_banned_phrases(text, "text"))
+
+
+def _badge_claims_effect(badge: str, takeaway: str) -> bool:
+    """Badges are capitalized, so "Influence" counts as a name only if the takeaway has that name too."""
+    if _INFLUENCE_NAME_RE.search(takeaway):
+        badge = _INFLUENCE_NAME_RE.sub("", badge)
+    return claims_effect(badge.lower())
+
+
 def validate_verdict(
     verdict: Stage2Verdict,
     allowed_urls: set[str] | None = None,
@@ -117,6 +146,16 @@ def validate_verdict(
     for idx, rcpt in enumerate(verdict.receipts):
         errors.extend(_check_banned_phrases(rcpt.title, f"receipt[{idx}].title"))
         errors.extend(_check_banned_phrases(rcpt.detail, f"receipt[{idx}].detail"))
+
+    if _badge_claims_effect(verdict.badge or "", verdict.takeaway):
+        errors.append("unproven_effect:badge")
+    ours = [("takeaway", verdict.takeaway)]
+    for idx, rcpt in enumerate(verdict.receipts):
+        ours.append((f"receipt[{idx}].title", rcpt.title))
+        # The detail of a web receipt is a quote we found on the page, so those words are the source's own.
+        if rcpt.source_type != "web":
+            ours.append((f"receipt[{idx}].detail", rcpt.detail))
+    errors.extend(f"unproven_effect:{name}" for name, text in ours if claims_effect(text))
 
     if verdict.level == 0:
         if verdict.badge is not None:
@@ -138,7 +177,7 @@ def validate_verdict(
     if not takeaway:
         errors.append("missing_takeaway")
     else:
-        if len(takeaway) > 220:
+        if len(takeaway) > MAX_TAKEAWAY_CHARS:
             errors.append(f"takeaway_too_long:{len(takeaway)}")
         if not _TIME_TOKEN_RE.search(takeaway):
             errors.append("takeaway_missing_time_or_year")

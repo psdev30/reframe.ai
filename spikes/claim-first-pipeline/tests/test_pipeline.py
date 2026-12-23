@@ -319,6 +319,35 @@ class TestSenateLdaAmounts(unittest.TestCase):
         self.assertEqual(match["spend_period"], "Q4 2025")
         self.assertEqual(match["filing_document_url"], "https://lda.gov/own/")
 
+    def test_topics_come_from_the_cited_filing(self) -> None:
+        def areas(*names: str) -> list[dict]:
+            return [{"general_issue_code_display": name, "description": "S. 1: Some Act of 2019"} for name in names]
+
+        own = _lda_row(self.ORG, "fourth_quarter", expenses="8410000.00",
+                       lobbying_activities=[None, *areas("Health Issues", "Trade (domestic/foreign)", "Health Issues", "Sales (retail) Tax")])
+        match = self._fetch([own], [_lda_row("OUTSIDE FIRM LLC", income="1.00", lobbying_activities=areas("Tobacco"))])
+        self.assertEqual(match["topics"], ["Health Issues", "Trade", "Sales (retail) Tax"])
+        no_topics = _lda_row(self.ORG, expenses="1.00")
+        self.assertEqual(self._fetch([no_topics], [no_topics])["topics"], [])
+
+    def test_receipt_lists_topics_and_counts_the_rest(self) -> None:
+        from stage2 import _lda_detail
+
+        match = {"client_name": "ACME", "topics": ["Banking"]}
+        self.assertEqual(_lda_detail(match), "ACME is a named client in federal lobbying filings. Topics listed: Banking.")
+        match["topics"] = [f"T{n}" for n in range(1, 10)]
+        self.assertTrue(_lda_detail(match).endswith("Topics listed: T1, T2, T3, T4, T5, T6 and 3 more."))
+        self.assertTrue(_lda_detail({"client_name": "ACME"}).endswith("lobbying filings."))
+
+    def test_official_topic_name_is_not_a_false_clearance(self) -> None:
+        def errors(takeaway: str) -> list[str]:
+            receipt = Receipt(title="LDA", source_type="senate_lda", url="https://lda.gov/x/", date="2025", detail="")
+            return validate_verdict(Stage2Verdict(level=2, badge="Lobbies Congress", takeaway=takeaway, receipts=[receipt]))
+
+        self.assertEqual(errors("Acme lobbied on Clean Air and Water in 2025."), [])
+        for bad in ("Acme has a clean record in 2025.", "Acme has a clean air and water record in 2025."):
+            self.assertEqual(errors(bad), ["banned_phrase:takeaway:clean"])
+
     def test_no_amount_without_self_filed_report(self) -> None:
         registration = _lda_row("OUTSIDE FIRM LLC")
         report = _lda_row("OUTSIDE FIRM LLC", income="50000.00", filing_document_url="https://lda.gov/report/")
@@ -361,7 +390,7 @@ class TestSenateLdaAmounts(unittest.TestCase):
             domain="politics_policy",
             claim_query="drug pricing bill",
         )
-        base = {"client_name": "ACME", "years": [2025], "filing_document_url": "https://lda.gov/own/"}
+        base = {"client_name": "ACME", "topics": ["Banking"], "years": [2025], "filing_document_url": "https://lda.gov/own/"}
         for spend, period, expected in (
             (8410000.0, "Q4 2025", "ACME reported $8.4M in lobbying expenses for Q4 2025 (Senate LDA, 2025)."),
             (None, None, "ACME is a named client in federal lobbying filings (Senate LDA, 2025)."),
@@ -369,7 +398,44 @@ class TestSenateLdaAmounts(unittest.TestCase):
             match = {**base, "lobbying_spend_usd": spend, "spend_period": period}
             verdict = _offline_synthesize(triage, {"sources": {"senate_lda": {"data": [match]}}})
             self.assertEqual(verdict.takeaway, expected)
+            self.assertTrue(verdict.receipts[0].detail.endswith("Topics listed: Banking."))
+            wikidata = {"label": "Acme", "parties": ["Acme Party"], "wikidata_url": "https://www.wikidata.org/wiki/Q1"}
+            sources = {"senate_lda": {"data": [match]}, "wikidata": {"data": wikidata}}
+            political = _offline_synthesize(triage, {"sources": sources})
+            self.assertTrue(political.receipts[-1].detail.endswith("Topics listed: Banking."))
             self.assertEqual(validate_verdict(verdict), [])
+
+    def test_validator_rejects_unproven_effects(self) -> None:
+        def errors(takeaway: str, badge: str = "Lobbies Congress", source_type: str = "filing", detail: str = "",
+                   title: str = "LDA") -> list[str]:
+            receipt = Receipt(title=title, source_type=source_type,
+                              url="https://apnews.com/a", date="2025", detail=detail)
+            return validate_verdict(Stage2Verdict(
+                level=2, badge=badge, takeaway=takeaway, receipts=[receipt],
+                tie_category="institutional_lobbying", gate2_relevant=True, identity_resolved=True))
+
+        for bad in ("Acme influenced health policy in 2025.", "Acme swayed votes in 2025.",
+                    "Acme shaped federal drug policy in 2025.", "Influencing health policy since 2025.",
+                    "Acme helped shape U.S. drug policy in 2025.", "Acme shaped the pro-industry federal drug pricing law (2025).",
+                    "Acme shaped the healthcare debate in 2025.", "Influence over Congress since 2025."):
+            self.assertEqual(errors(bad), ["unproven_effect:takeaway"], bad)
+        for ok in ("Co-founder of Influence Media (2019–present).", "Paid influencer for Acme in 2025.",
+                   "Owns a body shaping brand (2025).", "Co-founded Acme (2021), an influence marketing agency.",
+                   "Registered under the foreign influence law FARA (2021).",
+                   "Former Shape magazine editor who opposes soda laws (2021).", "Acme was shaped by the drug law (2021)."):
+            self.assertEqual(errors(ok), [], ok)
+
+        fine = "Fellow at Acme (2025)."
+        for badge in ("Influences Congress", "Shaping drug policy", "Policy Influence", "Influence on Congress",
+                      "Influence Peddler", "Sway over Congress", "INFLUENCES CONGRESS", "Shapes U.S. policy"):
+            self.assertEqual(errors(fine, badge=badge), ["unproven_effect:badge"], badge)
+        for name in ("Influence Media", "Viral Influence", "Under the Influence", "Influence & Co"):
+            self.assertEqual(errors(f"Founded {name} (2019).", badge=f"{name} CEO"), [], name)
+        self.assertEqual(errors("Founded Influence Media (2019).", badge="Influence over Congress"), ["unproven_effect:badge"])
+        self.assertEqual(errors(fine, title="Acme swayed Congress"), ["unproven_effect:receipt[0].title"])
+        # A web receipt's detail is a proven quote, so the words are the page's and not ours.
+        self.assertEqual(errors(fine, detail="Acme swayed votes."), ["unproven_effect:receipt[0].detail"])
+        self.assertEqual(errors(fine, source_type="web", detail="Acme swayed votes."), [])
 
     def test_validator_rejects_money_paid_to_congress(self) -> None:
         def errors(takeaway: str) -> list[str]:
