@@ -867,6 +867,10 @@ class TestQuota(unittest.TestCase):
             self.post(self.UNREADABLE, (429, "{}"), {"ok": 1})
         self.assertEqual(len(self.sent), 2)
 
+    def test_rate_limit_with_a_strange_body_still_counts_as_quota(self) -> None:
+        with self.assertRaises(llm.QuotaError):
+            self.post((429, "[" * 200_000))
+
     def test_other_errors_are_not_asked_again(self) -> None:
         bodies = ('{"error": {"message": "See \'failed_generation\'"}}', '[{"error": {"message": "bad key"}}]', '{"error": "failed_generation"}',
                   "not json", "", "null")

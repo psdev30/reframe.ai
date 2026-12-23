@@ -225,10 +225,11 @@ Results on the 32 held-out Reels:
 ### D22. Send a request again when Groq cannot read the model's reply
 - **What was missing:** Groq sometimes returns an error because it cannot read what its own model wrote (`output_parse_failed`). One such error lost a whole lookup.
 - **Chose:** send the same request once more, without waiting. The model words its reply differently each time, so a second try can work.
-- **Only for that error:** a rate limit is still not waited out during a live lookup, because the wait outlasts a Reel. Other errors would most likely fail again.
+- **Only for errors about the reply itself:** HTTP 400 with a `failed_generation` field, which holds the reply Groq could not use. A rate limit is still not waited out during a live lookup, because the wait outlasts a Reel. Other errors would most likely fail again.
 - **Why only once:** each try costs tokens and time, and someone is watching.
 - **Cost:** a lookup that hits this error takes longer and uses more of the 8,000 tokens a minute.
 - **Evidence:** seen once in about 20 Groq lookups in one day. Tests use a shortened copy of the real error. How often the second try works is not measured.
+- **Source:** [PR 12](https://github.com/psdev30/reframe.ai/pull/12).
 
 ---
 

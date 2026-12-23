@@ -130,11 +130,13 @@ def _is_unreadable_reply(status: int, body: str) -> bool:
 
     Groq then sends HTTP 400 with the reply it could not read in `failed_generation`.
     """
+    if status != 400:
+        return False
     try:
         error = json.loads(body)["error"]
     except (ValueError, KeyError, TypeError):
         return False
-    return status == 400 and isinstance(error, dict) and "failed_generation" in error
+    return isinstance(error, dict) and "failed_generation" in error
 
 
 def post_json_with_retry(
