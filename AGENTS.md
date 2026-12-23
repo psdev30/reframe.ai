@@ -4,7 +4,14 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 
 1. Read [`docs/context.md`](docs/context.md), starting with **Current state**. It has the product idea, decisions, known problems and next steps.
 2. Read [`docs/wording-rules.md`](docs/wording-rules.md) before touching anything a user reads.
-3. Work saved for later is in [`docs/roadmap.md`](docs/roadmap.md).
+3. **What needs doing, and what is done, is in Linear:** the [reframe.ai project](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If a list in this repo disagrees, Linear wins. [`docs/roadmap.md`](docs/roadmap.md) has the background for some of the later tickets.
+
+**Working with Linear**
+- Before you start, find the ticket and move it to In Progress. If there is none, create it. You don't need to ask first.
+- Put the ticket number (such as `PRA-41`) in the pull request title, and link the pull request on the ticket.
+- When the work is merged, move the ticket to Done and say what was not tested. Create tickets for anything you find and don't fix.
+- Tickets assigned to the owner need a person: a Mac, a phone, an account or a decision.
+- If you cannot reach Linear, list the ticket changes in your pull request description.
 
 ## How it works
 
