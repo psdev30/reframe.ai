@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Do NOT set android:packageNames here so ReframeAccessibilityService receives
+    TYPE_WINDOW_STATE_CHANGED when the user leaves Instagram and can immediately
+    cancel pending requests and hide the overlay.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/service_desc"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="50" />

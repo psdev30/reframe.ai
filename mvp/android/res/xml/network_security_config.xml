@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dev sideload only: permits cleartext HTTP to a local or LAN Stage 2 bridge server
+    (e.g. http://127.0.0.1:8765 via adb reverse or http://10.0.2.2:8765 on emulator).
+    Production Google Play builds must restrict traffic to HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -94,11 +94,6 @@ _DISCLOSURE_FLAG_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\buse\s+(?:my\s+)?(?:promo\s+|discount\s+)?code\s+([A-Z0-9]{3,16})\b", re.IGNORECASE),
 ]
 
-_CODE_PATTERN = re.compile(
-    r"\buse\s+(?:my\s+)?(?:promo\s+|discount\s+)?code\s+([A-Z0-9]{3,16})\b",
-    re.IGNORECASE,
-)
-
 # Domain topic matchers: map regex patterns to normalized topic labels so
 # `claim_query` is always synthesized from clean concepts, never raw CC text.
 _DOMAIN_TOPICS: dict[DomainType, list[tuple[re.Pattern[str], str, int]]] = {
@@ -316,9 +311,12 @@ def _call_llm_stage1(
     )
     user_prompt = (
         "Decide whether this Instagram Reel is actually making a factual/health/finance/"
-        "political/policy claim, taking a stance, framing news, or pitching a product/service.\n"
-        "Pure entertainment, comedy, skits, office jokes, sports play-by-play, music, or "
-        "vacation clips MUST return should_investigate=false.\n"
+        "political/policy claim, taking a stance, framing news, or pitching an UNDISCLOSED "
+        "product/service.\n"
+        "Pure entertainment, comedy, skits, office jokes, sports play-by-play, music, "
+        "vacation clips, AND already-disclosed ads/sponsorships (e.g., #ad, paid partnership, "
+        "discount codes, 'sponsored by', 'brought to you by', or 'thanks to X for backing "
+        "this video') MUST return should_investigate=false.\n"
         "If should_investigate=true, return a SHORT normalized topic summary (<=12 words) "
         "in claim_query — NEVER copy verbatim sentences from the transcript.\n\n"
         f"Creator handle: @{handle}\n"
@@ -354,63 +352,98 @@ def run_stage1(
     caption = reel.caption_line_1.strip()
     combined_text = " ".join(part for part in (caption, early_cc_text) if part).strip()
 
-    # Stage 0a: Native Instagram Ad flag (0 ms, guaranteed signal).
+    # Stage 0a: Native Instagram Ad flag — already disclosed by IG, stay silent (unless manual tap).
     if reel.is_ad:
         _, caption_brand = _detect_disclosure(caption)
         brand = caption_brand or (reel.display_name.strip() or handle)
-        entities = [brand] if brand else []
+        if reel.manual_tap:
+            return Stage1TriageOutput(
+                should_investigate=True,
+                trigger_reason="manual_tap",
+                trigger_time_sec=0.0,
+                handle=handle,
+                display_name=reel.display_name,
+                is_ad=True,
+                in_post_brand=brand or None,
+                domain="none",
+                claim_query="manual creator context lookup",
+                mentioned_entities=_extract_entities(caption),
+                latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            )
         return Stage1TriageOutput(
-            should_investigate=True,
+            should_investigate=False,
             trigger_reason="ig_ad",
             trigger_time_sec=0.0,
             handle=handle,
             display_name=reel.display_name,
             is_ad=True,
             in_post_brand=brand or None,
-            domain="product_promo",
-            claim_query=f"disclosed ad by {brand}" if brand else "disclosed Instagram ad",
-            mentioned_entities=entities,
+            domain="none",
+            claim_query="",
+            mentioned_entities=[],
             latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
         )
 
-    # Stage 0b: Explicit in-post disclosure in caption line 1 (t=0.0).
+    # Stage 0b: Explicit in-post disclosure in caption line 1 — stay silent (unless manual tap).
     disclosed, brand = _detect_disclosure(caption)
     if disclosed:
-        code_m = _CODE_PATTERN.search(caption)
-        entities = [brand] if brand else ([code_m.group(1).upper()] if code_m else [])
-        query = f"paid promo disclosure for {brand}" if brand else "in-post sponsorship disclosure"
+        if reel.manual_tap:
+            return Stage1TriageOutput(
+                should_investigate=True,
+                trigger_reason="manual_tap",
+                trigger_time_sec=0.0,
+                handle=handle,
+                display_name=reel.display_name,
+                is_ad=False,
+                in_post_brand=brand,
+                domain="none",
+                claim_query="manual creator context lookup",
+                mentioned_entities=_extract_entities(caption),
+                latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            )
         return Stage1TriageOutput(
-            should_investigate=True,
+            should_investigate=False,
             trigger_reason="in_post_disclosure",
             trigger_time_sec=0.0,
             handle=handle,
             display_name=reel.display_name,
             is_ad=False,
             in_post_brand=brand,
-            domain="product_promo",
-            claim_query=query,
-            mentioned_entities=entities,
+            domain="none",
+            claim_query="",
+            mentioned_entities=[],
             latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
         )
 
-    # Stage 0c: Explicit in-post disclosure spoken in early CC window.
+    # Stage 0c: Explicit in-post disclosure spoken in early CC window — stay silent (unless manual tap).
     for chunk in early_chunks:
         cc_disclosed, cc_brand = _detect_disclosure(chunk.text)
         if cc_disclosed:
-            code_m = _CODE_PATTERN.search(chunk.text)
-            entities = [cc_brand] if cc_brand else ([code_m.group(1).upper()] if code_m else [])
-            query = f"paid promo disclosure for {cc_brand}" if cc_brand else "in-post sponsorship disclosure"
+            if reel.manual_tap:
+                return Stage1TriageOutput(
+                    should_investigate=True,
+                    trigger_reason="manual_tap",
+                    trigger_time_sec=chunk.t_sec,
+                    handle=handle,
+                    display_name=reel.display_name,
+                    is_ad=False,
+                    in_post_brand=cc_brand,
+                    domain="none",
+                    claim_query="manual creator context lookup",
+                    mentioned_entities=_extract_entities(chunk.text),
+                    latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                )
             return Stage1TriageOutput(
-                should_investigate=True,
+                should_investigate=False,
                 trigger_reason="in_post_disclosure",
                 trigger_time_sec=chunk.t_sec,
                 handle=handle,
                 display_name=reel.display_name,
                 is_ad=False,
                 in_post_brand=cc_brand,
-                domain="product_promo",
-                claim_query=query,
-                mentioned_entities=entities,
+                domain="none",
+                claim_query="",
+                mentioned_entities=[],
                 latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             )
 

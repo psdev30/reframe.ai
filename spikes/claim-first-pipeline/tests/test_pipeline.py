@@ -13,9 +13,15 @@ if str(PIPELINE_DIR) not in sys.path:
 import os
 from unittest.mock import patch
 
-from registries import can_query_openfec, is_matching_lda_client, select_unique_npi
+from registries import (
+    can_query_openfec,
+    fetch_senate_lda,
+    is_matching_lda_client,
+    pick_lda_spend_report,
+    resolve_lda_full_name,
+    select_unique_npi,
+)
 from schemas import CCChunk, Receipt, ReelCaptureInput, Stage1TriageOutput, Stage2Verdict
-from search import parse_google_news_rss, search_web
 from stage1 import (
     _sanitize_gemini_query,
     build_gemini_stage1_payload,
@@ -23,7 +29,7 @@ from stage1 import (
     normalize_handle,
     run_stage1,
 )
-from stage2 import build_gemini_stage2_payload, run_stage2
+from stage2 import run_stage2
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
 
@@ -55,7 +61,7 @@ class TestStage0FastPath(unittest.TestCase):
     def test_normalize_handle_collab(self) -> None:
         self.assertEqual(normalize_handle("@nightcapshow_\u00a0and 4 others"), "nightcapshow_")
 
-    def test_ig_ad_instant_l3(self) -> None:
+    def test_ig_ad_stays_silent_unless_manual_tap(self) -> None:
         reel = ReelCaptureInput(
             reel_id="ad_1",
             handle="drinkag1",
@@ -64,13 +70,18 @@ class TestStage0FastPath(unittest.TestCase):
             caption_line_1="Foundational nutrition",
         )
         triage = run_stage1(reel)
-        self.assertTrue(triage.should_investigate)
+        self.assertFalse(triage.should_investigate)
         self.assertEqual(triage.trigger_reason, "ig_ad")
         self.assertEqual(triage.trigger_time_sec, 0.0)
         verdict = run_stage2(triage, mode="offline")
-        self.assertEqual(verdict.level, 3)
-        self.assertEqual(verdict.badge, "Paid promo")
+        self.assertEqual(verdict.level, 0)
+        self.assertIsNone(verdict.badge)
         self.assertEqual(verdict.validation_errors, [])
+
+        # Manual tap still overrides disclosed-promo silence.
+        manual = run_stage1(reel.model_copy(update={"manual_tap": True}))
+        self.assertTrue(manual.should_investigate)
+        self.assertEqual(manual.trigger_reason, "manual_tap")
 
     def test_hashtag_ad_disclosure(self) -> None:
         reel = ReelCaptureInput(
@@ -81,7 +92,7 @@ class TestStage0FastPath(unittest.TestCase):
         )
         triage = run_stage1(reel)
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
-        self.assertTrue(triage.should_investigate)
+        self.assertFalse(triage.should_investigate)
 
     def test_use_code_disclosure(self) -> None:
         reel = ReelCaptureInput(
@@ -92,7 +103,7 @@ class TestStage0FastPath(unittest.TestCase):
         )
         triage = run_stage1(reel)
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
-        self.assertIn("SAVE20", triage.mentioned_entities)
+        self.assertFalse(triage.should_investigate)
 
     def test_paid_partnership_brand_extraction(self) -> None:
         reel = ReelCaptureInput(
@@ -104,6 +115,7 @@ class TestStage0FastPath(unittest.TestCase):
         triage = run_stage1(reel)
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
         self.assertEqual(triage.in_post_brand, "AG1")
+        self.assertFalse(triage.should_investigate)
 
     def test_spoken_disclosure_in_cc_window(self) -> None:
         reel = ReelCaptureInput(
@@ -117,6 +129,7 @@ class TestStage0FastPath(unittest.TestCase):
         self.assertEqual(triage.trigger_reason, "in_post_disclosure")
         self.assertEqual(triage.in_post_brand, "BetterHelp")
         self.assertEqual(triage.trigger_time_sec, 2.4)
+        self.assertFalse(triage.should_investigate)
 
     def test_no_cc_empty_caption_stays_silent(self) -> None:
         reel = ReelCaptureInput(
@@ -266,65 +279,133 @@ class TestRegistryDisambiguation(unittest.TestCase):
         self.assertFalse(is_matching_lda_client("PhRMA", "PHRMA COALITION OF TEXAS"))
 
 
-class TestSearchAdapter(unittest.TestCase):
-    def test_google_news_rss_filters_gossip_domains(self) -> None:
-        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"><channel>
-          <item>
-            <title>Mason Rudolph appears at rally - AP News</title>
-            <link>https://news.google.com/rss/articles/ap1</link>
-            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Event coverage.</description>
-            <source url="https://apnews.com">AP News</source>
-          </item>
-          <item>
-            <title>Rumor spotted online - TMZ</title>
-            <link>https://news.google.com/rss/articles/tmz1</link>
-            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Tabloid blurb.</description>
-            <source url="https://www.tmz.com">TMZ</source>
-          </item>
-          <item>
-            <title>Reddit thread explodes - Reddit</title>
-            <link>https://news.google.com/rss/articles/rd1</link>
-            <pubDate>Tue, 29 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Forum chatter.</description>
-            <source url="https://www.reddit.com">Reddit</source>
-          </item>
-          <item>
-            <title>Manufacturing speech recap - Reuters</title>
-            <link>https://news.google.com/rss/articles/r1</link>
-            <pubDate>Wed, 30 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Wire report.</description>
-            <source url="https://www.reuters.com">Reuters</source>
-          </item>
-        </channel></rss>"""
-        results, filtered = parse_google_news_rss(rss_xml)
-        self.assertEqual(filtered, 2)
-        self.assertEqual(len(results), 2)
-        self.assertEqual([r["publisher"] for r in results], ["AP News", "Reuters"])
-        self.assertEqual(results[0]["title"], "Mason Rudolph appears at rally")
+def _lda_row(registrant: str, period: str = "first_quarter", **fields: object) -> dict:
+    return {
+        "registrant": {"name": registrant},
+        "client": {"name": "ACME TRADE GROUP"},
+        "filing_period": period,
+        "income": None,
+        "expenses": None,
+        "dt_posted": "2025-04-20",
+        "filing_document_url": "https://lda.gov/filings/default/",
+        **fields,
+    }
 
-    def test_paid_search_providers_error_cleanly_without_keys(self) -> None:
+
+class TestSenateLdaAmounts(unittest.TestCase):
+    ORG = "Acme Trade Group"
+
+    def test_uses_latest_self_filed_report_and_never_sums(self) -> None:
+        rows = [
+            _lda_row("OUTSIDE FIRM LLC", "fourth_quarter", income="50000.00"),
+            _lda_row(self.ORG, "second_quarter", expenses="900000.00"),
+            _lda_row(self.ORG, "third_quarter", expenses="100000.00", dt_posted="2025-10-20"),
+            _lda_row(self.ORG, "third_quarter", expenses="120000.00", dt_posted="2025-11-02"),
+        ]
+        self.assertEqual(pick_lda_spend_report(self.ORG, rows)["expenses"], "120000.00")
+        self.assertIsNone(pick_lda_spend_report(self.ORG, rows[:1]))
+
+    def _fetch(self, own: list[dict], every: list[dict]) -> dict:
+        def fake_get(url: str, timeout: float) -> dict:
+            return {"results": own if "registrant_name=" in url else every}
+
+        with patch("registries._http_get_json", side_effect=fake_get):
+            return fetch_senate_lda([self.ORG])["data"][0]
+
+    def test_amount_and_receipt_come_from_the_same_filing(self) -> None:
+        own = _lda_row(self.ORG, "fourth_quarter", expenses="8410000.00", filing_document_url="https://lda.gov/own/")
+        match = self._fetch([own], [_lda_row("OUTSIDE FIRM LLC", income="50000.00")])
+        self.assertEqual(match["lobbying_spend_usd"], 8410000.0)
+        self.assertEqual(match["spend_period"], "Q4 2025")
+        self.assertEqual(match["filing_document_url"], "https://lda.gov/own/")
+
+    def test_no_amount_without_self_filed_report(self) -> None:
+        registration = _lda_row("OUTSIDE FIRM LLC")
+        report = _lda_row("OUTSIDE FIRM LLC", income="50000.00", filing_document_url="https://lda.gov/report/")
+        match = self._fetch([], [registration, report])
+        self.assertIsNone(match["lobbying_spend_usd"])
+        self.assertEqual(match["filing_document_url"], "https://lda.gov/report/")
+
+    def test_full_name_needs_acronym_and_two_agreeing_registrants(self) -> None:
+        phrma = "PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA"
+
+        def rows(*pairs: tuple[str, str]) -> list[dict]:
+            return [_lda_row(firm, client={"name": client}) for firm, client in pairs]
+
+        two = rows(("FIRM A", f"{phrma} (PHRMA)"), ("FIRM B", f"{phrma} (PHRMA)"))
+        self.assertEqual(resolve_lda_full_name("PhRMA", two), phrma)
+        self.assertIsNone(resolve_lda_full_name("PhRMA", two[:1]))
+        self.assertIsNone(resolve_lda_full_name("PhRMA", [two[0], two[0]]))
+        # A parenthetical that names an end client is not an acronym.
+        self.assertIsNone(
+            resolve_lda_full_name("Meta", rows(("FIRM A", "MERCURY STRATEGIES (META)"), ("FIRM B", "MERCURY STRATEGIES (META)")))
+        )
+        # Two orgs share the acronym: stay unresolved.
+        ambiguous = rows(
+            ("FIRM A", "AMERICAN MEDICAL ASSOCIATION (AMA)"),
+            ("FIRM B", "AMERICAN MEDICAL ASSOCIATION (AMA)"),
+            ("FIRM C", "AMERICAN MARKETING ASSOCIATION (AMA)"),
+        )
+        self.assertIsNone(resolve_lda_full_name("AMA", ambiguous))
+
+    def test_offline_wording_passes_validator(self) -> None:
+        from stage2 import _offline_synthesize
+
         triage = Stage1TriageOutput(
             should_investigate=True,
             trigger_reason="claim_detected",
-            trigger_time_sec=3.2,
-            handle="rudolph2mason",
-            display_name="Mason Rudolph",
+            trigger_time_sec=1.0,
+            handle="acme",
+            display_name="Acme",
+            is_ad=False,
             domain="politics_policy",
-            claim_query="US manufacturing policy",
-            mentioned_entities=["Pennsylvania"],
+            claim_query="drug pricing bill",
         )
-        with patch.dict(os.environ, {}, clear=True):
-            for provider, expected_env in (
-                ("serper", "SERPER_API_KEY"),
-                ("perplexity", "PERPLEXITY_API_KEY"),
-                ("exa", "EXA_API_KEY"),
-            ):
-                res = search_web(triage, provider=provider, use_cache=False)  # type: ignore[arg-type]
-                self.assertEqual(res["status"], "error")
-                self.assertIn(expected_env, res.get("error", ""))
+        base = {"client_name": "ACME", "years": [2025], "filing_document_url": "https://lda.gov/own/"}
+        for spend, period, expected in (
+            (8410000.0, "Q4 2025", "ACME reported $8.4M in lobbying expenses for Q4 2025 (Senate LDA, 2025)."),
+            (None, None, "ACME is a named client in federal lobbying filings (Senate LDA, 2025)."),
+        ):
+            match = {**base, "lobbying_spend_usd": spend, "spend_period": period}
+            verdict = _offline_synthesize(triage, {"sources": {"senate_lda": {"data": [match]}}})
+            self.assertEqual(verdict.takeaway, expected)
+            self.assertEqual(validate_verdict(verdict), [])
+
+    def test_validator_rejects_money_paid_to_congress(self) -> None:
+        def errors(takeaway: str) -> list[str]:
+            return validate_verdict(
+                Stage2Verdict(
+                    level=2,
+                    badge="Lobbies Congress",
+                    takeaway=takeaway,
+                    receipts=[Receipt(title="LDA", source_type="senate_lda", url="https://lda.gov/x/", date="2025", detail="")],
+                    tie_category="institutional_lobbying",
+                    gate2_relevant=True,
+                    identity_resolved=True,
+                )
+            )
+
+        for bad in (
+            "PhRMA reported $656,500 in lobbying payments to the Senate in 2025.",
+            "Acme paid $2M to Congress in 2025.",
+            "Acme reported payments of $2M to U.S. lawmakers in 2025.",
+        ):
+            self.assertTrue(errors(bad), bad)
+        for ok in (
+            "Acme reported $8.4M in lobbying expenses for Q4 2025.",
+            "Org X spent $380K lobbying Congress on energy policy (Senate LDA, 2025).",
+            "Gave $3,300 to Senate candidate Jane Roe (FEC, 2025).",
+        ):
+            self.assertEqual(errors(ok), [], ok)
+
+
+class TestEvalScoring(unittest.TestCase):
+    def test_wide_open_bands_are_not_scored(self) -> None:
+        from eval import _has_known_level
+
+        self.assertTrue(_has_known_level(0, 0))
+        self.assertTrue(_has_known_level(2, 3))
+        self.assertFalse(_has_known_level(0, 3))
 
 
 class TestGeminiPayloads(unittest.TestCase):
@@ -333,13 +414,6 @@ class TestGeminiPayloads(unittest.TestCase):
         cfg = payload["generationConfig"]
         self.assertNotIn("temperature", cfg)
         self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "MINIMAL")
-        self.assertEqual(cfg["responseMimeType"], "application/json")
-
-    def test_stage2_payload_omits_temperature_and_sets_low_thinking(self) -> None:
-        payload = build_gemini_stage2_payload("rules", "prompt")
-        cfg = payload["generationConfig"]
-        self.assertNotIn("temperature", cfg)
-        self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "LOW")
         self.assertEqual(cfg["responseMimeType"], "application/json")
 
     def test_extract_gemini_text_skips_thought_parts(self) -> None:
@@ -389,49 +463,22 @@ class TestGroqClient(unittest.TestCase):
 
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(RuntimeError) as ctx:
-                call_llm_json("groq", None, "sys", "user", stage="stage1")
+                call_llm_json("groq", None, "sys", "user")
             self.assertIn("GROQ_API_KEY", str(ctx.exception))
 
 
 class TestStage2CompactionAndSocialBlock(unittest.TestCase):
-    def test_compact_evidence_preserves_valid_json_and_registry_urls(self) -> None:
+    def test_registry_results_reach_the_model_as_json_with_their_urls(self) -> None:
         import json
-        from stage2 import _compact_evidence_for_llm
+        from stage2 import _compact_registries
 
         reg_url = "https://en.wikipedia.org/wiki/Ben_Shapiro"
-        reg_bundle = {
-            "sources": {
-                "wikidata": {
-                    "status": "hit",
-                    "data": {
-                        "label": "Ben Shapiro",
-                        "description": "American conservative political commentator",
-                        "parties": ["Republican Party"],
-                        "founded_orgs": ["The Daily Wire"],
-                        "wikipedia_url": reg_url,
-                        "wikipedia_extract": "Short bio " * 40,
-                    },
-                }
-            }
-        }
-        long_web_results = [
-            {
-                "title": f"Long headline {i} " + ("word " * 20),
-                "publisher": "Example News",
-                "date": "2026-12-01",
-                "url": f"https://news.google.com/rss/articles/{i}/" + ("a" * 500),
-                "snippet": "Snippet text " * 20,
-            }
-            for i in range(6)
-        ]
-        allowed = {reg_url} | {r["url"] for r in long_web_results}
-        serialized = _compact_evidence_for_llm(reg_bundle, {"results": long_web_results}, allowed)
-        self.assertLessEqual(len(serialized), 6000)
-        parsed = json.loads(serialized)
-        self.assertIn(reg_url, parsed["allowed_urls"])
-        self.assertEqual(parsed["allowed_urls"][0], reg_url)
+        data = {"label": "Ben Shapiro", "founded_orgs": ["The Daily Wire"], "wikipedia_url": reg_url}
+        parsed = json.loads(_compact_registries({"sources": {"wikidata": {"status": "hit", "data": data}}}))
+        self.assertEqual(parsed["urls"], [reg_url])
+        self.assertEqual(parsed["registries"]["wikidata"]["founded_orgs"], ["The Daily Wire"])
 
-    def test_facebook_and_threads_filtered_pre_llm(self) -> None:
+    def test_facebook_and_threads_are_banned_sources(self) -> None:
         from validator import is_banned_domain
 
         for url in (
@@ -440,27 +487,6 @@ class TestStage2CompactionAndSocialBlock(unittest.TestCase):
             "https://www.threads.net/@user/post/abc",
         ):
             self.assertTrue(is_banned_domain(url), f"Expected banned: {url}")
-
-        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"><channel>
-          <item>
-            <title>Hot take clip - Facebook</title>
-            <link>https://news.google.com/rss/articles/fb1</link>
-            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Social repost.</description>
-            <source url="https://www.facebook.com">Facebook</source>
-          </item>
-          <item>
-            <title>Verified filing report - AP News</title>
-            <link>https://news.google.com/rss/articles/ap2</link>
-            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Primary reporting.</description>
-            <source url="https://apnews.com">AP News</source>
-          </item>
-        </channel></rss>"""
-        results, filtered = parse_google_news_rss(rss_xml)
-        self.assertEqual(filtered, 1)
-        self.assertEqual([r["publisher"] for r in results], ["AP News"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test stand-in for emulators only. It borrows Instagram's package name because Reframe reads no
+     other app. Never distribute it, and never install it on a phone that has Instagram. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.instagram.android"
+    android:versionCode="1"
+    android:versionName="test-stand-in">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:label="Reframe test Reels"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".TestReelsActivity" android:exported="true"
+            android:configChanges="orientation|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

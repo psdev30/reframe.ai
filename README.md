@@ -1,6 +1,8 @@
 # Reframe
 
-**Read [`docs/context.md`](docs/context.md) first.** It is the living anchor document for the project — covering product direction, principles, lessons learned, standing rules, and active feature subthreads. See also [`docs/wording-rules.md`](docs/wording-rules.md) for phrasing rules and the evidence strength scale. [`docs/design-log.md`](docs/design-log.md) records why decisions were made, what experiments showed, and what turned out wrong; add to it when a decision changes or an experiment finishes.
+**Coding agents: start with [`AGENTS.md`](AGENTS.md).**
+
+**Read [`docs/context.md`](docs/context.md) first.** It is the living anchor document for the project — covering product direction, principles, lessons learned, standing rules, and active feature subthreads. See also [`docs/wording-rules.md`](docs/wording-rules.md) for phrasing rules and the evidence strength scale. Work saved for later is in [`docs/roadmap.md`](docs/roadmap.md). [`docs/design-log.md`](docs/design-log.md) records why decisions were made, what experiments showed, and what turned out wrong; add to it when a decision changes or an experiment finishes.
 
 ## Quick Summary
 - **Platform:** Android first (accessibility-based overlay on Instagram Reels); iOS later.

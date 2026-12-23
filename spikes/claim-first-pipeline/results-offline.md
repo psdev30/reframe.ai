@@ -3,6 +3,8 @@
 **Run date:** 2026-12-20 22:14 UTC  
 **Cases evaluated:** 28
 
+> **Note (2026-12-22):** this run predates the eval and LDA fixes; see the correction in [`results-live.md`](results-live.md).
+
 ## Headline Metrics
 
 | Metric | Result |

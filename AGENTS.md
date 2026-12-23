@@ -1,0 +1,57 @@
+# Reframe: start here
+
+For any coding agent (Antigravity, Claude Code, Codex and others) picking up this project.
+
+1. Read [`docs/context.md`](docs/context.md), starting with **Current state**. It has the product idea, decisions, known problems and next steps.
+2. Read [`docs/wording-rules.md`](docs/wording-rules.md) before touching anything a user reads.
+3. Work saved for later is in [`docs/roadmap.md`](docs/roadmap.md).
+
+## How it works
+
+| Step | Where | What it does |
+|---|---|---|
+| Stage 0 | Phone, fixed rules | Skips ads, disclosed promos and Reels with no words |
+| Stage 1 | Phone, Gemma 4 E2B | Decides whether the Reel makes a claim worth looking into |
+| Stage 2 | Server (`mvp/server/`), Gemini with Groq as backup, Exa for search | Checks official registries, then the model picks web searches and writes the finding |
+| Checks | Server, fixed rules | Drops anything the sources do not prove, and anything that breaks the wording rules |
+
+- `mvp/android/`: the app. Built with a shell script, no Gradle.
+- `mvp/server/`: a small local server the app calls.
+- `spikes/claim-first-pipeline/`: the Stage 2 code the server imports, plus the evaluation scripts.
+
+## Rules
+
+- **No keyword lists** for finding claims or choosing searches. The models decide. Fixed rules are only for Stage 0 and for checking answers.
+- **Captions never leave the phone and are never logged.** Only the handle, name, a short claim summary, topic and names mentioned are sent.
+- **No CPU fallback** for the phone model. The emulator is the only exception.
+- **Zero spend.** Ask before anything that costs money.
+- **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
+- Write a failing test before changing behavior.
+- Test with creators who are not in `dataset.json` or `dataset_unseen.json`.
+- The owner is learning engineering through this project. Explain things briefly, in plain words.
+
+## Set up (macOS)
+
+In a cloud session, skip this and read **Working from a cloud session** in [`docs/context.md`](docs/context.md).
+
+```bash
+source ~/.reframe.env     # exports GEMINI_API_KEY, GROQ_API_KEY and EXA_API_KEY
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # if installed with Homebrew
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH="$JAVA_HOME/bin:$PATH"
+unset CLASSPATH           # leftover entries break the Java tests
+
+bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server
+```
+
+The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in and the 2.4 GB model installed. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
+
+## Test
+
+```bash
+python3 -m unittest discover -s spikes/claim-first-pipeline/tests
+python3 -m unittest discover -s mvp/server/tests
+bash mvp/android/test.sh
+```
+
+They need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).

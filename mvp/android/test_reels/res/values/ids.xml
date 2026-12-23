@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The node ids recorded from real Reels in spikes/ig-a11y-probe. -->
+<resources>
+    <item type="id" name="clips_media_component" />
+    <item type="id" name="clips_author_info_component" />
+    <item type="id" name="clips_author_username" />
+    <item type="id" name="clips_caption_component" />
+</resources>
