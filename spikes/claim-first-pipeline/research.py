@@ -48,7 +48,10 @@ FINDING_TOOL: dict[str, Any] = {
                     "type": ["string", "null"],
                     "description": "The company, group, campaign or person the tie is with, spelled as in the quote.",
                 },
-                "badge": {"type": ["string", "null"]},
+                "badge": {
+                    "type": ["string", "null"],
+                    "description": "2 to 4 words. If the tie is over or is a dispute, it must say so. null only at level 0.",
+                },
                 "takeaway": {"type": "string"},
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
                 "lobbying_topics": {
@@ -99,6 +102,40 @@ def _read_arguments(text: Any) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+def clean_badge(badge: Any) -> str | None:
+    """The badge as text, or None if the model gave none."""
+    text = " ".join(badge.split()) if isinstance(badge, str) else ""
+    filler = text.strip(" .\"'-\u200b").lower() in ("", "null", "none", "n/a", "unknown", "no badge")
+    return None if filler else text
+
+
+def _with_badge(ask: Ask, messages: list[dict[str, Any]], unanswered: list[dict[str, Any]], finding: dict[str, Any]) -> dict[str, Any]:
+    """Ask once more if a finding has no badge, or one too long to show.
+
+    Only the badge is taken from the second answer, unless the model withdraws the finding. We do
+    not write a badge ourselves: "Acme tie" would be false for someone who sued Acme.
+    """
+    if str(finding["level"]) == "0" or 1 <= len((clean_badge(finding.get("badge")) or "").split()) <= 4:
+        return finding
+    request = (
+        "This finding needs a badge of 2 to 4 words. People see it before the takeaway, so it must be true on its own: "
+        "if the tie is over or is a dispute, say so. Call submit_finding again with the same finding and the badge."
+    )
+    if unanswered:
+        messages += [{"role": "tool", "tool_call_id": call.get("id"), "content": request} for call in unanswered]
+    else:
+        messages.append({"role": "user", "content": request})
+    try:
+        message = ask(messages, [FINDING_TOOL])
+    except (RuntimeError, OSError, ValueError, KeyError):
+        return finding
+    answers = [call["function"].get("arguments") for call in message.get("tool_calls") or []]
+    second = next((a for a in map(_read_arguments, [*answers, message.get("content")]) if "level" in a), None)
+    if second is None:
+        return finding
+    return second if str(second["level"]) == "0" else {**finding, "badge": second.get("badge")}
+
+
 def run_research(
     ask: Ask, search: Search, system_prompt: str, user_prompt: str
 ) -> tuple[dict[str, Any], dict[str, str]]:
@@ -120,17 +157,17 @@ def run_research(
         if not calls:
             finding = _read_arguments(message.get("content"))
             if "level" in finding and searches:
-                return finding, pages
+                return _with_badge(ask, messages, [], finding), pages
             messages.append({"role": "user", "content": "Search first, then answer by calling submit_finding."})
             continue
 
         messages[-1]["tool_calls"] = calls
-        for call in calls:
+        for index, call in enumerate(calls):
             name = str(call["function"].get("name") or "")
             arguments = _read_arguments(call["function"].get("arguments"))
             if "level" in arguments:
                 if searches:
-                    return arguments, pages
+                    return _with_badge(ask, messages, calls[index:], arguments), pages
                 answer = "Search first. Call web_search before submit_finding."
             elif name.endswith("web_search") and arguments.get("query"):
                 if searches < MAX_SEARCHES:

@@ -7,7 +7,7 @@
 ## 1. The 6 Hard Rules
 
 1. **Plain English first, receipts on tap.**
-   - **Badge:** 2–4 words max (*`Paid promo`*, *`Pharma payments`*, *`Daily Wire host`*, *`Co-founder`*). If the model gives none for a tie at level 2 or 3, the server uses *`[Organization] tie`* or *`Documented tie`*.
+   - **Badge:** 2–4 words max (*`Paid promo`*, *`Pharma payments`*, *`Daily Wire host`*, *`Co-founder`*). It shows before the takeaway, so it must be true on its own: if the tie is over or is a dispute, it says so.
    - **Takeaway:** 1 plain sentence stating the documented fact. Never hide the obvious behind lawyer-speak (*"may have a material connection"*).
    - **Receipts:** Dated primary links right underneath on tap.
 

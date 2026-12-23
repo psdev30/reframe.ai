@@ -212,14 +212,15 @@ Results on the 32 held-out Reels:
 - **Possible gain, not used yet:** the site downloads audio ahead of playback, 18 seconds of it almost at once. Reading ahead could bring badges sooner than on Android, where captions arrive only as they are spoken.
 - **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
-### D21. Give a proven tie a plain badge if the model leaves it out
+### D21. Ask the model again for a missing badge instead of writing one
 - **What was missing:** one of seven Groq lookups wrote a correct finding with no badge, so nothing was shown. The form the model fills in did not list the badge as required.
-- **Chose:** the badge and the organization are now required. If the badge is still missing or longer than four words, code writes one from the organization, such as "PhRMA tie", or "Documented tie" if the name is too long or is the creator's own.
-- **Why that wording:** it says only that a tie exists, which the checked sentence already says. A guess such as "Co-founder" from the model's category could be wrong.
-- **Instead of:** asking the model again, which costs time and part of Groq's daily allowance.
-- **Cost:** a plain badge tells the viewer less than "PhRMA senior fellow" would.
-- **Still silent:** a single event (level 1), because "tie" would make it sound lasting, and a badge that breaks a wording rule.
-- **Evidence:** tests with scripted answers. Three Groq lookups of a made-up PhRMA fellow, with web search stubbed out, all gave a good badge. Three are too few to show how often it still happens. Not tried on Gemini, because the key does not work.
+- **Chose:** the badge and the organization are now required. If the badge is still missing, or longer than four words, the model is asked once more. Only the badge is taken from the second answer, and it goes through every check. If that fails, Reframe stays silent, as before.
+- **Tried first:** code wrote a stand-in from the organization, such as "PhRMA tie". It looked safe because it was vague. Review showed it was not: for someone who sued Acme it said "Acme tie", and only the badge shows until the viewer taps. It also replaced long badges before their wording was checked.
+- **Lesson:** a vague label is still a claim. Code cannot tell a tie from a lawsuit, but the model that read the page can.
+- **Cost:** one more model call in those cases, so more time and part of Groq's daily allowance.
+- **Not solved:** Groq sometimes answers with an error because it cannot read the model's reply (`output_parse_failed`). If that happens on the second question, the finding is still lost. It can happen at any step of a lookup.
+- **Evidence:** tests with scripted answers, a separate AI reviewer, and a few Groq lookups of made-up people with web search stubbed out and the first badge removed on purpose. Not tried on Gemini, because the key does not work.
+- **Source:** [PR 11](https://github.com/psdev30/reframe.ai/pull/11).
 
 ---
 
@@ -324,7 +325,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
-- A true finding is no longer hidden when the model leaves out the badge. The stand-in, such as "PhRMA tie", tells the viewer less (D21).
+- The model is asked once more when it leaves out the badge, so fewer true findings are hidden. The cost is an extra model call in those cases (D21).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
 - A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
 - Filled the gap for commits `8c3136d` to `94b5544`: D15, D16, D17, W6, three experiments, and a corrected section 6.
