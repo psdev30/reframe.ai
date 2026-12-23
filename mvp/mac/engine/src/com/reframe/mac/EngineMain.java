@@ -81,6 +81,8 @@ public final class EngineMain {
     private void handle(Map<String, Object> request) {
         switch (text(request, "type")) {
             case "reel":
+                // Always a new video, even if the creator and caption are the same as the last one's.
+                controller.onTreeObserved(null);
                 controller.onTreeObserved(new ReelSnapshot(
                         text(request, "handle"), texts(request, "coHandles"), text(request, "displayName"),
                         Boolean.TRUE.equals(request.get("isAd")), text(request, "caption")));
@@ -148,7 +150,12 @@ public final class EngineMain {
                 String reelKey, ReelSnapshot snapshot, Stage2Verdict verdict, boolean isManualTap) {
             Map<String, Object> message = message(
                     "verdict", "handle", snapshot.handle, "manual", isManualTap,
-                    "failed", verdict.lookupFailed(), "emptyMessage", verdict.emptyMessage());
+                    "failed", verdict.lookupFailed());
+            if (verdict.level <= 0) {
+                // As on Android: with no finding, the app's own words, never the server's.
+                verdict = new Stage2Verdict(0, null, verdict.emptyMessage(), verdict.receipts,
+                        verdict.tieCategory, false, verdict.identityResolved, verdict.validationErrors);
+            }
             // The dispute report already lists everything the panel shows.
             message.put("report", MiniJson.parseObject(
                     ContractJson.serializeDisputeReport(snapshot.handle, verdict)));

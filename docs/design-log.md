@@ -356,6 +356,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- An automated review found three Mac bugs that our tests had missed, all fixed: the false "Nothing documented found" had come back, two Reels in a row with the same creator and caption counted as one, and audio heard during the first model download was lost. The first was missed because the test's stand-in server was tidier than the real one. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - First run on a real Mac: the claim model works on its graphics chip, and three bugs that Linux had hidden are fixed (W7). A failed lookup no longer looks like an empty result, in either app. The cost is one more message for people to read. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - A finding without a year now says "checked in 2026" instead of "as of 2026", which made old ties look current (D23).
 - Groq errors caused by an unreadable reply are retried once, so fewer lookups are lost. The cost is a slower lookup when it happens (D22).

@@ -11,6 +11,7 @@ const { BaseWindow, WebContentsView, app, clipboard, ipcMain, net, session, shel
 const { join } = require("node:path");
 const { FILES, downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
+const { Heard } = require("./heard");
 const { URL: SERVER_URL, startServer } = require("./server");
 
 const HOME = "https://www.instagram.com/reels/";
@@ -22,7 +23,8 @@ const TAP_AREA_HEIGHT = 48;
 let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
-let waiting = []; // Phrases that have not been spoken yet.
+let unchecked = false; // The engine wanted to check this Reel before the claim model was loaded.
+const heard = new Heard();
 let badge = { mode: "hidden", width: 0, height: 0 };
 
 const status = {
@@ -134,6 +136,7 @@ function onEngine(message) {
   const seconds = message.ms === undefined ? "" : ` (${(message.ms / 1000).toFixed(1)} s)`;
   switch (message.type) {
     case "model":
+      if (message.state === "ready" && unchecked) startReel(); // Now it can be checked.
       return setStatus({ model: message.state === "ready" ? `on ${message.chip.toUpperCase()}` : "failed" });
     case "engine_stopped":
       return setStatus({ model: "failed", step: "The engine stopped. Restart Reframe." });
@@ -141,11 +144,13 @@ function onEngine(message) {
       setStatus({ step: "" });
       return show({ mode: "hidden" });
     case "settled":
-      setStatus({ step: reel?.isAd ? REASONS.ig_ad : "Listening" });
+      if (message.handle === reel?.handle) heard.settle();
+      setStatus({ words: 0, step: reel?.isAd ? REASONS.ig_ad : "Listening" });
       return show({ mode: "mark", handle: message.handle });
     case "checking":
       return setStatus({ step: "Checking for a claim…" });
     case "checked":
+      unchecked = message.reason === "silent_no_model";
       return setStatus({ step: REASONS[message.reason] + seconds });
     case "loading":
       return show({ mode: "loading", handle: message.handle });
@@ -160,10 +165,14 @@ function onEngine(message) {
   }
 }
 
-function sendSpeech(seconds) {
-  // The website gives us audio early. Each phrase counts from the moment it starts playing.
-  while (waiting.length && waiting[0].start <= seconds) {
-    const { text } = waiting.shift();
+/** Tells the engine about the Reel on screen. It starts from nothing, even if it saw this one before. */
+function startReel() {
+  unchecked = false;
+  engine.showReel(reel && { ...reel, displayName: "" });
+}
+
+function sendSpeech({ id, seconds }) {
+  for (const { text } of heard.due(id, seconds)) {
     engine.send({ type: "speech", text });
     setStatus({ words: status.words + text.split(/\s+/).length });
   }
@@ -180,19 +189,20 @@ function connect() {
   listen("reel", instagram, (next) => {
     reel = next;
     area = null;
-    waiting = [];
+    heard.startReel(next?.id ?? null);
     setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
-    engine.showReel(next && { ...next, displayName: "" });
+    startReel();
     speech?.postMessage({ type: "reel", id: next?.id ?? null });
   });
   listen("area", instagram, (next) => {
     area = next;
     placeBadge();
   });
-  listen("time", instagram, ({ id, seconds }) => {
-    if (id === reel?.id) sendSpeech(seconds);
+  listen("time", instagram, sendSpeech);
+  listen("audio", instagram, (audio) => {
+    heard.addAudio(audio);
+    speech?.postMessage({ type: "audio", ...audio });
   });
-  listen("audio", instagram, (audio) => speech?.postMessage({ type: "audio", ...audio }));
 
   listen("badge", overlay, (next) => {
     const closedPanel = badge.mode === "panel" && next.mode !== "panel";
@@ -240,9 +250,10 @@ function startModels() {
   speech = utilityProcess.fork(join(__dirname, "speech.js"), [], { serviceName: "Reframe speech" });
   speech.postMessage({ type: "load", folder: modelFolder() });
   speech.postMessage({ type: "reel", id: reel?.id ?? null });
+  if (heard.audio) speech.postMessage({ type: "audio", ...heard.audio }); // The page sends it only once.
   speech.on("message", (message) => {
     if (message.type === "ready") setStatus({ speech: "on" });
-    else if (message.id === reel?.id) waiting.push(message);
+    else heard.addPhrase(message);
   });
   speech.on("exit", () => {
     speech = null;

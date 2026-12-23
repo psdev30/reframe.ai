@@ -84,9 +84,32 @@ test("a swipe drops the lookup for the last Reel", async () => {
   assert.equal(seen.at(-1).handle, "someone_else");
 });
 
+test("a second Reel by the same creator with the same caption starts fresh", async () => {
+  engine.showReel({ ...REEL, id: 1 });
+  await until("settled");
+  engine.send({ type: "tap" });
+  await until("verdict");
+  seen.length = 0;
+  engine.showReel({ ...REEL, id: 2 });
+  await until("cleared");
+  await until("settled");
+});
+
+test("a tap that finds nothing says so", async () => {
+  answer = { level: 0, badge: null, takeaway: "", receipts: [], validation_errors: [] };
+  engine.showReel(REEL);
+  await until("settled");
+  engine.send({ type: "tap" });
+  const { failed, report } = await until("verdict");
+  assert.equal(failed, false);
+  assert.match(report.takeaway, /^Nothing documented found in public records/);
+});
+
 test("a failed lookup says so, and never says that nothing was found", async () => {
   // The server reports trouble as an HTTP error, or as an empty answer with an error in it.
-  const out = { level: 0, badge: null, takeaway: "", receipts: [], validation_errors: ["stage2_error:QuotaError"] };
+  // For a tap, that empty answer still carries the server's "nothing found" text.
+  const nothing = "Nothing documented found in public records. This does not mean no ties exist.";
+  const out = { level: 0, badge: null, takeaway: nothing, receipts: [], validation_errors: ["stage2_error:QuotaError"] };
   for (const [code, body, reason] of [[500, VERDICT, /HTTP 500/], [200, out, /QuotaError/]]) {
     status = code;
     answer = body;
@@ -94,10 +117,10 @@ test("a failed lookup says so, and never says that nothing was found", async () 
     engine.showReel({ ...REEL, handle: `maker_${code}` });
     await until("settled");
     engine.send({ type: "tap" });
-    const { failed, emptyMessage, report } = await until("verdict");
+    const { failed, report } = await until("verdict");
     assert.equal(report.level, 0);
     assert.equal(failed, true);
-    assert.match(emptyMessage, /lookup did not finish/);
+    assert.equal(report.takeaway, "The lookup did not finish. Try again in a minute.");
     assert.match((await until("lookup_failed")).reason, reason);
     assert.equal(seen.some((message) => message.type === "lookup_done"), false);
   }
