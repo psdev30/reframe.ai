@@ -12,15 +12,8 @@ if [[ -f "$HOME/.reframe.env" ]]; then
     source "$HOME/.reframe.env"
     set +a
 fi
-if [[ -z "${JAVA_HOME:-}" && -x /usr/libexec/java_home ]]; then
-    JAVA_HOME="$(/usr/libexec/java_home -v 21+ 2>/dev/null || true)"
-    [[ -n "$JAVA_HOME" ]] && export JAVA_HOME
-fi
-java_version="$("${JAVA_HOME:+$JAVA_HOME/bin/}javac" -version 2>&1 | sed -n 's/^javac \([0-9]*\).*/\1/p')"
-if (( ${java_version:-0} < 21 )); then
-    echo "Java 21 or newer is needed. If it is installed, set JAVA_HOME to its folder." >&2
-    exit 1
-fi
+# shellcheck source=java.sh
+source "$SCRIPT_DIR/java.sh"
 command -v npm >/dev/null || { echo "Node 22 or newer is needed: brew install node" >&2; exit 1; }
 python3 -c 'import pydantic' 2>/dev/null || {
     echo "The lookup server needs pydantic: python3 -m pip install pydantic" >&2

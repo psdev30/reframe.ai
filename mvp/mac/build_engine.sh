@@ -9,6 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ANDROID_SRC="$SCRIPT_DIR/../android/src/com/reframe/app"
 LIBS="$SCRIPT_DIR/build/libs"
 CLASSES="$SCRIPT_DIR/build/classes"
+# shellcheck source=java.sh
+source "$SCRIPT_DIR/java.sh"
 JAVAC="${JAVA_HOME:+$JAVA_HOME/bin/}javac"
 
 # The same versions as mvp/android/build.sh, with the desktop build of LiteRT-LM.
