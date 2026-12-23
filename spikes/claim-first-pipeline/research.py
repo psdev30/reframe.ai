@@ -52,7 +52,7 @@ FINDING_TOOL: dict[str, Any] = {
                 "takeaway": {"type": "string"},
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
                 "lobbying_topics": {
-                    "type": ["array", "null"],
+                    "type": "array",
                     "items": {"type": "string"},
                     "description": "Senate filings only: up to 2 of the filing's topics that fit the claim.",
                 },
@@ -160,6 +160,7 @@ def _proven_text(quote: str, page: str) -> str:
     The model sometimes joins passages with "..." or copies a heading on its own line.
     """
     # "..." on the page marks text we were not given, so a quote may not run across it.
+    quote = _LINK_RE.sub(r"\1", quote)  # A link's target is not matched below, so it must not be shown.
     page_words = f" {_words(_GAP_RE.sub(' passagebreak ', page))} "
     parts = [part.strip() for part in re.split(rf"{_GAP_RE.pattern}|\n", quote) if _words(part)]
     if not all(f" {_words(part)} " in page_words for part in parts):

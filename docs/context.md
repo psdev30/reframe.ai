@@ -25,13 +25,13 @@ These commits were made on the owner's Mac, oldest first.
 
 ### Loose ends in Git
 
-- **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** Badges no longer claim effects a source does not show, such as "influencing healthcare policy". When the creator is the organization that filed, the sentence about its Senate lobbying filing is written from the filing itself. Elsewhere, unproven endings are cut, and a finding that still claims an effect is not shown. Quotes from web pages are left word for word. Tested with scripted model answers only, not in a live lookup.
+- **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** The model is told not to claim effects a source does not show, such as "influencing healthcare policy". A simple final clause like that is cut. Anything else the check recognizes blocks the finding. The check is a fixed list of words, so other phrasings, such as "drives drug policy", still get through. When an organization's own Senate filing is cited, its lobbying sentence is written from the filing. Amounts in a sentence about someone else, such as a fellow there, are not checked against the filing. Tested with scripted model answers only, not in a live lookup.
 - **Nothing else in PR 4 is needed.** Its other commits are already in `main`. Start new work from `main`, not from that branch.
 - **PR 5 adds a design log** that stops at `e972c85`. It does not cover the changes above.
 
 ### Lobbying topics (2026-12-23)
 
-A finding about an organization's own lobbying now says what it covered, such as "on topics including Health Issues and Medicare/Medicaid". The model picks up to two that fit the claim, and code drops any the cited filing does not list. The receipt lists the topics. We use the official topic areas, not the filing's free text, so it can say "Medicare/Medicaid" but not "drug pricing". Checked with real filings and Groq for PhRMA and the American Petroleum Institute, without web search.
+A finding about an organization's own lobbying now says what it covered, such as "on topics including Health Issues and Medicare/Medicaid". The model picks up to two that fit the claim, and code drops any the cited filing does not list. The receipt lists the topics, the picked ones first. For a person tied to the organization, only the receipt does; what the model writes in their sentence is not checked for topics. We use the official topic areas, not the filing's free text, so it can say "Medicare/Medicaid" but not "drug pricing". Checked with real filings and Groq for PhRMA and the American Petroleum Institute, without web search.
 
 ### Working from a cloud session
 

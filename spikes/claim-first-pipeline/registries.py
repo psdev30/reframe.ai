@@ -454,7 +454,7 @@ def _lda_topics(row: dict[str, Any]) -> list[str]:
     The filing's free text is not used: its items run together, so part of a bill's name could be
     mistaken for something the org supports.
     """
-    names = [str(a.get("general_issue_code_display") or "") for a in row.get("lobbying_activities") or []]
+    names = [str((a or {}).get("general_issue_code_display") or "") for a in row.get("lobbying_activities") or []]
     return list(dict.fromkeys(name for n in names if (name := re.sub(r"\s*\(.*\)$", "", n).strip())))
 
 
@@ -766,7 +766,7 @@ def run_all_registries(triage: Stage1TriageOutput, use_cache: bool = True) -> di
     """Run all applicable free registries using Wikidata identity gating first."""
     t0 = time.perf_counter()
     cache_key = re.sub(r"[^a-zA-Z0-9._-]+", "_", f"{triage.handle}_{triage.domain}")
-    creator_cache = CACHE_DIR / f"reg_v2_{cache_key}.json"
+    creator_cache = CACHE_DIR / f"reg_v3_{cache_key}.json"
     if use_cache:
         cached = _cache_read(creator_cache, CREATOR_CACHE_TTL_SEC)
         if isinstance(cached, dict):
