@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4), not merged yet).
+**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4), not merged yet). D13 is newer, but the commits on `main` between the two (`8c3136d` to `94b5544`) are not covered yet.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -130,7 +130,21 @@ Results on the 32 held-out Reels:
 - **Chose:** fixed output formats, a wording validator, required sources, copied-text removal, and gossip sites filtered out before the model sees them.
 - **Why:** a prompt is a request, while code is a guarantee.
 - **Cost:** good findings get blocked too. The Logan Paul tie was found, then dropped because the model miscopied the source link. It showed correctly in a rerun after a prompt change.
-- **Known hole:** the validator only catches wording it knows about. One result ended with "influencing healthcare policy", which the filing does not say.
+- **Known hole:** the validator only catches wording it knows about. One result ended with "influencing healthcare policy", which the filing does not say. **Update 2026-12-23:** this wording is now caught, see D13. The general hole remains.
+
+### D13. Don't claim effects a source does not show
+- **What went wrong:** a finding about PhRMA ended with "influencing healthcare policy". The filing shows money spent on lobbying, not what it achieved.
+- **Chose:** three layers. The prompt tells the model not to claim effects. Code cuts endings such as ", influencing policy" and keeps the proven part. The validator blocks any finding that still claims an effect.
+- **Also:** when the creator is the organization that filed, the badge and sentence are written from the filing's data, not by the model.
+- **Instead of:** only blocking, which would lose a proven tie over a few extra words, or only changing the prompt, which the model can ignore (D12).
+- **Exact quotes are exempt:** a web receipt is a quote we found on the page. Editing it would make it a false quote, and the words are the source's own. The badge and sentence still may not repeat the effect.
+- **Cost:**
+  - It is a fixed word list, so other phrasings get through, such as "helped pass the 2025 drug bill".
+  - Capitalized "Influence" is allowed so names like "Influence Media" pass, which also lets "Influence over Congress" through.
+  - Some true findings are blocked, such as "Founder of an influence marketing agency".
+  - A cut can take true words that follow it in the same sentence.
+- **Evidence:** 11 new tests, using scripted model answers. Not tried in a live lookup yet.
+- **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged yet. First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
 
 ---
 
@@ -217,6 +231,9 @@ The repo records these choices but not the full reason behind them.
 ## 9. Log
 
 New entries go at the top: date, what changed, why, what it cost, source.
+
+### 2026-12-23
+- Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is some true findings blocked and a word list that will miss other phrasings (D13). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged.
 
 ### 2026-12-22
 - Started this log, filled in from the repo history, open branches and PRs 1 to 4.
