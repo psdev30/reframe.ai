@@ -338,6 +338,11 @@ class TestUnprovenEffects(LiveCase):
             self.assertEqual(verdict.takeaway.split(" (as of")[0].rstrip("."), text.rstrip("."))
             self.assertIn("unproven_effect:takeaway", verdict.validation_errors, text)
 
+    def test_nothing_is_cut_if_the_year_left_is_invented(self) -> None:
+        verdict = self.takeaway("Paid by Acme Labs (2017), influencing Obama-era drug policy.")
+        self.assertIn("Obama-era", verdict.takeaway)
+        self.assertIn("unproven_effect:takeaway", verdict.validation_errors)
+
     def test_nothing_is_cut_unless_the_named_organization_stays(self) -> None:
         for organization in (None, "Pharmaceutical Research and Manufacturers of America"):
             verdict = self.lobby("Fellow at a drug group (2025), influencing policy.", organization=organization)
@@ -480,6 +485,26 @@ class TestUnprovenEffects(LiveCase):
             self.assertEqual(verdict.takeaway, f"PhRMA {self.SUMMARY} (Senate LDA, 2025).")
             self.assertEqual([r.url for r in verdict.receipts], [self.URL])
             self.assertEqual((verdict.level, verdict.validation_errors), (2, []))
+
+    def test_filers_full_name_or_congress_is_not_another_organization(self) -> None:
+        full = "Pharmaceutical Research and Manufacturers of America"
+        for organization, text in ((full, f"{full} spent $99M lobbying in 2025."), ("Congress", "PhRMA spent $99M lobbying Congress in 2025."),
+                                   ("U.S. Senate", "PhRMA spent $99M lobbying the U.S. Senate in 2025.")):
+            quote = f"{organization} heard from PhRMA about how drug prices are set"
+            with patch.dict(self.FILING, {"client_name": f"{full.upper()} (PhRMA)"}):
+                verdict = self.lobby(
+                    text, handle="phrma", page=quote, organization=organization,
+                    receipts=[{"title": "News", "url": WIKI, "quote": quote}, {"title": "x", "url": self.URL}],
+                )
+            self.assertEqual(verdict.takeaway, f"PhRMA {self.SUMMARY} (Senate LDA, 2025).")
+
+    def test_filers_finding_that_is_not_about_lobbying_is_kept(self) -> None:
+        text = quote = "PhRMA is a trade group that published a drug price plan in 2023."
+        verdict = self.lobby(
+            text, handle="phrma", page=quote, tie_category="institutional_lobbying",
+            receipts=[{"title": "News", "url": WIKI, "quote": quote}, {"title": "x", "url": self.URL}],
+        )
+        self.assertEqual((verdict.takeaway, verdict.validation_errors), (text, []))
 
     def test_filers_tie_to_another_group_that_lobbied_is_kept(self) -> None:
         text = quote = "PhRMA gave $5 million to Patients First, a group that lobbied against the pricing bill in 2023."
