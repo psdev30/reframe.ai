@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4), not merged yet). D13 is newer, but the commits on `main` between the two (`8c3136d` to `94b5544`) are not covered yet.
+**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4), not merged yet). D13 and D14 are newer, but the commits on `main` between the two (`8c3136d` to `94b5544`) are not covered yet.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -146,6 +146,15 @@ Results on the 32 held-out Reels:
 - **Evidence:** 11 new tests, using scripted model answers. Not tried in a live lookup yet.
 - **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged yet. First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
 
+### D14. Say what the lobbying was about
+- **Before:** a lobbying finding gave only an amount. The model was told not to name a topic, because we did not read topics from the filing and it had guessed them (`5fd715d`).
+- **Why change:** the point is to show the viewer an interest that bears on the claim. An amount alone does not show why it matters to this Reel.
+- **Chose:** read the official topic areas from the cited filing. The model picks up to two that fit the claim, and code drops any the filing does not list.
+- **Instead of:** the filing's free text, which is more specific. Its items run together, so part of a bill's name could read as something the organization supports. PhRMA's Q4 2025 filing has about 6,600 characters of it, which would strain Groq's per-minute limit.
+- **Cost:** the areas are broad, so it says "Medicare/Medicaid" and not "drug pricing". A person tied to an organization gets the topics only in the receipt.
+- **Evidence:** real filings with Groq for PhRMA and the American Petroleum Institute. Both got fitting topics. Two cases only, with web search stubbed out.
+- **Source:** [PR 7](https://github.com/psdev30/reframe.ai/pull/7), not merged yet.
+
 ---
 
 ## 4. What turned out to be wrong
@@ -233,6 +242,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7), not merged.
 - Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is some true findings blocked and a word list that will miss other phrasings (D13). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged.
 
 ### 2026-12-22
