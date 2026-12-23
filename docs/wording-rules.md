@@ -20,7 +20,7 @@
    - **Banned:** Secondhand hearsay, Twitter/Reddit drama, *"people say..."*, *"allegedly"*, *"rumored"*.
 
 4. **Always include time & scale.**
-   - Attach the year or date range (`2025`, `2022–present`, `former, 2019–2021`).
+   - Attach the year or date range (`2025`, `2022–present`, `former, 2019–2021`). If the source gives none, the server adds `(checked in 2026)`. Never write `as of 2026` unless the source gives that year: it makes an old tie look current.
    - Show the actual dollar amount or role so a \$250 donation doesn't read like a \$500,000 retainer.
 
 5. **Match phrasing strength to evidence strength — stay silent on Level 0.**

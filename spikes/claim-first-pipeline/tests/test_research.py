@@ -138,7 +138,11 @@ class TestCheckReceipts(unittest.TestCase):
         self.assertEqual([(r.url, r.date) for r in kept], [(url, "2025")])
 
     def test_years_must_come_from_the_evidence(self) -> None:
-        self.assertEqual(unsupported_years("Co-founded Acme (2021), as of " + THIS_YEAR, WIKI_TEXT), [])
+        self.assertEqual(unsupported_years(f"Co-founded Acme (2021) (checked in {THIS_YEAR}).", WIKI_TEXT), [])
+        for text in (f"Acme, whose tests were checked in {THIS_YEAR} by the FDA.", f"Acme (checked in {THIS_YEAR}) and more."):
+            self.assertEqual(unsupported_years(text, WIKI_TEXT), [THIS_YEAR])
+        self.assertEqual(unsupported_years("Co-founded Acme (checked in 2019).", WIKI_TEXT), ["2019"])
+        self.assertEqual(unsupported_years(f"Co-founded Acme (2021), as of {THIS_YEAR}", WIKI_TEXT), [THIS_YEAR])
         self.assertEqual(unsupported_years("Co-founded Acme (2017).", WIKI_TEXT), ["2017"])
 
 
@@ -296,6 +300,91 @@ class TestLiveStage2(LiveCase):
         _, sent = self.run_live(reply(verdict_json()), pages={"https://www.reddit.com/r/x": "Doe secret", WIKI: WIKI_TEXT})
         self.assertNotIn("reddit", sent[1]["messages"][-1]["content"])
 
+    def test_past_tie_without_a_year_is_not_made_to_look_current(self) -> None:
+        quote = "Doe left Acme Labs in 2012 after two years as a paid analyst"
+        for text in (
+            "Worked as a paid analyst at Acme Labs.", f"Worked as a paid analyst at Acme Labs ({THIS_YEAR}).",
+            f"Worked as a paid analyst at Acme Labs (as of {THIS_YEAR}).", f"Worked as a paid analyst at Acme Labs, as of {THIS_YEAR}.",
+            f"Worked as a paid analyst at Acme Labs in {THIS_YEAR}.",
+        ):
+            answer = verdict_json(takeaway=text, receipts=[{"title": "x", "url": WIKI, "quote": quote}])
+            verdict, _ = self.run_live(reply(answer), pages={WIKI: quote})
+            expected = f"Worked as a paid analyst at Acme Labs (checked in {THIS_YEAR})."
+            self.assertEqual((verdict.takeaway, verdict.validation_errors), (expected, []), text)
+
+    def test_as_of_an_older_year_is_never_cut(self) -> None:
+        """The model is saying the fact is old. Cutting that would make it look current."""
+        for text in ("Co-founder of Acme Labs as of 2019.", "Co-founder of Acme Labs (as of 2019).", "As of 2019, Doe owned Acme Labs."):
+            self.assertIn("unsupported_year:2019", self.takeaway_verdict(text).validation_errors, text)
+
+    def test_cutting_a_year_leaves_a_whole_sentence(self) -> None:
+        checked = f"(checked in {THIS_YEAR})."
+        for text, shown in (
+            (f"As of {THIS_YEAR}, Doe has run Acme Labs since 2021.", "Doe has run Acme Labs since 2021."),
+            (f"As of {THIS_YEAR}, the founder of Acme Labs.", f"The founder of Acme Labs {checked}"),
+            (f"Has run Acme Labs since 2021 and, as of {THIS_YEAR}, still owns it.", "Has run Acme Labs since 2021 and still owns it."),
+            (f"Former adviser to Acme Labs, as of {THIS_YEAR}, founder of Beta.", f"Former adviser to Acme Labs, founder of Beta {checked}"),
+            (f"Founder of Acme Labs as of {THIS_YEAR}, a testing company.", f"Founder of Acme Labs, a testing company {checked}"),
+            (f"Founder of Acme Labs, in {THIS_YEAR}, and its head.", f"Founder of Acme Labs, and its head {checked}"),
+            (f"Has run Acme Labs since {THIS_YEAR}.", f"Has run Acme Labs {checked}"),
+            (f"Runs Acme Labs (since {THIS_YEAR}).", f"Runs Acme Labs {checked}"),
+            ("Worked in 2017 at Acme Labs.", f"Worked at Acme Labs {checked}"),
+        ):
+            verdict = self.takeaway_verdict(text)
+            self.assertEqual((verdict.takeaway, verdict.validation_errors), (shown, []), text)
+
+    def test_year_is_not_cut_if_that_would_break_the_sentence(self) -> None:
+        for text in (
+            f"Worked at Acme Labs in 2021 and in {THIS_YEAR}.", f"Worked at Acme Labs until 2021 but not in {THIS_YEAR}.",
+            f"Worked at Acme Labs in {THIS_YEAR}\u2013present.", f"Founder of Acme Labs (founded in {THIS_YEAR}).",
+            f"Joined Acme Labs early in {THIS_YEAR}.", f"Worked at Acme Labs in {THIS_YEAR}'s first months.",
+        ):
+            verdict = self.takeaway_verdict(text)
+            self.assertEqual((verdict.takeaway.split(" (checked")[0], verdict.validation_errors), (text, [f"unsupported_year:{THIS_YEAR}"]))
+        for word in ("and", "or", "but", "not", "until", "from", "to", "by", "early", "late", "later",
+                     "only", "than", "then", "again", "back", "earlier", "never", "except"):
+            text = f"Worked at Acme Labs {word} in {THIS_YEAR}."
+            self.assertEqual(self.takeaway_verdict(text).takeaway, text)
+        for rest in ("and 2021", "to 2021", "and in 2021", "or since 2021", "\u2013 present", "- 2021"):
+            text = f"Worked at Acme Labs in 2017 {rest}."
+            verdict = self.takeaway_verdict(text)
+            self.assertIn("unsupported_year:2017", verdict.validation_errors, text)
+            self.assertIn(text.rstrip("."), verdict.takeaway)
+
+    def takeaway_verdict(self, text: str):
+        return self.run_live(reply(verdict_json(takeaway=text)))[0]
+
+    def test_this_year_needs_proof_like_any_other(self) -> None:
+        for changes in ({"takeaway": f"Ran Acme Labs from 2021 to {THIS_YEAR}."}, {"badge": f"Acme founder until {THIS_YEAR}"}):
+            verdict, _ = self.run_live(reply(verdict_json(**changes)))
+            self.assertEqual(verdict.validation_errors, [f"unsupported_year:{THIS_YEAR}"], changes)
+
+    def test_filing_may_be_dated_by_when_it_was_viewed(self) -> None:
+        url = "https://www.fec.gov/data/receipts/?contributor_name=Jo+Doe"
+        fec = {"contributor": "Jo Doe", "sample_total_usd": 2750.0, "latest_date": "2024-05-01", "url": url}
+        for date, errors in ((f"viewed {THIS_YEAR}", []), (THIS_YEAR, []), ("2017", ["unsupported_year:2017"])):
+            receipt = {"title": "FEC", "url": url, "date": date, "detail": "Donations"}
+            answer = verdict_json(takeaway="Gave $2,750 to Acme Labs PAC (2024).", receipts=[receipt])
+            with patch.dict(REGISTRIES, {"sources": {"openfec": {"status": "hit", "data": fec}}}):
+                self.assertEqual(self.run_live(reply(answer))[0].validation_errors, errors, date)
+
+    def test_this_year_is_kept_when_the_source_gives_it(self) -> None:
+        quote = f"In {THIS_YEAR}, Acme Labs hired Doe as a paid adviser to its board"
+        text = f"Paid adviser to Acme Labs (as of {THIS_YEAR})."
+        verdict, _ = self.run_live(reply(verdict_json(takeaway=text, receipts=[{"title": "x", "url": WIKI, "quote": quote}])), pages={WIKI: quote})
+        self.assertEqual((verdict.takeaway, verdict.validation_errors), (text, []))
+
+    def test_longest_sentence_still_fits_with_our_date(self) -> None:
+        text = "Co-founded Acme Labs, which sells lab tests " + "a" * 155 + "."
+        self.assertEqual(len(text), 200)  # The most we ask the model for.
+        verdict, _ = self.run_live(reply(verdict_json(takeaway=text)))
+        self.assertEqual(verdict.validation_errors, [])
+
+    def test_model_is_told_to_say_when_a_tie_ended(self) -> None:
+        _, sent = self.run_live(reply(verdict_json()))
+        self.assertIn("If the tie is over, say so", sent[0]["messages"][0]["content"])
+        self.assertIn("If the quote or filing gives a year for that tie, include it", sent[0]["messages"][0]["content"])
+
     def test_model_must_give_a_badge_and_an_organization(self) -> None:
         _, sent = self.run_live(reply(verdict_json()))
         form = next(t["function"] for t in sent[0]["tools"] if t["function"]["name"] == "submit_finding")
@@ -396,7 +485,7 @@ class TestLiveStage2(LiveCase):
     def test_invented_year_is_removed_but_the_proven_tie_is_kept(self) -> None:
         answer = reply(verdict_json(takeaway="Co-founded Acme Labs in 2017, which sells lab tests."))
         verdict, _ = self.run_live(answer, pages={WIKI: WIKI_TEXT + " Doe moved house in 2017."})
-        self.assertEqual(verdict.takeaway, f"Co-founded Acme Labs, which sells lab tests (as of {THIS_YEAR}).")
+        self.assertEqual(verdict.takeaway, f"Co-founded Acme Labs, which sells lab tests (checked in {THIS_YEAR}).")
         self.assertEqual(verdict.validation_errors, [])
 
     def test_invented_year_that_cannot_be_cut_out_fails_validation(self) -> None:
@@ -405,7 +494,7 @@ class TestLiveStage2(LiveCase):
 
     def test_server_dates_a_takeaway_that_has_no_year(self) -> None:
         verdict, _ = self.run_live(reply(verdict_json(takeaway="Co-founded Acme Labs, which sells lab tests.")))
-        self.assertEqual(verdict.takeaway, f"Co-founded Acme Labs, which sells lab tests (as of {THIS_YEAR}).")
+        self.assertEqual(verdict.takeaway, f"Co-founded Acme Labs, which sells lab tests (checked in {THIS_YEAR}).")
         self.assertEqual(verdict.validation_errors, [])
 
     def test_silent_answer_is_not_dated(self) -> None:
@@ -489,7 +578,7 @@ class TestUnprovenEffects(LiveCase):
             "Works at Acme Labs on research, lobbying, and influencing policy (2021).",
         ):
             verdict = self.takeaway(text)
-            self.assertEqual(verdict.takeaway.split(" (as of")[0].rstrip("."), text.rstrip("."))
+            self.assertEqual(verdict.takeaway.split(" (checked in")[0].rstrip("."), text.rstrip("."))
             self.assertIn("unproven_effect:takeaway", verdict.validation_errors, text)
 
     def test_nothing_is_cut_if_the_year_left_is_invented(self) -> None:
