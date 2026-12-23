@@ -387,14 +387,17 @@ class TestSenateLdaAmounts(unittest.TestCase):
             self.assertEqual(errors(bad), ["unproven_effect:takeaway"], bad)
         for ok in ("Co-founder of Influence Media (2019–present).", "Paid influencer for Acme in 2025.",
                    "Owns a body shaping brand (2025).", "Co-founded Acme (2021), an influence marketing agency.",
-                   "Registered under the foreign influence law FARA (2021)."):
+                   "Registered under the foreign influence law FARA (2021).",
+                   "Former Shape magazine editor who opposes soda laws (2021).", "Acme was shaped by the drug law (2021)."):
             self.assertEqual(errors(ok), [], ok)
 
         fine = "Fellow at Acme (2025)."
         for badge in ("Influences Congress", "Shaping drug policy", "Policy Influence", "Influence on Congress",
                       "Influence Peddler", "Sway over Congress", "INFLUENCES CONGRESS", "Shapes U.S. policy"):
             self.assertEqual(errors(fine, badge=badge), ["unproven_effect:badge"], badge)
-        self.assertEqual(errors("Co-founded Influence Media (2019).", badge="Influence Media co-founder"), [])
+        for name in ("Influence Media", "Viral Influence", "Under the Influence", "Influence & Co"):
+            self.assertEqual(errors(f"Founded {name} (2019).", badge=f"{name} CEO"), [], name)
+        self.assertEqual(errors("Founded Influence Media (2019).", badge="Influence over Congress"), ["unproven_effect:badge"])
         self.assertEqual(errors(fine, title="Acme swayed Congress"), ["unproven_effect:receipt[0].title"])
         # A web receipt's detail is a proven quote, so the words are the page's and not ours.
         self.assertEqual(errors(fine, detail="Acme swayed votes."), ["unproven_effect:receipt[0].detail"])

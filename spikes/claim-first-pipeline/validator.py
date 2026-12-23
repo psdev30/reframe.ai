@@ -61,10 +61,10 @@ BANNED_PHRASE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 _EFFECT_CLAIM_RE = re.compile(
     r"\b(?!influence\s+marketing\b|(?<=foreign\s)influence\s+(?:law|transparency|registration)\b)"
     r"(?:influence|sway|(?:Influence|Sway)(?=\s+(?:on|over|in|of)\b)|[Ii]nfluenc(?:es|ed|ing)|[Ss]way(?:s|ed|ing)"
-    r"|[Ss]hap(?:e|es|ed|ing)\s+(?:(?!(?:and|or|for|with|at)\b)(?:[Uu]\.[Ss]\.|[\w-]+)\s+){0,5}"
+    r"|(?:shape|[Ss]hap(?:es|ed|ing))\s+(?:(?!(?:and|or|for|with|at|by)\b)(?:[Uu]\.[Ss]\.|[\w-]+)\s+){0,5}"
     r"(?:policy|policies|legislation|laws?|regulations?|opinions?|debates?))\b"
 )
-_CAPITALIZED_NAME_RE = re.compile(r"\b(?:Influence|Sway)\s+[A-Z]\w+")
+_INFLUENCE_NAME_RE = re.compile(r"\b(?:Influence|Sway)\b(?!\s+(?:on|over|in|of)\b)")
 
 BANNED_DOMAINS: set[str] = {
     "reddit.com",
@@ -122,10 +122,9 @@ def breaks_wording_rules(text: str) -> bool:
 
 
 def _badge_claims_effect(badge: str, takeaway: str) -> bool:
-    """Badges are capitalized, so only names that the takeaway also gives are taken as names."""
-    for name in _CAPITALIZED_NAME_RE.findall(badge):
-        if name in takeaway:
-            badge = badge.replace(name, "")
+    """Badges are capitalized, so "Influence" counts as a name only if the takeaway has that name too."""
+    if _INFLUENCE_NAME_RE.search(takeaway):
+        badge = _INFLUENCE_NAME_RE.sub("", badge)
     return claims_effect(badge.lower())
 
 
