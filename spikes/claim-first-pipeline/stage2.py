@@ -30,7 +30,7 @@ from research import (
     unsupported_years,
 )
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, MAX_TAKEAWAY_CHARS, breaks_wording_rules, claims_effect, validate_verdict
+from validator import MANUAL_TAP_EMPTY_TAKEAWAY, MAX_TAKEAWAY_CHARS, breaks_wording_rules, validate_verdict
 
 __all__ = [
     "run_stage2",
@@ -244,16 +244,18 @@ def _llm_synthesize(
     if not names_organization(takeaway, organization):
         receipts = [r for r in receipts if r.url in filing_urls]  # The quotes prove some other tie.
     for r in receipts:
-        if r.source_type == "web":  # The page's own title, or its address if we may not show that.
-            title = titles.get(r.url, "")
-            r.title = title if title and not breaks_wording_rules(title) else urlsplit(r.url).hostname or "Source"
+        if r.source_type == "web":
+            r.title = _page_title(r.url, titles.get(r.url, ""))
     filings = _word_filings_from_data(receipts, reg_bundle, raw.get("lobbying_topics"))
     level = max(0, min(3, int(raw.get("level", 0))))
     badge = raw.get("badge")
     valid_categories = set(get_args(TieCategory))
     raw_cat = str(raw.get("tie_category", "none") or "none")
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
-    if level > 0 and (own := _own_lobbying_finding(takeaway, receipts, filings, triage, raw.get("lobbying_topics"))):
+    own = _own_lobbying_finding(
+        takeaway, organization, tie_category, receipts, filings, triage, raw.get("lobbying_topics")
+    )
+    if level > 0 and own:
         takeaway, receipts = own
         level, badge, tie_category = 2, "Lobbies Congress", "institutional_lobbying"
     if level > 0:
@@ -284,28 +286,25 @@ def _llm_synthesize(
     return verdict, pages, used
 
 
-# A final clause that only adds an effect, e.g. ", influencing policy", maybe followed by "(2021)".
-# It must hold no other year, clause or turn such as "until": cutting those could make a past tie
-# look current. Anything else is left whole for the validator to block.
-_YEAR = r"(?:19|20)\d{2}\b"
+# A final clause that says nothing but an effect, e.g. ", influencing U.S. drug policy", maybe
+# followed by "(2021)". It must end at the thing influenced: more words could hold the end of a tie.
 _EFFECT_CLAUSE_RE = re.compile(
-    r",\s*(?:(?:and|thereby|thus)\s+)?(?:influenc|shap|sway)ing\b"
-    rf"(?:(?!\b(?:{_YEAR}|(?:but|until|till|before|after|when|while|then|later|once|former|formerly|left|sold|ousted|fired)\b))"
-    r"(?:\bU\.S\.|\.(?=\d)|[^.,;()]))*(?<!\s)"
-    rf"(?=(?:\s*\({_YEAR}\))?\.?\s*$)",
+    r",\s*(?:(?:thereby|thus)\s+)?(?:influenc|shap|sway)ing\s+"
+    r"(?:(?:U\.S\.|\$[\d.]+\w*|[a-z-]+)\s+){0,5}"
+    r"(?:policy|policies|legislation|laws?|regulations?|opinions?|debates?|congress|lawmakers|votes?)\b"
+    r"(?=(?:\s*\((?:19|20)\d{2}\))?\.?\s*$)",
     re.IGNORECASE,
 )
 
 
-def _cut_effect(text: str, organization: str = "") -> str:
-    """Drop a final clause that claims an effect, unless that would drop the organization too."""
-    match = _EFFECT_CLAUSE_RE.search(text)
-    if not match or not claims_effect(match.group(0)):
-        return text
-    cut = text[: match.start()] + text[match.end() :]
-    if names_organization(text, organization) and not names_organization(cut, organization):
-        return text
-    return cut
+def _cut_effect(takeaway: str, organization: str) -> str:
+    """Drop a final clause that claims an effect. The validator blocks the ones we leave.
+
+    The rest must still name the organization and give a year. Without its own year it would be
+    dated today, and a tie that the clause placed in the past would look current.
+    """
+    cut = _EFFECT_CLAUSE_RE.sub("", takeaway)
+    return cut if names_organization(cut, organization) and re.search(r"\b(?:19|20)\d{2}\b", cut) else takeaway
 
 
 def _word_filings_from_data(
@@ -320,12 +319,14 @@ def _word_filings_from_data(
             r.date = str((match.get("years") or [r.date])[0])
             r.detail = _lda_detail(match, _fitting_topics(match, picked_topics))
         elif r.source_type != "web":  # A web receipt is a quote, so it stays word for word.
-            r.detail = _cut_effect(r.detail)
+            r.detail = _EFFECT_CLAUSE_RE.sub("", r.detail)
     return {r.url: by_url[r.url] for r in receipts if r.url in by_url}
 
 
 def _own_lobbying_finding(
     takeaway: str,
+    organization: str,
+    tie_category: str,
     receipts: list[Receipt],
     filings: dict[str, dict[str, Any]],
     triage: Stage1TriageOutput,
@@ -334,20 +335,26 @@ def _own_lobbying_finding(
     """The sentence and receipts to use when the creator is the org that filed, or None.
 
     The model's sentence stays if it is about something else: it cites another org's filing, or a
-    web page and does not mention lobbying.
+    web page for a tie with another org or one that has nothing to do with lobbying.
     """
     cited = [r for r in receipts if r.url in filings]
     orgs = [filings[r.url].get("query_org") or filings[r.url]["client_name"] for r in cited]
-    names = (triage.handle, triage.display_name)
-    if not cited or not all(any(is_matching_lda_client(org, name) for name in names) for org in orgs):
+
+    def is_creator(org: str) -> bool:
+        return any(is_matching_lda_client(org, name) for name in (triage.handle, triage.display_name))
+
+    if not cited or not all(is_creator(org) for org in orgs):
         return None
-    if len(cited) < len(receipts) and not re.search(r"\blobb(?:ying|ied|ies)\b", takeaway, re.IGNORECASE):
+    about_lobbying = tie_category == "institutional_lobbying" or re.search(
+        r"\b(?:lobb(?:y|ying|ied|ies|yists?)|LDA)\b", takeaway, re.IGNORECASE
+    )
+    if len(cited) < len(receipts) and not (is_creator(organization) and about_lobbying):
         return None
     match = filings[cited[0].url]
     summary, source = _lda_summary({**match, "client_name": orgs[0]}), f" (Senate LDA, {cited[0].date})."
     topics = _fitting_topics(match, picked_topics)
     for shown in (topics, topics[:1], topics[1:]):
-        sentence = f"{summary}{_topic_phrase(shown, match)}{source}"
+        sentence = f"{summary}{_topic_phrase(shown)}{source}"
         if len(sentence) <= MAX_TAKEAWAY_CHARS:
             return sentence, cited
     return summary + source, cited
@@ -360,13 +367,18 @@ def _fitting_topics(match: dict[str, Any], picked: Any) -> list[str]:
     return list(dict.fromkeys(listed[name] for name in names if name in listed))[:2]
 
 
-def _topic_phrase(shown: list[str], match: dict[str, Any]) -> str:
-    if not shown:
-        return ""
-    names = (", and " if any(" and " in topic for topic in shown) else " and ").join(shown)
-    if len(shown) < len(match["topics"]):
-        return f", on topics including {names}"
-    return f", on the topic{'s' if len(shown) > 1 else ''} of {names}"
+def _topic_phrase(shown: list[str]) -> str:
+    """Always "including": the org's other filings may list more topics than this one."""
+    joined = (", and " if any(" and " in topic for topic in shown) else " and ").join(shown)
+    return f", on topics including {joined}" if shown else ""
+
+
+def _page_title(url: str, title: str) -> str:
+    """The page's own title, or its address, whichever we may show."""
+    for text in (title.strip()[:120], urlsplit(url).hostname or ""):
+        if text and not breaks_wording_rules(text):
+            return text
+    return "Web page"
 
 
 def _lda_summary(match: dict[str, Any]) -> str:

@@ -78,7 +78,7 @@ FINDING_TOOL: dict[str, Any] = {
     },
 }
 
-_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+_LINK_RE = re.compile(r"\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)")
 _FOOTNOTE_RE = re.compile(r"\\?\[(?:\d+|[a-z])\\?\]")
 _ORG_EXTRAS_RE = re.compile(r"^the | (?:inc|llc|ltd|corp|co)$")
 _GAP_RE = re.compile(r"\u2026|\.{3}")
