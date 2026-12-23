@@ -83,5 +83,5 @@ Never output:
 - **Gossip / hedging:** `allegedly`, `rumored`, `people say`, `critics claim`, `reportedly linked`, `accused of`
 - **Bureaucratic filler:** `may have a material connection`, `potential affiliation`, `could be influenced by`
 - **Misread lobbying filings:** `lobbying payments`, `payments to Congress` / `to the Senate` (lobbying money goes to staff and firms; say `reported $X in lobbying expenses for Q4 2025`, using one amount from the linked filing, never a sum)
-- **Unproven effects:** `influencing`, `shaping policy`, `swaying` (a filing shows money spent, not what it achieved). Word-for-word quotes from a source are exempt.
+- **Unproven effects:** `influencing`, `shaping policy`, `swaying` (a filing shows money spent, not what it achieved). Word-for-word quotes from a web page are exempt.
 - **False clearance:** `clean`, `unbiased`, `independent`, `no conflicts`, `trustworthy`

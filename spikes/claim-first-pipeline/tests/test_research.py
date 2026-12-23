@@ -144,6 +144,8 @@ KEYS = {"GROQ_API_KEY": "groq-key", "GEMINI_API_KEY": "gemini-key", "EXA_API_KEY
 
 
 class LiveCase(unittest.TestCase):
+    page_title = "t"
+
     def run_live(self, replies: list, pages: dict | None = None, keys: dict = KEYS, **triage_changes):
         """Run Stage 2 with scripted model replies. An exception in the list is raised instead."""
         self.asked, self.searched = [], []
@@ -153,7 +155,7 @@ class LiveCase(unittest.TestCase):
         def fake_post(endpoint, payload, headers, **kwargs):
             if "exa.ai" in endpoint:
                 self.searched.append(payload)
-                return {"results": [{"title": "t", "url": u, "highlights": [t]} for u, t in pages.items()]}
+                return {"results": [{"title": self.page_title, "url": u, "highlights": [t]} for u, t in pages.items()]}
             self.asked.append((endpoint, json.loads(json.dumps(payload))))
             answer = replies.pop(0)
             if isinstance(answer, Exception):
@@ -289,8 +291,8 @@ class TestUnprovenEffects(LiveCase):
         """A live lookup where the registries hold one Senate filing, cited unless told otherwise."""
         cited = [{"title": "x", "url": self.URL, "date": "2019", "detail": "Shows its influence on policy."}]
         answer = verdict_json(
-            level=2, organization="PhRMA", badge="Pharma lobby", takeaway=takeaway,
-            tie_category="institutional_lobbying", receipts=cited if receipts is None else receipts,
+            level=3, organization="PhRMA", badge="Pharma lobby", takeaway=takeaway,
+            tie_category="ownership_equity", receipts=cited if receipts is None else receipts,
         )
         with patch.dict(REGISTRIES, {"sources": {"senate_lda": {"status": "hit", "data": [self.FILING]}}}):
             return self.run_live(reply(answer), pages={WIKI: page}, handle=handle, display_name=handle)[0]
@@ -299,27 +301,58 @@ class TestUnprovenEffects(LiveCase):
         _, sent = self.run_live(reply(verdict_json()))
         self.assertIn("not effects", sent[0]["messages"][0]["content"])
 
+    def takeaway(self, text: str, **changes):
+        return self.run_live(reply(verdict_json(takeaway=text, **changes)))[0]
+
     def test_unproven_ending_is_cut_and_the_proven_tie_kept(self) -> None:
-        for ending in (
-            ", influencing healthcare policy.", " influencing $1.5M of policy.", ", thereby shaping policy.",
-            ", showing its role in policy influence.",
+        for text in (
+            "Co-founded Acme Labs (2021), influencing healthcare policy.",
+            "Co-founded Acme Labs (2021), influencing $1.5M of U.S. drug policy.",
+            "Co-founded Acme Labs (2021), thereby shaping policy.",
+            "Co-founded Acme Labs, influencing policy (2021).",
+            "Co-founded Acme Labs, influencing U.S. drug policy (2021).",
         ):
-            verdict, _ = self.run_live(reply(verdict_json(takeaway=f"Co-founded Acme Labs (2021){ending}")))
-            self.assertEqual(verdict.takeaway, "Co-founded Acme Labs (2021).")
-            self.assertEqual((verdict.level, verdict.validation_errors), (3, []))
+            verdict = self.takeaway(text)
+            self.assertEqual((verdict.takeaway, verdict.validation_errors), ("Co-founded Acme Labs (2021).", []), text)
 
-    def test_what_follows_the_unproven_words_stays_readable(self) -> None:
-        verdict, _ = self.run_live(reply(verdict_json(takeaway="Co-founded Acme Labs, influencing policy (2021).")))
-        self.assertEqual(verdict.takeaway, "Co-founded Acme Labs (2021).")
+    def test_ending_that_says_more_than_an_effect_is_never_cut(self) -> None:
+        """Cutting these would turn a past tie into a current one, or break the sentence."""
+        for text in (
+            "Paid by Acme Labs, influencing policy from 2015 to 2018.",
+            "Paid by Acme Labs, influencing policy until 2021.",
+            "Co-founded Acme Labs (2021), shaping drug policy but later ousted.",
+            "Co-founded Acme Labs (2021), influencing policy, and sold it.",
+            "Co-founded Acme Labs (2021), influencing policy at Pfizer Inc. and other firms.",
+            "Co-founded Acme Labs, influencing FDA (Food and Drug Administration) policy in 2021.",
+            "Co-founded Acme Labs (2021, influencing policy).",
+            "Co-founded Acme Labs, which focuses on influencing health policy (2021).",
+            "Fellow influencing drug policy at Acme Labs (2021).",
+            "Fellow (2021), influencing drug policy at Acme Labs.",
+        ):
+            verdict = self.takeaway(text)
+            self.assertEqual(verdict.takeaway.split(" (as of")[0].rstrip("."), text.rstrip("."))
+            self.assertIn("unproven_effect:takeaway", verdict.validation_errors, text)
 
-    def test_year_cut_with_the_ending_is_replaced(self) -> None:
-        verdict, _ = self.run_live(reply(verdict_json(takeaway="Co-founded Acme Labs, shaping policy since 2021.")))
-        self.assertEqual(verdict.takeaway, f"Co-founded Acme Labs (as of {THIS_YEAR}).")
-        self.assertEqual(verdict.validation_errors, [])
+    def test_true_words_after_a_comma_are_kept(self) -> None:
+        for text in (
+            "Co-founded Acme Labs, shaping its first products, but left in 2021.",
+            "Listed by Acme Labs, showing $18,400 in fees (2021).",
+        ):
+            verdict = self.takeaway(text)
+            self.assertEqual((verdict.takeaway, verdict.validation_errors), (text, []))
 
-    def test_organization_named_only_in_the_cut_words_does_not_count(self) -> None:
-        verdict, _ = self.run_live(reply(verdict_json(takeaway="Doctor (2021), influencing policy at Acme Labs.")))
-        self.assertEqual(verdict.level, 0)
+    def test_web_receipt_title_comes_from_the_page_and_not_the_model(self) -> None:
+        for page_title, shown in (("Jo Doe - Wikipedia", "Jo Doe - Wikipedia"), ("Is Jo Doe corrupt?", "en.wikipedia.org"),
+                                  ("How Acme influences Congress", "en.wikipedia.org"), ("", "en.wikipedia.org")):
+            self.page_title = page_title
+            fake = [{"title": "Acme money swayed Congress", "url": WIKI, "quote": QUOTE}]
+            verdict = self.takeaway("Co-founded Acme Labs (2021).", receipts=fake)
+            self.assertEqual((verdict.receipts[0].title, verdict.validation_errors), (shown, []))
+
+    def test_link_target_hidden_in_a_quote_is_not_shown(self) -> None:
+        quote = "In 2021, Doe co-founded [Acme Labs](which swayed Congress), a membership-based diagnostic health platform"
+        verdict = self.takeaway("Co-founded Acme Labs (2021).", receipts=[{"title": "x", "url": WIKI, "quote": quote}])
+        self.assertEqual(verdict.receipts[0].detail, "In 2021, Doe co-founded Acme Labs, a membership-based diagnostic health platform")
 
     def test_unproven_effect_that_cannot_be_cut_out_fails_validation(self) -> None:
         verdict, _ = self.run_live(reply(verdict_json(takeaway="Has a role in influencing policy at Acme Labs (2021).")))
@@ -328,7 +361,7 @@ class TestUnprovenEffects(LiveCase):
 
     def test_filers_own_sentence_comes_from_the_filing(self) -> None:
         verdict = self.lobby("PhRMA spent $9,999,999 in Q4 2019, influencing healthcare policy.", handle="phrma")
-        self.assertEqual(verdict.badge, "Lobbies Congress")
+        self.assertEqual((verdict.badge, verdict.level, verdict.tie_category), ("Lobbies Congress", 2, "institutional_lobbying"))
         self.assertEqual(verdict.takeaway, f"PhRMA {self.SUMMARY} (Senate LDA, 2025).")
         receipt = verdict.receipts[0]
         self.assertEqual(
@@ -352,6 +385,26 @@ class TestUnprovenEffects(LiveCase):
         self.assertEqual(verdict.takeaway, "PhRMA sued the agency over drug prices (2023).")
         self.assertEqual([r.detail for r in verdict.receipts], [quote, f"PHRMA {self.SUMMARY}."])
         self.assertEqual(verdict.validation_errors, [])
+
+    def test_filers_lobbying_sentence_comes_from_the_filing_even_beside_a_web_page(self) -> None:
+        quote = "PhRMA sued the agency in 2023 over how drug prices are set"
+        verdict = self.lobby(
+            "PhRMA reported $80K in lobbying expenses for Q4 2025.", handle="phrma", page=quote,
+            receipts=[{"title": "News", "url": WIKI, "quote": quote}, {"title": "x", "url": self.URL}],
+        )
+        self.assertEqual(verdict.takeaway, f"PhRMA {self.SUMMARY} (Senate LDA, 2025).")
+        self.assertEqual([r.url for r in verdict.receipts], [self.URL])
+        self.assertEqual((verdict.level, verdict.validation_errors), (2, []))
+
+    def test_order_of_cited_filings_does_not_matter(self) -> None:
+        other = {**self.FILING, "query_org": "Comcast", "client_name": "COMCAST", "filing_document_url": "https://lda.gov/other/"}
+        cited = [{"title": "x", "url": self.URL}, {"title": "x", "url": other["filing_document_url"]}]
+        text = "PhRMA is owned by Comcast (2025)."
+        for receipts in (cited, cited[::-1]):
+            answer = verdict_json(organization="Comcast", takeaway=text, receipts=receipts)
+            with patch.dict(REGISTRIES, {"sources": {"senate_lda": {"status": "hit", "data": [self.FILING, other]}}}):
+                verdict, _ = self.run_live(reply(answer), handle="phrma", display_name="phrma")
+            self.assertEqual((verdict.takeaway, verdict.validation_errors), (text, []))
 
     def test_model_cannot_pass_off_its_own_words_as_a_quote(self) -> None:
         url = "https://www.fec.gov/data/x"

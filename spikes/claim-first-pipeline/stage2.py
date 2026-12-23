@@ -17,6 +17,7 @@ import json
 import re
 import time
 from typing import Any, Literal, get_args
+from urllib.parse import urlsplit
 
 import web_search
 from llm import DEFAULT_MODELS, LLMProvider, chat_with_tools, has_key
@@ -29,7 +30,7 @@ from research import (
     unsupported_years,
 )
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
+from validator import MANUAL_TAP_EMPTY_TAKEAWAY, breaks_wording_rules, claims_effect, validate_verdict
 
 __all__ = [
     "run_stage2",
@@ -132,8 +133,11 @@ def _research_with_backup(
     system_prompt: str,
     user_prompt: str,
     wait_for_quota: bool,
-) -> tuple[dict[str, Any], dict[str, str], str]:
-    """Research with the first provider, then start over with the next if it fails."""
+) -> tuple[dict[str, Any], dict[str, str], dict[str, str], str]:
+    """Research with the first provider, then start over with the next if it fails.
+
+    Returns the finding, the text and the titles of the pages by URL, and the provider that answered.
+    """
     done: dict[str, list[dict[str, str]]] = {}
 
     def search(query: str) -> list[dict[str, str]]:
@@ -152,7 +156,9 @@ def _research_with_backup(
             return chat_with_tools(provider, chosen, messages, tools, wait_for_quota)
 
         try:
-            return *run_research(ask, search, system_prompt, user_prompt), provider
+            raw, pages = run_research(ask, search, system_prompt, user_prompt)
+            titles = {result["url"]: result["title"] for results in done.values() for result in results}
+            return raw, pages, titles, provider
         except (RuntimeError, OSError, ValueError, KeyError) as exc:
             error = exc
     raise error
@@ -229,23 +235,28 @@ def _llm_synthesize(
         "When your research is done, answer with submit_finding."
     )
 
-    raw, pages, used = _research_with_backup(provider, model, system_rules, user_prompt, wait_for_quota)
+    raw, pages, titles, used = _research_with_backup(provider, model, system_rules, user_prompt, wait_for_quota)
     organization = str(raw.get("organization") or "")
-    takeaway = _EFFECT_CLAUSE_RE.sub("", str(raw.get("takeaway") or ""))
+    takeaway = _cut_effect(str(raw.get("takeaway") or ""), organization)
     filing_urls = _filing_urls(reg_bundle)
     receipts = check_receipts(raw.get("receipts") or [], pages, filing_urls, organization)
     if not names_organization(takeaway, organization):
         receipts = [r for r in receipts if r.url in filing_urls]  # The quotes prove some other tie.
+    for r in receipts:
+        if r.source_type == "web":  # The page's own title, or its address if we may not show that.
+            title = titles.get(r.url, "")
+            r.title = title if title and not breaks_wording_rules(title) else urlsplit(r.url).hostname or "Source"
+    filings = _word_filings_from_data(receipts, reg_bundle)
     level = max(0, min(3, int(raw.get("level", 0))))
     badge = raw.get("badge")
-    own_filing = _word_filings_from_data(receipts, triage, reg_bundle)
-    if level > 0 and own_filing:
-        badge, takeaway = "Lobbies Congress", own_filing
-    if level > 0:
-        takeaway = fix_dates(takeaway, _date_evidence(receipts, reg_bundle))
     valid_categories = set(get_args(TieCategory))
     raw_cat = str(raw.get("tie_category", "none") or "none")
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
+    if level > 0 and (own := _own_lobbying_finding(takeaway, receipts, filings, triage)):
+        takeaway, receipts = own
+        level, badge, tie_category = 2, "Lobbies Congress", "institutional_lobbying"
+    if level > 0:
+        takeaway = fix_dates(takeaway, _date_evidence(receipts, reg_bundle))
     verdict = Stage2Verdict(
         level=level,
         badge=badge,
@@ -272,25 +283,32 @@ def _llm_synthesize(
     return verdict, pages, used
 
 
-# A trailing clause that adds an effect the sources do not show, e.g. ", influencing policy".
-# Without a comma, only "influencing"/"swaying" are cut, and never right after a word that needs them.
+# A final clause that only adds an effect, e.g. ", influencing policy", maybe followed by "(2021)".
+# It must hold no other year, clause or turn such as "until": cutting those could make a past tie
+# look current. Anything else is left whole for the validator to block.
+_YEAR = r"(?:19|20)\d{2}\b"
 _EFFECT_CLAUSE_RE = re.compile(
-    r"(?:,\s*(?:(?:and|thereby|thus)\s+)?"
-    r"(?:influenc|shap|sway|affect|impact|reflect|show|demonstrat|highlight|indicat|underscor)ing"
-    r"|(?<!\bin)(?<!\bof)(?<!\bat)(?<!\bby)(?<!\bfor)(?<!\band)\s+(?:influenc|sway)ing)"
-    r"\b(?:[^.;(]|\.(?=\d))*(?<!\s)",
+    r",\s*(?:(?:and|thereby|thus)\s+)?(?:influenc|shap|sway)ing\b"
+    rf"(?:(?!\b(?:{_YEAR}|(?:but|until|till|before|after|when|while|then|later|once|former|formerly|left|sold|ousted|fired)\b))"
+    r"(?:\bU\.S\.|\.(?=\d)|[^.,;()]))*(?<!\s)"
+    rf"(?=(?:\s*\({_YEAR}\))?\.?\s*$)",
     re.IGNORECASE,
 )
 
 
-def _word_filings_from_data(
-    receipts: list[Receipt], triage: Stage1TriageOutput, reg_bundle: dict[str, Any]
-) -> str | None:
-    """Reword cited Senate filings from the registry data, and cut effects from other filings.
+def _cut_effect(text: str, organization: str = "") -> str:
+    """Drop a final clause that claims an effect, unless that would drop the organization too."""
+    match = _EFFECT_CLAUSE_RE.search(text)
+    if not match or not claims_effect(match.group(0)):
+        return text
+    cut = text[: match.start()] + text[match.end() :]
+    if names_organization(text, organization) and not names_organization(cut, organization):
+        return text
+    return cut
 
-    Returns the takeaway to use when the creator is the org that filed and nothing else is cited.
-    Otherwise the model's sentence may carry another tie, such as a person's job at that org.
-    """
+
+def _word_filings_from_data(receipts: list[Receipt], reg_bundle: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Reword cited Senate filings from the registry data. Returns that data by URL."""
     lda = (reg_bundle.get("sources", {}).get("senate_lda") or {}).get("data") or []
     by_url = {m["filing_document_url"]: m for m in lda if m.get("filing_document_url")}
     for r in receipts:
@@ -299,15 +317,27 @@ def _word_filings_from_data(
             r.date = str((match.get("years") or [r.date])[0])
             r.detail = f"{_lda_summary(match)}."
         elif r.source_type != "web":  # A web receipt is a quote, so it stays word for word.
-            r.detail = _EFFECT_CLAUSE_RE.sub("", r.detail)
+            r.detail = _cut_effect(r.detail)
+    return {r.url: by_url[r.url] for r in receipts if r.url in by_url}
 
-    if not receipts or any(r.url not in by_url for r in receipts):
+
+def _own_lobbying_finding(
+    takeaway: str, receipts: list[Receipt], filings: dict[str, dict[str, Any]], triage: Stage1TriageOutput
+) -> tuple[str, list[Receipt]] | None:
+    """The sentence and receipts to use when the creator is the org that filed, or None.
+
+    The model's sentence stays if it is about something else: it cites another org's filing, or a
+    web page and does not mention lobbying.
+    """
+    cited = [r for r in receipts if r.url in filings]
+    orgs = [filings[r.url].get("query_org") or filings[r.url]["client_name"] for r in cited]
+    names = (triage.handle, triage.display_name)
+    if not cited or not all(any(is_matching_lda_client(org, name) for name in names) for org in orgs):
         return None
-    match = by_url[receipts[0].url]
-    org = match.get("query_org") or match["client_name"]
-    if not any(is_matching_lda_client(org, name) for name in (triage.handle, triage.display_name)):
+    if len(cited) < len(receipts) and not re.search(r"\blobb(?:ying|ied|ies)\b", takeaway, re.IGNORECASE):
         return None
-    return f"{_lda_summary({**match, 'client_name': org})} (Senate LDA, {receipts[0].date})."
+    summary = _lda_summary({**filings[cited[0].url], "client_name": orgs[0]})
+    return f"{summary} (Senate LDA, {cited[0].date}).", cited
 
 
 def _lda_summary(match: dict[str, Any]) -> str:
