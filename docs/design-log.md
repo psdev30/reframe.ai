@@ -266,7 +266,7 @@ All tests passed on Linux. On the owner's Mac, the app would not build or start:
 
 Then a real lookup ran out of its free allowance. The app would have shown that as "Nothing documented found", which is false when the lookup never finished. It now says the lookup did not finish.
 **Lesson:** a failure must not look like a result. And "tested" means on the machine it is for.
-**Fixed in both apps:** the shared engine now decides whether a lookup failed, and each app only shows the message. The Android panel has not been seen on a screen yet.
+**Fixed in both apps:** the shared engine now decides whether a lookup failed, and each app only shows the message. Checked on the Android emulator over real Instagram with the lookup server off: the new message showed, without the "No record" tag.
 **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
 ---
