@@ -830,6 +830,55 @@ class TestQuota(unittest.TestCase):
                 llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
             sleep.assert_not_called()
 
+    def post(self, *replies, wait_for_quota: bool = False):
+        """Send one request. Each reply is a dict, or a status code and body for an error."""
+        self.sent, waiting = [], list(replies)
+
+        def server(req, timeout):
+            self.sent.append(req.data)
+            answer = waiting.pop(0)
+            if isinstance(answer, dict):
+                return io.BytesIO(json.dumps(answer).encode())
+            raise urllib.error.HTTPError(req.full_url, answer[0], "error", {}, io.BytesIO(answer[1].encode()))
+
+        with patch.object(llm.urllib.request, "urlopen", server), patch.object(llm.time, "sleep") as self.sleep:
+            return llm.post_json_with_retry("https://x.test", {"a": 1}, {}, wait_for_quota=wait_for_quota)
+
+    # What Groq sends when it cannot read the model's own reply. Shortened from a real answer.
+    UNREADABLE = (400, json.dumps({"error": {
+        "message": "Parsing failed. The model generated output that could not be parsed.",
+        "type": "invalid_request_error", "code": "output_parse_failed", "failed_generation": "We have a result " + "x" * 600,
+    }}))
+
+    def test_unreadable_reply_is_asked_for_again_at_once(self) -> None:
+        for wait_for_quota in (False, True):
+            self.assertEqual(self.post(self.UNREADABLE, {"ok": 1}, wait_for_quota=wait_for_quota), {"ok": 1})
+            self.assertEqual(self.sent, [b'{"a": 1}'] * 2)
+            self.sleep.assert_not_called()
+
+    def test_unreadable_reply_is_asked_for_again_only_once(self) -> None:
+        for wait_for_quota in (False, True):
+            with self.assertRaisesRegex(RuntimeError, "output_parse_failed"):
+                self.post(self.UNREADABLE, self.UNREADABLE, {"ok": 1}, wait_for_quota=wait_for_quota)
+            self.assertEqual(len(self.sent), 2)
+
+    def test_rate_limit_on_the_second_try_still_counts_as_quota(self) -> None:
+        with self.assertRaises(llm.QuotaError):
+            self.post(self.UNREADABLE, (429, "{}"), {"ok": 1})
+        self.assertEqual(len(self.sent), 2)
+
+    def test_rate_limit_with_a_strange_body_still_counts_as_quota(self) -> None:
+        with self.assertRaises(llm.QuotaError):
+            self.post((429, "[" * 200_000))
+
+    def test_other_errors_are_not_asked_again(self) -> None:
+        bodies = ('{"error": {"message": "See \'failed_generation\'"}}', '[{"error": {"message": "bad key"}}]', '{"error": "failed_generation"}',
+                  "not json", "", "null")
+        for status, body in [(400, body) for body in bodies] + [(500, self.UNREADABLE[1])]:
+            with self.assertRaises(RuntimeError):
+                self.post((status, body), {"ok": 1})
+            self.assertEqual(len(self.sent), 1, body)
+
     def test_used_up_credit_counts_as_quota(self) -> None:
         def broke(req, timeout):
             raise urllib.error.HTTPError(req.full_url, 402, "credits", {}, io.BytesIO(b"{}"))

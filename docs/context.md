@@ -78,6 +78,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 ### Known problems
 
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
+- **Groq sometimes cannot read the model's own reply** and returns an error (`output_parse_failed`). That request is now sent once more, at once. If the second try fails too, the lookup is lost.
 - **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.
 - **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
 - **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).
