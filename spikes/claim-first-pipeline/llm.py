@@ -125,6 +125,18 @@ class QuotaError(RuntimeError):
     """The provider refused because our allowance is used up for now."""
 
 
+def _is_unreadable_reply(status: int, body: str) -> bool:
+    """True if the provider could not read the model's own reply, which may work the next time.
+
+    Groq then sends HTTP 400 with the reply it could not read in `failed_generation`.
+    """
+    try:
+        error = json.loads(body)["error"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    return status == 400 and isinstance(error, dict) and "failed_generation" in error
+
+
 def post_json_with_retry(
     endpoint: str,
     payload: dict[str, Any],
@@ -134,6 +146,8 @@ def post_json_with_retry(
     wait_for_quota: bool = True,
 ) -> dict[str, Any]:
     """POST JSON with bounded retry/backoff on HTTP 429/503 (respects Retry-After).
+
+    A reply from the model that the provider could not read is asked for once more, without waiting.
 
     Pass wait_for_quota=False when someone is waiting: the shortest wait outlasts a Reel.
     """
@@ -145,6 +159,7 @@ def post_json_with_retry(
         **headers,
     }
     last_exc: Exception | None = None
+    asked_again = False
     for attempt in range(len(backoffs) + 1):
         req = urllib.request.Request(
             endpoint,
@@ -156,9 +171,13 @@ def post_json_with_retry(
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:350]
+            answer = exc.read().decode("utf-8", errors="replace")
+            detail = answer[:350]
             error_type = QuotaError if exc.code in {402, 429} else RuntimeError
             last_exc = error_type(f"{label} HTTP {exc.code}: {detail}")
+            if not asked_again and _is_unreadable_reply(exc.code, answer):
+                asked_again = True
+                continue
             if wait_for_quota and exc.code in {429, 503} and attempt < len(backoffs):
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
                 wait_sec = backoffs[attempt]

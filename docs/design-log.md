@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 and D21 are newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
+**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18, D21 and D22 are newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -218,9 +218,17 @@ Results on the 32 held-out Reels:
 - **Tried first:** code wrote a stand-in from the organization, such as "PhRMA tie". It looked safe because it was vague. Review showed it was not: for someone who sued Acme it said "Acme tie", and only the badge shows until the viewer taps. It also replaced long badges before their wording was checked.
 - **Lesson:** a vague label is still a claim. Code cannot tell a tie from a lawsuit, but the model that read the page can.
 - **Cost:** one more model call in those cases, so more time and part of Groq's daily allowance.
-- **Not solved:** Groq sometimes answers with an error because it cannot read the model's reply (`output_parse_failed`). If that happens on the second question, the finding is still lost. It can happen at any step of a lookup.
+- **Not solved here:** Groq sometimes answers with an error because it cannot read the model's reply. See D22.
 - **Evidence:** tests with scripted answers, a separate AI reviewer, and a few Groq lookups of made-up people with web search stubbed out and the first badge removed on purpose. Not tried on Gemini, because the key does not work.
 - **Source:** [PR 11](https://github.com/psdev30/reframe.ai/pull/11).
+
+### D22. Send a request again when Groq cannot read the model's reply
+- **What was missing:** Groq sometimes returns an error because it cannot read what its own model wrote (`output_parse_failed`). One such error lost a whole lookup.
+- **Chose:** send the same request once more, without waiting. The model words its reply differently each time, so a second try can work.
+- **Only for that error:** a rate limit is still not waited out during a live lookup, because the wait outlasts a Reel. Other errors would most likely fail again.
+- **Why only once:** each try costs tokens and time, and someone is watching.
+- **Cost:** a lookup that hits this error takes longer and uses more of the 8,000 tokens a minute.
+- **Evidence:** seen once in about 20 Groq lookups in one day. Tests use a shortened copy of the real error. How often the second try works is not measured.
 
 ---
 
@@ -325,6 +333,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- Groq errors caused by an unreadable reply are retried once, so fewer lookups are lost. The cost is a slower lookup when it happens (D22).
 - The model is asked once more when it leaves out the badge, so fewer true findings are hidden. The cost is an extra model call in those cases (D21).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
 - A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
