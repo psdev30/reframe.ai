@@ -117,6 +117,51 @@
     }
   }
 
+  /**
+   * The audio of every Reel the page has loaded, by its video's blob: address. Logged in, Instagram
+   * loads more than a dozen Reels at once, long before they are watched. 20 seconds of audio is about
+   * 0.3 MB, so 100 of them stay small.
+   */
+  class AudioLibrary {
+    constructor(limit = 100) {
+      this.limit = limit;
+      this.entries = new Map(); // Oldest first.
+      this.onScreen = null; // Never dropped.
+    }
+
+    entry(address) {
+      let entry = this.entries.get(address);
+      if (!entry) {
+        this.entries.set(address, (entry = { track: new AudioTrack(), types: [] }));
+        if (this.entries.size > this.limit) {
+          this.entries.delete([...this.entries.keys()].find((key) => key !== this.onScreen));
+        }
+      }
+      return entry;
+    }
+
+    append(address, bytes) {
+      this.entry(address).track.append(bytes);
+    }
+
+    abort(address) {
+      this.entries.get(address)?.track.abort();
+    }
+
+    /** Remembers what kind of data the video's player asked for. */
+    addType(address, type) {
+      this.entry(address).types.push(String(type).slice(0, 80));
+    }
+
+    get(address) {
+      return this.entries.get(address)?.track;
+    }
+
+    types(address) {
+      return this.entries.get(address)?.types;
+    }
+  }
+
   /** For the results log: how the page delivers a video. Leaves out its address, which can hold tokens. */
   function describeSource({ address, hasObject = false, types = [], track, unreadable }) {
     let kind = hasObject ? "object" : "none";
@@ -127,5 +172,5 @@
     return `${kind}, buffers: [${types.join(" | ")}], audio pieces: ${track ? track.fragments.size : 0}, unreadable: ${unreadable}`;
   }
 
-  globalThis.ReframeAudio = { AudioTrack, MAX_SECONDS, describeSource };
+  globalThis.ReframeAudio = { AudioLibrary, AudioTrack, MAX_SECONDS, describeSource };
 })();

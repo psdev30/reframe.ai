@@ -90,3 +90,18 @@ test("says how a video is delivered, without its address", () => {
   assert.equal(describeSource({ address: "", hasObject: true, unreadable: 1 }), "object, buffers: [], audio pieces: 0, unreadable: 1");
   assert.equal(describeSource({ address: "", unreadable: 0 }), "none, buffers: [], audio pieces: 0, unreadable: 0");
 });
+
+test("keeps the audio of Reels loaded far ahead, and of the one on screen", () => {
+  const { AudioLibrary } = globalThis.ReframeAudio;
+  const loadAhead = (library, count) => {
+    for (let i = 1; i <= count; i++) library.append(`blob:${i}`, Buffer.concat([header(), fragment(0, "a1")]));
+  };
+  const library = new AudioLibrary();
+  loadAhead(library, 40); // Logged in, Instagram loads more than a dozen at once.
+  for (let i = 1; i <= 40; i++) assert.equal(library.get(`blob:${i}`).fragments.size, 1, `Reel ${i}`);
+
+  const small = new AudioLibrary(3);
+  small.onScreen = "blob:1";
+  loadAhead(small, 5);
+  assert.deepEqual([1, 2, 3, 4, 5].filter((i) => small.get(`blob:${i}`)), [1, 4, 5]);
+});

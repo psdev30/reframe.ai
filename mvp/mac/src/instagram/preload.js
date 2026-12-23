@@ -1,32 +1,23 @@
 // Runs beside Instagram's page, out of its reach. It only reads: it never clicks, types or sends
-// anything to Instagram. (A test run's down arrow comes from main.js.)
+// anything to Instagram.
 
 const { contextBridge, ipcRenderer } = require("electron");
-const { AudioTrack, MAX_SECONDS, describeSource } = globalThis.ReframeAudio;
+const { AudioLibrary, MAX_SECONDS, describeSource } = globalThis.ReframeAudio;
 const { problem, readReel } = globalThis.ReframeReader;
 
 const TICK_MS = 250;
 const SPEECH_RATE = 16000; // What the speech model expects.
-const MAX_TRACKS = 12;
 const UNREAD_TICKS = 8; // Two seconds without a Reel is more than a swipe.
 
-const tracks = new Map(); // The video's blob: address -> its audio.
-
-const bufferTypes = new Map(); // The video's blob: address -> the kinds of data its player asked for.
-
-function onPlayerBuffer(address, type) {
-  bufferTypes.set(address, [...(bufferTypes.get(address) || []), String(type).slice(0, 80)]);
-  if (bufferTypes.size > MAX_TRACKS) bufferTypes.delete(bufferTypes.keys().next().value);
-}
+const library = new AudioLibrary();
 
 function onPlayerAudio(address, bytes) {
-  let track = tracks.get(address);
-  if (!track) {
-    tracks.set(address, (track = new AudioTrack()));
-    if (tracks.size > MAX_TRACKS) tracks.delete(tracks.keys().next().value);
-  }
-  if (bytes) track.append(bytes);
-  else track.abort();
+  if (bytes) library.append(address, bytes);
+  else library.abort(address);
+}
+
+function onPlayerBuffer(address, type) {
+  if (address) library.addType(address, type);
 }
 
 /** Runs inside the page: copies the audio Instagram hands to its own player. */
@@ -83,6 +74,7 @@ function tick() {
   if (!same) {
     if (!reel && !current) return;
     current = reel && { id: nextId++, video: reel.video, address: reel.video.src, handle: reel.handle, sentVersion: 0, unreadable: 0 };
+    library.onScreen = current && current.address;
     lastArea = lastSource = "";
     ipcRenderer.send("reel", current && {
       id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: reel.caption, isAd: reel.isAd,
@@ -102,7 +94,7 @@ function tick() {
 
 function sendSource({ video, address, unreadable }) {
   const source = describeSource({
-    address, hasObject: Boolean(video.srcObject), types: bufferTypes.get(address), track: tracks.get(address), unreadable,
+    address, hasObject: Boolean(video.srcObject), types: library.types(address), track: library.get(address), unreadable,
   });
   if (source === lastSource) return;
   lastSource = source;
@@ -111,7 +103,7 @@ function sendSource({ video, address, unreadable }) {
 
 /** Sends the Reel's audio so far as plain samples, whenever there is more of it. */
 async function sendAudio(reel) {
-  const track = tracks.get(reel.address);
+  const track = library.get(reel.address);
   if (decoding || !track || track.version === reel.sentVersion) return;
   const file = track.file();
   if (!file) return;

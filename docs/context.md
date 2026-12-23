@@ -48,11 +48,12 @@ These commits were made on the owner's Mac, oldest first.
 - A lookup sent to the app's server by hand, for a creator outside the test sets, found a company tie with a source in 2.5 seconds. **No badge has appeared from a real Reel yet.**
 - It found three bugs that Linux had hidden: an older `JAVA_HOME`, macOS's own `sha256sum` (which also broke the Android build), and failed lookups shown as "Nothing documented found".
 
-**First logged-in runs** (2026-12-23, same Mac, 9 Reels each, with `--log --scroll 8`):
+**First logged-in runs** (2026-12-23, same Mac, 37 Reels in three runs, with `--log`):
 
-- The signed-in page can be read: all 18 creator names, and one Reel skipped as an ad in each run.
-- Claim checks took 1.3 to 1.8 seconds. One claim was found and looked up live in 3.7 seconds, with nothing documented.
-- **Known bug: no audio from the fifth Reel on.** A second run of 9 Reels showed the same as the first: Reels 1 to 4 had audio, the rest had none, so spoken claims there are missed. Instagram's page opens with four Reels already in it, and we think later ones deliver audio another way. Logged out we cannot get past the fourth, so the log now says how each video arrives.
+- The signed-in page can be read: all 37 creator names, and one Reel skipped as an ad in each run.
+- Claim checks took 1.3 to 1.8 seconds. In the first two runs, one claim was found and looked up live in 3.7 seconds, with nothing documented.
+- **The audio of many Reels was lost, now fixed but not rerun on the Mac.** The app kept the audio of 12 videos, and Instagram appears to load a larger batch ahead when logged in. It now keeps 100 and never drops the one on screen ([PRA-48](https://linear.app/prateekjukalkar/issue/PRA-48)).
+- **Scroll by hand on a real account.** The first two runs scrolled by themselves. That option was removed, because the ban-risk research below assumes nothing is automated.
 
 ### Loose ends in Git
 

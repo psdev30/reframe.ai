@@ -1,23 +1,18 @@
 #!/usr/bin/env bash
 # Builds and opens Reframe for the Mac.
-# Usage: run.sh [--mock] [--log] [--scroll N]
+# Usage: run.sh [--mock] [--log]
 #   --mock      show sample findings instead of looking anything up
 #   --log       save each Reel's handle, steps and times to results.log in the app's data folder
-#   --scroll N  press the down arrow N times (10 at most), 20 seconds apart
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 MOCK=""
-unset REFRAME_LOG REFRAME_SCROLL
+unset REFRAME_LOG
 while (( $# )); do
     case "$1" in
         --mock) MOCK=1 ;;
         --log) export REFRAME_LOG=1 ;;
-        --scroll)
-            [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "--scroll needs a number" >&2; exit 2; }
-            export REFRAME_SCROLL="$2"
-            shift ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
     shift

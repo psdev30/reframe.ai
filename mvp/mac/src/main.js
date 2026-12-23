@@ -20,8 +20,6 @@ const STAYS_IN_APP = /(^|\.)(instagram|facebook)\.com$/; // Facebook is one way 
 const BAR_HEIGHT = 34;
 const BADGE_MARGIN = 16;
 const TAP_AREA_HEIGHT = 48;
-const SCROLL_EVERY_MS = 20000; // Long enough for a check and a lookup.
-const MOST_SCROLLS = 10;
 
 let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
@@ -277,20 +275,6 @@ function startModels() {
   });
 }
 
-/** For a test run: presses the down arrow a few times, slowly. That can only move to the next Reel. */
-function scrollThrough(count) {
-  let left = Math.min(count, MOST_SCROLLS);
-  const timer = setInterval(() => {
-    if (left-- <= 0) {
-      clearInterval(timer);
-      noteSound();
-      return log.note("Scrolling finished");
-    }
-    log.note("Down arrow");
-    for (const type of ["keyDown", "keyUp"]) instagram.webContents.sendInputEvent({ type, keyCode: "Down" });
-  }, SCROLL_EVERY_MS);
-}
-
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => window?.focus());
 app.on("window-all-closed", () => app.quit());
@@ -306,7 +290,6 @@ app.whenReady().then(async () => {
   createWindow();
   connect();
   startModels();
-  if (process.env.REFRAME_SCROLL) scrollThrough(Number(process.env.REFRAME_SCROLL));
   server = await startServer(process.env.REFRAME_SERVER_MODE || "offline");
   setStatus({ server: server.mode || "failed" });
 });

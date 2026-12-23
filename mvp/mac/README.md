@@ -18,7 +18,6 @@ bash mvp/mac/run.sh
 |---|---|
 | `--mock` | Shows sample findings instead of looking anything up |
 | `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, and how the page delivers each video to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech, what a claim was about or a video's address, and it starts over at each launch |
-| `--scroll 8` | For a test run: presses the down arrow 8 times (10 at most), 20 seconds apart |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
 
@@ -51,7 +50,7 @@ src/overlay/          the badge and the evidence panel
 
 **What stays on the Mac:** the audio, the text and the caption. Only the handle, topic, a short claim summary and names mentioned go to the lookup server, exactly as on Android.
 
-**It only reads.** It never clicks, types or sends anything to Instagram. The one exception is `--scroll`, which presses the down arrow to move to the next Reel. Instagram may flag automated scrolling, so use it sparingly on a real account.
+**It only reads.** It never clicks, types or sends anything to Instagram.
 
 ## Test
 
@@ -68,9 +67,8 @@ The tests need no key, no model and no Instagram.
 ## Limits
 
 - **Run on one Mac so far**, an M1 Pro. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
-- **Logged-in pages have had two short tests**, of 9 Reels each. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
+- **Logged-in pages have had three short tests**, of 9 to 19 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
-- **No speech after the fourth Reel, when logged in.** In both runs the app got no audio from the fifth Reel on, so it only had captions to go on. The cause is being looked for.
 - **Reels only.** Videos on the home feed or a profile are ignored.
 - **Ad labels** are matched by their English text, and we have seen only one on the website so far.
 - It starts from a script. There is no app to double-click yet.
