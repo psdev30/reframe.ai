@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first.
+**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. Two open PRs are ahead of `main`: D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), and D18 is in [PR 10](https://github.com/psdev30/reframe.ai/pull/10).
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -183,6 +183,24 @@ Results on the 32 held-out Reels:
 - **Would change it:** results from real phones. None have been tried.
 - **Source:** commit `8c3136d`, [`roadmap.md`](roadmap.md).
 
+### D19. Build a Mac app next to the Android app, on the same engine (PR 9, not merged)
+- **Chose:** a Mac app that opens Instagram's website in its own window and runs the Android app's own engine code.
+- **Why:** phones and emulators were slowing down work on the engine. It is not because people watch Reels on a computer, so D2 still holds.
+- **Instead of:** rewriting the engine for the Mac. Two versions would drift apart.
+- **Cost:** a second app to maintain, which needs Java and is larger than a native one. A change to the shared engine now has to be tested in both. It also relies on Instagram's web page, which can change.
+- **Exception to D17:** the Mac app may use the processor if the graphics chip fails. Checks took about 2 to 4 seconds on a 4-core cloud machine.
+- **Evidence:** run on Linux against real Instagram, logged out. A claim about Costco tariff refunds was detected and sent for lookup, and jokes stayed silent. The lookup used registries only and found nothing.
+- **Not tested:** an actual Mac, a logged-in feed, and a live web lookup from this app.
+- **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
+
+### D20. On the Mac, turn the Reel's audio into text (PR 9, not merged)
+- **Why:** Instagram's website has no closed captions, so the approach in D3 can't work there.
+- **Chose:** convert the audio the page has already downloaded, on the Mac, with the Parakeet speech model. No microphone or screen recording is used.
+- **Instead of:** Moonshine, which is faster (0.15 against 0.4 seconds a phrase), or Whisper base. Parakeet got names right more often on 16 real Reels, and lookups depend on names. This was judged by reading the results, not scored.
+- **Cost:** a second model to download (0.7 GB), and English only.
+- **Possible gain, not used yet:** the site downloads audio ahead of playback, 18 seconds of it almost at once. Reading ahead could bring badges sooner than on Android, where captions arrive only as they are spoken.
+- **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
+
 ---
 
 ## 4. What turned out to be wrong
@@ -286,6 +304,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
 - Filled the gap for commits `8c3136d` to `94b5544`: D15, D16, D17, W6, three experiments, and a corrected section 6.
 - Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7).
 - Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is more silence and a word list that will miss other phrasings (D13). Review caught a serious mistake in the first version (W5). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6).
