@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# macOS may only have shasum.
-command -v sha256sum >/dev/null || sha256sum() { shasum -a 256 "$@"; }
+# The sha256sum that comes with macOS has different options, so use shasum there.
+[[ "$(uname)" != Darwin ]] || sha256sum() { shasum -a 256 "$@"; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"

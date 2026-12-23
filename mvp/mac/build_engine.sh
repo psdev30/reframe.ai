@@ -2,8 +2,8 @@
 # Builds the engine: the Android app's own core, model and server code, plus a small main program.
 set -euo pipefail
 
-# macOS may only have shasum.
-command -v sha256sum >/dev/null || sha256sum() { shasum -a 256 "$@"; }
+# The sha256sum that comes with macOS has different options, so use shasum there.
+[[ "$(uname)" != Darwin ]] || sha256sum() { shasum -a 256 "$@"; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ANDROID_SRC="$SCRIPT_DIR/../android/src/com/reframe/app"
