@@ -15,7 +15,7 @@ Zero-spend evaluation harness validating Reframe's **Claim-First Two-Stage Pipel
 - The quote names the organization, unless the page is the organization's own site. The takeaway names it too.
 - Any year in the takeaway appears in the quote. Invented years are cut out, and the server adds "as of" this year if none is left.
 
-Official filings from the registries need no quote, but their years must match the filing. For Senate lobbying filings, the receipt text comes from the registry data, not the model. If no receipt is left, the result is silence. Not checked: whether the exact role in the badge ("owner", "founder") matches the quote.
+Official filings from the registries need no quote, but their years must match the filing. For Senate lobbying filings, the receipt text comes from the registry data, not the model, and a topic is shown only if the filing lists it. If no receipt is left, the result is silence. Not checked: whether the exact role in the badge ("owner", "founder") matches the quote.
 
 ## Services
 

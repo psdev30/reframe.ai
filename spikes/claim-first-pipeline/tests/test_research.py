@@ -285,12 +285,12 @@ class TestUnprovenEffects(LiveCase):
     }
     SUMMARY = "reported $8.4M in lobbying expenses for Q4 2025"
 
-    def lobby(self, takeaway: str, handle: str = "jane", receipts: list | None = None, page: str = WIKI_TEXT):
+    def lobby(self, takeaway: str, handle: str = "jane", receipts: list | None = None, page: str = WIKI_TEXT, **answer_changes):
         """A live lookup where the registries hold one Senate filing, cited unless told otherwise."""
         cited = [{"title": "x", "url": self.URL, "date": "2019", "detail": "Shows its influence on policy."}]
         answer = verdict_json(
             level=2, organization="PhRMA", badge="Pharma lobby", takeaway=takeaway,
-            tie_category="institutional_lobbying", receipts=cited if receipts is None else receipts,
+            tie_category="institutional_lobbying", receipts=cited if receipts is None else receipts, **answer_changes,
         )
         with patch.dict(REGISTRIES, {"sources": {"senate_lda": {"status": "hit", "data": [self.FILING]}}}):
             return self.run_live(reply(answer), pages={WIKI: page}, handle=handle, display_name=handle)[0]
@@ -336,6 +336,40 @@ class TestUnprovenEffects(LiveCase):
             ("U.S. Senate LDA", "senate_lda", "2025", f"PHRMA {self.SUMMARY}."),
         )
         self.assertEqual(verdict.validation_errors, [])
+
+    def topic_sentence(self, picked: object, listed: list[str], org: str = "PhRMA") -> str:
+        """The takeaway for an org's own filing, given the topics the model picked and the filing lists."""
+        with patch.dict(self.FILING, {"topics": listed, "query_org": org}):
+            verdict = self.lobby(f"{org} lobbies on everything (2025).", handle=org, lobbying_topics=picked)
+        self.assertEqual((verdict.level, verdict.validation_errors), (2, []))
+        self.listed = verdict.receipts[0].detail
+        return verdict.takeaway
+
+    def test_topics_the_model_picks_are_shown_if_the_filing_lists_them(self) -> None:
+        listed = ["Budget/Appropriations", "Health Issues", "Medicare/Medicaid", "Trade"]
+        for picked, shown in (
+            (["Medicare/Medicaid"], ", on topics including Medicare/Medicaid"),
+            (["health issues", "Trade"], ", on topics including Health Issues and Trade"),
+            (["Drug pricing", "Trade"], ", on topics including Trade"),
+            (["Trade", "Health Issues", "Medicare/Medicaid"], ", on topics including Trade and Health Issues"),
+            (["Trade", "Trade"], ", on topics including Trade"),
+            (["Tobacco"], ""), ([], ""), (None, ""), ("Trade", ""),
+        ):
+            self.assertEqual(self.topic_sentence(picked, listed), f"PhRMA {self.SUMMARY}{shown} (Senate LDA, 2025).", picked)
+        self.assertEqual(self.listed, f"PHRMA {self.SUMMARY}. Topics listed: {', '.join(listed)}.")
+
+    def test_topics_never_push_a_proven_finding_over_the_length_limit(self) -> None:
+        listed = ["Financial Institutions/Investments/Securities", "Waste"]
+        org = "National " + "Very Long Name " * 6 + "Association"
+        self.assertTrue(self.topic_sentence(listed, listed, org).endswith("for Q4 2025 (Senate LDA, 2025)."))
+
+    def test_model_is_asked_for_topics_and_shown_the_filings_list(self) -> None:
+        with patch.dict(self.FILING, {"topics": ["Health Issues"]}):
+            self.lobby("PhRMA lobbies (2025).", handle="phrma")
+        sent = self.asked[0][1]
+        self.assertIn('"topics": ["Health Issues"]', sent["messages"][-1]["content"])
+        self.assertIn("lobbying_topics", sent["tools"][1]["function"]["parameters"]["properties"])
+        self.assertIn("lobbying_topics", sent["messages"][0]["content"])
 
     def test_someone_elses_tie_to_the_filer_is_kept(self) -> None:
         verdict = self.lobby("Fellow at PhRMA (2025), influencing drug policy.")

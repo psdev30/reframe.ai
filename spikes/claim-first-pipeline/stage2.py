@@ -29,7 +29,7 @@ from research import (
     unsupported_years,
 )
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
+from validator import MANUAL_TAP_EMPTY_TAKEAWAY, MAX_TAKEAWAY_CHARS, validate_verdict
 
 __all__ = [
     "run_stage2",
@@ -207,7 +207,8 @@ def _llm_synthesize(
         "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
         "6. Senate LDA filings report what an org SPENT on lobbying. The money goes to staff and lobbying firms, "
         "never to the Senate, Congress, or lawmakers. Use badge 'Lobbies Congress'. Say '[Org] reported $X in lobbying expenses "
-        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. Do not say what the lobbying was about; the evidence does not state it.\n"
+        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. `topics` lists what the filing covers. Copy up to 2 that fit the claim, word for word, "
+        "into lobbying_topics, and we add them. Do not say anywhere else what the lobbying was about.\n"
         "7. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
@@ -238,7 +239,7 @@ def _llm_synthesize(
         receipts = [r for r in receipts if r.url in filing_urls]  # The quotes prove some other tie.
     level = max(0, min(3, int(raw.get("level", 0))))
     badge = raw.get("badge")
-    own_filing = _word_filings_from_data(receipts, triage, reg_bundle)
+    own_filing = _word_filings_from_data(receipts, triage, reg_bundle, raw.get("lobbying_topics"))
     if level > 0 and own_filing:
         badge, takeaway = "Lobbies Congress", own_filing
     if level > 0:
@@ -284,12 +285,13 @@ _EFFECT_CLAUSE_RE = re.compile(
 
 
 def _word_filings_from_data(
-    receipts: list[Receipt], triage: Stage1TriageOutput, reg_bundle: dict[str, Any]
+    receipts: list[Receipt], triage: Stage1TriageOutput, reg_bundle: dict[str, Any], picked_topics: Any
 ) -> str | None:
     """Reword cited Senate filings from the registry data, and cut effects from other filings.
 
     Returns the takeaway to use when the creator is the org that filed and nothing else is cited.
     Otherwise the model's sentence may carry another tie, such as a person's job at that org.
+    Topics the model picked are used only if the cited filing lists them.
     """
     lda = (reg_bundle.get("sources", {}).get("senate_lda") or {}).get("data") or []
     by_url = {m["filing_document_url"]: m for m in lda if m.get("filing_document_url")}
@@ -297,7 +299,7 @@ def _word_filings_from_data(
         if match := by_url.get(r.url):
             r.title, r.source_type = "U.S. Senate LDA", "senate_lda"
             r.date = str((match.get("years") or [r.date])[0])
-            r.detail = f"{_lda_summary(match)}."
+            r.detail = _lda_detail(match)
         elif r.source_type != "web":  # A web receipt is a quote, so it stays word for word.
             r.detail = _EFFECT_CLAUSE_RE.sub("", r.detail)
 
@@ -307,7 +309,16 @@ def _word_filings_from_data(
     org = match.get("query_org") or match["client_name"]
     if not any(is_matching_lda_client(org, name) for name in (triage.handle, triage.display_name)):
         return None
-    return f"{_lda_summary({**match, 'client_name': org})} (Senate LDA, {receipts[0].date})."
+    summary, source = _lda_summary({**match, "client_name": org}), f" (Senate LDA, {receipts[0].date})."
+    listed = {topic.lower(): topic for topic in match.get("topics") or []}
+    picked = [str(topic).strip().lower() for topic in picked_topics] if isinstance(picked_topics, list) else []
+    topics = list(dict.fromkeys(listed[topic] for topic in picked if topic in listed))[:2]
+    while topics:
+        sentence = f"{summary}, on topics including {' and '.join(topics)}{source}"
+        if len(sentence) <= MAX_TAKEAWAY_CHARS:
+            return sentence
+        topics.pop()
+    return summary + source
 
 
 def _lda_summary(match: dict[str, Any]) -> str:
@@ -318,6 +329,15 @@ def _lda_summary(match: dict[str, Any]) -> str:
             f"in lobbying expenses for {match['spend_period']}"
         )
     return f"{match['client_name']} is a named client in federal lobbying filings"
+
+
+def _lda_detail(match: dict[str, Any]) -> str:
+    """The receipt text for a Senate filing: the tie, then the topics the filing lists."""
+    topics = match.get("topics") or []
+    if not topics:
+        return f"{_lda_summary(match)}."
+    more = f" and {len(topics) - 6} more" if len(topics) > 6 else ""
+    return f"{_lda_summary(match)}. Topics listed: {', '.join(topics[:6])}{more}."
 
 
 def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) -> Stage2Verdict:
@@ -479,7 +499,7 @@ def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) 
                             source_type="senate_lda",
                             url=l0["filing_document_url"],
                             date=lyr,
-                            detail=f"{_lda_summary(l0)}.",
+                            detail=_lda_detail(l0),
                         )
                     )
                 return Stage2Verdict(
@@ -506,7 +526,7 @@ def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) 
                     source_type="senate_lda",
                     url=m["filing_document_url"],
                     date=yr,
-                    detail=f"{_lda_summary(m)}.",
+                    detail=_lda_detail(m),
                 )
             ],
             tie_category="institutional_lobbying",

@@ -448,6 +448,16 @@ def _lda_name(row: dict[str, Any], role: str) -> str:
     return (row.get(role) or {}).get("name") or ""
 
 
+def _lda_topics(row: dict[str, Any]) -> list[str]:
+    """The official topic areas ticked on a filing, without notes such as "(domestic/foreign)".
+
+    The filing's free text is not used: its items run together, so part of a bill's name could be
+    mistaken for something the org supports.
+    """
+    names = [str(a.get("general_issue_code_display") or "") for a in row.get("lobbying_activities") or []]
+    return list(dict.fromkeys(name for n in names if (name := re.sub(r"\s*\(.*\)$", "", n).strip())))
+
+
 def pick_lda_spend_report(org: str, rows: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Latest quarterly report the org filed about its own lobbying, or None.
 
@@ -513,7 +523,8 @@ def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
     """Query U.S. Senate LDA filings (`lda.gov`) for recent (2024-2025) verified org entities.
 
     `lobbying_spend_usd` is always the figure printed on the filing at
-    `filing_document_url`; it is None when no self-filed report was found.
+    `filing_document_url`; it is None when no self-filed report was found. `topics` are from
+    that same filing.
     """
     t0 = time.perf_counter()
     clean_orgs = [o.strip() for o in org_names if o and len(o.strip()) >= 3][:2]
@@ -557,6 +568,7 @@ def fetch_senate_lda(org_names: list[str]) -> dict[str, Any]:
                     else _lda_name(cited, "client") or org,
                     "years": [year],
                     "lobbying_spend_usd": float(spend["expenses"]) if spend else None,
+                    "topics": _lda_topics(cited),
                     "spend_period": f"{_LDA_QUARTERS[spend['filing_period']]} {year}" if spend else None,
                     "filing_document_url": cited.get("filing_document_url")
                     or cited.get("url")
