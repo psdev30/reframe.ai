@@ -19,7 +19,8 @@ if str(PIPELINE_DIR) not in sys.path:
 import llm
 import stage2
 import web_search
-from research import check_receipts, unsupported_amounts, unsupported_years
+from amounts import quoted_amounts, unsupported_amounts
+from research import check_receipts, unsupported_years
 from schemas import Stage1TriageOutput
 
 WIKI = "https://en.wikipedia.org/wiki/Jo_Doe_(doctor)"
@@ -141,24 +142,55 @@ class TestCheckReceipts(unittest.TestCase):
 
 
 class TestUnsupportedAmounts(unittest.TestCase):
-    def test_the_same_amount_written_differently_is_supported(self) -> None:
-        for stated, proven in (
-            ("$8.4M", 8410000), ("$8.41 million", 8410000), ("$8,410,000", 8410000), ("$8M", 8410000), ("$1.1M", 1150000),
-            ("$1.2M", 1150000), ("$18,400", 18432.55), ("$250K", 250000), ("$3bn", 3e9), ("8.4 million dollars", 8410000),
-            ("US$8.4m", 8410000), ("8.4 million", 8410000), ("$45.50", 45.5),
+    def assert_proven(self, stated: str, quote: str, proven: bool) -> None:
+        missing = unsupported_amounts(f"Acme {stated}, in 2025.", quoted_amounts(f"Acme {quote} in 2025."))
+        self.assertEqual(missing == [], proven, f"{stated!r} from {quote!r}: {missing}")
+
+    def test_the_same_amount_written_differently_is_proven(self) -> None:
+        for stated, quote in (
+            ("paid $8.4M", "paid $8,410,000"), ("paid $8.41 million", "paid US$8.41m"), ("paid $8M", "paid $8.41 million"),
+            ("paid $1.1M", "paid $1,150,000"), ("paid $1.2M", "paid $1.15 million"), ("paid $18,400", "paid $18,432.55"),
+            ("paid $250K", "paid $250 thousand"), ("paid $3bn", "paid 3 billion dollars"), ("paid $45.50", "paid $45.50"),
+            ("paid 8.4 million dollars", "paid $8.4M"), ("paid 8.4 million", "paid $8.4M"), ("raised $1.25M", "raised 1,250,000 U.S. dollars"),
+            ("raised $1.25M", "raised $1.25 M"), ("raised $1.25M", "raised $1.25 mil"), ("raised $1.25M", "raised $1.25mm"),
+            ("raised $5M to $10M", "raised $5-10 million"), ("raised $5-10 million", "raised between $5 million and $10 million"),
+            ("raised $10M", "raised $5M\u201310M"), ("raised \u20ac5M", "raised 5 million euros"), ("raised HK$8M", "raised 8 million Hong Kong dollars"),
         ):
-            self.assertEqual(unsupported_amounts(f"Paid {stated}, in 2025.", [5.0, proven]), [], stated)
+            self.assert_proven(stated, quote, True)
 
     def test_a_different_amount_is_not(self) -> None:
-        for stated, proven in (
-            ("$99M", 8410000), ("$8.4B", 8410000), ("$8.4K", 8410000), ("$8.4", 8410000), ("$1M", 1150000), ("$100M", 150000000),
-            ("$9M", 8410000), ("99 million dollars", 8410000), ("99 million", 8410000), ("99M dollars", 8410000), ("99m USD", 8410000), ("USD 99 million", 8410000),
+        for stated in (
+            "$99M", "$8.4B", "$8.4K", "$8.4", "$9M", "$8.1M", "$100M", "$84M", "99 million dollars", "99 million", "99M dollars", "99m USD",
+            "USD 99 million", "99M", "99K", "99 thousand", "99 thousand dollars", "99,000 US dollars", "99M U.S. dollars", "99,000 dollar",
+            "99,000,000", "$1" + "0" * 400, "$8.4M to 99M", "$8.4-99 million", "$.99M", "99M$", "\u00a599M", "99M euros", "\uff0499M", "\uff0499", "$99-million", "C$8.4M",
         ):
-            self.assertEqual(len(unsupported_amounts(f"Paid {stated}, in 2025.", [proven])), 1, stated)
+            self.assert_proven(f"paid {stated}", "paid $8.41 million", False)
         self.assertEqual(unsupported_amounts("Paid $5.", []), ["$5"])
 
+    def test_only_dollars_prove_dollars(self) -> None:
+        for quote in (
+            "has 10 million users", "raised \u00a510 million", "raised 10 million rupees", "raised HK$10 million", "raised C$10M",
+            "raised \u20ac10 million", "raised $10M CAD", "raised 10 million Canadian dollars", "raised EUR 10 million",
+        ):
+            self.assert_proven("paid $10M", quote, False)
+
+    def test_large_numbers_that_are_not_money_match_any_number(self) -> None:
+        for stated, quote in (
+            ("has 3.2 million users", "has 3.2M users"), ("has 10 million users", "has 10,000,000 users"),
+            ("has 10,000 members", "has 10K members"), ("lists 3M as a client", "lists 3M as a client"),
+        ):
+            self.assert_proven(stated, quote, True)
+        self.assert_proven("has 10 million users", "has 3.2M users", False)
+
+    def test_over_an_amount_is_proven_by_a_somewhat_larger_one(self) -> None:
+        for stated in ("over $1M", "more than $1 million", "at least $1M", "$1M+", "over $1.2M"):
+            self.assert_proven(f"raised {stated}", "raised $1.25 million", True)
+        for stated in ("over $1.3M", "more than $500,000", "over $2M", "$1M"):
+            self.assert_proven(f"raised {stated}", "raised $1.25 million", False)
+
     def test_other_numbers_are_not_amounts(self) -> None:
-        self.assertEqual(unsupported_amounts("Host of 60 Minutes since 2019, with 12 books and 3M as a client.", []), [])
+        text = "Host of 60 Minutes since 2019, with 12 books, a 401k course, a 2015-2018 role and 50% of Acme."
+        self.assertEqual(unsupported_amounts(text, []), [])
 
 
 KEYS = {"GROQ_API_KEY": "groq-key", "GEMINI_API_KEY": "gemini-key", "EXA_API_KEY": "exa-key"}
@@ -485,11 +517,32 @@ class TestUnprovenEffects(LiveCase):
             ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for Q4 2025.", []),
             ("Fellow at PhRMA, which spent $8.41 million on lobbying in the fourth quarter of 2025.", []),
             ("Fellow at PhRMA (2025).", []),
+            ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for the fourth quarter (Q4) of 2025 (Senate LDA, 2025).", []),
+            ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for 2025 (Q4).", []),
+            ("Fellow at PhRMA, which in the 4th quarter of 2025 spent $8.4M on lobbying.", []),
+            ("Fellow at PhRMA, which spent $8.4M on lobbying (4Q 2025).", []),
+            ("Fellow at PhRMA, which spent $8.4M on lobbying in 2025's fourth quarter.", []),
             ("Fellow at PhRMA, which reported $99M in lobbying expenses for Q4 2025.", ["unsupported_amount:$99M"]),
             # The filing covers one quarter, so this would understate the year.
             ("Fellow at PhRMA, which spent $8.4M on lobbying in 2025.", ["unsupported_amount:$8.4M"]),
+            ("Fellow at PhRMA, which spent $8.4M on lobbying in 2025 (Q4 2025 filing).", ["unsupported_amount:$8.4M"]),
+            ("In 2025 PhRMA, a client, spent $8.4M on lobbying, per its Q4 2025 filing.", ["unsupported_amount:$8.4M"]),
+            ("Fellow at PhRMA, which spent $8.4M on lobbying in Q3 2025 and more in Q4 2025.", ["unsupported_amount:$8.4M"]),
+            ("Fellow at PhRMA, which spent $8.4M on lobbying from Q1 2025 to Q4 2025.", ["unsupported_amount:$8.4M"]),
+            ("Fellow at PhRMA, which spent $8.4M on lobbying in Q3 and Q4 2025.", ["unsupported_amount:$8.4M"]),
+            ("Fellow at PhRMA, which spends $8.4M a year on lobbying (Q4 2025).", ["unsupported_amount:$8.4M"]),
+            ("Fellow at PhRMA, which had an $8.4M-a-day lobbying budget in Q4 2025.", ["unsupported_amount:$8.4M"]),
         ):
             self.assertEqual(self.lobby(text).validation_errors, errors, text)
+
+    def test_first_date_after_a_lobbying_amount_must_be_its_quarter(self) -> None:
+        quote = "Jane has been a fellow at PhRMA since 2021"
+        receipts = [{"title": "News", "url": WIKI, "quote": quote}, {"title": "x", "url": self.URL}]
+        for text, errors in (
+            ("Fellow at PhRMA since 2021, which reported $8.4M in lobbying expenses for Q4 2025.", []),
+            ("Fellow at PhRMA, which has spent $8.4M on lobbying since 2021, per its Q4 2025 filing.", ["unsupported_amount:$8.4M"]),
+        ):
+            self.assertEqual(self.lobby(text, page=quote, receipts=receipts).validation_errors, errors, text)
 
     def test_amount_in_a_badge_is_checked(self) -> None:
         verdict = self.lobby("Fellow at PhRMA (2025).", badge="$99M lobby fellow")
@@ -508,19 +561,50 @@ class TestUnprovenEffects(LiveCase):
             verdict, _ = self.run_live(reply(answer), pages={WIKI: quote + ". It once raised $5M."})
             self.assertEqual(verdict.validation_errors, errors)
 
+    def test_a_number_in_the_filers_name_needs_no_other_proof(self) -> None:
+        with patch.dict(self.FILING, {"client_name": "3M COMPANY", "query_org": "3M"}):
+            verdict = self.lobby("3M lobbies Congress (2025).", handle="3m", organization="3M")
+        self.assertEqual((verdict.level, verdict.validation_errors), (2, []))
+
+    def payments(self, text: str, cms: dict, cite: str = "", **receipt) -> list[str]:
+        """The errors for a finding that cites the payment records in `cms`."""
+        cited = {"title": "CMS", "url": cite or cms["cms_url"], "date": "2025", "detail": "7 records", **receipt}
+        sources = {"openfec": None, "cms_open_payments": {"status": "hit", "data": cms}}
+        with patch.dict(REGISTRIES, {"sources": sources}):
+            return self.run_live(reply(verdict_json(takeaway=text, receipts=[cited])))[0].validation_errors
+
+    CMS = {"cms_url": "https://openpaymentsdata.cms.gov/search?keyword=1", "npi_url": "https://npiregistry.cms.hhs.gov/provider-view/1",
+           "total_usd": 18432.55, "row_count": 7, "years": ["2025"], "top_manufacturers": [{"name": "Acme Labs", "usd": 12000.0}]}
+
+    def test_payment_total_over_several_years_is_not_given_for_one(self) -> None:
+        cms = {**self.CMS, "years": ["2025", "2024"]}
+        for years, errors in (("in 2024 and 2025", []), ("from 2024 to 2025", []), ("in 2025", ["unsupported_amount:$18,400"])):
+            self.assertEqual(self.payments(f"Received $18,400 from firms led by Acme Labs {years}.", cms), errors, years)
+
+    def test_page_that_only_shows_who_the_doctor_is_proves_no_payment(self) -> None:
+        errors = self.payments("Received $18,400 from firms led by Acme Labs (2025).", self.CMS, cite=self.CMS["npi_url"])
+        self.assertEqual(errors, ["unsupported_amount:$18,400"])
+
+    def test_amount_in_a_filing_title_is_checked(self) -> None:
+        errors = self.payments("Received payments from Acme Labs (2025).", self.CMS, title="CMS: $90,000")
+        self.assertEqual(errors, ["unsupported_amount:$90,000"])
+
+    def test_donations_are_checked(self) -> None:
+        fec = {"contributor": "Jane Doe", "sample_count": 3, "sample_total_usd": 2750.0, "latest_date": "2024-05-01",
+               "committees": ["ACME PAC"], "url": "https://www.fec.gov/data/receipts/individual-contributions/?contributor_name=Jane+Doe"}
+        for amount, errors in (("$2,750", []), ("$99,000", ["unsupported_amount:$99,000"])):
+            receipt = {"title": "FEC", "url": fec["url"], "date": "2024", "detail": "3 records"}
+            answer = verdict_json(takeaway=f"Gave {amount} to Acme PAC (2024).", receipts=[receipt])
+            with patch.dict(REGISTRIES, {"sources": {"openfec": {"status": "hit", "data": fec}}}):
+                self.assertEqual(self.run_live(reply(answer))[0].validation_errors, errors)
+
     def test_payment_records_prove_the_total_and_each_company(self) -> None:
-        url = "https://openpaymentsdata.cms.gov/search?keyword=1"
-        cms = {"cms_url": url, "total_usd": 18432.55, "row_count": 7, "years": [2025],
-               "top_manufacturers": [{"name": "Acme Labs", "usd": 12000.0}]}
         for amount, detail, errors in (
             ("$18,400", "7 records", []), ("$12,000", "7 records", []),
             ("$7", "7 records", ["unsupported_amount:$7"]), ("$12K", "Total $90,000", ["unsupported_amount:$90,000"]),
         ):
-            receipt = {"title": "CMS", "url": url, "date": "2025", "detail": detail}
-            answer = verdict_json(takeaway=f"Received {amount} from Acme Labs (2025).", receipts=[receipt])
-            with patch.dict(REGISTRIES, {"sources": {"cms_open_payments": {"status": "hit", "data": cms}}}):
-                verdict, _ = self.run_live(reply(answer))
-            self.assertEqual(verdict.validation_errors, errors, amount)
+            found = self.payments(f"Received {amount} from Acme Labs (2025).", self.CMS, detail=detail)
+            self.assertEqual(found, errors, amount)
 
     def test_filers_other_tie_and_its_quote_are_kept_word_for_word(self) -> None:
         quote = "PhRMA sued the agency in 2023, influencing how drug prices are set"

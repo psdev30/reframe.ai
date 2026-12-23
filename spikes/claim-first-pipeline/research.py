@@ -83,16 +83,6 @@ _FOOTNOTE_RE = re.compile(r"\\?\[(?:\d+|[a-z])\\?\]")
 _ORG_EXTRAS_RE = re.compile(r"^the | (?:inc|llc|ltd|corp|co)$")
 _GAP_RE = re.compile(r"\u2026|\.{3}")
 _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
-_SCALES = {"": 1, "k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6}
-_SCALES |= {"b": 1e9, "bn": 1e9, "billion": 1e9, "trillion": 1e12}
-_NUMBER = r"\d[\d,]*(?:\.\d+)?"
-_SCALE_WORD = r"thousand|million|billion|trillion|mn|bn"
-# "$8.4M", "USD 8 million", "8 million dollars", or just "8 million".
-_MONEY_RE = re.compile(
-    rf"(?:\bUS\s?\$|[$\u00a3\u20ac]|\bUSD)\s?(?P<symbol_number>{_NUMBER})(?:[\s-]?(?P<symbol_scale>{_SCALE_WORD})\b|(?P<letter>[kmb])\b)?"
-    rf"|(?<![\w.,$])(?P<number>{_NUMBER})(?:[\s-]?(?P<scale>million|billion|trillion)\b(?:\s(?:dollars|USD)\b)?|(?P<plain_letter>[kmb])?\s(?:dollars|USD)\b)",
-    re.IGNORECASE,
-)
 
 
 Ask = Callable[[list[dict[str, Any]], list[dict[str, Any]]], dict[str, Any]]
@@ -259,32 +249,3 @@ def fix_dates(takeaway: str, evidence: str) -> str:
     if not takeaway or _YEAR_RE.search(takeaway):
         return takeaway
     return f"{takeaway.rstrip(' .')} (as of {datetime.date.today().year})."
-
-
-def _amounts(text: str) -> list[tuple[str, float, float]]:
-    """Each sum of money in the text: as written, its value, and the size of its last given digit."""
-    found = []
-    for match in _MONEY_RE.finditer(text):
-        written = match.group(0)
-        digits = (match["symbol_number"] or match["number"]).rstrip(",").replace(",", "")
-        scale = _SCALES[(match["symbol_scale"] or match["letter"] or match["scale"] or match["plain_letter"] or "").lower()]
-        whole, _, decimals = digits.partition(".")
-        step = 10.0 ** -len(decimals) if decimals else 10.0 ** (len(whole) - len(whole.rstrip("0")))
-        found.append((written.strip(" ,"), float(digits) * scale, step * scale))
-    return found
-
-
-def unsupported_amounts(text: str, proven: list[float]) -> list[str]:
-    """Sums of money in the text that match none of the proven ones, allowing for rounding.
-
-    "$8.4M" matches 8,410,000. Rounding may never move a sum by more than 5%.
-    """
-    return [
-        written
-        for written, value, step in _amounts(text)
-        if not any(value == p or (abs(value - p) < step and abs(value - p) <= 0.05 * p) for p in proven)
-    ]
-
-
-def quoted_amounts(text: str) -> list[float]:
-    return [value for _, value, _ in _amounts(text)]
