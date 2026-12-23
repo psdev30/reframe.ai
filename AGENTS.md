@@ -32,6 +32,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 
 ## Set up (macOS)
 
+In a cloud session, skip this and read **Working from a cloud session** in [`docs/context.md`](docs/context.md).
+
 ```bash
 source ~/.reframe.env     # exports GEMINI_API_KEY, GROQ_API_KEY and EXA_API_KEY
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # if installed with Homebrew

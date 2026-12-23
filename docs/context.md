@@ -1,16 +1,39 @@
 # Reframe — Working Context
 
-**As of:** 2026-12-22  
+**As of:** 2026-12-23  
 **Phase:** Exploration / De-risking (zero spend)  
 **Purpose:** Living anchor document for the Main Architecture Thread and all feature subthreads. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
 
 ---
 
-## Current state (2026-12-22)
+## Current state (2026-12-23)
 
 Read this first. Where the sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
 **The whole path runs on the emulator with real Instagram:** Stage 0 rules → Gemma on the phone → local server → web research. **We have not yet seen a badge appear from a real claim on a real Reel.** That is the next thing to prove.
+
+### What changed since `e972c85`
+
+These commits were made on the owner's Mac, oldest first.
+
+| Commit | Change |
+|---|---|
+| `8c3136d` | The phone model runs on the GPU only. The `STAGE1` log says why a Reel stayed silent. The app waits up to 20 seconds for the server. |
+| `f59273d` | The Stage 2 model picks its own searches. `search.py` and its keyword lists are deleted. New `research.py` checks every quote and link. |
+| `b71fd8f` | Added `AGENTS.md` and `roadmap.md`, and this section. |
+| `17001d2` | Searches go through Exa (new `web_search.py`). Gemini answers first and Groq is the backup. |
+
+### Loose ends in Git
+
+- **A wording fix is not in this code.** `ecf448e`, made in a cloud session, is only on GitHub's `claude/cool-hypatia-vknlyu` (PR 4). It stops badges claiming effects a source does not show, such as "influencing healthcare policy". The current code has no check for that. It conflicts with the new `stage2.py`, and its tests replace `call_llm_json`, which Stage 2 no longer uses. Bring the behavior over by hand, tests first. Do not merge the old `stage2.py` over the new one.
+- **The rest of PR 4 is already in `main`.** Start new work from `main`, not from that branch.
+- **PR 5 adds a design log** that stops at `e972c85`. It does not cover the changes above.
+
+### Working from a cloud session
+
+- **Works:** editing, and all three test commands in `AGENTS.md`. They need no keys. The Android tests need a JDK but not the Android SDK.
+- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings.
+- **Only on the Mac:** real Instagram, because the emulator there has the login and the 2.4 GB model.
 
 ### Decided on 2026-12-22
 
@@ -35,7 +58,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 **After** the switch, on Groq: `@drmarkhyman` came back in 2.3 seconds on `gpt-oss-120b` as founder of The UltraWellness Center, and a made-up creator stayed silent. The first registry check for a person can add up to 11 seconds; later ones are cached. The app waits up to 20 seconds.
 
-**Gemini has not answered a lookup yet.** The key we have returns "prepayment credits are depleted". The switch to Groq was tested for real because of it.
+**Gemini has not answered a lookup yet.** The key we have returns "prepayment credits are depleted" (checked again on 2026-12-23; the Exa key works). The switch to Groq was tested for real because of it.
 
 ### Known problems
 
@@ -50,11 +73,12 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 ### Next
 
 1. Get a Gemini key from a Google project without billing, check its daily limit, and see whether it finds Function Health.
-2. Watch Reels by people such as `@drmarkhyman` on the emulator until a badge appears from a real claim. Check the `STAGE1` log if none does.
-3. Try a real phone, to see whether its GPU runs Gemma and how fast.
-4. Rerun the 28-Reel live evaluation. `results-live.md` still describes the old search.
-5. Show something while Reframe is checking.
-6. Save findings per creator, which would also stretch the free allowances ([`roadmap.md`](roadmap.md)).
+2. Bring over the wording fix from `ecf448e` (see Loose ends in Git).
+3. Watch Reels by people such as `@drmarkhyman` on the emulator until a badge appears from a real claim. Check the `STAGE1` log if none does.
+4. Try a real phone, to see whether its GPU runs Gemma and how fast.
+5. Rerun the 28-Reel live evaluation. `results-live.md` still describes the old search.
+6. Show something while Reframe is checking.
+7. Save findings per creator, which would also stretch the free allowances ([`roadmap.md`](roadmap.md)).
 
 ---
 
