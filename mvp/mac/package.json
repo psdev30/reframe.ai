@@ -7,7 +7,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/*.test.js"
+    "test": "bash -c 'source ./java.sh && node --test test/*.test.js'"
   },
   "dependencies": {
     "sherpa-onnx-node": "2.0.4"
