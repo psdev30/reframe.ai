@@ -1078,7 +1078,10 @@ public final class CoreTestRunner {
             // "No" and unreadable answers are silent, unless the user tapped.
             for (String quiet : new String[]{"{\"should_investigate\":false}", "not json", ""}) {
                 answer[0] = quiet;
-                assertFalse(c.classify(reel, cc, false, 5.0).shouldInvestigate, "silent for: " + quiet);
+                Stage1TriageOutput silent = c.classify(reel, cc, false, 5.0);
+                assertFalse(silent.shouldInvestigate, "silent for: " + quiet);
+                assertEquals(quiet.startsWith("{") ? "silent_banter" : "silent_bad_answer",
+                        silent.triggerReason, "reason for: " + quiet);
                 assertEquals("manual_tap", c.classify(reel, cc, true, 5.0).triggerReason, "tap still works");
             }
 

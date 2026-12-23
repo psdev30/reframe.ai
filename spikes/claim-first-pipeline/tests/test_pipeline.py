@@ -22,7 +22,6 @@ from registries import (
     select_unique_npi,
 )
 from schemas import CCChunk, Receipt, ReelCaptureInput, Stage1TriageOutput, Stage2Verdict
-from search import parse_google_news_rss, search_web
 from stage1 import (
     _sanitize_gemini_query,
     build_gemini_stage1_payload,
@@ -30,7 +29,7 @@ from stage1 import (
     normalize_handle,
     run_stage1,
 )
-from stage2 import build_gemini_stage2_payload, run_stage2
+from stage2 import run_stage2
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict
 
 
@@ -372,66 +371,6 @@ class TestSenateLdaAmounts(unittest.TestCase):
             self.assertEqual(verdict.takeaway, expected)
             self.assertEqual(validate_verdict(verdict), [])
 
-    def _live_verdict(self, handle: str, takeaway: str, receipts: list[dict]) -> Stage2Verdict:
-        """Run live synthesis with a canned model answer and one Senate filing as evidence."""
-        from stage2 import _llm_synthesize
-
-        filing = {
-            "query_org": "PhRMA", "client_name": "PHRMA", "years": [2025], "lobbying_spend_usd": 8410000.0,
-            "spend_period": "Q4 2025", "filing_document_url": "https://lda.gov/own/",
-        }
-        triage = Stage1TriageOutput(
-            should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1.0, handle=handle,
-            display_name=handle, is_ad=False, domain="health_pharma", claim_query="drug prices",
-        )
-        answer = {"level": 2, "badge": "Pharma lobby", "takeaway": takeaway, "gate2_relevant": True,
-                  "tie_category": "institutional_lobbying", "identity_resolved": True, "receipts": receipts}
-        with patch("stage2.call_llm_json", return_value=answer):
-            return _llm_synthesize(triage, {"sources": {"senate_lda": {"data": [filing]}}}, {}, set())[0]
-
-    def test_lobbying_wording_comes_from_the_filing(self) -> None:
-        lda = {"title": "x", "url": "https://lda.gov/own/", "date": "2025", "detail": "Shows its influence on policy."}
-        summary = "reported $8.4M in lobbying expenses for Q4 2025"
-
-        own = self._live_verdict("phrma", "PhRMA spent $8,410,000 in Q4 2025, influencing healthcare policy.", [lda])
-        self.assertEqual(own.badge, "Lobbies Congress")
-        self.assertEqual(own.takeaway, f"PhRMA {summary} (Senate LDA, 2025).")
-        self.assertEqual(own.receipts[0].detail, f"PHRMA {summary}.")
-        self.assertEqual(validate_verdict(own), [])
-
-        # Someone else's tie to the filer must survive; only the unproven ending goes.
-        person = self._live_verdict("jane", "Fellow at PhRMA (2022–present), influencing $1.5M policy.", [lda])
-        self.assertEqual(person.badge, "Pharma lobby")
-        self.assertEqual(person.takeaway, "Fellow at PhRMA (2022–present).")
-
-        for wording, expected in (
-            ("Think tank founded in 1973 influencing policy debates.", "Think tank founded in 1973."),
-            ("Filed lobbying reports for 2023, showing its role in policy influence.", "Filed lobbying reports for 2023."),
-            ("Has a role in influencing policy (2025).", "Has a role in influencing policy (2025)."),  # Left to the validator.
-        ):
-            self.assertEqual(self._live_verdict("jane", wording, [lda]).takeaway, expected)
-
-        news = {"title": "How PhRMA influences Congress", "url": "https://apnews.com/a", "date": "2026",
-                "detail": "PhRMA sued CMS, reflecting its active role in influencing drug pricing."}
-        mixed = self._live_verdict("phrma", "PhRMA sued CMS over drug prices in 2026.", [news, lda])
-        self.assertEqual(mixed.takeaway, "PhRMA sued CMS over drug prices in 2026.")
-        self.assertEqual(mixed.receipts[0].detail, "PhRMA sued CMS.")
-        self.assertEqual(validate_verdict(mixed), [])
-
-    def test_validator_rejects_unproven_effects(self) -> None:
-        def errors(takeaway: str) -> list[str]:
-            receipt = Receipt(title="AP", source_type="news", url="https://apnews.com/a", date="2025", detail="")
-            return validate_verdict(Stage2Verdict(
-                level=2, badge="Lobbies Congress", takeaway=takeaway, receipts=[receipt],
-                tie_category="institutional_lobbying", gate2_relevant=True, identity_resolved=True))
-
-        for bad in ("Acme influenced health policy in 2025.", "Acme swayed votes in 2025.",
-                    "Acme shaped federal drug policy in 2025."):
-            self.assertEqual(errors(bad), ["unproven_effect:takeaway"], bad)
-        for ok in ("Co-founder of Influence Media (2019–present).", "Paid influencer for Acme in 2025.",
-                   "Owns a body shaping brand (2025)."):
-            self.assertEqual(errors(ok), [], ok)
-
     def test_validator_rejects_money_paid_to_congress(self) -> None:
         def errors(takeaway: str) -> list[str]:
             return validate_verdict(
@@ -469,80 +408,12 @@ class TestEvalScoring(unittest.TestCase):
         self.assertFalse(_has_known_level(0, 3))
 
 
-class TestSearchAdapter(unittest.TestCase):
-    def test_google_news_rss_filters_gossip_domains(self) -> None:
-        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"><channel>
-          <item>
-            <title>Mason Rudolph appears at rally - AP News</title>
-            <link>https://news.google.com/rss/articles/ap1</link>
-            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Event coverage.</description>
-            <source url="https://apnews.com">AP News</source>
-          </item>
-          <item>
-            <title>Rumor spotted online - TMZ</title>
-            <link>https://news.google.com/rss/articles/tmz1</link>
-            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Tabloid blurb.</description>
-            <source url="https://www.tmz.com">TMZ</source>
-          </item>
-          <item>
-            <title>Reddit thread explodes - Reddit</title>
-            <link>https://news.google.com/rss/articles/rd1</link>
-            <pubDate>Tue, 29 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Forum chatter.</description>
-            <source url="https://www.reddit.com">Reddit</source>
-          </item>
-          <item>
-            <title>Manufacturing speech recap - Reuters</title>
-            <link>https://news.google.com/rss/articles/r1</link>
-            <pubDate>Wed, 30 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Wire report.</description>
-            <source url="https://www.reuters.com">Reuters</source>
-          </item>
-        </channel></rss>"""
-        results, filtered = parse_google_news_rss(rss_xml)
-        self.assertEqual(filtered, 2)
-        self.assertEqual(len(results), 2)
-        self.assertEqual([r["publisher"] for r in results], ["AP News", "Reuters"])
-        self.assertEqual(results[0]["title"], "Mason Rudolph appears at rally")
-
-    def test_paid_search_providers_error_cleanly_without_keys(self) -> None:
-        triage = Stage1TriageOutput(
-            should_investigate=True,
-            trigger_reason="claim_detected",
-            trigger_time_sec=3.2,
-            handle="rudolph2mason",
-            display_name="Mason Rudolph",
-            domain="politics_policy",
-            claim_query="US manufacturing policy",
-            mentioned_entities=["Pennsylvania"],
-        )
-        with patch.dict(os.environ, {}, clear=True):
-            for provider, expected_env in (
-                ("serper", "SERPER_API_KEY"),
-                ("perplexity", "PERPLEXITY_API_KEY"),
-                ("exa", "EXA_API_KEY"),
-            ):
-                res = search_web(triage, provider=provider, use_cache=False)  # type: ignore[arg-type]
-                self.assertEqual(res["status"], "error")
-                self.assertIn(expected_env, res.get("error", ""))
-
-
 class TestGeminiPayloads(unittest.TestCase):
     def test_stage1_payload_omits_temperature_and_sets_minimal_thinking(self) -> None:
         payload = build_gemini_stage1_payload("classify this")
         cfg = payload["generationConfig"]
         self.assertNotIn("temperature", cfg)
         self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "MINIMAL")
-        self.assertEqual(cfg["responseMimeType"], "application/json")
-
-    def test_stage2_payload_omits_temperature_and_sets_low_thinking(self) -> None:
-        payload = build_gemini_stage2_payload("rules", "prompt")
-        cfg = payload["generationConfig"]
-        self.assertNotIn("temperature", cfg)
-        self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "LOW")
         self.assertEqual(cfg["responseMimeType"], "application/json")
 
     def test_extract_gemini_text_skips_thought_parts(self) -> None:
@@ -592,49 +463,22 @@ class TestGroqClient(unittest.TestCase):
 
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(RuntimeError) as ctx:
-                call_llm_json("groq", None, "sys", "user", stage="stage1")
+                call_llm_json("groq", None, "sys", "user")
             self.assertIn("GROQ_API_KEY", str(ctx.exception))
 
 
 class TestStage2CompactionAndSocialBlock(unittest.TestCase):
-    def test_compact_evidence_preserves_valid_json_and_registry_urls(self) -> None:
+    def test_registry_results_reach_the_model_as_json_with_their_urls(self) -> None:
         import json
-        from stage2 import _compact_evidence_for_llm
+        from stage2 import _compact_registries
 
         reg_url = "https://en.wikipedia.org/wiki/Ben_Shapiro"
-        reg_bundle = {
-            "sources": {
-                "wikidata": {
-                    "status": "hit",
-                    "data": {
-                        "label": "Ben Shapiro",
-                        "description": "American conservative political commentator",
-                        "parties": ["Republican Party"],
-                        "founded_orgs": ["The Daily Wire"],
-                        "wikipedia_url": reg_url,
-                        "wikipedia_extract": "Short bio " * 40,
-                    },
-                }
-            }
-        }
-        long_web_results = [
-            {
-                "title": f"Long headline {i} " + ("word " * 20),
-                "publisher": "Example News",
-                "date": "2026-12-01",
-                "url": f"https://news.google.com/rss/articles/{i}/" + ("a" * 500),
-                "snippet": "Snippet text " * 20,
-            }
-            for i in range(6)
-        ]
-        allowed = {reg_url} | {r["url"] for r in long_web_results}
-        serialized = _compact_evidence_for_llm(reg_bundle, {"results": long_web_results}, allowed)
-        self.assertLessEqual(len(serialized), 6000)
-        parsed = json.loads(serialized)
-        self.assertIn(reg_url, parsed["allowed_urls"])
-        self.assertEqual(parsed["allowed_urls"][0], reg_url)
+        data = {"label": "Ben Shapiro", "founded_orgs": ["The Daily Wire"], "wikipedia_url": reg_url}
+        parsed = json.loads(_compact_registries({"sources": {"wikidata": {"status": "hit", "data": data}}}))
+        self.assertEqual(parsed["urls"], [reg_url])
+        self.assertEqual(parsed["registries"]["wikidata"]["founded_orgs"], ["The Daily Wire"])
 
-    def test_facebook_and_threads_filtered_pre_llm(self) -> None:
+    def test_facebook_and_threads_are_banned_sources(self) -> None:
         from validator import is_banned_domain
 
         for url in (
@@ -643,27 +487,6 @@ class TestStage2CompactionAndSocialBlock(unittest.TestCase):
             "https://www.threads.net/@user/post/abc",
         ):
             self.assertTrue(is_banned_domain(url), f"Expected banned: {url}")
-
-        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"><channel>
-          <item>
-            <title>Hot take clip - Facebook</title>
-            <link>https://news.google.com/rss/articles/fb1</link>
-            <pubDate>Sun, 27 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Social repost.</description>
-            <source url="https://www.facebook.com">Facebook</source>
-          </item>
-          <item>
-            <title>Verified filing report - AP News</title>
-            <link>https://news.google.com/rss/articles/ap2</link>
-            <pubDate>Mon, 28 Oct 2024 12:00:00 GMT</pubDate>
-            <description>Primary reporting.</description>
-            <source url="https://apnews.com">AP News</source>
-          </item>
-        </channel></rss>"""
-        results, filtered = parse_google_news_rss(rss_xml)
-        self.assertEqual(filtered, 1)
-        self.assertEqual([r["publisher"] for r in results], ["AP News"])
 
 
 if __name__ == "__main__":

@@ -68,7 +68,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
 
     private ModelStore modelStore;
     private final LiteRtModel claimModel = new LiteRtModel();
-    private final Stage1Classifier stage1Classifier = new ModelStage1Classifier(claimModel);
+    private final Stage1Classifier stage1Classifier = new LoggingClassifier(new ModelStage1Classifier(claimModel));
     /** Loads, runs and unloads the model, always one at a time. */
     private ExecutorService modelWorker;
     private boolean modelWanted = false;
@@ -384,11 +384,54 @@ public class ReframeAccessibilityService extends AccessibilityService {
         modelStore.setBadStarts(badStarts + 1);
         try {
             long t0 = SystemClock.uptimeMillis();
-            claimModel.load(file.getPath(), getCacheDir().getPath(), badStarts == 0);
-            modelStore.setBadStarts(badStarts);
+            // Phones use the GPU or nothing: on the CPU, badges would come too late to be useful.
+            claimModel.load(file.getPath(), getCacheDir().getPath(), !isEmulator());
+            modelStore.setBadStarts(0);
             Log.i(TAG, "MODEL_LOADED " + claimModel.name() + " ms=" + (SystemClock.uptimeMillis() - t0));
         } catch (RuntimeException | LinkageError e) {
             Log.w(TAG, "MODEL_LOAD_FAILED " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** The Android emulator's simulated GPU loads the model but fails on every question. */
+    private static boolean isEmulator() {
+        return Build.HARDWARE.equals("ranchu") || Build.HARDWARE.equals("goldfish");
+    }
+
+    /** Logs why each check ended as it did. Only the reason and time: never captions or messages. */
+    private static final class LoggingClassifier implements Stage1Classifier {
+        private final Stage1Classifier inner;
+
+        LoggingClassifier(Stage1Classifier inner) {
+            this.inner = inner;
+        }
+
+        @Override
+        public String backendName() {
+            return inner.backendName();
+        }
+
+        @Override
+        public boolean isAvailable() {
+            return inner.isAvailable();
+        }
+
+        @Override
+        public Stage1TriageOutput classify(
+                ReelSnapshot snapshot, List<CCChunk> ccChunks, boolean manualTap, double ccWindowSec) {
+            long t0 = SystemClock.uptimeMillis();
+            try {
+                Stage1TriageOutput out = inner.classify(snapshot, ccChunks, manualTap, ccWindowSec);
+                log(out.triggerReason, t0);
+                return out;
+            } catch (RuntimeException e) {
+                log("silent_model_error " + e.getClass().getSimpleName(), t0);
+                throw e; // The controller stays silent, or still honours a tap.
+            }
+        }
+
+        private static void log(String reason, long t0) {
+            Log.i(TAG, "STAGE1 reason=" + reason + " ms=" + (SystemClock.uptimeMillis() - t0));
         }
     }
 

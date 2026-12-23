@@ -32,9 +32,9 @@ CENTRAL="https://repo.maven.apache.org/maven2"
 mkdir -p "$LIB_DIR"
 fetch() {
     local out="$LIB_DIR/${2##*/}"
-    if ! echo "$1  $out" | sha256sum -c --status 2>/dev/null; then
+    if ! echo "$1  $out" | sha256sum -c --status - 2>/dev/null; then
         curl -fsSL --retry 3 -o "$out" "$2"
-        echo "$1  $out" | sha256sum -c --status || { echo "ERROR: checksum mismatch for $out" >&2; exit 1; }
+        echo "$1  $out" | sha256sum -c --status - || { echo "ERROR: checksum mismatch for $out" >&2; exit 1; }
     fi
 }
 fetch 341f66349ac962e0b6733b8da419b045a4834fca2f7db0bd13e049ce1cfcca72 "$GOOGLE/com/google/ai/edge/litertlm/litertlm-android/0.19.1/litertlm-android-0.19.1.aar"

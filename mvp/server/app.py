@@ -32,7 +32,6 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 from llm import LLMProvider  # noqa: E402
 from schemas import ReelCaptureInput, Stage1TriageOutput, Stage2Verdict  # noqa: E402
-from search import SearchProvider  # noqa: E402
 from stage1 import run_stage1  # noqa: E402
 from stage2 import run_stage2_with_meta  # noqa: E402
 from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict  # noqa: E402
@@ -55,8 +54,7 @@ class ServerConfig:
     """Immutable runtime configuration attached to the HTTP server instance."""
 
     mode: ServerMode = "live"
-    llm_provider: LLMProvider = "groq"
-    search_provider: SearchProvider = "free"
+    llm_provider: LLMProvider = "gemini"
     no_cache: bool = False
     allow_dev_stage1: bool = False
     log_requests: bool = True
@@ -146,10 +144,12 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
                 triage,
                 mode=config.mode,
                 use_cache=not config.no_cache,
-                search_provider=config.search_provider,
                 llm_provider=config.llm_provider,
+                wait_for_quota=False,  # Someone is watching the Reel right now.
             )
     except Exception as exc:  # Fail safe to L0 rather than 500 during live scrolling.
+        # The type only: the message could contain what was looked up.
+        print(f"lookup failed: {type(exc).__name__}", flush=True)
         safe = make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         safe.validation_errors = [f"stage2_error:{type(exc).__name__}"]
         return safe
@@ -221,7 +221,6 @@ class _BridgeHandler(BaseHTTPRequestHandler):
                         "ok": True,
                         "mode": cfg.mode,
                         "llm_provider": cfg.llm_provider,
-                        "search_provider": cfg.search_provider,
                         "allow_dev_stage1": cfg.allow_dev_stage1,
                     },
                 )
@@ -316,8 +315,7 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     mode: ServerMode = "live",
-    llm_provider: LLMProvider = "groq",
-    search_provider: SearchProvider = "free",
+    llm_provider: LLMProvider = "gemini",
     no_cache: bool = False,
     allow_dev_stage1: bool = False,
     log_requests: bool = True,
@@ -326,7 +324,6 @@ def create_server(
     config = ServerConfig(
         mode=mode,
         llm_provider=llm_provider,
-        search_provider=search_provider,
         no_cache=no_cache,
         allow_dev_stage1=allow_dev_stage1,
         log_requests=log_requests,
@@ -348,15 +345,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--llm-provider",
-        choices=("groq", "gemini"),
-        default="groq",
-        help="LLM provider for live mode (default: groq)",
-    )
-    parser.add_argument(
-        "--search-provider",
-        choices=("free", "serper", "perplexity", "exa", "none"),
-        default="free",
-        help="Web search provider for Stage 2 (default: free)",
+        choices=("gemini", "groq"),
+        default="gemini",
+        help="Model to try first in live mode; the other is the backup (default: gemini)",
     )
     parser.add_argument(
         "--no-cache",
@@ -379,7 +370,6 @@ def main(argv: list[str] | None = None) -> None:
         port=args.port,
         mode=args.mode,
         llm_provider=args.llm_provider,
-        search_provider=args.search_provider,
         no_cache=args.no_cache,
         allow_dev_stage1=args.allow_dev_stage1,
     )
@@ -387,7 +377,7 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
         f"(mode={args.mode}, llm_provider={args.llm_provider}, "
-        f"search_provider={args.search_provider}, allow_dev_stage1={args.allow_dev_stage1})",
+        f"allow_dev_stage1={args.allow_dev_stage1})",
         flush=True,
     )
     try:

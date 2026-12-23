@@ -18,7 +18,7 @@ public final class PhoneModelBench {
         boolean verbose = args.length > 3;
         try (LiteRtModel model = new LiteRtModel()) {
             long t0 = System.nanoTime();
-            model.load(args[0], args[1], true);
+            model.load(args[0], args[1], false);
             System.out.printf("loaded %s in %d ms%n", model.name(), (System.nanoTime() - t0) / 1_000_000);
             ModelStage1Classifier classifier = new ModelStage1Classifier(model);
             int tp = 0, fp = 0, fn = 0, tn = 0;

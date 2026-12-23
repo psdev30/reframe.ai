@@ -86,4 +86,15 @@ The app ran on an Android 8.1 emulator against two made-up Reels (`mvp/android/t
 
 The old keyword rules stay silent on both. Not covered: the model loading inside the app, and real Instagram with this build.
 
-Found on the way: one takeaway ended with "influencing healthcare policy", which the filing does not show. Fixed since: lobbying sentences now come from the filing itself, and such endings are trimmed or blocked.
+Found on the way: one takeaway ended with "influencing healthcare policy", which the filing does not show. The wording check does not catch this yet.
+
+## First run on real Instagram (2026-12-22)
+
+Gemma ran inside the app on the API 35 emulator, on the CPU, over the owner's own Reels feed. This was a look at whether it works, not a scored test.
+
+- Checks took about 3–4 seconds.
+- Comedy Reels stayed silent. Three claims were found and sent to the server.
+- **Missed:** a health claim about toilet posture, three checks in a row.
+- **Too late:** on one Reel the claim was found at about 11 seconds and the lookup took 4 more.
+- The emulator's simulated GPU loads the model but fails on every question, so emulators use the CPU.
+- No badge came up from a real claim. The old keyword search in Stage 2 found nothing for `@drmarkhyman`, which is why it was replaced.

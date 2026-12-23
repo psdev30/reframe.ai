@@ -30,24 +30,15 @@ public final class LiteRtModel implements LocalModel, AutoCloseable {
     private volatile Engine engine;
     private volatile String backendName = "none";
 
-    /** Falls back from GPU to CPU. Throws if neither can run the model. */
-    public void load(String modelPath, String cacheDir, boolean tryGpu) {
+    /** Throws if the chosen chip cannot run the model. There is no fallback to the other one. */
+    public void load(String modelPath, String cacheDir, boolean useGpu) {
         if (engine != null) {
             return;
         }
         // The runtime must not write prompts, which hold captions, to the system log.
         Engine.Companion.setNativeMinLogSeverity(LogSeverity.ERROR);
-        if (tryGpu) {
-            try {
-                engine = start(modelPath, new Backend.GPU(), cacheDir);
-                backendName = "gpu";
-                return;
-            } catch (RuntimeException gpuUnavailable) {
-                // The CPU is slower but runs on every supported phone.
-            }
-        }
-        engine = start(modelPath, new Backend.CPU(), cacheDir);
-        backendName = "cpu";
+        engine = start(modelPath, useGpu ? new Backend.GPU() : new Backend.CPU(), cacheDir);
+        backendName = useGpu ? "gpu" : "cpu";
     }
 
     private static Engine start(String modelPath, Backend backend, String cacheDir) {

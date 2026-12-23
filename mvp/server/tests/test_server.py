@@ -121,7 +121,6 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         _, port = self.start_server(
             mode="mock",
             llm_provider="gemini",
-            search_provider="none",
             allow_dev_stage1=True,
         )
         status, data = self.request_json(port, "GET", "/health")
@@ -132,7 +131,6 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 "ok": True,
                 "mode": "mock",
                 "llm_provider": "gemini",
-                "search_provider": "none",
                 "allow_dev_stage1": True,
             },
         )
@@ -454,6 +452,14 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
             self.assertEqual(data["receipts"], [])
             self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
             self.assertIn("banned_phrase:badge:shill", data["validation_errors"])
+
+        # A failed lookup says why in the server log, without who was looked up.
+        with patch.object(server_app, "run_stage2_with_meta", side_effect=RuntimeError("boom @secretcreator")), \
+                patch("builtins.print") as log:
+            self.request_json(port, "POST", "/v1/investigate", _make_triage(handle="secretcreator"))
+        logged = " ".join(str(call.args[0]) for call in log.call_args_list)
+        self.assertIn("lookup failed: RuntimeError", logged)
+        self.assertNotIn("secretcreator", logged)
 
         # Unexpected runtime exception degrades to safe L0 (no HTTP 500)
         with patch.object(server_app, "run_stage2_with_meta", side_effect=RuntimeError("boom")):
