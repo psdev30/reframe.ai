@@ -100,8 +100,11 @@ cp -r "$LIB_DIR/litertlm/jni" "$BUILD_DIR/native/lib"
 # 6. Align BEFORE signing.
 "$BUILD_TOOLS/zipalign" -f -p 4 "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
 
-# 7. Ensure debug keystore exists and sign APK.
-KEYSTORE="$BUILD_DIR/debug.keystore"
+# 7. Sign with the shared key if there is one, else with this checkout's own. Android only updates an
+# app signed with the same key, so the shared key must be a copy of the one that signed the installed
+# app. Never create it here: a new key would not match.
+KEYSTORE="$HOME/.reframe-debug.keystore"
+[[ -f "$KEYSTORE" ]] || KEYSTORE="$BUILD_DIR/debug.keystore"
 if [[ ! -f "$KEYSTORE" ]]; then
     keytool -genkeypair \
         -keystore "$KEYSTORE" \

@@ -49,6 +49,8 @@ For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/READM
 
 The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in and the 2.4 GB model installed. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 
+Android only updates an app signed with the same key. Each checkout makes its own key unless `~/.reframe-debug.keystore` exists, so if an install fails with `UPDATE_INCOMPATIBLE`, copy the key from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. `run_emulator.sh` stops in that case. Never pass it `--delete-app-and-model` unless the owner asks.
+
 ## Test
 
 ```bash

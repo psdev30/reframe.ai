@@ -12,6 +12,8 @@ bash mvp/android/run_emulator.sh
 
 Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Load the API keys first for full lookups. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md). The emulator's simulated GPU loads the model but fails on every question, so on emulators only, Reframe uses the CPU. Phones use the GPU, with no CPU fallback.
 
+If the installed Reframe was signed with another key, the script stops and says how to share the key. It uninstalls Reframe, which deletes the model, only if you pass `--delete-app-and-model`, and only from the emulator you named.
+
 ## 1. Build APK
 
 Requires JDK 21, `curl`, `zip`, and Android SDK (`platforms;android-35` + `build-tools;35.0.0`):
@@ -20,7 +22,7 @@ Requires JDK 21, `curl`, `zip`, and Android SDK (`platforms;android-35` + `build
 bash mvp/android/build.sh
 ```
 
-Output: `mvp/android/build/reframe-mvp-debug.apk` (aligned and debug-signed). Override `ANDROID_HOME` if your SDK is not under `/opt/android-sdk`. The first build downloads the on-device model runtime (LiteRT-LM), pinned by checksum.
+Output: `mvp/android/build/reframe-mvp-debug.apk` (aligned and debug-signed). Override `ANDROID_HOME` if your SDK is not under `/opt/android-sdk`. The first build downloads the on-device model runtime (LiteRT-LM), pinned by checksum. It is signed with `~/.reframe-debug.keystore` if that exists, else with a key made in `mvp/android/build/`.
 
 ## 2. Install & Connect to the Local Stage 2 Server
 

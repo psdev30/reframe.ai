@@ -13,5 +13,7 @@ javac -source 11 -target 11 -encoding UTF-8 -classpath "$JAR" -d "$OUT/classes" 
 "$TOOLS/d8" --min-api 26 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 zip -q -j "$OUT/raw.apk" "$OUT/classes.dex"
 "$TOOLS/zipalign" -f 4 "$OUT/raw.apk" "$OUT/aligned.apk"
-"$TOOLS/apksigner" sign --ks "$DIR/../build/debug.keystore" --ks-pass pass:android --key-pass pass:android --out "$OUT/test-reels.apk" "$OUT/aligned.apk"
+KEYSTORE="$HOME/.reframe-debug.keystore"   # the same choice as ../build.sh
+[[ -f "$KEYSTORE" ]] || KEYSTORE="$DIR/../build/debug.keystore"
+"$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android --out "$OUT/test-reels.apk" "$OUT/aligned.apk"
 echo "Built $OUT/test-reels.apk"

@@ -22,3 +22,4 @@ done < <(find "$SRC_DIR" "$TEST_DIR" -name '*.java' | sort)
 javac -source 11 -target 11 -encoding UTF-8 -Xlint:all,-options -Werror -d "$BUILD_DIR" "${JAVA_FILES[@]}"
 
 java -cp "$BUILD_DIR" CoreTestRunner "$@"
+python3 "$TEST_DIR/test_scripts.py"
