@@ -237,9 +237,12 @@ def _llm_synthesize(
 
     raw, pages, titles, used = _research_with_backup(provider, model, system_rules, user_prompt, wait_for_quota)
     organization = str(raw.get("organization") or "")
-    takeaway = _cut_effect(str(raw.get("takeaway") or ""), organization)
+    original = str(raw.get("takeaway") or "")
+    takeaway = _cut_effect(original, organization)
     filing_urls = _filing_urls(reg_bundle)
     receipts = check_receipts(raw.get("receipts") or [], pages, filing_urls, organization)
+    if unsupported_years(takeaway, _date_evidence(receipts, reg_bundle)):
+        takeaway = original  # An invented year is no reason to trust the cut; see _cut_effect.
     if not names_organization(takeaway, organization):
         receipts = [r for r in receipts if r.url in filing_urls]  # The quotes prove some other tie.
     for r in receipts:
@@ -338,7 +341,7 @@ def _own_lobbying_finding(
 
     if not cited or not all(is_creator(org) for org in orgs):
         return None
-    about_lobbying = tie_category == "institutional_lobbying" or re.search(
+    about_lobbying = (tie_category == "institutional_lobbying" and "$" in takeaway) or re.search(
         r"\b(?:lobb(?:y|ying|ied|ies|yists?)|LDA)\b", takeaway, re.IGNORECASE
     )
     if len(cited) < len(receipts) and not (is_creator(organization) and about_lobbying):
