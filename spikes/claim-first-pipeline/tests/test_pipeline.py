@@ -10,9 +10,12 @@ PIPELINE_DIR = Path(__file__).resolve().parents[1]
 if str(PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(PIPELINE_DIR))
 
+import json
 import os
 from unittest.mock import patch
+from urllib.request import Request
 
+from llm import default_model_for
 from registries import (
     can_query_openfec,
     fetch_senate_lda,
@@ -533,9 +536,52 @@ class TestGroqClient(unittest.TestCase):
             self.assertIn("GROQ_API_KEY", str(ctx.exception))
 
 
+class TestStage1WithModel(unittest.TestCase):
+    ANSWER = {
+        "should_investigate": True,
+        "domain": "health_pharma",
+        "claim_query": "GLP-1 drug safety",
+        "mentioned_entities": ["Ozempic"],
+    }
+
+    def _run_with_reply(self, provider: str, reply: dict) -> tuple[Stage1TriageOutput, Request]:
+        """Run Stage 1 with a faked network, and return the result and the request it sent."""
+        reel = ReelCaptureInput(
+            reel_id="llm_1",
+            handle="@dr_example",
+            display_name="Dr. Example MD",
+            caption_line_1="What nobody tells you about Ozempic",
+            cc_chunks=[CCChunk(t_sec=1.0, text="These drugs carry a risk most people never hear about")],
+        )
+        keys = {"GROQ_API_KEY": "test-key", "GEMINI_API_KEY": "test-key"}
+        with patch.dict(os.environ, keys, clear=True), patch("llm.urllib.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = json.dumps(reply).encode()
+            triage = run_stage1(reel, mode="llm", llm_provider=provider)
+        urlopen.assert_called_once()
+        return triage, urlopen.call_args.args[0]
+
+    def _assert_uses_the_answer(self, triage: Stage1TriageOutput) -> None:
+        self.assertTrue(triage.should_investigate)
+        self.assertEqual(triage.trigger_reason, "claim_detected")
+        self.assertEqual(triage.domain, "health_pharma")
+        self.assertEqual(triage.claim_query, "GLP-1 drug safety")
+        self.assertEqual(triage.mentioned_entities, ["Ozempic"])
+
+    def test_groq_reply_becomes_a_triage_result(self) -> None:
+        reply = {"choices": [{"message": {"content": json.dumps(self.ANSWER)}}]}
+        triage, request = self._run_with_reply("groq", reply)
+        self._assert_uses_the_answer(triage)
+        self.assertEqual(json.loads(request.data)["model"], default_model_for("groq", "stage1"))
+
+    def test_gemini_reply_becomes_a_triage_result(self) -> None:
+        reply = {"candidates": [{"content": {"parts": [{"text": json.dumps(self.ANSWER)}]}}]}
+        triage, request = self._run_with_reply("gemini", reply)
+        self._assert_uses_the_answer(triage)
+        self.assertIn(default_model_for("gemini", "stage1"), request.full_url)
+
+
 class TestStage2CompactionAndSocialBlock(unittest.TestCase):
     def test_registry_results_reach_the_model_as_json_with_their_urls(self) -> None:
-        import json
         from stage2 import _compact_registries
 
         reg_url = "https://en.wikipedia.org/wiki/Ben_Shapiro"

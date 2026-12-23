@@ -333,7 +333,6 @@ def _call_llm_stage1(
         model=model,
         system_prompt=system_prompt,
         user_prompt=user_prompt,
-        stage="stage1",
     )
 
 
