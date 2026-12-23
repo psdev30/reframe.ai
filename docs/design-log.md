@@ -134,16 +134,17 @@ Results on the 32 held-out Reels:
 
 ### D13. Don't claim effects a source does not show
 - **What went wrong:** a finding about PhRMA ended with "influencing healthcare policy". The filing shows money spent on lobbying, not what it achieved.
-- **Chose:** three layers. The prompt tells the model not to claim effects. Code cuts endings such as ", influencing policy" and keeps the proven part. The validator blocks any finding that still claims an effect.
-- **Also:** when the creator is the organization that filed, the badge and sentence are written from the filing's data, not by the model.
+- **Chose:** three layers. The prompt tells the model not to claim effects. Code cuts a final clause that says only that, such as ", influencing healthcare policy". The validator blocks any other effect claim it recognizes.
+- **Changed after review, before merging:** the first version cut far too much (W5). Now a cut is allowed only if the rest still names the organization and gives a year the sources support.
+- **Also:** an organization's finding about its own lobbying is written from its filing's data, not by the model, even when a web page is cited too.
 - **Instead of:** only blocking, which would lose a proven tie over a few extra words, or only changing the prompt, which the model can ignore (D12).
 - **Exact quotes are exempt:** a web receipt is a quote we found on the page. Editing it would make it a false quote, and the words are the source's own. The badge and sentence still may not repeat the effect.
 - **Cost:**
-  - It is a fixed word list, so other phrasings get through, such as "helped pass the 2025 drug bill".
-  - Capitalized "Influence" is allowed so names like "Influence Media" pass, which also lets "Influence over Congress" through.
-  - Some true findings are blocked, such as "Founder of an influence marketing agency".
-  - A cut can take true words that follow it in the same sentence.
-- **Evidence:** 11 new tests, using scripted model answers. Not tried in a live lookup yet.
+  - It is a fixed word list, so other phrasings get through, such as "drives drug policy".
+  - More silence: a sentence that cannot be cut safely is blocked, even if the tie in it is true.
+  - An organization's lobbying sentence can replace another tie that the same sentence mentions.
+- **Still open:** a lobbying amount in a sentence about someone else, such as a fellow there, is not checked against the filing.
+- **Evidence:** tests with scripted model answers, and three rounds of review by a separate AI agent. Not tried with live web search yet.
 - **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged yet. First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
 
 ### D14. Say what the lobbying was about
@@ -151,6 +152,7 @@ Results on the 32 held-out Reels:
 - **Why change:** the point is to show the viewer an interest that bears on the claim. An amount alone does not show why it matters to this Reel.
 - **Chose:** read the official topic areas from the cited filing. The model picks up to two that fit the claim, and code drops any the filing does not list.
 - **Instead of:** the filing's free text, which is more specific. Its items run together, so part of a bill's name could read as something the organization supports. PhRMA's Q4 2025 filing has about 6,600 characters of it, which would strain Groq's per-minute limit.
+- **Always "including":** we read one filing, and the organization's other filings may list more topics.
 - **Cost:** the areas are broad, so it says "Medicare/Medicaid" and not "drug pricing". A person tied to an organization gets the topics only in the receipt.
 - **Evidence:** real filings with Groq for PhRMA and the American Petroleum Institute. Both got fitting topics. Two cases only, with web search stubbed out.
 - **Source:** [PR 7](https://github.com/psdev30/reframe.ai/pull/7), not merged yet.
@@ -179,6 +181,12 @@ The app reported that PhRMA made "$656,500 in lobbying payments to the Senate". 
 ### W4. Problems that only appeared with the real model file
 Running the phone's exact model file through the app's own code exposed two bugs the desktop benchmark missed: an emoji in a caption crashed the process, and an output pattern with spaces after colons made every call fail.
 **Lesson:** test the thing you ship, not something equivalent to it.
+
+### W5. A fix for false claims that made new ones
+The first version of D13 cut everything after words such as "influencing". A test sentence, "Paid by Acme Labs, influencing policy from 2015 to 2018", became "Paid by Acme Labs (as of 2026)", which turned a past tie into a current one. All its tests passed, because they covered only easy endings. A separate reviewer found it by trying harder sentences, before it was merged.
+**First repair:** a list of words that mark the past, such as "until". The second review got around it with "in the 1990s".
+**Fix:** say exactly what may be cut, and block everything else ([PR 6](https://github.com/psdev30/reframe.ai/pull/6)).
+**Lesson:** code that edits a claim about a person needs a list of what is allowed, not of what is forbidden. Have someone who did not write the fix try to break it.
 
 ---
 
@@ -243,7 +251,7 @@ New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
 - Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7), not merged.
-- Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is some true findings blocked and a word list that will miss other phrasings (D13). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged.
+- Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is more silence and a word list that will miss other phrasings (D13). Review caught a serious mistake in the first version (W5). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged.
 
 ### 2026-12-22
 - Started this log, filled in from the repo history, open branches and PRs 1 to 4.
