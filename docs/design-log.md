@@ -231,6 +231,16 @@ Results on the 32 held-out Reels:
 - **Evidence:** seen once in about 20 Groq lookups in one day. Tests use a shortened copy of the real error. How often the second try works is not measured.
 - **Source:** [PR 12](https://github.com/psdev30/reframe.ai/pull/12).
 
+### D24. Never uninstall the app without being asked
+- **What was wrong:** when the installed Reframe was signed with another key, `run_emulator.sh` uninstalled it and installed again. That also deleted the 2.4 GB model. Every checkout makes its own key, so running the script from a second checkout always caused it.
+- **Chose:** the script stops and explains. It uninstalls only with `--delete-app-and-model`, and only if the running emulator is the one that was named, because `adb` acts on whichever one is running.
+- **Also:** all checkouts sign with `~/.reframe-debug.keystore` if it exists. The owner copies it once from the checkout that installed the app.
+- **Instead of:** creating a shared key automatically. A new key would not match the installed app, so even the original checkout could no longer update it. A build cannot tell which checkout has the right key.
+- **Cost:** one manual step. Until it is done, other checkouts stop instead of installing.
+- **Lesson:** a script should not fix an error by deleting something, even when that is the usual fix.
+- **Evidence:** tests with a stand-in `adb` and stand-in build tools. Not run on a real emulator.
+- **Source:** [PR 15](https://github.com/psdev30/reframe.ai/pull/15).
+
 ---
 
 ## 4. What turned out to be wrong
@@ -334,6 +344,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- `run_emulator.sh` no longer uninstalls Reframe, and its 2.4 GB model, when the signing key differs. Checkouts can share one key. The cost is copying that key once by hand (D24).
 - Groq errors caused by an unreadable reply are retried once, so fewer lookups are lost. The cost is a slower lookup when it happens (D22).
 - The model is asked once more when it leaves out the badge, so fewer true findings are hidden. The cost is an extra model call in those cases (D21).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
