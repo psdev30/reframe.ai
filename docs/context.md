@@ -26,8 +26,8 @@ These commits were made on the owner's Mac, oldest first.
 ### Loose ends in Git
 
 - **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** The model is told not to claim effects a source does not show, such as "influencing healthcare policy". A final clause that says only that is cut, if the rest still names the organization and gives a year. Anything else the check recognizes blocks the finding. The check is a fixed list of words, so other phrasings, such as "drives drug policy", still get through. When an organization's finding is about its own lobbying and cites its Senate filing, the sentence is written from the filing. This can replace another tie that the same sentence mentions. Other amounts are not checked against the filing, such as one in a sentence about a fellow there. Tested with scripted model answers only, not in a live lookup.
-- **Nothing else in PR 4 is needed.** Its other commits are already in `main`. Start new work from `main`, not from that branch.
-- **PR 5 adds a design log** that stops at `e972c85`. It does not cover the changes above.
+- **PR 4 is closed.** All of its work is in `main`. Start new work from `main`, not from its branch.
+- **The [design log](design-log.md) has a gap.** It covers the work up to `e972c85`, then the wording fix and lobbying topics, but not the commits in the table above.
 
 ### Lobbying topics (2026-12-23)
 

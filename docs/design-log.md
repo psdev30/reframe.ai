@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4), not merged yet). D13 and D14 are newer, but the commits on `main` between the two (`8c3136d` to `94b5544`) are not covered yet.
+**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4)). D13, D14 and W5 are newer. The commits between them (`8c3136d` to `94b5544`) are not covered yet, so sections 1 to 6 may be out of date on search, models and the first run on real Instagram. See `context.md` for those.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -145,7 +145,7 @@ Results on the 32 held-out Reels:
   - An organization's lobbying sentence can replace another tie that the same sentence mentions.
 - **Still open:** a lobbying amount in a sentence about someone else, such as a fellow there, is not checked against the filing.
 - **Evidence:** tests with scripted model answers, and three rounds of review by a separate AI agent. Not tried with live web search yet.
-- **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged yet. First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
+- **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6). First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
 
 ### D14. Say what the lobbying was about
 - **Before:** a lobbying finding gave only an amount. The model was told not to name a topic, because we did not read topics from the filing and it had guessed them (`5fd715d`).
@@ -155,7 +155,7 @@ Results on the 32 held-out Reels:
 - **Always "including":** we read one filing, and the organization's other filings may list more topics.
 - **Cost:** the areas are broad, so it says "Medicare/Medicaid" and not "drug pricing". A person tied to an organization gets the topics only in the receipt.
 - **Evidence:** real filings with Groq for PhRMA and the American Petroleum Institute. Both got fitting topics. Two cases only, with web search stubbed out.
-- **Source:** [PR 7](https://github.com/psdev30/reframe.ai/pull/7), not merged yet.
+- **Source:** [PR 7](https://github.com/psdev30/reframe.ai/pull/7).
 
 ---
 
@@ -250,9 +250,9 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
-- Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7), not merged.
-- Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is more silence and a word list that will miss other phrasings (D13). Review caught a serious mistake in the first version (W5). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6), not merged.
+- Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7).
+- Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is more silence and a word list that will miss other phrasings (D13). Review caught a serious mistake in the first version (W5). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6).
 
 ### 2026-12-22
 - Started this log, filled in from the repo history, open branches and PRs 1 to 4.
-- Gemma 4 E2B replaced the keyword rules in the app (D10, D11). Lobbying amounts and eval scoring were corrected (W2, W3). All of this is in PR 4, not merged.
+- Gemma 4 E2B replaced the keyword rules in the app (D10, D11). Lobbying amounts and eval scoring were corrected (W2, W3). All of this is in PR 4, not merged. (It is in `main` now.)
