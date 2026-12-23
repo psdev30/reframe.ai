@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4)). D13, D14 and W5 are newer. The commits between them (`8c3136d` to `94b5544`) are not covered yet, so sections 1 to 6 may be out of date on search, models and the first run on real Instagram. See `context.md` for those.
+**Synced through:** 2026-12-22, commit `e972c85` ([PR 4](https://github.com/psdev30/reframe.ai/pull/4)). D13 to D15 and W5 are newer. The commits between them (`8c3136d` to `94b5544`) are not covered yet, so sections 1 to 6 may be out of date on search, models and the first run on real Instagram. See `context.md` for those.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -143,7 +143,7 @@ Results on the 32 held-out Reels:
   - It is a fixed word list, so other phrasings get through, such as "drives drug policy".
   - More silence: a sentence that cannot be cut safely is blocked, even if the tie in it is true.
   - An organization's lobbying sentence can replace another tie that the same sentence mentions.
-- **Still open:** a lobbying amount in a sentence about someone else, such as a fellow there, is not checked against the filing.
+- **Still open:** a lobbying amount in a sentence about someone else, such as a fellow there, is not checked against the filing. **Update 2026-12-23:** now checked, see D15.
 - **Evidence:** tests with scripted model answers, and three rounds of review by a separate AI agent. Not tried with live web search yet.
 - **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6). First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
 
@@ -156,6 +156,15 @@ Results on the 32 held-out Reels:
 - **Cost:** the areas are broad, so it says "Medicare/Medicaid" and not "drug pricing". A person tied to an organization gets the topics only in the receipt.
 - **Evidence:** real filings with Groq for PhRMA and the American Petroleum Institute. Both got fitting topics. Two cases only, with web search stubbed out.
 - **Source:** [PR 7](https://github.com/psdev30/reframe.ai/pull/7).
+
+### D15. Every dollar amount needs proof
+- **What was missing:** links, quotes and years were checked, but amounts were not. "Fellow at PhRMA, which spent $99M lobbying" was shown beside a filing that says $8.4M.
+- **Chose:** any amount in the badge, the sentence or a filing's text must match one in the quote or the cited filing. Rounding may move it by at most 5%. Otherwise the finding is dropped.
+- **Lobbying amounts must name their quarter:** a filing covers one quarter, so "$8.4M in 2025" would be wrong even though the number is real.
+- **Instead of:** swapping in the right number. The words around it, such as "in 2025", could still make it false (W5).
+- **Cost:** a true tie is lost if the model adds a bad amount. To limit that, the model is told to leave the amount out of a sentence about a person.
+- **Not caught:** amounts written in words, and a real amount linked to the wrong thing.
+- **Evidence:** 8 new tests with scripted answers. Two Groq lookups of a made-up PhRMA fellow, with a stubbed search page, both left the amount out. One of them came back without a badge, which hides the finding. That is a separate problem.
 
 ---
 
@@ -250,6 +259,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D15).
 - Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7).
 - Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is more silence and a word list that will miss other phrasings (D13). Review caught a serious mistake in the first version (W5). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6).
 

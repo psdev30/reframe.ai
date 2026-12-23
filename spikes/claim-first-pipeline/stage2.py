@@ -26,7 +26,9 @@ from research import (
     check_receipts,
     fix_dates,
     names_organization,
+    quoted_amounts,
     run_research,
+    unsupported_amounts,
     unsupported_years,
 )
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
@@ -89,6 +91,40 @@ def _date_evidence(receipts: list[Receipt], reg_bundle: dict[str, Any]) -> str:
     if any(r.url in filing_urls for r in receipts):
         evidence += json.dumps(reg_bundle.get("sources", {}))
     return evidence
+
+
+def _dollar_fields(data: Any) -> list[float]:
+    """Every dollar amount in a registry record."""
+    if isinstance(data, list):
+        return [amount for item in data for amount in _dollar_fields(item)]
+    if not isinstance(data, dict):
+        return []
+    own = [float(v) for k, v in data.items() if k.endswith("usd") and isinstance(v, (int, float))]
+    return own + [amount for v in data.values() for amount in _dollar_fields(v)]
+
+
+def _amount_errors(text: str, receipts: list[Receipt], reg_bundle: dict[str, Any]) -> list[str]:
+    """Dollar amounts in the text that no quote or cited filing gives."""
+    cited = {r.url for r in receipts}
+    proven = [amount for r in receipts if r.source_type == "web" for amount in quoted_amounts(r.detail)]
+    for payload in (reg_bundle.get("sources") or {}).values():
+        data = (payload or {}).get("data") or []
+        for record in data if isinstance(data, list) else [data]:
+            if not cited & {v for v in record.values() if isinstance(v, str)}:
+                continue
+            # A lobbying report covers one quarter, so its amount is right only beside that quarter.
+            if (period := record.get("spend_period")) and not _states_quarter(text, period):
+                continue
+            proven += _dollar_fields(record)
+    return [f"unsupported_amount:{amount}" for amount in unsupported_amounts(text, proven)]
+
+
+def _states_quarter(text: str, period: str) -> bool:
+    """True if the text gives a period such as "Q4 2025", also as "fourth quarter of 2025"."""
+    quarter, year = period.split()
+    word = {"Q1": "first", "Q2": "second", "Q3": "third", "Q4": "fourth"}[quarter]
+    name = rf"(?:{quarter}|{word}[\s-]quarter)"
+    return bool(re.search(rf"\b(?:{name},?\s(?:of\s)?{year}|{year}\s{name})\b", text, re.IGNORECASE))
 
 
 def _compact_registries(reg_bundle: dict[str, Any]) -> str:
@@ -189,7 +225,8 @@ def _llm_synthesize(
         "D. Write it up following docs/wording-rules.md:\n"
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
         "naming the organization. State only what your quotes or filings say. Include a year only if the quote "
-        "or filing gives it for that tie; otherwise leave it out and we add the date.\n"
+        "or filing gives it for that tie; otherwise leave it out and we add the date. "
+        "Any dollar amount must be in your quote or the filing you cite, or we discard the finding.\n"
         "2. State the documented tie — NEVER claim motive or guess why they posted. Receipts prove payments, roles "
         "and filings, not effects: never say or imply that anyone influenced, shaped or swayed policy, lawmakers or opinion.\n"
         "3. Primary receipts only: official filings, the creator's or company's own pages, Wikipedia, or reputable news. "
@@ -213,7 +250,8 @@ def _llm_synthesize(
         "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
         "6. Senate LDA filings report what an org SPENT on lobbying. The money goes to staff and lobbying firms, "
         "never to the Senate, Congress, or lawmakers. Use badge 'Lobbies Congress'. Say '[Org] reported $X in lobbying expenses "
-        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. `topics` lists what the filing covers. Copy up to 2 that fit the claim, word for word, "
+        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. "
+        "In a sentence about a person tied to the org, leave the amount out; the receipt shows it. `topics` lists what the filing covers. Copy up to 2 that fit the claim, word for word, "
         "into lobbying_topics, and we show them. Do not say anywhere else what the lobbying was about.\n"
         "7. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
@@ -743,6 +781,9 @@ def run_stage2_with_meta(
         evidence = _date_evidence(verdict.receipts, reg_bundle)
         stated = " ".join([verdict.takeaway, *(r.date for r in verdict.receipts)])
         verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
+        filing_texts = [text for r in verdict.receipts if r.source_type != "web" for text in (r.title, r.detail)]
+        for text in (verdict.badge or "", verdict.takeaway, *filing_texts):
+            verdict.validation_errors += _amount_errors(text, verdict.receipts, reg_bundle)
     meta = {
         "sources": reg_bundle.get("sources", {}),
         "pages_read": list(pages),

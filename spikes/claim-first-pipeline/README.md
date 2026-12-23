@@ -13,6 +13,7 @@ Zero-spend evaluation harness validating Reframe's **Claim-First Two-Stage Pipel
 - The page was in the search results we showed the model, and it is not a gossip or social site.
 - The quote is at least 5 words and appears word for word in the passages we showed. On 2026-12-22, all 31 Exa passages we compared matched the live pages.
 - The quote names the organization, unless the page is the organization's own site. The takeaway names it too.
+- Any dollar amount appears in the quote or a cited filing, allowing for rounding.
 - Any year in the takeaway appears in the quote. Invented years are cut out, and the server adds "as of" this year if none is left.
 
 Official filings from the registries need no quote, but their years must match the filing. A web receipt's title is the page's own title, or its web address or "Web page" if that breaks a wording rule, never the model's. For Senate lobbying filings, the receipt text comes from the registry data, not the model. A sentence written from the filing shows a topic only if the filing lists it. If no receipt is left, the result is silence. Not checked: whether the exact role in the badge ("owner", "founder") matches the quote.

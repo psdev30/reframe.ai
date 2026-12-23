@@ -25,13 +25,17 @@ These commits were made on the owner's Mac, oldest first.
 
 ### Loose ends in Git
 
-- **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** The model is told not to claim effects a source does not show, such as "influencing healthcare policy". A final clause that says only that is cut, if the rest still names the organization and gives a year. Anything else the check recognizes blocks the finding. The check is a fixed list of words, so other phrasings, such as "drives drug policy", still get through. When an organization's finding is about its own lobbying and cites its Senate filing, the sentence is written from the filing. This can replace another tie that the same sentence mentions. Other amounts are not checked against the filing, such as one in a sentence about a fellow there. Tested with scripted model answers only, not in a live lookup.
+- **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** The model is told not to claim effects a source does not show, such as "influencing healthcare policy". A final clause that says only that is cut, if the rest still names the organization and gives a year. Anything else the check recognizes blocks the finding. The check is a fixed list of words, so other phrasings, such as "drives drug policy", still get through. When an organization's finding is about its own lobbying and cites its Senate filing, the sentence is written from the filing. This can replace another tie that the same sentence mentions. Every dollar amount shown must be in the quote or the cited filing (see Dollar amounts below). Tested with scripted model answers only, not in a live lookup.
 - **PR 4 is closed.** All of its work is in `main`. Start new work from `main`, not from its branch.
 - **The [design log](design-log.md) has a gap.** It covers the work up to `e972c85`, then the wording fix and lobbying topics, but not the commits in the table above.
 
 ### Lobbying topics (2026-12-23)
 
 A finding about an organization's own lobbying now says what it covered, such as "on topics including Health Issues and Medicare/Medicaid". The model picks up to two that fit the claim, and code drops any the cited filing does not list. The receipt lists the topics, the picked ones first. For a person tied to the organization, only the receipt does; what the model writes in their sentence is not checked for topics. We use the official topic areas, not the filing's free text, so it can say "Medicare/Medicaid" but not "drug pricing". Checked with real filings and Groq for PhRMA and the American Petroleum Institute, without web search.
+
+### Dollar amounts (2026-12-23)
+
+Every dollar amount in the badge, the sentence or a filing's text must match one in the quote or the cited filing, or the finding is dropped. Rounding is fine, up to 5%. A lobbying amount must also name its quarter, because a filing covers only one. The model is told to leave the amount out of a sentence about a person tied to an organization. Not caught: amounts written in words ("ninety-nine million"), and a real amount linked to the wrong thing.
 
 ### Working from a cloud session
 

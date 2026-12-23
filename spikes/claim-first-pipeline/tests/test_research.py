@@ -19,7 +19,7 @@ if str(PIPELINE_DIR) not in sys.path:
 import llm
 import stage2
 import web_search
-from research import check_receipts, unsupported_years
+from research import check_receipts, unsupported_amounts, unsupported_years
 from schemas import Stage1TriageOutput
 
 WIKI = "https://en.wikipedia.org/wiki/Jo_Doe_(doctor)"
@@ -138,6 +138,27 @@ class TestCheckReceipts(unittest.TestCase):
     def test_years_must_come_from_the_evidence(self) -> None:
         self.assertEqual(unsupported_years("Co-founded Acme (2021), as of " + THIS_YEAR, WIKI_TEXT), [])
         self.assertEqual(unsupported_years("Co-founded Acme (2017).", WIKI_TEXT), ["2017"])
+
+
+class TestUnsupportedAmounts(unittest.TestCase):
+    def test_the_same_amount_written_differently_is_supported(self) -> None:
+        for stated, proven in (
+            ("$8.4M", 8410000), ("$8.41 million", 8410000), ("$8,410,000", 8410000), ("$8M", 8410000), ("$1.1M", 1150000),
+            ("$1.2M", 1150000), ("$18,400", 18432.55), ("$250K", 250000), ("$3bn", 3e9), ("8.4 million dollars", 8410000),
+            ("US$8.4m", 8410000), ("8.4 million", 8410000), ("$45.50", 45.5),
+        ):
+            self.assertEqual(unsupported_amounts(f"Paid {stated}, in 2025.", [5.0, proven]), [], stated)
+
+    def test_a_different_amount_is_not(self) -> None:
+        for stated, proven in (
+            ("$99M", 8410000), ("$8.4B", 8410000), ("$8.4K", 8410000), ("$8.4", 8410000), ("$1M", 1150000), ("$100M", 150000000),
+            ("$9M", 8410000), ("99 million dollars", 8410000), ("99 million", 8410000), ("99M dollars", 8410000), ("99m USD", 8410000), ("USD 99 million", 8410000),
+        ):
+            self.assertEqual(len(unsupported_amounts(f"Paid {stated}, in 2025.", [proven])), 1, stated)
+        self.assertEqual(unsupported_amounts("Paid $5.", []), ["$5"])
+
+    def test_other_numbers_are_not_amounts(self) -> None:
+        self.assertEqual(unsupported_amounts("Host of 60 Minutes since 2019, with 12 books and 3M as a client.", []), [])
 
 
 KEYS = {"GROQ_API_KEY": "groq-key", "GEMINI_API_KEY": "gemini-key", "EXA_API_KEY": "exa-key"}
@@ -291,8 +312,8 @@ class TestUnprovenEffects(LiveCase):
         """A live lookup where the registries hold one Senate filing, cited unless told otherwise."""
         cited = [{"title": "x", "url": self.URL, "date": "2019", "detail": "Shows its influence on policy."}]
         answer = verdict_json(
-            **{"organization": "PhRMA", "tie_category": "ownership_equity", **answer_changes}, level=3,
-            badge="Pharma lobby", takeaway=takeaway, receipts=cited if receipts is None else receipts,
+            **{"organization": "PhRMA", "tie_category": "ownership_equity", "badge": "Pharma lobby", **answer_changes},
+            level=3, takeaway=takeaway, receipts=cited if receipts is None else receipts,
         )
         with patch.dict(REGISTRIES, {"sources": {"senate_lda": {"status": "hit", "data": [self.FILING]}}}):
             return self.run_live(reply(answer), pages={WIKI: page}, handle=handle, display_name=handle)[0]
@@ -351,7 +372,7 @@ class TestUnprovenEffects(LiveCase):
     def test_true_words_after_a_comma_are_kept(self) -> None:
         for text in (
             "Co-founded Acme Labs, shaping its first products, but left in 2021.",
-            "Listed by Acme Labs, showing $18,400 in fees (2021).",
+            "Listed by Acme Labs, showing a paid advisory role (2021).",
         ):
             verdict = self.takeaway(text)
             self.assertEqual((verdict.takeaway, verdict.validation_errors), (text, []))
@@ -458,6 +479,48 @@ class TestUnprovenEffects(LiveCase):
         self.assertEqual((verdict.badge, verdict.takeaway), ("Pharma lobby", "Fellow at PhRMA (2025)."))
         self.assertEqual(verdict.receipts[0].detail, f"PHRMA {self.SUMMARY}.")
         self.assertEqual(verdict.validation_errors, [])
+
+    def test_lobbying_amount_beside_someone_elses_tie_must_match_the_filing(self) -> None:
+        for text, errors in (
+            ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for Q4 2025.", []),
+            ("Fellow at PhRMA, which spent $8.41 million on lobbying in the fourth quarter of 2025.", []),
+            ("Fellow at PhRMA (2025).", []),
+            ("Fellow at PhRMA, which reported $99M in lobbying expenses for Q4 2025.", ["unsupported_amount:$99M"]),
+            # The filing covers one quarter, so this would understate the year.
+            ("Fellow at PhRMA, which spent $8.4M on lobbying in 2025.", ["unsupported_amount:$8.4M"]),
+        ):
+            self.assertEqual(self.lobby(text).validation_errors, errors, text)
+
+    def test_amount_in_a_badge_is_checked(self) -> None:
+        verdict = self.lobby("Fellow at PhRMA (2025).", badge="$99M lobby fellow")
+        self.assertEqual(verdict.validation_errors, ["unsupported_amount:$99M"])
+
+    def test_amount_from_a_filing_that_is_not_cited_does_not_count(self) -> None:
+        receipts = [{"title": "News", "url": WIKI, "quote": "Jane has been a fellow at PhRMA since 2021"}]
+        text = "Fellow at PhRMA, which reported $8.4M in lobbying expenses for Q4 2025."
+        verdict = self.lobby(text, page=receipts[0]["quote"], receipts=receipts)
+        self.assertIn("unsupported_amount:$8.4M", verdict.validation_errors)
+
+    def test_amount_from_a_web_page_must_be_in_the_quote(self) -> None:
+        quote = "In 2021, Acme Labs paid Doe $1.25 million for his work as an adviser"
+        for amount, errors in (("$1.25M", []), ("$1.3M", []), ("$5M", ["unsupported_amount:$5M"])):
+            answer = verdict_json(takeaway=f"Paid {amount} by Acme Labs (2021).", receipts=[{"title": "x", "url": WIKI, "quote": quote}])
+            verdict, _ = self.run_live(reply(answer), pages={WIKI: quote + ". It once raised $5M."})
+            self.assertEqual(verdict.validation_errors, errors)
+
+    def test_payment_records_prove_the_total_and_each_company(self) -> None:
+        url = "https://openpaymentsdata.cms.gov/search?keyword=1"
+        cms = {"cms_url": url, "total_usd": 18432.55, "row_count": 7, "years": [2025],
+               "top_manufacturers": [{"name": "Acme Labs", "usd": 12000.0}]}
+        for amount, detail, errors in (
+            ("$18,400", "7 records", []), ("$12,000", "7 records", []),
+            ("$7", "7 records", ["unsupported_amount:$7"]), ("$12K", "Total $90,000", ["unsupported_amount:$90,000"]),
+        ):
+            receipt = {"title": "CMS", "url": url, "date": "2025", "detail": detail}
+            answer = verdict_json(takeaway=f"Received {amount} from Acme Labs (2025).", receipts=[receipt])
+            with patch.dict(REGISTRIES, {"sources": {"cms_open_payments": {"status": "hit", "data": cms}}}):
+                verdict, _ = self.run_live(reply(answer))
+            self.assertEqual(verdict.validation_errors, errors, amount)
 
     def test_filers_other_tie_and_its_quote_are_kept_word_for_word(self) -> None:
         quote = "PhRMA sued the agency in 2023, influencing how drug prices are set"
