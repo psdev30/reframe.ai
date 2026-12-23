@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. Two open PRs are ahead of `main`: D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), and D18 is in [PR 10](https://github.com/psdev30/reframe.ai/pull/10).
+**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 is newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -144,7 +144,7 @@ Results on the 32 held-out Reels:
   - It is a fixed word list, so other phrasings get through, such as "drives drug policy".
   - More silence: a sentence that cannot be cut safely is blocked, even if the tie in it is true.
   - An organization's lobbying sentence can replace another tie that the same sentence mentions.
-- **Still open:** a lobbying amount in a sentence about someone else, such as a fellow there, is not checked against the filing.
+- **Still open:** a lobbying amount in a sentence about someone else, such as a fellow there, is not checked against the filing. **Update 2026-12-23:** now checked, see D18.
 - **Evidence:** tests with scripted model answers, and three rounds of review by a separate AI agent. Not tried with live web search yet.
 - **Source:** [PR 6](https://github.com/psdev30/reframe.ai/pull/6). First written as `ecf448e` for the older Stage 2 code, then redone by hand after Stage 2 was rewritten.
 
@@ -182,6 +182,17 @@ Results on the 32 held-out Reels:
 - **Cost:** some phones will get no claim detection, and nothing on screen says so. The `STAGE1` log now records why a Reel stayed silent. That helps us, not the user.
 - **Would change it:** results from real phones. None have been tried.
 - **Source:** commit `8c3136d`, [`roadmap.md`](roadmap.md).
+
+### D18. Every dollar amount needs proof
+- **What was missing:** links, quotes and years were checked, but amounts were not. "Fellow at PhRMA, which spent $99M lobbying" was shown beside a filing that says $8.4M.
+- **Chose:** any sum of money or large number in the badge, the sentence or a filing's text must match one in the quote or the cited filing. Rounding may move it by at most 5%. Otherwise the finding is dropped.
+- **The unit must match too:** the first version compared bare numbers, so "10 million users" in a quote proved "Paid $10M". Review found this. Now only dollars prove dollars. The second version still read "$2 million and 10 million downloads" as a range in dollars. Review found that too.
+- **Lobbying amounts must be given for their quarter:** a filing covers one quarter, so "$8.4M in 2025" would be wrong even though the number is real. A doctor's payment total has the same rule for its years.
+- **Instead of:** swapping in the right number. The words around it, such as "in 2025", could still make it false (W5).
+- **Cost:** a true tie is lost if the model adds a bad amount, or if the page writes the number in words. To limit that, the model is told to leave the amount out of a sentence about a person.
+- **Not caught:** amounts written in words, and a real amount linked to the wrong thing.
+- **Evidence:** tests with scripted answers, and a separate AI reviewer who tried about 100 sentences on the first version. It found false amounts that still passed and true findings that were lost. A few Groq lookups, with web search stubbed out.
+- **Source:** [PR 10](https://github.com/psdev30/reframe.ai/pull/10).
 
 ### D19. Build a Mac app next to the Android app, on the same engine (PR 9, not merged)
 - **Chose:** a Mac app that opens Instagram's website in its own window and runs the Android app's own engine code.
@@ -304,6 +315,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
 - A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
 - Filled the gap for commits `8c3136d` to `94b5544`: D15, D16, D17, W6, three experiments, and a corrected section 6.
 - Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7).

@@ -20,6 +20,7 @@ from typing import Any, Literal, get_args
 from urllib.parse import urlsplit
 
 import web_search
+from amounts import Amount, find_amounts, is_proven, needs_proof, plain, quoted_amounts
 from llm import DEFAULT_MODELS, LLMProvider, chat_with_tools, has_key
 from registries import is_matching_lda_client, run_all_registries
 from research import (
@@ -89,6 +90,95 @@ def _date_evidence(receipts: list[Receipt], reg_bundle: dict[str, Any]) -> str:
     if any(r.url in filing_urls for r in receipts):
         evidence += json.dumps(reg_bundle.get("sources", {}))
     return evidence
+
+
+_QUARTER = r"Q[1-4]|[1-4]Q|(?:first|second|third|fourth|1st|2nd|3rd|4th)[\s-]quarter(?:\s\(Q[1-4]\))?"
+_YEAR = r"(?<![\d$.,])(?:19|20)\d\d"
+_PERIOD_RE = re.compile(
+    rf"\b(?P<year_first>{_YEAR})(?:['\u2019]s)?,?[\s-]\(?(?P<quarter_last>{_QUARTER})(?!\w)(?!,?\s(?:of\s)?\(?{_YEAR})"
+    rf"|\b(?P<quarter>{_QUARTER})(?!\w)(?:,?\s(?:of\s)?\(?(?P<year>{_YEAR}|['\u2019]\d\d)\b)?|\b(?P<year_alone>{_YEAR})\b",
+    re.IGNORECASE,
+)
+_REPEATS_RE = re.compile(r"\b(?:(?:a|per|each|every)[\s-](?:year|quarter|month|week|day)|annually|yearly|quarterly|monthly)\b", re.IGNORECASE)
+
+
+def _periods(text: str) -> list[tuple[int, str]]:
+    """Where each quarter or year stands in the text, written like "Q4 2025", "Q4" or "2025"."""
+    # Our own source note gives the filing's year, not the period of the amount.
+    source = r"\((?:U\.?S\.? )?(?:Senate LDA|Senate|LDA)(?: filings?)?,? \d{4}\)"
+    text = re.sub(source, lambda m: " " * len(m.group(0)), text)
+    found = []
+    for match in _PERIOD_RE.finditer(text):
+        quarter = (match["quarter_last"] or match["quarter"] or "").lower()
+        number = re.search(r"[1-4]", quarter)
+        words = ("first", "second", "third", "fourth")
+        name = f"Q{number[0] if number else words.index(re.split(r'[^a-z]', quarter)[0]) + 1}" if quarter else ""
+        year = match["year_first"] or match["year"] or match["year_alone"] or ""
+        found.append((match.start(), f"{name} {'20' + year[1:] if len(year) == 3 else year}".strip()))
+    return found
+
+
+def _is_for_quarter(periods: list[tuple[int, str]], amount: Amount, period: str) -> bool:
+    """True if a text with these periods gives the amount for this quarter, such as "Q4 2025".
+
+    The filing's year on its own or another quarter makes the amount wrong or unclear. Any other
+    year is fine as long as the quarter is the first date after the amount, or if none follows,
+    the last one before it.
+    """
+    if any(p != period and (p.startswith("Q") or p == period[-4:]) for _, p in periods):
+        return False
+    after = [p for start, p in periods if start >= amount.end]
+    before = [p for start, p in periods if start < amount.start]
+    return (after[0] if after else before[-1] if before else "") == period
+
+
+def _record_amounts(data: Any) -> list[tuple[float, str]]:
+    """The numbers in a registry record with their currency, and any in the names it lists."""
+    if isinstance(data, str):
+        return quoted_amounts(data)
+    if isinstance(data, list):
+        return [amount for item in data for amount in _record_amounts(item)]
+    found: list[tuple[float, str]] = []
+    for key, value in data.items() if isinstance(data, dict) else ():
+        if isinstance(value, (int, float)):
+            found.append((float(value), "USD" if key.endswith("usd") else ""))
+        elif not isinstance(value, str) or key in ("name", "client_name", "query_org"):
+            found += _record_amounts(value)
+    return found
+
+
+def _amount_errors(text: str, receipts: list[Receipt], reg_bundle: dict[str, Any]) -> list[str]:
+    """Sums of money and large numbers in the text that no quote or cited filing gives."""
+    text = plain(text)
+    cited = {r.url for r in receipts}
+    proven = [amount for r in receipts if r.source_type == "web" for amount in quoted_amounts(r.detail)]
+    lobbying: list[tuple[str, tuple[float, str]]] = []  # Quarter and amount, for each cited filing.
+    # "2024-25" names two years.
+    years_named = set(re.findall(r"\b20\d\d\b", re.sub(r"\b20(\d\d[-\u2013/])(\d\d)\b(?!-)", r"20\g<1>20\2", text)))
+    for payload in (reg_bundle.get("sources") or {}).values():
+        data = (payload or {}).get("data") or []
+        for record in data if isinstance(data, list) else [data]:
+            # The NPI page shows who a doctor is, not what they were paid.
+            if not cited & {v for k, v in record.items() if isinstance(v, str) and k != "npi_url"}:
+                continue
+            numbers = _record_amounts(record)
+            if period := record.get("spend_period"):
+                spent = (record.get("lobbying_spend_usd") or 0.0, "USD")
+                lobbying.append((str(period), spent))
+                numbers = [n for n in numbers if n != spent]
+            # Payment totals cover every year listed, so they are wrong beside only some of them.
+            years = {str(year) for year in record.get("years") or []}
+            if years & years_named and not {min(years), max(years)} <= years_named:
+                numbers = [n for n in numbers if n[1] != "USD"]
+            proven += numbers
+    # "$8.4M a year" is not what a quarterly filing shows, so then no quarter fits.
+    periods = [] if _REPEATS_RE.search(text) else _periods(text)
+    return [
+        f"unsupported_amount:{amount.written}"
+        for amount in find_amounts(text)
+        if needs_proof(amount)
+        and not is_proven(amount, proven + [spent for period, spent in lobbying if _is_for_quarter(periods, amount, period)])
+    ]
 
 
 def _compact_registries(reg_bundle: dict[str, Any]) -> str:
@@ -189,7 +279,8 @@ def _llm_synthesize(
         "D. Write it up following docs/wording-rules.md:\n"
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
         "naming the organization. State only what your quotes or filings say. Include a year only if the quote "
-        "or filing gives it for that tie; otherwise leave it out and we add the date.\n"
+        "or filing gives it for that tie; otherwise leave it out and we add the date. "
+        "Any dollar amount must be in your quote or the filing you cite, or we discard the finding.\n"
         "2. State the documented tie — NEVER claim motive or guess why they posted. Receipts prove payments, roles "
         "and filings, not effects: never say or imply that anyone influenced, shaped or swayed policy, lawmakers or opinion.\n"
         "3. Primary receipts only: official filings, the creator's or company's own pages, Wikipedia, or reputable news. "
@@ -213,8 +304,10 @@ def _llm_synthesize(
         "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
         "6. Senate LDA filings report what an org SPENT on lobbying. The money goes to staff and lobbying firms, "
         "never to the Senate, Congress, or lawmakers. Use badge 'Lobbies Congress'. Say '[Org] reported $X in lobbying expenses "
-        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. `topics` lists what the filing covers. Copy up to 2 that fit the claim, word for word, "
+        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. "
+        "In a sentence about a person tied to the org, leave the amount out; the receipt shows it. `topics` lists what the filing covers. Copy up to 2 that fit the claim, word for word, "
         "into lobbying_topics, and we show them. Do not say anywhere else what the lobbying was about.\n"
+        "   CMS amounts add up every year in `years`. Name the first and the last of them, or no year.\n"
         "7. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
@@ -743,6 +836,9 @@ def run_stage2_with_meta(
         evidence = _date_evidence(verdict.receipts, reg_bundle)
         stated = " ".join([verdict.takeaway, *(r.date for r in verdict.receipts)])
         verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
+        filing_texts = [text for r in verdict.receipts if r.source_type != "web" for text in (r.title, r.detail)]
+        for text in (verdict.badge or "", verdict.takeaway, *filing_texts):
+            verdict.validation_errors += _amount_errors(text, verdict.receipts, reg_bundle)
     meta = {
         "sources": reg_bundle.get("sources", {}),
         "pages_read": list(pages),
