@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
 # Starts the Android emulator, installs Reframe, turns it on, and runs the lookup server.
-# Usage: run_emulator.sh [AVD_NAME]     (default: reframe_ig_test)
+# Usage: run_emulator.sh [--delete-app-and-model] [AVD_NAME]     (default: reframe_ig_test)
+# It never uninstalls Reframe, which would delete the 2.4 GB model, unless given that option.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-AVD="${1:-reframe_ig_test}"
+AVD=""
+MAY_UNINSTALL=false
+for arg in "$@"; do
+    if [[ "$arg" == --delete-app-and-model ]]; then
+        MAY_UNINSTALL=true
+    elif [[ "$arg" == -* || -n "$AVD" ]]; then
+        echo "Usage: run_emulator.sh [--delete-app-and-model] [AVD_NAME]" >&2
+        exit 2
+    else
+        AVD="$arg"
+    fi
+done
+AVD="${AVD:-reframe_ig_test}"
 APK="$SCRIPT_DIR/build/reframe-mvp-debug.apk"
 SERVICE="com.reframe.app/com.reframe.app.ReframeAccessibilityService"
 MIN_MEMORY_KB=5400000
@@ -58,7 +71,31 @@ if ! install_output="$(adb_emu install -r "$APK" 2>&1)"; then
         echo "$install_output" >&2
         exit 1
     fi
-    echo "Replacing an older Reframe that was signed with a different debug key."
+    if [[ "$MAY_UNINSTALL" != true ]]; then
+        cat >&2 <<'EXPLANATION'
+
+Stopped: the Reframe on this emulator was signed with a different key, so Android will not update it.
+Nothing on the emulator was changed.
+
+To update it and keep the 2.4 GB model, go to the checkout that installed it and copy its key once:
+
+    cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore
+
+Every checkout signs with that copy from then on. Then run this script again here.
+
+If that key is gone, the only way is to uninstall Reframe, which also deletes its settings and the model:
+
+    bash mvp/android/run_emulator.sh --delete-app-and-model [AVD_NAME]
+EXPLANATION
+        exit 1
+    fi
+    # adb talks to whichever emulator is running, which may not be the one that was named.
+    running="$(adb_emu emu avd name 2>/dev/null | sed -n 1p | tr -d '\r')" || running=""
+    if [[ "$running" != "$AVD" ]]; then
+        echo "Stopped: the running emulator is '${running:-unknown}', not '$AVD'. Reframe was not uninstalled." >&2
+        exit 1
+    fi
+    echo "Uninstalling Reframe and its model from $AVD, as asked."
     adb_emu uninstall com.reframe.app
     adb_emu install "$APK"
 fi

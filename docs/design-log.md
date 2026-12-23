@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 and D21 to D23 are newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
+**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 to D24 are newer.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -194,7 +194,7 @@ Results on the 32 held-out Reels:
 - **Evidence:** tests with scripted answers, and a separate AI reviewer who tried about 100 sentences on the first version. It found false amounts that still passed and true findings that were lost. A few Groq lookups, with web search stubbed out.
 - **Source:** [PR 10](https://github.com/psdev30/reframe.ai/pull/10).
 
-### D19. Build a Mac app next to the Android app, on the same engine (PR 9, not merged)
+### D19. Build a Mac app next to the Android app, on the same engine (PR 9)
 - **Chose:** a Mac app that opens Instagram's website in its own window and runs the Android app's own engine code.
 - **Why:** phones and emulators were slowing down work on the engine. It is not because people watch Reels on a computer, so D2 still holds.
 - **Instead of:** rewriting the engine for the Mac. Two versions would drift apart.
@@ -205,7 +205,7 @@ Results on the 32 held-out Reels:
 - **Update, later on 2026-12-23:** it now runs on a real Mac, with live lookups (W7 and section 5). A logged-in feed is still untested.
 - **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
-### D20. On the Mac, turn the Reel's audio into text (PR 9, not merged)
+### D20. On the Mac, turn the Reel's audio into text (PR 9)
 - **Why:** Instagram's website has no closed captions, so the approach in D3 can't work there.
 - **Chose:** convert the audio the page has already downloaded, on the Mac, with the Parakeet speech model. No microphone or screen recording is used.
 - **Instead of:** Moonshine, which is faster (0.15 against 0.4 seconds a phrase), or Whisper base. Parakeet got names right more often on 16 real Reels, and lookups depend on names. This was judged by reading the results, not scored.
@@ -241,6 +241,16 @@ Results on the 32 held-out Reels:
 - **Cost:** "checked in" tells the viewer less than a real year. Some true findings are hidden because the model adds a year the source does not give, in a place where it cannot be cleanly cut, such as "2020 to 2026" or "in May 2026". A short word list decides where a cut would break the sentence, so expect a few odd sentences to get through.
 - **Not caught:** a badge or sentence that leaves out that a tie is over. In one Groq lookup of a former spokesperson, the sentence said "was" but the badge said only "Spokesperson".
 - **Evidence:** tests with scripted answers, and three Groq lookups of made-up people with web search stubbed out. The dates were right in all three.
+
+### D24. Never uninstall the app without being asked
+- **What was wrong:** when the installed Reframe was signed with another key, `run_emulator.sh` uninstalled it and installed again. That also deleted the 2.4 GB model. Every checkout makes its own key, so running the script from a second checkout always caused it.
+- **Chose:** the script stops and explains. It uninstalls only with `--delete-app-and-model`, and only if the running emulator is the one that was named, because `adb` acts on whichever one is running.
+- **Also:** all checkouts sign with `~/.reframe-debug.keystore` if it exists. The owner copies it once from the checkout that installed the app.
+- **Instead of:** creating a shared key automatically. A new key would not match the installed app, so even the original checkout could no longer update it. A build cannot tell which checkout has the right key.
+- **Cost:** one manual step. Until it is done, other checkouts stop instead of installing.
+- **Lesson:** a script should not fix an error by deleting something, even when that is the usual fix.
+- **Evidence:** tests with a stand-in `adb` and stand-in build tools. Not run on a real emulator.
+- **Source:** [PR 15](https://github.com/psdev30/reframe.ai/pull/15).
 
 ---
 
@@ -356,13 +366,14 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- `run_emulator.sh` no longer uninstalls Reframe, and its 2.4 GB model, when the signing key differs. Checkouts can share one key. The cost is copying that key once by hand (D24).
 - An automated review found three Mac bugs that our tests had missed, all fixed: the false "Nothing documented found" had come back, two Reels in a row with the same creator and caption counted as one, and audio heard during the first model download was lost. The first was missed because the test's stand-in server was tidier than the real one. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - First run on a real Mac: the claim model works on its graphics chip, and three bugs that Linux had hidden are fixed (W7). A failed lookup no longer looks like an empty result, in either app. The cost is one more message for people to read. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - A finding without a year now says "checked in 2026" instead of "as of 2026", which made old ties look current (D23).
 - Groq errors caused by an unreadable reply are retried once, so fewer lookups are lost. The cost is a slower lookup when it happens (D22).
 - The model is asked once more when it leaves out the badge, so fewer true findings are hidden. The cost is an extra model call in those cases (D21).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
-- A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
+- A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - Filled the gap for commits `8c3136d` to `94b5544`: D15, D16, D17, W6, three experiments, and a corrected section 6.
 - Lobbying findings now name the topics on the filing, so the viewer can see why it matters to the claim. The cost is broad topic names (D14). Source: [PR 7](https://github.com/psdev30/reframe.ai/pull/7).
 - Findings can no longer claim effects such as "influencing policy", because a filing shows money spent, not results. The cost is more silence and a word list that will miss other phrasings (D13). Review caught a serious mistake in the first version (W5). Source: [PR 6](https://github.com/psdev30/reframe.ai/pull/6).
