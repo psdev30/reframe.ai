@@ -37,12 +37,12 @@ A finding about an organization's own lobbying now says what it covered, such as
 Every sum of money or large number in the badge, the sentence or a filing's text must match one in the quote or the cited filing, or the finding is dropped. The code is in `amounts.py`.
 
 - Rounding is fine, up to 5%. "Over $1M" may stand for up to $1.5M.
-- Only dollars prove dollars. "10 million users" or "€10 million" in a quote does not prove "$10M".
+- Only dollars prove dollars. "10 million users" or "€10 million" in a quote does not prove "$10M". "$10 million Canadian" still does. A number with no currency, such as "10 million", may match any number.
 - A lobbying amount must be given for its quarter, because a filing covers only one. "$8.4M in 2025 (Q4 2025 filing)" is dropped.
 - A doctor's payment total covers every year in the record, so it is dropped beside only one of them.
 - The model is told to leave the amount out of a sentence about a person tied to an organization.
 - Not caught: amounts in words or slang ("ninety-nine million", "99 grand"), a real amount linked to the wrong thing, and an amount written into a filing's date.
-- Silent though true: a number the page writes in words, such as "ten million users".
+- Silent though true: a number the page writes in words ("ten million users"), "nearly $2B" for $1.9 billion, and a lobbying sentence that also gives the filing's year on its own ("Fellow since 2025, ... for Q4 2025").
 
 ### Working from a cloud session
 

@@ -105,7 +105,8 @@ _REPEATS_RE = re.compile(r"\b(?:(?:a|per|each|every)[\s-](?:year|quarter|month|w
 def _periods(text: str) -> list[tuple[int, str]]:
     """Where each quarter or year stands in the text, written like "Q4 2025", "Q4" or "2025"."""
     # Our own source note gives the filing's year, not the period of the amount.
-    text = re.sub(r"\((?:Senate )?LDA(?: filing)?,? \d{4}\)", lambda m: " " * len(m.group(0)), text)
+    source = r"\((?:U\.?S\.? )?(?:Senate LDA|Senate|LDA)(?: filings?)?,? \d{4}\)"
+    text = re.sub(source, lambda m: " " * len(m.group(0)), text)
     found = []
     for match in _PERIOD_RE.finditer(text):
         quarter = (match["quarter_last"] or match["quarter"] or "").lower()
@@ -117,15 +118,14 @@ def _periods(text: str) -> list[tuple[int, str]]:
     return found
 
 
-def _is_for_quarter(text: str, amount: Amount, period: str) -> bool:
-    """True if the text gives this amount for this quarter, such as "Q4 2025", and no longer.
+def _is_for_quarter(periods: list[tuple[int, str]], amount: Amount, period: str) -> bool:
+    """True if a text with these periods gives the amount for this quarter, such as "Q4 2025".
 
-    The filing's year on its own, another quarter or "a year" makes the amount wrong or unclear.
-    Any other year is fine as long as the quarter is the first date after the amount, or if none
-    follows, the last one before it.
+    The filing's year on its own or another quarter makes the amount wrong or unclear. Any other
+    year is fine as long as the quarter is the first date after the amount, or if none follows,
+    the last one before it.
     """
-    periods = _periods(text)
-    if _REPEATS_RE.search(text) or any(p != period and (p.startswith("Q") or p == period[-4:]) for _, p in periods):
+    if any(p != period and (p.startswith("Q") or p == period[-4:]) for _, p in periods):
         return False
     after = [p for start, p in periods if start >= amount.end]
     before = [p for start, p in periods if start < amount.start]
@@ -134,17 +134,15 @@ def _is_for_quarter(text: str, amount: Amount, period: str) -> bool:
 
 def _record_amounts(data: Any) -> list[tuple[float, str]]:
     """The numbers in a registry record with their currency, and any in the names it lists."""
+    if isinstance(data, str):
+        return quoted_amounts(data)
     if isinstance(data, list):
         return [amount for item in data for amount in _record_amounts(item)]
-    if not isinstance(data, dict):
-        return []
     found: list[tuple[float, str]] = []
-    for key, value in data.items():
+    for key, value in data.items() if isinstance(data, dict) else ():
         if isinstance(value, (int, float)):
             found.append((float(value), "USD" if key.endswith("usd") else ""))
-        elif isinstance(value, str) and key in ("name", "client_name", "query_org"):
-            found += quoted_amounts(value)
-        else:
+        elif not isinstance(value, str) or key in ("name", "client_name", "query_org"):
             found += _record_amounts(value)
     return found
 
@@ -153,33 +151,33 @@ def _amount_errors(text: str, receipts: list[Receipt], reg_bundle: dict[str, Any
     """Sums of money and large numbers in the text that no quote or cited filing gives."""
     text = plain(text)
     cited = {r.url for r in receipts}
-    quoted = [amount for r in receipts if r.source_type == "web" for amount in quoted_amounts(r.detail)]
-    records = []
+    proven = [amount for r in receipts if r.source_type == "web" for amount in quoted_amounts(r.detail)]
+    lobbying: list[tuple[str, tuple[float, str]]] = []  # Quarter and amount, for each cited filing.
+    # "2024-25" names two years.
+    years_named = set(re.findall(r"\b20\d\d\b", re.sub(r"\b20(\d\d[-\u2013/])(\d\d)\b(?!-)", r"20\g<1>20\2", text)))
     for payload in (reg_bundle.get("sources") or {}).values():
         data = (payload or {}).get("data") or []
         for record in data if isinstance(data, list) else [data]:
             # The NPI page shows who a doctor is, not what they were paid.
-            if cited & {v for k, v in record.items() if isinstance(v, str) and k != "npi_url"}:
-                records.append(record)
-
-    def proof(amount: Amount) -> list[tuple[float, str]]:
-        found = list(quoted)
-        for record in records:
+            if not cited & {v for k, v in record.items() if isinstance(v, str) and k != "npi_url"}:
+                continue
             numbers = _record_amounts(record)
-            if (period := record.get("spend_period")) and not _is_for_quarter(text, amount, period):
-                numbers = [n for n in numbers if n[0] != record.get("lobbying_spend_usd")]
+            if period := record.get("spend_period"):
+                spent = (record.get("lobbying_spend_usd") or 0.0, "USD")
+                lobbying.append((str(period), spent))
+                numbers = [n for n in numbers if n != spent]
             # Payment totals cover every year listed, so they are wrong beside only some of them.
             years = {str(year) for year in record.get("years") or []}
-            named = years & set(re.findall(r"\b(?:19|20)\d\d\b", text))
-            if named and not {min(years), max(years)} <= named:
+            if years & years_named and not {min(years), max(years)} <= years_named:
                 numbers = [n for n in numbers if n[1] != "USD"]
-            found += numbers
-        return found
-
+            proven += numbers
+    # "$8.4M a year" is not what a quarterly filing shows, so then no quarter fits.
+    periods = [] if _REPEATS_RE.search(text) else _periods(text)
     return [
         f"unsupported_amount:{amount.written}"
         for amount in find_amounts(text)
-        if needs_proof(amount) and not is_proven(amount, proof(amount))
+        if needs_proof(amount)
+        and not is_proven(amount, proven + [spent for period, spent in lobbying if _is_for_quarter(periods, amount, period)])
     ]
 
 

@@ -9,14 +9,15 @@ from dataclasses import dataclass
 _SCALES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mm": 1e6, "mn": 1e6, "mil": 1e6, "million": 1e6}
 _SCALES |= {"b": 1e9, "bn": 1e9, "billion": 1e9, "trillion": 1e12}
 _CURRENCIES = {
-    "$": "USD", "US": "USD", "U.S": "USD", "AMERICAN": "USD", "\u20ac": "EUR", "EURO": "EUR", "\u00a3": "GBP",
+    "$": "USD", "US": "USD", "U.S": "USD", "AMERICAN": "USD", "\u20ac": "EUR", "EURO": "EUR", "\u00a3": "GBP", "POUND": "GBP", "\u20a9": "KRW", "WON": "KRW",
     "\u00a5": "JPY", "YEN": "JPY", "\u20b9": "INR", "RUPEE": "INR", "RS": "INR", "RMB": "CNY", "YUAN": "CNY",
     "FRANC": "CHF", "C": "CAD", "CA": "CAD", "CANADIAN": "CAD", "A": "AUD", "AU": "AUD", "AUSTRALIAN": "AUD",
     "HK": "HKD", "HONG KONG": "HKD", "S": "SGD", "SINGAPORE": "SGD", "NZ": "NZD", "NEW ZEALAND": "NZD",
 }
 _CODE = r"USD|EUR|GBP|JPY|INR|CNY|RMB|KRW|CHF|CAD|AUD|HKD|SGD|NZD|MXN|SEK|NOK|DKK|ZAR|BRL"
 _NUMBER = r"(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?!\d)"
-_SCALE_WORD = r"[\s-]?(?:thousand|million|billion|trillion|mil|mn|bn)\b"
+# "MN" in capitals is left out: it is more often Minnesota.
+_SCALE_WORD = r"[\s-]?(?:thousand|million|billion|trillion|mil|(?-i:[Mm]n)|bn)\b"
 # The currency before the number, as in "$", "US$", "HK$" or "EUR".
 _BEFORE = (
     rf"(?:(?:(?<![A-Za-z])(?P<country>(?-i:(?:US|U\.S\.|HK|AU|NZ)\s?|[A-Z]{{1,3}})))?\$"
@@ -25,15 +26,18 @@ _BEFORE = (
 # The currency after it, as in "euros", "U.S. dollars" or "CAD".
 _AFTER = (
     rf"(?P<sign>\$(?!\s?[\d.]))|[\s-]?\(?(?:(?P<nation>US|U\.S\.|American|Canadian|Australian|Hong\sKong|Singapore|New\sZealand)\s)?"
-    rf"(?P<dollars>dollars?)\b|[\s-]?\(?(?P<unit>{_CODE}|euros?|yen|rupees?|yuan|francs?|pesos?)\b"
+    rf"(?P<dollars>dollars?)\b|[\s-]?\(?(?P<unit>{_CODE}|euros?|pounds?|yen|won|rupees?|yuan|francs?|pesos?)\b"
 )
 _AMOUNT_RE = re.compile(
     rf"(?:(?P<before>{_BEFORE})|(?<![\w.,$])(?!(?:401k|403b|457b)\b))(?P<number>{_NUMBER})"
     # "$1.25 M" and "$1.25mm" count only after a currency: "35 mm" is a size.
-    rf"(?P<scale>{_SCALE_WORD}|[kmb]\b|(?(before)(?:\s?mm\b|(?-i:\s[KMB])\b(?![-&]\w))|(?!)))?(?:{_AFTER})?",
+    rf"(?P<scale>{_SCALE_WORD}|[kmb]\b|(?(before)(?:\s?mm\b|(?-i:\s[KMB])\b)|(?!)))?(?:{_AFTER})?",
     re.IGNORECASE,
 )
-_RANGE_RE = re.compile(r"\s?(?:[-\u2013\u2014]|to|and)\s?", re.IGNORECASE)
+_DASH_RE = re.compile(r"[-\u2013\u2014]")
+_TO_RE = re.compile(r"\s?[-\u2013\u2014]\s?|\sto\s", re.IGNORECASE)
+_BETWEEN_RE = re.compile(r"\b(?:between|from)\s$", re.IGNORECASE)
+_AND_RE = re.compile(r"\s(?:and|to)\s", re.IGNORECASE)
 _OVER_RE = re.compile(r"\b(?:over|more than|at least|exceed(?:s|ed|ing)|upwards? of|above|topp(?:ed|ing))\s$", re.IGNORECASE)
 _PLUS_RE = re.compile(r"\+|[\s-]plus\b|\sor more\b", re.IGNORECASE)
 
@@ -65,6 +69,9 @@ def _currency(match: re.Match[str]) -> str:
     before = match["country"] or match["symbol"] or match["code"] or match["before"] and "$"
     # "$10M CAD" is Canadian, and "HK$8 million dollars" is still from Hong Kong.
     name = before if after == "$" and before else after or before or ""
+    # "3 CAD trials" is about heart disease and "50 pounds" is a weight, so these need a large sum.
+    if name in (match["code"], match["unit"]) and not (match["scale"] or re.search(r"[.,]", match["number"])):
+        return ""
     name = re.sub(r"\s+", " ", name).strip(" .").upper()
     if len(name) > 3 and name.endswith("S"):
         name = name[:-1]
@@ -88,19 +95,30 @@ def find_amounts(text: str) -> list[Amount]:
             grouped="," in match["number"],
             at_least=bool(_OVER_RE.search(text[max(0, match.start() - 20) : match.start()]) or _PLUS_RE.match(text, match.end())),
         )
-        if found and _RANGE_RE.fullmatch(text, found[-1].end, amount.start):
-            _join_range(found[-1], amount)
+        if found:
+            _join_range(text, found[-1], amount)
         found.append(amount)
     return found
 
 
-def _join_range(low: Amount, high: Amount) -> None:
-    """Give both ends of "$5-10 million" the scale and currency that only one of them states."""
+def _join_range(text: str, low: Amount, high: Amount) -> None:
+    """Give both ends of "$5-10 million" the scale and currency that only one of them states.
+
+    "$2 million and 10 million downloads" and "2024 - $2,750" are not ranges, so a currency is
+    shared only across a dash without spaces, or after "between" or "from".
+    """
+    is_range = _DASH_RE.fullmatch(text, low.end, high.start) or (
+        _BETWEEN_RE.search(text[max(0, low.start - 10) : low.start]) and _AND_RE.fullmatch(text, low.end, high.start)
+    )
+    # In "$5 to $10 million" both ends are clearly money, so only the scale is missing.
+    both_money = low.currency and high.currency and _TO_RE.fullmatch(text, low.end, high.start)
+    if not (is_range or both_money):
+        return
     if high.scale and not low.scale and low.number < high.number:
         low.scale = high.scale
-    if low.value < high.value and (high.scale or high.grouped or high.currency):
-        low.currency = low.currency or high.currency
+    if low.value < high.value and (high.scale or high.grouped):
         high.currency = high.currency or low.currency
+        low.currency = low.currency or high.currency
 
 
 def quoted_amounts(text: str) -> list[tuple[float, str]]:

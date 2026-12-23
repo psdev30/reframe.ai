@@ -186,7 +186,7 @@ Results on the 32 held-out Reels:
 ### D18. Every dollar amount needs proof
 - **What was missing:** links, quotes and years were checked, but amounts were not. "Fellow at PhRMA, which spent $99M lobbying" was shown beside a filing that says $8.4M.
 - **Chose:** any sum of money or large number in the badge, the sentence or a filing's text must match one in the quote or the cited filing. Rounding may move it by at most 5%. Otherwise the finding is dropped.
-- **The unit must match too:** the first version compared bare numbers, so "10 million users" in a quote proved "Paid $10M". Review found this. Now only dollars prove dollars.
+- **The unit must match too:** the first version compared bare numbers, so "10 million users" in a quote proved "Paid $10M". Review found this. Now only dollars prove dollars. The second version still read "$2 million and 10 million downloads" as a range in dollars. Review found that too.
 - **Lobbying amounts must be given for their quarter:** a filing covers one quarter, so "$8.4M in 2025" would be wrong even though the number is real. A doctor's payment total has the same rule for its years.
 - **Instead of:** swapping in the right number. The words around it, such as "in 2025", could still make it false (W5).
 - **Cost:** a true tie is lost if the model adds a bad amount, or if the page writes the number in words. To limit that, the model is told to leave the amount out of a sentence about a person.

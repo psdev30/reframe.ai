@@ -155,6 +155,9 @@ class TestUnsupportedAmounts(unittest.TestCase):
             ("raised $1.25M", "raised $1.25 M"), ("raised $1.25M", "raised $1.25 mil"), ("raised $1.25M", "raised $1.25mm"),
             ("raised $5M to $10M", "raised $5-10 million"), ("raised $5-10 million", "raised between $5 million and $10 million"),
             ("raised $10M", "raised $5M\u201310M"), ("raised \u20ac5M", "raised 5 million euros"), ("raised HK$8M", "raised 8 million Hong Kong dollars"),
+            ("raised HK$8M", "raised HK$8 million dollars"), ("raised \u00a35M", "raised 5 million pounds"),
+            ("raised $5M to $10M", "raised $5 to $10 million"), ("raised $10M", "raised from $5M to 10M"),
+            ("raised $10M", "raised between $5 and 10 million"), ("raised 5-10 million dollars", "raised $5M to $10M"), ("raised $5M", "raised 5-10 million dollars"),
         ):
             self.assert_proven(stated, quote, True)
 
@@ -174,6 +177,21 @@ class TestUnsupportedAmounts(unittest.TestCase):
         ):
             self.assert_proven("paid $10M", quote, False)
 
+    def test_a_number_near_a_dollar_amount_is_not_dollars(self) -> None:
+        for stated, quote in (
+            ("paid $10M", "raised $2 million and 10 million downloads"), ("paid $50,000", "gave $500 to 50,000 people"),
+            ("paid $10,000", "has $500 and 10,000 volunteers"), ("paid $2,021", "grew in 2021 to $5 million"),
+            ("paid $10,000", "costs $5 - 10,000 members"), ("paid $10M", "gave $5 to 10 million people"),
+        ):
+            self.assert_proven(stated, quote, False)
+        for text, proven in (
+            ("CMS Open Payments 2024-2025 - $18,432.55 total", 18432.55), ("Program years 2024 to 2025 \u2013 $18,432.55", 18432.55),
+            ("2024-05-01 - $2,750 to ACME LABS PAC", 2750.0), ("Went from none in 2020 to $5M in 2021", 5e6),
+            ("Acme deal, $5M-2021", 5e6), ("Acme fee, $500-2021", 500.0),
+        ):
+            self.assertEqual(unsupported_amounts(text, [(proven, "USD")]), [], text)
+        self.assert_proven("gave $500 to 50,000 people", "gave $500 each to 50,000 people", True)
+
     def test_large_numbers_that_are_not_money_match_any_number(self) -> None:
         for stated, quote in (
             ("has 3.2 million users", "has 3.2M users"), ("has 10 million users", "has 10,000,000 users"),
@@ -190,6 +208,7 @@ class TestUnsupportedAmounts(unittest.TestCase):
 
     def test_other_numbers_are_not_amounts(self) -> None:
         text = "Host of 60 Minutes since 2019, with 12 books, a 401k course, a 2015-2018 role and 50% of Acme."
+        text += " Ran 3 CAD trials and 2 CHF clinics, shot on 35 mm film, lost 50 pounds and won a 2018 MN House race."
         self.assertEqual(unsupported_amounts(text, []), [])
 
 
@@ -519,6 +538,8 @@ class TestUnprovenEffects(LiveCase):
             ("Fellow at PhRMA (2025).", []),
             ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for the fourth quarter (Q4) of 2025 (Senate LDA, 2025).", []),
             ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for 2025 (Q4).", []),
+            ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for Q4 2025 (U.S. Senate LDA, 2025).", []),
+            ("Fellow at PhRMA, which reported $8.4M in lobbying expenses for Q4 2025 (Senate filing, 2025).", []),
             ("Fellow at PhRMA, which in the 4th quarter of 2025 spent $8.4M on lobbying.", []),
             ("Fellow at PhRMA, which spent $8.4M on lobbying (4Q 2025).", []),
             ("Fellow at PhRMA, which spent $8.4M on lobbying in 2025's fourth quarter.", []),
@@ -578,8 +599,15 @@ class TestUnprovenEffects(LiveCase):
 
     def test_payment_total_over_several_years_is_not_given_for_one(self) -> None:
         cms = {**self.CMS, "years": ["2025", "2024"]}
-        for years, errors in (("in 2024 and 2025", []), ("from 2024 to 2025", []), ("in 2025", ["unsupported_amount:$18,400"])):
+        for years, errors in (("in 2024 and 2025", []), ("from 2024 to 2025", []), ("in 2024-25", []), ("in 2025", ["unsupported_amount:$18,400"])):
             self.assertEqual(self.payments(f"Received $18,400 from firms led by Acme Labs {years}.", cms), errors, years)
+
+    def test_numbers_in_a_web_pages_title_are_not_checked(self) -> None:
+        quote = "In 2021, Acme Labs hired Doe as an adviser to its board"
+        self.page_title = "The 10,000 biggest deals of $5M"
+        answer = verdict_json(takeaway="Adviser to Acme Labs (2021).", receipts=[{"title": "x", "url": WIKI, "quote": quote}])
+        verdict, _ = self.run_live(reply(answer), pages={WIKI: quote})
+        self.assertEqual((verdict.receipts[0].title, verdict.validation_errors), ("The 10,000 biggest deals of $5M", []))
 
     def test_page_that_only_shows_who_the_doctor_is_proves_no_payment(self) -> None:
         errors = self.payments("Received $18,400 from firms led by Acme Labs (2025).", self.CMS, cite=self.CMS["npi_url"])
@@ -591,10 +619,10 @@ class TestUnprovenEffects(LiveCase):
 
     def test_donations_are_checked(self) -> None:
         fec = {"contributor": "Jane Doe", "sample_count": 3, "sample_total_usd": 2750.0, "latest_date": "2024-05-01",
-               "committees": ["ACME PAC"], "url": "https://www.fec.gov/data/receipts/individual-contributions/?contributor_name=Jane+Doe"}
+               "committees": ["100K WOMEN PAC"], "url": "https://www.fec.gov/data/receipts/individual-contributions/?contributor_name=Jane+Doe"}
         for amount, errors in (("$2,750", []), ("$99,000", ["unsupported_amount:$99,000"])):
-            receipt = {"title": "FEC", "url": fec["url"], "date": "2024", "detail": "3 records"}
-            answer = verdict_json(takeaway=f"Gave {amount} to Acme PAC (2024).", receipts=[receipt])
+            receipt = {"title": "FEC", "url": fec["url"], "date": "2024", "detail": "To 100K WOMEN PAC"}
+            answer = verdict_json(takeaway=f"Gave {amount} to 100K Women PAC (2024).", receipts=[receipt])
             with patch.dict(REGISTRIES, {"sources": {"openfec": {"status": "hit", "data": fec}}}):
                 self.assertEqual(self.run_live(reply(answer))[0].validation_errors, errors)
 
