@@ -48,7 +48,11 @@ These commits were made on the owner's Mac, oldest first.
 - A lookup sent to the app's server by hand, for a creator outside the test sets, found a company tie with a source in 2.5 seconds. **No badge has appeared from a real Reel yet.**
 - It found three bugs that Linux had hidden: an older `JAVA_HOME`, macOS's own `sha256sum` (which also broke the Android build), and failed lookups shown as "Nothing documented found".
 
-**Not done yet:** a logged-in feed. Logged out, Instagram asks for a login after about three Reels.
+**First logged-in run** (2026-12-23, same Mac, 9 Reels, with `--log --scroll 8`):
+
+- The signed-in page can be read: all 9 creator names, and one Reel skipped as an ad.
+- Claim checks took 1.3 to 1.8 seconds. One claim was found and looked up live in 3.7 seconds, with nothing documented.
+- **Open question:** no words were heard in the last four Reels. They may have had no speech, or their audio was missed. The log now records how much audio and speech each Reel had, so the next run can tell.
 
 ### Loose ends in Git
 

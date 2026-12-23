@@ -194,6 +194,7 @@ function listen(channel, view, handler) {
 
 function connect() {
   listen("reel", instagram, (next) => {
+    if (reel) log.note(heard.summary(), reel.handle);
     reel = next;
     area = null;
     heard.startReel(next?.id ?? null);
@@ -275,6 +276,7 @@ function scrollThrough(count) {
   const timer = setInterval(() => {
     if (left-- <= 0) {
       clearInterval(timer);
+      if (reel) log.note(heard.summary(), reel.handle);
       return log.note("Scrolling finished");
     }
     log.note("Down arrow");

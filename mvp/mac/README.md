@@ -17,7 +17,7 @@ bash mvp/mac/run.sh
 | Option | What it does |
 |---|---|
 | `--mock` | Shows sample findings instead of looking anything up |
-| `--log` | Saves each Reel's handle, the steps in the strip and their times to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech or what a claim was about, and it starts over at each launch |
+| `--log` | Saves each Reel's handle, the steps in the strip, their times, and how much audio and speech was found to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech or what a claim was about, and it starts over at each launch |
 | `--scroll 8` | For a test run: presses the down arrow 8 times (10 at most), 20 seconds apart |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
@@ -67,9 +67,9 @@ The tests need no key, no model and no Instagram.
 
 ## Limits
 
-- **Run on one Mac so far**, an M1 Pro, without a login. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
-- **Logged-in pages are untested.** They may be laid out differently. If the strip never shows a name, `src/instagram/reader.js` needs a fix.
+- **Run on one Mac so far**, an M1 Pro. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
+- **Logged-in pages have had one short test**, on 9 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
 - **Reels only.** Videos on the home feed or a profile are ignored.
-- **Ad labels** are matched by their English text, and we have not seen a real one on the website yet.
+- **Ad labels** are matched by their English text, and we have seen only one on the website so far.
 - It starts from a script. There is no app to double-click yet.
