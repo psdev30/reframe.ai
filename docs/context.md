@@ -117,12 +117,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 ### Next
 
-1. Get a Gemini key from a Google project without billing, check its daily limit, and see whether it finds Function Health.
-2. Watch Reels by people such as `@drmarkhyman` on the emulator until a badge appears from a real claim. Check the `STAGE1` log if none does.
-3. Try a real phone, to see whether its GPU runs Gemma and how fast.
-4. Rerun the 28-Reel live evaluation. `results-live.md` still describes the old search.
-5. Show something while Reframe is checking.
-6. Save findings per creator, which would also stretch the free allowances ([`roadmap.md`](roadmap.md)).
+The to-do list is in Linear, in the [reframe.ai project](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). The most important ticket is [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41): get a badge from a real claim on a real Reel.
 
 ---
 
