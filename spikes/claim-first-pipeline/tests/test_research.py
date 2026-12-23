@@ -323,6 +323,8 @@ class TestLiveStage2(LiveCase):
             (f"As of {THIS_YEAR}, Doe has run Acme Labs since 2021.", "Doe has run Acme Labs since 2021."),
             (f"As of {THIS_YEAR}, the founder of Acme Labs.", f"The founder of Acme Labs {checked}"),
             (f"Has run Acme Labs since 2021 and, as of {THIS_YEAR}, still owns it.", "Has run Acme Labs since 2021 and still owns it."),
+            (f"Former adviser to Acme Labs, as of {THIS_YEAR}, founder of Beta.", f"Former adviser to Acme Labs, founder of Beta {checked}"),
+            (f"Founder of Acme Labs as of {THIS_YEAR}, a testing company.", f"Founder of Acme Labs, a testing company {checked}"),
             (f"Founder of Acme Labs, in {THIS_YEAR}, and its head.", f"Founder of Acme Labs, and its head {checked}"),
             (f"Has run Acme Labs since {THIS_YEAR}.", f"Has run Acme Labs {checked}"),
             (f"Runs Acme Labs (since {THIS_YEAR}).", f"Runs Acme Labs {checked}"),
@@ -339,6 +341,15 @@ class TestLiveStage2(LiveCase):
         ):
             verdict = self.takeaway_verdict(text)
             self.assertEqual((verdict.takeaway.split(" (checked")[0], verdict.validation_errors), (text, [f"unsupported_year:{THIS_YEAR}"]))
+        for word in ("and", "or", "but", "not", "until", "from", "to", "by", "early", "late", "later",
+                     "only", "than", "then", "again", "back", "earlier", "never", "except"):
+            text = f"Worked at Acme Labs {word} in {THIS_YEAR}."
+            self.assertEqual(self.takeaway_verdict(text).takeaway, text)
+        for rest in ("and 2021", "to 2021", "and in 2021", "or since 2021", "\u2013 present", "- 2021"):
+            text = f"Worked at Acme Labs in 2017 {rest}."
+            verdict = self.takeaway_verdict(text)
+            self.assertIn("unsupported_year:2017", verdict.validation_errors, text)
+            self.assertIn(text.rstrip("."), verdict.takeaway)
 
     def takeaway_verdict(self, text: str):
         return self.run_live(reply(verdict_json(takeaway=text)))[0]

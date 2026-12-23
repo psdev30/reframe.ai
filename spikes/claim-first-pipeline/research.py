@@ -283,7 +283,10 @@ def unsupported_years(text: str, evidence: str) -> list[str]:
 
 
 # Cutting "in 2017" after one of these would break the sentence: "in 2012 and in 2017".
-_NEEDS_A_YEAR = ("and", "or", "but", "not", "until", "from", "to", "by", "early", "late", "later")
+_NEEDS_A_YEAR = ("and", "or", "but", "not", "until", "from", "to", "by", "early", "late", "later",
+                 "only", "than", "then", "again", "back", "earlier", "never", "except")
+# The same goes for cutting "in 2010" before one of these: "in 2010 and 2012", "in 2010 – present".
+_RANGE_FOLLOWS = r"(?!\s(?:[-–—]|(?:and|or|to|until)\s(?:\w+\s)?\d{4}))"
 
 
 def _cut_year(text: str, year: str) -> str:
@@ -291,10 +294,11 @@ def _cut_year(text: str, year: str) -> str:
     if year == str(datetime.date.today().year):
         # Only for this year: "as of 2019" says that a fact is old, so that must not be lost.
         text = re.sub(rf"^As of {year}, (\w)", lambda m: m[1].upper(), text)
-        text = re.sub(rf"\s*\(as of {year}\)|,? as of {year}(?:,|(?=\.?$))", "", text)
+        text = re.sub(rf"\b(and|but), as of {year},", r"\1", text)
+        text = re.sub(rf"\s*\(as of {year}\)|,? as of {year}(?=,|\.?$)", "", text)
     text = re.sub(rf"\s*\((?:in |since )?{year}\)", "", text)
     before = "".join(rf"(?<!\b{word})" for word in _NEEDS_A_YEAR)
-    return re.sub(rf"{before},?\s(?:in|since) {year}(?=[.,;\s]|$)", "", text)
+    return re.sub(rf"{before},?\s(?:in|since) {year}(?=[.,;\s]|$){_RANGE_FOLLOWS}", "", text)
 
 
 def fix_dates(takeaway: str, evidence: str) -> str:
