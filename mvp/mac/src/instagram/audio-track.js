@@ -1,0 +1,121 @@
+// Collects the audio Instagram's player has downloaded for one Reel, so it can be turned into text
+// on this Mac. Instagram's website has no closed captions, unlike its phone app.
+//
+// The player receives audio as a stream of MP4 pieces: one header, then timed fragments. This keeps
+// each fragment once, in order, and ignores the video.
+
+(() => {
+  const MAX_SECONDS = 20; // The engine never uses anything said later than this.
+
+  const text4 = (bytes, at) => String.fromCharCode(...bytes.subarray(at, at + 4));
+
+  function concat(parts) {
+    const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+    let at = 0;
+    for (const part of parts) {
+      out.set(part, at);
+      at += part.length;
+    }
+    return out;
+  }
+
+  /** Complete MP4 boxes in `bytes`, and where the first incomplete one starts. */
+  function boxes(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const found = [];
+    let at = 0;
+    while (at + 8 <= bytes.length) {
+      let size = view.getUint32(at);
+      let header = 8;
+      if (size === 1 && at + 16 <= bytes.length) {
+        size = Number(view.getBigUint64(at + 8));
+        header = 16;
+      }
+      if (size < header || at + size > bytes.length) break;
+      found.push({ type: text4(bytes, at + 4), start: at, end: at + size, body: bytes.subarray(at + header, at + size) });
+      at += size;
+    }
+    return { found, rest: at };
+  }
+
+  function findBox(bytes, ...path) {
+    let body = bytes;
+    for (const type of path) {
+      const box = boxes(body).found.find((candidate) => candidate.type === type);
+      if (!box) return null;
+      body = box.body;
+    }
+    return body;
+  }
+
+  /** Reads a 32- or 64-bit time, depending on the box's version byte. */
+  function readTime(body, at) {
+    const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
+    return body[0] === 1 ? Number(view.getBigUint64(at)) : view.getUint32(at);
+  }
+
+  class AudioTrack {
+    constructor() {
+      this.reset();
+    }
+
+    reset() {
+      this.header = null;
+      this.timescale = 1;
+      this.fragments = new Map(); // start time in seconds -> bytes
+      this.partial = new Uint8Array(0);
+      this.openFragment = null;
+      this.version = 0; // Goes up whenever there is new audio.
+    }
+
+    /** The player dropped what it was half-way through receiving. */
+    abort() {
+      this.partial = new Uint8Array(0);
+      this.openFragment = null;
+    }
+
+    append(chunk) {
+      const bytes = concat([this.partial, chunk]);
+      const { found, rest } = boxes(bytes);
+      this.partial = bytes.slice(rest);
+      for (const box of found) {
+        const whole = bytes.slice(box.start, box.end);
+        if (box.type === "moov") {
+          this.setHeader(whole, box.body);
+        } else if (box.type === "moof") {
+          const tfdt = findBox(box.body, "traf", "tfdt");
+          this.openFragment = tfdt && { start: readTime(tfdt, 4) / this.timescale, moof: whole };
+        } else if (box.type === "mdat" && this.openFragment && this.header) {
+          const { start, moof } = this.openFragment;
+          this.openFragment = null;
+          if (start < MAX_SECONDS && !this.fragments.has(start)) {
+            this.fragments.set(start, concat([moof, whole]));
+            this.version++;
+          }
+        }
+      }
+    }
+
+    setHeader(whole, body) {
+      const same = this.header && this.header.length === whole.length && this.header.every((byte, i) => byte === whole[i]);
+      if (same) return;
+      const mdhd = findBox(body, "trak", "mdia", "mdhd");
+      const partial = this.partial;
+      const version = this.version;
+      this.reset(); // Another quality level: its fragments cannot be mixed with the old ones.
+      this.partial = partial;
+      this.version = version;
+      this.header = whole;
+      this.timescale = (mdhd && new DataView(mdhd.buffer, mdhd.byteOffset).getUint32(mdhd[0] === 1 ? 20 : 12)) || 1;
+    }
+
+    /** A playable MP4 of everything so far, and the time it starts at. Null if there is nothing. */
+    file() {
+      if (!this.header || this.fragments.size === 0) return null;
+      const starts = [...this.fragments.keys()].sort((a, b) => a - b);
+      return { start: starts[0], bytes: concat([this.header, ...starts.map((start) => this.fragments.get(start))]) };
+    }
+  }
+
+  globalThis.ReframeAudio = { AudioTrack, MAX_SECONDS };
+})();

@@ -15,15 +15,16 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 2 | Server (`mvp/server/`), Gemini with Groq as backup, Exa for search | Checks official registries, then the model picks web searches and writes the finding |
 | Checks | Server, fixed rules | Drops anything the sources do not prove, and anything that breaks the wording rules |
 
-- `mvp/android/`: the app. Built with a shell script, no Gradle.
+- `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
+- `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
 - `mvp/server/`: a small local server the app calls.
 - `spikes/claim-first-pipeline/`: the Stage 2 code the server imports, plus the evaluation scripts.
 
 ## Rules
 
 - **No keyword lists** for finding claims or choosing searches. The models decide. Fixed rules are only for Stage 0 and for checking answers.
-- **Captions never leave the phone and are never logged.** Only the handle, name, a short claim summary, topic and names mentioned are sent.
-- **No CPU fallback** for the phone model. The emulator is the only exception.
+- **Captions and speech never leave the phone or Mac and are never logged.** Only the handle, name, a short claim summary, topic and names mentioned are sent.
+- **No CPU fallback** for the phone model. The emulator and the Mac app are the only exceptions.
 - **Zero spend.** Ask before anything that costs money.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
 - Write a failing test before changing behavior.
@@ -44,6 +45,8 @@ unset CLASSPATH           # leftover entries break the Java tests
 bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server
 ```
 
+For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)).
+
 The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in and the 2.4 GB model installed. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 
 ## Test
@@ -52,6 +55,7 @@ The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed i
 python3 -m unittest discover -s spikes/claim-first-pipeline/tests
 python3 -m unittest discover -s mvp/server/tests
 bash mvp/android/test.sh
+bash mvp/mac/build_engine.sh && (cd mvp/mac && npm ci && npm test)
 ```
 
 They need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).

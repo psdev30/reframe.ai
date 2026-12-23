@@ -1,0 +1,93 @@
+// Shows one of: nothing, the edge mark, "Checking…", the badge, or the evidence panel.
+// The same states and wording as OverlayController.java.
+
+const NOTHING_FOUND = "Nothing documented found in public records. This does not mean no ties exist.";
+const LEVELS = ["L0 No record", "L1 Single signal", "L2 Documented", "L3 Explicit"];
+
+const $ = (id) => document.getElementById(id);
+const views = { mark: $("mark"), loading: $("loading"), pill: $("pill"), panel: $("scrim") };
+let verdict = null;
+let resting = "hidden"; // What to go back to when the panel closes.
+
+function setMode(mode) {
+  for (const [name, view] of Object.entries(views)) view.hidden = name !== mode;
+  document.body.dataset.mode = mode;
+  const box = mode === "hidden" || mode === "panel" ? { width: 0, height: 0 } : views[mode].getBoundingClientRect();
+  reframe.send("badge", { mode, width: Math.ceil(box.width), height: Math.ceil(box.height) });
+}
+
+function rest(mode) {
+  resting = mode;
+  setMode(mode);
+}
+
+function element(tag, text, className) {
+  const made = document.createElement(tag);
+  made.textContent = text;
+  if (className) made.className = className;
+  return made;
+}
+
+function receiptRow(receipt) {
+  const isLink = receipt.url.startsWith("https://");
+  const row = element(isLink ? "button" : "div", "", "receipt");
+  row.append(element("b", receipt.title || "Documented record"));
+  const about = [receipt.source_type, receipt.date].filter(Boolean).join(" · ");
+  if (about) row.append(element("small", about));
+  if (receipt.detail) row.append(element("p", receipt.detail));
+  if (isLink) {
+    row.append(element("em", "Open source ↗"));
+    row.addEventListener("click", () => reframe.send("open", receipt.url));
+  } else if (receipt.url.startsWith("in-post://")) {
+    row.append(element("small", "Inline proof · shown in this post"));
+  }
+  return row;
+}
+
+function openPanel() {
+  const { handle, report } = verdict;
+  $("handle").textContent = `@${handle}`;
+  $("level").textContent = LEVELS[report.level];
+  $("level").className = `level-${report.level}`;
+  $("takeaway").textContent = report.takeaway || NOTHING_FOUND;
+  $("receipts").replaceChildren(...report.receipts.map(receiptRow));
+  document.querySelector("h2").hidden = report.receipts.length === 0;
+  $("recheck").hidden = report.level > 0;
+  $("note").textContent = "";
+  setMode("panel");
+}
+
+reframe.on("show", (message) => {
+  if (message.mode !== "verdict") {
+    if (message.handle) $("mark").setAttribute("aria-label", `Check context for @${message.handle}`);
+    return rest(message.mode);
+  }
+  verdict = message;
+  const { level, badge } = message.report;
+  if (level > 0) {
+    const label = badge || LEVELS[level];
+    $("pill").className = `pill level-${level}`;
+    $("pill").querySelector("span").textContent = label;
+    $("pill").setAttribute("aria-label", `${LEVELS[level]}: ${label} for @${message.handle}`);
+    rest("pill");
+  } else {
+    rest("mark");
+    if (message.manual) openPanel(); // They asked, so say that nothing was found.
+  }
+});
+
+const closePanel = () => setMode(resting);
+
+$("mark").addEventListener("click", () => reframe.send("tap"));
+$("pill").addEventListener("click", openPanel);
+$("close").addEventListener("click", closePanel);
+$("scrim").addEventListener("click", (event) => event.target === $("scrim") && closePanel());
+addEventListener("keydown", (event) => event.key === "Escape" && !views.panel.hidden && closePanel());
+$("recheck").addEventListener("click", () => {
+  closePanel();
+  reframe.send("tap");
+});
+$("dispute").addEventListener("click", () => {
+  reframe.send("copy", JSON.stringify(verdict.report));
+  $("note").textContent = "Copied dispute report";
+});

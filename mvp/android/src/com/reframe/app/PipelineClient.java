@@ -22,9 +22,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Lightweight HttpURLConnection client for the local Stage 2 bridge server.
+ * Lightweight HttpURLConnection client for the local Stage 2 bridge server. No android.* imports:
+ * the Mac app runs this same class.
  */
 public final class PipelineClient {
+    public static final String DEFAULT_SERVER_URL = "http://127.0.0.1:8765";
     public static final int CONNECT_TIMEOUT_MS = 3000;
     // The server checks registries, then researches on the web. Swiping away cancels sooner.
     public static final int READ_TIMEOUT_MS = 20000;
@@ -54,7 +56,7 @@ public final class PipelineClient {
     }
 
     public void checkHealth(String baseUrl, HealthCallback cb) {
-        final String endpoint = AppPrefs.normalizeUrl(baseUrl) + "/health";
+        final String endpoint = normalizeUrl(baseUrl) + "/health";
         executor.execute(() -> {
             HttpURLConnection conn = null;
             try {
@@ -76,7 +78,7 @@ public final class PipelineClient {
             Stage1TriageOutput triage,
             VerdictCallback cb
     ) {
-        final String endpoint = AppPrefs.normalizeUrl(baseUrl) + "/v1/investigate";
+        final String endpoint = normalizeUrl(baseUrl) + "/v1/investigate";
         final String payload = ContractJson.serializeStage1(triage);
         final RequestHandle handle = new RequestHandle(cancelExecutor);
 
@@ -124,7 +126,7 @@ public final class PipelineClient {
             boolean manualTap,
             TriageCallback cb
     ) {
-        final String endpoint = AppPrefs.normalizeUrl(baseUrl) + "/v1/dev/triage";
+        final String endpoint = normalizeUrl(baseUrl) + "/v1/dev/triage";
         final String payload = ContractJson.serializeDevCaptureInput(snap, chunks, manualTap);
         final RequestHandle handle = new RequestHandle(cancelExecutor);
 
@@ -163,6 +165,14 @@ public final class PipelineClient {
             }
         });
         return handle;
+    }
+
+    public static String normalizeUrl(String rawUrl) {
+        String trimmed = rawUrl == null ? "" : rawUrl.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed.isEmpty() ? DEFAULT_SERVER_URL : trimmed;
     }
 
     public void shutdown() {
