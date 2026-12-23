@@ -23,7 +23,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.reframe.app.core.ContractJson;
-import com.reframe.app.core.Stage0Rules;
 import com.reframe.app.core.Receipt;
 import com.reframe.app.core.Stage2Verdict;
 
@@ -132,7 +131,7 @@ public final class OverlayController {
                 Stage2Verdict manualEmpty = new Stage2Verdict(
                         0,
                         null,
-                        Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY,
+                        effective.emptyMessage(),
                         effective.receipts != null ? effective.receipts : Collections.emptyList(),
                         effective.tieCategory != null ? effective.tieCategory : "none",
                         false,
@@ -330,12 +329,14 @@ public final class OverlayController {
         handleLp.setMarginEnd(ReframeTokens.dp(context, 8));
         header.addView(handleView, handleLp);
 
-        TextView chip = buildLevelChip(verdict.level);
-        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        chipLp.setMarginEnd(ReframeTokens.dp(context, 6));
-        header.addView(chip, chipLp);
+        if (!verdict.lookupFailed()) { // "No record" would be false when the lookup never finished.
+            TextView chip = buildLevelChip(verdict.level);
+            LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            chipLp.setMarginEnd(ReframeTokens.dp(context, 6));
+            header.addView(chip, chipLp);
+        }
 
         TextView closeBtn = new TextView(context);
         closeBtn.setText("×");
@@ -362,7 +363,7 @@ public final class OverlayController {
 
         String takeawayText = (verdict.takeaway != null && !verdict.takeaway.trim().isEmpty())
                 ? verdict.takeaway.trim()
-                : Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY;
+                : verdict.emptyMessage();
 
         TextView takeawayView = new TextView(context);
         takeawayView.setText(takeawayText);

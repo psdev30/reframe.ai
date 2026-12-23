@@ -1,0 +1,53 @@
+// Runs reader.js in Electron against a stand-in Reels page, then reports back.
+
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const { join } = require("node:path");
+const { test } = require("node:test");
+const electron = require("electron");
+
+const byline = (...names) =>
+  names.map((name) => `<a href="/${name}/reels/"><span><img alt="${name}'s profile picture"></span></a>
+    <a href="/${name}/reels/"><span dir="auto">${name}</span></a>`).join(" and ") + "<button>Follow</button>";
+const caption = (html) => `<div dir="auto"><span>${html}</span><span aria-hidden="true">… <b>more</b></span></div>`;
+
+const CASES = {
+  "a plain Reel": {
+    path: "/reels/abc/", byline: byline("maker"), caption: caption("Seed oils are bad for you"),
+    want: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you", isAd: false },
+  },
+  "a Reel by two people": {
+    path: "/reels/abc/", byline: byline("maker", "second.maker"), caption: "",
+    want: { handle: "maker", coHandles: ["second.maker"], caption: "", isAd: false },
+  },
+  "a person tagged in the caption is not a creator": {
+    path: "/reels/abc/", byline: byline("maker"), caption: caption('With <a href="/friend/">@friend</a> today'),
+    want: { handle: "maker", coHandles: [], caption: "With @friend today", isAd: false },
+  },
+  "an ad": {
+    path: "/reels/abc/", byline: byline("brand") + "<span>Sponsored</span>", caption: caption("Buy it now"),
+    want: { handle: "brand", coHandles: [], caption: "Buy it now", isAd: true },
+  },
+  "a paid partnership": {
+    path: "/reels/abc/", byline: byline("maker") + "<div>Paid partnership with <a href='/brand/'>brand</a></div>", caption: caption("My routine"),
+    want: { handle: "maker", isAd: true },
+  },
+  "a caption that only mentions sponsors is not an ad label": {
+    path: "/reels/abc/", byline: byline("maker"), caption: caption("Sponsored"),
+    want: { handle: "maker", caption: "Sponsored", isAd: false },
+  },
+  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null },
+};
+
+test("reads the Reel in the middle of the window", { timeout: 30000 }, () => {
+  const run = spawnSync(electron, [...(process.getuid?.() === 0 ? ["--no-sandbox"] : []), join(__dirname, "reader-run.js")], {
+    env: { ...process.env, READER_CASES: JSON.stringify(CASES) }, encoding: "utf8",
+  });
+  const line = run.stdout.split("\n").find((text) => text.startsWith("RESULTS "));
+  assert.ok(line, run.stderr);
+  const got = JSON.parse(line.slice(8));
+  for (const [name, { want }] of Object.entries(CASES)) {
+    if (want) assert.partialDeepStrictEqual(got[name], want, name);
+    else assert.equal(got[name], null, name);
+  }
+});

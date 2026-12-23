@@ -20,12 +20,13 @@
    - **Banned:** Secondhand hearsay, Twitter/Reddit drama, *"people say..."*, *"allegedly"*, *"rumored"*.
 
 4. **Always include time & scale.**
-   - Attach the year or date range (`2025`, `2022–present`, `former, 2019–2021`).
+   - Attach the year or date range (`2025`, `2022–present`, `former, 2019–2021`). If the source gives none, the server adds `(checked in 2026)`. Never write `as of 2026` unless the source gives that year: it makes an old tie look current.
    - Show the actual dollar amount or role so a \$250 donation doesn't read like a \$500,000 retainer.
 
 5. **Match phrasing strength to evidence strength — stay silent on Level 0.**
    - Don't force everything into "full label or silence." Use the 4-level scale below so a single verified appearance gets stated as a fact, material ties get framed as documented ties, and only weak/unverified stuff stays silent.
    - If the user taps manually when nothing is found: *"Nothing documented found in public records. This does not mean no ties exist."* Never say *"Clean"*, *"Independent"*, or *"No conflicts"*.
+   - If the user taps manually and the lookup fails: *"The lookup did not finish. Try again in a minute."* Never say that nothing was found, and don't show the "No record" tag.
 
 6. **Claim & relevance gate — stay silent when nobody is peddling anything.**
    - **Gate 1 (Claim / Persuasion):** Only trigger on Reels making a claim, taking a stance, framing news/policy, or pitching a product/service. Pure entertainment, banter, comedy, sports highlights, or music stays **100% silent** (skip cold lookups).

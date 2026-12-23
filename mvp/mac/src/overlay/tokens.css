@@ -1,0 +1,29 @@
+/* The same colours and sizes as the Android app: see ReframeTokens.java. */
+:root {
+  --surface: #1e293b;
+  --card: rgba(17, 24, 39, 0.94);
+  --row: #1a2332;
+  --border: rgba(255, 255, 255, 0.2);
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --link: #38bdf8;
+  --good: #34d399;
+  --bad: #f87171;
+  --l3: #f59e0b;
+  --l3-text: #111827;
+  --l2: #0ea5e9;
+  --l2-text: #082f49;
+  --l1: rgba(17, 24, 39, 0.8);
+  --l1-text: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font: 13px/1.45 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  user-select: none;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+[hidden] { display: none !important; }

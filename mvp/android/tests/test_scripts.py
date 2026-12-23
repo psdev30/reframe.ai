@@ -162,12 +162,15 @@ class SigningKeyTest(ScriptTest):
         self.assertEqual(self.key_used(), "shared")
         self.assertEqual(self.own.read_text(), "own")
 
-    def test_stand_in_reels_app_builds_with_the_shared_key(self):
-        self.shared.write_text("shared")
+    def test_stand_in_reels_app_uses_the_same_key_choice(self):
         self.stub(self.android / "test_reels/src/A.java", "")
-        result = self.run_script("test_reels/build.sh", SIGNED_WITH=str(self.signed_with))
-        self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertEqual(self.signed_with.read_text(), "shared")
+        self.own.write_text("own")
+        for key in ("own", "shared"):
+            if key == "shared":
+                self.shared.write_text("shared")
+            result = self.run_script("test_reels/build.sh", SIGNED_WITH=str(self.signed_with))
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(self.signed_with.read_text(), key)
 
 
 if __name__ == "__main__":
