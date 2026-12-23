@@ -12,6 +12,7 @@ const { join } = require("node:path");
 const { FILES, downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
+const { ResultsLog } = require("./results-log");
 const { URL: SERVER_URL, startServer } = require("./server");
 
 const HOME = "https://www.instagram.com/reels/";
@@ -19,12 +20,15 @@ const STAYS_IN_APP = /(^|\.)(instagram|facebook)\.com$/; // Facebook is one way 
 const BAR_HEIGHT = 34;
 const BADGE_MARGIN = 16;
 const TAP_AREA_HEIGHT = 48;
+const SCROLL_EVERY_MS = 20000; // Long enough for a check and a lookup.
+const MOST_SCROLLS = 10;
 
 let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
 let unchecked = false; // The engine wanted to check this Reel before the claim model was loaded.
 const heard = new Heard();
+let log = new ResultsLog(null);
 let badge = { mode: "hidden", width: 0, height: 0 };
 
 const status = {
@@ -35,10 +39,13 @@ const status = {
   reel: "",
   words: 0,
   step: "",
+  detail: "", // Can say what a claim was about, so it is only ever shown, never saved.
 };
 
 function setStatus(changes) {
+  if ("step" in changes) status.detail = "";
   Object.assign(status, changes);
+  log.record(status);
   bar.webContents.send("status", status);
 }
 
@@ -155,7 +162,7 @@ function onEngine(message) {
     case "loading":
       return show({ mode: "loading", handle: message.handle });
     case "lookup":
-      return setStatus({ step: `Looking up: ${message.manual ? "this creator" : [message.claim, ...message.names].join(" · ")}` });
+      return setStatus({ step: "Looking up", detail: message.manual ? "this creator" : [message.claim, ...message.names].join(" · ") });
     case "lookup_done":
       return setStatus({ step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
     case "lookup_failed":
@@ -198,6 +205,7 @@ function connect() {
     area = next;
     placeBadge();
   });
+  listen("unread", instagram, (problem) => log.note(`No Reel read: ${problem}`));
   listen("time", instagram, sendSpeech);
   listen("audio", instagram, (audio) => {
     heard.addAudio(audio);
@@ -261,6 +269,19 @@ function startModels() {
   });
 }
 
+/** For a test run: presses the down arrow a few times, slowly. That can only move to the next Reel. */
+function scrollThrough(count) {
+  let left = Math.min(count, MOST_SCROLLS);
+  const timer = setInterval(() => {
+    if (left-- <= 0) {
+      clearInterval(timer);
+      return log.note("Scrolling finished");
+    }
+    log.note("Down arrow");
+    for (const type of ["keyDown", "keyUp"]) instagram.webContents.sendInputEvent({ type, keyCode: "Down" });
+  }, SCROLL_EVERY_MS);
+}
+
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => window?.focus());
 app.on("window-all-closed", () => app.quit());
@@ -270,11 +291,13 @@ app.on("will-quit", () => {
 });
 
 app.whenReady().then(async () => {
+  if (process.env.REFRAME_LOG) log = new ResultsLog(join(app.getPath("userData"), "results.log"));
   engine = new Engine(SERVER_URL);
   engine.on("message", onEngine);
   createWindow();
   connect();
   startModels();
+  if (process.env.REFRAME_SCROLL) scrollThrough(Number(process.env.REFRAME_SCROLL));
   server = await startServer(process.env.REFRAME_SERVER_MODE || "offline");
   setStatus({ server: server.mode || "failed" });
 });

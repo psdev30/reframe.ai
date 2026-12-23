@@ -14,7 +14,11 @@ bash mvp/mac/run.sh
 2. Click **Download models (3.1 GB)** at the bottom. This happens once.
 3. Log in to Instagram if you want your own feed. The login stays on this Mac.
 
-`bash mvp/mac/run.sh --mock` shows sample findings instead of looking anything up.
+| Option | What it does |
+|---|---|
+| `--mock` | Shows sample findings instead of looking anything up |
+| `--log` | Saves each Reel's handle, the steps in the strip and their times to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech or what a claim was about, and it starts over at each launch |
+| `--scroll 8` | For a test run: presses the down arrow 8 times (10 at most), 20 seconds apart |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
 
@@ -47,7 +51,7 @@ src/overlay/          the badge and the evidence panel
 
 **What stays on the Mac:** the audio, the text and the caption. Only the handle, topic, a short claim summary and names mentioned go to the lookup server, exactly as on Android.
 
-**It only reads.** It never clicks, types or sends anything to Instagram.
+**It only reads.** It never clicks, types or sends anything to Instagram. The one exception is `--scroll`, which presses the down arrow to move to the next Reel. Instagram may flag automated scrolling, so use it sparingly on a real account.
 
 ## Test
 

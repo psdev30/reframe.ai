@@ -36,7 +36,8 @@ const CASES = {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Sponsored"),
     want: { handle: "maker", caption: "Sponsored", isAd: false },
   },
-  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null },
+  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "not on the Reels page" },
+  "a Reel without a readable name": { path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name on the video" },
 };
 
 test("reads the Reel in the middle of the window", { timeout: 30000 }, () => {
@@ -49,5 +50,6 @@ test("reads the Reel in the middle of the window", { timeout: 30000 }, () => {
   for (const [name, { want }] of Object.entries(CASES)) {
     if (want) assert.partialDeepStrictEqual(got[name], want, name);
     else assert.equal(got[name], null, name);
+    if (CASES[name].problem) assert.equal(got[`${name}: problem`], CASES[name].problem);
   }
 });

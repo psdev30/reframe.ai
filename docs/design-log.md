@@ -242,6 +242,13 @@ Results on the 32 held-out Reels:
 - **Not caught:** a badge or sentence that leaves out that a tie is over. In one Groq lookup of a former spokesperson, the sentence said "was" but the badge said only "Spokesperson".
 - **Evidence:** tests with scripted answers, and three Groq lookups of made-up people with web search stubbed out. The dates were right in all three.
 
+### D24. An optional log and limited scrolling for Mac test runs
+- **Chose:** two options that are off by default. `--log` saves each Reel's handle, steps and times. `--scroll` presses the down arrow up to 10 times, 20 seconds apart.
+- **Why:** the strip was the only record of what the Mac app did, so a problem in a logged-in feed could not be studied afterwards or by someone else.
+- **Instead of:** opening the app's debug port, which would let another program read the logged-in page.
+- **Privacy:** the log leaves out what a claim was about, because that comes from captions and speech.
+- **Cost:** `--scroll` is an exception to "it only reads". Instagram may flag automated scrolling, so it is slow, capped and only for tests.
+
 ---
 
 ## 4. What turned out to be wrong
@@ -356,6 +363,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- The Mac app can keep a results log and scroll a few Reels by itself for a test run (D24). Checked on real Instagram, logged out, on Linux. The cost is one capped exception to "it only reads".
 - An automated review found three Mac bugs that our tests had missed, all fixed: the false "Nothing documented found" had come back, two Reels in a row with the same creator and caption counted as one, and audio heard during the first model download was lost. The first was missed because the test's stand-in server was tidier than the real one. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - First run on a real Mac: the claim model works on its graphics chip, and three bugs that Linux had hidden are fixed (W7). A failed lookup no longer looks like an empty result, in either app. The cost is one more message for people to read. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - A finding without a year now says "checked in 2026" instead of "as of 2026", which made old ties look current (D23).

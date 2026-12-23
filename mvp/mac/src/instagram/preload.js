@@ -1,13 +1,14 @@
 // Runs beside Instagram's page, out of its reach. It only reads: it never clicks, types or sends
-// anything to Instagram.
+// anything to Instagram. (A test run's down arrow comes from main.js.)
 
 const { contextBridge, ipcRenderer } = require("electron");
 const { AudioTrack, MAX_SECONDS } = globalThis.ReframeAudio;
-const { readReel } = globalThis.ReframeReader;
+const { problem, readReel } = globalThis.ReframeReader;
 
 const TICK_MS = 250;
 const SPEECH_RATE = 16000; // What the speech model expects.
 const MAX_TRACKS = 12;
+const UNREAD_TICKS = 8; // Two seconds without a Reel is more than a swipe.
 
 const tracks = new Map(); // The video's blob: address -> its audio.
 
@@ -62,9 +63,12 @@ let current = null; // The Reel on screen: { id, video, address, handle, sentVer
 let nextId = 1;
 let lastArea = "";
 let decoding = false;
+let unreadTicks = 0;
 
 function tick() {
   const reel = readReel();
+  unreadTicks = reel ? 0 : unreadTicks + 1;
+  if (unreadTicks === UNREAD_TICKS) ipcRenderer.send("unread", problem());
   const same = reel && current && reel.video === current.video
     && reel.video.src === current.address && reel.handle === current.handle;
   if (!same) {
