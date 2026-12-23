@@ -73,7 +73,7 @@ FINDING_TOOL: dict[str, Any] = {
     },
 }
 
-_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+_LINK_RE = re.compile(r"\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)")
 _FOOTNOTE_RE = re.compile(r"\\?\[(?:\d+|[a-z])\\?\]")
 _ORG_EXTRAS_RE = re.compile(r"^the | (?:inc|llc|ltd|corp|co)$")
 _GAP_RE = re.compile(r"\u2026|\.{3}")
@@ -155,6 +155,7 @@ def _proven_text(quote: str, page: str) -> str:
     The model sometimes joins passages with "..." or copies a heading on its own line.
     """
     # "..." on the page marks text we were not given, so a quote may not run across it.
+    quote = _LINK_RE.sub(r"\1", quote)  # A link's target is not matched below, so it must not be shown.
     page_words = f" {_words(_GAP_RE.sub(' passagebreak ', page))} "
     parts = [part.strip() for part in re.split(rf"{_GAP_RE.pattern}|\n", quote) if _words(part)]
     if not all(f" {_words(part)} " in page_words for part in parts):
@@ -197,7 +198,7 @@ def check_receipts(
             kept.append(
                 Receipt(
                     title=title,
-                    source_type=str(item.get("source_type") or "filing"),
+                    source_type="filing",
                     url=url,
                     date=str(item.get("date") or ""),
                     detail=str(item.get("detail") or ""),
