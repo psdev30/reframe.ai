@@ -295,6 +295,40 @@ class TestLiveStage2(LiveCase):
         _, sent = self.run_live(reply(verdict_json()), pages={"https://www.reddit.com/r/x": "Doe secret", WIKI: WIKI_TEXT})
         self.assertNotIn("reddit", sent[1]["messages"][-1]["content"])
 
+    def test_model_must_give_a_badge_and_an_organization(self) -> None:
+        _, sent = self.run_live(reply(verdict_json()))
+        form = next(t["function"] for t in sent[0]["tools"] if t["function"]["name"] == "submit_finding")
+        self.assertLessEqual({"badge", "organization"}, set(form["parameters"]["required"]))
+
+    def test_proven_tie_without_a_usable_badge_gets_a_plain_one(self) -> None:
+        for badge in (None, "", " ", "null", "None", "N/A", "Co-founder of the Acme Labs company"):
+            verdict, _ = self.run_live(reply(verdict_json(badge=badge)))
+            self.assertEqual((verdict.level, verdict.badge, verdict.validation_errors), (3, "Acme Labs tie", []), badge)
+
+    def test_plain_badge_names_the_organization_only_when_it_can(self) -> None:
+        for name, badge in (
+            ("Acme Labs", "Acme Labs tie"), ("Acme", "Acme tie"), ("Acme Labs of North America", "Documented tie"),
+            ("Influence Partners", "Influence Partners tie"), ("Jo Doe", "Documented tie"), ("DrJoDoe", "Documented tie"),
+            ("Acme of New York", "Documented tie"), ("Acmeinternationalholdingsgroup", "Documented tie"),
+        ):
+            quote = f"In 2021, {name} was co-founded by the doctor to sell lab tests"
+            answer = verdict_json(
+                badge=None, organization=name, takeaway=f"Co-founded {name} (2021).", receipts=[{"title": "x", "url": WIKI, "quote": quote}]
+            )
+            verdict, _ = self.run_live(reply(answer), pages={WIKI: quote})
+            self.assertEqual((verdict.badge, verdict.validation_errors), (badge, []), name)
+
+    def test_plain_badge_is_not_used_to_label_a_single_event_or_nothing(self) -> None:
+        verdict, _ = self.run_live(reply(verdict_json(level=1, badge=None)))
+        self.assertEqual((verdict.badge, verdict.validation_errors), (None, ["missing_badge"]))
+        for changes in ({"level": 0}, {"receipts": []}, {"gate2_relevant": False}):
+            verdict, _ = self.run_live(reply(verdict_json(badge=None, **changes)))
+            self.assertEqual((verdict.level, verdict.badge), (0, None), changes)
+
+    def test_badge_that_breaks_a_wording_rule_is_still_rejected(self) -> None:
+        verdict, _ = self.run_live(reply(verdict_json(badge="Acme shill")))
+        self.assertTrue(any("shill" in error for error in verdict.validation_errors), verdict.validation_errors)
+
     def test_proven_tie_becomes_a_badge(self) -> None:
         verdict, _ = self.run_live(reply(verdict_json()))
         self.assertEqual((verdict.level, verdict.badge, verdict.validation_errors), (3, "Acme Labs co-founder", []))
@@ -564,6 +598,10 @@ class TestUnprovenEffects(LiveCase):
             ("Fellow at PhRMA, which has spent $8.4M on lobbying since 2021, per its Q4 2025 filing.", ["unsupported_amount:$8.4M"]),
         ):
             self.assertEqual(self.lobby(text, page=quote, receipts=receipts).validation_errors, errors, text)
+
+    def test_plain_badge_never_names_an_organization_the_sentence_does_not(self) -> None:
+        verdict = self.lobby("Fellow at PhRMA (2025).", organization="Acme Labs", badge=None)
+        self.assertEqual((verdict.badge, verdict.validation_errors), ("Documented tie", []))
 
     def test_amount_in_a_badge_is_checked(self) -> None:
         verdict = self.lobby("Fellow at PhRMA (2025).", badge="$99M lobby fellow")

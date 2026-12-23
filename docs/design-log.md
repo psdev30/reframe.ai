@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 is newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
+**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 and D21 are newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -212,6 +212,15 @@ Results on the 32 held-out Reels:
 - **Possible gain, not used yet:** the site downloads audio ahead of playback, 18 seconds of it almost at once. Reading ahead could bring badges sooner than on Android, where captions arrive only as they are spoken.
 - **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
+### D21. Give a proven tie a plain badge if the model leaves it out
+- **What was missing:** one of seven Groq lookups wrote a correct finding with no badge, so nothing was shown. The form the model fills in did not list the badge as required.
+- **Chose:** the badge and the organization are now required. If the badge is still missing or longer than four words, code writes one from the organization, such as "PhRMA tie", or "Documented tie" if the name is too long or is the creator's own.
+- **Why that wording:** it says only that a tie exists, which the checked sentence already says. A guess such as "Co-founder" from the model's category could be wrong.
+- **Instead of:** asking the model again, which costs time and part of Groq's daily allowance.
+- **Cost:** a plain badge tells the viewer less than "PhRMA senior fellow" would.
+- **Still silent:** a single event (level 1), because "tie" would make it sound lasting, and a badge that breaks a wording rule.
+- **Evidence:** tests with scripted answers. Three Groq lookups of a made-up PhRMA fellow, with web search stubbed out, all gave a good badge. Three are too few to show how often it still happens. Not tried on Gemini, because the key does not work.
+
 ---
 
 ## 4. What turned out to be wrong
@@ -315,6 +324,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- A true finding is no longer hidden when the model leaves out the badge. The stand-in, such as "PhRMA tie", tells the viewer less (D21).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
 - A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
 - Filled the gap for commits `8c3136d` to `94b5544`: D15, D16, D17, W6, three experiments, and a corrected section 6.

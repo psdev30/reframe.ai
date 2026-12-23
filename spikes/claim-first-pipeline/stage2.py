@@ -344,7 +344,7 @@ def _llm_synthesize(
             r.title = _page_title(r.url, titles.get(r.url, ""))
     filings = _word_filings_from_data(receipts, reg_bundle, raw.get("lobbying_topics"))
     level = max(0, min(3, int(raw.get("level", 0))))
-    badge = raw.get("badge")
+    badge = _usable_badge(raw.get("badge"))
     valid_categories = set(get_args(TieCategory))
     raw_cat = str(raw.get("tie_category", "none") or "none")
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
@@ -354,6 +354,8 @@ def _llm_synthesize(
     if level > 0 and own:
         takeaway, receipts = own
         level, badge, tie_category = 2, "Lobbies Congress", "institutional_lobbying"
+    if level >= 2 and not badge:  # Level 1 is a single event, which must not become a label.
+        badge = _plain_badge(organization, takeaway, triage)
     if level > 0:
         takeaway = fix_dates(takeaway, _date_evidence(receipts, reg_bundle))
     verdict = Stage2Verdict(
@@ -391,6 +393,23 @@ _EFFECT_CLAUSE_RE = re.compile(
     r"(?=(?:\s*\((?:19|20)\d{2}\))?\.?\s*$)",
     re.IGNORECASE,
 )
+
+
+def _usable_badge(badge: Any) -> str | None:
+    """The model's badge, or None if it gave none or more than the four words we show."""
+    text = str(badge or "").strip()
+    return None if text.lower() in ("", "null", "none", "n/a") or len(text.split()) > 4 else text
+
+
+def _plain_badge(organization: str, takeaway: str, triage: Stage1TriageOutput) -> str:
+    """A badge for a proven tie the model gave no usable one for: "Acme Labs tie".
+
+    It says no more than the takeaway, which still has to pass every check.
+    """
+    badge = f"{organization.strip()} tie"
+    is_creator = names_organization(triage.display_name, organization) or is_matching_lda_client(organization, triage.handle)
+    fits = len(badge.split()) <= 4 and len(badge) <= 28
+    return badge if fits and not is_creator and names_organization(takeaway, organization) else "Documented tie"
 
 
 def _cut_effect(takeaway: str, organization: str) -> str:

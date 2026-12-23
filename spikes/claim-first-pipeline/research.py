@@ -73,7 +73,7 @@ FINDING_TOOL: dict[str, Any] = {
                     },
                 },
             },
-            "required": ["level", "takeaway", "tie_category", "gate2_relevant", "identity_resolved", "receipts"],
+            "required": ["level", "organization", "badge", "takeaway", "tie_category", "gate2_relevant", "identity_resolved", "receipts"],
         },
     },
 }
