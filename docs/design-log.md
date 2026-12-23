@@ -4,7 +4,7 @@ A running record of what was decided, what was tried, what turned out wrong, and
 
 [`context.md`](context.md) says what is true now. This file says how it got that way.
 
-**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18, D21 and D22 are newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
+**Synced through:** 2026-12-23, commit `75051f7` on `main`. Entries D13, D14 and W5 were written before D15 to D17, although the work in D15 to D17 came first. D18 and D21 to D23 are newer. D19 and D20 describe [PR 9](https://github.com/psdev30/reframe.ai/pull/9), which is still open.
 
 **How to keep it useful**
 - Add an entry when a decision is made or reversed, an experiment finishes, or a number is corrected.
@@ -231,6 +231,15 @@ Results on the 32 held-out Reels:
 - **Evidence:** seen once in about 20 Groq lookups in one day. Tests use a shortened copy of the real error. How often the second try works is not measured.
 - **Source:** [PR 12](https://github.com/psdev30/reframe.ai/pull/12).
 
+### D23. Say when we checked, not "as of"
+- **What was wrong:** a finding without a year got "(as of 2026)". For someone who left a company in 2012, that read "worked as a paid analyst at Vitacore Labs (as of 2026)", as if it were recent.
+- **Chose:** "(checked in 2026)", which is true for current and past ties. The model is also told to give the year if the source has it, and to say so if the tie is over.
+- **This year needs proof too:** the model could write "(2026)" itself, because the current year was always allowed. Now it is cut or blocked like any other year the source does not give.
+- **Instead of:** a list of words that mark a past tie. W5 showed that such a list always misses some.
+- **Cost:** "checked in" tells the viewer less than a real year. A finding is hidden if the model writes "2020 to 2026" and the source does not mention 2026.
+- **Not caught:** a badge or sentence that leaves out that a tie is over. In one Groq lookup of a former spokesperson, the sentence said "was" but the badge said only "Spokesperson".
+- **Evidence:** tests with scripted answers, and three Groq lookups of made-up people with web search stubbed out. The dates were right in all three.
+
 ---
 
 ## 4. What turned out to be wrong
@@ -334,6 +343,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- A finding without a year now says "checked in 2026" instead of "as of 2026", which made old ties look current (D23).
 - Groq errors caused by an unreadable reply are retried once, so fewer lookups are lost. The cost is a slower lookup when it happens (D22).
 - The model is asked once more when it leaves out the badge, so fewer true findings are hidden. The cost is an extra model call in those cases (D21).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).

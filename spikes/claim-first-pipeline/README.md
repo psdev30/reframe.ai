@@ -14,7 +14,7 @@ Zero-spend evaluation harness validating Reframe's **Claim-First Two-Stage Pipel
 - The quote is at least 5 words and appears word for word in the passages we showed. On 2026-12-22, all 31 Exa passages we compared matched the live pages.
 - The quote names the organization, unless the page is the organization's own site. The takeaway names it too.
 - Any sum of money or large number appears in the quote or a cited filing, allowing for rounding ([`amounts.py`](amounts.py)). Only dollars prove dollars.
-- Any year in the badge or the takeaway appears in the quote. Invented years are cut out, and the server adds "as of" this year if none is left.
+- Any year in the badge or the takeaway appears in the quote, this year included. A takeaway without a year gets "(checked in 2026)", which says when we looked and not that the tie is current. Invented years are cut out, and the server adds "as of" this year if none is left.
 
 Official filings from the registries need no quote, but their years must match the filing. A web receipt's title is the page's own title, or its web address or "Web page" if that breaks a wording rule, never the model's. For Senate lobbying filings, the receipt text comes from the registry data, not the model. A sentence written from the filing shows a topic only if the filing lists it. If no receipt is left, the result is silence. If the model gives no badge, or one over four words, it is asked for one once more. Not checked: whether the exact role in the badge ("owner", "founder") matches the quote.
 

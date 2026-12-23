@@ -279,8 +279,8 @@ def _llm_synthesize(
         "If there is no particular claim, pick the most significant business.\n"
         "D. Write it up following docs/wording-rules.md:\n"
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
-        "naming the organization. State only what your quotes or filings say. Include a year only if the quote "
-        "or filing gives it for that tie; otherwise leave it out and we add the date. "
+        "naming the organization. State only what your quotes or filings say. If the quote or filing gives a year "
+        "for that tie, include it; otherwise give none and we add when we checked. If the tie is over, say so, with the year it ended if given. "
         "Any dollar amount must be in your quote or the filing you cite, or we discard the finding.\n"
         "2. State the documented tie — NEVER claim motive or guess why they posted. Receipts prove payments, roles "
         "and filings, not effects: never say or imply that anyone influenced, shaped or swayed policy, lawmakers or opinion.\n"
@@ -835,8 +835,11 @@ def run_stage2_with_meta(
     )
     if mode == "live" and verdict.level > 0:
         evidence = _date_evidence(verdict.receipts, reg_bundle)
-        stated = " ".join([verdict.badge or "", verdict.takeaway, *(r.date for r in verdict.receipts)])
-        verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
+        years = set(unsupported_years(f"{verdict.badge or ''} {verdict.takeaway}", evidence))
+        # A receipt may also be dated by when it was viewed.
+        dates = " ".join(r.date for r in verdict.receipts)
+        years |= set(unsupported_years(dates, f"{evidence} {datetime.date.today().year}"))
+        verdict.validation_errors += [f"unsupported_year:{year}" for year in sorted(years)]
         filing_texts = [text for r in verdict.receipts if r.source_type != "web" for text in (r.title, r.detail)]
         for text in (verdict.badge or "", verdict.takeaway, *filing_texts):
             verdict.validation_errors += _amount_errors(text, verdict.receipts, reg_bundle)

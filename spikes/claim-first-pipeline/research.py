@@ -277,19 +277,20 @@ def check_receipts(
 
 
 def unsupported_years(text: str, evidence: str) -> list[str]:
-    """Years stated in the text that the evidence never mentions. This year is always fine."""
-    known = set(_YEAR_RE.findall(evidence)) | {str(datetime.date.today().year)}
-    return sorted(set(_YEAR_RE.findall(text)) - known)
+    """Years stated in the text that the evidence never mentions, apart from our own "checked in" note."""
+    text = re.sub(rf"\bchecked in {datetime.date.today().year}\b", "", text)
+    return sorted(set(_YEAR_RE.findall(text)) - set(_YEAR_RE.findall(evidence)))
 
 
 def fix_dates(takeaway: str, evidence: str) -> str:
-    """Cut out invented years, then date the takeaway by when we checked if no year is left.
+    """Cut out years the evidence does not give, then say when we checked if no year is left.
 
     Only years that lift out cleanly, like "in 2017" or "(2017)", are cut. The caller must
-    still reject any that remain.
+    still reject any other invented year that remains. We write "checked in" and not "as of",
+    which would make a tie that ended years ago look current.
     """
     for year in unsupported_years(takeaway, evidence):
-        takeaway = re.sub(rf"\s*(?:\((?:in |since )?{year}\)|\b(?:in|since) {year}\b)", "", takeaway)
+        takeaway = re.sub(rf"\s*(?:\((?:in |since |as of )?{year}\)|,? ?\bas of {year}\b|\b(?:in|since) {year}\b)", "", takeaway)
     if not takeaway or _YEAR_RE.search(takeaway):
         return takeaway
-    return f"{takeaway.rstrip(' .')} (as of {datetime.date.today().year})."
+    return f"{takeaway.rstrip(' .')} (checked in {datetime.date.today().year})."
