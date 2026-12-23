@@ -51,6 +51,11 @@ FINDING_TOOL: dict[str, Any] = {
                 "badge": {"type": ["string", "null"]},
                 "takeaway": {"type": "string"},
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
+                "lobbying_topics": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Senate filings only: up to 2 of the filing's topics that fit the claim.",
+                },
                 "gate2_relevant": {"type": "boolean"},
                 "identity_resolved": {"type": "boolean"},
                 "receipts": {

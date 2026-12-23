@@ -319,6 +319,35 @@ class TestSenateLdaAmounts(unittest.TestCase):
         self.assertEqual(match["spend_period"], "Q4 2025")
         self.assertEqual(match["filing_document_url"], "https://lda.gov/own/")
 
+    def test_topics_come_from_the_cited_filing(self) -> None:
+        def areas(*names: str) -> list[dict]:
+            return [{"general_issue_code_display": name, "description": "S. 1: Some Act of 2019"} for name in names]
+
+        own = _lda_row(self.ORG, "fourth_quarter", expenses="8410000.00",
+                       lobbying_activities=[None, *areas("Health Issues", "Trade (domestic/foreign)", "Health Issues", "Sales (retail) Tax")])
+        match = self._fetch([own], [_lda_row("OUTSIDE FIRM LLC", income="1.00", lobbying_activities=areas("Tobacco"))])
+        self.assertEqual(match["topics"], ["Health Issues", "Trade", "Sales (retail) Tax"])
+        no_topics = _lda_row(self.ORG, expenses="1.00")
+        self.assertEqual(self._fetch([no_topics], [no_topics])["topics"], [])
+
+    def test_receipt_lists_topics_and_counts_the_rest(self) -> None:
+        from stage2 import _lda_detail
+
+        match = {"client_name": "ACME", "topics": ["Banking"]}
+        self.assertEqual(_lda_detail(match), "ACME is a named client in federal lobbying filings. Topics listed: Banking.")
+        match["topics"] = [f"T{n}" for n in range(1, 10)]
+        self.assertTrue(_lda_detail(match).endswith("Topics listed: T1, T2, T3, T4, T5, T6 and 3 more."))
+        self.assertTrue(_lda_detail({"client_name": "ACME"}).endswith("lobbying filings."))
+
+    def test_official_topic_name_is_not_a_false_clearance(self) -> None:
+        def errors(takeaway: str) -> list[str]:
+            receipt = Receipt(title="LDA", source_type="senate_lda", url="https://lda.gov/x/", date="2025", detail="")
+            return validate_verdict(Stage2Verdict(level=2, badge="Lobbies Congress", takeaway=takeaway, receipts=[receipt]))
+
+        self.assertEqual(errors("Acme lobbied on Clean Air and Water in 2025."), [])
+        for bad in ("Acme has a clean record in 2025.", "Acme has a clean air and water record in 2025."):
+            self.assertEqual(errors(bad), ["banned_phrase:takeaway:clean"])
+
     def test_no_amount_without_self_filed_report(self) -> None:
         registration = _lda_row("OUTSIDE FIRM LLC")
         report = _lda_row("OUTSIDE FIRM LLC", income="50000.00", filing_document_url="https://lda.gov/report/")
@@ -361,7 +390,7 @@ class TestSenateLdaAmounts(unittest.TestCase):
             domain="politics_policy",
             claim_query="drug pricing bill",
         )
-        base = {"client_name": "ACME", "years": [2025], "filing_document_url": "https://lda.gov/own/"}
+        base = {"client_name": "ACME", "topics": ["Banking"], "years": [2025], "filing_document_url": "https://lda.gov/own/"}
         for spend, period, expected in (
             (8410000.0, "Q4 2025", "ACME reported $8.4M in lobbying expenses for Q4 2025 (Senate LDA, 2025)."),
             (None, None, "ACME is a named client in federal lobbying filings (Senate LDA, 2025)."),
@@ -369,6 +398,11 @@ class TestSenateLdaAmounts(unittest.TestCase):
             match = {**base, "lobbying_spend_usd": spend, "spend_period": period}
             verdict = _offline_synthesize(triage, {"sources": {"senate_lda": {"data": [match]}}})
             self.assertEqual(verdict.takeaway, expected)
+            self.assertTrue(verdict.receipts[0].detail.endswith("Topics listed: Banking."))
+            wikidata = {"label": "Acme", "parties": ["Acme Party"], "wikidata_url": "https://www.wikidata.org/wiki/Q1"}
+            sources = {"senate_lda": {"data": [match]}, "wikidata": {"data": wikidata}}
+            political = _offline_synthesize(triage, {"sources": sources})
+            self.assertTrue(political.receipts[-1].detail.endswith("Topics listed: Banking."))
             self.assertEqual(validate_verdict(verdict), [])
 
     def test_validator_rejects_unproven_effects(self) -> None:

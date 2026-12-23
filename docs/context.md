@@ -29,6 +29,10 @@ These commits were made on the owner's Mac, oldest first.
 - **Nothing else in PR 4 is needed.** Its other commits are already in `main`. Start new work from `main`, not from that branch.
 - **PR 5 adds a design log** that stops at `e972c85`. It does not cover the changes above.
 
+### Lobbying topics (2026-12-23)
+
+A finding about an organization's own lobbying now says what it covered, such as "on topics including Health Issues and Medicare/Medicaid". The model picks up to two that fit the claim, and code drops any the cited filing does not list. The receipt lists the topics, the picked ones first. For a person tied to the organization, only the receipt does; what the model writes in their sentence is not checked for topics. We use the official topic areas, not the filing's free text, so it can say "Medicare/Medicaid" but not "drug pricing". Checked with real filings and Groq for PhRMA and the American Petroleum Institute, without web search.
+
 ### Working from a cloud session
 
 - **Works:** editing, and all three test commands in `AGENTS.md`. They need no keys. The Android tests need a JDK but not the Android SDK.

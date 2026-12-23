@@ -49,7 +49,8 @@ BANNED_PHRASE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("potential affiliation", re.compile(r"\bpotential\s+affiliation\b", re.IGNORECASE)),
     ("could be influenced by", re.compile(r"\bcould\s+be\s+influenced\s+by\b", re.IGNORECASE)),
     # False clearance
-    ("clean", re.compile(r"\bclean\b", re.IGNORECASE)),
+    # "Clean Air and Water", capitalized, is an official lobbying topic.
+    ("clean", re.compile(r"\bclean\b(?!(?-i:\s+Air\s+and\s+Water\b))", re.IGNORECASE)),
     ("unbiased", re.compile(r"\bunbiased\b", re.IGNORECASE)),
     ("independent", re.compile(r"\bindependent\b", re.IGNORECASE)),
     ("no conflicts", re.compile(r"\bno\s+conflicts\b", re.IGNORECASE)),
@@ -81,6 +82,8 @@ BANNED_DOMAINS: set[str] = {
     "fb.com",
     "threads.net",
 }
+
+MAX_TAKEAWAY_CHARS = 220
 
 _TIME_TOKEN_RE = re.compile(r"\b(?:19|20)\d{2}\b|\bpresent\b|\bin this post\b", re.IGNORECASE)
 
@@ -174,7 +177,7 @@ def validate_verdict(
     if not takeaway:
         errors.append("missing_takeaway")
     else:
-        if len(takeaway) > 220:
+        if len(takeaway) > MAX_TAKEAWAY_CHARS:
             errors.append(f"takeaway_too_long:{len(takeaway)}")
         if not _TIME_TOKEN_RE.search(takeaway):
             errors.append("takeaway_missing_time_or_year")

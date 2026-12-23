@@ -30,7 +30,7 @@ from research import (
     unsupported_years,
 )
 from schemas import Receipt, Stage1TriageOutput, Stage2Verdict, TieCategory
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, breaks_wording_rules, validate_verdict
+from validator import MANUAL_TAP_EMPTY_TAKEAWAY, MAX_TAKEAWAY_CHARS, breaks_wording_rules, validate_verdict
 
 __all__ = [
     "run_stage2",
@@ -213,7 +213,8 @@ def _llm_synthesize(
         "if the Reel is unrelated entertainment/sports/lifestyle, or if identity does not clearly match the creator.\n"
         "6. Senate LDA filings report what an org SPENT on lobbying. The money goes to staff and lobbying firms, "
         "never to the Senate, Congress, or lawmakers. Use badge 'Lobbies Congress'. Say '[Org] reported $X in lobbying expenses "
-        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. Do not say what the lobbying was about; the evidence does not state it.\n"
+        "for [spend_period]' using lobbying_spend_usd exactly; if it is null, give NO dollar amount. `topics` lists what the filing covers. Copy up to 2 that fit the claim, word for word, "
+        "into lobbying_topics, and we show them. Do not say anywhere else what the lobbying was about.\n"
         "7. BANNED words (never output in badge, takeaway, or receipt title/detail): because, paid to say, paid off, shill, grifter, "
         "propaganda, biased, pushing an agenda, corrupt, bought, conflict of interest, "
         "allegedly, rumored, people say, critics claim, reportedly linked, accused of, "
@@ -248,13 +249,16 @@ def _llm_synthesize(
     for r in receipts:
         if r.source_type == "web":
             r.title = _page_title(r.url, titles.get(r.url, ""))
-    filings = _word_filings_from_data(receipts, reg_bundle)
+    filings = _word_filings_from_data(receipts, reg_bundle, raw.get("lobbying_topics"))
     level = max(0, min(3, int(raw.get("level", 0))))
     badge = raw.get("badge")
     valid_categories = set(get_args(TieCategory))
     raw_cat = str(raw.get("tie_category", "none") or "none")
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
-    if level > 0 and (own := _own_lobbying_finding(takeaway, organization, tie_category, receipts, filings, triage)):
+    own = _own_lobbying_finding(
+        takeaway, organization, tie_category, receipts, filings, triage, raw.get("lobbying_topics")
+    )
+    if level > 0 and own:
         takeaway, receipts = own
         level, badge, tie_category = 2, "Lobbies Congress", "institutional_lobbying"
     if level > 0:
@@ -306,7 +310,9 @@ def _cut_effect(takeaway: str, organization: str) -> str:
     return cut if names_organization(cut, organization) and re.search(r"\b(?:19|20)\d{2}\b", cut) else takeaway
 
 
-def _word_filings_from_data(receipts: list[Receipt], reg_bundle: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def _word_filings_from_data(
+    receipts: list[Receipt], reg_bundle: dict[str, Any], picked_topics: Any
+) -> dict[str, dict[str, Any]]:
     """Reword cited Senate filings from the registry data. Returns that data by URL."""
     lda = (reg_bundle.get("sources", {}).get("senate_lda") or {}).get("data") or []
     by_url = {m["filing_document_url"]: m for m in lda if m.get("filing_document_url")}
@@ -314,7 +320,7 @@ def _word_filings_from_data(receipts: list[Receipt], reg_bundle: dict[str, Any])
         if match := by_url.get(r.url):
             r.title, r.source_type = "U.S. Senate LDA", "senate_lda"
             r.date = str((match.get("years") or [r.date])[0])
-            r.detail = f"{_lda_summary(match)}."
+            r.detail = _lda_detail(match, _fitting_topics(match, picked_topics))
         elif r.source_type != "web":  # A web receipt is a quote, so it stays word for word.
             r.detail = _EFFECT_CLAUSE_RE.sub("", r.detail)
     return {r.url: by_url[r.url] for r in receipts if r.url in by_url}
@@ -327,6 +333,7 @@ def _own_lobbying_finding(
     receipts: list[Receipt],
     filings: dict[str, dict[str, Any]],
     triage: Stage1TriageOutput,
+    picked_topics: Any,
 ) -> tuple[str, list[Receipt]] | None:
     """The sentence and receipts to use when the creator is the org that filed, or None.
 
@@ -351,8 +358,27 @@ def _own_lobbying_finding(
     )
     if len(cited) < len(receipts) and not (about_itself and about_lobbying):
         return None
-    summary = _lda_summary({**filings[cited[0].url], "client_name": orgs[0]})
-    return f"{summary} (Senate LDA, {cited[0].date}).", cited
+    match = filings[cited[0].url]
+    summary, source = _lda_summary({**match, "client_name": orgs[0]}), f" (Senate LDA, {cited[0].date})."
+    topics = _fitting_topics(match, picked_topics)
+    for shown in (topics, topics[:1], topics[1:]):
+        sentence = f"{summary}{_topic_phrase(shown)}{source}"
+        if len(sentence) <= MAX_TAKEAWAY_CHARS:
+            return sentence, cited
+    return summary + source, cited
+
+
+def _fitting_topics(match: dict[str, Any], picked: Any) -> list[str]:
+    """The topics the model picked, at most 2, leaving out any the filing does not list."""
+    listed = {topic.lower(): topic for topic in match.get("topics") or []}
+    names = [str(topic).strip().lower() for topic in picked] if isinstance(picked, list) else []
+    return list(dict.fromkeys(listed[name] for name in names if name in listed))[:2]
+
+
+def _topic_phrase(shown: list[str]) -> str:
+    """Always "including": the org's other filings may list more topics than this one."""
+    joined = (", and " if any(" and " in topic for topic in shown) else " and ").join(shown)
+    return f", on topics including {joined}" if shown else ""
 
 
 def _page_title(url: str, title: str) -> str:
@@ -371,6 +397,15 @@ def _lda_summary(match: dict[str, Any]) -> str:
             f"in lobbying expenses for {match['spend_period']}"
         )
     return f"{match['client_name']} is a named client in federal lobbying filings"
+
+
+def _lda_detail(match: dict[str, Any], fitting: list[str] | None = None) -> str:
+    """The receipt text for a Senate filing: the tie, then its topics, the fitting ones first."""
+    topics = list(dict.fromkeys([*(fitting or []), *(match.get("topics") or [])]))
+    if not topics:
+        return f"{_lda_summary(match)}."
+    more = f" and {len(topics) - 6} more" if len(topics) > 6 else ""
+    return f"{_lda_summary(match)}. Topics listed: {', '.join(topics[:6])}{more}."
 
 
 def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) -> Stage2Verdict:
@@ -532,7 +567,7 @@ def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) 
                             source_type="senate_lda",
                             url=l0["filing_document_url"],
                             date=lyr,
-                            detail=f"{_lda_summary(l0)}.",
+                            detail=_lda_detail(l0),
                         )
                     )
                 return Stage2Verdict(
@@ -559,7 +594,7 @@ def _offline_synthesize(triage: Stage1TriageOutput, reg_bundle: dict[str, Any]) 
                     source_type="senate_lda",
                     url=m["filing_document_url"],
                     date=yr,
-                    detail=f"{_lda_summary(m)}.",
+                    detail=_lda_detail(m),
                 )
             ],
             tie_category="institutional_lobbying",
