@@ -25,8 +25,8 @@ These commits were made on the owner's Mac, oldest first.
 
 ### Loose ends in Git
 
-- **A wording fix is not in this code.** `ecf448e`, made in a cloud session, is only on GitHub's `claude/cool-hypatia-vknlyu` (PR 4). It stops badges claiming effects a source does not show, such as "influencing healthcare policy". The current code has no check for that. It conflicts with the new `stage2.py`, and its tests replace `call_llm_json`, which Stage 2 no longer uses. Bring the behavior over by hand, tests first. Do not merge the old `stage2.py` over the new one.
-- **The rest of PR 4 is already in `main`.** Start new work from `main`, not from that branch.
+- **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** Badges no longer claim effects a source does not show, such as "influencing healthcare policy". When the creator is the organization that filed, the sentence about its Senate lobbying filing is written from the filing itself. Elsewhere, unproven endings are cut, and a finding that still claims an effect is not shown. Quotes from web pages are left word for word. Tested with scripted model answers only, not in a live lookup.
+- **Nothing else in PR 4 is needed.** Its other commits are already in `main`. Start new work from `main`, not from that branch.
 - **PR 5 adds a design log** that stops at `e972c85`. It does not cover the changes above.
 
 ### Working from a cloud session
@@ -73,12 +73,11 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 ### Next
 
 1. Get a Gemini key from a Google project without billing, check its daily limit, and see whether it finds Function Health.
-2. Bring over the wording fix from `ecf448e` (see Loose ends in Git).
-3. Watch Reels by people such as `@drmarkhyman` on the emulator until a badge appears from a real claim. Check the `STAGE1` log if none does.
-4. Try a real phone, to see whether its GPU runs Gemma and how fast.
-5. Rerun the 28-Reel live evaluation. `results-live.md` still describes the old search.
-6. Show something while Reframe is checking.
-7. Save findings per creator, which would also stretch the free allowances ([`roadmap.md`](roadmap.md)).
+2. Watch Reels by people such as `@drmarkhyman` on the emulator until a badge appears from a real claim. Check the `STAGE1` log if none does.
+3. Try a real phone, to see whether its GPU runs Gemma and how fast.
+4. Rerun the 28-Reel live evaluation. `results-live.md` still describes the old search.
+5. Show something while Reframe is checking.
+6. Save findings per creator, which would also stretch the free allowances ([`roadmap.md`](roadmap.md)).
 
 ---
 

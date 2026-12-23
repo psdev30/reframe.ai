@@ -56,6 +56,14 @@ BANNED_PHRASE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("trustworthy", re.compile(r"\btrustworthy\b", re.IGNORECASE)),
 ]
 
+# A receipt shows a payment, role or filing, never its effect. "Influence" and "Sway" with a capital
+# are allowed, so names such as "Influence Media" pass. Receipt titles are not checked: they may be
+# published headlines.
+_EFFECT_CLAIM_RE = re.compile(
+    r"\b(?:influence|sway|[Ii]nfluenc(?:es|ed|ing)|[Ss]way(?:s|ed|ing)"
+    r"|[Ss]hap(?:e|es|ed|ing)\s+(?:\w+\s+){0,2}(?:policy|policies|legislation|laws?|regulations?|opinions?))\b"
+)
+
 BANNED_DOMAINS: set[str] = {
     "reddit.com",
     "tmz.com",
@@ -117,6 +125,11 @@ def validate_verdict(
     for idx, rcpt in enumerate(verdict.receipts):
         errors.extend(_check_banned_phrases(rcpt.title, f"receipt[{idx}].title"))
         errors.extend(_check_banned_phrases(rcpt.detail, f"receipt[{idx}].detail"))
+
+    # The detail of a web receipt is a quote we found on the page, so those words are the source's own.
+    ours = [("badge", verdict.badge or ""), ("takeaway", verdict.takeaway)]
+    ours += [(f"receipt[{i}].detail", r.detail) for i, r in enumerate(verdict.receipts) if r.source_type != "web"]
+    errors.extend(f"unproven_effect:{name}" for name, text in ours if _EFFECT_CLAIM_RE.search(text))
 
     if verdict.level == 0:
         if verdict.badge is not None:

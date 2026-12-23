@@ -20,7 +20,7 @@ from typing import Any, Literal, get_args
 
 import web_search
 from llm import DEFAULT_MODELS, LLMProvider, chat_with_tools, has_key
-from registries import run_all_registries
+from registries import is_matching_lda_client, run_all_registries
 from research import (
     check_receipts,
     fix_dates,
@@ -184,7 +184,8 @@ def _llm_synthesize(
         "1. Plain English badge (2-4 words max) + 1 plain sentence takeaway (<=200 chars) "
         "naming the organization. State only what your quotes or filings say. Include a year only if the quote "
         "or filing gives it for that tie; otherwise leave it out and we add the date.\n"
-        "2. State the documented tie — NEVER claim motive or guess why they posted.\n"
+        "2. State the documented tie — NEVER claim motive or guess why they posted. Receipts prove payments, roles "
+        "and filings, not effects: never say or imply that anyone influenced, shaped or swayed policy, lawmakers or opinion.\n"
         "3. Primary receipts only: official filings, the creator's or company's own pages, Wikipedia, or reputable news. "
         "Cite only pages from your search results. Copy into `quote` one sentence, word for word and at most 200 characters, that names the organization and proves the tie. "
         "We check every quote against the page and discard the finding if it is not there. "
@@ -230,12 +231,16 @@ def _llm_synthesize(
 
     raw, pages, used = _research_with_backup(provider, model, system_rules, user_prompt, wait_for_quota)
     organization = str(raw.get("organization") or "")
-    takeaway = str(raw.get("takeaway") or "")
+    takeaway = _EFFECT_CLAUSE_RE.sub("", str(raw.get("takeaway") or ""))
     filing_urls = _filing_urls(reg_bundle)
     receipts = check_receipts(raw.get("receipts") or [], pages, filing_urls, organization)
     if not names_organization(takeaway, organization):
         receipts = [r for r in receipts if r.url in filing_urls]  # The quotes prove some other tie.
     level = max(0, min(3, int(raw.get("level", 0))))
+    badge = raw.get("badge")
+    own_filing = _word_filings_from_data(receipts, triage, reg_bundle)
+    if level > 0 and own_filing:
+        badge, takeaway = "Lobbies Congress", own_filing
     if level > 0:
         takeaway = fix_dates(takeaway, _date_evidence(receipts, reg_bundle))
     valid_categories = set(get_args(TieCategory))
@@ -243,7 +248,7 @@ def _llm_synthesize(
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
     verdict = Stage2Verdict(
         level=level,
-        badge=raw.get("badge"),
+        badge=badge,
         takeaway=takeaway,
         receipts=receipts,
         tie_category=tie_category,
@@ -265,6 +270,44 @@ def _llm_synthesize(
             identity_resolved=verdict.identity_resolved,
         )
     return verdict, pages, used
+
+
+# A trailing clause that adds an effect the sources do not show, e.g. ", influencing policy".
+# Without a comma, only "influencing"/"swaying" are cut, and never right after a word that needs them.
+_EFFECT_CLAUSE_RE = re.compile(
+    r"(?:,\s*(?:(?:and|thereby|thus)\s+)?"
+    r"(?:influenc|shap|sway|affect|impact|reflect|show|demonstrat|highlight|indicat|underscor)ing"
+    r"|(?<!\bin)(?<!\bof)(?<!\bat)(?<!\bby)(?<!\bfor)(?<!\band)\s+(?:influenc|sway)ing)"
+    r"\b(?:[^.;(]|\.(?=\d))*(?<!\s)",
+    re.IGNORECASE,
+)
+
+
+def _word_filings_from_data(
+    receipts: list[Receipt], triage: Stage1TriageOutput, reg_bundle: dict[str, Any]
+) -> str | None:
+    """Reword cited Senate filings from the registry data, and cut effects from other filings.
+
+    Returns the takeaway to use when the creator is the org that filed and nothing else is cited.
+    Otherwise the model's sentence may carry another tie, such as a person's job at that org.
+    """
+    lda = (reg_bundle.get("sources", {}).get("senate_lda") or {}).get("data") or []
+    by_url = {m["filing_document_url"]: m for m in lda if m.get("filing_document_url")}
+    for r in receipts:
+        if match := by_url.get(r.url):
+            r.title, r.source_type = "U.S. Senate LDA", "senate_lda"
+            r.date = str((match.get("years") or [r.date])[0])
+            r.detail = f"{_lda_summary(match)}."
+        elif r.source_type != "web":  # A web receipt is a quote, so it stays word for word.
+            r.detail = _EFFECT_CLAUSE_RE.sub("", r.detail)
+
+    if not receipts or any(r.url not in by_url for r in receipts):
+        return None
+    match = by_url[receipts[0].url]
+    org = match.get("query_org") or match["client_name"]
+    if not any(is_matching_lda_client(org, name) for name in (triage.handle, triage.display_name)):
+        return None
+    return f"{_lda_summary({**match, 'client_name': org})} (Senate LDA, {receipts[0].date})."
 
 
 def _lda_summary(match: dict[str, Any]) -> str:

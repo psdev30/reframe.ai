@@ -197,7 +197,7 @@ def check_receipts(
             kept.append(
                 Receipt(
                     title=title,
-                    source_type=str(item.get("source_type") or "filing"),
+                    source_type="filing",
                     url=url,
                     date=str(item.get("date") or ""),
                     detail=str(item.get("detail") or ""),
