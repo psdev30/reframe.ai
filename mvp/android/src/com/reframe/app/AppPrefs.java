@@ -11,7 +11,7 @@ public final class AppPrefs {
     public static final String KEY_SERVER_URL = "server_url";
     public static final String KEY_DEV_REMOTE_STAGE1 = "dev_remote_stage1";
 
-    public static final String DEFAULT_SERVER_URL = "http://127.0.0.1:8765";
+    public static final String DEFAULT_SERVER_URL = PipelineClient.DEFAULT_SERVER_URL;
     public static final String EMULATOR_SERVER_URL = "http://10.0.2.2:8765";
     public static final boolean DEFAULT_DEV_REMOTE_STAGE1 = false;
 
@@ -23,11 +23,11 @@ public final class AppPrefs {
 
     public String getServerUrl() {
         String raw = prefs.getString(KEY_SERVER_URL, DEFAULT_SERVER_URL);
-        return normalizeUrl(raw);
+        return PipelineClient.normalizeUrl(raw);
     }
 
     public String setServerUrl(String rawUrl) {
-        String normalized = normalizeUrl(rawUrl);
+        String normalized = PipelineClient.normalizeUrl(rawUrl);
         prefs.edit().putString(KEY_SERVER_URL, normalized).apply();
         return normalized;
     }
@@ -38,19 +38,5 @@ public final class AppPrefs {
 
     public void setDevRemoteStage1Enabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_DEV_REMOTE_STAGE1, enabled).apply();
-    }
-
-    public static String normalizeUrl(String rawUrl) {
-        if (rawUrl == null) {
-            return DEFAULT_SERVER_URL;
-        }
-        String trimmed = rawUrl.trim();
-        if (trimmed.isEmpty()) {
-            return DEFAULT_SERVER_URL;
-        }
-        while (trimmed.endsWith("/")) {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
-        }
-        return trimmed.isEmpty() ? DEFAULT_SERVER_URL : trimmed;
     }
 }

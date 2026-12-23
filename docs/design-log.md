@@ -202,6 +202,7 @@ Results on the 32 held-out Reels:
 - **Exception to D17:** the Mac app may use the processor if the graphics chip fails. Checks took about 2 to 4 seconds on a 4-core cloud machine.
 - **Evidence:** run on Linux against real Instagram, logged out. A claim about Costco tariff refunds was detected and sent for lookup, and jokes stayed silent. The lookup used registries only and found nothing.
 - **Not tested:** an actual Mac, a logged-in feed, and a live web lookup from this app.
+- **Update, later on 2026-12-23:** it now runs on a real Mac, with live lookups (W7 and section 5). A logged-in feed is still untested.
 - **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
 ### D20. On the Mac, turn the Reel's audio into text (PR 9, not merged)
@@ -277,6 +278,16 @@ The first run over a real feed took one session to surface problems that no test
 **What changed:** the search step was replaced the same day (D15, D16). The missed claim and the late finding are still open.
 **Lesson:** try the whole path on real input early, even roughly.
 
+### W7. The first run on a real Mac broke what Linux had passed
+All tests passed on Linux. On the owner's Mac, the app would not build or start:
+- `JAVA_HOME` pointed to Java 17, and the script gave up although Java 21 was installed.
+- macOS now has its own `sha256sum` with different options, so every download was reported as corrupt. The Android build had the same bug.
+
+Then a real lookup ran out of its free allowance. The app would have shown that as "Nothing documented found", which is false when the lookup never finished. It now says the lookup did not finish.
+**Lesson:** a failure must not look like a result. And "tested" means on the machine it is for.
+**Fixed in both apps:** the shared engine now decides whether a lookup failed, and each app only shows the message. Checked on the Android emulator over real Instagram with the lookup server off: the new message showed, without the "No record" tag.
+**Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
+
 ---
 
 ## 5. Experiments
@@ -295,6 +306,7 @@ The first run over a real feed took one session to surface problems that no test
 | Dec 22 | Does it work on real Instagram with the model inside the app? | Partly. Checks took 3 to 4 s, comedy stayed silent, and three claims reached the server. No badge appeared | One feed, on an emulator's CPU, not scored |
 | Dec 22 | Can the model find ties by choosing its own searches? | Found a real company tie for four of four creators outside the test sets. Two made-up creators stayed silent | Handful of lookups, on versions from before Exa. One result had an invented year, and a repeat lookup failed |
 | Dec 22 | Does it still work through Exa? | One creator in 2.3 s, but not his most relevant company. One made-up creator stayed silent | Two lookups, on Groq only |
+| Dec 23 | Does the Mac app work on a real Mac? | Yes. Claim checks took 1.3 to 2.0 s on an M1 Pro's graphics chip. One real claim was looked up live in 2.8 s, with nothing found | Four Reels, logged out, not scored. Two of the four lookups we tried failed because Groq's free allowance ran out |
 
 ---
 
@@ -344,6 +356,8 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- An automated review found three Mac bugs that our tests had missed, all fixed: the false "Nothing documented found" had come back, two Reels in a row with the same creator and caption counted as one, and audio heard during the first model download was lost. The first was missed because the test's stand-in server was tidier than the real one. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
+- First run on a real Mac: the claim model works on its graphics chip, and three bugs that Linux had hidden are fixed (W7). A failed lookup no longer looks like an empty result, in either app. The cost is one more message for people to read. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - A finding without a year now says "checked in 2026" instead of "as of 2026", which made old ties look current (D23).
 - Groq errors caused by an unreadable reply are retried once, so fewer lookups are lost. The cost is a slower lookup when it happens (D22).
 - The model is asked once more when it leaves out the badge, so fewer true findings are hidden. The cost is an extra model call in those cases (D21).

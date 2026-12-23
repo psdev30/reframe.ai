@@ -1,0 +1,8 @@
+body { display: flex; align-items: center; gap: 16px; height: 100vh; padding: 0 14px; background: #0b1120; font-size: 12px; }
+#now { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#parts { display: flex; gap: 14px; color: var(--muted); white-space: nowrap; }
+#parts span::before { content: "●"; margin-right: 5px; font-size: 9px; vertical-align: 1px; }
+#parts .good::before { color: var(--good); }
+#parts .bad::before { color: var(--bad); }
+#download { padding: 4px 12px; border-radius: 99px; background: var(--l2); color: var(--l2-text); font-weight: 700; white-space: nowrap; }
+#download:disabled { background: var(--surface); color: var(--text-2); cursor: default; }

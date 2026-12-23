@@ -23,6 +23,33 @@ These commits were made on the owner's Mac, oldest first.
 | `b71fd8f` | Added `AGENTS.md` and `roadmap.md`, and this section. |
 | `17001d2` | Searches go through Exa (new `web_search.py`). Gemini answers first and Groq is the backup. |
 
+### The Mac app (added 2026-12-23)
+
+[`mvp/mac/`](../mvp/mac/README.md) covers the Android app's whole path, from reading a Reel to the badge and evidence panel, on Instagram's website in a Mac window. Both are developed in parallel. The point is to work on the engine without phone and emulator problems.
+
+| Decision | Why | Cost |
+|---|---|---|
+| Run the Android app's own engine code instead of rewriting it | One engine to improve, and it cannot drift between the two apps | The Mac app needs Java |
+| Show Instagram's website in our own window (Electron) | We can read the page directly, with no accessibility permission. It also runs on Linux, so cloud sessions can test it on real Instagram | A larger app than a native one, and Instagram can change its page |
+| Turn the Reel's audio into text on the Mac | The website has no closed captions. It should also cover Reels that have none on the phone | A second model (0.7 GB), English only |
+| Use Parakeet for speech | On 16 real Reels it got names right more often than Moonshine or Whisper base, and lookups depend on names. Compared by reading the results, not scored | Slower than Moonshine: 0.4 against 0.15 seconds a phrase |
+| Fall back to the processor if the graphics chip fails | A Mac's processor may be fast enough; the phone rule was about slow phones | Checks took about 2 to 4 seconds on a 4-core cloud machine |
+
+**What we saw** on real Instagram, logged out, on Linux:
+
+- The website downloads audio ahead of playback: 18 seconds of it within 0.1 seconds of a Reel appearing. The phone gets captions only as they are spoken. We still use each phrase only once it starts playing, as on Android. **Using it sooner could bring badges earlier.**
+- **The first claim we have recorded from a real Reel being detected and sent for lookup:** a `@vickynguyentv` Reel about Costco tariff refunds was sent for lookup as "Costco tariff refund spending plans". Nothing was found, with registries only.
+- Jokes and holiday clips stayed silent.
+
+**First run on the owner's Mac** (2026-12-23, M1 Pro, logged out):
+
+- Gemma runs on the graphics chip. A claim check took 1.3 to 2.0 seconds. The models were ready 8 seconds after the download.
+- An American Airlines claim in a real Reel was detected and looked up live in 2.8 seconds. Nothing was found.
+- A lookup sent to the app's server by hand, for a creator outside the test sets, found a company tie with a source in 2.5 seconds. **No badge has appeared from a real Reel yet.**
+- It found three bugs that Linux had hidden: an older `JAVA_HOME`, macOS's own `sha256sum` (which also broke the Android build), and failed lookups shown as "Nothing documented found".
+
+**Not done yet:** a logged-in feed. Logged out, Instagram asks for a login after about three Reels.
+
 ### Loose ends in Git
 
 - **The wording fix from `ecf448e` (PR 4) has been brought over by hand.** The model is told not to claim effects a source does not show, such as "influencing healthcare policy". A final clause that says only that is cut, if the rest still names the organization and gives a year. Anything else the check recognizes blocks the finding. The check is a fixed list of words, so other phrasings, such as "drives drug policy", still get through. When an organization's finding is about its own lobbying and cites its Senate filing, the sentence is written from the filing. This can replace another tie that the same sentence mentions. Every dollar amount shown must be in the quote or the cited filing (see Dollar amounts below). Tested with scripted model answers only, not in a live lookup.
@@ -48,7 +75,8 @@ Every sum of money or large number in the badge, the sentence or a filing's text
 
 - **Works:** editing, and all three test commands in `AGENTS.md`. They need no keys. The Android tests need a JDK but not the Android SDK.
 - **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings.
-- **Only on the Mac:** real Instagram, because the emulator there has the login and the 2.4 GB model.
+- **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
+- **Only on the Mac:** the Android app on real Instagram, because the emulator there has the login and the 2.4 GB model.
 
 ### Decided on 2026-12-22
 
@@ -56,7 +84,7 @@ Every sum of money or large number in the badge, the sentence or a filing's text
 - **Our code runs the searches, through Exa.** Groq's built-in browser used 7,000–58,000 tokens a lookup, and one misnamed tool lost the whole request. Now a lookup with one search uses about 4,500 tokens, and a wrong tool name is corrected.
 - **Gemini goes first, Groq is the backup.** One free allowance was not enough.
 - **The model is not trusted.** In testing it made up links, quotes and years. The server keeps a web finding only if the quote is in a passage we showed the model and names the organization. Details: [pipeline README](../spikes/claim-first-pipeline/README.md).
-- **No CPU fallback on phones.** If the GPU cannot run Gemma, Reframe stays silent. Emulators are the exception.
+- **No CPU fallback on phones.** If the GPU cannot run Gemma, Reframe stays silent. Emulators are the exception, and since 2026-12-23 the Mac app.
 - **Test with new people**, not the ones in our datasets.
 
 ### What we saw
@@ -80,6 +108,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **Groq sometimes cannot read the model's own reply** and returns an error (`output_parse_failed`). That request is now sent once more, at once. If the second try fails too, the lookup is lost.
 - **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.
+- **`run_emulator.sh` can delete the model.** If the installed Reframe was signed with another debug key, the script uninstalls it, and the 2.4 GB model goes with it. Every checkout makes its own key in `mvp/android/build/`, so a second checkout triggers this. Until it is fixed, sign with the first checkout's key and use `adb install -r`.
 - **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
 - **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).
 - **Findings can come too late.** One claim was found 11 seconds in, and nothing on screen says Reframe is checking.
@@ -131,6 +160,7 @@ Reframe covers documented context behind a voice across multiple categories:
 ## 3. Platform Decisions
 
 - **Android first:** The only platform where a true overlay over another app is possible, where the live experience can be proven, and where development is faster.
+- **Mac app alongside it (2026-12-23):** Not because people watch Reels on a computer, but because it is simpler to build on, so work can go into the engine. Android continues in parallel.
 - **iOS later:** Apple doesn't allow overlays. Closest equivalent is screen broadcast with findings surfaced in the Dynamic Island, plus a share-sheet fallback.
 - **No browser extension:** Old plan, dropped. Scrolling happens on the phone.
 

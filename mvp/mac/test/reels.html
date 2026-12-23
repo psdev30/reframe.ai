@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- A stand-in for instagram.com/reels/, with the structure recorded from the real page on
+     2026-12-23 (logged out) and made-up people. test/reader.test.js fills in the Reels. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Stand-in</title>
+<style>
+  body { margin: 0; font: 14px sans-serif; }
+  .reel { position: relative; width: 400px; height: 90vh; margin: 5vh auto; background: #222; color: #fff; }
+  .reel > .player, video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .info { position: absolute; left: 16px; right: 16px; bottom: 16px; }
+  .side { position: absolute; left: 420px; bottom: 16px; color: #000; }
+</style>
+<nav><a href="/the_viewer/">the_viewer</a></nav>
+<main></main>
+<template>
+  <div class="reel">
+    <div><video playsinline></video></div>
+    <div class="player" role="group" aria-label="Video player">
+      <div class="info">
+        <div class="byline"></div>
+        <div role="button" tabindex="0" class="caption"></div>
+      </div>
+    </div>
+    <div class="side"><a href="/a_commenter/">a_commenter</a><span dir="auto">A comment much longer than any caption on this page, which must never be read as the caption.</span></div>
+  </div>
+</template>
+</html>

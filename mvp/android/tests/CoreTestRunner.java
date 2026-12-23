@@ -75,6 +75,7 @@ public final class CoreTestRunner {
         testDwellHoldUntil3sAndPrimaryGate();
         testDwellLateHookAndDevStage1Recheck();
         testDwellIgnoresStaleCallbacksAfterSwipe();
+        testFailedLookupIsNotAnEmptyResult();
         testDwellLeaveAndNullTreeClearState();
         testDwellManualTapNoCcAndDebugSummaryPrivacy();
         testDwellCustomStage1Classifier();
@@ -947,6 +948,27 @@ public final class CoreTestRunner {
                 ctrl2.onCaptionText("get your hair done");
                 fs2.advanceBy(15000);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l2.stage2Requests.size()), "banter stays silent through 15s");
+            }
+        });
+    }
+
+    private static void testFailedLookupIsNotAnEmptyResult() {
+        runTest("A failed lookup says so instead of 'Nothing documented found'", new Runnable() {
+            @Override
+            public void run() {
+                String empty = "{\"level\":0,\"badge\":null,\"takeaway\":\"\",\"receipts\":[],\"validation_errors\":[";
+                Stage2Verdict broken = ContractJson.parseStage2Verdict(empty + "\"stage2_error:QuotaError\"]}");
+                Stage2Verdict nothing = ContractJson.parseStage2Verdict(empty + "]}");
+                // A finding our own checks dropped is a finished lookup.
+                Stage2Verdict dropped = ContractJson.parseStage2Verdict(empty + "\"unsupported_quote\"]}");
+                assertTrue(broken.lookupFailed(), "server error code");
+                assertTrue(Stage2Verdict.failedLookup("HTTP 500").lookupFailed(), "no answer from the server");
+                assertFalse(nothing.lookupFailed(), "nothing found");
+                assertFalse(dropped.lookupFailed(), "dropped by a check");
+
+                assertEquals("The lookup did not finish. Try again in a minute.", broken.emptyMessage(), "failed");
+                assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, nothing.emptyMessage(), "nothing found");
+                assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, dropped.emptyMessage(), "dropped");
             }
         });
     }

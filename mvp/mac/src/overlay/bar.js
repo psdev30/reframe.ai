@@ -1,0 +1,41 @@
+// The strip along the bottom: what Reframe is doing with this Reel, and whether its parts work.
+
+const LOOKUPS = {
+  starting: "starting",
+  live: "on",
+  offline: "registries only",
+  mock: "sample findings",
+  failed: "off",
+};
+
+function part(name, value, good) {
+  const made = document.createElement("span");
+  made.textContent = `${name}: ${value}`;
+  made.className = ["starting", "loading"].includes(value) ? "" : good ? "good" : "bad";
+  return made;
+}
+
+reframe.on("status", ({ download, model, speech, server, reel, words, step }) => {
+  document.getElementById("now").textContent = reel
+    ? [`@${reel}`, words ? `${words} words heard` : "", step].filter(Boolean).join(" · ")
+    : step || "Open a Reel to begin";
+
+  const button = document.getElementById("download");
+  button.hidden = !download;
+  if (download) {
+    button.disabled = download.state === "running";
+    button.title = download.reason || "";
+    button.textContent = {
+      needed: `Download models (${download.gigabytes} GB)`,
+      running: `Downloading ${Math.floor(download.progress * 100)}%`,
+      failed: "Download failed. Try again",
+    }[download.state];
+  }
+  document.getElementById("parts").replaceChildren(
+    part("Speech", speech, speech === "on"),
+    part("Claims", model, model.startsWith("on")),
+    part("Lookups", LOOKUPS[server], server !== "failed"),
+  );
+});
+document.getElementById("download").addEventListener("click", () => reframe.send("download"));
+reframe.send("bar-ready");

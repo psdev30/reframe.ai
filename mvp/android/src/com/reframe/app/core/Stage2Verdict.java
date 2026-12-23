@@ -8,6 +8,10 @@ import java.util.List;
  * Final UI-ready verdict adhering to docs/wording-rules.md.
  */
 public final class Stage2Verdict {
+    /** How the server marks an empty verdict it sent because the lookup broke. */
+    private static final String FAILED_PREFIX = "stage2_error:";
+    private static final String FAILED_MESSAGE = "The lookup did not finish. Try again in a minute.";
+
     public final int level;
     public final String badge;
     public final String takeaway;
@@ -58,6 +62,27 @@ public final class Stage2Verdict {
                     ? Collections.<String>emptyList()
                     : Collections.unmodifiableList(copy);
         }
+    }
+
+    /** A lookup that got no usable answer from the server. */
+    public static Stage2Verdict failedLookup(String reason) {
+        return new Stage2Verdict(0, null, "", null, "none", false, false,
+                Collections.singletonList(FAILED_PREFIX + reason));
+    }
+
+    /** True if the lookup broke, for example when a free allowance ran out. Not the same as finding nothing. */
+    public boolean lookupFailed() {
+        for (String error : validationErrors) {
+            if (error.startsWith(FAILED_PREFIX)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** What to tell someone who tapped when there is no finding to show. */
+    public String emptyMessage() {
+        return lookupFailed() ? FAILED_MESSAGE : Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY;
     }
 
     public static Stage2Verdict emptyLevel0(boolean manualTap) {
