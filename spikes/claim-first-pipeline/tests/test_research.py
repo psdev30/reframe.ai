@@ -9,6 +9,7 @@ import os
 import sys
 import unittest
 import urllib.error
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import patch
 
@@ -294,6 +295,87 @@ class TestLiveStage2(LiveCase):
     def test_gossip_sites_are_not_shown_to_the_model(self) -> None:
         _, sent = self.run_live(reply(verdict_json()), pages={"https://www.reddit.com/r/x": "Doe secret", WIKI: WIKI_TEXT})
         self.assertNotIn("reddit", sent[1]["messages"][-1]["content"])
+
+    def test_model_must_give_a_badge_and_an_organization(self) -> None:
+        _, sent = self.run_live(reply(verdict_json()))
+        form = next(t["function"] for t in sent[0]["tools"] if t["function"]["name"] == "submit_finding")
+        self.assertLessEqual({"badge", "organization"}, set(form["parameters"]["required"]))
+
+    def test_model_is_asked_once_for_a_missing_or_long_badge(self) -> None:
+        for badge in (None, "", "null", "N/A", "None.", "-", "unknown", "No badge", "\u200b", ["Co-founder"], "A co-founder of Acme Labs"):
+            first, second = verdict_json(badge=badge), verdict_json(badge="Acme Labs co-founder")
+            verdict, sent = self.run_live([*reply(first), says("", call("submit_finding", second))])
+            self.assertEqual((verdict.level, verdict.badge, verdict.validation_errors), (3, "Acme Labs co-founder", []), badge)
+            self.assertEqual(len(sent), 3)
+            self.assertIn("2 to 4 words", sent[-1]["messages"][-1]["content"])
+            self.assertIn("is a dispute", sent[-1]["messages"][-1]["content"])
+            self.assertEqual([t["function"]["name"] for t in sent[-1]["tools"]], ["submit_finding"])
+
+    def test_model_that_answers_in_text_is_asked_in_text(self) -> None:
+        verdict, sent = self.run_live([SEARCHES, says(verdict_json(badge=None)), says(verdict_json())])
+        self.assertEqual((verdict.badge, verdict.validation_errors), ("Acme Labs co-founder", []))
+        self.assertEqual(sent[-1]["messages"][-1]["role"], "user")
+
+    def test_badge_of_four_words_needs_no_second_question(self) -> None:
+        verdict, sent = self.run_live(reply(verdict_json(badge="Acme  Labs founding partner")))
+        self.assertEqual((verdict.badge, len(sent)), ("Acme Labs founding partner", 2))
+
+    def test_every_tool_call_is_answered_before_asking_for_a_badge(self) -> None:
+        both = says("", call("submit_finding", verdict_json(badge=None)), call("web_search", '{"query": "more"}'))
+        _, sent = self.run_live([SEARCHES, both, says("", call("submit_finding", verdict_json()))])
+        messages = sent[-1]["messages"]
+        self.assertEqual([m["role"] for m in messages[-3:]], ["assistant", "tool", "tool"])
+        self.assertEqual(len(self.searched), 1)
+
+    def test_only_the_badge_is_taken_from_the_second_answer(self) -> None:
+        second = verdict_json(level=2, takeaway="Owns Acme Labs (2021).", receipts=[])
+        verdict, _ = self.run_live([*reply(verdict_json(badge=None)), says(second)])
+        self.assertEqual((verdict.level, verdict.badge), (3, "Acme Labs co-founder"))
+        self.assertTrue(verdict.takeaway.startswith("Co-founded"))
+        self.assertEqual(len(verdict.receipts), 1)
+
+    def test_badge_for_another_finding_is_not_used(self) -> None:
+        for changes in ({"organization": "Beta Corp", "badge": "Beta Corp founder"}, {"level": 1, "badge": "Conference speaker"}):
+            verdict, _ = self.run_live([*reply(verdict_json(badge=None)), says("", call("submit_finding", verdict_json(**changes)))])
+            self.assertEqual((verdict.badge, verdict.validation_errors), (None, ["missing_badge"]), changes)
+
+    def test_second_answer_may_spell_the_name_differently_or_hold_only_the_badge(self) -> None:
+        for second in (verdict_json(organization="ACME Labs, Inc."), verdict_json(organization="The Acme Labs"),
+                       verdict_json(organization="Acme"), verdict_json(organization="Acme Labs of Boston"),
+                       verdict_json(organization=None), '{"badge": "Acme Labs co-founder"}'):
+            for answer in (says("", call("submit_finding", second)), says(second)):
+                verdict, _ = self.run_live([*reply(verdict_json(badge=None)), answer])
+                self.assertEqual((verdict.level, verdict.badge, verdict.validation_errors), (3, "Acme Labs co-founder", []), second)
+
+    def test_year_in_a_badge_must_be_in_the_evidence(self) -> None:
+        for badge, errors in (("Acme founder since 2021", []), ("Acme founder until 2015", ["unsupported_year:2015"])):
+            verdict, _ = self.run_live(reply(verdict_json(badge=badge)))
+            self.assertEqual(verdict.validation_errors, errors, badge)
+
+    def test_second_badge_must_pass_every_check(self) -> None:
+        for badge, error in ((None, "missing_badge"), ("None", "missing_badge"), ("Corrupt Acme shill", "shill"), ("Shaping drug policy", "unproven_effect:badge"),
+                             ("$99M Acme co-founder", "unsupported_amount:$99M"), ("A co-founder of Acme Labs", "badge_word_count_invalid:5")):
+            verdict, _ = self.run_live([*reply(verdict_json(badge=None)), says("", call("submit_finding", verdict_json(badge=badge)))])
+            self.assertTrue(any(error in e for e in verdict.validation_errors), (badge, verdict.validation_errors))
+
+    def test_model_may_withdraw_the_finding_when_asked_for_a_badge(self) -> None:
+        second = verdict_json(level=0, badge=None, receipts=[])
+        verdict, _ = self.run_live([*reply(verdict_json(badge=None)), says("", call("submit_finding", second))])
+        self.assertEqual((verdict.level, verdict.badge, verdict.validation_errors), (0, None, []))
+
+    def test_finding_stands_if_asking_for_a_badge_fails(self) -> None:
+        """An organization's own lobbying finding gets its badge from us, so it must not be lost."""
+        no_function = {"choices": [{"message": {"content": "", "tool_calls": [{"id": "c1"}]}}]}
+        for failure in (RuntimeError("HTTP 429"), TimeoutError(), IncompleteRead(b""), says("Sorry."), {"choices": []},
+                        {"choices": [{"message": None}]}, no_function, says("[1]")):
+            verdict, sent = self.run_live([*reply(verdict_json(badge=None)), failure])
+            self.assertEqual((verdict.level, verdict.badge, verdict.validation_errors), (3, None, ["missing_badge"]))
+            self.assertEqual(len(sent), 3)
+
+    def test_model_is_not_asked_again_when_nothing_was_found(self) -> None:
+        for level in (0, "0"):
+            verdict, sent = self.run_live(reply(verdict_json(level=level, badge=None, receipts=[])))
+            self.assertEqual((verdict.level, verdict.badge, len(sent)), (0, None, 2))
 
     def test_proven_tie_becomes_a_badge(self) -> None:
         verdict, _ = self.run_live(reply(verdict_json()))
