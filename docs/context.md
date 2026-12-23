@@ -107,7 +107,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.
-- **On Android, a failed lookup still reads "Nothing documented found" after a tap.** The Mac app now says the lookup did not finish. The same check belongs in `ReframeAccessibilityService.java` and `OverlayController.java`.
+- **The "lookup did not finish" message has not been seen on an Android screen.** The shared code behind it is tested and the app compiles, but it was written in a cloud session, which has no emulator.
 - **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
 - **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).
 - **Findings can come too late.** One claim was found 11 seconds in, and nothing on screen says Reframe is checking.

@@ -1,7 +1,6 @@
 // Shows one of: nothing, the edge mark, "Checking…", the badge, or the evidence panel.
 // The same states and wording as OverlayController.java.
 
-const NOTHING_FOUND = "Nothing documented found in public records. This does not mean no ties exist.";
 const LEVELS = ["L0 No record", "L1 Single signal", "L2 Documented", "L3 Explicit"];
 
 const $ = (id) => document.getElementById(id);
@@ -45,12 +44,12 @@ function receiptRow(receipt) {
 }
 
 function openPanel() {
-  const { handle, failed, report } = verdict;
+  const { handle, failed, emptyMessage, report } = verdict;
   $("handle").textContent = `@${handle}`;
   $("level").textContent = LEVELS[report.level];
   $("level").className = `level-${report.level}`;
   $("level").hidden = failed;
-  $("takeaway").textContent = report.takeaway || NOTHING_FOUND;
+  $("takeaway").textContent = report.takeaway || emptyMessage;
   $("receipts").replaceChildren(...report.receipts.map(receiptRow));
   document.querySelector("h2").hidden = report.receipts.length === 0;
   $("recheck").hidden = report.level > 0;

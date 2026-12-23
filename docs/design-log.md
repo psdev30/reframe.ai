@@ -256,7 +256,7 @@ All tests passed on Linux. On the owner's Mac, the app would not build or start:
 
 Then a real lookup ran out of its free allowance. The app would have shown that as "Nothing documented found", which is false when the lookup never finished. It now says the lookup did not finish.
 **Lesson:** a failure must not look like a result. And "tested" means on the machine it is for.
-**Still open:** Android shows the same false message after a tap.
+**Fixed in both apps:** the shared engine now decides whether a lookup failed, and each app only shows the message. The Android panel has not been seen on a screen yet.
 **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
 ---
@@ -327,7 +327,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
-- First run on a real Mac: the claim model works on its graphics chip, and three bugs that Linux had hidden are fixed (W7). A failed lookup no longer looks like an empty result. The cost is one more message for people to read. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
+- First run on a real Mac: the claim model works on its graphics chip, and three bugs that Linux had hidden are fixed (W7). A failed lookup no longer looks like an empty result, in either app. The cost is one more message for people to read. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 - Dollar amounts are now checked against the quote or filing, like years. The cost is losing a true tie when the model adds a bad amount (D18).
 - A Mac app runs the same engine as Android, to make engine work easier (D19), and turns Reel audio into text because the website has no captions (D20). The cost is a second app and a second model. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9), not merged.
 - Filled the gap for commits `8c3136d` to `94b5544`: D15, D16, D17, W6, three experiments, and a corrected section 6.

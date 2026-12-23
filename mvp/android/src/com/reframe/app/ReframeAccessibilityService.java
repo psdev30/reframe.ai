@@ -189,7 +189,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
                                 if (dwellController != null) {
                                     dwellController.onStage2Result(
                                             reelKey,
-                                            Stage2Verdict.emptyLevel0(isManualTap),
+                                            Stage2Verdict.failedLookup("no_answer"),
                                             isManualTap
                                     );
                                 }

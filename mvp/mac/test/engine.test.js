@@ -94,9 +94,10 @@ test("a failed lookup says so, and never says that nothing was found", async () 
     engine.showReel({ ...REEL, handle: `maker_${code}` });
     await until("settled");
     engine.send({ type: "tap" });
-    const { report } = await until("verdict");
+    const { failed, emptyMessage, report } = await until("verdict");
     assert.equal(report.level, 0);
-    assert.match(report.takeaway, /lookup did not finish/);
+    assert.equal(failed, true);
+    assert.match(emptyMessage, /lookup did not finish/);
     assert.match((await until("lookup_failed")).reason, reason);
     assert.equal(seen.some((message) => message.type === "lookup_done"), false);
   }

@@ -23,7 +23,6 @@ let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
 let waiting = []; // Phrases that have not been spoken yet.
-let lookupFailed = false; // So the panel does not say "No record" when nothing was checked.
 let badge = { mode: "hidden", width: 0, height: 0 };
 
 const status = {
@@ -151,15 +150,13 @@ function onEngine(message) {
     case "loading":
       return show({ mode: "loading", handle: message.handle });
     case "lookup":
-      lookupFailed = false;
       return setStatus({ step: `Looking up: ${message.manual ? "this creator" : [message.claim, ...message.names].join(" · ")}` });
     case "lookup_done":
       return setStatus({ step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
     case "lookup_failed":
-      lookupFailed = true;
       return setStatus({ step: `Lookup failed${seconds}` });
     case "verdict":
-      return show({ mode: "verdict", handle: message.handle, manual: message.manual, failed: lookupFailed, report: message.report });
+      return show({ ...message, mode: "verdict" });
   }
 }
 
