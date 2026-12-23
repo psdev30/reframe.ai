@@ -25,6 +25,7 @@ from llm import DEFAULT_MODELS, LLMProvider, chat_with_tools, has_key
 from registries import is_matching_lda_client, run_all_registries
 from research import (
     check_receipts,
+    clean_badge,
     fix_dates,
     names_organization,
     run_research,
@@ -344,7 +345,7 @@ def _llm_synthesize(
             r.title = _page_title(r.url, titles.get(r.url, ""))
     filings = _word_filings_from_data(receipts, reg_bundle, raw.get("lobbying_topics"))
     level = max(0, min(3, int(raw.get("level", 0))))
-    badge = raw.get("badge")
+    badge = clean_badge(raw.get("badge"))
     valid_categories = set(get_args(TieCategory))
     raw_cat = str(raw.get("tie_category", "none") or "none")
     tie_category: TieCategory = raw_cat if raw_cat in valid_categories else "none"  # type: ignore[assignment]
@@ -834,7 +835,7 @@ def run_stage2_with_meta(
     )
     if mode == "live" and verdict.level > 0:
         evidence = _date_evidence(verdict.receipts, reg_bundle)
-        stated = " ".join([verdict.takeaway, *(r.date for r in verdict.receipts)])
+        stated = " ".join([verdict.badge or "", verdict.takeaway, *(r.date for r in verdict.receipts)])
         verdict.validation_errors += [f"unsupported_year:{year}" for year in unsupported_years(stated, evidence)]
         filing_texts = [text for r in verdict.receipts if r.source_type != "web" for text in (r.title, r.detail)]
         for text in (verdict.badge or "", verdict.takeaway, *filing_texts):
