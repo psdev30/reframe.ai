@@ -2,7 +2,7 @@
 
 For any coding agent (Antigravity, Claude Code, Codex and others) picking up this project.
 
-1. Read [`docs/context.md`](docs/context.md), starting with **Current state**. It has the product idea, decisions, known problems and next steps.
+1. Read [`docs/context.md`](docs/context.md), starting with **Where work stopped**. It has the product idea, decisions, known problems and next steps.
 2. Read [`docs/wording-rules.md`](docs/wording-rules.md) before touching anything a user reads.
 3. **What needs doing, and what is done, is in Linear:** the [reframe.ai project](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If a list in this repo disagrees, Linear wins. [`docs/roadmap.md`](docs/roadmap.md) has the background for some of the later tickets.
 
@@ -35,6 +35,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 - **Zero spend.** Ask before anything that costs money.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
 - Write a failing test before changing behavior.
+- **Record decisions in [`docs/design-log.md`](docs/design-log.md)** when one is made or reversed, an experiment finishes or a number is corrected: the reason, the cost and a source. The owner uses it to prepare for interviews.
+- **Never automate scrolling, clicking or typing on the owner's Instagram account.** They scroll by hand during test runs.
 - Test with creators who are not in `dataset.json` or `dataset_unseen.json`.
 - The owner is learning engineering through this project. Explain things briefly, in plain words.
 

@@ -22,7 +22,7 @@ Official filings from the registries need no quote, but their years must match t
 
 | Service | Key | Used for | Free allowance |
 |---|---|---|---|
-| Gemini (`--llm-provider gemini`) | `GEMINI_API_KEY` | Stage 2: `gemini-helium` | Shown in AI Studio. The key must come from a Google project **without billing**; one with used-up prepaid credits returns HTTP 402. Google may use free-plan requests to improve its products. |
+| Gemini (`--llm-provider gemini`) | `GEMINI_API_KEY` | Stage 2: `gemini-3.5-flash-lite` | Shown in AI Studio. The key must come from a Google project **without billing**; one with used-up prepaid credits returns HTTP 402. Google may use free-plan requests to improve its products. |
 | Groq (`--llm-provider groq`) | `GROQ_API_KEY` | Stage 2 backup: `openai/gpt-oss-120b` | 200,000 tokens a day, 8,000 a minute |
 | Exa | `EXA_API_KEY` | Web search, "lite" type | $10 of credit a month, about 2,500 searches |
 
