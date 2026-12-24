@@ -976,6 +976,13 @@ class TestQuota(unittest.TestCase):
             llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
 
 
+class TestModelChoice(unittest.TestCase):
+    def test_gemini_lookups_use_the_cheap_model(self) -> None:
+        with patch.object(llm, "post_json_with_retry", return_value={"choices": [{"message": {}}]}) as post:
+            llm.chat_with_tools("gemini", None, [], [])
+        self.assertEqual(post.call_args.args[1]["model"], "gemini-3.5-flash-lite")
+
+
 class TestRefusals(unittest.TestCase):
     # What Groq really sent when the owner's Mac used a VPN.
     NETWORK = (403, '{"error":{"message":"Access denied. Please check your network settings."}}')

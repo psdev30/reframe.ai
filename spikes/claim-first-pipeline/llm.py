@@ -3,7 +3,7 @@
 Supports:
 - `gemini` (needs a key from a Google project without billing to be free):
     - Stage 1: `gemini-3.5-flash-lite` (`thinkingLevel="MINIMAL"`)
-    - Stage 2: `gemini-helium`
+    - Stage 2: `gemini-3.5-flash-lite`
 - `groq` ($0 Free Tier, no card):
     - Stage 1: `openai/gpt-oss-20b` (`reasoning_effort="low"`)
     - Stage 2: `openai/gpt-oss-120b` (`reasoning_effort="low"`)
@@ -34,7 +34,7 @@ DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
     },
     "gemini": {
         "stage1": "gemini-3.5-flash-lite",
-        "stage2": "gemini-helium",
+        "stage2": "gemini-3.5-flash-lite",
     },
 }
 
