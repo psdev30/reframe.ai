@@ -73,3 +73,35 @@ test("ignores audio past the first 20 seconds", () => {
   for (const bytes of [header(), fragment(0, "a1"), fragment(20000, "b2")]) track.append(bytes);
   assert.deepEqual(sounds(track).sound, ["a1"]);
 });
+
+test("says how a video is delivered, without its address", () => {
+  const { describeSource } = globalThis.ReframeAudio;
+  const track = new AudioTrack();
+  track.append(Buffer.concat([header(), fragment(0, "a1")]));
+  const types = ['video/mp4; codecs="vp09.00"', 'audio/mp4; codecs="mp4a.40.5"'];
+  assert.equal(
+    describeSource({ address: "blob:https://www.instagram.com/secret-id", types, track, unreadable: 0 }),
+    'blob, buffers: [video/mp4; codecs="vp09.00" | audio/mp4; codecs="mp4a.40.5"], audio pieces: 1, unreadable: 0',
+  );
+  assert.equal(
+    describeSource({ address: "https://cdn.example.com/secret/clip.mp4?token=secret", unreadable: 0 }),
+    "https .mp4, buffers: [], audio pieces: 0, unreadable: 0",
+  );
+  assert.equal(describeSource({ address: "", hasObject: true, unreadable: 1 }), "object, buffers: [], audio pieces: 0, unreadable: 1");
+  assert.equal(describeSource({ address: "", unreadable: 0 }), "none, buffers: [], audio pieces: 0, unreadable: 0");
+});
+
+test("keeps the audio of Reels loaded far ahead, and of the one on screen", () => {
+  const { AudioLibrary } = globalThis.ReframeAudio;
+  const loadAhead = (library, count) => {
+    for (let i = 1; i <= count; i++) library.append(`blob:${i}`, Buffer.concat([header(), fragment(0, "a1")]));
+  };
+  const library = new AudioLibrary();
+  loadAhead(library, 40); // Logged in, Instagram loads more than a dozen at once.
+  for (let i = 1; i <= 40; i++) assert.equal(library.get(`blob:${i}`).fragments.size, 1, `Reel ${i}`);
+
+  const small = new AudioLibrary(3);
+  small.onScreen = "blob:1";
+  loadAhead(small, 5);
+  assert.deepEqual([1, 2, 3, 4, 5].filter((i) => small.get(`blob:${i}`)), [1, 4, 5]);
+});

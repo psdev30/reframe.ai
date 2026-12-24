@@ -1,0 +1,45 @@
+// An optional record of what Reframe did with each Reel, for finding problems. Off unless asked for.
+//
+// It never holds captions, speech or the claim. It does hold what a finding says and its sources, so a
+// finding can be checked later. That can hint at what the Reel was about.
+
+const { appendFileSync, rmSync, writeFileSync } = require("node:fs");
+
+class ResultsLog {
+  /** Starts over at each launch. Without a path, it writes nothing. */
+  constructor(path, now = () => new Date()) {
+    this.path = path;
+    this.now = now;
+    this.parts = "";
+    this.last = "";
+    if (!path) return;
+    rmSync(path, { force: true }); // So the new file is always readable by this user only.
+    writeFileSync(path, "", { mode: 0o600 });
+  }
+
+  /** Saves what is new in the strip. `status.detail` can say what a claim was about, so it is left out. */
+  record({ reel, words, step, model, speech, server }) {
+    const parts = `Speech: ${speech}, Claims: ${model}, Lookups: ${server}`;
+    if (parts !== this.parts) this.note(parts);
+    this.parts = parts;
+    const key = `${reel} ${step}`;
+    if (step && key !== this.last) this.note(words ? `${step}, ${words} words heard` : step, reel);
+    this.last = key;
+  }
+
+  /** Saves what the badge and panel say about a documented tie. */
+  finding({ handle, report: { level, badge, takeaway, receipts } }) {
+    if (!(level > 0)) return;
+    this.note(`Finding L${level}: ${badge} | ${takeaway}`, handle);
+    for (const { title, date, url } of receipts) {
+      this.note(["Source:", title, date && `(${date})`, url].filter(Boolean).join(" "), handle);
+    }
+  }
+
+  note(text, handle) {
+    const line = text.replace(/\s+/g, " ");
+    if (this.path) appendFileSync(this.path, `${this.now().toISOString()} ${handle ? `@${handle}` : "-"} ${line}\n`);
+  }
+}
+
+module.exports = { ResultsLog };

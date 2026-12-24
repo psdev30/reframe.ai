@@ -14,7 +14,10 @@ bash mvp/mac/run.sh
 2. Click **Download models (3.1 GB)** at the bottom. This happens once.
 3. Log in to Instagram if you want your own feed. The login stays on this Mac.
 
-`bash mvp/mac/run.sh --mock` shows sample findings instead of looking anything up.
+| Option | What it does |
+|---|---|
+| `--mock` | Shows sample findings instead of looking anything up |
+| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, and what each finding says with its sources to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The log stays on this Mac, and it starts over at each launch |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
 
@@ -63,9 +66,9 @@ The tests need no key, no model and no Instagram.
 
 ## Limits
 
-- **Run on one Mac so far**, an M1 Pro, without a login. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
-- **Logged-in pages are untested.** They may be laid out differently. If the strip never shows a name, `src/instagram/reader.js` needs a fix.
+- **Run on one Mac so far**, an M1 Pro. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
+- **Logged-in pages have had four short tests**, of 9 to 23 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
 - **Reels only.** Videos on the home feed or a profile are ignored.
-- **Ad labels** are matched by their English text, and we have not seen a real one on the website yet.
+- **Ad labels** are matched by their English text, and we have seen only one on the website so far.
 - It starts from a script. There is no app to double-click yet.

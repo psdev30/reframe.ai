@@ -44,6 +44,13 @@ test("keeps the audio of the current Reel for a speech model that loads later", 
   assert.equal(heard.audio.samples, "all so far");
 });
 
+test("sums up the audio and speech of a Reel, without any of its words", () => {
+  assert.equal(heard.summary(), "Audio: none, phrases: 0");
+  heard.addAudio({ id: 1, start: 2, samples: new Float32Array(16000 * 3) });
+  heard.addPhrase(SECOND);
+  assert.equal(heard.summary(), "Audio: up to 5.0 s, phrases: 1");
+});
+
 test("forgets the last Reel", () => {
   heard.settle();
   heard.addAudio({ id: 1, samples: "x" });

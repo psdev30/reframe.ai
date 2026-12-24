@@ -1,5 +1,7 @@
 // What has been heard in the Reel on screen. Kept only in memory, and forgotten at the next Reel.
 
+const SAMPLE_RATE = 16000;
+
 class Heard {
   constructor() {
     this.startReel(null);
@@ -35,6 +37,12 @@ class Heard {
     if (id !== this.id || !this.settled) return phrases;
     while (this.waiting.length && this.waiting[0].start <= seconds) phrases.push(this.waiting.shift());
     return phrases;
+  }
+
+  /** For the results log: tells "no audio arrived" apart from "nobody spoke". */
+  summary() {
+    const end = this.audio && this.audio.start + this.audio.samples.length / SAMPLE_RATE;
+    return `Audio: ${end ? `up to ${end.toFixed(1)} s` : "none"}, phrases: ${this.phrases.length}`;
   }
 }
 

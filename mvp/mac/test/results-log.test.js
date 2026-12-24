@@ -1,0 +1,73 @@
+const assert = require("node:assert/strict");
+const { mkdtempSync, readFileSync, rmSync, statSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const { join } = require("node:path");
+const { afterEach, beforeEach, test } = require("node:test");
+const { ResultsLog } = require("../src/results-log.js");
+
+const STATUS = { reel: "maker", words: 0, step: "", detail: "", model: "on GPU", speech: "on", server: "live" };
+let folder, path, log;
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), "reframe-log-"));
+  path = join(folder, "results.log");
+  log = new ResultsLog(path, () => new Date("2026-01-02T03:04:05.678Z"));
+});
+afterEach(() => rmSync(folder, { recursive: true }));
+const lines = () => readFileSync(path, "utf8").trim().split("\n").map((line) => line.replace(/^\S+ /, ""));
+
+test("saves each step once, with the creator and the number of words heard", () => {
+  log.record({ ...STATUS, step: "Listening" });
+  log.record({ ...STATUS, step: "Listening" });
+  log.record({ ...STATUS, step: "Claim found (1.3 s)", words: 12 });
+  log.record({ ...STATUS, step: "Claim found (1.3 s)", words: 20 });
+  assert.deepEqual(lines(), [
+    "- Speech: on, Claims: on GPU, Lookups: live",
+    "@maker Listening",
+    "@maker Claim found (1.3 s), 12 words heard",
+  ]);
+  assert.match(readFileSync(path, "utf8"), /^2026-01-02T03:04:05\.678Z /);
+});
+
+test("never saves what the claim was about", () => {
+  log.record({ ...STATUS, step: "Looking up", detail: "seed oils are bad · Example Co" });
+  assert.doesNotMatch(readFileSync(path, "utf8"), /seed|Example/);
+  assert.equal(lines().at(-1), "@maker Looking up");
+});
+
+test("saves a step again for the next Reel", () => {
+  log.record({ ...STATUS, step: "Listening" });
+  log.record({ ...STATUS, reel: "other", step: "Listening" });
+  assert.deepEqual(lines().slice(1), ["@maker Listening", "@other Listening"]);
+});
+
+test("starts over at each launch, and only this user can read it", () => {
+  log.note("from the last run");
+  log = new ResultsLog(path);
+  assert.equal(readFileSync(path, "utf8"), "");
+  assert.equal(statSync(path).mode & 0o777, 0o600);
+});
+
+test("writes nothing when it is off", () => {
+  const off = new ResultsLog(null);
+  off.record({ ...STATUS, step: "Listening" });
+  off.note("anything");
+});
+
+test("saves what a finding says and where it came from, but not the claim", () => {
+  const report = {
+    level: 2, badge: "Owns a supplement brand", takeaway: "Founder of\nExample Co.", claim_query: "seed oils are bad",
+    receipts: [{ title: "About", url: "https://example.com/about", date: "2026", detail: "Founder" }, { title: "Filing", url: "" }],
+  };
+  log.finding({ handle: "maker", failed: false, report });
+  assert.deepEqual(lines(), [
+    "@maker Finding L2: Owns a supplement brand | Founder of Example Co.",
+    "@maker Source: About (2026) https://example.com/about",
+    "@maker Source: Filing",
+  ]);
+});
+
+test("saves no finding when there was none", () => {
+  log.finding({ handle: "maker", failed: false, report: { level: 0, badge: null, takeaway: "Nothing", receipts: [] } });
+  log.finding({ handle: "maker", failed: true, report: { level: 0, badge: null, takeaway: "Not finished", receipts: [] } });
+  assert.equal(readFileSync(path, "utf8"), "");
+});

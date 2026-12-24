@@ -29,6 +29,7 @@ app.whenReady().then(async () => {
       (${fill})(${JSON.stringify(reel)});
       ${READER}
       (() => { const { video, ...rest } = ReframeReader.readReel() || {}; return video ? rest : null; })()`);
+    results[`${name}: problem`] = await window.webContents.executeJavaScript("ReframeReader.problem()");
   }
   console.log(`RESULTS ${JSON.stringify(results)}`);
   app.quit();

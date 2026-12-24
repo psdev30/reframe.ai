@@ -12,6 +12,7 @@ const { join } = require("node:path");
 const { FILES, downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
+const { ResultsLog } = require("./results-log");
 const { URL: SERVER_URL, startServer } = require("./server");
 
 const HOME = "https://www.instagram.com/reels/";
@@ -23,8 +24,10 @@ const TAP_AREA_HEIGHT = 48;
 let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
+let source = ""; // How the page delivers its video.
 let unchecked = false; // The engine wanted to check this Reel before the claim model was loaded.
 const heard = new Heard();
+let log = new ResultsLog(null);
 let badge = { mode: "hidden", width: 0, height: 0 };
 
 const status = {
@@ -35,10 +38,13 @@ const status = {
   reel: "",
   words: 0,
   step: "",
+  detail: "", // Can say what a claim was about, so it is only ever shown, never saved.
 };
 
 function setStatus(changes) {
+  if ("step" in changes) status.detail = "";
   Object.assign(status, changes);
+  log.record(status);
   bar.webContents.send("status", status);
 }
 
@@ -155,12 +161,13 @@ function onEngine(message) {
     case "loading":
       return show({ mode: "loading", handle: message.handle });
     case "lookup":
-      return setStatus({ step: `Looking up: ${message.manual ? "this creator" : [message.claim, ...message.names].join(" · ")}` });
+      return setStatus({ step: "Looking up", detail: message.manual ? "this creator" : [message.claim, ...message.names].join(" · ") });
     case "lookup_done":
       return setStatus({ step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
     case "lookup_failed":
       return setStatus({ step: `Lookup failed${seconds}` });
     case "verdict":
+      log.finding(message);
       return show({ ...message, mode: "verdict" });
   }
 }
@@ -169,6 +176,10 @@ function onEngine(message) {
 function startReel() {
   unchecked = false;
   engine.showReel(reel && { ...reel, displayName: "" });
+}
+
+function noteSound() {
+  if (reel) log.note(`${heard.summary()}. Video: ${source}`, reel.handle);
 }
 
 function sendSpeech({ id, seconds }) {
@@ -187,7 +198,9 @@ function listen(channel, view, handler) {
 
 function connect() {
   listen("reel", instagram, (next) => {
+    noteSound();
     reel = next;
+    source = "";
     area = null;
     heard.startReel(next?.id ?? null);
     setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
@@ -198,6 +211,8 @@ function connect() {
     area = next;
     placeBadge();
   });
+  listen("unread", instagram, (problem) => log.note(`No Reel read: ${problem}`));
+  listen("source", instagram, (next) => (source = next));
   listen("time", instagram, sendSpeech);
   listen("audio", instagram, (audio) => {
     heard.addAudio(audio);
@@ -270,6 +285,7 @@ app.on("will-quit", () => {
 });
 
 app.whenReady().then(async () => {
+  if (process.env.REFRAME_LOG) log = new ResultsLog(join(app.getPath("userData"), "results.log"));
   engine = new Engine(SERVER_URL);
   engine.on("message", onEngine);
   createWindow();

@@ -90,5 +90,11 @@
     return { video, handle, coHandles, caption: captionText(caption), isAd: hasAdLabel(root, area, caption) };
   }
 
-  globalThis.ReframeReader = { readReel };
+  /** Why readReel found nothing, in plain words. */
+  function problem() {
+    if (!/^\/reels(\/|$)/.test(location.pathname)) return "not on the Reels page";
+    return currentVideo() ? "no creator name on the video" : "no video in the middle of the window";
+  }
+
+  globalThis.ReframeReader = { problem, readReel };
 })();

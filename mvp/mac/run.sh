@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
 # Builds and opens Reframe for the Mac.
-# Usage: run.sh [--mock]     (--mock shows sample findings instead of looking anything up)
+# Usage: run.sh [--mock] [--log]
+#   --mock      show sample findings instead of looking anything up
+#   --log       save each Reel's handle, steps and times to results.log in the app's data folder
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+MOCK=""
+unset REFRAME_LOG
+while (( $# )); do
+    case "$1" in
+        --mock) MOCK=1 ;;
+        --log) export REFRAME_LOG=1 ;;
+        *) echo "Unknown option: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
 
 # The API keys, if they are where AGENTS.md says. Only the lookup server uses them.
 if [[ -f "$HOME/.reframe.env" ]]; then
@@ -20,7 +33,7 @@ python3 -c 'import pydantic' 2>/dev/null || {
     exit 1
 }
 
-if [[ "${1:-}" == "--mock" ]]; then
+if [[ -n "$MOCK" ]]; then
     export REFRAME_SERVER_MODE=mock
 elif [[ -n "${EXA_API_KEY:-}" && -n "${GEMINI_API_KEY:-}${GROQ_API_KEY:-}" ]]; then
     export REFRAME_SERVER_MODE=live
