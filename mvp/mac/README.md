@@ -67,7 +67,7 @@ The tests need no key, no model and no Instagram.
 ## Limits
 
 - **Run on one Mac so far**, an M1 Pro. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
-- **Logged-in pages have had three short tests**, of 9 to 19 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
+- **Logged-in pages have had four short tests**, of 9 to 23 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
 - **Reels only.** Videos on the home feed or a profile are ignored.
 - **Ad labels** are matched by their English text, and we have seen only one on the website so far.

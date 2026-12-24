@@ -202,7 +202,7 @@ Results on the 32 held-out Reels:
 - **Exception to D17:** the Mac app may use the processor if the graphics chip fails. Checks took about 2 to 4 seconds on a 4-core cloud machine.
 - **Evidence:** run on Linux against real Instagram, logged out. A claim about Costco tariff refunds was detected and sent for lookup, and jokes stayed silent. The lookup used registries only and found nothing.
 - **Not tested:** an actual Mac, a logged-in feed, and a live web lookup from this app.
-- **Update, later on 2026-12-23:** it now runs on a real Mac, with live lookups (W7 and section 5). Three logged-in runs read all 37 creator names (section 5, W8).
+- **Update, later on 2026-12-23:** it now runs on a real Mac, with live lookups (W7 and section 5). Four logged-in runs read all 60 creator names (section 5, W8).
 - **Source:** [PR 9](https://github.com/psdev30/reframe.ai/pull/9).
 
 ### D20. On the Mac, turn the Reel's audio into text (PR 9)
@@ -312,7 +312,7 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 - **Cause:** the app kept the audio of 12 videos and dropped the oldest. Instagram appears to load a larger batch ahead when logged in, so Reels not yet watched were the ones dropped. Logged out it loads four, so every earlier test passed.
 - **Wrong guess first:** we thought later videos arrived another way. The log showed they did not, and that two Reels had lost audio the app had already heard.
 - **Fix:** keep 100 videos, about 30 MB, and never drop the Reel on screen.
-- **Evidence:** with the limit lowered to 2, the old code lost the audio on real Instagram in the cloud, and the new code kept it for the Reel on screen. Not rerun on the Mac yet.
+- **Evidence:** with the limit lowered to 2, the old code lost the audio on real Instagram in the cloud, and the new code kept it for the Reel on screen. Then, on the owner's Mac and logged in, all 23 Reels of a new run had audio.
 - **Lesson:** "nothing heard" and "heard, but thrown away" must look different, or a bug passes for a quiet Reel. And a limit needs a test at the size real use reaches.
 - **Source:** [PR 16](https://github.com/psdev30/reframe.ai/pull/16), PRA-42 and PRA-48.
 
@@ -335,7 +335,7 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 | Dec 22 | Can the model find ties by choosing its own searches? | Found a real company tie for four of four creators outside the test sets. Two made-up creators stayed silent | Handful of lookups, on versions from before Exa. One result had an invented year, and a repeat lookup failed |
 | Dec 22 | Does it still work through Exa? | One creator in 2.3 s, but not his most relevant company. One made-up creator stayed silent | Two lookups, on Groq only |
 | Dec 23 | Does the Mac app work on a real Mac? | Yes. Claim checks took 1.3 to 2.0 s on an M1 Pro's graphics chip. One real claim was looked up live in 2.8 s, with nothing found | Four Reels, logged out, not scored. Two of the four lookups we tried failed because Groq's free allowance ran out |
-| Dec 23 | Can the Mac app read a logged-in feed? | Names yes: all 37 were read, and three ads skipped. Audio only partly: it was missing for blocks of Reels, because the app dropped it (W8) | Three runs on one account, not scored. The fix has not been rerun there. [`context.md`](context.md) |
+| Dec 23 | Can the Mac app read a logged-in feed? | Yes, after a fix. All 60 names were read and six ads skipped. In the first three runs the app dropped the audio of blocks of Reels (W8). After the fix, all 23 Reels had audio, and one claim led to the first documented tie from a real Reel | Four runs on one account, not scored. Whether that finding is right has not been checked. [`context.md`](context.md) |
 
 ---
 
@@ -385,7 +385,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
-- The Mac app lost the audio of many Reels when logged in, because it kept only 12 videos. It now keeps 100 and never drops the one on screen (W8). The cost is about 30 MB of memory.
+- The Mac app lost the audio of many Reels when logged in, because it kept only 12 videos. It now keeps 100 and never drops the one on screen (W8). The cost is about 30 MB of memory. Checked on the owner's Mac: all 23 Reels had audio, and one gave the first documented tie from a real Reel, not checked yet.
 - The Mac app can keep a results log for test runs (D25). An option to scroll by itself was added and removed the same day, because our ban-risk research assumes nothing is automated.
 - `run_emulator.sh` no longer uninstalls Reframe, and its 2.4 GB model, when the signing key differs. Checkouts can share one key. The cost is copying that key once by hand (D24).
 - An automated review found three Mac bugs that our tests had missed, all fixed: the false "Nothing documented found" had come back, two Reels in a row with the same creator and caption counted as one, and audio heard during the first model download was lost. The first was missed because the test's stand-in server was tidier than the real one. Source: [PR 9](https://github.com/psdev30/reframe.ai/pull/9).

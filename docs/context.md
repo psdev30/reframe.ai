@@ -45,14 +45,15 @@ These commits were made on the owner's Mac, oldest first.
 
 - Gemma runs on the graphics chip. A claim check took 1.3 to 2.0 seconds. The models were ready 8 seconds after the download.
 - An American Airlines claim in a real Reel was detected and looked up live in 2.8 seconds. Nothing was found.
-- A lookup sent to the app's server by hand, for a creator outside the test sets, found a company tie with a source in 2.5 seconds. **No badge has appeared from a real Reel yet.**
+- A lookup sent to the app's server by hand, for a creator outside the test sets, found a company tie with a source in 2.5 seconds. No badge appeared from a real Reel in this run.
 - It found three bugs that Linux had hidden: an older `JAVA_HOME`, macOS's own `sha256sum` (which also broke the Android build), and failed lookups shown as "Nothing documented found".
 
-**First logged-in runs** (2026-12-23, same Mac, 37 Reels in three runs, with `--log`):
+**First logged-in runs** (2026-12-23, same Mac, 60 Reels in four runs, with `--log`):
 
-- The signed-in page can be read: all 37 creator names, and one Reel skipped as an ad in each run.
+- The signed-in page can be read: all 60 creator names, and six Reels skipped as ads.
 - Claim checks took 1.3 to 1.8 seconds. In the first two runs, one claim was found and looked up live in 3.7 seconds, with nothing documented.
-- **The audio of many Reels was lost, now fixed but not rerun on the Mac.** The app kept the audio of 12 videos, and Instagram appears to load a larger batch ahead when logged in. It now keeps 100 and never drops the one on screen ([PRA-48](https://linear.app/prateekjukalkar/issue/PRA-48)).
+- **The audio of many Reels was lost, now fixed.** The app kept the audio of 12 videos, and Instagram appears to load a larger batch ahead when logged in. It now keeps 100 and never drops the one on screen ([PRA-48](https://linear.app/prateekjukalkar/issue/PRA-48)). In the fourth run, all 23 Reels had audio.
+- **The first documented tie from a real Reel** came in that run: a spoken claim was found, and the live lookup took 2.8 seconds. The log does not save what a finding says, so **nobody has checked yet whether it is right**.
 - **Scroll by hand on a real account.** The first two runs scrolled by themselves. That option was removed, because the ban-risk research below assumes nothing is automated.
 
 ### Loose ends in Git
