@@ -1,6 +1,7 @@
 // An optional record of what Reframe did with each Reel, for finding problems. Off unless asked for.
 //
-// It never holds captions, speech or what a claim was about: only the handle, the step and its time.
+// It never holds captions, speech or the claim. It does hold what a finding says and its sources, so a
+// finding can be checked later. That can hint at what the Reel was about.
 
 const { appendFileSync, rmSync, writeFileSync } = require("node:fs");
 
@@ -26,8 +27,18 @@ class ResultsLog {
     this.last = key;
   }
 
+  /** Saves what the badge and panel say about a documented tie. */
+  finding({ handle, report: { level, badge, takeaway, receipts } }) {
+    if (!(level > 0)) return;
+    this.note(`Finding L${level}: ${badge} | ${takeaway}`, handle);
+    for (const { title, date, url } of receipts) {
+      this.note(["Source:", title, date && `(${date})`, url].filter(Boolean).join(" "), handle);
+    }
+  }
+
   note(text, handle) {
-    if (this.path) appendFileSync(this.path, `${this.now().toISOString()} ${handle ? `@${handle}` : "-"} ${text}\n`);
+    const line = text.replace(/\s+/g, " ");
+    if (this.path) appendFileSync(this.path, `${this.now().toISOString()} ${handle ? `@${handle}` : "-"} ${line}\n`);
   }
 }
 

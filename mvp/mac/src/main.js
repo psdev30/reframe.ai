@@ -167,6 +167,7 @@ function onEngine(message) {
     case "lookup_failed":
       return setStatus({ step: `Lookup failed${seconds}` });
     case "verdict":
+      log.finding(message);
       return show({ ...message, mode: "verdict" });
   }
 }

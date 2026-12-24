@@ -256,7 +256,8 @@ Results on the 32 held-out Reels:
 - **Chose:** `--log`, off by default. It saves each Reel's handle, steps and times, how much audio and speech was found, and how the page delivers the video.
 - **Why:** the strip was the only record of what the Mac app did, so a problem in a logged-in feed could not be studied afterwards or by someone else.
 - **Instead of:** opening the app's debug port, which would let another program read the logged-in page.
-- **Privacy:** the log leaves out captions, speech, what a claim was about and video addresses.
+- **Privacy:** the log leaves out captions, speech, the claim and video addresses.
+- **Added later (PRA-49):** what each finding says, and its sources. The first documented tie from a real Reel could not be checked, because the log had left it out, and a second lookup by handle alone found nothing. The cost is that a finding can hint at what the Reel was about. The log stays off by default and on the Mac.
 - **Reversed the same day:** a `--scroll` option that pressed the down arrow by itself. It was used for two runs on the owner's account, 16 presses in all. The earlier research rated the risk of an account ban as negligible because nothing is automated, and this broke that assumption. Test runs are now scrolled by hand.
 - **Cost:** a person has to do the scrolling.
 - **Source:** [PR 16](https://github.com/psdev30/reframe.ai/pull/16).

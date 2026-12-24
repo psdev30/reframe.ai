@@ -52,3 +52,22 @@ test("writes nothing when it is off", () => {
   off.record({ ...STATUS, step: "Listening" });
   off.note("anything");
 });
+
+test("saves what a finding says and where it came from, but not the claim", () => {
+  const report = {
+    level: 2, badge: "Owns a supplement brand", takeaway: "Founder of\nExample Co.", claim_query: "seed oils are bad",
+    receipts: [{ title: "About", url: "https://example.com/about", date: "2026", detail: "Founder" }, { title: "Filing", url: "" }],
+  };
+  log.finding({ handle: "maker", failed: false, report });
+  assert.deepEqual(lines(), [
+    "@maker Finding L2: Owns a supplement brand | Founder of Example Co.",
+    "@maker Source: About (2026) https://example.com/about",
+    "@maker Source: Filing",
+  ]);
+});
+
+test("saves no finding when there was none", () => {
+  log.finding({ handle: "maker", failed: false, report: { level: 0, badge: null, takeaway: "Nothing", receipts: [] } });
+  log.finding({ handle: "maker", failed: true, report: { level: 0, badge: null, takeaway: "Not finished", receipts: [] } });
+  assert.equal(readFileSync(path, "utf8"), "");
+});
