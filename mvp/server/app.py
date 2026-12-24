@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import json
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
@@ -30,6 +31,7 @@ _PIPELINE_DIR = _SERVER_DIR.parents[1] / "spikes" / "claim-first-pipeline"
 if str(_PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(_PIPELINE_DIR))
 
+import llm  # noqa: E402
 from llm import LLMProvider  # noqa: E402
 from schemas import ReelCaptureInput, Stage1TriageOutput, Stage2Verdict  # noqa: E402
 from stage1 import run_stage1  # noqa: E402
@@ -157,6 +159,15 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
     return _apply_fail_closed_gate(verdict, manual_tap=manual_tap)
 
 
+def _check_services(config: ServerConfig) -> dict[str, str]:
+    """Whether each model service we have a key for can be reached from this network."""
+    if config.mode != "live":
+        return {}
+    providers = [provider for provider in llm.DEFAULT_MODELS if llm.has_key(provider)]
+    with ThreadPoolExecutor() as pool:
+        return dict(zip(providers, pool.map(llm.check_service, providers)))
+
+
 class _BridgeHandler(BaseHTTPRequestHandler):
     server: _ReframeHTTPServer  # type: ignore[assignment]
 
@@ -224,6 +235,9 @@ class _BridgeHandler(BaseHTTPRequestHandler):
                         "allow_dev_stage1": cfg.allow_dev_stage1,
                     },
                 )
+            elif path == "/v1/services":
+                status = 200
+                self._send_json(200, _check_services(self.server.config))
             elif path in {"/v1/investigate", "/v1/dev/triage"}:
                 status = 405
                 self._send_json(405, {"error": "method_not_allowed"})

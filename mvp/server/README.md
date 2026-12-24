@@ -27,6 +27,7 @@ python3 mvp/server/app.py --mode live
 
 ## Endpoints
 
+- `GET /v1/services`: whether each model service with a key can be reached from this network, such as `{"gemini": "reachable", "groq": "network_refused"}`. Other values are `key_refused` and `no_answer`. It lists models, which uses no allowance. Empty unless the server runs live. `reachable` does not prove that a lookup will work, because a service can list its models without credits.
 - `GET /health` — returns `{"ok": true, "mode", "llm_provider", "allow_dev_stage1"}`.
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
   - Rejects HTTP `400 {"error": "raw_transcript_forbidden"}` if payload contains `cc_chunks`, `raw_cc`, `transcript`, or `caption_line_1`.

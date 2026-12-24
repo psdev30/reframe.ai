@@ -34,6 +34,11 @@ test("never saves what the claim was about", () => {
   assert.equal(lines().at(-1), "@maker Looking up");
 });
 
+test("says when lookups cannot work", () => {
+  log.record({ ...STATUS, lookupProblem: { text: "may fail", detail: "Groq refuses this network." } });
+  assert.deepEqual(lines(), ["- Speech: on, Claims: on GPU, Lookups: live (may fail: Groq refuses this network.)"]);
+});
+
 test("saves a step again for the next Reel", () => {
   log.record({ ...STATUS, step: "Listening" });
   log.record({ ...STATUS, reel: "other", step: "Listening" });

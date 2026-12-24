@@ -12,8 +12,9 @@ const { join } = require("node:path");
 const { FILES, downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
+const { failureReason, problemWith } = require("./lookups");
 const { ResultsLog } = require("./results-log");
-const { URL: SERVER_URL, startServer } = require("./server");
+const { URL: SERVER_URL, checkServices, startServer } = require("./server");
 
 const HOME = "https://www.instagram.com/reels/";
 const STAYS_IN_APP = /(^|\.)(instagram|facebook)\.com$/; // Facebook is one way to log in.
@@ -35,6 +36,7 @@ const status = {
   model: "off",
   speech: "off",
   server: "starting",
+  lookupProblem: null, // or { text, detail }
   reel: "",
   words: 0,
   step: "",
@@ -163,13 +165,18 @@ function onEngine(message) {
     case "lookup":
       return setStatus({ step: "Looking up", detail: message.manual ? "this creator" : [message.claim, ...message.names].join(" · ") });
     case "lookup_done":
-      return setStatus({ step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
+      return setStatus({ lookupProblem: null, step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
     case "lookup_failed":
-      return setStatus({ step: `Lookup failed${seconds}` });
+      return onLookupFailed(failureReason(message.reason), seconds);
     case "verdict":
       log.finding(message);
       return show({ ...message, mode: "verdict" });
   }
+}
+
+async function onLookupFailed(reason, seconds) {
+  setStatus({ step: `Lookup failed${reason && `: ${reason}`}${seconds}` });
+  setStatus({ lookupProblem: problemWith(await checkServices()) }); // The network can change while the app is open.
 }
 
 /** Tells the engine about the Reel on screen. It starts from nothing, even if it saw this one before. */
@@ -293,4 +300,5 @@ app.whenReady().then(async () => {
   startModels();
   server = await startServer(process.env.REFRAME_SERVER_MODE || "offline");
   setStatus({ server: server.mode || "failed" });
+  setStatus({ lookupProblem: problemWith(await checkServices()) });
 });
