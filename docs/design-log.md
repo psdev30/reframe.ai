@@ -274,12 +274,12 @@ Results on the 32 held-out Reels:
 - **Chose:** `gemini-3.5-flash-lite`, at $0.30 in and $2.50 out per million tokens. It also has a free plan.
 - **Why:** the owner ruled out Gemini Helium as too expensive ($1.50 and $7.50). At about 4,500 tokens a lookup, 1,000 lookups would cost roughly $2.50 instead of $10, if we ever pay.
 - **Instead of:** Gemini 2.5 Flash-Lite ($0.10 and $0.40). Google opens it only to accounts that have used Gemini 2.5 before, so a new free key may be refused.
-- **Cost:** a smaller model may choose worse searches or write weaker findings. **Not tested yet**, because our Gemini key has no credits. The checks in code still drop what the sources do not prove.
+- **Cost:** a smaller model may choose worse searches or write weaker findings. At the time of the switch, the Gemini key had no credits. See section 5 for the first Cloud results. The checks in code still drop what the sources do not prove.
 - **Source:** Google's [prices](https://aistudio.google.com/docs/pricing) and [shutdown dates](https://aistudio.google.com/docs/deprecations), read on 2026-12-24. Google lists 3.5 Flash-Lite's free plan as "Free of charge" for input and output.
 
 ### D28. Keep the models separate when comparing lookups (PRA-43)
 
-The app retries a failed Gemini lookup on Groq. Counting that answer for Gemini would hide failures. The comparison runs each provider alone and stops on a service error. This costs up to four lookups for two sample topics and can leave the comparison unfinished. No live comparison has been completed yet.
+The app retries a failed Gemini lookup on Groq. Counting that answer for Gemini would hide failures. The comparison runs each provider alone and stops on a service error. This costs up to four lookups for two sample topics and can leave the comparison unfinished. The first run stopped on Groq’s quota limit. A retry completed the comparison (see section 5).
 
 Sources include [the backup logic](../spikes/claim-first-pipeline/stage2.py) and [the comparison script](../spikes/claim-first-pipeline/compare_stage2.py).
 
@@ -359,6 +359,30 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 | Dec 23 | Does the Mac app work on a real Mac? | Yes. Claim checks took 1.3 to 2.0 s on an M1 Pro's graphics chip. One real claim was looked up live in 2.8 s, with nothing found | Four Reels, logged out, not scored. Two of the four lookups we tried failed because Groq's free allowance ran out |
 | Dec 23 | Can the Mac app read a logged-in feed? | Yes, after a fix. All 60 names were read and six ads skipped. In the first three runs the app dropped the audio of blocks of Reels (W8). After the fix, all 23 Reels had audio, and one claim led to the first documented tie from a real Reel | Four runs on one account, not scored. Whether that finding is right has not been checked. [`context.md`](context.md) |
 | Dec 23 | Does a real Reel give a correct badge, with the audio fix? | Not answered. About 30 Reels, all with audio, two ads skipped, three claims found. All three lookups failed: Groq refused the network and Gemini had no credits | One account, scrolled by hand, not scored |
+| Dec 24 | Which model finds the company most relevant to a claim? | Groq named Function Health and EveryDollar. Gemini named the clinic and Ramsey Solutions | Two synthetic topics, one completed lookup per model per topic. Details below |
+| Dec 24 | Which provider surfaced more known ties with Exa? | Gemini 3/6, Groq 1/6. Both had 0/18 false positives on silence controls | One run with fixed local Stage 1. Groq also found two open-ended ties and misattributed a host’s role to a show |
+| Dec 24 | Should Gemini decide which registries to query? | Optional checks showed two findings, web alone one, automatic checks zero. One optional receipt only proved radio work. Keep production unchanged | Six synthetic summaries, 18 completed lookups, 23 Exa searches and an extra planning call per optional lookup. One planner error retried. No Instagram or Gemma. [PRA-55 pilot](../spikes/claim-first-pipeline/results-feed.md) |
+| Dec 24 | Should the verifier select new evidence and decide if the clip matters? | Keep the Gemma decision fixed. The passage selector let through 10/18 forced casual cases in each arm. Test a separate evidence-only check with optional source selection next. No app change | Free allowances only. 108 synthetic runs and 105 cover runs used 235 Exa searches in completed cells. Gemini and Groq hit daily limits. On 34 matched covers the evidence-only judge accepted A 11, B 10, C 15. Repeated evidence got inconsistent votes. [PRA-55 workflow and raw results](../spikes/claim-first-pipeline/results-workflow.md) |
+
+### PRA-44 · Same 28 cases, separate providers
+
+Keep Gemini first. It surfaced more known ties and hit rate limits on 1 of 12 lookups versus 10 of 12 for Groq. The cost of that choice is potentially missing connections Groq found outside the scored positives. Both proposed all six known ties. Evidence checks blocked three for Gemini and five for Groq. Investigate those losses before changing providers or relaxing checks. The evaluation used 24 live lookups and 28 Exa searches plus separate source checks. See the [results and evidence review](../spikes/claim-first-pipeline/results-live.md) and [case data](../spikes/claim-first-pipeline/pra44-results.csv).
+
+### PRA-43 · Blood tests and budgeting apps, Dec 24
+
+The [comparison script](../spikes/claim-first-pipeline/compare_stage2.py) at `78064da` ran each model alone with Exa. Neither creator appears in either evaluation dataset. The prompts supplied the topic and creator without naming the target company or product. The question was whether the answer made the connection explicit.
+
+| Topic | Gemini 3.5 Flash-Lite | Groq `openai/gpt-oss-120b` |
+|---|---|---|
+| @drmarkhyman · routine preventive blood tests | “Center Founder” (2.94 s). Named The UltraWellness Center and missed Function Health. | “Health testing cofounder” (1.88 s). Connected Hyman to Function Health’s blood tests. |
+| @daveramsey · budgeting apps for paying down debt | “Ramsey Solutions Founder” (2.10 s). Named the company but omitted the app. | “Founder of Ramsey Solutions” (2.19 s on retry). Named EveryDollar in the takeaway. |
+
+All four completed answers passed at level 3. Times are the script’s research times and exclude registry work. The command exited on a Groq `QuotaError` for Ramsey. Retrying only `lookup(CASES[1], "groq")` brought the cost to five lookup attempts against free allowances, plus six Exa searches to check sources. Direct access returned HTTP 403, so verification used Exa passages from first-party pages.
+
+- [Function Health](https://www.functionhealth.com/about) lists Hyman as co-founder and chief medical officer and describes routine lab testing and blood draws. Even [the clinic bio Gemini cited](https://www.ultrawellnesscenter.com/mark-hyman-md-ifmcp/) mentions Function Health. The clinic confirms Hyman founded it. Its bio also calls him medical director, but [Elizabeth Boham’s bio](https://www.ultrawellnesscenter.com/elizabeth-boham-md-ifmcf-ms-rd/) names her as current medical director. Treat Gemini’s present-tense title as unresolved.
+- [Ramsey’s bio](https://www.ramseysolutions.com/dave-ramsey) confirms founder and CEO. [The company’s announcement](https://cdn.ramseysolutions.net/media/company/pr/press-releases/2026/EveryDollar_AppRelaunch_Announcement_01.08.26.pdf) identifies EveryDollar as its budgeting app and [the product page](https://www.ramseysolutions.com/money/everydollar/ramsey) describes how it works.
+
+Groq gave the more specific answer on both topics this time. Its earlier clinic result shows the same model can miss Function Health. Keep the provider order unchanged pending a broader evaluation. These examples cannot establish reliability or show that the prompt change caused the difference.
 
 ---
 
@@ -366,12 +390,11 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 
 - **No badge has yet appeared from a real claim on a real Reel with the current design.** The earlier keyword version showed one, for Ben Shapiro.
 - **Nothing has run on a real phone.** The model has run inside the app, but only on an emulator's CPU, at 3 to 5 seconds a check against a 1.5 second target. Real speed, memory and battery are unknown.
-- **The current search has no eval score.** The 28-Reel results were measured with the old search and have not been rerun, because they need more than a day of Groq's free allowance.
-- **Gemini is first in line but has never answered a lookup.** The key's prepaid credits are used up, so every live result so far came from Groq.
+- **The current Stage 2 comparison uses fixed local summaries.** It measures neither phone claim detection nor real-time fallback. The Mac key was not retested.
 - **Test sets are small and partly invented.** 28 and 32 Reels, and the 32 look hand-written.
 - **The held-out set is no longer fully held out.** Several models were compared on it, so the winner's score is slightly flattering.
 - **"Many small checks beat one model reading everything" is not proven head to head.** `context.md` says so, but the direct comparison script (`bench_mono.py`) was written and never run.
-- **In the latest full live eval, 2 of 6 known ties were found, using the old search.** The Logan Paul tie was found but blocked, and the other three misses coincided with Wikidata errors. Say this alongside the earlier 4 of 6.
+- **In the last full run with the old search, 2 of 6 known ties were found.** The Logan Paul tie was found but blocked, and the other three misses coincided with Wikidata errors. Say this alongside the earlier 4 of 6.
 - **There are no users yet.** Whether people want a live badge at all is an open question.
 
 ---
@@ -408,8 +431,10 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-24
+- Compared both providers on 28 fixtures with Exa (PRA-44, section 5). Keep Gemini first pending more evidence.
+- Tested Flash-Lite and Groq separately with Exa (D28, section 5). Both passed validation, but only Groq named the testing company and budgeting app.
 - Work was paused and written up for another agent to continue: see **Where work stopped** in [`context.md`](context.md).
-- Gemini lookups use 3.5 Flash-Lite instead of Helium, which the owner ruled out as too expensive (D27). The cost is a smaller model that we have not tested yet.
+- Gemini lookups use 3.5 Flash-Lite instead of Helium, which the owner ruled out as too expensive (D27). The smaller model missed the more specific ties in both sample lookups (section 5).
 
 ### 2026-12-23
 - The Mac app now says when lookups cannot work, and why one failed (D26). A 30-Reel run was wasted because it did not. The cost is one small request to each model service at launch.

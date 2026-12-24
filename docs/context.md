@@ -25,14 +25,13 @@ Work was paused here on purpose, so that another agent can take over. Nothing is
 | Choose searches and write the finding | Gemini 3.5 Flash-Lite, then Groq `gpt-oss-120b` if it fails | Cloud, called by `mvp/server/` | Free plans |
 | Web search | Exa (not a language model) | Cloud | Free allowance |
 
-One cloud model does the whole last step: it gets the claim summary, the names and the registry results, asks for searches, and writes the finding. **In practice Groq does all the work today**, because the Gemini key has no credits. The owner ruled out Gemini Helium as too expensive ([PRA-52](https://linear.app/prateekjukalkar/issue/PRA-52)). Ask before using anything paid; prices are in [PRA-51](https://linear.app/prateekjukalkar/issue/PRA-51).
+One cloud model does the whole last step: it gets the claim summary, the names and the registry results, asks for searches, and writes the finding. Gemini answered both sample lookups in Cloud on Dec 24. The Mac key ran out of credits on Dec 23 and has not been rechecked here. The owner ruled out Gemini Helium as too expensive ([PRA-52](https://linear.app/prateekjukalkar/issue/PRA-52)). Ask before using anything paid; prices are in [PRA-51](https://linear.app/prateekjukalkar/issue/PRA-51).
 
 **Do this next, in this order**
 
 1. **Get a free Gemini key** ([PRA-28](https://linear.app/prateekjukalkar/issue/PRA-28), needs the owner). Make it in a Google project **without billing** and put it in `~/.reframe.env` as `GEMINI_API_KEY`. `GEMINI_LIVE_API_KEY` wins if it is also set. Google may use free-plan requests to improve its products.
-2. **Try real lookups on 3.5 Flash-Lite.** It has never answered one. Use creators outside the datasets, and compare with Groq ([PRA-43](https://linear.app/prateekjukalkar/issue/PRA-43)).
-3. **Get a badge and check it** (PRA-41). Follow the steps below.
-4. Then rerun the 28-Reel evaluation ([PRA-44](https://linear.app/prateekjukalkar/issue/PRA-44)) and check the person's role ([PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35)).
+2. **Get a badge and check it** (PRA-41). Follow the steps below.
+3. Check the person's role ([PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35)).
 
 **How to do a test run on the Mac**
 
@@ -174,14 +173,18 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 **After** the switch, on Groq: `@drmarkhyman` came back in 2.3 seconds on `gpt-oss-120b` as founder of The UltraWellness Center, and a made-up creator stayed silent. The first registry check for a person can add up to 11 seconds; later ones are cached. The app waits up to 20 seconds.
 
-**Gemini has not answered a lookup yet.** The key we have returns "prepayment credits are depleted" (checked again on 2026-12-23; the Exa key works). The switch to Groq was tested for real because of it.
+**[PRA-43](https://linear.app/prateekjukalkar/issue/PRA-43), Dec 24.** In separate live Cloud lookups on synthetic topics, Gemini returned The UltraWellness Center and Ramsey Solutions. Groq named Function Health and EveryDollar, with one quota retry for Ramsey. See the [source checks and limits](design-log.md#5-experiments).
+
+**[PRA-44](https://linear.app/prateekjukalkar/issue/PRA-44), Dec 24.** With identical local summaries and fallback disabled, Gemini surfaced 3 of 6 known ties and Groq surfaced 1. Groq also found two open-ended ties. Gemini hit rate limits on 1 of 12 lookups versus 10 for Groq. Keep Gemini first. [Results and source checks](../spikes/claim-first-pipeline/results-live.md) include a misleading podcast badge and explain why the score alone misses it.
+
+**[PRA-55](https://linear.app/prateekjukalkar/issue/PRA-55), Dec 24.** A dedicated test account follows nine public profiles. The [workflow comparison](../spikes/claim-first-pipeline/results-workflow.md) covers 36 synthetic cases and 34 matched Instagram cover topics. Optional registries led on evidence-only approvals, but identical evidence got inconsistent votes. Keep production unchanged. A full Reel comparison with local speech and captions remains open.
 
 ### Known problems
 
 - **Groq refuses some networks** with HTTP 403, "Please check your network settings". It happened on the owner's Mac while its traffic went through a tunnel, probably a VPN. All three lookups in a 30-Reel run failed, because Gemini had no credits either. The Mac app now warns about this in the strip ([PRA-50](https://linear.app/prateekjukalkar/issue/PRA-50)).
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **Groq sometimes cannot read the model's own reply** and returns an error (`output_parse_failed`). That request is now sent once more, at once. If the second try fails too, the lookup is lost.
-- **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.
+- **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. With the revised instructions, Gemini still returned the clinic and Groq `gpt-oss-120b` found Function Health once. The clinic’s own pages disagree on the current medical director.
 - **A new checkout cannot update the installed Reframe until the signing key is shared.** Each checkout makes its own key, and Android refuses an update signed with another one. `run_emulator.sh` now stops and explains instead of uninstalling Reframe and its 2.4 GB model. To fix it for good, copy the key once from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. **The owner has not done this yet.**
 - **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
 - **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).

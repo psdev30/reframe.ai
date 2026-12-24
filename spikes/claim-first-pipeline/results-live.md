@@ -1,3 +1,71 @@
+# PRA-44 · Live Stage 2 comparison with Exa · 2026-12-24
+
+**Keep Gemini first for now.** Gemini surfaced more of the six known ties and ran into fewer rate limits. Groq found two additional connections on open-ended cases. Both models submitted a positive draft on every known tie. Evidence checks accounted for every missed tie in this run. Six positives and one run per provider are too few to rank the models in general.
+
+| Result | Gemini 3.5 Flash-Lite | Groq gpt-oss-120b |
+|---|---:|---:|
+| Cases completed | 28/28 | 28/28 |
+| Known ties shown after checks | 3/6 | 1/6 |
+| Known ties blocked | 3/6 | 5/6 |
+| False findings shown on expected silences | 0/18 | 0/18 |
+| Findings shown on open-ended cases | 0/4 | 2/4 |
+| All blocked positive drafts | 4 | 6 |
+| Median Stage 2 time, including registries and retries | 4.38 s | 15.47 s |
+| Lookups that encountered HTTP 429 | 1/12 | 10/12 |
+| Lookups over 20 seconds | 1/12 | 5/12 |
+| Exa searches during evaluation | 15 | 13 |
+
+**False findings need a second check.** The controls caught no visible false positives, but manual review found one misleading attribution among Groq’s three visible findings. Gemini had one partially supported takeaway. Both concerned Pod Save America. Groq also proposed an unsupported bakery identity on the manual control, which the checks blocked. Gemini’s fourth block was on an open-ended case.
+
+| Known tie | Gemini | Groq |
+|---|---|---|
+| Ben Shapiro and The Daily Wire | Shown, L3 | Dropped before validation |
+| Pod Save America and Crooked Media | Shown, L3 | Shown, L3 with wrong subject |
+| Mason Rudolph’s rally appearance | Blocked for unsupported year | Dropped before validation |
+| Logan Paul and PRIME | Dropped before validation | Dropped before validation |
+| PhRMA lobbying | Shown, L2 | Dropped before validation |
+| Heritage Foundation’s think tank role | Dropped before validation | Dropped before validation |
+
+## What the scores mean
+
+Both providers ran separately at `78064da` on the same [28 fixtures](dataset.json). The six known positives ran first, then the remaining cases in dataset order. Each provider had its own process with the backup key removed. Both used the existing local heuristic Stage 1 with five seconds of input, so each received the same short summaries. No captions or speech went to a provider. This tests Stage 2 with fixed inputs. It does not measure the phone model or a live Instagram feed.
+
+To repeat the basic scores, run the commands below from this directory with free allowance available. The two runs can use up to 72 Exa searches. Results can change with search results and model responses.
+
+```sh
+env -u GROQ_API_KEY python3 eval.py --stage1-mode heuristic --mode live --no-cache --llm-provider gemini --out /tmp/gemini.md
+env -u GEMINI_API_KEY -u GEMINI_LIVE_API_KEY python3 eval.py --stage1-mode heuristic --mode live --no-cache --llm-provider groq --out /tmp/groq.md
+```
+
+The standard CLI uses dataset order. For this comparison a temporary harness called the same functions and also captured the submitted level before evidence checks and HTTP 429 counts. [Per-case measurements](pra44-results.csv) include both. Blank draft levels mean no model submission. Times include retry waits. Each lookup started with an empty registry cache and ran its own searches. Wikidata failed for the rally case on both runs.
+
+- A known tie scores a hit when a positive level survives validation, following [eval.py](eval.py). That score alone cannot tell whether the badge names the right person.
+- A blocked draft had a positive submitted level and no visible finding. This includes early drops in [stage2.py](stage2.py) when evidence or relevance fails, as well as explicit validator errors. The pipeline does not preserve the exact reason for each early drop ([PRA-53](https://linear.app/prateekjukalkar/issue/PRA-53)).
+- Of 18 expected silences, 16 stopped locally. Only the manual lookup and common-name control tested Stage 2 directly. Four other cases allow both silence and a finding, so they do not count toward either recall or false positives.
+- The evaluation waits for rate limits. The [live server](../../mvp/server/app.py) does not wait and can try a backup. These times describe a burst of uncached lookups, not typical app latency.
+
+## Evidence review
+
+- **Ben Shapiro.** Gemini cited Wikipedia. [The Daily Wire](https://www.dailywire.com/about) independently confirms Shapiro and Boreing launched it in 2015.
+- **Pod Save America.** Gemini correctly named the producer. Its [receipt](https://stubbsalderton.com/sam-client-crooked-media-receives-investment-from-soros-fund-management/) did not establish the founders’ Obama administration roles. Groq’s badge attributed co-founding Crooked Media to the show. [Crooked Media](https://crooked.com/network/) names co-host Jon Favreau as a co-founder and former Obama speechwriter. The relationship is relevant but the badge misidentifies who holds the role ([PRA-54](https://linear.app/prateekjukalkar/issue/PRA-54)).
+- **Mason Rudolph.** Gemini’s quote described the rally but omitted the year. The validator rejected 2025. Groq’s draft went further and inferred support for tariffs from attendance. Neither was shown.
+- **Logan Paul.** Both proposed the PRIME tie and lost it during evidence checks. Gemini named “PRIME Hydration” while its excerpt used “Prime”.
+- **PhRMA.** Gemini’s [filing](https://lda.gov/filings/public/filing/7b3aeb18-d5fc-4d57-8b7f-3fd1543aefaa/print/) lists health issues and Medicare/Medicaid, consistent with the takeaway.
+- **Heritage Foundation.** Both identified the think tank, but neither retained a usable receipt for the submitted finding.
+
+### Open-ended cases
+
+Groq surfaced two relevant connections outside the six known positives. Neither is included in the known-tie score. Gemini’s draft on Aaron Parnas was dropped, and it returned no finding for Lana.
+
+- **Aaron Parnas.** Groq relied on a Substack post. [Florida’s company record](https://search.sunbiz.org/Inquiry/CorporationSearch/SearchResultDetail?aggregateId=flal-l21000478141-9e7f41a3-d79b-4d4d-bfc1-8b976dfae9fe&directionType=CurrentList&inquirytype=EntityName&listNameOrder=AGPSERVICES+L220000841070&searchNameOrder=AGPSTRATEGIES+L210004781410&searchTerm=AG-PRO+REAL+ESTATE+INVESTMENTS+II%2C+LLC) confirms the manager and registration year. [An FEC filing](https://docquery.fec.gov/cgi-bin/forms/C00915645/1921654/sb/17) records a campaign paying the company for digital consulting. That supports the company tie. It does not specify who personally did the work.
+- **@lana_yaps.** [The creator’s profile](https://linkedin.com/in/lana-yepifanova) identifies the handle. [Her résumé](https://lanayepifanova.com/resume) confirms the Silicon Data internship, relevant to GPU markets.
+
+The review used returned receipts and supplementary Exa excerpts. Additional evidence found during review was never supplied to the models or used to change their scores.
+
+---
+
+# Historical run · December 20, 2026
+
 # Claim-First Pipeline Eval Results (`--mode live`, `--search-provider free`, `cc_window=5.0s`)
 
 **Run date:** 2026-12-20 22:56 UTC  
