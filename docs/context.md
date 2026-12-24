@@ -1,16 +1,83 @@
 # Reframe — Working Context
 
-**As of:** 2026-12-23  
+**As of:** 2026-12-24  
 **Phase:** Exploration / De-risking (zero spend)  
 **Purpose:** Living anchor document for the Main Architecture Thread and all feature subthreads. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
 
 ---
 
-## Current state (2026-12-23)
+## Current state (2026-12-24)
 
 Read this first. Where the sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The whole path runs on the emulator with real Instagram:** Stage 0 rules → Gemma on the phone → local server → web research. **We have not yet seen a badge appear from a real claim on a real Reel.** That is the next thing to prove.
+**The whole path runs on real Instagram, on the Android emulator and on the owner's Mac:** Stage 0 rules → Gemma on the device → local server → web research. **We have not yet seen a badge from a real Reel and checked that it is right.** That is the next thing to prove ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)).
+
+### Where work stopped (2026-12-24)
+
+Work was paused here on purpose, so that another agent can take over. Nothing is running on the owner's Mac.
+
+**What each model does**
+
+| Step | Model | Where | Cost |
+|---|---|---|---|
+| Speech to text (Mac app only) | Parakeet | On the Mac | Free |
+| Is there a claim? | Gemma 4 E2B | On the phone or Mac | Free |
+| Choose searches and write the finding | Gemini 3.5 Flash-Lite, then Groq `gpt-oss-120b` if it fails | Cloud, called by `mvp/server/` | Free plans |
+| Web search | Exa (not a language model) | Cloud | Free allowance |
+
+One cloud model does the whole last step: it gets the claim summary, the names and the registry results, asks for searches, and writes the finding. **In practice Groq does all the work today**, because the Gemini key has no credits. The owner ruled out Gemini Helium as too expensive ([PRA-52](https://linear.app/prateekjukalkar/issue/PRA-52)). Ask before using anything paid; prices are in [PRA-51](https://linear.app/prateekjukalkar/issue/PRA-51).
+
+**Do this next, in this order**
+
+1. **Get a free Gemini key** ([PRA-28](https://linear.app/prateekjukalkar/issue/PRA-28), needs the owner). Make it in a Google project **without billing** and put it in `~/.reframe.env` as `GEMINI_API_KEY`. `GEMINI_LIVE_API_KEY` wins if it is also set. Google may use free-plan requests to improve its products.
+2. **Try real lookups on 3.5 Flash-Lite.** It has never answered one. Use creators outside the datasets, and compare with Groq ([PRA-43](https://linear.app/prateekjukalkar/issue/PRA-43)).
+3. **Get a badge and check it** (PRA-41). Follow the steps below.
+4. Then rerun the 28-Reel evaluation ([PRA-44](https://linear.app/prateekjukalkar/issue/PRA-44)) and check the person's role ([PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35)).
+
+**How to do a test run on the Mac**
+
+1. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: live`. "Blocked on this network" or "may fail" usually means a VPN is on.
+2. Run `bash mvp/mac/run.sh --log`. The Instagram login and the models are already on that Mac.
+3. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
+4. Read `~/Library/Application Support/Reframe/results.log` before opening the app again, because each launch starts it over. Look for `Finding L2: ...` and `Source: ...`.
+5. Open the source and check that it proves the finding. Then update PRA-41 and [PRA-49](https://linear.app/prateekjukalkar/issue/PRA-49).
+
+**All signed-in runs so far**
+
+| Run | Reels | Result |
+|---|---|---|
+| 1 to 3, Dec 23 | 37 | Many Reels had no audio, because of a bug that is now fixed (PRA-48). One claim, nothing documented |
+| 4, Dec 23 | 23 | Audio on all. One claim gave a documented tie for `@allhailbball`, but the log did not save its text then. A later lookup by handle alone found nothing, so **it was never confirmed** |
+| 5, Dec 23 | About 30 | Audio on all. Three claims, and all three lookups failed: Groq refused the network and Gemini had no credits |
+| 6, Dec 24 | 1 | With the network fixed, a `@jackgordonyt` claim was looked up in 1.7 seconds. Nothing documented |
+
+**Not tested**
+
+- 3.5 Flash-Lite on a real lookup.
+- The strip's "blocked" warning on a Mac whose network is really blocked. It was seen only on Linux, with a stand-in server.
+- A real finding saved in the log. Only sample findings have been.
+- Anything on a real phone.
+
+**The folders on the owner's Mac**
+
+| Folder | State |
+|---|---|
+| `~/Projects/reframe.ai` | **Old code.** On the branch `claude/cool-hypatia-vknlyu`, about 75 commits behind `main`. All its commits are in `main`. It has an untracked `extension/` folder that belongs to the owner: leave it alone |
+| `~/Projects/reframe-mac` | A Git worktree of the same repo, used to run the Mac app. Not on any branch, at `3d794bf`, with no local changes |
+
+Start from the latest `main`: `git fetch origin`, then make a new branch from `origin/main`. Do not build on what is checked out in `~/Projects/reframe.ai`.
+
+**Pull requests:** 1, 2 and 3 are old experiments that wait for the owner's decision ([PRA-31](https://linear.app/prateekjukalkar/issue/PRA-31)). Every `claude/` branch is fully in `main`, except `claude/wizardly-knuth-spom8f`, an earlier version of the product from November (a Chrome extension with a session summary). It is not part of the current design.
+
+**If the Mac app misbehaves**
+
+| What you see | Likely cause | Where to look |
+|---|---|---|
+| `Lookup failed: this network is blocked` | Groq refuses the network, often a VPN | `mvp/mac/src/lookups.js`, `check_service` in `llm.py` |
+| `Lookup failed: out of free allowance` | Groq's limits, or Gemini without credits | Known problems, below |
+| No names in the strip | Instagram changed its page | `mvp/mac/src/instagram/reader.js` |
+| Names, but never any words | The Reel's audio was missed | `mvp/mac/src/instagram/audio-track.js`, `heard.js`, and the `Audio:` lines in the log |
+| `Claims: on CPU` | The graphics chip failed on the model | `loadModel` in `EngineMain.java` |
 
 ### What changed since `e972c85`
 
@@ -53,7 +120,7 @@ These commits were made on the owner's Mac, oldest first.
 - The signed-in page can be read: all 60 creator names, and six Reels skipped as ads.
 - Claim checks took 1.3 to 1.8 seconds. In the first two runs, one claim was found and looked up live in 3.7 seconds, with nothing documented.
 - **The audio of many Reels was lost, now fixed.** The app kept the audio of 12 videos, and Instagram appears to load a larger batch ahead when logged in. It now keeps 100 and never drops the one on screen ([PRA-48](https://linear.app/prateekjukalkar/issue/PRA-48)). In the fourth run, all 23 Reels had audio.
-- **The first documented tie from a real Reel** came in that run: a spoken claim was found, and the live lookup took 2.8 seconds. The log does not save what a finding says, so **nobody has checked yet whether it is right**.
+- **The first documented tie from a real Reel** came in that run: a spoken claim was found, and the live lookup took 2.8 seconds. The log did not save what a finding says at the time, so **nobody could check whether it was right**. It does now (PRA-49).
 - **Scroll by hand on a real account.** The first two runs scrolled by themselves. That option was removed, because the ban-risk research below assumes nothing is automated.
 
 ### Loose ends in Git

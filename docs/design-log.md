@@ -275,7 +275,7 @@ Results on the 32 held-out Reels:
 - **Why:** the owner ruled out Gemini Helium as too expensive ($1.50 and $7.50). At about 4,500 tokens a lookup, 1,000 lookups would cost roughly $2.50 instead of $10, if we ever pay.
 - **Instead of:** Gemini 2.5 Flash-Lite ($0.10 and $0.40). Google opens it only to accounts that have used Gemini 2.5 before, so a new free key may be refused.
 - **Cost:** a smaller model may choose worse searches or write weaker findings. **Not tested yet**, because our Gemini key has no credits. The checks in code still drop what the sources do not prove.
-- **Source:** Google's [prices](https://aistudio.google.com/docs/pricing) and [shutdown dates](https://aistudio.google.com/docs/deprecations), read on 2026-12-24.
+- **Source:** Google's [prices](https://aistudio.google.com/docs/pricing) and [shutdown dates](https://aistudio.google.com/docs/deprecations), read on 2026-12-24. Google lists 3.5 Flash-Lite's free plan as "Free of charge" for input and output.
 
 ---
 
@@ -402,6 +402,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-24
+- Work was paused and written up for another agent to continue: see **Where work stopped** in [`context.md`](context.md).
 - Gemini lookups use 3.5 Flash-Lite instead of Helium, which the owner ruled out as too expensive (D27). The cost is a smaller model that we have not tested yet.
 
 ### 2026-12-23
