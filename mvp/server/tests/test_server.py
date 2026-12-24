@@ -117,6 +117,19 @@ class TestMockFixtures(unittest.TestCase):
 
 
 class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
+    def test_services_endpoint_checks_only_services_with_a_key(self) -> None:
+        with patch.object(server_app.llm, "has_key", lambda provider: provider == "groq"), \
+                patch.object(server_app.llm, "check_service", return_value="network_refused") as check:
+            _, port = self.start_server(mode="live")
+            self.assertEqual(self.request_json(port, "GET", "/v1/services"), (200, {"groq": "network_refused"}))
+            check.assert_called_once_with("groq")
+
+    def test_services_endpoint_asks_nobody_unless_live(self) -> None:
+        with patch.object(server_app.llm, "has_key", return_value=True), patch.object(server_app.llm, "check_service") as check:
+            _, port = self.start_server(mode="offline")
+            self.assertEqual(self.request_json(port, "GET", "/v1/services"), (200, {}))
+            check.assert_not_called()
+
     def test_health_endpoint(self) -> None:
         _, port = self.start_server(
             mode="mock",

@@ -976,5 +976,40 @@ class TestQuota(unittest.TestCase):
             llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
 
 
+class TestRefusals(unittest.TestCase):
+    # What Groq really sent when the owner's Mac used a VPN.
+    NETWORK = (403, '{"error":{"message":"Access denied. Please check your network settings."}}')
+
+    def answer(self, reply):
+        self.asked = []
+
+        def server(req, timeout):
+            self.asked.append(req)
+            if isinstance(reply, Exception):
+                raise reply
+            if reply[0] == 200:
+                return io.BytesIO(reply[1].encode())
+            raise urllib.error.HTTPError(req.full_url, reply[0], "error", {}, io.BytesIO(reply[1].encode()))
+
+        return patch.object(llm.urllib.request, "urlopen", server)
+
+    def test_a_lookup_says_what_kind_of_refusal_it_was(self) -> None:
+        for reply, kind in [(self.NETWORK, llm.NetworkRefusedError), ((401, "{}"), llm.KeyRefusedError), ((403, "{}"), llm.KeyRefusedError),
+                            ((400, '{"error":{"message":"API key not valid."}}'), llm.KeyRefusedError)]:
+            with self.answer(reply), self.assertRaises(kind):
+                llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
+
+    def test_checks_a_service_without_asking_its_model_anything(self) -> None:
+        with patch.dict(llm.os.environ, {"GROQ_API_KEY": "k", "GEMINI_API_KEY": "k"}):
+            for provider in ("groq", "gemini"):
+                for reply, state in [((200, "{}"), "reachable"), (self.NETWORK, "network_refused"), ((401, "{}"), "key_refused"),
+                                     ((429, "{}"), "reachable"), ((500, "{}"), "no_answer"), (TimeoutError(), "no_answer"),
+                                     (urllib.error.URLError("down"), "no_answer")]:
+                    with self.answer(reply):
+                        self.assertEqual(llm.check_service(provider), state)
+                    self.assertEqual([req.get_method() for req in self.asked], ["GET"])
+                    self.assertIn("/models", self.asked[0].full_url)
+
+
 if __name__ == "__main__":
     unittest.main()

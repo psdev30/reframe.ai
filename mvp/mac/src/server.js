@@ -16,6 +16,16 @@ async function health() {
   }
 }
 
+/** Whether each model service can be reached, or null if the server cannot say. */
+async function checkServices() {
+  try {
+    const response = await fetch(`${URL}/v1/services`, { signal: AbortSignal.timeout(8000) });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Resolves to the server's mode ("live", "offline" or "mock"), or null if it did not start. */
 async function startServer(mode) {
   const running = await health();
@@ -34,4 +44,4 @@ async function startServer(mode) {
   return { mode: null, stop };
 }
 
-module.exports = { URL, startServer };
+module.exports = { URL, checkServices, startServer };

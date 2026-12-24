@@ -22,6 +22,9 @@ from typing import Any, Literal
 LLMProvider = Literal["groq", "gemini"]
 
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
+GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
+USER_AGENT = "ReframeSpike/0.1 (contact@reframe.ai)"
 GEMINI_CHAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 
 DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
@@ -125,6 +128,25 @@ class QuotaError(RuntimeError):
     """The provider refused because our allowance is used up for now."""
 
 
+class NetworkRefusedError(RuntimeError):
+    """The provider does not serve the network we are on. A VPN can cause this."""
+
+
+class KeyRefusedError(RuntimeError):
+    """The provider does not accept our key."""
+
+
+def _error_type(status: int, body: str) -> type[RuntimeError]:
+    text = body.lower()
+    if status in {402, 429}:
+        return QuotaError
+    if status == 403 and "network" in text:
+        return NetworkRefusedError
+    if status in {401, 403} or (status == 400 and "api key" in text):
+        return KeyRefusedError
+    return RuntimeError
+
+
 def _is_unreadable_reply(status: int, body: str) -> bool:
     """True if the provider could not read the model's own reply, which may work the next time.
 
@@ -157,7 +179,7 @@ def post_json_with_retry(
     backoffs = (12.0, 25.0, 40.0, 55.0)
     merged_headers = {
         "Content-Type": "application/json",
-        "User-Agent": "ReframeSpike/0.1 (contact@reframe.ai)",
+        "User-Agent": USER_AGENT,
         **headers,
     }
     last_exc: Exception | None = None
@@ -175,8 +197,7 @@ def post_json_with_retry(
         except urllib.error.HTTPError as exc:
             answer = exc.read().decode("utf-8", errors="replace")
             detail = answer[:350]
-            error_type = QuotaError if exc.code in {402, 429} else RuntimeError
-            last_exc = error_type(f"{label} HTTP {exc.code}: {detail}")
+            last_exc = _error_type(exc.code, answer)(f"{label} HTTP {exc.code}: {detail}")
             if not asked_again and _is_unreadable_reply(exc.code, answer):
                 asked_again = True
                 continue
@@ -202,6 +223,26 @@ def post_json_with_retry(
 
 def has_key(provider: LLMProvider) -> bool:
     return bool(get_gemini_api_key() if provider == "gemini" else get_groq_api_key())
+
+
+def check_service(provider: LLMProvider, timeout: float = 5.0) -> str:
+    """Say whether a provider can be reached, by listing its models. This uses no allowance.
+
+    "reachable" does not mean that a lookup will work: Gemini also lists its models without credits.
+    """
+    if provider == "groq":
+        url, headers = GROQ_MODELS_URL, {"Authorization": f"Bearer {get_groq_api_key()}"}
+    else:
+        url, headers = GEMINI_MODELS_URL, {"x-goog-api-key": get_gemini_api_key()}
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
+        with urllib.request.urlopen(request, timeout=timeout):
+            return "reachable"
+    except urllib.error.HTTPError as exc:
+        kind = _error_type(exc.code, exc.read().decode("utf-8", errors="replace"))
+        return {NetworkRefusedError: "network_refused", KeyRefusedError: "key_refused", QuotaError: "reachable"}.get(kind, "no_answer")
+    except OSError:  # Includes timeouts and a missing connection.
+        return "no_answer"
 
 
 def chat_with_tools(

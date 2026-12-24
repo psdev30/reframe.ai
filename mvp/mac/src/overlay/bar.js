@@ -8,14 +8,15 @@ const LOOKUPS = {
   failed: "off",
 };
 
-function part(name, value, good) {
+function part(name, value, good, detail = "") {
   const made = document.createElement("span");
+  made.title = detail;
   made.textContent = `${name}: ${value}`;
   made.className = ["starting", "loading"].includes(value) ? "" : good ? "good" : "bad";
   return made;
 }
 
-reframe.on("status", ({ download, model, speech, server, reel, words, step, detail }) => {
+reframe.on("status", ({ download, model, speech, server, reel, words, step, detail, lookupProblem }) => {
   document.getElementById("now").textContent = reel
     ? [`@${reel}`, words ? `${words} words heard` : "", [step, detail].filter(Boolean).join(": ")].filter(Boolean).join(" · ")
     : step || "Open a Reel to begin";
@@ -34,7 +35,7 @@ reframe.on("status", ({ download, model, speech, server, reel, words, step, deta
   document.getElementById("parts").replaceChildren(
     part("Speech", speech, speech === "on"),
     part("Claims", model, model.startsWith("on")),
-    part("Lookups", LOOKUPS[server], server !== "failed"),
+    part("Lookups", lookupProblem?.text || LOOKUPS[server], server !== "failed" && !lookupProblem, lookupProblem?.detail),
   );
 });
 document.getElementById("download").addEventListener("click", () => reframe.send("download"));

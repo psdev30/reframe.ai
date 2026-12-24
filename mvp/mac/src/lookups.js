@@ -1,0 +1,33 @@
+// Says in plain words why lookups cannot work, or why one failed.
+
+const NAMES = { gemini: "Gemini", groq: "Groq" };
+const PROBLEMS = {
+  network_refused: { text: "blocked on this network", detail: "refuses this network. A VPN can cause this." },
+  key_refused: { text: "key refused", detail: "refuses the key." },
+  no_answer: { text: "no answer", detail: "does not answer." },
+};
+const FAILURES = {
+  NetworkRefusedError: "this network is blocked",
+  KeyRefusedError: "a key was refused",
+  QuotaError: "out of free allowance",
+  SearchError: "web search failed",
+};
+
+/** `services` is the server's answer, such as { groq: "network_refused" }. Null if there is nothing to say. */
+function problemWith(services) {
+  const states = Object.values(services || {});
+  const bad = Object.entries(services || {}).filter(([, state]) => PROBLEMS[state]);
+  if (!bad.length) return null;
+  const allSame = bad.length === states.length && new Set(states).size === 1;
+  return {
+    text: allSame ? PROBLEMS[bad[0][1]].text : bad.length === states.length ? "not working" : "may fail",
+    detail: bad.map(([name, state]) => `${NAMES[name] || name} ${PROBLEMS[state].detail}`).join(" "),
+  };
+}
+
+/** Only the kinds we know. Anything else could contain what was looked up. */
+function failureReason(error) {
+  return FAILURES[String(error).replace("stage2_error:", "")] || "";
+}
+
+module.exports = { failureReason, problemWith };
