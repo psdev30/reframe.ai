@@ -277,6 +277,12 @@ Results on the 32 held-out Reels:
 - **Cost:** a smaller model may choose worse searches or write weaker findings. **Not tested yet**, because our Gemini key has no credits. The checks in code still drop what the sources do not prove.
 - **Source:** Google's [prices](https://aistudio.google.com/docs/pricing) and [shutdown dates](https://aistudio.google.com/docs/deprecations), read on 2026-12-24. Google lists 3.5 Flash-Lite's free plan as "Free of charge" for input and output.
 
+### D28. Keep the models separate when comparing lookups (PRA-43)
+
+The app retries a failed Gemini lookup on Groq. Counting that answer for Gemini would hide failures. The comparison runs each provider alone and stops on a service error. This costs up to four lookups for two sample topics and can leave the comparison unfinished. No live comparison has been completed yet.
+
+Sources include [the backup logic](../spikes/claim-first-pipeline/stage2.py) and [the comparison script](../spikes/claim-first-pipeline/compare_stage2.py).
+
 ---
 
 ## 4. What turned out to be wrong

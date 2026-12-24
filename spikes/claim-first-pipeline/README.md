@@ -31,6 +31,14 @@ Official filings from the registries need no quote, but their years must match t
 - Optional for `--mode live`: **`GROQ_API_KEY`** (free, no card) or **`GEMINI_API_KEY`**.
 - Optional for higher OpenFEC rate limits: `FEC_API_KEY` (defaults to `DEMO_KEY`).
 
+## Compare Stage 2 providers (PRA-43)
+
+Run `python3 compare_stage2.py` here only with free allowance on Groq and Exa and a Gemini project without billing. Set all three keys from the table above. If set, `GEMINI_LIVE_API_KEY` takes priority over `GEMINI_API_KEY`. Google may use free requests to improve its products.
+
+The script sends each model the same two sample claim summaries about real creators outside both datasets. These are test topics, not quotes from Reels. Each model chooses its own searches. A full run uses four lookups and up to twelve Exa searches. A provider failure stops the run with a nonzero exit code. The app still uses its normal backup.
+
+Compare the JSON lines by handle. Check the sources for the exact role and its relevance to the topic. For blood testing, check whether the model finds Function Health. Level 0 means silence. A rejected result failed validation. The time in `research_ms` excludes registry work.
+
 ## Run Commands
 
 ```bash
