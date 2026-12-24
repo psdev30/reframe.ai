@@ -111,6 +111,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 ### Known problems
 
+- **Groq refuses some networks** with HTTP 403, "Please check your network settings". It happened on the owner's Mac while its traffic went through a tunnel, probably a VPN. All three lookups in a 30-Reel run failed, because Gemini had no credits either. The Mac app now warns about this in the strip ([PRA-50](https://linear.app/prateekjukalkar/issue/PRA-50)).
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **Groq sometimes cannot read the model's own reply** and returns an error (`output_parse_failed`). That request is now sent once more, at once. If the second try fails too, the lookup is lost.
 - **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.

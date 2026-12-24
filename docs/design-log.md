@@ -262,6 +262,14 @@ Results on the 32 held-out Reels:
 - **Cost:** a person has to do the scrolling.
 - **Source:** [PR 16](https://github.com/psdev30/reframe.ai/pull/16).
 
+### D26. Check at the start whether lookups can work
+- **Chose:** when the Mac app opens, and after each failed lookup, the server asks every model service for its list of models. If one refuses the network or the key, or does not answer, the strip says so. The log also gives the kind of failure.
+- **Why:** in a 30-Reel run on Dec 23, three claims were found and all three lookups failed, because Groq refused the network. The strip said lookups were live the whole time.
+- **Instead of:** a small test question, which would use up free allowance at every launch.
+- **Cost:** it can miss a problem. A service may list its models when its credits are used up, so the strip says "may fail" and never promises that a lookup will work.
+- **Privacy:** only known kinds of failure are shown or saved, never the service's own message.
+- **Source:** [PR 18](https://github.com/psdev30/reframe.ai/pull/18).
+
 ---
 
 ## 4. What turned out to be wrong
@@ -337,6 +345,7 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 | Dec 22 | Does it still work through Exa? | One creator in 2.3 s, but not his most relevant company. One made-up creator stayed silent | Two lookups, on Groq only |
 | Dec 23 | Does the Mac app work on a real Mac? | Yes. Claim checks took 1.3 to 2.0 s on an M1 Pro's graphics chip. One real claim was looked up live in 2.8 s, with nothing found | Four Reels, logged out, not scored. Two of the four lookups we tried failed because Groq's free allowance ran out |
 | Dec 23 | Can the Mac app read a logged-in feed? | Yes, after a fix. All 60 names were read and six ads skipped. In the first three runs the app dropped the audio of blocks of Reels (W8). After the fix, all 23 Reels had audio, and one claim led to the first documented tie from a real Reel | Four runs on one account, not scored. Whether that finding is right has not been checked. [`context.md`](context.md) |
+| Dec 23 | Does a real Reel give a correct badge, with the audio fix? | Not answered. About 30 Reels, all with audio, two ads skipped, three claims found. All three lookups failed: Groq refused the network and Gemini had no credits | One account, scrolled by hand, not scored |
 
 ---
 
@@ -386,6 +395,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-23
+- The Mac app now says when lookups cannot work, and why one failed (D26). A 30-Reel run was wasted because it did not. The cost is one small request to each model service at launch.
 - The Mac app lost the audio of many Reels when logged in, because it kept only 12 videos. It now keeps 100 and never drops the one on screen (W8). The cost is about 30 MB of memory. Checked on the owner's Mac: all 23 Reels had audio, and one gave the first documented tie from a real Reel, not checked yet.
 - The Mac app can keep a results log for test runs (D25). An option to scroll by itself was added and removed the same day, because our ban-risk research assumes nothing is automated.
 - `run_emulator.sh` no longer uninstalls Reframe, and its 2.4 GB model, when the signing key differs. Checkouts can share one key. The cost is copying that key once by hand (D24).

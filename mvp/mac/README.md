@@ -17,7 +17,7 @@ bash mvp/mac/run.sh
 | Option | What it does |
 |---|---|
 | `--mock` | Shows sample findings instead of looking anything up |
-| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, and what each finding says with its sources to `~/Library/Application Support/Reframe/results.log`. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The log stays on this Mac, and it starts over at each launch |
+| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, and what each finding says with its sources to `~/Library/Application Support/Reframe/results.log`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The log stays on this Mac, and it starts over at each launch |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
 
