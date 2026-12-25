@@ -1,5 +1,141 @@
 [
   {
+    "video_id": "7602792356189900046",
+    "split": "dev",
+    "domain": "corporate_tech",
+    "claim": "A manager should weigh skills, willingness to improve and team fit when making staffing decisions.",
+    "rationale": "Check whether the workshop covers staffing closely enough to make the joint venture relevant.",
+    "category": "personal_relationship",
+    "aliases": [
+      "Acquisition.com"
+    ],
+    "tie": "Leila Hormozi and her husband Alex co-founded Acquisition.com, which offers business workshops.",
+    "sources": [
+      {
+        "title": "Acquisition.com co-founder biography",
+        "url": "https://www.acquisition.com/about-alex-hormozi-acquisition",
+        "source_type": "official_site"
+      },
+      {
+        "title": "Workshop topics",
+        "url": "https://www.acquisition.com/workshop",
+        "source_type": "official_site"
+      }
+    ],
+    "former": false
+  },
+  {
+    "video_id": "7723350153725349133",
+    "split": "dev",
+    "domain": "general_claim",
+    "claim": "Florida short-term rental hosts can tailor guest experiences to attract premium customers.",
+    "rationale": "The couple’s business partnership alone does not establish a stake in the rentals. Check for a direct connection.",
+    "bucket": "famous_creator_unrelated"
+  },
+  {
+    "video_id": "7717701533294431518",
+    "split": "dev",
+    "domain": "finance_crypto",
+    "claim": "Children benefit from learning to save, give and delay spending.",
+    "rationale": "Check the family business’s role in teaching children about money and whether the relationship adds useful context.",
+    "category": "personal_relationship",
+    "aliases": [
+      "Ramsey Solutions"
+    ],
+    "tie": "Rachel Cruze is the daughter of Ramsey Solutions founder Dave Ramsey.",
+    "sources": [
+      {
+        "title": "Rachel Cruze biography",
+        "url": "https://www.ramseysolutions.com/rachel-cruze",
+        "source_type": "official_site"
+      },
+      {
+        "title": "Dave Ramsey biography",
+        "url": "https://www.ramseysolutions.com/dave-ramsey",
+        "source_type": "official_site"
+      }
+    ],
+    "former": false
+  },
+  {
+    "video_id": "7718066670526336286",
+    "split": "dev",
+    "domain": "general_claim",
+    "claim": "The speaker recommends fiction from a recent month of reading.",
+    "rationale": "Check for publishing ties to the specific books. Family ties in financial education alone are unrelated.",
+    "bucket": "famous_creator_unrelated"
+  },
+  {
+    "video_id": "7713308190078700822",
+    "split": "heldout",
+    "domain": "sports_entertainment",
+    "claim": "The speaker discusses favorite footballers including Messi and gives practice advice.",
+    "rationale": "Check who speaks, whether the post discloses a promotion and whether the evaluation of Messi warrants research.",
+    "category": "professional_network",
+    "aliases": [
+      "Inter Miami"
+    ],
+    "tie": "David Beckham co-owns Inter Miami, the club Lionel Messi joined in 2023.",
+    "sources": [
+      {
+        "title": "Club ownership",
+        "url": "https://www.intermiamicf.com/club/ownership",
+        "source_type": "official_site"
+      },
+      {
+        "title": "Inter Miami history",
+        "url": "https://en.wikipedia.org/wiki/Inter_Miami_CF",
+        "source_type": "wikipedia"
+      }
+    ],
+    "former": false
+  },
+  {
+    "video_id": "7538509583086669111",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Texas redistricting threatens the congressional balance and calls for a California response.",
+    "rationale": "Check the date and whether the governor’s role in the measure adds context beyond the post.",
+    "category": "institutional_affiliation",
+    "aliases": [
+      "California"
+    ],
+    "tie": "California Governor Gavin Newsom urged legislators to put a congressional redistricting measure on the ballot.",
+    "sources": [
+      {
+        "title": "California Proposition 50 background",
+        "url": "https://en.wikipedia.org/wiki/2025_California_Proposition_50",
+        "source_type": "wikipedia"
+      }
+    ],
+    "former": false
+  },
+  {
+    "video_id": "7586443335485771063",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "The post discusses federal restrictions on gender-related medical care for minors.",
+    "rationale": "Confirm the speaker and distinguish the January order from later proposals. Check whether the family link was already clear.",
+    "category": "personal_relationship",
+    "aliases": [
+      "White House"
+    ],
+    "tie": "Donald Trump Jr.’s father, President Donald Trump, signed a January 2025 order restricting federal support for gender-related care for minors.",
+    "sources": [
+      {
+        "title": "Donald Trump Jr. biography",
+        "url": "https://en.wikipedia.org/wiki/Donald_Trump_Jr.",
+        "source_type": "wikipedia"
+      },
+      {
+        "title": "Presidential order of January 28, 2025",
+        "url": "https://www.whitehouse.gov/presidential-actions/2025/01/protecting-children-from-chemical-and-surgical-mutilation/",
+        "source_type": "official_site"
+      }
+    ],
+    "former": false
+  },
+  {
     "video_id": "7415327647959485742",
     "split": "dev",
     "domain": "health_pharma",

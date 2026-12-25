@@ -223,6 +223,25 @@ def report(results, records, grades, snapshot):
             for arm in ("alone", "verified")}
 
 
+def relationship_cases():
+    """Fictional pairs. Keep expected actions out of both models' inputs."""
+    from schemas import Stage1TriageOutput
+    path = Path(__file__).parent / "datasets" / "relationship_cases.json"
+    cases, packets = [], {}
+    for group in json.loads(path.read_text()):
+        handle = group["name"].lower().replace(" ", "")
+        packets[handle] = {f"https://{handle}.example/source/{i}": page
+                           for i, page in enumerate(group["pages"])}
+        for i, (query, expected) in enumerate(group["claims"]):
+            triage = Stage1TriageOutput(
+                should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=0,
+                handle=handle, display_name=group["name"], domain=group["domain"],
+                claim_query=query,
+            )
+            cases.append((f"fictional-{handle}-{i}", triage, expected))
+    return cases, packets
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -231,12 +250,15 @@ def main():
     parser.add_argument("--decisions", type=Path, help="Owner clip decisions for v1")
     modes.add_argument("--freeze", action="store_true", help="Fetch the public development pages")
     modes.add_argument("--live", action="store_true", help="Paid OpenRouter run. Requires prior approval")
+    parser.add_argument("--relationships", action="store_true", help="Use fictional relationship pairs only")
     parser.add_argument("--researcher", choices=CATALOG)
     parser.add_argument("--verifier", choices=CATALOG)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     snapshot = CACHE / "dev.json"
+    if args.relationships and (args.freeze or args.grade_run or args.grades or args.decisions):
+        parser.error("Fictional cases are separate from real clip snapshots and scoring")
     if args.freeze:
         if snapshot.exists():
             parser.error("Archive the existing snapshot before refreshing")
@@ -244,9 +266,12 @@ def main():
         write(snapshot, data)
         print(f"Saved {len(data)} creator packets to {snapshot}")
         return
-    if not snapshot.exists():
+    if args.relationships:
+        cases, data = relationship_cases()
+    elif not snapshot.exists():
         parser.error("Run --freeze first")
-    data = json.loads(snapshot.read_text())
+    else:
+        data = json.loads(snapshot.read_text())
     if args.grade_run:
         from review_clips import load_split, reviewed
         rows = json.loads(args.grade_run.read_text())
@@ -262,7 +287,8 @@ def main():
                 json.dump(grade_sheet(rows, dev, data), f, indent=2)
             print(path)
         return
-    cases = load_stage2_cases("dev", include_non_claims=False)
+    if not args.relationships:
+        cases = load_stage2_cases("dev", include_non_claims=False)
     if args.limit is not None and not 1 <= args.limit <= len(cases):
         parser.error("Invalid case limit")
     for _, triage, _ in cases:
@@ -290,7 +316,8 @@ def main():
         print(case_id, result["alone"], result["verified"], flush=True)
         if "error" in (result["alone"], result["verified"]):
             break
-    output = CACHE / f"run-{fingerprint(results)}.json"
+    prefix = "fictional" if args.relationships else "run"
+    output = CACHE / f"{prefix}-{fingerprint(results)}.json"
     write(output, results)
     print(output)
 

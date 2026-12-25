@@ -8,19 +8,17 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
-**Relationship coverage update** · D40 adds personal, professional network and institutional categories, requires verified public evidence for each link, and adds ten fictional verifier cases. 110 pipeline and 17 server tests passed. No live inference. Pause final scoring until the real relationship cases and revised review guidance are included.
-
-**Previous checkpoint for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Use the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). The generated private file is `spikes/claim-first-pipeline/.cache/v2_review.html`. Save it and export decisions across harness changes. A plain run without data options omits the additions. No human approvals yet. Spend $0.
+**Ready for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Follow the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). Save the private `spikes/claim-first-pipeline/.cache/v2_review.html` and export decisions before switching harnesses. Rebuild with both data options. Review all clips for relevant family, personal, professional, institutional, political and financial ties. Revisit earlier decisions made using a financial-only standard. No human approvals recorded in the repo. Resolve flags before scoring.
 
 | Review pool | Clips | Handles | Stage 2 | Proposed show | Proposed silence in Stage 2 |
 |---|---:|---:|---:|---:|---:|
-| Development | 157 | 67 | 81 | 49 | 32 |
-| Held-out | 78 | 41 | 48 | 26 | 22 |
-| Total | 235 | 108 | 129 | 75 | 54 |
+| Development | 161 | 69 | 85 | 51 | 34 |
+| Held-out | 81 | 44 | 51 | 29 | 22 |
+| Total | 242 | 113 | 136 | 80 | 56 |
 
-Original 172 preserved. The first 63 in the UI are new. Five Shofo candidates and 58 of 113 public TikToks are proposed, with 55 held aside. Every new handle stays in one split. There are 35 handles with proposed positive examples. These figures are provisional. A topic screen and local model summaries helped generate hypotheses. Neither speaker identity nor relevance nor completeness of silence labels is assured. Check clinical payments, disclosure, author and publisher relevance, former roles, and the Gundry source (D35). Treat flagged clips as unresolved.
+First 70 are additions (five Shofo, 65 public TikToks, 55 more public candidates held aside). Original 172 preserved. Forty handles have positive suggestions. Check speaker identity, relevance, dates, existing disclosures, clinical payments, authorship and the Gundry evidence (D35). Topic screening and local model summaries are provisional. D40–41 add relationship checks, seven real clips and separate fictional challenges. Run `python3 paired_eval.py --relationships` for the offline fictional preflight. The spouse-only business example is fictional.
 
-104 pipeline tests passed. Both splits validated together. All 113 local public clip digests matched. All 25 new evidence links yielded at least 200 characters. The browser workflow passed mobile-width tests for 235 entries, blind decisions, flag navigation, export and import. Availability can change. No paid calls, held-out inference or architecture results.
+112 pipeline and 17 server tests passed. Splits validated, 120 local digests matched, 34 public proposal evidence links returned readable text. Mobile-width browser checks passed for blind review, flagging, navigation, export and restore. No paid inference or architecture scores. Spend $0.
 
 **Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
 

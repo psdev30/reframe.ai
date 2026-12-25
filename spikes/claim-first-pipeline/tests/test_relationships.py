@@ -78,3 +78,25 @@ class Relationships(unittest.TestCase):
         relationships = [c for c in CASES if c.get("group") == "relationships"]
         self.assertGreaterEqual(len(relationships),8)
         self.assertEqual({True,False},{c["expected"] for c in relationships})
+
+    def test_review_pool_covers_new_relationships(self):
+        pool = Path(__file__).resolve().parents[1] / "datasets"
+        items = json.loads((pool/"public_proposals.json").read_text())
+        categories = {x.get("category") for x in items}
+        self.assertTrue({"personal_relationship","professional_network",
+                         "institutional_affiliation"} <= categories)
+        people = {x["video_id"]:x["creator"] for x in json.loads((pool/"public_candidates.json").read_text())}
+        for person in ("leilahormozi","rachelcruze"):
+            labels = {bool(x.get("tie")) for x in items if people[x["video_id"]] == person}
+            self.assertEqual(labels,{True,False})
+
+    def test_paired_relationship_challenge(self):
+        import paired_eval
+        cases, pages = paired_eval.relationship_cases()
+        self.assertEqual(len(cases), 10)
+        for _,triage,expected in cases:
+            self.assertIn(triage.handle,pages)
+            self.assertNotIn("expected",triage.model_dump())
+            self.assertIn(expected, ("show","silent"))
+        self.assertEqual(cases[0][1].handle, cases[1][1].handle)
+        self.assertNotEqual(cases[0][2], cases[1][2])
