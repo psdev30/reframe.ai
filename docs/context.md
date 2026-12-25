@@ -6,105 +6,26 @@
 
 ---
 
-## Current state (2026-12-24)
+## Current state (2026-12-24, branch `pra-56/verifier-fetch-url`)
 
-Read this first. The latest Codex handoff supersedes the prior handoff where they conflict. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
+Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-### Where work stopped — latest Codex handoff (2026-12-24, ~06:13 UTC)
+**Clean-slate refactor complete (offline).** On branch `pra-56/verifier-fetch-url`, the repo now runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 
-**Read this before the older handoff below.** Source: the three Dec 24 Codex Cloud chats, ending with “Verify stage 2 and continue PRA-43”, plus GitHub and Linear checks. The latest Codex session stopped on its usage limit before finishing the requested architecture evaluation. Do not mistake its proposed architecture or preliminary pilot for a finished implementation.
+**What each step does now**
 
-**Owner's immediate direction:** evaluate the new research workflow, not spend more time getting Instagram signup working or tightening string-matching rules. Keep Gemma 4 E2B as Stage 1. Give the Stage 2 investigator optional source/registry tools (it decides which to use, if any) and test an independent AI verifier for semantic evidence support. A 28-case benchmark is not enough to choose the design. This is a one-time experiment to pick one path forward, not a recurring evaluation. The owner can set up a separate Instagram test account later.
-
-#### What actually happened since the previous handoff
-
-- **PRA-28:** The owner created a fresh free-tier Gemini key and updated the Codex Cloud environment. The first two cloud chats had old environment snapshots (missing Exa access/key and then Groq key); a fresh session successfully made live Gemini and Groq calls. The old “Gemini has never answered” statement below is no longer true for Cloud. The Mac's key/config and actual daily project quota haven't been verified. Check the effective key (`GEMINI_LIVE_API_KEY` overrides `GEMINI_API_KEY`) and a real generation, not merely model-list reachability. Never log or commit secrets. No billing changes or paid usage authorized.
-- **PRA-43:** The comparison script `spikes/claim-first-pipeline/compare_stage2.py` was pushed to [`codex/continue-handoff`](https://github.com/psdev30/reframe.ai/tree/codex/continue-handoff), with tests. It uses synthetic Stage 1 summaries about real creators, disables the backup provider temporarily, and checks `model_provider` so fallback cannot masquerade as success. Run with `python3 spikes/claim-first-pipeline/compare_stage2.py` and the three existing environment keys. Latest Codex reported successful live results:
-
-  | Claim topic | Gemini 3.5 Flash-Lite | Groq `gpt-oss-120b` |
-  |---|---|---|
-  | Mark Hyman, preventive blood testing | UltraWellness Center | **Function Health** |
-  | Dave Ramsey, budgeting apps / debt | Ramsey Solutions | **EveryDollar** |
-
-  Groq's Ramsey lookup needed a rate-limit retry. Groq found the more claim-relevant connection in these two cases. The clinic founder relationship was supported, but the current medical-director title is unresolved because first-party clinic bios conflict (Hyman vs Elizabeth Boham). This small comparison alone is not sufficient to change provider order. Codex reported 158 passing pipeline tests; the comparison acceptance criteria are met in its working session, not yet marked Done in Linear.
-- **PRA-44:** Codex ran the 28 existing cases with each Stage 2 provider independently, no fallback, holding the heuristic Stage 1 summaries fixed. The set has six known ties, 18 expected-silence controls and four open-ended cases. **This was NOT testing Gemma, real feed capture, or end-to-end accuracy.** Final reported results:
-
-  | Metric | Gemini 3.5 Flash-Lite | Groq 120B |
-  |---|---:|---:|
-  | Known ties displayed | 3/6 | 1/6 |
-  | Known ties blocked | 3/6 | 5/6 |
-  | False positives on 18 silence controls | 0 | 0 |
-  | Additional relevant connections (outside labeled six) | 0 | 2 |
-  | Median lookup time | 4.38 s | 15.47 s |
-  | Lookups that hit rate limits | 1/12 | 10/12 |
-
-  Both proposed **all six known ties** before the evidence checks. Groq's two additional supported connections were a consulting-company relationship (public filing) and a Silicon Data internship (profile/résumé). The Codex report noted one misleading Groq badge and one partially supported Gemini explanation; automatic silence scores do not capture every attribution error. Codex recommended retaining Gemini primary / Groq backup for now, but 50% known-tie recovery is not acceptable for production. Reported 171 pipeline/server tests passed, no runtime behavior change. The owner is skeptical of Flash-Lite and wants evidence, not an immediate provider swap.
-
-#### What the benchmark exposed
-
-- **PRA-53** ([ticket](https://linear.app/prateekjukalkar/issue/PRA-53)): `_llm_synthesize` can discard positive drafts that lack usable receipts/relevance before `eval.py` sees them. Logan Paul and Heritage on Gemini, Ben Shapiro on Groq became L0 with no validation errors. Preserve separate reasons in evaluation metadata: model silence, evidence/relevance rejection, final validation rejection, provider/service failure. Add offline regression cases rather than counting all L0 as "nothing found".
-- **Literal validation loses genuine ties.** Logan Paul / PRIME Hydration was rejected when the actual passage called the company "Prime"; the missing word, not capitalization, caused the mismatch. Both models cited a real, relevant Heritage Foundation Wikipedia page that was not in their returned Exa passages. It cannot be accepted from memory; fetch the actual page and verify its evidence rather than rejecting it merely because it was not in the original top results. The existing normalized quote match still fails paraphrases/reordered wording. Passage IDs and original excerpts can prevent model-generated quotation drift.
-- **PRA-54** ([ticket](https://linear.app/prateekjukalkar/issue/PRA-54)) and **PRA-35**: Groq labeled @podsaveamerica "Co-founder Crooked Media" using a source about co-host Jon Favreau, not the podcast. Gemini linked the show to Crooked Media but added unsupported staff history. Verify who holds a role, current vs historical status, relevant organization, and every material part of a finding; distinguish authentic evidence from evidence that actually entails the claim. An authentic quote alone does not prove ownership, motive or financial ties.
-
-#### Architecture to evaluate next (not shipped)
-
-The owner challenged deterministic code interpreting language and mandatory registry calls. The current live runtime is Stage 0 rules → device Gemma 4 E2B → server automatically queries registries → Gemini/Groq research with Exa → detailed Python evidence/wording checks → badge or silence. Parakeet transcribes locally on Mac; raw captions/speech stay on-device.
-
-Compare three versions on the same held-out inputs:
-
-| Version | Research | Verification |
-|---|---|---|
-| A: existing baseline | automatic registry queries plus Exa and LLM | current deterministic validator |
-| B: simplified | LLM choosing Exa search | independent verifier LLM plus small deterministic checks |
-| C: adaptive (owner's preferred hypothesis) | LLM can choose Exa or official source tools as needed; no mandatory registry lookup | independent verifier LLM plus small deterministic checks |
-
-Potential optional tools: Wikidata identity/affiliations, CMS Open Payments, FEC, Senate LDA, FARA. Exa alone may find official filings, but API access can help with poorly indexed records, precise entity identity and aggregation. Do not assume every source tool adds value. Test selection, quality, and latency rather than keeping an integration solely because it already exists.
-
-The research agent proposes a structured finding, genuine source references and supporting material. The verifier independently reads the original evidence (not just the researcher's paraphrase) and assesses entailment, person/org identity, precise role, relevance, timeframe, quantities, and unsupported overstatements/motive. It can return structured accept/reject and reason, with silence for unsupported/inconclusive cases. A separate call/context is the initial experiment; using the same or different model is an evaluation choice, not a settled dependency. Keep code responsible for nonsemantic invariants: response schema, provenance/valid retrieved evidence references, required evidence, display constraints, privacy, and fail-closed behavior. Do not replace rigorous evidence with a model's unsupported confidence.
-
-**Pilot only:** six synthetic scenarios, 18 live Stage 2 lookups; A surfaced 0, B 1, C 2. One finding had insufficient supporting evidence. The optional-tool approach is promising, but this is too small to choose it and does not establish verifier accuracy. No actual Gemma/Instagram end-to-end run in that pilot. The user wants to finish the architecture evaluation before more signup work.
-
-#### Evaluation plan and constraints
-
-1. Recover the latest Codex working files if possible (see Git status below). Build/continue a reproducible baseline vs optional-tool + verifier experiment; isolate provider and log actual provider, tool choice, rejection reason, and service failure. No hidden fallback in comparisons. Use the same inputs and source evidence for controlled verifier comparisons, including positive ties and authentic-but-insufficient citations. Add regression cases for Prime aliases, the Heritage not-yet-retrieved page, podcast vs person attribution, dates/amounts, relevance, and explicit silences.
-2. Grow beyond the curated 28 cases. Use a diverse held-out set across health, politics, finance, podcasts, sports/news, comedy and everyday posts; include ordinary content even from controversial creators. Report unique actual Reel count separately from synthetic scenarios, replays and repeated checks. Record recall on known relevant ties, false findings/unsupported assertions, appropriate silence, rejected true findings, retrieval misfires, latency, free-tier quota/retries and token use. Review primary-source evidence and attribution manually; measure Stage 1 (real Gemma), Stage 2, verifier, and actual end-to-end separately. Do not label heuristic summaries as Gemma or treat this as a representative performance estimate.
-3. Dedicated test Instagram account is the desired future repeatable cloud test feed. Signup reached confirmation but the new codes were rejected; the account is **not verified**, no follow list was applied, and cloud is not logged into the owner's Instagram. Owner said they can set it up on the Mac tomorrow. Do not block the offline/replay and live Stage 2 architecture investigation on signup. For actual feed testing, use a separate verified test account, preserve platform safety and current project rule against automated interaction on the owner's personal account. No credentials or codes in Git.
-4. Cloud configuration: updated environment allowed live provider calls in the fresh session, but the Gemma download and access to Instagram/CDN/model hosts had been blocked; attempts to update the running environment's permissions had failed. Owner later said unrestricted internet access was enabled. Verify what a fresh environment actually inherits (do not assume successful configuration/real Gemma). Relevant hosts: `instagram.com`, `cdninstagram.com` and subdomains; `huggingface.co`, `cas-bridge.xethub.hf.co`, `us.aws.cdn.hf.co` for model files. Keep zero spend, no raw speech/captions off-device or in logs, and no keys in chat/repo. Use local Gemma when available.
-5. Decide which architecture to ship based on the expanded evaluation, then update design log/Linear with verified results. Separately continue PRA-41/PRA-49 (one real verified badge plus saved finding before restarting the app) and actual device testing. Do not conflate these with the Stage 2 experiment.
-
-#### Git / handoff status (verified on GitHub at handoff)
-
-- `main` was at `9aa4c8f` (merged PR #19, prior Claude handoff) before this documentation commit. [`codex/continue-handoff`](https://github.com/psdev30/reframe.ai/tree/codex/continue-handoff) was one commit ahead of that main, with only `compare_stage2.py`, its tests, pipeline README and design-log changes. The branch is the recoverable starting point for the comparative script. Do not overwrite local work or the owner's untracked `extension/` folder.
-- Latest Codex reported updating `docs/context.md`, `docs/design-log.md`, [`spikes/claim-first-pipeline/results-live.md`](../spikes/claim-first-pipeline/results-live.md), `spikes/claim-first-pipeline/pra44-results.csv` and `spikes/claim-first-pipeline/results-feed.md` (proposed test-account follow list). **Those latest changes were not verified on GitHub**: the branch's context file was identical to main, the CSV and feed file were absent, and the branch diff contained only the earlier comparison commit. Treat the numbers above as Codex-reported, not an independent rerun; recover the cloud workspace/patches before assuming those files or the pilot code are available. If inaccessible, reconstruct the experiments from this handoff and the existing comparison script instead of inventing per-case data.
-- Live Linear check: PRA-28, PRA-43, PRA-44, PRA-53 are In Progress; PRA-54 is Backlog. No issue was closed or merged by this documentation handoff. Linear remains the source of truth for status; acknowledge the tests reported but not yet synced. Latest Cloud chat ended at a usage limit, not at a successful completed architecture experiment.
-
-**Start Claude Code from a fresh branch off latest origin/main after reading this section and AGENTS.md.** Inspect the actual diff against `origin/codex/continue-handoff` and recover the newer Codex work before implementing; prioritize the optional-tool/independent verifier evaluation over Instagram signup. Keep all historical context below for reference.
-
----
-
-**The whole path runs on real Instagram, on the Android emulator and on the owner's Mac:** Stage 0 rules → Gemma on the device → local server → web research. **We have not yet seen a badge from a real Reel and checked that it is right.** That is the next thing to prove ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)).
-
-### Previous Claude handoff (2026-12-24, before the Codex experiments)
-
-Historical snapshot from before the Codex handoff above. Work had been paused on the owner's Mac; current Mac state has not been reverified.
-
-**What each model does**
-
-| Step | Model | Where | Cost |
+| Step | Model / Code | Where | Cost |
 |---|---|---|---|
-| Speech to text (Mac app only) | Parakeet | On the Mac | Free |
-| Is there a claim? | Gemma 4 E2B | On the phone or Mac | Free |
-| Choose searches and write the finding | Gemini 3.5 Flash-Lite, then Groq `gpt-oss-120b` if it fails | Cloud, called by `mvp/server/` | Free plans |
-| Web search | Exa (not a language model) | Cloud | Free allowance |
+| Stage 0 | Fixed rules (ads, disclosed promos, no words) | On phone or Mac | Free |
+| Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
+| Stage 1 (claim check) | Gemma 4 E2B | On phone or Mac | Free |
+| Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
+| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
 
-One cloud model does the whole last step: it gets the claim summary, the names and the registry results, asks for searches, and writes the finding. **In practice Groq does all the work today**, because the Gemini key has no credits. The owner ruled out Gemini Helium as too expensive ([PRA-52](https://linear.app/prateekjukalkar/issue/PRA-52)). Ask before using anything paid; prices are in [PRA-51](https://linear.app/prateekjukalkar/issue/PRA-51).
+**Next step**
 
-**Do this next, in this order**
-
-1. **Get a free Gemini key** ([PRA-28](https://linear.app/prateekjukalkar/issue/PRA-28), needs the owner). Make it in a Google project **without billing** and put it in `~/.reframe.env` as `GEMINI_API_KEY`. `GEMINI_LIVE_API_KEY` wins if it is also set. Google may use free-plan requests to improve its products.
-2. **Try real lookups on 3.5 Flash-Lite.** It has never answered one. Use creators outside the datasets, and compare with Groq ([PRA-43](https://linear.app/prateekjukalkar/issue/PRA-43)).
-3. **Get a badge and check it** (PRA-41). Follow the steps below.
-4. Then rerun the 28-Reel evaluation ([PRA-44](https://linear.app/prateekjukalkar/issue/PRA-44)) and check the person's role ([PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35)).
+1. Run a small live test of `option_c.py` + `verifier.py` on real Reels (using saved links / full transcripts) and hand-check the badges before merging to `main` (PRA-41, PRA-56).
+2. Follow more varied public accounts on `@reframe_ai_test` (bold-claim creators + harmless/comedy accounts).
 
 **How to do a test run on the Mac**
 
@@ -246,14 +167,18 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 
 **After** the switch, on Groq: `@drmarkhyman` came back in 2.3 seconds on `gpt-oss-120b` as founder of The UltraWellness Center, and a made-up creator stayed silent. The first registry check for a person can add up to 11 seconds; later ones are cached. The app waits up to 20 seconds.
 
-**Gemini has not answered a lookup yet.** The key we have returns "prepayment credits are depleted" (checked again on 2026-12-23; the Exa key works). The switch to Groq was tested for real because of it.
+**[PRA-43](https://linear.app/prateekjukalkar/issue/PRA-43), Dec 24.** In separate live Cloud lookups on synthetic topics, Gemini returned The UltraWellness Center and Ramsey Solutions. Groq named Function Health and EveryDollar, with one quota retry for Ramsey. See the [source checks and limits](design-log.md#5-experiments).
+
+**[PRA-44](https://linear.app/prateekjukalkar/issue/PRA-44), Dec 24.** With identical local summaries and fallback disabled, Gemini surfaced 3 of 6 known ties and Groq surfaced 1. Groq also found two open-ended ties. Gemini hit rate limits on 1 of 12 lookups versus 10 for Groq. Keep Gemini first. [Results and source checks](../spikes/claim-first-pipeline/results-live.md) include a misleading podcast badge and explain why the score alone misses it.
+
+**[PRA-55](https://linear.app/prateekjukalkar/issue/PRA-55), Dec 24.** A dedicated test account follows nine public profiles. The [workflow comparison](../spikes/claim-first-pipeline/results-workflow.md) covers 36 synthetic cases and 34 matched Instagram cover topics. Optional registries led on evidence-only approvals, but identical evidence got inconsistent votes. Keep production unchanged. A full Reel comparison with local speech and captions remains open.
 
 ### Known problems
 
 - **Groq refuses some networks** with HTTP 403, "Please check your network settings". It happened on the owner's Mac while its traffic went through a tunnel, probably a VPN. All three lookups in a 30-Reel run failed, because Gemini had no credits either. The Mac app now warns about this in the strip ([PRA-50](https://linear.app/prateekjukalkar/issue/PRA-50)).
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **Groq sometimes cannot read the model's own reply** and returns an error (`output_parse_failed`). That request is now sent once more, at once. If the second try fails too, the lookup is lost.
-- **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. The instructions now say not to; the small Groq model ignored them, and it is untested on Gemini and `gpt-oss-120b`.
+- **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. With the revised instructions, Gemini still returned the clinic and Groq `gpt-oss-120b` found Function Health once. The clinic’s own pages disagree on the current medical director.
 - **A new checkout cannot update the installed Reframe until the signing key is shared.** Each checkout makes its own key, and Android refuses an update signed with another one. `run_emulator.sh` now stops and explains instead of uninstalling Reframe and its 2.4 GB model. To fix it for good, copy the key once from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. **The owner has not done this yet.**
 - **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
 - **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).
@@ -378,3 +303,70 @@ Worked **one at a time**, in rough order, split off from the **Main Architecture
 1. **Start by reading `docs/context.md`** so the feature thread shares the same scope, principles, and constraints.
 2. **Run one subthread at a time**, scoped strictly to its single question or small deliverable, following the standing rules (zero spend while exploring; flag any paid commitment).
 3. **Sync the result back to the Main Architecture Thread** and update `docs/context.md` before starting the next subthread.
+
+## Historical PRA-43 pilot (superseded by D29–33)
+
+**Owner's immediate direction:** evaluate the new research workflow, not spend more time getting Instagram signup working or tightening string-matching rules. Keep Gemma 4 E2B as Stage 1. Give the Stage 2 investigator optional source/registry tools (it decides which to use, if any) and test an independent AI verifier for semantic evidence support. A 28-case benchmark is not enough to choose the design. This is a one-time experiment to pick one path forward, not a recurring evaluation. The owner can set up a separate Instagram test account later.
+
+#### What actually happened since the previous handoff
+
+- **PRA-28:** The owner created a fresh free-tier Gemini key and updated the Codex Cloud environment. The first two cloud chats had old environment snapshots (missing Exa access/key and then Groq key); a fresh session successfully made live Gemini and Groq calls. The old “Gemini has never answered” statement below is no longer true for Cloud. The Mac's key/config and actual daily project quota haven't been verified. Check the effective key (`GEMINI_LIVE_API_KEY` overrides `GEMINI_API_KEY`) and a real generation, not merely model-list reachability. Never log or commit secrets. No billing changes or paid usage authorized.
+- **PRA-43:** The comparison script `spikes/claim-first-pipeline/compare_stage2.py` was pushed to [`codex/continue-handoff`](https://github.com/psdev30/reframe.ai/tree/codex/continue-handoff), with tests. It uses synthetic Stage 1 summaries about real creators, disables the backup provider temporarily, and checks `model_provider` so fallback cannot masquerade as success. Run with `python3 spikes/claim-first-pipeline/compare_stage2.py` and the three existing environment keys. Latest Codex reported successful live results:
+
+  | Claim topic | Gemini 3.5 Flash-Lite | Groq `gpt-oss-120b` |
+  |---|---|---|
+  | Mark Hyman, preventive blood testing | UltraWellness Center | **Function Health** |
+  | Dave Ramsey, budgeting apps / debt | Ramsey Solutions | **EveryDollar** |
+
+  Groq's Ramsey lookup needed a rate-limit retry. Groq found the more claim-relevant connection in these two cases. The clinic founder relationship was supported, but the current medical-director title is unresolved because first-party clinic bios conflict (Hyman vs Elizabeth Boham). This small comparison alone is not sufficient to change provider order. Codex reported 158 passing pipeline tests; the comparison acceptance criteria are met in its working session, not yet marked Done in Linear.
+- **PRA-44:** Codex ran the 28 existing cases with each Stage 2 provider independently, no fallback, holding the heuristic Stage 1 summaries fixed. The set has six known ties, 18 expected-silence controls and four open-ended cases. **This was NOT testing Gemma, real feed capture, or end-to-end accuracy.** Final reported results:
+
+  | Metric | Gemini 3.5 Flash-Lite | Groq 120B |
+  |---|---:|---:|
+  | Known ties displayed | 3/6 | 1/6 |
+  | Known ties blocked | 3/6 | 5/6 |
+  | False positives on 18 silence controls | 0 | 0 |
+  | Additional relevant connections (outside labeled six) | 0 | 2 |
+  | Median lookup time | 4.38 s | 15.47 s |
+  | Lookups that hit rate limits | 1/12 | 10/12 |
+
+  Both proposed **all six known ties** before the evidence checks. Groq's two additional supported connections were a consulting-company relationship (public filing) and a Silicon Data internship (profile/résumé). The Codex report noted one misleading Groq badge and one partially supported Gemini explanation; automatic silence scores do not capture every attribution error. Codex recommended retaining Gemini primary / Groq backup for now, but 50% known-tie recovery is not acceptable for production. Reported 171 pipeline/server tests passed, no runtime behavior change. The owner is skeptical of Flash-Lite and wants evidence, not an immediate provider swap.
+
+#### What the benchmark exposed
+
+- **PRA-53** ([ticket](https://linear.app/prateekjukalkar/issue/PRA-53)): `_llm_synthesize` can discard positive drafts that lack usable receipts/relevance before `eval.py` sees them. Logan Paul and Heritage on Gemini, Ben Shapiro on Groq became L0 with no validation errors. Preserve separate reasons in evaluation metadata: model silence, evidence/relevance rejection, final validation rejection, provider/service failure. Add offline regression cases rather than counting all L0 as "nothing found".
+- **Literal validation loses genuine ties.** Logan Paul / PRIME Hydration was rejected when the actual passage called the company "Prime"; the missing word, not capitalization, caused the mismatch. Both models cited a real, relevant Heritage Foundation Wikipedia page that was not in their returned Exa passages. It cannot be accepted from memory; fetch the actual page and verify its evidence rather than rejecting it merely because it was not in the original top results. The existing normalized quote match still fails paraphrases/reordered wording. Passage IDs and original excerpts can prevent model-generated quotation drift.
+- **PRA-54** ([ticket](https://linear.app/prateekjukalkar/issue/PRA-54)) and **PRA-35**: Groq labeled @podsaveamerica "Co-founder Crooked Media" using a source about co-host Jon Favreau, not the podcast. Gemini linked the show to Crooked Media but added unsupported staff history. Verify who holds a role, current vs historical status, relevant organization, and every material part of a finding; distinguish authentic evidence from evidence that actually entails the claim. An authentic quote alone does not prove ownership, motive or financial ties.
+
+#### Architecture to evaluate next (not shipped)
+
+The owner challenged deterministic code interpreting language and mandatory registry calls. The current live runtime is Stage 0 rules → device Gemma 4 E2B → server automatically queries registries → Gemini/Groq research with Exa → detailed Python evidence/wording checks → badge or silence. Parakeet transcribes locally on Mac; raw captions/speech stay on-device.
+
+Compare three versions on the same held-out inputs:
+
+| Version | Research | Verification |
+|---|---|---|
+| A: existing baseline | automatic registry queries plus Exa and LLM | current deterministic validator |
+| B: simplified | LLM choosing Exa search | independent verifier LLM plus small deterministic checks |
+| C: adaptive (owner's preferred hypothesis) | LLM can choose Exa or official source tools as needed; no mandatory registry lookup | independent verifier LLM plus small deterministic checks |
+
+Potential optional tools: Wikidata identity/affiliations, CMS Open Payments, FEC, Senate LDA, FARA. Exa alone may find official filings, but API access can help with poorly indexed records, precise entity identity and aggregation. Do not assume every source tool adds value. Test selection, quality, and latency rather than keeping an integration solely because it already exists.
+
+The research agent proposes a structured finding, genuine source references and supporting material. The verifier independently reads the original evidence (not just the researcher's paraphrase) and assesses entailment, person/org identity, precise role, relevance, timeframe, quantities, and unsupported overstatements/motive. It can return structured accept/reject and reason, with silence for unsupported/inconclusive cases. A separate call/context is the initial experiment; using the same or different model is an evaluation choice, not a settled dependency. Keep code responsible for nonsemantic invariants: response schema, provenance/valid retrieved evidence references, required evidence, display constraints, privacy, and fail-closed behavior. Do not replace rigorous evidence with a model's unsupported confidence.
+
+**Pilot only:** six synthetic scenarios, 18 live Stage 2 lookups; A surfaced 0, B 1, C 2. One finding had insufficient supporting evidence. The optional-tool approach is promising, but this is too small to choose it and does not establish verifier accuracy. No actual Gemma/Instagram end-to-end run in that pilot. The user wants to finish the architecture evaluation before more signup work.
+
+#### Evaluation plan and constraints
+
+1. Recover the latest Codex working files if possible (see Git status below). Build/continue a reproducible baseline vs optional-tool + verifier experiment; isolate provider and log actual provider, tool choice, rejection reason, and service failure. No hidden fallback in comparisons. Use the same inputs and source evidence for controlled verifier comparisons, including positive ties and authentic-but-insufficient citations. Add regression cases for Prime aliases, the Heritage not-yet-retrieved page, podcast vs person attribution, dates/amounts, relevance, and explicit silences.
+2. Grow beyond the curated 28 cases. Use a diverse held-out set across health, politics, finance, podcasts, sports/news, comedy and everyday posts; include ordinary content even from controversial creators. Report unique actual Reel count separately from synthetic scenarios, replays and repeated checks. Record recall on known relevant ties, false findings/unsupported assertions, appropriate silence, rejected true findings, retrieval misfires, latency, free-tier quota/retries and token use. Review primary-source evidence and attribution manually; measure Stage 1 (real Gemma), Stage 2, verifier, and actual end-to-end separately. Do not label heuristic summaries as Gemma or treat this as a representative performance estimate.
+3. Dedicated test Instagram account is the desired future repeatable cloud test feed. Signup reached confirmation but the new codes were rejected; the account is **not verified**, no follow list was applied, and cloud is not logged into the owner's Instagram. Owner said they can set it up on the Mac tomorrow. Do not block the offline/replay and live Stage 2 architecture investigation on signup. For actual feed testing, use a separate verified test account, preserve platform safety and current project rule against automated interaction on the owner's personal account. No credentials or codes in Git.
+4. Cloud configuration: updated environment allowed live provider calls in the fresh session, but the Gemma download and access to Instagram/CDN/model hosts had been blocked; attempts to update the running environment's permissions had failed. Owner later said unrestricted internet access was enabled. Verify what a fresh environment actually inherits (do not assume successful configuration/real Gemma). Relevant hosts: `instagram.com`, `cdninstagram.com` and subdomains; `huggingface.co`, `cas-bridge.xethub.hf.co`, `us.aws.cdn.hf.co` for model files. Keep zero spend, no raw speech/captions off-device or in logs, and no keys in chat/repo. Use local Gemma when available.
+5. Decide which architecture to ship based on the expanded evaluation, then update design log/Linear with verified results. Separately continue PRA-41/PRA-49 (one real verified badge plus saved finding before restarting the app) and actual device testing. Do not conflate these with the Stage 2 experiment.
+
+#### Git / handoff status (verified on GitHub at handoff)
+
+- `main` was at `9aa4c8f` (merged PR #19, prior Claude handoff) before this documentation commit. [`codex/continue-handoff`](https://github.com/psdev30/reframe.ai/tree/codex/continue-handoff) was one commit ahead of that main, with only `compare_stage2.py`, its tests, pipeline README and design-log changes. The branch is the recoverable starting point for the comparative script. Do not overwrite local work or the owner's untracked `extension/` folder.
+- Latest Codex reported updating `docs/context.md`, `docs/design-log.md`, [`spikes/claim-first-pipeline/results-live.md`](../spikes/claim-first-pipeline/results-live.md), `spikes/claim-first-pipeline/pra44-results.csv` and `spikes/claim-first-pipeline/results-feed.md` (proposed test-account follow list). **Those latest changes were not verified on GitHub**: the branch's context file was identical to main, the CSV and feed file were absent, and the branch diff contained only the earlier comparison commit. Treat the numbers above as Codex-reported, not an independent rerun; recover the cloud workspace/patches before assuming those files or the pilot code are available. If inaccessible, reconstruct the experiments from this handoff and the existing comparison script instead of inventing per-case data.
+- Live Linear check: PRA-28, PRA-43, PRA-44, PRA-53 are In Progress; PRA-54 is Backlog. No issue was closed or merged by this documentation handoff. Linear remains the source of truth for status; acknowledge the tests reported but not yet synced. Latest Cloud chat ended at a usage limit, not at a successful completed architecture experiment.
+

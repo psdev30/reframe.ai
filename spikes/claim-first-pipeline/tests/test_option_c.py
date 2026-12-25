@@ -1,0 +1,321 @@
+"""Offline tests for Option C (Researcher with direct registry tools + Verifier Agent)."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+from typing import Any
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import option_c  # noqa: E402
+from schemas import Stage1TriageOutput  # noqa: E402
+from verifier import VerificationResult  # noqa: E402
+
+
+def _triage(should_investigate: bool = True) -> Stage1TriageOutput:
+    return Stage1TriageOutput(
+        should_investigate=should_investigate,
+        trigger_reason="claim_detected" if should_investigate else "silent_banter",
+        trigger_time_sec=2.0,
+        handle="examplevoice",
+        display_name="Example Voice",
+        domain="health_pharma" if should_investigate else "none",
+        claim_query="Routine blood testing benefits" if should_investigate else "",
+        mentioned_entities=[],
+    )
+
+
+class OptionCTests(unittest.TestCase):
+    def test_stage1_silent_skips_everything(self) -> None:
+        calls: list[str] = []
+        result = option_c.run_option_c(
+            _triage(should_investigate=False),
+            run_research_fn=lambda sys_p, user_p: calls.append("research") or ({}, {}),
+            verify_fn=lambda **kw: calls.append("verify") or VerificationResult(supported=True, status="approved", reason="ok"),
+        )
+        self.assertEqual(result["outcome"], "silent")
+        self.assertFalse(result["shown"])
+        self.assertEqual(calls, [])
+
+    def test_researcher_silent_skips_verifier(self) -> None:
+        verify_called = False
+
+        def verify_fn(**kw: Any) -> VerificationResult:
+            nonlocal verify_called
+            verify_called = True
+            return VerificationResult(supported=True, status="approved", reason="ok")
+
+        result = option_c.run_option_c(
+            _triage(True),
+            run_research_fn=lambda sys_p, user_p: ({"level": 0, "badge": None, "takeaway": "", "receipts": []}, {}),
+            verify_fn=verify_fn,
+        )
+        self.assertEqual(result["outcome"], "silent")
+        self.assertFalse(result["shown"])
+        self.assertFalse(verify_called)
+
+    def test_no_upfront_registry_calls_when_researcher_uses_web_only(self) -> None:
+        with patch("registries.run_all_registries") as run_regs:
+            result = option_c.run_option_c(
+                _triage(True),
+                run_research_fn=lambda sys_p, user_p: (
+                    {
+                        "level": 3,
+                        "badge": "TestLab co-founder",
+                        "takeaway": "Example Voice co-founded TestLab.",
+                        "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                    },
+                    {"https://example.org/about": "Example Voice co-founded TestLab."},
+                    {"https://example.org/about": "About TestLab"},
+                    "gemini",
+                    [],
+                ),
+                verify_fn=lambda **kw: VerificationResult(
+                    supported=True,
+                    status="approved",
+                    reason="Verified on company page.",
+                    verified_urls=["https://example.org/about"],
+                    verify_ms=12.5,
+                    provider_used="gemini",
+                ),
+            )
+        run_regs.assert_not_called()
+        self.assertEqual(result["outcome"], "shown")
+        self.assertTrue(result["shown"])
+        self.assertEqual(result["registries_used"], [])
+        self.assertEqual(result["verifier_provider"], "gemini")
+        for key in ("research_ms", "verify_ms", "total_ms"):
+            self.assertIn(key, result["timing_ms"])
+
+    def test_option_c_fails_closed_when_verifier_rejects_and_keeps_reason(self) -> None:
+        draft = {
+            "level": 3,
+            "badge": "TestLab CEO",
+            "takeaway": "Example Voice is CEO of TestLab.",
+            "receipts": [{"url": "https://example.org/about", "title": "About"}],
+        }
+        result = option_c.run_option_c(
+            _triage(True),
+            run_research_fn=lambda sys_p, user_p: (draft, {"https://example.org/about": "Co-founder only."}),
+            verify_fn=lambda **kw: VerificationResult(
+                supported=False,
+                status="rejected",
+                reason="Source calls them co-founder, not CEO.",
+                verified_urls=[],
+                verify_ms=15.0,
+            ),
+        )
+        self.assertEqual(result["outcome"], "rejected")
+        self.assertFalse(result["shown"])
+        self.assertIsNone(result["badge"])
+        self.assertEqual(result["takeaway"], "")
+        self.assertEqual(result["draft"], draft)
+        self.assertEqual(result["verification_reason"], "Source calls them co-founder, not CEO.")
+
+    def test_option_c_passes_only_exa_pages_and_allow_backup_to_verifier(self) -> None:
+        captured: dict[str, Any] = {}
+        pages = {"https://example.org/about": "Example Voice co-founded TestLab."}
+
+        def verify_fn(**kw: Any) -> VerificationResult:
+            captured.update(kw)
+            return VerificationResult(supported=True, status="approved", reason="ok", verified_urls=["https://example.org/about"])
+
+        option_c.run_option_c(
+            _triage(True),
+            allow_backup=True,
+            run_research_fn=lambda sys_p, user_p: (
+                {
+                    "level": 3,
+                    "badge": "TestLab co-founder",
+                    "takeaway": "Example Voice co-founded TestLab.",
+                    "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                },
+                pages,
+            ),
+            verify_fn=verify_fn,
+        )
+        self.assertEqual(captured["cached_pages"], pages)
+        self.assertTrue(captured["allow_backup"])
+        self.assertNotIn("registry_records", captured)
+
+    def test_dispatch_registry_tool_routes_all_sources_and_rejects_unknown(self) -> None:
+        triage = _triage(True)
+        with patch("registries.fetch_wikidata", return_value={"status": "hit", "data": {"label": "EV", "wikipedia_extract": "x" * 500}}) as wd:
+            res = option_c.dispatch_registry_tool(triage, {"source": "wikidata"}, use_cache=False)
+        wd.assert_called_once_with("examplevoice", use_cache=False)
+        self.assertEqual(len(res["data"]["wikipedia_extract"]), 300)
+
+        with patch("registries.fetch_senate_lda", return_value={"status": "hit", "data": [{"a": 1}, {"a": 2}, {"a": 3}, {"a": 4}]}) as lda:
+            res = option_c.dispatch_registry_tool(triage, {"source": "senate_lda", "name": "Acme Org"})
+        lda.assert_called_once_with(["Acme Org"])
+        self.assertEqual(len(res["data"]), 3)
+
+        with patch("registries.fetch_fara", return_value={"status": "miss"}) as fara:
+            option_c.dispatch_registry_tool(triage, {"source": "fara", "name": "Global PR"}, use_cache=False)
+        fara.assert_called_once_with(["Global PR"], use_cache=False)
+
+        with patch("registries.fetch_openfec", return_value={"status": "miss"}) as fec:
+            option_c.dispatch_registry_tool(triage, {"source": "openfec", "name": "Jane Doe", "state": "CA", "employer": "Acme"})
+        fec.assert_called_once_with("Jane Doe", "CA", "Acme")
+
+        with patch("registries.fetch_npi_and_cms", return_value={"status": "miss"}) as cms:
+            option_c.dispatch_registry_tool(triage, {"source": "cms_open_payments", "state": "NY", "specialty": "Cardiology"}, use_cache=False)
+        cms.assert_called_once_with("Example Voice", state_hint="NY", specialty_hint="Cardiology", use_cache=False)
+
+        with self.assertRaises(ValueError):
+            option_c.dispatch_registry_tool(triage, {"source": "unknown_source"})
+
+    def test_research_with_backup_reuses_searches_and_registry_calls(self) -> None:
+        calls: list[str] = []
+
+        def fake_chat(provider: str, model: str | None, messages: list[dict[str, Any]], tools: list[dict[str, Any]], wait_for_quota: bool = False) -> dict[str, Any]:
+            calls.append(provider)
+            if provider == "gemini":
+                n = sum(1 for c in calls if c == "gemini")
+                if n == 1:
+                    return {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                            {"id": "r1", "type": "function", "function": {"name": "lookup_registry", "arguments": '{"source": "wikidata"}'}},
+                            {"id": "s1", "type": "function", "function": {"name": "web_search", "arguments": '{"query": "example voice"}'}},
+                        ],
+                    }
+                raise option_c.llm.QuotaError("402")
+            n = sum(1 for c in calls if c == "groq")
+            if n == 1:
+                return {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                        {"id": "r2", "type": "function", "function": {"name": "lookup_registry", "arguments": '{"source": "wikidata"}'}},
+                        {"id": "s2", "type": "function", "function": {"name": "web_search", "arguments": '{"query": "example voice"}'}},
+                    ],
+                }
+            return {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "f1",
+                        "type": "function",
+                        "function": {
+                            "name": "submit_finding",
+                            "arguments": '{"level": 3, "organization": "TestLab", "badge": "TestLab co-founder", "takeaway": "Co-founded TestLab.", "tie_category": "ownership_equity", "gate2_relevant": true, "identity_resolved": true, "receipts": [{"title": "About", "url": "https://example.org/about"}]}',
+                        },
+                    }
+                ],
+            }
+
+        reg_calls: list[dict[str, Any]] = []
+
+        def fake_reg(args: dict[str, Any]) -> dict[str, Any]:
+            reg_calls.append(args)
+            return {"source": "wikidata", "status": "hit", "data": {"label": "Example Voice"}}
+
+        with (
+            patch.object(option_c.llm, "has_key", return_value=True),
+            patch.object(option_c.llm, "chat_with_tools", side_effect=fake_chat),
+            patch.object(option_c.web_search, "search", return_value=[{"title": "About Page", "url": "https://example.org/about", "text": "Co-founded TestLab."}]) as search_mock,
+        ):
+            draft, pages, titles, used, regs_used = option_c._research_with_backup(
+                _triage(True),
+                "gemini",
+                None,
+                "sys",
+                "user",
+                allow_backup=True,
+                registry_tool_fn=fake_reg,
+            )
+
+        self.assertEqual(used, "groq")
+        self.assertEqual(regs_used, ["wikidata"])
+        self.assertEqual(len(reg_calls), 1)
+        self.assertEqual(search_mock.call_count, 1)
+        self.assertEqual(draft["badge"], "TestLab co-founder")
+        self.assertEqual(titles["https://example.org/about"], "About Page")
+        self.assertIn("https://example.org/about", pages)
+
+    @patch.dict("os.environ", {"OPENROUTER_API_KEY": "fixture"}, clear=True)
+    def test_openrouter_uses_distinct_models_across_tool_turns(self):
+        url = "https://example.org/about"
+        page = {"url": url, "title": "About", "text": "Example Voice co-founded TestLab."}
+        draft = {
+            "level": 3, "organization": "TestLab", "badge": "TestLab co-founder",
+            "takeaway": page["text"], "tie_category": "ownership_equity",
+            "gate2_relevant": True, "identity_resolved": True,
+            "receipts": [{"url": url, "title": "About"}],
+        }
+
+        def reply(name, args):
+            function = {"name": name, "arguments": json.dumps(args)}
+            call = {"id": name, "type": "function", "function": function}
+            return {"choices": [{"message": {"role": "assistant", "tool_calls": [call]}}]}
+
+        replies = [
+            reply("web_search", {"query": "Example Voice TestLab"}),
+            reply("submit_finding", draft),
+            reply("fetch_url", {"url": url}),
+            reply("submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
+        ]
+        with patch.object(option_c.llm, "post_json_with_retry", side_effect=replies) as post, \
+             patch.object(option_c.web_search, "search", return_value=[page]), \
+             patch.object(option_c.verifier, "fetch_url", return_value={**page, "ok": True}):
+            result = option_c.run_option_c(
+                _triage(), research_provider="openrouter", research_model="a/research",
+                verifier_provider="openrouter", verifier_model="b/verify",
+            )
+        self.assertTrue(result["shown"])
+        self.assertEqual([call.args[1]["model"] for call in post.call_args_list],
+                         ["a/research", "a/research", "b/verify", "b/verify"])
+
+    def test_eval_cli_passes_both_models(self) -> None:
+        args = ["option_c.py", "--handle", "example", "--claim", "test",
+                "--research-model", "research-id", "--verifier-provider", "groq",
+                "--verifier-model", "verify-id"]
+        with patch.object(sys, "argv", args), patch("builtins.print"), \
+             patch.object(option_c, "run_option_c", return_value={}) as runner:
+            self.assertEqual(option_c._main(), 0)
+        self.assertEqual(runner.call_args.kwargs["research_model"], "research-id")
+        self.assertEqual(runner.call_args.kwargs["verifier_model"], "verify-id")
+        self.assertFalse(runner.call_args.kwargs["allow_backup"])
+
+    def test_run_stage2_verdict_shown_rejected_and_manual_tap(self) -> None:
+        shown_out = {
+            "outcome": "shown",
+            "shown": True,
+            "level": 3,
+            "badge": "TestLab co-founder",
+            "takeaway": "Example Voice co-founded TestLab in 2022.",
+            "tie_category": "ownership_equity",
+            "identity_resolved": True,
+            "verified_urls": ["https://example.org/about"],
+            "titles": {"https://example.org/about": "TestLab About"},
+            "verification_reason": "Confirmed on official bio.",
+            "timing_ms": {"total_ms": 120.0},
+        }
+        v_shown = option_c.run_stage2_verdict(_triage(True), run_option_c_fn=lambda *a, **kw: shown_out)
+        self.assertEqual(v_shown.level, 3)
+        self.assertEqual(v_shown.badge, "TestLab co-founder")
+        self.assertEqual(v_shown.receipts[0].title, "TestLab About")
+        self.assertEqual(v_shown.receipts[0].url, "https://example.org/about")
+        self.assertEqual(v_shown.validation_errors, [])
+
+        rejected_out = {"outcome": "rejected", "shown": False, "identity_resolved": True, "timing_ms": {"total_ms": 80.0}}
+        v_rej = option_c.run_stage2_verdict(_triage(True), run_option_c_fn=lambda *a, **kw: rejected_out)
+        self.assertEqual(v_rej.level, 0)
+        self.assertIsNone(v_rej.badge)
+        self.assertEqual(v_rej.takeaway, "")
+        self.assertEqual(v_rej.receipts, [])
+
+        manual = _triage(True).model_copy(update={"trigger_reason": "manual_tap"})
+        v_manual = option_c.run_stage2_verdict(manual, run_option_c_fn=lambda *a, **kw: rejected_out)
+        self.assertEqual(v_manual.level, 0)
+        self.assertEqual(v_manual.takeaway, option_c.MANUAL_TAP_EMPTY_TAKEAWAY)
+
+
+if __name__ == "__main__":
+    unittest.main()

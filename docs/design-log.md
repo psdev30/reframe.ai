@@ -274,8 +274,63 @@ Results on the 32 held-out Reels:
 - **Chose:** `gemini-3.5-flash-lite`, at $0.30 in and $2.50 out per million tokens. It also has a free plan.
 - **Why:** the owner ruled out Gemini Helium as too expensive ($1.50 and $7.50). At about 4,500 tokens a lookup, 1,000 lookups would cost roughly $2.50 instead of $10, if we ever pay.
 - **Instead of:** Gemini 2.5 Flash-Lite ($0.10 and $0.40). Google opens it only to accounts that have used Gemini 2.5 before, so a new free key may be refused.
-- **Cost:** a smaller model may choose worse searches or write weaker findings. **Not tested yet**, because our Gemini key has no credits. The checks in code still drop what the sources do not prove.
+- **Cost:** a smaller model may choose worse searches or write weaker findings. At the time of the switch, the Gemini key had no credits. See section 5 for the first Cloud results. The checks in code still drop what the sources do not prove.
 - **Source:** Google's [prices](https://aistudio.google.com/docs/pricing) and [shutdown dates](https://aistudio.google.com/docs/deprecations), read on 2026-12-24. Google lists 3.5 Flash-Lite's free plan as "Free of charge" for input and output.
+
+### D28. Keep the models separate when comparing lookups (PRA-43)
+
+The app retries a failed Gemini lookup on Groq. Counting that answer for Gemini would hide failures. The comparison runs each provider alone and stops on a service error. This costs up to four lookups for two sample topics and can leave the comparison unfinished. The first run stopped on Groq’s quota limit. A retry completed the comparison (see section 5).
+
+Sources include [the backup logic](../spikes/claim-first-pipeline/stage2.py) and [the comparison script](../spikes/claim-first-pipeline/compare_stage2.py).
+
+### D29. Clean slate: Option C + accuracy-only Verifier Agent with `fetch_url` (PRA-56)
+- **Chose:** Researcher with `web_search` (Exa `Bearer` auth) + optional `lookup_registry` tool directly in the tool loop (`option_c.py`, `research.py` — no separate upfront picker) → independent accuracy-only Verifier Agent (`verifier.py`, Gemini with Groq `20b` failover) with a safe SSRF-checked `fetch_url` tool (max 2 fetches, chrome stripped, 2,000 chars, Exa fallback only on bot-block/5xx/timeout/PDF, never `404`/`410`, zero registry fallback). Wired directly into `mvp/server/app.py`. Deleted legacy `stage1.py`, `stage2.py`, `validator.py`, `amounts.py`, dead probes, and old eval scripts/logs (kept `pra55-reels.json` and this log).
+- **Instead of:** keeping Python regex quote-matching, dollar/year regexes, word banlists (which broke `"clean energy"` and `"Prime"` vs. `"PRIME Hydration"`), vague fixed badge templates like `"Pharma payments"`, and a separate upfront `choose_registries` LLM call.
+- **Why:** regex rules were brittle on English yet blind to meaning (role swaps, podcast vs. host). PRA-55 showed a narrow evidence-only LLM judge is cleaner than bundling relevance and evidence together. Giving registries directly as a tool saves a round-trip LLM call and lets the Researcher query registries mid-search.
+- **Cost:** one extra LLM call and up to 2 page fetches per drafted finding (skipped whenever Stage 1 or the researcher stays silent).
+- **Source:** branch `pra-56/verifier-fetch-url`, [`option_c.py`](../spikes/claim-first-pipeline/option_c.py), [`verifier.py`](../spikes/claim-first-pipeline/verifier.py).
+
+---
+
+### D30. Choose each agent's model independently (PRA-56, December 24)
+
+The Python backend runs both agents. The Researcher chooses searches or registry lookups and returns a draft with source URLs. The Verifier checks the facts against those sources. The server used to pass one provider to both roles, even though the pipeline already supported separate choices.
+
+The [server and evaluation CLI](../mvp/server/README.md#choosing-models) now take a provider and optional model ID for each role. This lets us change one model while holding the other fixed. Existing launches still start both roles on Gemini. Live failover uses the backup provider's default model for that role. Disable failover during comparisons so a backup cannot get credit for another model's result. Different primary providers can still end up on the same provider after a failure.
+
+Keep one verifier per live finding. Asking several models to vote would use more quota and could slow down scrolling. Compare candidates offline on the same labeled cases. Track false approvals, missed findings, median and 95th percentile latency, and total cost including tool turns and retries. Choose the least expensive option that meets accuracy and latency needs. No thresholds or winner yet.
+
+**Candidates for later testing.** Start with Qwen 3.5 Flash because input cost matters when reading long sources. Compare Luna, Haiku, GLM Flash, DeepSeek Flash and Mistral Small. Recheck regional prices and tool support before testing. No new providers, paid calls or self-hosting changes in this step.
+
+### D31. Plan evidence selection around model capacity (deferred, December 24)
+
+The D29 replay missed evidence when a generic role matched early on a long page. The 2,000-character excerpt was a workaround for Groq's free allowance. A per-minute allowance and a model's context window are different limits. Neither gives a universal character count.
+
+**Planned flow.** After fetching and cleaning a cited page, send the whole page when it fits the available input budget. Account for instructions, history, tool definitions, reply space and rate limits. Otherwise embed the badge and takeaway and the page passages, rank by cosine similarity, and include neighboring context where it fits. Keep the cached page searchable. Similarity finds possible evidence, and the Verifier still checks whether it proves the claim.
+
+Embeddings may find paraphrases that exact words miss, at the cost of more computation and latency. Benchmark that tradeoff before rollout. No embedding model or hosting choice yet. The current 2,000-character limit and lexical ranking remain in place.
+
+**Sources for D30–31.** Owner discussion on December 24, [handoff replay](../handoff.md), [server](../mvp/server/app.py), [pipeline](../spikes/claim-first-pipeline/option_c.py) and [verifier](../spikes/claim-first-pipeline/verifier.py).
+
+---
+
+### D32. Add OpenRouter as an explicit provider (PRA-56, December 24)
+
+The owner wants to compare hosted models without installing them or operating GPUs. One OpenRouter adapter lets us change the catalog ID per role while keeping search, evidence fetching and verification the same. We can still use Gemini and Groq directly. A gateway adds a dependency and its routes can differ in price, latency and tool support. Evaluate the actual route before choosing a model.
+
+The server and evaluation CLI require an explicit model ID for each OpenRouter role. Adding a key alone does not route traffic there. OpenRouter can fall back to Gemini and Groq in live mode. Neither can automatically switch to OpenRouter. Disable backups for comparisons. No model selected, credits purchased or live inference performed. D31 remains deferred.
+
+**Sources.** Owner discussion on December 24, [configuration](../mvp/server/README.md#openrouter), [OpenRouter tool calls](https://openrouter.ai/docs/guides/features/tool-calling), [key check](https://openrouter.ai/docs/api/reference/limits) and [transport tests](../spikes/claim-first-pipeline/tests/test_openrouter.py).
+
+---
+
+### D33. Compare verifiers on saved evidence (PRA-56 / PRA-43, December 25)
+
+Keep Gemini as the default. Require explicit OpenRouter selection for [aliases](../spikes/claim-first-pipeline/model_catalog.py). When switching providers, discard the old environment model to avoid sending a vendor-specific ID to another service. Both launchers inherit the server backup setting. Separate the verifier comparison from research so search variability cannot change the evidence or add search costs.
+
+The Cloud key check succeeded. The [public catalog](https://openrouter.ai/api/v1/models) and each model's endpoint listing showed tool support for all six IDs on December 25, 2026. GLM changed from the handoff's $0.042/$0.184 to $0.075/$0.25 per million input/output tokens. At 10,000 input and 500 output tokens across turns, estimated USD per verification was DeepSeek $0.000235, Qwen $0.000780, GLM $0.000875, Luna and Haiku $0.001250 each, Mistral $0.001800. These are headline estimates. Route prices and token counts can differ.
+
+The [offline replay](../spikes/claim-first-pipeline/compare_verifiers.py) used [ten synthetic cases](../spikes/claim-first-pipeline/verifier_cases.json) and scripted replies. It recovered the injected false approval, missed claim and service error separately. All 19 simulated attempts lacked usage, so total cost stayed unknown. Actual experiment spend was $0. No inference, research or site fetches. This checks the harness only. Before choosing a model, predefine acceptable error rates and latency, expand held-out examples and repeat on actual routes with cost approval. Monitor errors alongside decision-only recall. D31 remains deferred.
 
 ---
 
@@ -353,6 +408,30 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 | Dec 23 | Does the Mac app work on a real Mac? | Yes. Claim checks took 1.3 to 2.0 s on an M1 Pro's graphics chip. One real claim was looked up live in 2.8 s, with nothing found | Four Reels, logged out, not scored. Two of the four lookups we tried failed because Groq's free allowance ran out |
 | Dec 23 | Can the Mac app read a logged-in feed? | Yes, after a fix. All 60 names were read and six ads skipped. In the first three runs the app dropped the audio of blocks of Reels (W8). After the fix, all 23 Reels had audio, and one claim led to the first documented tie from a real Reel | Four runs on one account, not scored. Whether that finding is right has not been checked. [`context.md`](context.md) |
 | Dec 23 | Does a real Reel give a correct badge, with the audio fix? | Not answered. About 30 Reels, all with audio, two ads skipped, three claims found. All three lookups failed: Groq refused the network and Gemini had no credits | One account, scrolled by hand, not scored |
+| Dec 24 | Which model finds the company most relevant to a claim? | Groq named Function Health and EveryDollar. Gemini named the clinic and Ramsey Solutions | Two synthetic topics, one completed lookup per model per topic. Details below |
+| Dec 24 | Which provider surfaced more known ties with Exa? | Gemini 3/6, Groq 1/6. Both had 0/18 false positives on silence controls | One run with fixed local Stage 1. Groq also found two open-ended ties and misattributed a host’s role to a show |
+| Dec 24 | Should Gemini decide which registries to query? | Optional checks showed two findings, web alone one, automatic checks zero. One optional receipt only proved radio work. Keep production unchanged | Six synthetic summaries, 18 completed lookups, 23 Exa searches and an extra planning call per optional lookup. One planner error retried. No Instagram or Gemma. [PRA-55 pilot](../spikes/claim-first-pipeline/results-feed.md) |
+| Dec 24 | Should the verifier select new evidence and decide if the clip matters? | Keep the Gemma decision fixed. The passage selector let through 10/18 forced casual cases in each arm. Test a separate evidence-only check with optional source selection next. No app change | Free allowances only. 108 synthetic runs and 105 cover runs used 235 Exa searches in completed cells. Gemini and Groq hit daily limits. On 34 matched covers the evidence-only judge accepted A 11, B 10, C 15. Repeated evidence got inconsistent votes. [PRA-55 workflow and raw results](../spikes/claim-first-pipeline/results-workflow.md) |
+
+### PRA-44 · Same 28 cases, separate providers
+
+Keep Gemini first. It surfaced more known ties and hit rate limits on 1 of 12 lookups versus 10 of 12 for Groq. The cost of that choice is potentially missing connections Groq found outside the scored positives. Both proposed all six known ties. Evidence checks blocked three for Gemini and five for Groq. Investigate those losses before changing providers or relaxing checks. The evaluation used 24 live lookups and 28 Exa searches plus separate source checks. See the [results and evidence review](../spikes/claim-first-pipeline/results-live.md) and [case data](../spikes/claim-first-pipeline/pra44-results.csv).
+
+### PRA-43 · Blood tests and budgeting apps, Dec 24
+
+The [comparison script](../spikes/claim-first-pipeline/compare_stage2.py) at `78064da` ran each model alone with Exa. Neither creator appears in either evaluation dataset. The prompts supplied the topic and creator without naming the target company or product. The question was whether the answer made the connection explicit.
+
+| Topic | Gemini 3.5 Flash-Lite | Groq `openai/gpt-oss-120b` |
+|---|---|---|
+| @drmarkhyman · routine preventive blood tests | “Center Founder” (2.94 s). Named The UltraWellness Center and missed Function Health. | “Health testing cofounder” (1.88 s). Connected Hyman to Function Health’s blood tests. |
+| @daveramsey · budgeting apps for paying down debt | “Ramsey Solutions Founder” (2.10 s). Named the company but omitted the app. | “Founder of Ramsey Solutions” (2.19 s on retry). Named EveryDollar in the takeaway. |
+
+All four completed answers passed at level 3. Times are the script’s research times and exclude registry work. The command exited on a Groq `QuotaError` for Ramsey. Retrying only `lookup(CASES[1], "groq")` brought the cost to five lookup attempts against free allowances, plus six Exa searches to check sources. Direct access returned HTTP 403, so verification used Exa passages from first-party pages.
+
+- [Function Health](https://www.functionhealth.com/about) lists Hyman as co-founder and chief medical officer and describes routine lab testing and blood draws. Even [the clinic bio Gemini cited](https://www.ultrawellnesscenter.com/mark-hyman-md-ifmcp/) mentions Function Health. The clinic confirms Hyman founded it. Its bio also calls him medical director, but [Elizabeth Boham’s bio](https://www.ultrawellnesscenter.com/elizabeth-boham-md-ifmcf-ms-rd/) names her as current medical director. Treat Gemini’s present-tense title as unresolved.
+- [Ramsey’s bio](https://www.ramseysolutions.com/dave-ramsey) confirms founder and CEO. [The company’s announcement](https://cdn.ramseysolutions.net/media/company/pr/press-releases/2026/EveryDollar_AppRelaunch_Announcement_01.08.26.pdf) identifies EveryDollar as its budgeting app and [the product page](https://www.ramseysolutions.com/money/everydollar/ramsey) describes how it works.
+
+Groq gave the more specific answer on both topics this time. Its earlier clinic result shows the same model can miss Function Health. Keep the provider order unchanged pending a broader evaluation. These examples cannot establish reliability or show that the prompt change caused the difference.
 
 ---
 
@@ -360,12 +439,11 @@ Logged in, many Reels had no words heard. It looked like they had no speech.
 
 - **No badge has yet appeared from a real claim on a real Reel with the current design.** The earlier keyword version showed one, for Ben Shapiro.
 - **Nothing has run on a real phone.** The model has run inside the app, but only on an emulator's CPU, at 3 to 5 seconds a check against a 1.5 second target. Real speed, memory and battery are unknown.
-- **The current search has no eval score.** The 28-Reel results were measured with the old search and have not been rerun, because they need more than a day of Groq's free allowance.
-- **Gemini is first in line but has never answered a lookup.** The key's prepaid credits are used up, so every live result so far came from Groq.
+- **The current Stage 2 comparison uses fixed local summaries.** It measures neither phone claim detection nor real-time fallback. The Mac key was not retested.
 - **Test sets are small and partly invented.** 28 and 32 Reels, and the 32 look hand-written.
 - **The held-out set is no longer fully held out.** Several models were compared on it, so the winner's score is slightly flattering.
 - **"Many small checks beat one model reading everything" is not proven head to head.** `context.md` says so, but the direct comparison script (`bench_mono.py`) was written and never run.
-- **In the latest full live eval, 2 of 6 known ties were found, using the old search.** The Logan Paul tie was found but blocked, and the other three misses coincided with Wikidata errors. Say this alongside the earlier 4 of 6.
+- **In the last full run with the old search, 2 of 6 known ties were found.** The Logan Paul tie was found but blocked, and the other three misses coincided with Wikidata errors. Say this alongside the earlier 4 of 6.
 - **There are no users yet.** Whether people want a live badge at all is an open question.
 
 ---
@@ -402,8 +480,15 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-24
+- Integrated OpenRouter for either role (D32). Passed 67 pipeline tests, 16 server tests with in-memory HTTP, and 11 Android script tests. Checked both launch scripts with Bash. Simulated a full lookup with separate model IDs. No live key or device test.
+- Added independent role settings (D30) and recorded the deferred retrieval design (D31). All 62 pipeline tests passed. All 15 server tests passed with in-memory HTTP transport because the sandbox denied port binding. No live provider calls or device tests. See `mvp/server/tests/test_server.py` and `tests/test_option_c.py` in the pipeline.
+- Added `Ctrl+F` (`find`) and automatic IDF-ranked paragraph excerpting to `verifier.fetch_url` while keeping the page intro and a 2,000-char cap (cached full-page per URL, zero extra HTTP calls). Fixes top-of-page truncation without exceeding Groq's 8K TPM cap. All 4 offline suites passed (61 pipeline, 11 server, 30 Android core + 11 script, 44 Mac). Live end-to-end hit Groq's 100/day `120b` limit; replaying the 2 saved Smoke Test v2 drafts through the `20b` Verifier flipped `@paulsaladinomd` to approved (`1.7s`) while `@drmarkhyman` stayed rejected because the model searched `"co-founder"` instead of `"Function Health"` (confirmed both `find="Function Health"` and auto-focus surface `2021`, `co-founded Function Health`, and `chief medical officer` on Wikipedia in ~1.9K chars) (D29).
+- Rewired registries directly as the Researcher's optional `lookup_registry` tool (deleted upfront `choose_registries`), switched Exa auth to `Authorization: Bearer`, trimmed `fetch_url` to max 2 fetches / 2,000 chars with `<nav>`/`<header>`/`<footer>`/`<aside>` stripped, and added Gemini -> Groq `20b` failover with URL fetch caching to `verifier.py` (D29).
+- Clean slate on `pra-56/verifier-fetch-url`: wired `mvp/server/app.py` to Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback), rewrote `wording-rules.md` without vague templates or regex word banlists, and deleted legacy Stage 1/2 code, dead probes, and old eval scripts/logs while keeping `pra55-reels.json` and this log (D29).
+- Compared both providers on 28 fixtures with Exa (PRA-44, section 5). Keep Gemini first pending more evidence.
+- Tested Flash-Lite and Groq separately with Exa (D28, section 5). Both passed validation, but only Groq named the testing company and budgeting app.
 - Work was paused and written up for another agent to continue: see **Where work stopped** in [`context.md`](context.md).
-- Gemini lookups use 3.5 Flash-Lite instead of Helium, which the owner ruled out as too expensive (D27). The cost is a smaller model that we have not tested yet.
+- Gemini lookups use 3.5 Flash-Lite instead of Helium, which the owner ruled out as too expensive (D27). The smaller model missed the more specific ties in both sample lookups (section 5).
 
 ### 2026-12-23
 - The Mac app now says when lookups cannot work, and why one failed (D26). A 30-Reel run was wasted because it did not. The cost is one small request to each model service at launch.

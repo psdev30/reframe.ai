@@ -1,52 +1,101 @@
-# Reframe Stage 2 Local HTTP Bridge (`mvp/server`)
+# Reframe Local HTTP Bridge (`mvp/server`)
 
-Pure-stdlib (`http.server.ThreadingHTTPServer`) + `pydantic` bridge wrapping `spikes/claim-first-pipeline/` for the Thin Android MVP (Subthread #7). Requires no extra pip packages.
+Pure-stdlib (`http.server.ThreadingHTTPServer`) + `pydantic` bridge running the Option C researcher and accuracy-only Verifier Agent from `spikes/claim-first-pipeline/`. Requires no extra pip packages.
 
 ## Quick Start
 
 ```bash
-# Mock mode (instant deterministic L3/L2/L1/L0 fixtures, zero network/LLM keys)
-python3 mvp/server/app.py --mode mock --allow-dev-stage1
+# Mock mode (deterministic L3/L2/L1/L0 fixtures, zero network/LLM keys)
+python3 mvp/server/app.py --mode mock
 
-# Offline mode (Stage 0 fast-path + free official registries, no LLM key needed)
-python3 mvp/server/app.py --mode offline --no-cache
+# Offline mode (silent L0 when API keys are missing)
+python3 mvp/server/app.py --mode offline
 
-# Live mode (default). Needs EXA_API_KEY, and GEMINI_API_KEY or GROQ_API_KEY.
+# Live mode (default). Needs Exa and credentials for the selected roles.
 python3 mvp/server/app.py --mode live
 ```
 
 ## Connecting from Android
 
 - **Android Emulator:** bind default `--host 127.0.0.1 --port 8765` and point the app to `http://10.0.2.2:8765`.
-- **USB Phone (recommended for physical devices):**
-  ```bash
-  adb reverse tcp:8765 tcp:8765
-  ```
-  Keep `--host 127.0.0.1 --port 8765` and point the app to `http://127.0.0.1:8765`.
-- **LAN Wi-Fi:** start with `--host 0.0.0.0 --port 8765` and point the app to `http://<your-computer-lan-ip>:8765` on the same Wi-Fi network.
+- **USB Phone:** run `adb reverse tcp:8765 tcp:8765`, keep `--host 127.0.0.1 --port 8765`, and point the app to `http://127.0.0.1:8765`.
+- **LAN Wi-Fi:** start with `--host 0.0.0.0 --port 8765` and point the app to `http://<your-computer-lan-ip>:8765`.
 
 ## Endpoints
 
-- `GET /v1/services`: whether each model service with a key can be reached from this network, such as `{"gemini": "reachable", "groq": "network_refused"}`. Other values are `key_refused` and `no_answer`. It lists models, which uses no allowance. Empty unless the server runs live. `reachable` does not prove that a lookup will work, because a service can list its models without credits.
-- `GET /health` — returns `{"ok": true, "mode", "llm_provider", "allow_dev_stage1"}`.
+- `GET /health` — returns `{"ok": true, "mode", "llm_provider"}`.
+- `GET /v1/services` — checks whether each model service with a key is reachable (no allowance used; empty unless `--mode live`).
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
-  - Rejects HTTP `400 {"error": "raw_transcript_forbidden"}` if payload contains `cc_chunks`, `raw_cc`, `transcript`, or `caption_line_1`.
-  - Runs a fail-closed wording gate (`validator.validate_verdict`) and downgrades any invalid verdict to `L0` while preserving `validation_errors` for diagnostics.
-  - Does not wait when a free allowance runs out. It returns a silent `L0` with a `stage2_error`, and the app shows nothing. The server prints `lookup failed: QuotaError` (models) or `SearchError` (Exa).
-  - Logs only method, path, status, and latency — never handles, queries, or watch history.
-- `POST /v1/dev/triage` — dev-only endpoint accepting `ReelCaptureInput` and returning `Stage1TriageOutput`. Returns `403 {"error": "dev_stage1_disabled"}` unless `--allow-dev-stage1` is passed.
+  - Rejects HTTP `400 {"error": "raw_transcript_forbidden"}` if the payload contains `cc_chunks`, `raw_cc`, `transcript`, or `caption_line_1`.
+  - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research → accuracy-only Verifier Agent with `fetch_url` (Exa fallback only on bot-blocks/timeouts/PDFs, never on 404/410).
+  - Fails closed to `L0` on verifier rejection or service error (`stage2_error:<Type>`), never waiting out rate limits while someone is scrolling.
+  - Logs only method, path, status, latency, and exception type — never handles, queries, or watch history.
 
 ## CLI Flags
 
 - `--host` (default `127.0.0.1`)
 - `--port` (default `8765`)
 - `--mode live|offline|mock` (default `live`)
-- `--llm-provider gemini|groq` (default `gemini`): the model to try first. The other is the backup.
-- `--no-cache` — disable Stage 2 registry disk cache
-- `--allow-dev-stage1` — enable `POST /v1/dev/triage`
+- `--llm-provider gemini|groq|openrouter` (default `gemini`): shared default when a role has no provider override.
+- `--no-cache` — disable registry disk cache.
+
+## Choosing models
+
+The server and `option_c.py` accept the same four role settings. A flag overrides the corresponding environment variable. Restart the server after changing the environment.
+
+| Flag | Environment variable |
+|---|---|
+| `--research-provider` | `REFRAME_RESEARCH_PROVIDER` |
+| `--research-model` | `REFRAME_RESEARCH_MODEL` |
+| `--verifier-provider` | `REFRAME_VERIFIER_PROVIDER` |
+| `--verifier-model` | `REFRAME_VERIFIER_MODEL` |
+
+For example, keep Gemini for research and choose Groq's 120B model for verification.
+
+```bash
+python3 mvp/server/app.py --research-provider gemini \
+  --verifier-provider groq --verifier-model openai/gpt-oss-120b
+```
+
+Each role defaults to Gemini 3.5 Flash-Lite. When using Groq, the default is GPT-OSS-120B for research and GPT-OSS-20B for verification. A model ID applies only to the primary provider. Set the matching provider when overriding a model. The server can retry with Gemini or Groq using their own defaults. Pass `--no-backup` to keep a comparison on the selected models. The standalone evaluation CLI disables failover unless given `--allow-backup`.
+
+The legacy `/health` field `llm_provider` reports the shared default. The startup line shows the primary providers for both roles.
+
+## OpenRouter
+
+Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
+
+Choose a [tool-capable model](https://openrouter.ai/models) for each role using OpenRouter. Set the following in the same environment, replacing the placeholders with exact catalog IDs. Use only one pair to move a single role and keep the other role's existing provider and key.
+
+```bash
+export REFRAME_RESEARCH_PROVIDER=openrouter
+export REFRAME_RESEARCH_MODEL="vendor/research-model"
+export REFRAME_VERIFIER_PROVIDER=openrouter
+export REFRAME_VERIFIER_MODEL="vendor/verification-model"
+```
+
+Restart the lookup server after any change. OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
 ## Tests
 
 ```bash
 python3 -m unittest discover -s mvp/server/tests -v
 ```
+
+## Model aliases and offline comparisons
+
+With the matching role provider set to `openrouter`, use an exact ID or an alias from the [catalog](../../spikes/claim-first-pipeline/model_catalog.py). The six aliases are `@qwen`, `@luna`, `@haiku`, `@mistral`, `@glm` and `@deepseek`. Set the provider and model together. Changing the role provider on the command line discards a different provider's environment model. Set `REFRAME_ALLOW_BACKUP=false` before starting either launcher to disable server failover. The evaluation CLI still requires explicit `--allow-backup` to enable it.
+
+Run these offline from the repo root. The price command uses total tokens across all turns in one verification.
+
+```bash
+cd spikes/claim-first-pipeline
+python3 compare_verifiers.py --input-tokens 10000 --output-tokens 500
+python3 compare_verifiers.py --replay saved.json
+```
+
+For replay, supply a JSON object with an `alias` and a `cases` object keyed by every URL in [verifier_cases.json](../../spikes/claim-first-pipeline/verifier_cases.json). Each entry has total recorded latency in `ms` and ordered `turns`. A turn includes the assistant `message` in OpenAI format and optional `usage` with `prompt_tokens`, `completion_tokens` and USD `cost`. Use `{"error":true}` for a failed turn and `retries` for a list of usage objects from prior attempts, including `{}` for missing reports. Keep only synthetic data.
+
+The replay runs the verifier tool loop with saved pages only. Rows give expected support, status and elapsed milliseconds. Precision and recall use approvals and rejections only. Review errors and invalid decisions separately. Median and nearest-rank p95 include failures. Incomplete totals are null, with reported subtotals and missing counts alongside.
+
+Only `--live-verifier` with a single alias requests inference in this script. It can spend credits and requires prior approval. It disables backup routes and uses the same synthetic pages. The gateway can still choose different underlying hosts. Check current rates and endpoint availability before any approved run.

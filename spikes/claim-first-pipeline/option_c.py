@@ -1,0 +1,550 @@
+"""Reframe Option C pipeline: Researcher (web + optional registry tools) + Verifier Agent.
+
+Flow:
+1. Researcher calls `web_search` (up to 3) and optional `lookup_registry` (up to 3)
+   in any order, then drafts a specific badge, 1-sentence takeaway, and cited URLs.
+2. Accuracy-only Verifier Agent opens cited URLs (at most 2, Exa fallback only on
+   bot-block/5xx/timeout/PDF, never 404/410) and approves or rejects. Failures stay silent.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, get_args
+from urllib.parse import urlsplit
+
+import llm
+from model_catalog import CATALOG
+import registries
+import research
+import verifier
+import web_search
+from schemas import (
+    MANUAL_TAP_EMPTY_TAKEAWAY,
+    Receipt,
+    Stage1TriageOutput,
+    Stage2Verdict,
+    TieCategory,
+)
+
+VALID_REGISTRY_SOURCES: frozenset[str] = frozenset(
+    {"wikidata", "senate_lda", "fara", "openfec", "cms_open_payments"}
+)
+
+OPTION_C_SYSTEM_PROMPT = (
+    "You are Reframe's researcher. A creator is making a claim in a short video.\n"
+    "Find any documented tie of theirs that genuinely matters to that claim: a company they "
+    "founded, own, work for or are paid by, or a relevant political, donor, or lobbying role.\n"
+    "You have web_search (up to 3 searches) and optional lookup_registry (up to 3 lookups). "
+    "Skip registries when web search is enough. Do not rely on memory for company names or roles.\n"
+    "Check that every source is about this creator, not a namesake or co-host.\n"
+    "If there is no relevant, well-documented tie — or if the only tie found is unrelated to the claim — "
+    "call submit_finding with level=0, badge=null, receipts=[].\n"
+    "Otherwise call submit_finding with:\n"
+    "- level (1=single verified event, 2=institutional/lobbying/donor/pharma tie, 3=explicit ownership/role)\n"
+    "- organization (the entity tied to the creator)\n"
+    "- badge: The short badge (2 to 4 words) must be accurate on its own: name the specific org or payer, "
+    "make the direction of the tie clear, and mark past roles or deals as former or dated.\n"
+    "- takeaway (1 short plain sentence stating only documented facts, dates, and amounts; no motive or effect claims)\n"
+    "- tie_category, gate2_relevant, identity_resolved\n"
+    "- receipts (cite real HTTPS URLs from your searches or registry results)"
+)
+
+_VALID_TIE_CATEGORIES: set[str] = set(get_args(TieCategory))
+
+
+def _elapsed_ms(start: float) -> float:
+    return round((time.perf_counter() - start) * 1000.0, 2)
+
+
+def _compact_registry_result(source: str, result: dict[str, Any]) -> dict[str, Any]:
+    """Keep registry responses small so tool results fit comfortably in model context."""
+    status = str((result or {}).get("status") or "error")
+    if status != "hit":
+        return {"source": source, "status": status}
+    data = result.get("data")
+    if source == "wikidata" and isinstance(data, dict):
+        return {
+            "source": source,
+            "status": "hit",
+            "data": {
+                "label": data.get("label"),
+                "description": data.get("description"),
+                "employers": (data.get("employers") or [])[:4],
+                "parties": (data.get("parties") or [])[:4],
+                "owners": (data.get("owners") or [])[:4],
+                "founded_orgs": (data.get("founded_orgs") or [])[:4],
+                "affiliations": (data.get("affiliations") or [])[:4],
+                "wikipedia_extract": str(data.get("wikipedia_extract") or "")[:300],
+                "url": data.get("wikipedia_url") or data.get("wikidata_url"),
+            },
+        }
+    if source in {"senate_lda", "fara"} and isinstance(data, list):
+        return {"source": source, "status": "hit", "data": data[:3]}
+    return {"source": source, "status": "hit", "data": data}
+
+
+def dispatch_registry_tool(
+    triage: Stage1TriageOutput,
+    args: dict[str, Any],
+    *,
+    use_cache: bool = True,
+) -> dict[str, Any]:
+    """Dispatch a single Researcher `lookup_registry` tool call."""
+    source = str((args or {}).get("source") or "").strip()
+    if source not in VALID_REGISTRY_SOURCES:
+        raise ValueError(f"Invalid registry source: {source or '<empty>'}")
+    name = str(args.get("name") or "").strip()
+    state = str(args.get("state") or "").strip() or None
+    employer = str(args.get("employer") or "").strip() or None
+    specialty = str(args.get("specialty") or "").strip() or None
+    target_name = name or triage.display_name
+
+    if source == "wikidata":
+        raw = registries.fetch_wikidata(triage.handle, use_cache=use_cache)
+    elif source == "senate_lda":
+        raw = registries.fetch_senate_lda([target_name])
+    elif source == "fara":
+        raw = registries.fetch_fara([target_name], use_cache=use_cache)
+    elif source == "openfec":
+        raw = registries.fetch_openfec(target_name, state, employer)
+    else:
+        raw = registries.fetch_npi_and_cms(
+            target_name,
+            state_hint=state,
+            specialty_hint=specialty,
+            use_cache=use_cache,
+        )
+    return _compact_registry_result(source, raw)
+
+
+def _build_user_prompt(triage: Stage1TriageOutput) -> str:
+    claim = triage.claim_query if triage.domain != "none" else "none in particular; the user asked who this is"
+    return (
+        f"manual_tap={triage.trigger_reason == 'manual_tap'}\n"
+        f"Creator: @{triage.handle} ({triage.display_name})\n"
+        f"Domain: {triage.domain}\n"
+        f"Claim summary: {claim}\n"
+        f"Entities: {triage.mentioned_entities}\n\n"
+        "Use web_search and (only if helpful) lookup_registry, then call submit_finding."
+    )
+
+
+def _research_with_backup(
+    triage: Stage1TriageOutput,
+    first: llm.LLMProvider,
+    model: str | None,
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    use_cache: bool = True,
+    wait_for_quota: bool = False,
+    allow_backup: bool = True,
+    registry_tool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+) -> tuple[dict[str, Any], dict[str, str], dict[str, str], str, list[str]]:
+    """Run research with `first`, retrying on backup if enabled while reusing searches and registry calls."""
+    done_searches: dict[str, list[dict[str, str]]] = {}
+    done_registries: dict[str, dict[str, Any]] = {}
+    registries_used: list[str] = []
+
+    def search(query: str) -> list[dict[str, str]]:
+        key = query.strip().lower()
+        if key not in done_searches:
+            done_searches[key] = web_search.search(query)
+        return done_searches[key]
+
+    base_reg_fn = registry_tool_fn or (
+        lambda args: dispatch_registry_tool(triage, args, use_cache=use_cache)
+    )
+
+    def lookup_registry(args: dict[str, Any]) -> dict[str, Any]:
+        key = json.dumps(args, sort_keys=True, ensure_ascii=False)
+        source = str((args or {}).get("source") or "").strip()
+        if source in VALID_REGISTRY_SOURCES and source not in registries_used:
+            registries_used.append(source)
+        if key not in done_registries:
+            done_registries[key] = base_reg_fn(args)
+        return done_registries[key]
+
+    providers = llm.provider_order(first, allow_backup)
+    error: Exception = RuntimeError("No key available for the selected research providers.")
+    for provider in providers:
+        if not llm.has_key(provider):
+            continue
+        chosen = model if provider == first else None
+
+        def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            return llm.chat_with_tools(provider, chosen, messages, tools, wait_for_quota=wait_for_quota)
+
+        try:
+            raw, pages = research.run_research(
+                ask,
+                search,
+                system_prompt,
+                user_prompt,
+                lookup_registry=lookup_registry,
+            )
+            titles = {r["url"]: r["title"] for results in done_searches.values() for r in results}
+            return raw, pages, titles, provider, registries_used
+        except (RuntimeError, OSError, ValueError, KeyError) as exc:
+            error = exc
+    raise error
+
+
+def _normalize_tie_category(raw: Any) -> TieCategory:
+    text = str(raw or "none")
+    if text in _VALID_TIE_CATEGORIES:
+        return text  # type: ignore[return-value]
+    return "none"
+
+
+def _empty_result(
+    *,
+    outcome: str,
+    registries_used: list[str],
+    timing_ms: dict[str, float],
+    identity_resolved: bool = False,
+    draft: dict[str, Any] | None = None,
+    verification_status: str | None = None,
+    verification_reason: str = "",
+    fetches: list[dict[str, Any]] | None = None,
+    model_provider: str = "",
+    verifier_provider: str = "",
+) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "outcome": outcome,
+        "shown": False,
+        "level": 0,
+        "badge": None,
+        "takeaway": "",
+        "tie_category": "none",
+        "identity_resolved": identity_resolved,
+        "verified_urls": [],
+        "titles": {},
+        "registries_used": registries_used,
+        "verification_status": verification_status,
+        "verification_reason": verification_reason,
+        "fetches": fetches or [],
+        "model_provider": model_provider,
+        "verifier_provider": verifier_provider,
+        "timing_ms": timing_ms,
+    }
+    if draft is not None:
+        out["draft"] = draft
+    return out
+
+
+def run_option_c(
+    triage: Stage1TriageOutput,
+    *,
+    research_provider: llm.LLMProvider = "gemini",
+    research_model: str | None = None,
+    verifier_provider: llm.LLMProvider = "gemini",
+    verifier_model: str | None = None,
+    wait_for_quota: bool = False,
+    use_cache: bool = False,
+    allow_backup: bool = False,
+    registry_tool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    run_research_fn: Callable[..., Any] | None = None,
+    verify_fn: Callable[..., verifier.VerificationResult] | None = None,
+) -> dict[str, Any]:
+    """Run Option C end-to-end for one Stage 1 payload."""
+    t_total = time.perf_counter()
+    timing_ms: dict[str, float] = {
+        "research_ms": 0.0,
+        "verify_ms": 0.0,
+        "total_ms": 0.0,
+    }
+
+    if not triage.should_investigate:
+        timing_ms["total_ms"] = _elapsed_ms(t_total)
+        return _empty_result(outcome="silent", registries_used=[], timing_ms=timing_ms)
+
+    user_prompt = _build_user_prompt(triage)
+    t_research = time.perf_counter()
+    if run_research_fn is not None:
+        research_out = run_research_fn(OPTION_C_SYSTEM_PROMPT, user_prompt)
+    else:
+        research_out = _research_with_backup(
+            triage,
+            research_provider,
+            research_model,
+            OPTION_C_SYSTEM_PROMPT,
+            user_prompt,
+            use_cache=use_cache,
+            wait_for_quota=wait_for_quota,
+            allow_backup=allow_backup,
+            registry_tool_fn=registry_tool_fn,
+        )
+    timing_ms["research_ms"] = _elapsed_ms(t_research)
+
+    titles: dict[str, str] = {}
+    model_provider: str = research_provider
+    registries_used: list[str] = []
+    if len(research_out) == 5:
+        draft, pages, titles, model_provider, registries_used = research_out
+    elif len(research_out) == 4:
+        draft, pages, titles, model_provider = research_out
+    else:
+        draft, pages = research_out
+
+    identity_resolved = bool(draft.get("identity_resolved", False))
+    level = int(draft.get("level") or 0)
+    if level <= 0:
+        timing_ms["total_ms"] = _elapsed_ms(t_total)
+        return _empty_result(
+            outcome="silent",
+            registries_used=registries_used,
+            timing_ms=timing_ms,
+            identity_resolved=identity_resolved,
+            draft=draft,
+            model_provider=model_provider,
+        )
+
+    badge = research.clean_badge(draft.get("badge"))
+    takeaway = str(draft.get("takeaway") or "").strip()
+    cited_urls = list(
+        dict.fromkeys(
+            str(r.get("url") or "").strip()
+            for r in (draft.get("receipts") or [])
+            if isinstance(r, dict) and str(r.get("url") or "").strip()
+        )
+    )
+    if not badge or not takeaway or not cited_urls:
+        timing_ms["total_ms"] = _elapsed_ms(t_total)
+        return _empty_result(
+            outcome="incomplete_draft",
+            registries_used=registries_used,
+            timing_ms=timing_ms,
+            identity_resolved=identity_resolved,
+            draft=draft,
+            model_provider=model_provider,
+        )
+
+    verifier_runner = verify_fn or verifier.verify_finding
+    t_verify = time.perf_counter()
+    verification = verifier_runner(
+        creator_name=triage.display_name or triage.handle,
+        handle=triage.handle,
+        badge=badge,
+        takeaway=takeaway,
+        cited_urls=cited_urls,
+        cached_pages=pages,
+        provider=verifier_provider,
+        model=verifier_model,
+        wait_for_quota=wait_for_quota,
+        allow_backup=allow_backup,
+    )
+    timing_ms["verify_ms"] = verification.verify_ms or _elapsed_ms(t_verify)
+    timing_ms["total_ms"] = _elapsed_ms(t_total)
+    used_verifier = verification.provider_used or verifier_provider
+
+    if verification.supported:
+        return {
+            "outcome": "shown",
+            "shown": True,
+            "level": max(1, min(3, level)),
+            "badge": badge,
+            "takeaway": takeaway,
+            "tie_category": _normalize_tie_category(draft.get("tie_category")),
+            "identity_resolved": identity_resolved,
+            "verified_urls": verification.verified_urls,
+            "titles": titles,
+            "registries_used": registries_used,
+            "verification_status": verification.status,
+            "verification_reason": verification.reason,
+            "fetches": verification.fetches,
+            "model_provider": model_provider,
+            "verifier_provider": used_verifier,
+            "timing_ms": timing_ms,
+        }
+
+    outcome = "verify_error" if verification.status in {"error", "invalid"} else "rejected"
+    return _empty_result(
+        outcome=outcome,
+        registries_used=registries_used,
+        timing_ms=timing_ms,
+        identity_resolved=identity_resolved,
+        draft=draft,
+        verification_status=verification.status,
+        verification_reason=verification.reason,
+        fetches=verification.fetches,
+        model_provider=model_provider,
+        verifier_provider=used_verifier,
+    )
+
+
+def run_stage2_verdict(
+    triage: Stage1TriageOutput,
+    *,
+    llm_provider: llm.LLMProvider = "gemini",
+    research_provider: llm.LLMProvider | None = None,
+    research_model: str | None = None,
+    verifier_provider: llm.LLMProvider | None = None,
+    verifier_model: str | None = None,
+    use_cache: bool = True,
+    wait_for_quota: bool = False,
+    allow_backup: bool = True,
+    run_option_c_fn: Callable[..., dict[str, Any]] | None = None,
+) -> Stage2Verdict:
+    """Run Option C and return a Stage2Verdict matching the Android/Mac contract."""
+    manual_tap = triage.trigger_reason == "manual_tap"
+    if not triage.should_investigate:
+        return Stage2Verdict(
+            level=0,
+            badge=None,
+            takeaway="",
+            receipts=[],
+            tie_category="none",
+            gate2_relevant=False,
+            identity_resolved=False,
+            timing_ms={"first_signal_ms": 0.0, "research_ms": 0.0, "verify_ms": 0.0, "total_ms": 0.0},
+            validation_errors=[],
+        )
+
+    runner = run_option_c_fn or run_option_c
+    result = runner(
+        triage,
+        research_provider=research_provider or llm_provider,
+        research_model=research_model,
+        verifier_provider=verifier_provider or llm_provider,
+        verifier_model=verifier_model,
+        use_cache=use_cache,
+        wait_for_quota=wait_for_quota,
+        allow_backup=allow_backup,
+    )
+    timing = dict(result.get("timing_ms") or {})
+    identity_resolved = bool(result.get("identity_resolved", False))
+
+    if not result.get("shown"):
+        return Stage2Verdict(
+            level=0,
+            badge=None,
+            takeaway=MANUAL_TAP_EMPTY_TAKEAWAY if manual_tap else "",
+            receipts=[],
+            tie_category="none",
+            gate2_relevant=False,
+            identity_resolved=identity_resolved,
+            timing_ms=timing,
+            validation_errors=[],
+        )
+
+    year = str(datetime.date.today().year)
+    titles = result.get("titles") or {}
+    detail = str(result.get("verification_reason") or "").strip()
+    receipts = [
+        Receipt(
+            title=str(titles.get(url) or "").strip() or (urlsplit(url).hostname or "Source"),
+            source_type="web",
+            url=url,
+            date=year,
+            detail=detail,
+        )
+        for url in (result.get("verified_urls") or [])
+    ]
+    return Stage2Verdict(
+        level=max(1, min(3, int(result.get("level") or 1))),
+        badge=result.get("badge"),
+        takeaway=str(result.get("takeaway") or ""),
+        receipts=receipts,
+        tie_category=_normalize_tie_category(result.get("tie_category")),
+        gate2_relevant=True,
+        identity_resolved=identity_resolved,
+        timing_ms=timing,
+        validation_errors=[],
+    )
+
+
+def add_role_arguments(parser: argparse.ArgumentParser, *, default_provider: str | None = None) -> None:
+    """Share the same provider and model switches between live and evaluation runs."""
+    def provider_name(value: str) -> str:
+        # argparse skips choices checks for environment-supplied defaults.
+        if value not in llm.PROVIDERS:
+            raise argparse.ArgumentTypeError("Unsupported provider. Choose " + " or ".join(llm.PROVIDERS))
+        return value
+
+    for role in ("research", "verifier"):
+        prefix = "REFRAME_" + role.upper()
+        parser.add_argument(
+            f"--{role}-provider", type=provider_name, choices=tuple(llm.PROVIDERS),
+            default=os.getenv(prefix + "_PROVIDER", "").strip() or default_provider,
+        )
+        parser.add_argument(
+            f"--{role}-model", default=None,
+            help=f"Model ID for the primary {role} provider only",
+        )
+
+
+def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = None) -> argparse.Namespace:
+    args = parser.parse_args(argv)
+    for role in ("research", "verifier"):
+        provider = getattr(args, role + "_provider") or getattr(args, "llm_provider", None)
+        model = getattr(args, role + "_model")
+        prefix = "REFRAME_" + role.upper()
+        env_provider = os.getenv(prefix + "_PROVIDER", "").strip() or "gemini"
+        if model is None and provider == env_provider:
+            model = os.getenv(prefix + "_MODEL")
+        model = (model or "").strip() or None
+        if model and model.startswith("@"):
+            if model not in CATALOG or provider != "openrouter":
+                parser.error(f"Use --{role}-provider openrouter with one of {', '.join(CATALOG)}")
+            model = CATALOG[model].model
+        setattr(args, role + "_model", model)
+        if provider == "openrouter" and not model:
+            parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
+    return args
+
+
+def _main() -> int:
+    parser = argparse.ArgumentParser(description="Run Option C + Verifier Agent.")
+    parser.add_argument("--handle", help="Instagram handle (without @)")
+    parser.add_argument("--name", help="Creator display name")
+    parser.add_argument("--domain", default="general_claim")
+    parser.add_argument("--claim", help="Short claim summary")
+    parser.add_argument("--input", type=Path, help="JSONL file of Stage1TriageOutput records")
+    add_role_arguments(parser, default_provider="gemini")
+    parser.add_argument("--allow-backup", action="store_true", help="Allow each role to retry with the other provider.")
+    args = parse_role_args(parser)
+
+    items: list[Stage1TriageOutput] = []
+    if args.input:
+        for line in args.input.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                items.append(Stage1TriageOutput(**json.loads(line)))
+    elif args.handle and args.claim:
+        items.append(
+            Stage1TriageOutput(
+                should_investigate=True,
+                trigger_reason="claim_detected",
+                trigger_time_sec=0.0,
+                handle=args.handle,
+                display_name=args.name or args.handle,
+                domain=args.domain,
+                claim_query=args.claim,
+            )
+        )
+    else:
+        parser.error("Provide either --input or both --handle and --claim.")
+
+    for triage in items:
+        result = run_option_c(
+            triage,
+            research_provider=args.research_provider,
+            research_model=args.research_model,
+            verifier_provider=args.verifier_provider,
+            verifier_model=args.verifier_model,
+            allow_backup=args.allow_backup,
+        )
+        print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main())

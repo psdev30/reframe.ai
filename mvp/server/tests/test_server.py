@@ -19,8 +19,7 @@ for _p in (str(_SERVER_DIR), str(_PIPELINE_DIR)):
 
 import app as server_app  # noqa: E402
 from mock_fixtures import MOCK_VERDICTS, lookup_mock_verdict  # noqa: E402
-from schemas import Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict  # noqa: E402
+from schemas import MANUAL_TAP_EMPTY_TAKEAWAY, Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 
 def _make_triage(**overrides: Any) -> dict[str, Any]:
@@ -88,7 +87,7 @@ class _LiveServerMixin:
 
 
 class TestMockFixtures(unittest.TestCase):
-    def test_all_mock_fixtures_pass_validator(self) -> None:
+    def test_all_mock_fixtures_have_valid_shape(self) -> None:
         expected_handles = {
             "drinkag1",
             "officialbenshapiro",
@@ -102,8 +101,6 @@ class TestMockFixtures(unittest.TestCase):
         self.assertEqual(set(MOCK_VERDICTS.keys()), expected_handles)
         for handle, verdict in MOCK_VERDICTS.items():
             with self.subTest(handle=handle):
-                errs = validate_verdict(verdict, manual_tap=False)
-                self.assertEqual(errs, [], f"{handle} failed validator: {errs}")
                 for rcpt in verdict.receipts:
                     self.assertTrue(rcpt.url.startswith("https://"))
                     self.assertTrue(rcpt.date.strip())
@@ -114,6 +111,59 @@ class TestMockFixtures(unittest.TestCase):
         first.validation_errors.append("mutated")
         second = lookup_mock_verdict(triage)
         self.assertEqual(second.validation_errors, [])
+
+
+class TestRoleConfig(unittest.TestCase):
+    def route(self, argv, env=None):
+        # Exercise the full server configuration path without binding a port.
+        with patch.dict("os.environ", env or {}, clear=True), \
+             patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg), \
+             patch("option_c.run_option_c", return_value={"shown": False}) as runner:
+            cfg = server_app.create_server(**vars(server_app.parse_args(argv)))
+            server_app._investigate(Stage1TriageOutput(**_make_triage()), cfg)
+            runner.assert_called_once()
+            return runner.call_args.kwargs
+
+    def test_shared_default_and_legacy_flag(self):
+        for args, provider in [([], "gemini"), (["--llm-provider", "groq"], "groq")]:
+            result = self.route(args)
+            self.assertEqual(result["research_provider"], provider)
+            self.assertEqual(result["verifier_provider"], provider)
+            self.assertTrue(result["allow_backup"])
+
+    def test_independent_overrides_and_no_backup(self):
+        result = self.route([
+            "--research-provider", "groq", "--research-model", "research-id",
+            "--verifier-model", "verify-id", "--no-backup",
+        ])
+        self.assertEqual(result["research_provider"], "groq")
+        self.assertEqual(result["research_model"], "research-id")
+        self.assertEqual(result["verifier_provider"], "gemini")
+        self.assertEqual(result["verifier_model"], "verify-id")
+        self.assertFalse(result["allow_backup"])
+
+    def test_role_flags_override_environment(self):
+        result = self.route(["--verifier-model", "override"], {
+            "REFRAME_VERIFIER_PROVIDER": "groq", "REFRAME_VERIFIER_MODEL": "old",
+        })
+        self.assertEqual(result["research_provider"], "gemini")
+        self.assertIsNone(result["research_model"])
+        self.assertEqual(result["verifier_provider"], "groq")
+        self.assertEqual(result["verifier_model"], "override")
+
+    def test_openrouter_can_run_either_role_with_explicit_model(self):
+        for role in ("research", "verifier"):
+            flags = [f"--{role}-provider", "openrouter"]
+            result = self.route(flags + [f"--{role}-model", "vendor/model"])
+            self.assertEqual(result[role + "_provider"], "openrouter")
+            self.assertEqual(result[role + "_model"], "vendor/model")
+            with patch("sys.stderr"), self.assertRaises(SystemExit):
+                server_app.parse_args(flags)
+
+    def test_invalid_environment_provider_rejected(self):
+        with patch.dict("os.environ", {"REFRAME_RESEARCH_PROVIDER": "unknown"}), \
+             patch("sys.stderr"), self.assertRaises(SystemExit):
+            server_app.parse_args([])
 
 
 class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
@@ -131,11 +181,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
             check.assert_not_called()
 
     def test_health_endpoint(self) -> None:
-        _, port = self.start_server(
-            mode="mock",
-            llm_provider="gemini",
-            allow_dev_stage1=True,
-        )
+        _, port = self.start_server(mode="mock", llm_provider="gemini")
         status, data = self.request_json(port, "GET", "/health")
         self.assertEqual(status, 200)
         self.assertEqual(
@@ -144,7 +190,6 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 "ok": True,
                 "mode": "mock",
                 "llm_provider": "gemini",
-                "allow_dev_stage1": True,
             },
         )
 
@@ -179,7 +224,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 "loganpaul_l3",
                 _make_triage(handle="loganpaul", display_name="Logan Paul", domain="product_promo"),
                 3,
-                "Co-founder tie",
+                "Prime Hydration co-founder",
                 "ownership_equity",
                 True,
             ),
@@ -211,7 +256,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                     domain="health_pharma",
                 ),
                 2,
-                "Pharma payments",
+                "Paid by Novo Nordisk",
                 "medical_pharma",
                 True,
             ),
@@ -239,12 +284,10 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 self.assertEqual(verdict.tie_category, exp_cat)
                 self.assertEqual(verdict.gate2_relevant, exp_rel)
                 self.assertEqual(verdict.validation_errors, [])
-                self.assertEqual(validate_verdict(verdict), [])
 
     def test_mock_mode_l0_cases(self) -> None:
         _, port = self.start_server(mode="mock")
 
-        # Banter / should_investigate=False
         status, data = self.request_json(
             port,
             "POST",
@@ -266,7 +309,6 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(data["receipts"], [])
         self.assertFalse(data["gate2_relevant"])
 
-        # Non-health claim on drdrewpinsky -> L0
         status, data = self.request_json(
             port,
             "POST",
@@ -280,25 +322,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["level"], 0)
         self.assertIsNone(data["badge"])
-        self.assertEqual(data["takeaway"], "")
-        self.assertEqual(data["receipts"], [])
 
-        # Non-politics claim on rudolph2mason -> L0
-        status, data = self.request_json(
-            port,
-            "POST",
-            "/v1/investigate",
-            _make_triage(
-                handle="rudolph2mason",
-                display_name="Mason Rudolph",
-                domain="sports_entertainment",
-            ),
-        )
-        self.assertEqual(status, 200)
-        self.assertEqual(data["level"], 0)
-        self.assertIsNone(data["badge"])
-
-        # Manual tap on small_bakery_mom -> exact disclaimer
         status, data = self.request_json(
             port,
             "POST",
@@ -319,36 +343,81 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(data["receipts"], [])
         self.assertEqual(data["validation_errors"], [])
 
-    def test_offline_mode_stage0_fast_paths(self) -> None:
+    def test_offline_mode_returns_clean_l0(self) -> None:
         _, port = self.start_server(mode="offline", no_cache=True)
 
-        for reason, is_ad, brand, expected_phrase in (
-            ("ig_ad", True, "AG1", "Disclosed paid ad from AG1 in this post."),
-            ("in_post_disclosure", False, "Acme", "Disclosed paid partnership with Acme in this post."),
-        ):
-            with self.subTest(trigger_reason=reason):
-                status, data = self.request_json(
-                    port,
-                    "POST",
-                    "/v1/investigate",
-                    _make_triage(
-                        handle="creator_example",
-                        display_name="Creator",
-                        trigger_reason=reason,
-                        trigger_time_sec=0.0,
-                        is_ad=is_ad,
-                        in_post_brand=brand,
-                        domain="product_promo",
-                        claim_query="disclosed ad",
-                        mentioned_entities=[brand],
-                    ),
+        status, data = self.request_json(port, "POST", "/v1/investigate", _make_triage())
+        self.assertEqual(status, 200)
+        self.assertEqual(data["level"], 0)
+        self.assertIsNone(data["badge"])
+        self.assertEqual(data["takeaway"], "")
+        self.assertEqual(data["validation_errors"], [])
+
+        status, data = self.request_json(
+            port,
+            "POST",
+            "/v1/investigate",
+            _make_triage(trigger_reason="manual_tap"),
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(data["level"], 0)
+        self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
+        self.assertEqual(data["validation_errors"], [])
+
+    def test_live_mode_uses_option_c_and_handles_errors_safely(self) -> None:
+        _, port = self.start_server(mode="live", no_cache=True, llm_provider="gemini")
+
+        approved = Stage2Verdict(
+            level=3,
+            badge="Clean energy funder",
+            takeaway="Example Org funded clean energy research in 2025.",
+            receipts=[
+                Receipt(
+                    title="Example Org",
+                    source_type="web",
+                    url="https://example.org/report",
+                    date="2025",
+                    detail="Verified on page.",
                 )
-                self.assertEqual(status, 200)
-                self.assertEqual(data["level"], 3)
-                self.assertEqual(data["badge"], "Paid promo")
-                self.assertEqual(data["tie_category"], "in_post_ad")
-                self.assertEqual(data["takeaway"], expected_phrase)
-                self.assertEqual(data["validation_errors"], [])
+            ],
+            tie_category="ownership_equity",
+            gate2_relevant=True,
+            identity_resolved=True,
+            validation_errors=[],
+        )
+
+        with patch.object(server_app, "run_stage2_verdict", return_value=approved) as mock_run:
+            status, data = self.request_json(port, "POST", "/v1/investigate", _make_triage())
+            self.assertEqual(status, 200)
+            mock_run.assert_called_once()
+            self.assertEqual(data["level"], 3)
+            self.assertEqual(data["badge"], "Clean energy funder")
+            self.assertEqual(data["validation_errors"], [])
+
+        # A failed lookup logs only exception type, never the creator handle.
+        with patch.object(server_app, "run_stage2_verdict", side_effect=RuntimeError("boom @secretcreator")), \
+                patch("builtins.print") as log:
+            status, data = self.request_json(port, "POST", "/v1/investigate", _make_triage(handle="secretcreator"))
+        self.assertEqual(status, 200)
+        self.assertEqual(data["level"], 0)
+        self.assertIsNone(data["badge"])
+        self.assertEqual(data["validation_errors"], ["stage2_error:RuntimeError"])
+        logged = " ".join(str(call.args[0]) for call in log.call_args_list)
+        self.assertIn("lookup failed: RuntimeError", logged)
+        self.assertNotIn("secretcreator", logged)
+
+        # Manual tap failure still preserves the disclaimer with stage2_error marker.
+        with patch.object(server_app, "run_stage2_verdict", side_effect=RuntimeError("boom")):
+            status, data = self.request_json(
+                port,
+                "POST",
+                "/v1/investigate",
+                _make_triage(trigger_reason="manual_tap"),
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(data["level"], 0)
+            self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
+            self.assertEqual(data["validation_errors"], ["stage2_error:RuntimeError"])
 
     def test_privacy_guard_rejects_forbidden_keys(self) -> None:
         _, port = self.start_server(mode="mock")
@@ -360,7 +429,6 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 self.assertEqual(status, 400)
                 self.assertEqual(data.get("error"), "raw_transcript_forbidden")
 
-        # Nested occurrence should also be rejected.
         nested_payload = _make_triage(extra={"transcript": "hidden"})
         status, data = self.request_json(port, "POST", "/v1/investigate", nested_payload)
         self.assertEqual(status, 400)
@@ -369,23 +437,19 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
     def test_request_validation_and_size_limit(self) -> None:
         _, port = self.start_server(mode="mock")
 
-        # Body > 64 KB
         oversized = b" " * (server_app.MAX_BODY_BYTES + 1)
         status, data = self.request_json(port, "POST", "/v1/investigate", oversized)
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "payload_too_large")
 
-        # Invalid JSON
         status, data = self.request_json(port, "POST", "/v1/investigate", b"{not json")
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "invalid_json")
 
-        # Non-object JSON
         status, data = self.request_json(port, "POST", "/v1/investigate", b"[1, 2, 3]")
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "json_object_required")
 
-        # Missing Content-Length header
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
         try:
             conn.putrequest("POST", "/v1/investigate")
@@ -398,7 +462,6 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         finally:
             conn.close()
 
-        # Invalid Content-Length header
         status, data = self.request_json(
             port,
             "POST",
@@ -409,141 +472,24 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "invalid_content_length")
 
-        # Schema validation error
         status, data = self.request_json(port, "POST", "/v1/investigate", {"handle": "x"})
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "invalid_payload")
 
-    def test_fail_closed_wording_gate_and_exception_fallback(self) -> None:
-        _, port = self.start_server(mode="live", no_cache=True)
 
-        bad_verdict = Stage2Verdict(
-            level=3,
-            badge="Pharma shill",
-            takeaway="Known shill pushing an agenda in 2025.",
-            receipts=[
-                Receipt(
-                    title="Example",
-                    source_type="wikidata",
-                    url="https://en.wikipedia.org/wiki/Example",
-                    date="2025",
-                    detail="Detail",
-                )
-            ],
-            tie_category="medical_pharma",
-            gate2_relevant=True,
-            identity_resolved=True,
-            validation_errors=["receipt[0].hallucinated_url:https://en.wikipedia.org/wiki/Example"],
-        )
-
-        with patch.object(server_app, "run_stage2_with_meta", return_value=(bad_verdict, {})):
-            # Normal claim trigger -> empty takeaway
-            status, data = self.request_json(port, "POST", "/v1/investigate", _make_triage())
-            self.assertEqual(status, 200)
-            self.assertEqual(data["level"], 0)
-            self.assertIsNone(data["badge"])
-            self.assertEqual(data["receipts"], [])
-            self.assertEqual(data["takeaway"], "")
-            self.assertFalse(data["gate2_relevant"])
-            self.assertIn(
-                "receipt[0].hallucinated_url:https://en.wikipedia.org/wiki/Example",
-                data["validation_errors"],
-            )
-            self.assertIn("banned_phrase:badge:shill", data["validation_errors"])
-            self.assertIn("banned_phrase:takeaway:shill", data["validation_errors"])
-
-            # Manual tap -> exact MANUAL_TAP_EMPTY_TAKEAWAY
-            status, data = self.request_json(
-                port,
-                "POST",
-                "/v1/investigate",
-                _make_triage(trigger_reason="manual_tap"),
-            )
-            self.assertEqual(status, 200)
-            self.assertEqual(data["level"], 0)
-            self.assertIsNone(data["badge"])
-            self.assertEqual(data["receipts"], [])
-            self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
-            self.assertIn("banned_phrase:badge:shill", data["validation_errors"])
-
-        # A failed lookup says why in the server log, without who was looked up.
-        with patch.object(server_app, "run_stage2_with_meta", side_effect=RuntimeError("boom @secretcreator")), \
-                patch("builtins.print") as log:
-            self.request_json(port, "POST", "/v1/investigate", _make_triage(handle="secretcreator"))
-        logged = " ".join(str(call.args[0]) for call in log.call_args_list)
-        self.assertIn("lookup failed: RuntimeError", logged)
-        self.assertNotIn("secretcreator", logged)
-
-        # Unexpected runtime exception degrades to safe L0 (no HTTP 500)
-        with patch.object(server_app, "run_stage2_with_meta", side_effect=RuntimeError("boom")):
-            status, data = self.request_json(port, "POST", "/v1/investigate", _make_triage())
-            self.assertEqual(status, 200)
-            self.assertEqual(data["level"], 0)
-            self.assertIsNone(data["badge"])
-            self.assertEqual(data["receipts"], [])
-            self.assertEqual(data["validation_errors"], ["stage2_error:RuntimeError"])
-
-    def test_dev_triage_disabled_by_default(self) -> None:
-        _, port = self.start_server(mode="offline", allow_dev_stage1=False)
-        status, data = self.request_json(
-            port,
-            "POST",
-            "/v1/dev/triage",
-            {
-                "reel_id": "r1",
-                "handle": "drinkag1",
-                "display_name": "AG1",
-                "is_ad": True,
-            },
-        )
-        self.assertEqual(status, 403)
-        self.assertEqual(data.get("error"), "dev_stage1_disabled")
-
-    def test_dev_triage_enabled_offline_and_live_mocked(self) -> None:
-        # Offline mode uses heuristic Stage 1
-        _, offline_port = self.start_server(mode="offline", allow_dev_stage1=True)
-        status, data = self.request_json(
-            offline_port,
-            "POST",
-            "/v1/dev/triage",
-            {
-                "reel_id": "r1",
-                "handle": "@drinkag1",
-                "display_name": "AG1",
-                "is_ad": True,
-                "caption_line_1": "Daily nutrition in one scoop",
-                "cc_chunks": [],
-            },
-        )
-        self.assertEqual(status, 200)
-        triage = Stage1TriageOutput.model_validate(data)
-        self.assertFalse(triage.should_investigate)
-        self.assertEqual(triage.trigger_reason, "ig_ad")
-        self.assertEqual(triage.handle, "drinkag1")
-
-        # Live mode invokes run_stage1(reel, mode="llm", llm_provider=...)
-        _, live_port = self.start_server(mode="live", llm_provider="groq", allow_dev_stage1=True)
-        fake_triage = Stage1TriageOutput.model_validate(
-            _make_triage(handle="drdrewpinsky", display_name="Dr. Drew", domain="health_pharma")
-        )
-        with patch.object(server_app, "run_stage1", return_value=fake_triage) as mock_run:
-            status, data = self.request_json(
-                live_port,
-                "POST",
-                "/v1/dev/triage",
-                {
-                    "reel_id": "r2",
-                    "handle": "drdrewpinsky",
-                    "display_name": "Dr. Drew",
-                    "caption_line_1": "GLP-1 weight loss drugs explained",
-                    "cc_chunks": [{"t_sec": 0.9, "text": "Here is what you need to know about Ozempic"}],
-                },
-            )
-            self.assertEqual(status, 200)
-            mock_run.assert_called_once()
-            self.assertEqual(mock_run.call_args.kwargs["mode"], "llm")
-            self.assertEqual(mock_run.call_args.kwargs["llm_provider"], "groq")
-            self.assertEqual(Stage1TriageOutput.model_validate(data).domain, "health_pharma")
+class CatalogTests(unittest.TestCase):
+    def test_environment(self):
+        with patch.dict("os.environ", {
+            "REFRAME_VERIFIER_PROVIDER": "openrouter",
+            "REFRAME_VERIFIER_MODEL": "@qwen",
+            "REFRAME_ALLOW_BACKUP": "0",
+        }, clear=True):
+            args = server_app.parse_args([])
+            self.assertEqual(args.verifier_model, "qwen/qwen3.5-flash-02-23")
+            self.assertFalse(args.allow_backup)
+            self.assertIsNone(server_app.parse_args(["--verifier-provider", "groq"]).verifier_model)
+            with self.assertRaises(SystemExit):
+                server_app.parse_args(["--verifier-model", "@typo"])
 
 
 if __name__ == "__main__":

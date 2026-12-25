@@ -8,9 +8,20 @@ Privacy boundary:
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, Field
+
+MANUAL_TAP_EMPTY_TAKEAWAY = (
+    "Nothing documented found in public records. This does not mean no ties exist."
+)
+
+
+def normalize_handle(handle: str) -> str:
+    """Strip whitespace, leading '@', and Instagram collab suffixes."""
+    first = re.split(r"[\s\u00a0]+and[\s\u00a0]+", (handle or "").strip(), maxsplit=1, flags=re.IGNORECASE)[0]
+    return first.lstrip("@").strip()
 
 DomainType = Literal[
     "health_pharma",
