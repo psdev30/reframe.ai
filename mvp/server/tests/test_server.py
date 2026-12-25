@@ -477,5 +477,20 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(data.get("error"), "invalid_payload")
 
 
+class CatalogTests(unittest.TestCase):
+    def test_environment(self):
+        with patch.dict("os.environ", {
+            "REFRAME_VERIFIER_PROVIDER": "openrouter",
+            "REFRAME_VERIFIER_MODEL": "@qwen",
+            "REFRAME_ALLOW_BACKUP": "0",
+        }, clear=True):
+            args = server_app.parse_args([])
+            self.assertEqual(args.verifier_model, "qwen/qwen3.5-flash-02-23")
+            self.assertFalse(args.allow_backup)
+            self.assertIsNone(server_app.parse_args(["--verifier-provider", "groq"]).verifier_model)
+            with self.assertRaises(SystemExit):
+                server_app.parse_args(["--verifier-model", "@typo"])
+
+
 if __name__ == "__main__":
     unittest.main()

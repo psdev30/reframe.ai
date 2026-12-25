@@ -173,6 +173,7 @@ def post_json_with_retry(
     timeout: float = 25.0,
     label: str = "LLM",
     wait_for_quota: bool = True,
+    usage: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """POST JSON with bounded retry/backoff on HTTP 429/503 (respects Retry-After).
 
@@ -196,11 +197,24 @@ def post_json_with_retry(
             headers=merged_headers,
             method="POST",
         )
+        # Keep an empty entry for attempts without reported usage, including timeouts.
+        if usage is not None:
+            usage.append({})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                result = json.loads(resp.read().decode("utf-8"))
+                if usage is not None and isinstance(result.get("usage"), dict):
+                    usage[-1] = result["usage"]
+                return result
         except urllib.error.HTTPError as exc:
             answer = exc.read().decode("utf-8", errors="replace")
+            if usage is not None:
+                try:
+                    reported = json.loads(answer).get("usage")
+                    if isinstance(reported, dict):
+                        usage[-1] = reported
+                except (ValueError, AttributeError):
+                    pass
             detail = answer[:350]
             last_exc = _error_type(exc.code, answer)(f"{label} HTTP {exc.code}: {detail}")
             if not asked_again and _is_unreadable_reply(exc.code, answer):
@@ -274,6 +288,8 @@ def chat_with_tools(
     messages: list[dict[str, Any]],
     tools: list[dict[str, Any]],
     wait_for_quota: bool = True,
+    usage: list[dict[str, Any]] | None = None,
+    isolate_route: bool = False,
 ) -> dict[str, Any]:
     """Send one turn of a conversation and return the model's message.
 
@@ -290,6 +306,8 @@ def chat_with_tools(
             raise RuntimeError("Missing OpenRouter key")
         endpoint = OPENROUTER_BASE + "/chat/completions"
         payload["max_tokens"] = 2048
+        if isolate_route:
+            payload["provider"] = {"allow_fallbacks": False, "require_parameters": True}
     else:
         endpoint = GROQ_CHAT_URL if provider == "groq" else GEMINI_CHAT_URL
         payload.update(reasoning_effort="low", max_completion_tokens=2048)
@@ -303,6 +321,7 @@ def chat_with_tools(
         timeout=12.0,
         label=f"{provider} ({chosen_model})",
         wait_for_quota=wait_for_quota,
+        **({"usage": usage} if usage is not None else {}),
     )
     return raw["choices"][0]["message"]
 

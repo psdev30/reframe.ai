@@ -14,6 +14,7 @@ Privacy boundary:
 from __future__ import annotations
 
 import argparse
+import os
 from dataclasses import dataclass
 import json
 import sys
@@ -320,7 +321,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     add_role_arguments(parser)
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
-    return parse_role_args(parser, argv)
+    args = parse_role_args(parser, argv)
+    if args.allow_backup:
+        value = os.getenv("REFRAME_ALLOW_BACKUP", "true").strip().lower()
+        if value not in {"true", "false", "1", "0", "yes", "no", "on", "off"}:
+            parser.error("Set REFRAME_ALLOW_BACKUP to true or false")
+        args.allow_backup = value in {"true", "1", "yes", "on"}
+    return args
 
 
 def main(argv: list[str] | None = None) -> None:

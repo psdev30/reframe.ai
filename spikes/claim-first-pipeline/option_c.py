@@ -21,6 +21,7 @@ from typing import Any, get_args
 from urllib.parse import urlsplit
 
 import llm
+from model_catalog import CATALOG
 import registries
 import research
 import verifier
@@ -476,7 +477,7 @@ def add_role_arguments(parser: argparse.ArgumentParser, *, default_provider: str
             default=os.getenv(prefix + "_PROVIDER", "").strip() or default_provider,
         )
         parser.add_argument(
-            f"--{role}-model", default=os.getenv(prefix + "_MODEL", "").strip() or None,
+            f"--{role}-model", default=None,
             help=f"Model ID for the primary {role} provider only",
         )
 
@@ -486,7 +487,17 @@ def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = No
     for role in ("research", "verifier"):
         provider = getattr(args, role + "_provider") or getattr(args, "llm_provider", None)
         model = getattr(args, role + "_model")
-        if provider == "openrouter" and not (model or "").strip():
+        prefix = "REFRAME_" + role.upper()
+        env_provider = os.getenv(prefix + "_PROVIDER", "").strip() or "gemini"
+        if model is None and provider == env_provider:
+            model = os.getenv(prefix + "_MODEL")
+        model = (model or "").strip() or None
+        if model and model.startswith("@"):
+            if model not in CATALOG or provider != "openrouter":
+                parser.error(f"Use --{role}-provider openrouter with one of {', '.join(CATALOG)}")
+            model = CATALOG[model].model
+        setattr(args, role + "_model", model)
+        if provider == "openrouter" and not model:
             parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
     return args
 

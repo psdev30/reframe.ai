@@ -81,3 +81,21 @@ Restart the lookup server after any change. OpenRouter requires explicit model I
 ```bash
 python3 -m unittest discover -s mvp/server/tests -v
 ```
+
+## Model aliases and offline comparisons
+
+With the matching role provider set to `openrouter`, use an exact ID or an alias from the [catalog](../../spikes/claim-first-pipeline/model_catalog.py). The six aliases are `@qwen`, `@luna`, `@haiku`, `@mistral`, `@glm` and `@deepseek`. Set the provider and model together. Changing the role provider on the command line discards a different provider's environment model. Set `REFRAME_ALLOW_BACKUP=false` before starting either launcher to disable server failover. The evaluation CLI still requires explicit `--allow-backup` to enable it.
+
+Run these offline from the repo root. The price command uses total tokens across all turns in one verification.
+
+```bash
+cd spikes/claim-first-pipeline
+python3 compare_verifiers.py --input-tokens 10000 --output-tokens 500
+python3 compare_verifiers.py --replay saved.json
+```
+
+For replay, supply a JSON object with an `alias` and a `cases` object keyed by every URL in [verifier_cases.json](../../spikes/claim-first-pipeline/verifier_cases.json). Each entry has total recorded latency in `ms` and ordered `turns`. A turn includes the assistant `message` in OpenAI format and optional `usage` with `prompt_tokens`, `completion_tokens` and USD `cost`. Use `{"error":true}` for a failed turn and `retries` for a list of usage objects from prior attempts, including `{}` for missing reports. Keep only synthetic data.
+
+The replay runs the verifier tool loop with saved pages only. Rows give expected support, status and elapsed milliseconds. Precision and recall use approvals and rejections only. Review errors and invalid decisions separately. Median and nearest-rank p95 include failures. Incomplete totals are null, with reported subtotals and missing counts alongside.
+
+Only `--live-verifier` with a single alias requests inference in this script. It can spend credits and requires prior approval. It disables backup routes and uses the same synthetic pages. The gateway can still choose different underlying hosts. Check current rates and endpoint availability before any approved run.

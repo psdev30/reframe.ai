@@ -324,6 +324,16 @@ The server and evaluation CLI require an explicit model ID for each OpenRouter r
 
 ---
 
+### D33. Compare verifiers on saved evidence (PRA-56 / PRA-43, December 25)
+
+Keep Gemini as the default. Require explicit OpenRouter selection for [aliases](../spikes/claim-first-pipeline/model_catalog.py). When switching providers, discard the old environment model to avoid sending a vendor-specific ID to another service. Both launchers inherit the server backup setting. Separate the verifier comparison from research so search variability cannot change the evidence or add search costs.
+
+The Cloud key check succeeded. The [public catalog](https://openrouter.ai/api/v1/models) and each model's endpoint listing showed tool support for all six IDs on December 25, 2026. GLM changed from the handoff's $0.042/$0.184 to $0.075/$0.25 per million input/output tokens. At 10,000 input and 500 output tokens across turns, estimated USD per verification was DeepSeek $0.000235, Qwen $0.000780, GLM $0.000875, Luna and Haiku $0.001250 each, Mistral $0.001800. These are headline estimates. Route prices and token counts can differ.
+
+The [offline replay](../spikes/claim-first-pipeline/compare_verifiers.py) used [ten synthetic cases](../spikes/claim-first-pipeline/verifier_cases.json) and scripted replies. It recovered the injected false approval, missed claim and service error separately. All 19 simulated attempts lacked usage, so total cost stayed unknown. Actual experiment spend was $0. No inference, research or site fetches. This checks the harness only. Before choosing a model, predefine acceptable error rates and latency, expand held-out examples and repeat on actual routes with cost approval. Monitor errors alongside decision-only recall. D31 remains deferred.
+
+---
+
 ## 4. What turned out to be wrong
 
 These are usually the strongest interview material, because they show how problems were found.
