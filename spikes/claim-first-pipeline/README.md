@@ -50,3 +50,7 @@ To grade after a run, pass `--grade-run PATH` to `paired_eval.py`. The new local
 ## Recover public v2 candidates
 
 Run `python3 public_clips.py .cache/public` from this directory to restore the pinned English subtitle tracks from their public posts. It reuses matching local files and reports missing or changed IDs. Treat any drift as a new version requiring review. The manifest has IDs, handles, public URLs and hashes only. Never commit the private cache. The platform's ad flag alone cannot rule out a disclosed promotion.
+
+## Review the Shofo additions
+
+Install DuckDB in your local Python environment and use Python 3.11 or newer. With the pinned metadata from [the handoff](../../handoff.md), run `python3 review_clips.py --shofo /tmp/shofo_metadata.parquet`. This builds `.cache/v2_review.html` from the original splits and the [proposals](datasets/v2_proposals.json). The command checks the metadata digest, each post identity and both splits before rendering. Repeat with the same arguments plus `--decisions PATH` to validate an export. Keep v2 decisions separate from v1 scoring. Proposed silence means that no relevant tie has yet been established. Check before approving.

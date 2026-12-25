@@ -540,3 +540,7 @@ The [paired runner](../spikes/claim-first-pipeline/paired_eval.py) keeps researc
 ### D37. Store public candidate references separately from labels (PRA-58)
 
 Public TikTok profile embeds provided links for all 31 target handles. Of these, 28 yielded 102 English tracks meeting the initial length and platform flag checks. There was no v1 handle overlap. [Candidate references](../spikes/claim-first-pipeline/datasets/public_candidates.json) pin the source and a digest so [local recovery](../spikes/claim-first-pipeline/public_clips.py) detects drift. All cached records matched and fresh fetches for the first two matched. Future availability is uncertain. Discovery alone establishes neither a claim nor a relevant interest. Spend $0.
+
+### D38. Separate provisional review additions from the scored dataset (PRA-58)
+
+Screening the [original 17](../spikes/claim-first-pipeline/datasets/v2_candidates.json) by topic and local Qwen2.5 1.5B summaries yielded 13 exclusions, two holds and two proposals. Added three more Shofo leads as provisional silence controls. [Local reconstruction](../spikes/claim-first-pipeline/shofo_review.py) validates the pinned metadata and builds a 177-record review set without committing new transcripts. Absence of evidence here is provisional. None of these five counts toward final scoring until checked. Spend $0.

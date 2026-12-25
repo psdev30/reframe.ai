@@ -43,20 +43,26 @@ def reviewed(records, decisions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--decisions", type=Path)
+    parser.add_argument("--shofo", type=Path, help="Include provisional v2 rows from local metadata")
     args = parser.parse_args()
     dev, heldout = load_split("dev"), load_split("heldout")
+    if args.shofo:
+        from shofo_review import load_proposals
+        for record in load_proposals(args.shofo):
+            (dev if record.split == "dev" else heldout).append(record)
     errors = validate_dataset_splits(dev, heldout)
     if errors:
         raise ValueError(errors)
     CACHE.mkdir(exist_ok=True)
+    prefix = "v2_" if args.shofo else ""
     if args.decisions:
         approved = reviewed(dev + heldout, json.loads(args.decisions.read_text()))
         for split in ("dev", "heldout"):
             rows = [r.model_dump(mode="json") for r in approved if r.split == split]
-            (CACHE / f"reviewed_{split}.json").write_text(json.dumps(rows, indent=2))
+            (CACHE / f"{prefix}reviewed_{split}.json").write_text(json.dumps(rows, indent=2))
         print(f"Validated {len(approved)} approvals. Reviewed copies saved in {CACHE}")
     else:
-        path = CACHE / "review.html"
+        path = CACHE / f"{prefix}review.html"
         path.write_text(render(dev + heldout))
         print(path.resolve())
 

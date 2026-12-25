@@ -8,13 +8,15 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
+**Shofo checkpoint** · First 17 screened. 13 excluded, 2 held (crime narration and sulfur skincare), 2 proposed. Three more public dataset examples bring the [review additions](spikes/claim-first-pipeline/README.md#review-the-shofo-additions) to five provisional silence controls. The local review page with Shofo enabled validated 177 records. 101 pipeline tests passed. The original 172 and scoring inputs are unchanged. No human approvals yet.
+
 **Public sourcing checkpoint** · 102 English subtitle tracks from 28 additional handles recovered from public TikTok embeds. See [recovery instructions](spikes/claim-first-pipeline/README.md#recover-public-v2-candidates). All 102 local records matched their digests and two independent re-downloads matched. This pool is unscored. Check speakers, disclosure, timeline, relevance and sources before proposing labels. No paid calls. The paired runner also supports blinded draft grading and separate factual support and relevance judgments.
 
 **Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
 
 **Checkpoint `7af311a`** added the offline review interface, tests and 17 unlabeled candidates. V1 still has 172 provisional clips, 66 eligible for Stage 2 and zero human approvals. No paired OpenRouter run has started. Spend remains $0. All 86 pipeline tests passed. Browser checks covered save, reload, flag, export and import at mobile width.
 
-**Next task** is screening the 17 candidates, then sourcing more creators. Screening is separate from the paired runner. See the targets below. For the later paired comparison, reuse each Researcher draft across both arms. Start with fixed evidence before full retrieval.
+**Next task** is screening the 102 public candidate records and checking evidence. Screening is separate from the paired runner. See the targets below. For the later paired comparison, reuse each Researcher draft across both arms. Start with fixed evidence before full retrieval.
 
 On a fresh checkout, use the latest remote branch tip, run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root, then change into `spikes/claim-first-pipeline/`. Regenerate the local review page with `python3 review_clips.py`. Review decisions live in browser storage or the owner's private export. Never commit those files.
 
@@ -61,7 +63,7 @@ WHERE length(s.transcript) >= 120
 
 ### Next steps
 
-0. Screen the 17 [Shofo candidates](spikes/claim-first-pipeline/datasets/v2_candidates.json) and continue targeted sourcing. These are unlabeled leads. Keep them out of scoring until checked. Preserve all existing creator assignments.
+0. Screen the public pool and resolve holds in the [Shofo shortlist](spikes/claim-first-pipeline/datasets/v2_candidates.json). Keep them out of scoring until checked. Preserve all existing creator assignments.
 
 1. After expansion, complete [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59) using the [offline review page](spikes/claim-first-pipeline/README.md#human-review). Review every clip, resolve flags, regenerate and reapprove any changed records before final scoring.
 2. Build and run the Thread 1 (`PRA-58`) Researcher-only vs. Researcher+Verifier benchmark script on the dataset (**ask owner before any paid OpenRouter spend**).
