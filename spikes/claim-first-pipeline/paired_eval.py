@@ -95,6 +95,10 @@ def score(rows, expected, supported, arm, *, relevant):
     times = []
     costs = []
     for row, target, judgment, matters in zip(rows, expected, supported, relevant, strict=True):
+        if (row["alone"] not in ("show", "silent", "invalid", "error")
+                or row["verified"] not in ("show", "silent", "invalid", "error", "unverified_source")
+                or (row["alone"] != "show" and row["verified"] != row["alone"])):
+            raise ValueError("Impossible paired outcome")
         costs.append(row.get("research_cost"))
         if arm == "verified":
             costs.append(row.get("verifier_cost"))
@@ -102,6 +106,8 @@ def score(rows, expected, supported, arm, *, relevant):
             raise ValueError("Invalid expected action")
         if row["alone"] == "show" and (type(judgment) is not bool or type(matters) is not bool):
             raise ValueError("Independently grade each visible draft before scoring")
+        if row["alone"] == "show" and target == "silent" and judgment and matters:
+            raise ValueError("Label conflict: review a supported, relevant draft on a silence case")
         positives += target == "show"
         if row[arm] == "show":
             if not judgment:
@@ -219,7 +225,8 @@ def write(path, data):
 
 
 def cost(usage):
-    if any(type(u.get("cost")) not in (int, float) for u in usage):
+    if any(type(u.get("cost")) not in (int, float) or not math.isfinite(u["cost"])
+           or u["cost"] < 0 for u in usage):
         return None
     return sum(u["cost"] for u in usage)
 
@@ -240,11 +247,16 @@ def cached_pair(directory, triage, pages, researcher_id, judge_id, ask, judge,
         write(draft_file, dict(draft=draft, research_ms=ms,
                                research_cost=cost(research_usage or [])))
 
-    row = pair(triage, pages, ask, judge, saved=saved, save_draft=save)
-    if draft_file.exists():
-        row.update(json.loads(draft_file.read_text()))
+    if saved and "no_draft" in saved:
+        row = saved["no_draft"]
     else:
-        row["research_cost"] = cost(research_usage or [])
+        row = pair(triage, pages, ask, judge, saved=saved, save_draft=save)
+        if draft_file.exists():
+            row.update(json.loads(draft_file.read_text()))
+        else:
+            # A failed attempt must stay identical across judges, including its cost.
+            row["research_cost"] = cost(research_usage or [])
+            write(draft_file, {"no_draft": row})
     row.update(input_id=fingerprint(triage.model_dump()), verifier_cost=cost(judge_usage or []), researcher=researcher_id,
                verifier=judge_id, evidence_id=fingerprint(pages), research_id=key)
     write(result_file, row)
@@ -271,6 +283,28 @@ def grade_sheet(results, records, snapshot):
     return sheet
 
 
+def render_grades(sheet):
+    """Generate a standalone page with no verifier outputs or reference labels."""
+    template = (HERE / "draft_review.html").read_text()
+    payload = json.dumps(sheet).replace("<", r"\u003c")
+    return template.replace("/*KEY*/", fingerprint(sheet)).replace("/*SHEET*/", payload)
+
+
+def verifier_effect(results, grades):
+    """Count only drafts that passed research. Keep outages separate from rejections."""
+    names = {"show": "approved", "silent": "rejected", "error": "error",
+             "invalid": "invalid", "unverified_source": "unverified_source"}
+    counts = {kind: dict.fromkeys(names.values(), 0) for kind in ("unsupported", "irrelevant", "useful")}
+    for key, row in results.items():
+        if row["alone"] != "show":
+            continue
+        grade = grades[key]
+        kind = ("unsupported" if not grade["supported"] else
+                "irrelevant" if not grade["relevant"] else "useful")
+        counts[kind][names[row["verified"]]] += 1
+    return counts
+
+
 def report(results, records, grades, snapshot):
     blank = grade_sheet(results, records, snapshot)
     if set(grades) != set(blank):
@@ -281,10 +315,17 @@ def report(results, records, grades, snapshot):
     truth = {r.id: r.ground_truth for r in records}
     if not all(truth[k].human_reviewed for k in results):
         raise ValueError("Review clip labels before scoring")
-    return {arm: score(list(results.values()), [truth[k].expected_action for k in results],
-                       [grades.get(k, {}).get("supported") for k in results], arm,
-                       relevant=[grades.get(k, {}).get("relevant") for k in results])
-            for arm in ("alone", "verified")}
+    conflicts = [k for k, g in grades.items() if truth[k].expected_action == "silent"
+                 and g.get("supported") is True and g.get("relevant") is True]
+    if conflicts:
+        raise ValueError(f"Label conflict: review these silence cases before scoring: {conflicts}")
+    metrics = {}
+    for arm in ("alone", "verified"):
+        metrics[arm] = score(list(results.values()), [truth[k].expected_action for k in results],
+                             [grades.get(k, {}).get("supported") for k in results], arm,
+                             relevant=[grades.get(k, {}).get("relevant") for k in results])
+    metrics["verifier_effect"] = verifier_effect(results, grades)
+    return metrics
 
 
 def relationship_cases():
@@ -385,8 +426,13 @@ def main():
             print(json.dumps(metrics, indent=2))
         else:
             path = directory / f"grades-{fingerprint(run)}.json"
-            with path.open("x") as f:
-                json.dump(grade_sheet(rows, dev, data), f, indent=2)
+            sheet = grade_sheet(rows, dev, data)
+            if not path.exists():
+                with path.open("x") as f:
+                    json.dump(sheet, f, indent=2)
+            page = path.with_suffix(".html")
+            page.write_text(render_grades(sheet))
+            print(page)
             print(path)
         return
     if args.pilot:

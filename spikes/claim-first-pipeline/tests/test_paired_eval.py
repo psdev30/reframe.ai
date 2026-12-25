@@ -122,3 +122,49 @@ class PairedTests(unittest.TestCase):
         row["draft"]["badge"]="Changed draft"
         with self.assertRaises(ValueError):
             pe.report({self.record.id:row}, [self.record], grades, {self.record.stage1_input.handle:self.pages})
+
+    def test_paired_changes_separate_rejections_from_failed_verification(self):
+        rows = {str(i):dict(alone='show',verified=status) for i,status in
+                enumerate(['silent','show','error','silent','silent','invalid','unverified_source'])}
+        grades = {k:dict(supported=k not in ('0','1','2'), relevant=k!='3') for k in rows}
+        delta = pe.verifier_effect(rows, grades)
+        self.assertEqual(delta['unsupported']['rejected'], 1)
+        self.assertEqual(delta['unsupported']['approved'], 1)
+        self.assertEqual(delta['unsupported']['error'], 1)
+        self.assertEqual(delta['irrelevant']['rejected'], 1)
+        self.assertEqual(delta['useful']['rejected'], 1)
+        self.assertEqual(delta['useful']['invalid'], 1)
+        self.assertEqual(delta['useful']['unverified_source'], 1)
+
+    def test_flag_label_conflict_before_scoring(self):
+        with self.assertRaisesRegex(ValueError, "conflict"):
+            pe.score([dict(alone="show", verified="silent", research_ms=1, verify_ms=1)],
+                     ["silent"], [True], "alone", relevant=[True])
+
+    def test_research_failure_reused_across_verifiers(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            ask = Mock(side_effect=TimeoutError)
+            for verifier in ['one','two']:
+                row = pe.cached_pair(Path(tmp),self.record.stage1_input,self.pages,'researcher',
+                                     verifier,ask,Mock(),[{}],[])
+                self.assertEqual(row['alone'],'error')
+                self.assertIsNone(row['research_cost'])
+            self.assertEqual(ask.call_count, 1)
+
+    def test_impossible_pair_and_negative_cost_rejected(self):
+        for alone, verified in [('silent','show'), ('unknown','silent'),('show','unknown')]:
+            with self.assertRaises(ValueError):
+                pe.score([dict(alone=alone,verified=verified,research_ms=1,verify_ms=1)],
+                         ['show'],[True],'verified',relevant=[True])
+        self.assertIsNone(pe.cost([{'cost':-1}]))
+        self.assertIsNone(pe.cost([{'cost':float('nan')}]))
+
+    def test_blind_page_escapes_source_and_omits_result(self):
+        draft = dict(self.finding, takeaway='Example </script><script>alert(1)</script>')
+        page = pe.render_grades({'example':dict(handle='demo', claim='Example', draft=draft,
+                   evidence=self.pages, supported=None, relevant=None)})
+        self.assertNotIn(draft['takeaway'],page)
+        self.assertNotIn('expected_action', page)
+        self.assertIn('Example founder',page)
+        self.assertIn('Export grades',page)

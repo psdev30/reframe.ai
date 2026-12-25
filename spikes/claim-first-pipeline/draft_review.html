@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Reframe · Grade drafts</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:20px;font:16px/1.5 system-ui;color:#152e2a;background:#f6f6f0}
+header,nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:24px}h2{font-size:19px;margin:10px 0}small,summary{color:#385553}
+p{white-space:pre-wrap;margin:8px 0}section{background:white;border:1px solid #d4ded9;border-radius:14px;padding:20px;margin:14px 0;overflow-wrap:anywhere}
+button,label,select{max-width:100%;font:inherit;border-radius:8px;border:1px solid #bfd1ca;padding:8px 12px;background:white;color:inherit}
+button,label,select,summary{cursor:pointer}button[aria-pressed=true],#export{background:#14634f;color:white}button:disabled{opacity:.4}
+details{margin:10px 0;padding:10px;background:#f6f6f0}summary{font-weight:600}
+#status,.warning{color:#964520}progress{width:100%;accent-color:#14634f}#badge{color:#14634f}
+</style>
+<header><h1>Reframe / Draft review</h1><div class="row">
+<label>Import<input id="file" type="file" accept=".json" hidden></label><button id="export">Export grades</button>
+</div></header>
+<small id="count"></small><progress id="progress"></progress>
+<nav><button id="back">← Back</button><select id="jump" aria-label="Choose draft"></select><button id="next">Next →</button><button id="pending">Next pending</button></nav>
+<p id="status" role="status"></p>
+<main>
+<section><small id="handle"></small><p id="claim"></p><hr>
+<small>PROPOSED BADGE</small><h2 id="badge"></h2><p id="takeaway"></p></section>
+<section><h2>Evidence cited by the researcher</h2><div id="sources"></div></section>
+<section>
+<h2>Do the cited passages support every fact?</h2>
+<p>Check the badge on its own, then the takeaway. Check identity, dates, amounts and each step of an indirect relationship. Choose No for missing evidence or unsupported inferences.</p>
+<div class="row" id="supported" role="group" aria-label="Factual support"></div>
+<h2>Would this relationship matter to the claim?</h2>
+<p>Consider the connection if it were true. Family and professional ties can matter even without payment.</p>
+<div class="row" id="relevant" role="group" aria-label="Relevance"></div>
+</section></main>
+<small>Leave uncertain grades pending. Export before closing. Keep the file private and import it to resume.</small>
+<script id="sheet" type="application/json">/*SHEET*/</script>
+<script>
+const el=id=>document.getElementById(id);
+const original=JSON.parse(el('sheet').textContent),ids=Object.keys(original),key='draft-grades-/*KEY*/';
+const grades=structuredClone(original),fields=['supported','relevant'];
+let index=0;
+const done=id=>fields.every(k=>typeof grades[id][k]==='boolean');
+function restore(source){
+ const other=JSON.parse(source);
+ if(Object.keys(other).length!==ids.length)throw Error();
+ for(const id of ids){
+  const value=other[id];
+  if(!value||fields.some(k=>value[k]!==null&&typeof value[k]!=='boolean'))throw Error();
+  if(JSON.stringify({...value,supported:null,relevant:null})!==JSON.stringify(original[id]))throw Error();
+ }
+ for(const id of ids)for(const k of fields)grades[id][k]=other[id][k];
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(grades))}
+ catch{el('status').textContent='Browser storage unavailable. Export to keep your work.'}
+}
+function draw(){
+ const total=ids.filter(done).length;
+ el('count').textContent=total+' of '+ids.length+' drafts complete';
+ el('progress').max=ids.length||1;el('progress').value=total;
+ el('back').disabled=index===0;el('next').disabled=index>=ids.length-1;
+ el('pending').disabled=total===ids.length;
+ el('jump').replaceChildren(...ids.map((id,i)=>new Option((i+1)+' · @'+grades[id].handle+(done(id)?' ✓':''),i)));
+ el('jump').value=index;
+ document.querySelector('main').hidden=!ids.length;
+ if(!ids.length){el('status').textContent='No visible drafts to grade. Export the empty grade sheet.';return}
+ const row=grades[ids[index]],draft=row.draft;
+ el('handle').textContent='@'+row.handle;
+ el('claim').textContent=row.claim;
+ el('badge').textContent=draft.badge;
+ el('takeaway').textContent=draft.takeaway;
+ el('sources').replaceChildren();
+ const urls=new Set(draft.receipts.filter(r=>r&&typeof r.url==='string'&&r.url.trim()).map(r=>r.url.trim()));
+ for(const url of urls){
+  const box=document.createElement('details'),head=document.createElement('summary'),text=document.createElement('p');
+  head.textContent=url;
+  if(Object.hasOwn(row.evidence,url))text.textContent=row.evidence[url];
+  else{text.className='warning';text.textContent='This citation has no matching passage in the saved evidence.'}
+  box.open=true;box.append(head,text);el('sources').append(box)
+ }
+ for(const k of fields){
+  el(k).replaceChildren();
+  for(const [label,value] of [['Yes',true],['No',false],['Pending',null]]){
+   const button=document.createElement('button');button.textContent=label;
+   button.setAttribute('aria-pressed',row[k]===value);
+   button.onclick=()=>{row[k]=value;el('status').textContent='';save();draw()};
+   el(k).append(button)
+  }
+ }
+}
+function go(i){index=i;draw();window.scrollTo(0,0)}
+el('back').onclick=()=>go(index-1);
+el('next').onclick=()=>go(index+1);
+el('jump').onchange=e=>go(Number(e.target.value));
+el('pending').onclick=()=>{for(let j=1;j<=ids.length;j++){const i=(index+j)%ids.length;if(!done(ids[i])){go(i);return}}};
+el('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(grades,null,2)],{type:'application/json'}));
+ a.download='draft-grades.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+el('file').onchange=async e=>{
+ try{
+  if(!confirm('Replace these grades with the imported grades?'))return;
+  restore(await e.target.files[0].text());save();go(Math.max(0,ids.findIndex(id=>!done(id))));
+  el('status').textContent='Matching grades imported.'
+ }catch{el('status').textContent='Could not import. Use the export from this set of drafts.'}
+ finally{e.target.value=''}
+};
+try{const previous=localStorage.getItem(key);if(previous)restore(previous)}catch{el('status').textContent='No saved grades could be restored. Import a matching export.'}
+go(Math.max(0,ids.findIndex(id=>!done(id))));
+</script></html>

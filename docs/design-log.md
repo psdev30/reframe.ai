@@ -593,3 +593,9 @@ The [OpenRouter catalog](https://openrouter.ai/api/v1/models) and public endpoin
 | All nine combinations | $0.0971 | $0.7039 |
 
 The figures are scenarios, with no guarantee of a spending limit. No inference or charge. Cost $0.
+
+### D45. Count what the verifier changed on identical drafts (PRA-58)
+
+An offline test found that a researcher timeout was retried when switching verifiers. The [paired runner](../spikes/claim-first-pipeline/paired_eval.py) now shares the failed attempt including unknown usage. It rejects impossible outcome pairs and separates deliberate rejections from service, format and evidence failures. A supported, relevant finding on a silence case requires adjudication before scoring. This avoids penalizing a model for a potentially missed relationship.
+
+The [private draft grader](../spikes/claim-first-pipeline/draft_review.html) shows cited text and separates factual support from relevance. Browser tests on fictional inputs checked narrow layouts, missing citations, export, restore, changed drafts and empty runs over loopback. A simulated 85-case rehearsal reused each draft across two verdicts. No model judgments or actual grades were produced. Cost $0.

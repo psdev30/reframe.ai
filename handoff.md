@@ -26,6 +26,8 @@ First 70 are additions (five Shofo, 65 public TikToks, 55 more public candidates
 
 **Pilot planning (D44)** · [Offline commands](spikes/claim-first-pipeline/README.md#offline-pilot-and-cost-planning). Add `--pilot` to v2 preflight for 12 creators across six topics. The three confirmed public weight releases are DeepSeek, GLM and Mistral. All nine pairings were estimated at $0.0971 for the pilot or $0.7039 for development with shared drafts and 512 output tokens per call. Route prices vary. No approval to spend. 124 pipeline tests passed.
 
+**Blind grading (D45)** · The paired runner now exports a [private draft review page](spikes/claim-first-pipeline/README.md#independent-draft-grades) alongside JSON. Reuse grades across identical drafts. Scoring reports verifier effects, stops on label conflicts and keeps outages separate. 129 pipeline and 17 server tests passed. No real draft grades or model calls.
+
 **Next task** · Collect the owner's private decisions export, resolve flags and regenerate changed records. The runner requires matching approvals for all clips before v2 live calls and scoring. Keep held-out cases separate until finalist selection. Get explicit approval before paid inference.
 
 On a fresh checkout use the branch tip. Run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root and change into `spikes/claim-first-pipeline/`. Keep private text and exports out of Git.
