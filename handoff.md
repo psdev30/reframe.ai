@@ -6,7 +6,27 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ## Latest handoff (2026-12-25 · PRA-58 · `pra-58/real-video-benchmark-dataset`)
 
-### Current state & commits on this branch
+### Resume here · PRA-58 in progress
+
+**Last code checkpoint `7af311a`** added the offline review interface, tests and 17 unlabeled candidates. V1 still has 172 provisional clips, 66 eligible for Stage 2 and zero human approvals. No paired OpenRouter run has started. Spend remains $0. All 86 pipeline tests passed. Browser checks covered save, reload, flag, export and import at mobile width.
+
+**Next task** is screening the 17 candidates, then sourcing more creators. No background collection job is running. See the targets below. For the later paired comparison, reuse each Researcher draft across both arms. Start with fixed evidence before full retrieval.
+
+On a fresh checkout, use the latest remote branch tip, run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root, then change into `spikes/claim-first-pipeline/`. Regenerate the local review page with `python3 review_clips.py`. Review decisions live in browser storage or the owner's private export. Never commit those files.
+
+To recover the candidate source on a new machine, download [the pinned Shofo metadata](https://huggingface.co/datasets/Shofo/shofo-tiktok-general-small/resolve/93625fe8042be012276b2d88fd27860c4ee68200/metadata.parquet) to `/tmp/shofo_metadata.parquet`. SHA-256 is `ffeaafb1a8e27181d1869eab09c5ff0d6f371b4c5e2b9aa9f14b9e9977b59809`. This DuckDB check returned 17 matches and 17 distinct IDs without printing any clip text.
+
+```sql
+SELECT count(*), count(distinct c.video_id)
+FROM read_json_auto('datasets/v2_candidates.json') c
+JOIN read_parquet('/tmp/shofo_metadata.parquet') s
+ON CAST(s.video_id AS VARCHAR) = c.video_id AND s.creator = c.creator AND s.web_url = c.url
+WHERE length(s.transcript) >= 120
+```
+
+**At each milestone** update this section with completed work, tests, blockers and the next action. Commit and push to `origin/pra-58/real-video-benchmark-dataset` and verify the remote SHA. Keep partial progress recoverable without this VM.
+
+### V1 checkpoint
 
 1. **`222252c` — `PRA-58: add creator-disjoint real-video benchmark dataset` (v1 checkpoint)**
    - Added [`spikes/claim-first-pipeline/datasets/real_clips_dev.json`](spikes/claim-first-pipeline/datasets/real_clips_dev.json): **121 clips / 48 creators / 33 positives (`show`) / 45 Stage 2 clips (`should_investigate=True`)**.
@@ -35,13 +55,6 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
   - 16 ordinary claim-making clips from `shofo_metadata.parquet`
 - All 40 v1 URLs returned HTTP 200. Evidence quality remains open. The Gundry MD about page yielded only a heading and store promotion. See D35.
 
-### Previous VM scratch locations (unavailable here)
-
-- Raw v1 corpus: `.../14b4ffb3-87d2-441e-8388-3130604c68e4/scratch/dataset_build/raw_clips.jsonl`
-- Shofo parquet (279 MB): `.../14b4ffb3-87d2-441e-8388-3130604c68e4/scratch/dataset_probe/shofo_metadata.parquet`
-- v2 outputs (in progress): `.../scratch/dataset_build/v1_source_audit.json`, `.../scratch/dataset_build/raw_clips_v2.jsonl`
-- All committed benchmark files live strictly in git under `spikes/claim-first-pipeline/`.
-
 ### Next steps
 
 0. Screen the 17 [Shofo candidates](spikes/claim-first-pipeline/datasets/v2_candidates.json) and continue targeted sourcing. These are unlabeled leads. Keep them out of scoring until checked. Preserve all existing creator assignments.
@@ -49,7 +62,7 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 1. After expansion, complete [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59) using the [offline review page](spikes/claim-first-pipeline/README.md#human-review). Review every clip, resolve flags, regenerate and reapprove any changed records before final scoring.
 2. Build and run the Thread 1 (`PRA-58`) Researcher-only vs. Researcher+Verifier benchmark script on the dataset (**ask owner before any paid OpenRouter spend**).
 3. Thread 2 (`PRA-39`, tiny custom-trained on-device Stage 1 claim detector) stays **deferred** until Thread 1 finishes.
-4. Linear updates (unreachable from this VM): mention `PRA-58` in PR title/description once ready to open a PR.
+4. Linear is reachable. Mention `PRA-58` in PR title/description once ready to open a PR.
 
 ---
 
