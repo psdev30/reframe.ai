@@ -8,6 +8,8 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
+**Public sourcing checkpoint** · 102 English subtitle tracks from 28 additional handles recovered from public TikTok embeds. See [recovery instructions](spikes/claim-first-pipeline/README.md#recover-public-v2-candidates). All 102 local records matched their digests and two independent re-downloads matched. This pool is unscored. Check speakers, disclosure, timeline, relevance and sources before proposing labels. No paid calls. The paired runner also supports blinded draft grading and separate factual support and relevance judgments.
+
 **Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
 
 **Checkpoint `7af311a`** added the offline review interface, tests and 17 unlabeled candidates. V1 still has 172 provisional clips, 66 eligible for Stage 2 and zero human approvals. No paired OpenRouter run has started. Spend remains $0. All 86 pipeline tests passed. Browser checks covered save, reload, flag, export and import at mobile width.

@@ -87,28 +87,32 @@ def pair(triage, pages, researcher, judge, *, saved=None, save_draft=None):
     return row
 
 
-def score(rows, expected, supported, arm):
+def score(rows, expected, supported, arm, *, relevant):
     """Grade the draft independently of the verifier. End-to-end recall includes outages."""
     if arm not in ("alone", "verified") or not rows:
         raise ValueError("Choose an arm and provide cases")
     correct = unsupported = irrelevant = positives = 0
     times = []
-    for row, target, judgment in zip(rows, expected, supported, strict=True):
+    costs = []
+    for row, target, judgment, matters in zip(rows, expected, supported, relevant, strict=True):
+        costs.append(row.get("research_cost"))
+        if arm == "verified":
+            costs.append(row.get("verifier_cost"))
         if target not in ("show", "silent"):
             raise ValueError("Invalid expected action")
-        if row["alone"] == "show" and type(judgment) is not bool:
+        if row["alone"] == "show" and (type(judgment) is not bool or type(matters) is not bool):
             raise ValueError("Independently grade each visible draft before scoring")
         positives += target == "show"
         if row[arm] == "show":
             if not judgment:
                 unsupported += 1
-            elif target == "silent":
+            elif target == "silent" or not matters:
                 irrelevant += 1
             else:
                 correct += 1
         times.append(row["research_ms"] + (row["verify_ms"] if arm == "verified" else 0))
     shown = correct + unsupported + irrelevant
-    return dict(cases=len(rows), shown=shown, correct=correct, unsupported=unsupported,
+    return dict(cases=len(rows), cost_usd=None if None in costs else sum(costs), shown=shown, correct=correct, unsupported=unsupported,
                 irrelevant=irrelevant, precision=correct / shown if shown else None,
                 recall=correct / positives if positives else None,
                 errors=sum(r[arm] == "error" for r in rows),
@@ -177,15 +181,54 @@ def cached_pair(directory, triage, pages, researcher_id, judge_id, ask, judge,
         row.update(json.loads(draft_file.read_text()))
     else:
         row["research_cost"] = cost(research_usage or [])
-    row.update(verifier_cost=cost(judge_usage or []), researcher=researcher_id,
+    row.update(input_id=fingerprint(triage.model_dump()), verifier_cost=cost(judge_usage or []), researcher=researcher_id,
                verifier=judge_id, evidence_id=fingerprint(pages), research_id=key)
     write(result_file, row)
     return row
 
 
+def grade_sheet(results, records, snapshot):
+    """Export just the inputs, saved evidence and drafts, without verifier decisions."""
+    by_id = {r.id: r for r in records if r.stage1_input.should_investigate}
+    sheet = {}
+    for case_id, row in results.items():
+        if case_id not in by_id:
+            raise ValueError("Unknown case")
+        triage = by_id[case_id].stage1_input
+        pages = snapshot[triage.handle]
+        if row["evidence_id"] != fingerprint(pages):
+            raise ValueError("Evidence changed since research")
+        if row.get("input_id") != fingerprint(triage.model_dump()):
+            raise ValueError("Stage 1 input changed since research")
+        if row["alone"] == "show":
+            sheet[case_id] = dict(handle=triage.handle, claim=triage.claim_query, evidence=pages,
+                                  draft=json.loads(json.dumps(row["draft"])),
+                                  supported=None, relevant=None)
+    return sheet
+
+
+def report(results, records, grades, snapshot):
+    blank = grade_sheet(results, records, snapshot)
+    if set(grades) != set(blank):
+        raise ValueError("Grade every visible draft")
+    for key, item in blank.items():
+        if dict(grades[key], supported=None, relevant=None) != item:
+            raise ValueError("Graded draft or evidence changed")
+    truth = {r.id: r.ground_truth for r in records}
+    if not all(truth[k].human_reviewed for k in results):
+        raise ValueError("Review clip labels before scoring")
+    return {arm: score(list(results.values()), [truth[k].expected_action for k in results],
+                       [grades.get(k, {}).get("supported") for k in results], arm,
+                       relevant=[grades.get(k, {}).get("relevant") for k in results])
+            for arm in ("alone", "verified")}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--grade-run", type=Path, help="Export blinded drafts or score completed grades")
+    parser.add_argument("--grades", type=Path, help="Completed draft grade sheet")
+    parser.add_argument("--decisions", type=Path, help="Owner clip decisions for v1")
     modes.add_argument("--freeze", action="store_true", help="Fetch the public development pages")
     modes.add_argument("--live", action="store_true", help="Paid OpenRouter run. Requires prior approval")
     parser.add_argument("--researcher", choices=CATALOG)
@@ -204,6 +247,21 @@ def main():
     if not snapshot.exists():
         parser.error("Run --freeze first")
     data = json.loads(snapshot.read_text())
+    if args.grade_run:
+        from review_clips import load_split, reviewed
+        rows = json.loads(args.grade_run.read_text())
+        dev = load_split("dev")
+        if args.grades:
+            if not args.decisions:
+                parser.error("Scoring needs current owner decisions")
+            approved = reviewed(dev + load_split("heldout"), json.loads(args.decisions.read_text()))
+            print(json.dumps(report(rows, approved[:len(dev)], json.loads(args.grades.read_text()), data), indent=2))
+        else:
+            path = CACHE / f"grades-{fingerprint(rows)}.json"
+            with path.open("x") as f:
+                json.dump(grade_sheet(rows, dev, data), f, indent=2)
+            print(path)
+        return
     cases = load_stage2_cases("dev", include_non_claims=False)
     if args.limit is not None and not 1 <= args.limit <= len(cases):
         parser.error("Invalid case limit")

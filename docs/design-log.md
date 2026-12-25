@@ -536,3 +536,7 @@ The [v2 shortlist](../spikes/claim-first-pipeline/datasets/v2_candidates.json) c
 ### D36. Reuse each development draft across both arms (PRA-58)
 
 The [paired runner](../spikes/claim-first-pipeline/paired_eval.py) keeps research fixed so a different search result cannot masquerade as a verifier improvement. The [31 public URLs](../spikes/claim-first-pipeline/datasets/dev_evidence_urls.json) produced evidence for 18 development creators covering 45 eligible v1 inputs. Some controls use topic pages. Positives draw on curated label sources. This creates selection bias and limits interpretation to a fixed-evidence diagnostic. Assess draft support independently and repeat with full retrieval before choosing an architecture. The offline preflight and 93 pipeline tests cost $0. No OpenRouter inference.
+
+### D37. Store public candidate references separately from labels (PRA-58)
+
+Public TikTok profile embeds provided links for all 31 target handles. Of these, 28 yielded 102 English tracks meeting the initial length and platform flag checks. There was no v1 handle overlap. [Candidate references](../spikes/claim-first-pipeline/datasets/public_candidates.json) pin the source and a digest so [local recovery](../spikes/claim-first-pipeline/public_clips.py) detects drift. All cached records matched and fresh fetches for the first two matched. Future availability is uncertain. Discovery alone establishes neither a claim nor a relevant interest. Spend $0.

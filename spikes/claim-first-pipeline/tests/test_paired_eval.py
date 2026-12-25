@@ -63,9 +63,9 @@ class PairedTests(unittest.TestCase):
     def test_scoring_requires_independent_draft_judgment(self):
         row, _ = self.run_pair(self.finding, False)
         with self.assertRaises(ValueError):
-            pe.score([row], ["show"], [None], "alone")
-        self.assertEqual(pe.score([row], ["show"], [False], "alone")["unsupported"], 1)
-        self.assertEqual(pe.score([row], ["show"], [True], "verified")["recall"], 0)
+            pe.score([row], ["show"], [None], "alone", relevant=[True])
+        self.assertEqual(pe.score([row], ["show"], [False], "alone", relevant=[True])["unsupported"], 1)
+        self.assertEqual(pe.score([row], ["show"], [True], "verified", relevant=[True])["recall"], 0)
 
     def test_frozen_batch(self):
         import tempfile
@@ -91,3 +91,34 @@ class PairedTests(unittest.TestCase):
                                          if r.stage1_input.should_investigate})
         with self.assertRaises(ValueError):
             pe.freeze({"example":["https://example.org"]}, lambda url: {"ok":False})
+
+    def test_supported_but_irrelevant_claim_does_not_count(self):
+        row, _ = self.run_pair(self.finding, True)
+        row.update(research_cost=.007, verifier_cost=.002)
+        report = pe.score([row], ["show"], [True], "verified", relevant=[False])
+        self.assertEqual(report["correct"],0)
+        self.assertEqual(report["irrelevant"],1)
+        self.assertAlmostEqual(report["cost_usd"],.009)
+        self.assertEqual(pe.score([row], ["show"], [True], "alone", relevant=[False])["cost_usd"],.007)
+        row["verifier_cost"] = None
+        self.assertIsNone(pe.score([row], ["show"], [True], "verified", relevant=[True])["cost_usd"])
+
+    def test_blind_grading_binds_to_draft_input_and_evidence(self):
+        row, _ = self.run_pair(self.finding, False)
+        row["input_id"] = pe.fingerprint(self.record.stage1_input.model_dump())
+        row["evidence_id"] = pe.fingerprint(self.pages)
+        grades = pe.grade_sheet({self.record.id:row}, [self.record],
+                                {self.record.stage1_input.handle:self.pages})
+        self.assertNotIn("verified", grades[self.record.id])
+        self.assertNotIn("expected_action",str(grades))
+        self.assertNotIn("transcript",str(grades))
+        self.assertIsNone(grades[self.record.id]["supported"])
+        grades[self.record.id].update(supported=True, relevant=True)
+        with self.assertRaises(ValueError):
+            pe.report({self.record.id:row}, [self.record], grades, {self.record.stage1_input.handle:self.pages})
+        self.record.ground_truth.human_reviewed = True
+        report = pe.report({self.record.id:row}, [self.record], grades, {self.record.stage1_input.handle:self.pages})
+        self.assertEqual(report["verified"]["shown"],0)
+        row["draft"]["badge"]="Changed draft"
+        with self.assertRaises(ValueError):
+            pe.report({self.record.id:row}, [self.record], grades, {self.record.stage1_input.handle:self.pages})
