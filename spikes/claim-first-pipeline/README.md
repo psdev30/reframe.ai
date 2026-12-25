@@ -12,7 +12,7 @@ See [Choosing models](../../mvp/server/README.md#choosing-models) for independen
 ## Active Files
 
 - `schemas.py` — Pydantic v2 contract (`Stage1TriageOutput`, `Receipt`, `Stage2Verdict`), `MANUAL_TAP_EMPTY_TAKEAWAY`, and `normalize_handle`.
-- `llm.py` — Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-120b` / `openai/gpt-oss-20b`) client with quota handling, retry, and `/v1/services` reachability check.
+- `llm.py` — [OpenRouter](../../mvp/server/README.md#openrouter) (explicit model IDs), Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-120b` / `openai/gpt-oss-20b`) client with quota handling, retry, and `/v1/services` reachability check.
 - `registries.py` — Free official registry clients (Wikidata/Wikipedia, NPPES + CMS Open Payments, Senate LDA, gated OpenFEC, cached DOJ FARA).
 - `web_search.py` — Exa web search (`lite` type, `Authorization: Bearer`) plus `BANNED_DOMAINS` / `is_banned_domain`.
 - `research.py` — Tool-calling loop (`web_search` / `lookup_registry` / `submit_finding`), badge retry helper, and `_same_page_key`.

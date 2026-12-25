@@ -314,6 +314,16 @@ Embeddings may find paraphrases that exact words miss, at the cost of more compu
 
 ---
 
+### D32. Add OpenRouter as an explicit provider (PRA-56, December 24)
+
+The owner wants to compare hosted models without installing them or operating GPUs. One OpenRouter adapter lets us change the catalog ID per role while keeping search, evidence fetching and verification the same. We can still use Gemini and Groq directly. A gateway adds a dependency and its routes can differ in price, latency and tool support. Evaluate the actual route before choosing a model.
+
+The server and evaluation CLI require an explicit model ID for each OpenRouter role. Adding a key alone does not route traffic there. OpenRouter can fall back to Gemini and Groq in live mode. Neither can automatically switch to OpenRouter. Disable backups for comparisons. No model selected, credits purchased or live inference performed. D31 remains deferred.
+
+**Sources.** Owner discussion on December 24, [configuration](../mvp/server/README.md#openrouter), [OpenRouter tool calls](https://openrouter.ai/docs/guides/features/tool-calling), [key check](https://openrouter.ai/docs/api/reference/limits) and [transport tests](../spikes/claim-first-pipeline/tests/test_openrouter.py).
+
+---
+
 ## 4. What turned out to be wrong
 
 These are usually the strongest interview material, because they show how problems were found.
@@ -460,6 +470,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-24
+- Integrated OpenRouter for either role (D32). Passed 67 pipeline tests, 16 server tests with in-memory HTTP, and 11 Android script tests. Checked both launch scripts with Bash. Simulated a full lookup with separate model IDs. No live key or device test.
 - Added independent role settings (D30) and recorded the deferred retrieval design (D31). All 62 pipeline tests passed. All 15 server tests passed with in-memory HTTP transport because the sandbox denied port binding. No live provider calls or device tests. See `mvp/server/tests/test_server.py` and `tests/test_option_c.py` in the pipeline.
 - Added `Ctrl+F` (`find`) and automatic IDF-ranked paragraph excerpting to `verifier.fetch_url` while keeping the page intro and a 2,000-char cap (cached full-page per URL, zero extra HTTP calls). Fixes top-of-page truncation without exceeding Groq's 8K TPM cap. All 4 offline suites passed (61 pipeline, 11 server, 30 Android core + 11 script, 44 Mac). Live end-to-end hit Groq's 100/day `120b` limit; replaying the 2 saved Smoke Test v2 drafts through the `20b` Verifier flipped `@paulsaladinomd` to approved (`1.7s`) while `@drmarkhyman` stayed rejected because the model searched `"co-founder"` instead of `"Function Health"` (confirmed both `find="Function Health"` and auto-focus surface `2021`, `co-founded Function Health`, and `chief medical officer` on Wikipedia in ~1.9K chars) (D29).
 - Rewired registries directly as the Researcher's optional `lookup_registry` tool (deleted upfront `choose_registries`), switched Exa auth to `Authorization: Bearer`, trimmed `fetch_url` to max 2 fetches / 2,000 chars with `<nav>`/`<header>`/`<footer>`/`<aside>` stripped, and added Gemini -> Groq `20b` failover with URL fetch caching to `verifier.py` (D29).

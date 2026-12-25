@@ -151,6 +151,15 @@ class TestRoleConfig(unittest.TestCase):
         self.assertEqual(result["verifier_provider"], "groq")
         self.assertEqual(result["verifier_model"], "override")
 
+    def test_openrouter_can_run_either_role_with_explicit_model(self):
+        for role in ("research", "verifier"):
+            flags = [f"--{role}-provider", "openrouter"]
+            result = self.route(flags + [f"--{role}-model", "vendor/model"])
+            self.assertEqual(result[role + "_provider"], "openrouter")
+            self.assertEqual(result[role + "_model"], "vendor/model")
+            with patch("sys.stderr"), self.assertRaises(SystemExit):
+                server_app.parse_args(flags)
+
     def test_invalid_environment_provider_rejected(self):
         with patch.dict("os.environ", {"REFRAME_RESEARCH_PROVIDER": "unknown"}), \
              patch("sys.stderr"), self.assertRaises(SystemExit):

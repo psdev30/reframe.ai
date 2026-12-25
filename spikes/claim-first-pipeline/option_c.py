@@ -172,10 +172,8 @@ def _research_with_backup(
             done_registries[key] = base_reg_fn(args)
         return done_registries[key]
 
-    providers: list[llm.LLMProvider] = (
-        [first, *(p for p in llm.DEFAULT_MODELS if p != first)] if allow_backup else [first]
-    )
-    error: Exception = RuntimeError("Set GEMINI_API_KEY or GROQ_API_KEY for live lookups.")
+    providers = llm.provider_order(first, allow_backup)
+    error: Exception = RuntimeError("No key available for the selected research providers.")
     for provider in providers:
         if not llm.has_key(provider):
             continue
@@ -467,20 +465,30 @@ def add_role_arguments(parser: argparse.ArgumentParser, *, default_provider: str
     """Share the same provider and model switches between live and evaluation runs."""
     def provider_name(value: str) -> str:
         # argparse skips choices checks for environment-supplied defaults.
-        if value not in llm.DEFAULT_MODELS:
-            raise argparse.ArgumentTypeError("Unsupported provider. Choose " + " or ".join(llm.DEFAULT_MODELS))
+        if value not in llm.PROVIDERS:
+            raise argparse.ArgumentTypeError("Unsupported provider. Choose " + " or ".join(llm.PROVIDERS))
         return value
 
     for role in ("research", "verifier"):
         prefix = "REFRAME_" + role.upper()
         parser.add_argument(
-            f"--{role}-provider", type=provider_name, choices=tuple(llm.DEFAULT_MODELS),
+            f"--{role}-provider", type=provider_name, choices=tuple(llm.PROVIDERS),
             default=os.getenv(prefix + "_PROVIDER", "").strip() or default_provider,
         )
         parser.add_argument(
             f"--{role}-model", default=os.getenv(prefix + "_MODEL", "").strip() or None,
             help=f"Model ID for the primary {role} provider only",
         )
+
+
+def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = None) -> argparse.Namespace:
+    args = parser.parse_args(argv)
+    for role in ("research", "verifier"):
+        provider = getattr(args, role + "_provider") or getattr(args, "llm_provider", None)
+        model = getattr(args, role + "_model")
+        if provider == "openrouter" and not (model or "").strip():
+            parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
+    return args
 
 
 def _main() -> int:
@@ -492,7 +500,7 @@ def _main() -> int:
     parser.add_argument("--input", type=Path, help="JSONL file of Stage1TriageOutput records")
     add_role_arguments(parser, default_provider="gemini")
     parser.add_argument("--allow-backup", action="store_true", help="Allow each role to retry with the other provider.")
-    args = parser.parse_args()
+    args = parse_role_args(parser)
 
     items: list[Stage1TriageOutput] = []
     if args.input:

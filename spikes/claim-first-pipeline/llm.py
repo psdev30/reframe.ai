@@ -1,6 +1,7 @@
 """Shared pluggable LLM client for Reframe's Claim-First pipeline spike.
 
 Supports:
+- OpenRouter (explicit Stage 2 model ID, never an automatic backup)
 - `gemini` (needs a key from a Google project without billing to be free):
     - Stage 1: `gemini-3.5-flash-lite` (`thinkingLevel="MINIMAL"`)
     - Stage 2: `gemini-3.5-flash-lite`
@@ -19,7 +20,9 @@ import urllib.error
 import urllib.request
 from typing import Any, Literal
 
-LLMProvider = Literal["groq", "gemini"]
+LLMProvider = Literal["groq", "gemini", "openrouter"]
+OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+PROVIDERS: tuple[LLMProvider, ...] = ("gemini", "groq", "openrouter")
 
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
@@ -42,6 +45,8 @@ _FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n?(.*?)\n?\s*```\s*$", re.DOTALL | 
 
 
 def default_model_for(provider: LLMProvider, stage: Literal["stage1", "stage2"]) -> str:
+    if provider == "openrouter":
+        raise ValueError("OpenRouter requires an explicit model ID.")
     return DEFAULT_MODELS[provider][stage]
 
 
@@ -221,16 +226,34 @@ def post_json_with_retry(
     raise last_exc or RuntimeError(f"{label} request failed")
 
 
+def provider_order(first: LLMProvider, allow_backup: bool) -> list[LLMProvider]:
+    # OpenRouter may incur charges. Only an explicit primary can use it.
+    backups = [p for p in ("gemini", "groq") if p != first] if allow_backup else []
+    return [first, *backups]
+
+
+def provider_key(provider: LLMProvider) -> str:
+    if provider == "openrouter":
+        return os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if provider == "gemini":
+        return get_gemini_api_key()
+    if provider == "groq":
+        return get_groq_api_key()
+    raise ValueError("Unknown provider")
+
+
 def has_key(provider: LLMProvider) -> bool:
-    return bool(get_gemini_api_key() if provider == "gemini" else get_groq_api_key())
+    return bool(provider_key(provider))
 
 
 def check_service(provider: LLMProvider, timeout: float = 5.0) -> str:
-    """Say whether a provider can be reached, by listing its models. This uses no allowance.
+    """Say whether a provider can be reached, without running inference. This uses no allowance.
 
     "reachable" does not mean that a lookup will work: Gemini also lists its models without credits.
     """
-    if provider == "groq":
+    if provider == "openrouter":
+        url, headers = OPENROUTER_BASE + "/key", {"Authorization": f"Bearer {provider_key(provider)}"}
+    elif provider == "groq":
         url, headers = GROQ_MODELS_URL, {"Authorization": f"Bearer {get_groq_api_key()}"}
     else:
         url, headers = GEMINI_MODELS_URL, {"x-goog-api-key": get_gemini_api_key()}
@@ -254,23 +277,29 @@ def chat_with_tools(
 ) -> dict[str, Any]:
     """Send one turn of a conversation and return the model's message.
 
-    Google offers the same request format as Groq, so both share this code.
+    All three providers accept OpenAI-compatible tool messages.
     """
     chosen_model = model or default_model_for(provider, "stage2")
     payload: dict[str, Any] = {
         "model": chosen_model,
         "messages": messages,
         "tools": tools,
-        "reasoning_effort": "low",
-        "max_completion_tokens": 2048,
     }
+    if provider == "openrouter":
+        if not has_key(provider):
+            raise RuntimeError("Missing OpenRouter key")
+        endpoint = OPENROUTER_BASE + "/chat/completions"
+        payload["max_tokens"] = 2048
+    else:
+        endpoint = GROQ_CHAT_URL if provider == "groq" else GEMINI_CHAT_URL
+        payload.update(reasoning_effort="low", max_completion_tokens=2048)
     if provider == "groq":
         # Otherwise Groq throws the whole reply away when the model misnames a tool.
         payload["disable_tool_validation"] = True
     raw = post_json_with_retry(
-        GROQ_CHAT_URL if provider == "groq" else GEMINI_CHAT_URL,
+        endpoint,
         payload,
-        headers={"Authorization": f"Bearer {get_groq_api_key() if provider == 'groq' else get_gemini_api_key()}"},
+        headers={"Authorization": f"Bearer {provider_key(provider)}"},
         timeout=12.0,
         label=f"{provider} ({chosen_model})",
         wait_for_quota=wait_for_quota,

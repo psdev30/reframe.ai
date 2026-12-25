@@ -927,9 +927,7 @@ def verify_finding(
         )
         return result
 
-    providers: list[llm.LLMProvider] = (
-        [provider, *(p for p in llm.DEFAULT_MODELS if p != provider)] if allow_backup else [provider]
-    )
+    providers = llm.provider_order(provider, allow_backup)
     last_result = VerificationResult(
         supported=False,
         status="error",

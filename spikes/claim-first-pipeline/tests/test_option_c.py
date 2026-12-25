@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -237,6 +238,39 @@ class OptionCTests(unittest.TestCase):
         self.assertEqual(draft["badge"], "TestLab co-founder")
         self.assertEqual(titles["https://example.org/about"], "About Page")
         self.assertIn("https://example.org/about", pages)
+
+    @patch.dict("os.environ", {"OPENROUTER_API_KEY": "fixture"}, clear=True)
+    def test_openrouter_uses_distinct_models_across_tool_turns(self):
+        url = "https://example.org/about"
+        page = {"url": url, "title": "About", "text": "Example Voice co-founded TestLab."}
+        draft = {
+            "level": 3, "organization": "TestLab", "badge": "TestLab co-founder",
+            "takeaway": page["text"], "tie_category": "ownership_equity",
+            "gate2_relevant": True, "identity_resolved": True,
+            "receipts": [{"url": url, "title": "About"}],
+        }
+
+        def reply(name, args):
+            function = {"name": name, "arguments": json.dumps(args)}
+            call = {"id": name, "type": "function", "function": function}
+            return {"choices": [{"message": {"role": "assistant", "tool_calls": [call]}}]}
+
+        replies = [
+            reply("web_search", {"query": "Example Voice TestLab"}),
+            reply("submit_finding", draft),
+            reply("fetch_url", {"url": url}),
+            reply("submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
+        ]
+        with patch.object(option_c.llm, "post_json_with_retry", side_effect=replies) as post, \
+             patch.object(option_c.web_search, "search", return_value=[page]), \
+             patch.object(option_c.verifier, "fetch_url", return_value={**page, "ok": True}):
+            result = option_c.run_option_c(
+                _triage(), research_provider="openrouter", research_model="a/research",
+                verifier_provider="openrouter", verifier_model="b/verify",
+            )
+        self.assertTrue(result["shown"])
+        self.assertEqual([call.args[1]["model"] for call in post.call_args_list],
+                         ["a/research", "a/research", "b/verify", "b/verify"])
 
     def test_eval_cli_passes_both_models(self) -> None:
         args = ["option_c.py", "--handle", "example", "--claim", "test",

@@ -33,7 +33,7 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 import llm  # noqa: E402
 from llm import LLMProvider  # noqa: E402
-from option_c import add_role_arguments, run_stage2_verdict  # noqa: E402
+from option_c import add_role_arguments, parse_role_args, run_stage2_verdict  # noqa: E402
 from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 try:
@@ -138,7 +138,9 @@ def _check_services(config: ServerConfig) -> dict[str, str]:
     """Whether each model service we have a key for can be reached from this network."""
     if config.mode != "live":
         return {}
-    providers = [provider for provider in llm.DEFAULT_MODELS if llm.has_key(provider)]
+    selected = (config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider)
+    candidates = dict.fromkeys(p for role in selected for p in llm.provider_order(role, config.allow_backup))
+    providers = [p for p in candidates if llm.has_key(p)]
     with ThreadPoolExecutor() as pool:
         return dict(zip(providers, pool.map(llm.check_service, providers)))
 
@@ -306,7 +308,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--llm-provider",
-        choices=tuple(llm.DEFAULT_MODELS),
+        choices=llm.PROVIDERS,
         default="gemini",
         help="Default provider for roles without an override (default: gemini)",
     )
@@ -318,7 +320,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     add_role_arguments(parser)
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
-    return parser.parse_args(argv)
+    return parse_role_args(parser, argv)
 
 
 def main(argv: list[str] | None = None) -> None:

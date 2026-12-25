@@ -11,7 +11,7 @@ python3 mvp/server/app.py --mode mock
 # Offline mode (silent L0 when API keys are missing)
 python3 mvp/server/app.py --mode offline
 
-# Live mode (default). Needs EXA_API_KEY, and GEMINI_API_KEY or GROQ_API_KEY.
+# Live mode (default). Needs Exa and credentials for the selected roles.
 python3 mvp/server/app.py --mode live
 ```
 
@@ -36,7 +36,7 @@ python3 mvp/server/app.py --mode live
 - `--host` (default `127.0.0.1`)
 - `--port` (default `8765`)
 - `--mode live|offline|mock` (default `live`)
-- `--llm-provider gemini|groq` (default `gemini`): shared default when a role has no provider override.
+- `--llm-provider gemini|groq|openrouter` (default `gemini`): shared default when a role has no provider override.
 - `--no-cache` — disable registry disk cache.
 
 ## Choosing models
@@ -57,9 +57,24 @@ python3 mvp/server/app.py --research-provider gemini \
   --verifier-provider groq --verifier-model openai/gpt-oss-120b
 ```
 
-Each role defaults to Gemini 3.5 Flash-Lite. When using Groq, the default is GPT-OSS-120B for research and GPT-OSS-20B for verification. A model ID applies only to the primary provider. Set the matching provider when overriding a model. The server retries with the other provider's own default if needed. Pass `--no-backup` to keep a comparison on the selected models. The standalone evaluation CLI disables failover unless given `--allow-backup`.
+Each role defaults to Gemini 3.5 Flash-Lite. When using Groq, the default is GPT-OSS-120B for research and GPT-OSS-20B for verification. A model ID applies only to the primary provider. Set the matching provider when overriding a model. The server can retry with Gemini or Groq using their own defaults. Pass `--no-backup` to keep a comparison on the selected models. The standalone evaluation CLI disables failover unless given `--allow-backup`.
 
 The legacy `/health` field `llm_provider` reports the shared default. The startup line shows the primary providers for both roles.
+
+## OpenRouter
+
+Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
+
+Choose a [tool-capable model](https://openrouter.ai/models) for each role using OpenRouter. Set the following in the same environment, replacing the placeholders with exact catalog IDs. Use only one pair to move a single role and keep the other role's existing provider and key.
+
+```bash
+export REFRAME_RESEARCH_PROVIDER=openrouter
+export REFRAME_RESEARCH_MODEL="vendor/research-model"
+export REFRAME_VERIFIER_PROVIDER=openrouter
+export REFRAME_VERIFIER_MODEL="vendor/verification-model"
+```
+
+Restart the lookup server after any change. OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
 ## Tests
 

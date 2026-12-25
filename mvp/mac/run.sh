@@ -35,11 +35,13 @@ python3 -c 'import pydantic' 2>/dev/null || {
 
 if [[ -n "$MOCK" ]]; then
     export REFRAME_SERVER_MODE=mock
-elif [[ -n "${EXA_API_KEY:-}" && -n "${GEMINI_API_KEY:-}${GROQ_API_KEY:-}" ]]; then
+elif [[ -n "${EXA_API_KEY:-}" && ( -n "${GEMINI_API_KEY:-}${GEMINI_LIVE_API_KEY:-}${GROQ_API_KEY:-}" ||
+      ( -n "${OPENROUTER_API_KEY:-}" && "${REFRAME_RESEARCH_PROVIDER:-}" == openrouter &&
+        "${REFRAME_VERIFIER_PROVIDER:-}" == openrouter ) ) ]]; then
     export REFRAME_SERVER_MODE=live
 else
     export REFRAME_SERVER_MODE=offline
-    echo "EXA_API_KEY and a model key (GEMINI_API_KEY or GROQ_API_KEY) are not both set: lookups use public registries only, so fewer Reels get a badge."
+    echo "Live lookups need Exa and a model key for both roles. Check the provider settings and restart."
 fi
 
 bash "$SCRIPT_DIR/build_engine.sh"
