@@ -6,32 +6,26 @@
 
 ---
 
-## Current state (2026-12-24)
+## Current state (2026-12-24, branch `pra-56/verifier-fetch-url`)
 
-Read this first. Where the sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
+Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The whole path runs on real Instagram, on the Android emulator and on the owner's Mac:** Stage 0 rules → Gemma on the device → local server → web research. **We have not yet seen a badge from a real Reel and checked that it is right.** That is the next thing to prove ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)).
+**Clean-slate refactor complete (offline).** On branch `pra-56/verifier-fetch-url`, the repo now runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 
-### Where work stopped (2026-12-24)
+**What each step does now**
 
-Work was paused here on purpose, so that another agent can take over. Nothing is running on the owner's Mac.
-
-**What each model does**
-
-| Step | Model | Where | Cost |
+| Step | Model / Code | Where | Cost |
 |---|---|---|---|
-| Speech to text (Mac app only) | Parakeet | On the Mac | Free |
-| Is there a claim? | Gemma 4 E2B | On the phone or Mac | Free |
-| Choose searches and write the finding | Gemini 3.5 Flash-Lite, then Groq `gpt-oss-120b` if it fails | Cloud, called by `mvp/server/` | Free plans |
-| Web search | Exa (not a language model) | Cloud | Free allowance |
+| Stage 0 | Fixed rules (ads, disclosed promos, no words) | On phone or Mac | Free |
+| Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
+| Stage 1 (claim check) | Gemma 4 E2B | On phone or Mac | Free |
+| Optional registry picker + Researcher | Gemini 3.5 Flash-Lite (Groq backup), Exa web search, optional registries | Server (`option_c.py`) | Free plans |
+| Verifier Agent | Accuracy-only LLM judge with `fetch_url` (Exa fallback only on bot-block/timeout/PDF, never 404/410) | Server (`verifier.py`) | Free plans |
 
-One cloud model does the whole last step: it gets the claim summary, the names and the registry results, asks for searches, and writes the finding. Gemini answered both sample lookups in Cloud on Dec 24. The Mac key ran out of credits on Dec 23 and has not been rechecked here. The owner ruled out Gemini Helium as too expensive ([PRA-52](https://linear.app/prateekjukalkar/issue/PRA-52)). Ask before using anything paid; prices are in [PRA-51](https://linear.app/prateekjukalkar/issue/PRA-51).
+**Next step**
 
-**Do this next, in this order**
-
-1. **Get a free Gemini key** ([PRA-28](https://linear.app/prateekjukalkar/issue/PRA-28), needs the owner). Make it in a Google project **without billing** and put it in `~/.reframe.env` as `GEMINI_API_KEY`. `GEMINI_LIVE_API_KEY` wins if it is also set. Google may use free-plan requests to improve its products.
-2. **Get a badge and check it** (PRA-41). Follow the steps below.
-3. Check the person's role ([PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35)).
+1. Run a small live test of `option_c.py` + `verifier.py` on real Reels (using saved links / full transcripts) and hand-check the badges before merging to `main` (PRA-41, PRA-56).
+2. Follow more varied public accounts on `@reframe_ai_test` (bold-claim creators + harmless/comedy accounts).
 
 **How to do a test run on the Mac**
 

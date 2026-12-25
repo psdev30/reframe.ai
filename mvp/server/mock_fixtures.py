@@ -1,20 +1,18 @@
-"""Deterministic mock Stage2Verdict fixtures for Subthread #7 (Thin Android MVP).
+"""Deterministic mock Stage2Verdict fixtures for Reframe.
 
-Used when `mvp/server/app.py` runs with `--mode mock` so Android overlay demos
-and tests get predictable L3/L2/L1/L0 responses with zero network or LLM spend.
-
-Data provenance:
-- `officialbenshapiro`, `loganpaul`, `phrma`, `heritagefoundation` use URLs and
-  facts from `spikes/claim-first-pipeline/results-live.md` (2026-12-20).
-- `drinkag1`, `drdrewpinsky`, `rudolph2mason`, and `small_bakery_mom` are
-  synthetic demo fixtures formatted to match `docs/wording-rules.md` §2–§4.
+Used when `mvp/server/app.py` runs with `--mode mock` so Android and Mac demos
+and wire tests get predictable L3/L2/L1/L0 responses with zero network or API spend.
 """
 
 from __future__ import annotations
 
-from schemas import Receipt, Stage1TriageOutput, Stage2Verdict
-from stage1 import normalize_handle
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY
+from schemas import (
+    MANUAL_TAP_EMPTY_TAKEAWAY,
+    Receipt,
+    Stage1TriageOutput,
+    Stage2Verdict,
+    normalize_handle,
+)
 
 _ZERO_TIMING: dict[str, float] = {
     "first_signal_ms": 0.0,
@@ -62,7 +60,7 @@ MOCK_VERDICTS: dict[str, Stage2Verdict] = {
     ),
     "loganpaul": Stage2Verdict(
         level=3,
-        badge="Co-founder tie",
+        badge="Prime Hydration co-founder",
         takeaway="Logan Paul co-founded Prime Hydration (2022–present).",
         receipts=[
             Receipt(
@@ -116,15 +114,15 @@ MOCK_VERDICTS: dict[str, Stage2Verdict] = {
     ),
     "drdrewpinsky": Stage2Verdict(
         level=2,
-        badge="Pharma payments",
-        takeaway="Received $18,400 in speaking and consulting fees (CMS Open Payments, 2025).",
+        badge="Paid by Novo Nordisk",
+        takeaway="Received $18,400 in speaking and consulting fees from Novo Nordisk (CMS Open Payments, 2025).",
         receipts=[
             Receipt(
                 title="CMS Open Payments",
                 source_type="cms_open_payments",
                 url="https://openpaymentsdata.cms.gov/",
                 date="2025",
-                detail="Synthetic demo fixture: $18,400 in speaking and consulting fees (2025).",
+                detail="Synthetic demo fixture: $18,400 in speaking and consulting fees from Novo Nordisk (2025).",
             )
         ],
         tie_category="medical_pharma",

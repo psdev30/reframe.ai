@@ -4,17 +4,43 @@ from __future__ import annotations
 
 import os
 from typing import Any
+from urllib.parse import urlparse
 
 import llm
-from validator import BANNED_DOMAINS, is_banned_domain
 
 EXA_SEARCH_URL = "https://api.exa.ai/search"
 RESULTS_PER_SEARCH = 5
 MAX_CHARS_PER_PAGE = 1200
 
+BANNED_DOMAINS: set[str] = {
+    "reddit.com",
+    "tmz.com",
+    "quora.com",
+    "perezhilton.com",
+    "dailymail.co.uk",
+    "pagesix.com",
+    "thesun.co.uk",
+    "fandom.com",
+    "tiktok.com",
+    "instagram.com",
+    "facebook.com",
+    "fb.com",
+    "threads.net",
+}
+
 
 class SearchError(Exception):
     """The search service failed. Trying another model would not help."""
+
+
+def is_banned_domain(url: str) -> bool:
+    """True if a URL belongs to a gossip or social-media domain we never cite."""
+    if url.startswith("in-post://"):
+        return False
+    host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    if not host:
+        return True
+    return any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS)
 
 
 def search(query: str) -> list[dict[str, str]]:

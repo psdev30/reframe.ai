@@ -1,8 +1,8 @@
-"""Local Python Stage 2 HTTP bridge for Reframe Subthread #7 (Thin Android MVP).
+"""Local Python Stage 2 HTTP bridge for Reframe.
 
 Uses only Python stdlib (`http.server.ThreadingHTTPServer`) and `pydantic`,
-reusing `spikes/claim-first-pipeline/` for Stage 0/1/2 execution and strict
-`docs/wording-rules.md` validation.
+running the Option C researcher and accuracy-only Verifier Agent from
+`spikes/claim-first-pipeline/`.
 
 Privacy boundary:
 - Rejects `/v1/investigate` requests carrying raw transcript keys (`cc_chunks`,
@@ -33,10 +33,8 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 import llm  # noqa: E402
 from llm import LLMProvider  # noqa: E402
-from schemas import ReelCaptureInput, Stage1TriageOutput, Stage2Verdict  # noqa: E402
-from stage1 import run_stage1  # noqa: E402
-from stage2 import run_stage2_with_meta  # noqa: E402
-from validator import MANUAL_TAP_EMPTY_TAKEAWAY, validate_verdict  # noqa: E402
+from option_c import run_stage2_verdict  # noqa: E402
+from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 try:
     from .mock_fixtures import lookup_mock_verdict, make_empty_verdict
@@ -58,7 +56,6 @@ class ServerConfig:
     mode: ServerMode = "live"
     llm_provider: LLMProvider = "gemini"
     no_cache: bool = False
-    allow_dev_stage1: bool = False
     log_requests: bool = True
 
 
@@ -103,36 +100,6 @@ def _format_validation_error(exc: ValidationError) -> str:
     return "; ".join(parts) or "schema validation failed"
 
 
-def _dedupe_errors(*groups: list[str]) -> list[str]:
-    seen: set[str] = set()
-    merged: list[str] = []
-    for group in groups:
-        for err in group:
-            if err not in seen:
-                seen.add(err)
-                merged.append(err)
-    return merged
-
-
-def _apply_fail_closed_gate(verdict: Stage2Verdict, *, manual_tap: bool) -> Stage2Verdict:
-    """Preserve prior validator errors, re-validate wording, and downgrade failures to L0."""
-    extra_errors = validate_verdict(verdict, manual_tap=manual_tap)
-    errors = _dedupe_errors(list(verdict.validation_errors), extra_errors)
-    if not errors:
-        return verdict.model_copy(update={"validation_errors": []})
-    return Stage2Verdict(
-        level=0,
-        badge=None,
-        takeaway=MANUAL_TAP_EMPTY_TAKEAWAY if manual_tap else "",
-        receipts=[],
-        tie_category="none",
-        gate2_relevant=False,
-        identity_resolved=verdict.identity_resolved,
-        timing_ms=dict(verdict.timing_ms),
-        validation_errors=errors,
-    )
-
-
 def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verdict:
     if not triage.should_investigate:
         return make_empty_verdict(manual_tap=False, identity_resolved=False)
@@ -140,23 +107,22 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
     manual_tap = triage.trigger_reason == "manual_tap"
     try:
         if config.mode == "mock":
-            verdict = lookup_mock_verdict(triage)
-        else:
-            verdict, _meta = run_stage2_with_meta(
-                triage,
-                mode=config.mode,
-                use_cache=not config.no_cache,
-                llm_provider=config.llm_provider,
-                wait_for_quota=False,  # Someone is watching the Reel right now.
-            )
+            return lookup_mock_verdict(triage)
+        if config.mode == "offline":
+            return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
+        return run_stage2_verdict(
+            triage,
+            llm_provider=config.llm_provider,
+            use_cache=not config.no_cache,
+            wait_for_quota=False,  # Someone is watching the Reel right now.
+            allow_backup=True,
+        )
     except Exception as exc:  # Fail safe to L0 rather than 500 during live scrolling.
         # The type only: the message could contain what was looked up.
         print(f"lookup failed: {type(exc).__name__}", flush=True)
         safe = make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         safe.validation_errors = [f"stage2_error:{type(exc).__name__}"]
         return safe
-
-    return _apply_fail_closed_gate(verdict, manual_tap=manual_tap)
 
 
 def _check_services(config: ServerConfig) -> dict[str, str]:
@@ -232,13 +198,12 @@ class _BridgeHandler(BaseHTTPRequestHandler):
                         "ok": True,
                         "mode": cfg.mode,
                         "llm_provider": cfg.llm_provider,
-                        "allow_dev_stage1": cfg.allow_dev_stage1,
                     },
                 )
             elif path == "/v1/services":
                 status = 200
                 self._send_json(200, _check_services(self.server.config))
-            elif path in {"/v1/investigate", "/v1/dev/triage"}:
+            elif path == "/v1/investigate":
                 status = 405
                 self._send_json(405, {"error": "method_not_allowed"})
             else:
@@ -254,8 +219,6 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         try:
             if path == "/v1/investigate":
                 status = self._handle_investigate()
-            elif path == "/v1/dev/triage":
-                status = self._handle_dev_triage()
             elif path == "/health":
                 status = 405
                 self._send_json(405, {"error": "method_not_allowed"})
@@ -290,40 +253,6 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         self._send_json(200, verdict.model_dump(mode="json"))
         return 200
 
-    def _handle_dev_triage(self) -> int:
-        cfg = self.server.config
-        if not cfg.allow_dev_stage1:
-            self._send_json(403, {"error": "dev_stage1_disabled"})
-            return 403
-
-        data, err = self._read_json_object()
-        if err is not None:
-            code, payload = err
-            self._send_json(code, payload, close=(payload.get("error") == "payload_too_large"))
-            return code
-        assert data is not None
-
-        try:
-            reel = ReelCaptureInput.model_validate(data)
-        except ValidationError as exc:
-            self._send_json(
-                400,
-                {"error": "invalid_payload", "detail": _format_validation_error(exc)},
-            )
-            return 400
-
-        try:
-            if cfg.mode == "live":
-                triage = run_stage1(reel, mode="llm", llm_provider=cfg.llm_provider)
-            else:
-                triage = run_stage1(reel, mode="heuristic")
-        except Exception as exc:
-            self._send_json(502, {"error": "stage1_error", "detail": type(exc).__name__})
-            return 502
-
-        self._send_json(200, triage.model_dump(mode="json"))
-        return 200
-
 
 def create_server(
     host: str = "127.0.0.1",
@@ -331,7 +260,6 @@ def create_server(
     mode: ServerMode = "live",
     llm_provider: LLMProvider = "gemini",
     no_cache: bool = False,
-    allow_dev_stage1: bool = False,
     log_requests: bool = True,
 ) -> ThreadingHTTPServer:
     """Create a configured ThreadingHTTPServer ready to serve or test."""
@@ -339,7 +267,6 @@ def create_server(
         mode=mode,
         llm_provider=llm_provider,
         no_cache=no_cache,
-        allow_dev_stage1=allow_dev_stage1,
         log_requests=log_requests,
     )
     return _ReframeHTTPServer((host, port), _BridgeHandler, config)
@@ -347,7 +274,7 @@ def create_server(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Local Stage 2 HTTP bridge for Reframe Thin Android MVP."
+        description="Local Stage 2 HTTP bridge for Reframe (Option C + Verifier Agent)."
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
@@ -355,7 +282,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--mode",
         choices=("live", "offline", "mock"),
         default="live",
-        help="Stage 2 execution mode (default: live)",
+        help="Server mode: live (Option C + Verifier), offline (silent L0), or mock (default: live)",
     )
     parser.add_argument(
         "--llm-provider",
@@ -366,13 +293,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--no-cache",
         action="store_true",
-        help="Disable Stage 2 registry/search disk cache",
-    )
-    parser.add_argument(
-        "--allow-dev-stage1",
-        action="store_true",
-        default=False,
-        help="Enable POST /v1/dev/triage for local development testing",
+        help="Disable registry disk cache",
     )
     return parser.parse_args(argv)
 
@@ -385,13 +306,11 @@ def main(argv: list[str] | None = None) -> None:
         mode=args.mode,
         llm_provider=args.llm_provider,
         no_cache=args.no_cache,
-        allow_dev_stage1=args.allow_dev_stage1,
     )
     bind_host, bind_port = server.server_address[:2]
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
-        f"(mode={args.mode}, llm_provider={args.llm_provider}, "
-        f"allow_dev_stage1={args.allow_dev_stage1})",
+        f"(mode={args.mode}, llm_provider={args.llm_provider})",
         flush=True,
     )
     try:

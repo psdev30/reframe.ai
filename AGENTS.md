@@ -17,19 +17,19 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 
 | Step | Where | What it does |
 |---|---|---|
-| Stage 0 | Phone, fixed rules | Skips ads, disclosed promos and Reels with no words |
-| Stage 1 | Phone, Gemma 4 E2B | Decides whether the Reel makes a claim worth looking into |
-| Stage 2 | Server (`mvp/server/`), Gemini with Groq as backup, Exa for search | Checks official registries, then the model picks web searches and writes the finding |
-| Checks | Server, fixed rules | Drops anything the sources do not prove, and anything that breaks the wording rules |
+| Stage 0 | Phone/Mac, fixed rules | Skips ads, disclosed promos and Reels with no words |
+| Stage 1 | Phone/Mac, Gemma 4 E2B | Decides whether the Reel makes a claim worth looking into |
+| Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
+| Verifier | Server, `verifier.py` (LLM judge + `fetch_url`) | Checks cited links load (Exa fallback only on bot-block/timeout/PDF, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
-- `mvp/server/`: a small local server the app calls.
-- `spikes/claim-first-pipeline/`: the Stage 2 code the server imports, plus the evaluation scripts.
+- `mvp/server/`: a small local server calling `option_c.run_stage2_verdict`.
+- `spikes/claim-first-pipeline/`: the active Stage 2 modules (`schemas.py`, `llm.py`, `registries.py`, `web_search.py`, `research.py`, `verifier.py`, `option_c.py`) plus `pra55-reels.json` and offline unit tests.
 
 ## Rules
 
-- **No keyword lists** for finding claims or choosing searches. The models decide. Fixed rules are only for Stage 0 and for checking answers.
+- **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
 - **Captions and speech never leave the phone or Mac and are never logged.** Only the handle, name, a short claim summary, topic and names mentioned are sent.
 - **No CPU fallback** for the phone model. The emulator and the Mac app are the only exceptions.
 - **Zero spend.** Ask before anything that costs money.
@@ -37,7 +37,6 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 - Write a failing test before changing behavior.
 - **Record decisions in [`docs/design-log.md`](docs/design-log.md)** when one is made or reversed, an experiment finishes or a number is corrected: the reason, the cost and a source. The owner uses it to prepare for interviews.
 - **Never automate scrolling, clicking or typing on the owner's Instagram account.** They scroll by hand during test runs.
-- Test with creators who are not in `dataset.json` or `dataset_unseen.json`.
 - The owner is learning engineering through this project. Explain things briefly, in plain words.
 
 ## Set up (macOS)

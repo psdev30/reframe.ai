@@ -1,0 +1,403 @@
+"""Offline tests for the accuracy-only Verifier Agent and its fetch_url tool."""
+
+from __future__ import annotations
+
+import io
+import json
+import socket
+import sys
+import unittest
+import urllib.error
+import urllib.request
+from email.message import Message
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import verifier  # noqa: E402
+
+
+def _public_dns(host: str, port: Any, *args: Any, **kwargs: Any) -> list[Any]:
+    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+
+
+def _private_dns(ip: str) -> Any:
+    def resolver(host: str, port: Any, *args: Any, **kwargs: Any) -> list[Any]:
+        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        return [(family, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+    return resolver
+
+
+class _FakeResponse:
+    def __init__(self, body: bytes, content_type: str = "text/html; charset=utf-8", url: str = "https://example.org/page", status: int = 200) -> None:
+        self._stream = io.BytesIO(body)
+        self.headers = Message()
+        self.headers["Content-Type"] = content_type
+        self._url = url
+        self.status = status
+
+    def read(self, n: int = -1) -> bytes:
+        return self._stream.read(n)
+
+    def geturl(self) -> str:
+        return self._url
+
+    def getcode(self) -> int:
+        return self.status
+
+    def __enter__(self) -> _FakeResponse:
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        return None
+
+
+class _FakeOpener:
+    def __init__(self, outcome: Any) -> None:
+        self.outcome = outcome
+        self.calls: list[urllib.request.Request] = []
+
+    def open(self, req: urllib.request.Request, timeout: float = 0) -> Any:
+        self.calls.append(req)
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return self.outcome
+
+
+def _tool_call(call_id: str, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+            {
+                "id": call_id,
+                "type": "function",
+                "function": {"name": name, "arguments": json.dumps(arguments)},
+            }
+        ],
+    }
+
+
+class FetchUrlTests(unittest.TestCase):
+    def test_fetch_url_strips_html_and_caps_length(self) -> None:
+        long_body = "Clean energy facts. " * 400
+        html = (
+            "<html><head><title>Example Bio</title>"
+            "<style>.x{color:red;}</style>"
+            "<script>var secret = 'ignore me';</script>"
+            "<noscript>Enable JS</noscript></head>"
+            f"<body><h1>Example &amp; Co.</h1><p>{long_body}</p></body></html>"
+        ).encode("utf-8")
+        opener = _FakeOpener(_FakeResponse(html))
+
+        res = verifier.fetch_url(
+            "https://example.org/bio",
+            max_chars=4000,
+            opener=opener,
+            resolve_host=_public_dns,
+        )
+
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["source"], "live_fetch")
+        self.assertEqual(res["http_status"], 200)
+        self.assertLessEqual(len(res["text"]), 4000)
+        self.assertIn("Example Bio", res["text"])
+        self.assertIn("Example & Co.", res["text"])
+        self.assertIn("Clean energy facts.", res["text"])
+        self.assertNotIn("ignore me", res["text"])
+        self.assertNotIn("color:red", res["text"])
+        self.assertNotIn("Enable JS", res["text"])
+
+    def test_fetch_url_rejects_404_even_with_exa_fallback(self) -> None:
+        for code in (404, 410):
+            with self.subTest(code=code):
+                err = urllib.error.HTTPError("https://example.org/dead", code, "Missing", Message(), io.BytesIO(b""))
+                res = verifier.fetch_url(
+                    "https://example.org/dead",
+                    cached_pages={"https://example.org/dead": "Old cached Exa snippet."},
+                    opener=_FakeOpener(err),
+                    resolve_host=_public_dns,
+                )
+                self.assertFalse(res["ok"])
+                self.assertEqual(res["http_status"], code)
+                self.assertEqual(res["source"], "live_fetch")
+
+    def test_fetch_url_falls_back_to_exa_on_403(self) -> None:
+        err = urllib.error.HTTPError("https://www.example.org/article/", 403, "Forbidden", Message(), io.BytesIO(b""))
+        res = verifier.fetch_url(
+            "https://www.example.org/article/",
+            cached_pages={"https://example.org/article": "Founder of Example Labs since 2020."},
+            opener=_FakeOpener(err),
+            resolve_host=_public_dns,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["source"], "exa_fallback")
+        self.assertEqual(res["http_status"], 403)
+        self.assertEqual(res["text"], "Founder of Example Labs since 2020.")
+
+        # Timeout / URLError also falls back to Exa for the matching URL.
+        net_err = urllib.error.URLError("timed out")
+        res_timeout = verifier.fetch_url(
+            "https://www.example.org/article/",
+            cached_pages={"https://example.org/article": "Founder of Example Labs since 2020."},
+            opener=_FakeOpener(net_err),
+            resolve_host=_public_dns,
+        )
+        self.assertTrue(res_timeout["ok"])
+        self.assertEqual(res_timeout["source"], "exa_fallback")
+
+        # HTTP 403 for a URL NOT in cached_pages fails closed.
+        res_miss = verifier.fetch_url(
+            "https://example.org/unknown",
+            cached_pages={"https://example.org/other": "Different page."},
+            opener=_FakeOpener(err),
+            resolve_host=_public_dns,
+        )
+        self.assertFalse(res_miss["ok"])
+        self.assertEqual(res_miss["http_status"], 403)
+
+    def test_fetch_url_falls_back_to_exa_on_pdf_or_fails_when_absent(self) -> None:
+        filing_url = "https://lda.gov/filings/public/filing/abc/print/"
+        exa_text = "Acme Corp reported $1.2M in lobbying expenses for Q4 2025."
+
+        pdf_resp = _FakeResponse(b"%PDF-1.4 binary bytes", content_type="application/pdf", url=filing_url)
+        res_pdf_exa = verifier.fetch_url(
+            filing_url,
+            cached_pages={filing_url: exa_text},
+            opener=_FakeOpener(pdf_resp),
+            resolve_host=_public_dns,
+        )
+        self.assertTrue(res_pdf_exa["ok"])
+        self.assertEqual(res_pdf_exa["source"], "exa_fallback")
+        self.assertEqual(res_pdf_exa["text"], exa_text)
+
+        pdf_resp_miss = _FakeResponse(b"%PDF-1.4 binary bytes", content_type="application/pdf", url=filing_url)
+        res_pdf_miss = verifier.fetch_url(
+            filing_url,
+            cached_pages=None,
+            opener=_FakeOpener(pdf_resp_miss),
+            resolve_host=_public_dns,
+        )
+        self.assertFalse(res_pdf_miss["ok"])
+        self.assertEqual(res_pdf_miss["http_status"], 200)
+
+    def test_fetch_url_blocks_non_https_and_private_hosts(self) -> None:
+        blocked_urls = [
+            "http://example.com/page",
+            "file:///etc/passwd",
+            "https://localhost/a",
+            "https://127.0.0.1/a",
+            "https://169.254.169.254/latest/meta-data/",
+        ]
+        for url in blocked_urls:
+            with self.subTest(url=url):
+                opener = _FakeOpener(_FakeResponse(b"secret"))
+                res = verifier.fetch_url(url, opener=opener, resolve_host=_public_dns)
+                self.assertFalse(res["ok"])
+                self.assertEqual(res["source"], "blocked")
+                self.assertEqual(opener.calls, [])
+
+        for private_ip in ("10.0.0.1", "::1"):
+            with self.subTest(ip=private_ip):
+                opener = _FakeOpener(_FakeResponse(b"secret"))
+                res = verifier.fetch_url(
+                    "https://internal-alias.example.org/a",
+                    opener=opener,
+                    resolve_host=_private_dns(private_ip),
+                )
+                self.assertFalse(res["ok"])
+                self.assertEqual(res["source"], "blocked")
+                self.assertEqual(opener.calls, [])
+
+        handler = verifier._SafeRedirectHandler(resolve_host=_private_dns("10.0.0.1"))
+        req = urllib.request.Request("https://example.org/start")
+        with self.assertRaises(urllib.error.URLError):
+            handler.redirect_request(req, None, 302, "Found", Message(), "https://internal.example.org/secret")
+        with self.assertRaises(urllib.error.URLError):
+            handler.redirect_request(req, None, 302, "Found", Message(), "http://example.org/downgrade")
+
+
+class VerifierAgentTests(unittest.TestCase):
+    def test_verifier_requires_successful_fetch_before_approving(self) -> None:
+        seen_messages: list[list[dict[str, Any]]] = []
+        replies = [
+            _tool_call("c1", "submit_verification", {"supported": True, "reason": "Looks right.", "verified_urls": ["https://example.org/bio"]}),
+            _tool_call("c2", "fetch_url", {"url": "https://example.org/bio"}),
+            _tool_call("c3", "submit_verification", {"supported": True, "reason": "Page confirms role.", "verified_urls": ["https://example.org/bio"]}),
+        ]
+
+        def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen_messages.append(json.loads(json.dumps(messages)))
+            return replies.pop(0)
+
+        def fetcher(url: str) -> dict[str, Any]:
+            return {"ok": True, "url": url, "source": "live_fetch", "http_status": 200, "text": "Ira Lake co-founded Orange Labs."}
+
+        result = verifier.verify_finding(
+            creator_name="Ira Lake",
+            handle="iralake",
+            badge="Orange Labs co-founder",
+            takeaway="Ira Lake co-founded Orange Labs.",
+            cited_urls=["https://example.org/bio"],
+            ask=ask,
+            fetcher=fetcher,
+        )
+        self.assertTrue(result.supported)
+        self.assertEqual(result.status, "approved")
+        self.assertEqual(result.verified_urls, ["https://example.org/bio"])
+        self.assertTrue(any("fetch_url" in m.get("content", "") for m in seen_messages[1] if m.get("role") == "tool"))
+
+        # Approving after only failed fetches must fail closed as unverified_source.
+        fail_replies = [
+            _tool_call("f1", "fetch_url", {"url": "https://example.org/404"}),
+            _tool_call("f2", "submit_verification", {"supported": True, "reason": "Trying to approve anyway.", "verified_urls": ["https://example.org/404"]}),
+        ]
+
+        result_unverified = verifier.verify_finding(
+            creator_name="Ira Lake",
+            handle="iralake",
+            badge="Orange Labs co-founder",
+            takeaway="Ira Lake co-founded Orange Labs.",
+            cited_urls=["https://example.org/404"],
+            ask=lambda msgs, tools: fail_replies.pop(0),
+            fetcher=lambda url: {"ok": False, "url": url, "source": "live_fetch", "http_status": 404, "error": "HTTP 404"},
+        )
+        self.assertFalse(result_unverified.supported)
+        self.assertEqual(result_unverified.status, "unverified_source")
+
+    def test_verifier_approves_paraphrase_and_clean_energy(self) -> None:
+        cases = [
+            (
+                "Logan Paul",
+                "loganpaul",
+                "PRIME Hydration co-founder",
+                "Logan Paul co-founded PRIME Hydration.",
+                "https://example.org/prime",
+                "Prime was co-founded by Logan Paul and KSI.",
+            ),
+            (
+                "Sierra Club",
+                "sierraclub",
+                "Clean energy lobbying",
+                "Sierra Club reported $500K in lobbying expenses on clean energy bills in Q4 2025.",
+                "https://example.org/sierra",
+                "Sierra Club reported $500,000 in lobbying expenses for Q4 2025 on clean energy bills.",
+            ),
+        ]
+        for name, handle, badge, takeaway, url, page_text in cases:
+            with self.subTest(handle=handle):
+                replies = [
+                    _tool_call("t1", "fetch_url", {"url": url}),
+                    _tool_call("t2", "submit_verification", {"supported": True, "reason": "Supported by page text.", "verified_urls": [url]}),
+                ]
+                res = verifier.verify_finding(
+                    creator_name=name,
+                    handle=handle,
+                    badge=badge,
+                    takeaway=takeaway,
+                    cited_urls=[url],
+                    ask=lambda msgs, tools: replies.pop(0),
+                    fetcher=lambda u, txt=page_text: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": txt},
+                )
+                self.assertTrue(res.supported)
+                self.assertEqual(res.status, "approved")
+
+    def test_verifier_rejects_role_subject_and_extra_claim(self) -> None:
+        cases = [
+            ("founder_vs_ceo", "Orange Labs CEO", "Ira Lake runs Orange Labs as CEO.", "Role says co-founder, not CEO."),
+            ("podcast_vs_cohost", "Co-founder Crooked Media", "Pod Save America co-founded Crooked Media.", "Source names host Jon Favreau, not the podcast."),
+            ("extra_collagen", "Ancient Nutrition co-founder", "Josh Axe co-founded Ancient Nutrition, which sells collagen.", "Page does not mention collagen."),
+        ]
+        for label, badge, takeaway, reason in cases:
+            with self.subTest(label=label):
+                url = f"https://example.org/{label}"
+                replies = [
+                    _tool_call("t1", "fetch_url", {"url": url}),
+                    _tool_call("t2", "submit_verification", {"supported": False, "reason": reason, "verified_urls": []}),
+                ]
+                res = verifier.verify_finding(
+                    creator_name="Creator",
+                    handle="creator",
+                    badge=badge,
+                    takeaway=takeaway,
+                    cited_urls=[url],
+                    ask=lambda msgs, tools: replies.pop(0),
+                    fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Evidence text."},
+                )
+                self.assertFalse(res.supported)
+                self.assertEqual(res.status, "rejected")
+                self.assertEqual(res.reason, reason)
+
+    def test_verifier_prompt_omits_topic_and_researcher_quote(self) -> None:
+        captured: list[dict[str, Any]] = []
+        replies = [
+            _tool_call("t1", "fetch_url", {"url": "https://example.org/bio"}),
+            _tool_call("t2", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/bio"]}),
+        ]
+
+        def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            if not captured:
+                captured.extend(messages)
+            return replies.pop(0)
+
+        verifier.verify_finding(
+            creator_name="Dave Ramsey",
+            handle="daveramsey",
+            badge="Ramsey founder",
+            takeaway="Dave Ramsey founded Ramsey Solutions.",
+            cited_urls=["https://example.org/bio"],
+            ask=ask,
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Dave Ramsey founded Ramsey Solutions."},
+        )
+        initial_text = json.dumps(captured)
+        self.assertNotIn("topic", initial_text.lower())
+        self.assertNotIn("quote", initial_text.lower())
+        self.assertIn("Dave Ramsey", initial_text)
+        self.assertIn("daveramsey", initial_text)
+        self.assertIn("Ramsey founder", initial_text)
+        self.assertIn("https://example.org/bio", initial_text)
+
+    def test_verifier_fails_closed_on_error_or_malformed_answer(self) -> None:
+        def raising_ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            raise RuntimeError("boom")
+
+        res_err = verifier.verify_finding(
+            creator_name="A", handle="a", badge="B", takeaway="C", cited_urls=["https://example.org/a"],
+            ask=raising_ask, fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "ok"},
+        )
+        self.assertFalse(res_err.supported)
+        self.assertEqual(res_err.status, "error")
+
+        res_bad_json = verifier.verify_finding(
+            creator_name="A", handle="a", badge="B", takeaway="C", cited_urls=["https://example.org/a"],
+            ask=lambda msgs, tools: {"role": "assistant", "content": "not json at all"},
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "ok"},
+        )
+        self.assertFalse(res_bad_json.supported)
+        self.assertIn(res_bad_json.status, {"invalid", "error"})
+
+        bad_bool_replies = [
+            _tool_call("t1", "fetch_url", {"url": "https://example.org/a"}),
+            _tool_call("t2", "submit_verification", {"supported": "true", "reason": "string bool", "verified_urls": ["https://example.org/a"]}),
+        ]
+        res_bad_bool = verifier.verify_finding(
+            creator_name="A", handle="a", badge="B", takeaway="C", cited_urls=["https://example.org/a"],
+            ask=lambda msgs, tools: bad_bool_replies.pop(0),
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "ok"},
+        )
+        self.assertFalse(res_bad_bool.supported)
+        self.assertEqual(res_bad_bool.status, "invalid")
+
+        loop_ask = lambda msgs, tools: _tool_call("x", "fetch_url", {"url": "https://example.org/a"})
+        res_exhausted = verifier.verify_finding(
+            creator_name="A", handle="a", badge="B", takeaway="C", cited_urls=["https://example.org/a"],
+            ask=loop_ask,
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "ok"},
+        )
+        self.assertFalse(res_exhausted.supported)
+        self.assertEqual(res_exhausted.status, "error")
+
+
+if __name__ == "__main__":
+    unittest.main()
