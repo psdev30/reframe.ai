@@ -8,7 +8,7 @@ from pathlib import Path
 
 import llm
 from model_catalog import CATALOG
-from real_clips_dataset import load_stage2_cases
+from review_clips import review_pool, reviewed
 import statistics
 import time
 
@@ -126,8 +126,41 @@ HERE = Path(__file__).resolve().parent
 CACHE = HERE / ".cache" / "paired"
 
 
-def manifest():
-    return json.loads((HERE / "datasets/dev_evidence_urls.json").read_text())
+def manifest(*, v2=False):
+    root = HERE / "datasets"
+    urls = json.loads((root / "dev_evidence_urls.json").read_text())
+    if v2:
+        additions = json.loads((root / "v2_dev_evidence_urls.json").read_text())
+        if urls.keys() & additions.keys():
+            raise ValueError("Duplicate creator in expanded manifest")
+        urls.update(additions)
+    return urls
+
+
+def snapshot_id(dev, urls, pages):
+    """Bind paid runs to an ordered set of inputs and the exact evidence they saw."""
+    if any(r.split != "dev" for r in dev):
+        raise ValueError("Only development cases can enter this runner")
+    inputs = [(r.id, r.stage1_input.model_dump()) for r in dev if r.stage1_input.should_investigate]
+    if {item["handle"] for _, item in inputs} != set(urls) or set(pages) != set(urls):
+        raise ValueError("Development creators differ from the evidence manifest")
+    for handle, group in urls.items():
+        packet = pages[handle]
+        if not group or list(packet) != group or any(
+                not isinstance(text, str) or len(text.strip()) < 200 for text in packet.values()):
+            raise ValueError(f"Missing or changed development sources for {handle}")
+    return fingerprint([inputs, urls, pages])
+
+
+def expanded_run(rows, snapshot):
+    return dict(dataset="v2-dev", snapshot=snapshot, rows=rows)
+
+
+def read_expanded_run(run, snapshot):
+    if (run.get("dataset") != "v2-dev" or run.get("snapshot") != snapshot
+            or not isinstance(run.get("rows"), dict) or not run["rows"]):
+        raise ValueError("Expected an expanded development run with matching evidence and inputs")
+    return run["rows"]
 
 
 def freeze(urls, fetch):
@@ -247,55 +280,75 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--grade-run", type=Path, help="Export blinded drafts or score completed grades")
     parser.add_argument("--grades", type=Path, help="Completed draft grade sheet")
-    parser.add_argument("--decisions", type=Path, help="Owner clip decisions for v1")
+    parser.add_argument("--decisions", type=Path, help="Current owner clip decisions")
     modes.add_argument("--freeze", action="store_true", help="Fetch the public development pages")
     modes.add_argument("--live", action="store_true", help="Paid OpenRouter run. Requires prior approval")
+    parser.add_argument("--v2", action="store_true", help="Use the full review pool for development")
+    parser.add_argument("--shofo", type=Path, help="Pinned Shofo metadata for v2")
+    parser.add_argument("--public-dir", type=Path, help="Private public clip directory for v2")
     parser.add_argument("--relationships", action="store_true", help="Use fictional relationship pairs only")
     parser.add_argument("--researcher", choices=CATALOG)
     parser.add_argument("--verifier", choices=CATALOG)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
-    CACHE.mkdir(parents=True, exist_ok=True)
-    snapshot = CACHE / "dev.json"
-    if args.relationships and (args.freeze or args.grade_run or args.grades or args.decisions):
+    if args.relationships and (args.v2 or args.freeze or args.grade_run or args.grades or args.decisions):
         parser.error("Fictional cases are separate from real clip snapshots and scoring")
-    if args.freeze:
-        if snapshot.exists():
-            parser.error("Archive the existing snapshot before refreshing")
-        data = freeze(manifest(), lambda u: verifier.fetch_url(u, timeout=20, max_chars=None))
-        write(snapshot, data)
-        print(f"Saved {len(data)} creator packets to {snapshot}")
-        return
+    if args.v2 and not (args.public_dir and args.shofo):
+        parser.error("--v2 requires both --public-dir and --shofo")
+    if not args.v2 and (args.public_dir or args.shofo):
+        parser.error("Use --v2 for the expanded dataset")
+    if args.grades and not args.grade_run:
+        parser.error("--grades requires --grade-run")
+    if (args.grades or (args.v2 and args.live)) and not args.decisions:
+        parser.error("Provide current owner approvals via --decisions")
+    directory = CACHE / "v2" if args.v2 else CACHE
+    directory.mkdir(parents=True, exist_ok=True)
+    snapshot = directory / "dev.json"
     if args.relationships:
         cases, data = relationship_cases()
-    elif not snapshot.exists():
-        parser.error("Run --freeze first")
     else:
+        dev, heldout = review_pool(args.shofo, args.public_dir)
+        if args.decisions:
+            approved = reviewed(dev + heldout, json.loads(args.decisions.read_text()))
+            dev = approved[:len(dev)]
+        cases = [(r.id, r.stage1_input, r.ground_truth) for r in dev if r.stage1_input.should_investigate]
+        urls = manifest(v2=args.v2)
+        if args.freeze:
+            if snapshot.exists():
+                parser.error("Archive the existing snapshot before refreshing")
+            data = freeze(urls, lambda u: verifier.fetch_url(u, timeout=20, max_chars=None))
+            if args.v2:
+                snapshot_id(dev, urls, data)
+            write(snapshot, data)
+            print(f"Saved {len(data)} creator packets to {snapshot}")
+            return
+        if not snapshot.exists():
+            parser.error("Run --freeze first")
         data = json.loads(snapshot.read_text())
+    batch_id = snapshot_id(dev, urls, data) if args.v2 else fingerprint(data)
     if args.grade_run:
-        from review_clips import load_split, reviewed
-        rows = json.loads(args.grade_run.read_text())
-        dev = load_split("dev")
+        run = json.loads(args.grade_run.read_text())
+        if not args.v2 and run.get("dataset") == "v2-dev":
+            parser.error("Expanded runs require --v2 and the full review pool")
+        rows = read_expanded_run(run, batch_id) if args.v2 else run
         if args.grades:
-            if not args.decisions:
-                parser.error("Scoring needs current owner decisions")
-            approved = reviewed(dev + load_split("heldout"), json.loads(args.decisions.read_text()))
-            print(json.dumps(report(rows, approved[:len(dev)], json.loads(args.grades.read_text()), data), indent=2))
+            metrics = report(rows, dev, json.loads(args.grades.read_text()), data)
+            if args.v2:
+                metrics.update(eligible=len(cases), complete=len(rows) == len(cases))
+            print(json.dumps(metrics, indent=2))
         else:
-            path = CACHE / f"grades-{fingerprint(rows)}.json"
+            path = directory / f"grades-{fingerprint(run)}.json"
             with path.open("x") as f:
                 json.dump(grade_sheet(rows, dev, data), f, indent=2)
             print(path)
         return
-    if not args.relationships:
-        cases = load_stage2_cases("dev", include_non_claims=False)
     if args.limit is not None and not 1 <= args.limit <= len(cases):
         parser.error("Invalid case limit")
     for _, triage, _ in cases:
         if not data.get(triage.handle):
             parser.error("Missing development evidence")
     if not args.live:
-        print(f"Offline preflight: {len(cases)} cases, {len(data)} creators, snapshot {fingerprint(data)}")
+        print(f"Offline preflight: {len(cases)} cases, {len(data)} creators, snapshot {batch_id}")
         return
     if not args.researcher or not args.verifier or not args.limit or not llm.has_key("openrouter"):
         parser.error("Live runs require two model aliases, an explicit limit and OpenRouter credentials")
@@ -310,15 +363,16 @@ def main():
     results = {}
     for case_id, triage, _ in cases[:args.limit]:
         ru, vu = [], []
-        result = cached_pair(CACHE, triage, data[triage.handle], first, second,
+        result = cached_pair(directory, triage, data[triage.handle], first, second,
                              transport(first, ru), transport(second, vu), ru, vu)
         results[case_id] = result
         print(case_id, result["alone"], result["verified"], flush=True)
         if "error" in (result["alone"], result["verified"]):
             break
     prefix = "fictional" if args.relationships else "run"
-    output = CACHE / f"{prefix}-{fingerprint(results)}.json"
-    write(output, results)
+    run = expanded_run(results, batch_id) if args.v2 else results
+    output = directory / f"{prefix}-{fingerprint(run)}.json"
+    write(output, run)
     print(output)
 
 

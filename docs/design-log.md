@@ -562,3 +562,9 @@ The owner identified a missing case from [the product scope](context.md#scope-of
 The owner wants viewers to know when someone recommends a spouse’s business even without evidence of a payment. The [public proposals](../spikes/claim-first-pipeline/datasets/public_proposals.json) add seven clips including two same-creator comparisons. They test whether family information helps explain the specific claim. These real family examples involve other roles too. The [fictional pairs](../spikes/claim-first-pipeline/datasets/relationship_cases.json) isolate the spouse-only scenario and include an unsubstantiated rumor. Keep them out of the real clip scores.
 
 The private review now covers 242 clips from 113 handles. Proposed Stage 2 counts are 80 show and 56 silent. The remaining 106 are proposed skips. All 34 public proposal URLs returned readable text. The owner still needs to check the evidence and all labels, including earlier silence decisions. Cost $0.
+
+### D42. Bind expanded development runs to the review pool (PRA-58)
+
+The [runner](../spikes/claim-first-pipeline/paired_eval.py) and [review page](../spikes/claim-first-pipeline/review_clips.py) now share one loader. Requiring the full current export before expanded live calls and scoring prevents partial or stale approvals from releasing labels. Only development claims enter inference. Different inputs or evidence invalidate the run. Human draft grading remains separate from clip approval.
+
+The offline preflight covered 85 development claims from 39 creators using 64 distinct URLs. This is a coverage check. Some controls use topic pages alone, and the first excerpt of the ACLU filing cut off the amount. Inspect the saved evidence before inference. No paid calls. Cost $0.

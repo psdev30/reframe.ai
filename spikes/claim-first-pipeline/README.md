@@ -66,8 +66,28 @@ python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.p
 
 Open `.cache/v2_review.html` in a browser. The first 70 records are additions and the remaining 172 are the original set. Decide before revealing suggestions. Check speaker identity, summary accuracy, promotion disclosures, timing, source support and whether the relationship matters. Flag missing evidence, wrong categories or dubious silence with a correction. A title, profession, book, publisher or paid subscription by itself may be insufficient. Look for personal, professional, institutional, political and financial ties on every clip, including any you previously reviewed for money alone. For example, if someone recommends a spouse’s company, verify the marriage and the spouse’s role. A payment is unnecessary. Leave motives out. A silence label means no relevant connection has been established.
 
-Export after each session. For validation add `--decisions /path/to/decisions.json` to the same review command with **both** data options. The smaller review commands are for development only. Scripts are versioned. Raw subtitle caches, the generated HTML and decisions are private. Keep the original generated page and export together in case live sources change. Regenerating the page after a correction requires new approval for each changed record. The existing paired development CLI still uses v1 inputs until v2 decisions are reconciled.
+Export after each session. For validation add `--decisions /path/to/decisions.json` to the same review command with **both** data options. The smaller review commands are for development only. Scripts are versioned. Raw subtitle caches, the generated HTML and decisions are private. Keep the original generated page and export together in case live sources change. Regenerating the page after a correction requires new approval for each changed record. The expanded runner reads these same records and checks the full decisions export.
 
 ### Fictional relationship checks
 
-Run `python3 paired_eval.py --relationships` for an offline check of ten fictional inputs. Each creator has two claims and the same evidence for both. The [cases](datasets/relationship_cases.json) include a spouse who runs the recommended business, unrelated claims and a rumor. Keep these separate from the real clips and review the proposed outcomes before using them. The paid mode requires separate approval. The real clip grader only supports v1.
+Run `python3 paired_eval.py --relationships` for an offline check of ten fictional inputs. Each creator has two claims and the same evidence for both. The [cases](datasets/relationship_cases.json) include a spouse who runs the recommended business, unrelated claims and a rumor. Keep these separate from the real clips and review the proposed outcomes before using them. The paid mode requires separate approval. The real clip grader excludes fictional runs.
+
+## Expanded development evaluation
+
+Use the two data paths from the full review. The following commands prepare evidence and check coverage without calling a model.
+
+```sh
+python3 paired_eval.py --v2 --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --freeze
+python3 paired_eval.py --v2 --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
+```
+
+The first command fetches the development manifest plus [the additions](datasets/v2_dev_evidence_urls.json) once. Keep the private `.cache/paired/v2/dev.json` across runs. Inspect its excerpts for source support. Several negative controls only have topic background. The fingerprint covers the ordered development inputs, URLs and saved text. Refreshing pages or changing inputs can invalidate a run. Keep earlier snapshots in separate directories.
+
+For all subsequent steps repeat the second command with the following extra options.
+
+- Use `--decisions PATH` to check the full review export, including held-out approvals. Only development inputs are eligible for inference.
+- After separate cost approval, add `--decisions PATH --live --researcher ALIAS --verifier ALIAS --limit N`. Each pair reuses one research draft.
+- Use `--grade-run RUN` to export a blind grade sheet. Fill in factual support and relevance as in the v1 instructions.
+- Use `--grade-run RUN --grades SHEET --decisions PATH` for the two development reports. Check the complete flag before comparing models. A pilot or interrupted batch may cover a subset.
+
+The original runner without `--v2` still uses v1. It cannot grade expanded runs.

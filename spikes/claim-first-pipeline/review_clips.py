@@ -44,25 +44,31 @@ def reviewed(records, decisions):
     return result
 
 
+def review_pool(shofo=None, public_dir=None):
+    """Build the identical ordered splits for private review and paired evaluation."""
+    dev, heldout = load_split("dev"), load_split("heldout")
+    if shofo:
+        from shofo_review import load_proposals
+        for record in load_proposals(shofo):
+            (dev if record.split == "dev" else heldout).append(record)
+    if public_dir:
+        from public_clips import load_public
+        for record in load_public(public_dir):
+            (dev if record.split == "dev" else heldout).append(record)
+    errors = validate_dataset_splits(dev, heldout)
+    if errors:
+        raise ValueError(errors)
+    return dev, heldout
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--shofo", type=Path, help="Include provisional v2 rows from local metadata")
     parser.add_argument("--public-dir", type=Path, help="Include pinned public v2 proposals")
     args = parser.parse_args()
-    dev, heldout = load_split("dev"), load_split("heldout")
-    original = {r.id for r in dev + heldout}
-    if args.shofo:
-        from shofo_review import load_proposals
-        for record in load_proposals(args.shofo):
-            (dev if record.split == "dev" else heldout).append(record)
-    if args.public_dir:
-        from public_clips import load_public
-        for record in load_public(args.public_dir):
-            (dev if record.split == "dev" else heldout).append(record)
-    errors = validate_dataset_splits(dev, heldout)
-    if errors:
-        raise ValueError(errors)
+    dev, heldout = review_pool(args.shofo, args.public_dir)
+    original = {r.id for split in ("dev", "heldout") for r in load_split(split)}
     CACHE.mkdir(exist_ok=True)
     prefix = "v2_" if args.shofo or args.public_dir else ""
     if args.decisions:

@@ -22,7 +22,9 @@ First 70 are additions (five Shofo, 65 public TikToks, 55 more public candidates
 
 **Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
 
-**Next task** · Collect the owner's private decisions export. Resolve flags with the owner and regenerate changed records. After approval, freeze the reviewed v2 development inputs and evidence, update the paired runner to use those inputs and gate final scoring on the matching decisions. Keep held-out cases separate until finalist selection. Get explicit approval before any paid inference.
+**Expanded runner (D42)** · [Instructions](spikes/claim-first-pipeline/README.md#expanded-development-evaluation). For this workspace use `python3 paired_eval.py --v2 --public-dir /tmp/tik58 --shofo /tmp/shofo_metadata.parquet` from the pipeline directory. Offline preflight covers all 85 development cases across 39 creators. 64 distinct URLs. 118 pipeline and 17 server tests passed. The provisional snapshot needs passage checks, including the ACLU amount. Never assume a readable page proves a label.
+
+**Next task** · Check the excerpts. Collect the owner's private decisions export, resolve flags and regenerate changed records. The runner requires matching approvals for all clips before v2 live calls and scoring. Keep held-out cases separate until finalist selection. Get explicit approval before paid inference.
 
 On a fresh checkout use the branch tip. Run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root and change into `spikes/claim-first-pipeline/`. Keep private text and exports out of Git.
 
