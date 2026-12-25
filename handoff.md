@@ -20,7 +20,7 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 ### Label accuracy status
 
 - All v1 labels were created after reading full clip transcripts and checking live HTTPS primary/official/Wikipedia/government/press URLs.
-- All v1 records are marked `human_reviewed: false` pending owner spot-check.
+- All v1 records are marked `human_reviewed: false` pending full owner review in [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59).
 - `validate_dataset_splits` enforces creator disjointness, unique IDs/URLs, real `instagram.com`/`tiktok.com` URLs, `>= 120` char transcripts, zero 5-consecutive-word overlap between `claim_query` and raw `caption`/`transcript`, and non-empty `verified_sources` on every `show` record.
 
 ### Currently in progress: v2 dataset expansion (Phase 1)
@@ -33,18 +33,20 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
   - 7 lobbying / think-tank / former-tie political media accounts (`nra`, `humanrightscampaign`, `greenpeaceusa`, `catoinstitute`, `theyoungturks`, `tuckercarlson`, `breakingpoints`)
   - 7 clean-doctor / straight-news hard negative controls (`doctormike`, `drdrayzday`, `mamadoctorjones`, `drjengunter`, `npr`, `apnews`, `cnbc`)
   - 16 ordinary claim-making clips from `shofo_metadata.parquet`
-- Also running a read-only URL proof check across all unique v1 `verified_sources` URLs (\$0, no LLM calls).
+- All 40 v1 URLs returned HTTP 200. Evidence quality remains open. The Gundry MD about page yielded only a heading and store promotion. See D35.
 
-### Scratch locations on current VM (not committed to git)
+### Previous VM scratch locations (unavailable here)
 
 - Raw v1 corpus: `.../14b4ffb3-87d2-441e-8388-3130604c68e4/scratch/dataset_build/raw_clips.jsonl`
 - Shofo parquet (279 MB): `.../14b4ffb3-87d2-441e-8388-3130604c68e4/scratch/dataset_probe/shofo_metadata.parquet`
 - v2 outputs (in progress): `.../scratch/dataset_build/v1_source_audit.json`, `.../scratch/dataset_build/raw_clips_v2.jsonl`
 - All committed benchmark files live strictly in git under `spikes/claim-first-pipeline/`.
 
-### Next steps (after v2 expansion finishes)
+### Next steps
 
-1. Run owner spot-check on borderline labels (especially former ties, CMS doctor drug-claim relevance, and disclosed promos).
+0. Screen the 17 [Shofo candidates](spikes/claim-first-pipeline/datasets/v2_candidates.json) and continue targeted sourcing. These are unlabeled leads. Keep them out of scoring until checked. Preserve all existing creator assignments.
+
+1. After expansion, complete [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59) using the [offline review page](spikes/claim-first-pipeline/README.md#human-review). Review every clip, resolve flags, regenerate and reapprove any changed records before final scoring.
 2. Build and run the Thread 1 (`PRA-58`) Researcher-only vs. Researcher+Verifier benchmark script on the dataset (**ask owner before any paid OpenRouter spend**).
 3. Thread 2 (`PRA-39`, tiny custom-trained on-device Stage 1 claim detector) stays **deferred** until Thread 1 finishes.
 4. Linear updates (unreachable from this VM): mention `PRA-58` in PR title/description once ready to open a PR.

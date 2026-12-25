@@ -26,3 +26,13 @@ See [Choosing models](../../mvp/server/README.md#choosing-models) for independen
 ```bash
 python3 -m unittest discover -s spikes/claim-first-pipeline/tests -v
 ```
+
+## Human review
+
+Run `python3 review_clips.py` from this directory on your own computer. Open the generated `.cache/review.html` locally. It contains private clip text, so keep it out of Git and off public servers. Only opening an original clip or evidence link requires a connection.
+
+1. Read the clip and make an independent decision. The page then reveals the suggested label and evidence.
+2. Check the claim summary, organization, dates, relationship and relevance. Approve or flag with a correction. A working link alone cannot prove a claim.
+3. Export decisions regularly. Import that file to resume in another browser. Keep captions and transcripts out of notes.
+4. Correct flagged records in the source JSON and regenerate the page. Import your previous export. Changed records need fresh review.
+5. Run `python3 review_clips.py --decisions ~/Downloads/decisions.json` with the latest export. Only complete approvals produce reviewed copies in `.cache/reviewed_dev.json` and `.cache/reviewed_heldout.json`. The original records stay provisional. Regenerate the reviewed copies for the current data before scoring. Keep held-out cases separate from prompt tuning.

@@ -1,0 +1,65 @@
+"""Generate a private offline review page or validate the owner's exported decisions."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from real_clips_dataset import load_split, validate_dataset_splits
+
+HERE = Path(__file__).parent
+CACHE = HERE / ".cache"
+
+
+def entries(records):
+    items = []
+    for record in records:
+        data = record.model_dump(mode="json")
+        version = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        items.append(dict(data, version=version))
+    return items
+
+
+def render(records):
+    payload = json.dumps(entries(records)).replace("<", r"\u003c")
+    return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
+
+
+def reviewed(records, decisions):
+    if not isinstance(decisions, dict) or set(decisions) != {r.id for r in records}:
+        raise ValueError("Review file must cover exactly the current clips.")
+    result = []
+    for row, record in zip(entries(records), records):
+        choice = decisions[row["id"]]
+        if (not isinstance(choice, dict) or choice.get("version") != row["version"]
+                or choice.get("decision") != "approve"
+                or choice.get("initial") not in ("show", "silent", "skip", "unsure")):
+            raise ValueError(f"Missing, flagged or outdated decision for {record.id}")
+        copy = record.model_copy(deep=True)
+        copy.ground_truth.human_reviewed = True
+        result.append(copy)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--decisions", type=Path)
+    args = parser.parse_args()
+    dev, heldout = load_split("dev"), load_split("heldout")
+    errors = validate_dataset_splits(dev, heldout)
+    if errors:
+        raise ValueError(errors)
+    CACHE.mkdir(exist_ok=True)
+    if args.decisions:
+        approved = reviewed(dev + heldout, json.loads(args.decisions.read_text()))
+        for split in ("dev", "heldout"):
+            rows = [r.model_dump(mode="json") for r in approved if r.split == split]
+            (CACHE / f"reviewed_{split}.json").write_text(json.dumps(rows, indent=2))
+        print(f"Validated {len(approved)} approvals. Reviewed copies saved in {CACHE}")
+    else:
+        path = CACHE / "review.html"
+        path.write_text(render(dev + heldout))
+        print(path.resolve())
+
+
+if __name__ == "__main__":
+    main()

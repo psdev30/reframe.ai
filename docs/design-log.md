@@ -524,3 +524,11 @@ New entries go at the top: date, what changed, why, what it cost, source.
 - First run on real Instagram with the model inside the app (W6).
 - Started this log, filled in from the repo history, open branches and PRs 1 to 4.
 - Gemma 4 E2B replaced the keyword rules in the app (D10, D11). Lobbying amounts and eval scoring were corrected (W2, W3). All of this is in PR 4, not merged. (It is in `main` now.)
+
+### D35. Require human review of every Phase 1 label (PRA-58, PRA-59)
+
+The owner wants to check every machine label before final scoring. The [local reviewer](../spikes/claim-first-pipeline/review_clips.py) asks for an independent call before showing the suggestion to reduce anchoring. Changed records lose approval. Flagged or incomplete exports cannot generate reviewed copies. The original splits remain provisional.
+
+On December 25, 2026, a read-only pass using [fetch_url](../spikes/claim-first-pipeline/verifier.py) over the 40 distinct evidence URLs at 73411ab returned 40 HTTP 200 responses. The [Gundry MD page](https://gundrymd.com/gundry-md-about/) yielded 155 characters of title and promotional content. Recheck evidence for those three positive examples during [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59). Availability alone does not establish factual support.
+
+The [v2 shortlist](../spikes/claim-first-pipeline/datasets/v2_candidates.json) contains 17 additional creators from [Shofo metadata](https://huggingface.co/datasets/Shofo/shofo-tiktok-general-small/tree/93625fe8042be012276b2d88fd27860c4ee68200). Among 4,340 rows with English audio metadata, 350–2,200 transcript characters, TikTok URLs and no ad or AI flag, we selected one targeted creator and four distinct candidates per topic by TF-IDF similarity. Topic matches can be incidental. Screen for substantive claims, identity, disclosures and evidence before assigning any label or split. No model calls. Cost $0.

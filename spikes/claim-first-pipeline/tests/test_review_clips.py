@@ -1,0 +1,55 @@
+import json
+import unittest
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import review_clips as review
+from real_clips_dataset import load_split
+
+
+class ReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.records = load_split("dev")[:2]
+        self.entries = review.entries(self.records)
+        self.decisions = {
+            item["id"]: dict(version=item["version"], decision="approve",
+                             initial="show", note="")
+            for item in self.entries
+        }
+
+    def test_only_complete_approvals_release_labels(self):
+        ready = review.reviewed(self.records, self.decisions)
+        self.assertTrue(all(r.ground_truth.human_reviewed for r in ready))
+        self.assertFalse(self.records[0].ground_truth.human_reviewed)
+        item = self.decisions[self.records[0].id]
+        for decision in ["flag", "unsure", ""]:
+            with self.subTest(decision=decision), self.assertRaises(ValueError):
+                review.reviewed(self.records, {**self.decisions, self.records[0].id:
+                                              dict(item, decision=decision)})
+        with self.assertRaises(ValueError):
+            review.reviewed(self.records, {})
+
+    def test_changes_invalidate_prior_approval(self):
+        self.records[0].ground_truth.rationale += " New evidence."
+        with self.assertRaises(ValueError):
+            review.reviewed(self.records, self.decisions)
+
+    def test_untrusted_text_cannot_end_script(self):
+        self.records[0].clip.caption = "</script><script>alert(1)</script>"
+        self.assertNotIn(self.records[0].clip.caption, review.render(self.records))
+        self.assertNotIn("transcript", json.dumps(self.decisions))
+
+    def test_candidates_are_separate_and_unique(self):
+        path = Path(review.__file__).parent / "datasets" / "v2_candidates.json"
+        candidates = json.loads(path.read_text())
+        seen = {r.clip.platform_handle.lower() for r in load_split("dev")+load_split("heldout")}
+        ids = set()
+        for c in candidates:
+            self.assertNotIn(c["creator"].lower(), seen)
+            self.assertNotIn(c["video_id"], ids)
+            self.assertNotIn("ground_truth", c)
+            self.assertEqual(c["url"], f'https://www.tiktok.com/@{c["creator"]}/video/{c["video_id"]}')
+            seen.add(c["creator"].lower())
+            ids.add(c["video_id"])
