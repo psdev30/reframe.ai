@@ -118,3 +118,17 @@ Add `--pilot` to the expanded live command with `--limit 12` only after approval
 After a run, `--grade-run RUN` generates a private HTML page alongside the blank JSON grade sheet. Open the HTML, read the proposed badge and takeaway, and inspect the cited passages. Mark whether the citations support every fact. Separately judge whether the relationship would matter to the claim if true. Leave uncertain answers pending. Export the grades and pass the resulting file as `--grades SHEET`. A missing citation has no backing in the fixed evidence. Keep runs and grades private.
 
 The page hides the model names, reference labels and verifier decisions. Identical draft sets share local progress. A matching grade export can be reused across verifiers. When a supported, relevant draft contradicts an approved silence, scoring stops and identifies the affected clips. Resolve the disagreement and reapprove any changed clip. The `verifier_effect` table separates useful, irrelevant and unsupported drafts by approval, rejection, error, invalid reply or unavailable source. The latter three outcomes never receive credit as deliberate rejections.
+
+## Compare multiple graded runs
+
+Run this offline after grading the same cases for each pair. Repeat `--entry` for every run, reusing a researcher's grade file across identical drafts.
+
+```sh
+python3 comparison_grid.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet \
+  --decisions decisions.json --entry first-run.json first-grades.json \
+  --entry second-run.json second-grades.json
+```
+
+The report checks the full approval export, development snapshot and equal case coverage. It rejects inconsistent research attempts, drafts, grades or charges. The top-level cost counts cached attempts once across supplied runs. Each row represents the cost of running that architecture on its own. Missing usage leaves total cost unknown. The `complete` flag refers to case coverage for the supplied pairs. Check that all intended pairs are present.
+
+The `same_creator` section includes only creators with both approved actions in the submitted cases. It counts how often each architecture got every one of that creator’s cases right. An outage or malformed reply fails this check even when the desired screen would be silent. Small counts are descriptive only.

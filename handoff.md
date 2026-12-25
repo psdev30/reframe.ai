@@ -28,6 +28,8 @@ First 70 are additions (five Shofo, 65 public TikToks, 55 more public candidates
 
 **Blind grading (D45)** · The paired runner now exports a [private draft review page](spikes/claim-first-pipeline/README.md#independent-draft-grades) alongside JSON. Reuse grades across identical drafts. Scoring reports verifier effects, stops on label conflicts and keeps outages separate. 129 pipeline and 17 server tests passed. No real draft grades or model calls.
 
+**Comparison report (D46)** · [Offline multi-run comparison](spikes/claim-first-pipeline/README.md#compare-multiple-graded-runs) checks equal inputs and grades and counts shared costs once. Scripted three-by-three rehearsal passed with 255 research drafts and 765 paired outcomes. 133 pipeline and 17 server tests passed. Only four development creators currently have both proposed Stage 2 actions. [PRA-60](https://linear.app/prateekjukalkar/issue/PRA-60) tracks further relationship coverage after review. No real model calls, human approvals or spending.
+
 **Next task** · Collect the owner's private decisions export, resolve flags and regenerate changed records. The runner requires matching approvals for all clips before v2 live calls and scoring. Keep held-out cases separate until finalist selection. Get explicit approval before paid inference.
 
 On a fresh checkout use the branch tip. Run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root and change into `spikes/claim-first-pipeline/`. Keep private text and exports out of Git.
