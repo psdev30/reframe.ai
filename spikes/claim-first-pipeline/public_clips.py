@@ -78,6 +78,31 @@ def recover(ref, read=download):
     return row
 
 
+def review_record(directory, ref, proposal):
+    from datetime import datetime, timezone
+    from shofo_review import hydrate
+
+    vid = ref["video_id"]
+    if not vid.isdecimal() or proposal["video_id"] != vid:
+        raise ValueError("Invalid public clip ID")
+    row = json.loads((directory / (vid + ".clip")).read_text())
+    if reference(row) != ref:
+        raise ValueError(f"Public clip changed for {vid}")
+    item = dict(proposal, creator=ref["creator"], name=row["name"])
+    source = dict(creator=row["handle"], name=row["name"], video_id=vid, web_url=row["url"],
+                  duration_ms=row["duration"]*1000,
+                  date_posted=datetime.fromtimestamp(int(row["date"]), timezone.utc).date(),
+                  description=row["caption"], transcript=row["transcript"])
+    return hydrate(item, source, origin="tiktok_live")
+
+
+def load_public(directory):
+    refs = json.loads((DATASETS_DIR / "public_candidates.json").read_text())
+    by_id = {ref["video_id"]:ref for ref in refs}
+    items = json.loads((DATASETS_DIR / "public_proposals.json").read_text())
+    return [review_record(directory, by_id[item["video_id"]], item) for item in items]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Private cache outside version control")

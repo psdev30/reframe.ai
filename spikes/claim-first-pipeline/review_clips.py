@@ -19,8 +19,12 @@ def entries(records):
     return items
 
 
-def render(records):
-    payload = json.dumps(entries(records)).replace("<", r"\u003c")
+def render(records, added=()):
+    data = entries(records)
+    for item in data:
+        item["added"] = item["id"] in added
+    data.sort(key=lambda item: not item["added"])
+    payload = json.dumps(data).replace("<", r"\u003c")
     return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
 
 
@@ -44,17 +48,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--shofo", type=Path, help="Include provisional v2 rows from local metadata")
+    parser.add_argument("--public-dir", type=Path, help="Include pinned public v2 proposals")
     args = parser.parse_args()
     dev, heldout = load_split("dev"), load_split("heldout")
+    original = {r.id for r in dev + heldout}
     if args.shofo:
         from shofo_review import load_proposals
         for record in load_proposals(args.shofo):
+            (dev if record.split == "dev" else heldout).append(record)
+    if args.public_dir:
+        from public_clips import load_public
+        for record in load_public(args.public_dir):
             (dev if record.split == "dev" else heldout).append(record)
     errors = validate_dataset_splits(dev, heldout)
     if errors:
         raise ValueError(errors)
     CACHE.mkdir(exist_ok=True)
-    prefix = "v2_" if args.shofo else ""
+    prefix = "v2_" if args.shofo or args.public_dir else ""
     if args.decisions:
         approved = reviewed(dev + heldout, json.loads(args.decisions.read_text()))
         for split in ("dev", "heldout"):
@@ -63,7 +73,7 @@ def main():
         print(f"Validated {len(approved)} approvals. Reviewed copies saved in {CACHE}")
     else:
         path = CACHE / f"{prefix}review.html"
-        path.write_text(render(dev + heldout))
+        path.write_text(render(dev + heldout, {r.id for r in dev + heldout} - original))
         print(path.resolve())
 
 

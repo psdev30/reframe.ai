@@ -15,9 +15,9 @@ textarea{width:100%;cursor:text}a{color:#07604e}summary{cursor:pointer}#status{c
 </style>
 <header><h1>Reframe / Clip review</h1><div class="row"><label>Import<input id="file" type="file" accept=".json" hidden></label><button id="save">Export decisions</button></div></header>
 <small id="count"></small><progress id="progress"></progress>
-<nav><button id="back">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next">Next →</button><button id="pending">Next pending</button></nav>
+<nav><button id="back">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next">Next →</button><button id="pending">Next pending</button><button id="flagged">Next flagged</button></nav>
 <div role="status" id="status"></div>
-<section><div class="row"><h2 id="creator"></h2><a id="clip" rel="noreferrer" target="_blank">Open original ↗</a></div>
+<section><small id="batch"></small><div class="row"><h2 id="creator"></h2><a id="clip" rel="noreferrer" target="_blank">Open original ↗</a></div>
 <p id="caption"></p><details open><summary>Transcript</summary><p id="transcript"></p></details>
 <h2>What should Reframe do?</h2><small>Skip if there’s no claim to investigate. Choose silent if the claim warrants research but no relevant tie is supported.</small>
 <div class="row" id="choices" style="margin-top:12px"></div></section>
@@ -29,7 +29,7 @@ textarea{width:100%;cursor:text}a{color:#07604e}summary{cursor:pointer}#status{c
 <small>Saved in this browser when available. Export before closing or switching devices. Exports include your notes, so keep private clip text out of them.</small>
 <script>
 const rows=/*DATA*/;
-const el=id=>document.getElementById(id), key='reframe-pra58-v1';
+const el=id=>document.getElementById(id), key=rows.some(r=>r.added)?'reframe-pra58-v2':'reframe-pra58-v1';
 const labels={skip:'Skip',silent:'Investigate · silent',show:'Show badge',unsure:'Unsure'};
 let i=0, decisions=Object.create(null);
 function restore(raw){
@@ -50,10 +50,10 @@ function persist(){
  catch{el('status').textContent='Browser storage unavailable. Export now to keep your work.'}
 }
 function pending(r){return !decisions[r.id]||decisions[r.id].decision==='pending'}
-function goNext(){
+function goNext(matches=pending){
  for(let n=1;n<=rows.length;n++){
   const j=(i+n)%rows.length;
-  if(pending(rows[j])){i=j;break}
+  if(matches(rows[j])){i=j;break}
  }
  draw()
 }
@@ -65,6 +65,8 @@ function draw(){
  el('count').textContent=approved+' of '+rows.length+' approved · '+(rows.length-approved-todo)+' flagged · '+todo+' pending';
  el('jump').replaceChildren(...rows.map((x,j)=>new Option((j+1)+' · '+x.split+' · @'+x.clip.platform_handle+' · '+(decisions[x.id]?.decision||'pending'),j)));
  el('jump').value=i;el('back').disabled=!i;el('next').disabled=i===rows.length-1;
+ el('batch').textContent=(r.added?'New proposal':'Original set')+' · '+c.platform+' · '+c.upload_date+' · '+Math.round(c.duration_s)+' s';
+ el('flagged').disabled=rows.length===approved+todo;
  el('creator').textContent=c.raw_display_name+' · @'+c.platform_handle;
  el('clip').href=c.post_url;
  for(const name of ['caption','transcript'])el(name).textContent=c[name];
@@ -75,6 +77,7 @@ function draw(){
   b.disabled=Boolean(d);el('choices').append(b)
  }
  el('answer').hidden=!d;
+ el('answer').querySelector('small').textContent='PROVISIONAL LABEL · '+r.split.toUpperCase();
  if(!d)return;
  el('action').textContent=labels[g.expected_stage1?g.expected_action:'skip'];
  el('claim').textContent='Claim summary · '+(r.stage1_input.claim_query||'None');
@@ -91,11 +94,12 @@ el('note').oninput=e=>{decisions[rows[i].id].note=e.target.value;persist()};
 for(const k of ['approve','flag'])el(k).onclick=()=>{
  const d=decisions[rows[i].id];
  if(k==='flag'&&!d.note.trim()){el('note').focus();el('status').textContent='Add a correction or concern first.';return}
- d.decision=k;persist();goNext();window.scrollTo(0,0)
+ el('status').textContent='';d.decision=k;persist();goNext();window.scrollTo(0,0)
 };
 el('undo').onclick=()=>{delete decisions[rows[i].id];persist();draw()};
 el('jump').onchange=e=>{i=Number(e.target.value);draw()};
-el('back').onclick=()=>{i--;draw()};el('next').onclick=()=>{i++;draw()};el('pending').onclick=goNext;
+el('back').onclick=()=>{i--;draw()};el('next').onclick=()=>{i++;draw()};el('pending').onclick=()=>goNext();
+el('flagged').onclick=()=>goNext(r=>decisions[r.id]?.decision==='flag');
 el('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(decisions,null,2)],{type:'application/json'}));
  a.download='decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)

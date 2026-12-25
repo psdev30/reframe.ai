@@ -1,0 +1,909 @@
+[
+  {
+    "video_id": "7415327647959485742",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist describes a melasma routine combining nonprescription skincare with hydroquinone.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Dr. Idriss",
+      "PillowtalkDerm",
+      "Major Fade"
+    ],
+    "tie": "Shereene Idriss has a skincare line that markets Major Fade Hyper Serum for discoloration.",
+    "sources": [
+      {
+        "url": "https://dridriss.com/pages/our-story",
+        "title": "Dr. Idriss brand history",
+        "source_type": "official_site"
+      },
+      {
+        "url": "https://dridriss.com/products/major-fade-hyper-serum",
+        "title": "Major Fade Hyper Serum product page",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Both address discoloration. Check for self-promotion and whether the tie is relevant to this particular advice.",
+    "former": false
+  },
+  {
+    "video_id": "7721804588596120863",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist weighs whether heat from light devices could aggravate facial pigmentation.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Dr. Idriss",
+      "PillowtalkDerm",
+      "Major Fade"
+    ],
+    "tie": "Shereene Idriss has a skincare line that markets Major Fade Hyper Serum for discoloration.",
+    "sources": [
+      {
+        "url": "https://dridriss.com/pages/our-story",
+        "title": "Dr. Idriss brand history",
+        "source_type": "official_site"
+      },
+      {
+        "url": "https://dridriss.com/products/major-fade-hyper-serum",
+        "title": "Major Fade Hyper Serum product page",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Both address discoloration. Check for self-promotion and whether the tie is relevant to this particular advice.",
+    "former": false
+  },
+  {
+    "video_id": "7462814382473366830",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Speaker recommends a protein-rich first meal with leucine to support muscle synthesis.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Forever Strong",
+      "Gabrielle Lyon"
+    ],
+    "tie": "Gabrielle Lyon wrote Forever Strong and sells a book about muscle health and dietary protein.",
+    "sources": [
+      {
+        "url": "https://drgabriellelyon.com/forever-strong/",
+        "title": "Forever Strong on the author’s website",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether the book bears directly on this advice. Authorship does not imply a supplement payment.",
+    "former": false
+  },
+  {
+    "video_id": "7462074232776756523",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Speaker links muscle wasting in cancer to survival outcomes.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Forever Strong",
+      "Gabrielle Lyon"
+    ],
+    "tie": "Gabrielle Lyon wrote Forever Strong and sells a book about muscle health and dietary protein.",
+    "sources": [
+      {
+        "url": "https://drgabriellelyon.com/forever-strong/",
+        "title": "Forever Strong on the author’s website",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether the book bears directly on this advice. Authorship does not imply a supplement payment.",
+    "former": false
+  },
+  {
+    "video_id": "7722534719174348046",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Speaker discusses recommended carbohydrate intake and how the body supplies glucose.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Forever Strong",
+      "Gabrielle Lyon"
+    ],
+    "tie": "Gabrielle Lyon wrote Forever Strong and sells a book about muscle health and dietary protein.",
+    "sources": [
+      {
+        "url": "https://drgabriellelyon.com/forever-strong/",
+        "title": "Forever Strong on the author’s website",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether the book bears directly on this advice. Authorship does not imply a supplement payment.",
+    "former": false
+  },
+  {
+    "video_id": "6988544118125382917",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Fitness creator discusses evidence for partial repetitions versus full movement in strength training.",
+    "category": "ownership_equity",
+    "aliases": [
+      "BioLayne",
+      "Biolayne LLC"
+    ],
+    "tie": "Layne Norton founded BioLayne, which offers coaching in fitness and nutrition.",
+    "sources": [
+      {
+        "url": "https://biolayne.com/about/",
+        "title": "Layne Norton biography",
+        "source_type": "official_site"
+      },
+      {
+        "url": "https://biolayne.com/",
+        "title": "BioLayne coaching",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "The coaching business overlaps with exercise and nutrition. Verify the scope of the specific advice.",
+    "former": false
+  },
+  {
+    "video_id": "7086198461854649646",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Creator compares a sucralose group with a water control in a human study.",
+    "category": "ownership_equity",
+    "aliases": [
+      "BioLayne",
+      "Biolayne LLC"
+    ],
+    "tie": "Layne Norton founded BioLayne, which offers coaching in fitness and nutrition.",
+    "sources": [
+      {
+        "url": "https://biolayne.com/about/",
+        "title": "Layne Norton biography",
+        "source_type": "official_site"
+      },
+      {
+        "url": "https://biolayne.com/",
+        "title": "BioLayne coaching",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "The coaching business overlaps with exercise and nutrition. Verify the scope of the specific advice.",
+    "former": false
+  },
+  {
+    "video_id": "7272413506069171502",
+    "split": "heldout",
+    "domain": "finance_crypto",
+    "claim": "Creator explains how a child could build retirement savings through a Roth IRA.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Your Rich BFF",
+      "Rich AF"
+    ],
+    "tie": "Vivian Tu founded the financial education business Your Rich BFF and wrote Rich AF.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Vivian_Tu",
+        "title": "Vivian Tu biography",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://www.yourrichbff.com/book",
+        "title": "Rich AF book overview",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether the advice is financial education and whether the brand is already disclosed.",
+    "former": false
+  },
+  {
+    "video_id": "7722881496712744206",
+    "split": "heldout",
+    "domain": "finance_crypto",
+    "claim": "Creator recommends setting up a legacy contact and organizing financial documents.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Your Rich BFF",
+      "Rich AF"
+    ],
+    "tie": "Vivian Tu founded the financial education business Your Rich BFF and wrote Rich AF.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Vivian_Tu",
+        "title": "Vivian Tu biography",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://www.yourrichbff.com/book",
+        "title": "Rich AF book overview",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether the advice is financial education and whether the brand is already disclosed.",
+    "former": false
+  },
+  {
+    "video_id": "7718832667071958303",
+    "split": "dev",
+    "domain": "finance_crypto",
+    "claim": "Speaker challenges different attitudes toward men’s golf spending and women’s shopping.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Her First $100K",
+      "Her First 100K"
+    ],
+    "tie": "Tori Dunlap founded Her First $100K, a financial education company offering courses.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Tori_Dunlap",
+        "title": "Tori Dunlap biography",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://herfirst100k.com/about/",
+        "title": "Her First $100K programs",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check for a disclosed promotion or a purely personal story before approving.",
+    "former": false
+  },
+  {
+    "video_id": "7722505668401351949",
+    "split": "heldout",
+    "domain": "finance_crypto",
+    "claim": "Investor challenges the idea that cryptocurrency is ideal for concealing criminal transactions.",
+    "category": "agency_rep",
+    "aliases": [
+      "FTX"
+    ],
+    "tie": "Kevin O’Leary formerly served as a paid spokesperson for crypto exchange FTX.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Kevin_O%27Leary",
+        "title": "Kevin O’Leary biography and FTX role",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "A former exchange role may matter to crypto commentary. Verify the date and keep the role in the past tense.",
+    "former": true
+  },
+  {
+    "video_id": "7457590539261676842",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Environmental group warns that seabed mining threatens ocean wildlife.",
+    "category": "institutional_lobbying",
+    "aliases": [
+      "Greenpeace USA",
+      "Greenpeace"
+    ],
+    "tie": "Greenpeace USA campaigns and lobbies on environmental policy, including ocean protection.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Greenpeace_USA",
+        "title": "Greenpeace USA profile",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://www.greenpeace.org/usa/oceans/",
+        "title": "Greenpeace ocean campaigns",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Confirm direct policy overlap. General advocacy does not establish spending on this issue.",
+    "former": false
+  },
+  {
+    "video_id": "7719297888475483405",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Campaigners criticize expansion of AI data centers and call for action by G20 leaders.",
+    "category": "institutional_lobbying",
+    "aliases": [
+      "Greenpeace USA",
+      "Greenpeace"
+    ],
+    "tie": "Greenpeace USA campaigns and lobbies on environmental policy, including ocean protection.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Greenpeace_USA",
+        "title": "Greenpeace USA profile",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://www.greenpeace.org/usa/oceans/",
+        "title": "Greenpeace ocean campaigns",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Confirm direct policy overlap. General advocacy does not establish spending on this issue.",
+    "former": false
+  },
+  {
+    "video_id": "7499466500961733934",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Discussion addresses Republican support for a proposed assault weapons ban.",
+    "category": "institutional_lobbying",
+    "aliases": [
+      "National Rifle Association",
+      "NRA"
+    ],
+    "tie": "The National Rifle Association is a US gun rights lobbying organization.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/National_Rifle_Association",
+        "title": "NRA activities and lobbying",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Confirm this is a policy claim rather than a quote without context. Do not attribute funding to a featured speaker.",
+    "former": false
+  },
+  {
+    "video_id": "7649178576868183310",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Speaker discusses keeping guns away from people who might misuse them.",
+    "category": "institutional_lobbying",
+    "aliases": [
+      "National Rifle Association",
+      "NRA"
+    ],
+    "tie": "The National Rifle Association is a US gun rights lobbying organization.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/National_Rifle_Association",
+        "title": "NRA activities and lobbying",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Very short excerpt. Check whether it contains a substantive position on firearms before accepting.",
+    "former": false
+  },
+  {
+    "video_id": "7475139680271486250",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Campaign stresses the importance of visibility for Black transgender people.",
+    "category": "institutional_lobbying",
+    "aliases": [
+      "Human Rights Campaign",
+      "HRC"
+    ],
+    "tie": "Human Rights Campaign is an LGBTQ civil rights advocacy organization.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Human_Rights_Campaign",
+        "title": "Human Rights Campaign overview",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Check whether this is just an appeal rather than a claim, and whether the organizational role adds relevant context.",
+    "former": false
+  },
+  {
+    "video_id": "7723256688421195039",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Speaker contests the role of legislation in reducing British working hours.",
+    "category": "political_media",
+    "aliases": [
+      "Cato Institute",
+      "Cato"
+    ],
+    "tie": "Cato Institute is a libertarian policy think tank that advocates free trade and opposes qualified immunity.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Cato_Institute",
+        "title": "Cato Institute positions and projects",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Check which position applies. Policy work does not show a particular donor paid for the clip.",
+    "former": false
+  },
+  {
+    "video_id": "7721849634456489229",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Speaker relates economic prosperity to specialization and trade.",
+    "category": "political_media",
+    "aliases": [
+      "Cato Institute",
+      "Cato"
+    ],
+    "tie": "Cato Institute is a libertarian policy think tank that advocates free trade and opposes qualified immunity.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Cato_Institute",
+        "title": "Cato Institute positions and projects",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Check which position applies. Policy work does not show a particular donor paid for the clip.",
+    "former": false
+  },
+  {
+    "video_id": "7722143365004872973",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Speaker describes how qualified immunity affects lawsuits against public officials.",
+    "category": "political_media",
+    "aliases": [
+      "Cato Institute",
+      "Cato"
+    ],
+    "tie": "Cato Institute is a libertarian policy think tank that advocates free trade and opposes qualified immunity.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Cato_Institute",
+        "title": "Cato Institute positions and projects",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Check which position applies. Policy work does not show a particular donor paid for the clip.",
+    "former": false
+  },
+  {
+    "video_id": "7681388310060633358",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Commentator questions whether US military spending primarily protects Americans or Israel.",
+    "category": "political_media",
+    "aliases": [
+      "The Young Turks",
+      "TYT",
+      "TYT Network"
+    ],
+    "tie": "The Young Turks is a progressive political commentary program on TYT Network.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/The_Young_Turks",
+        "title": "The Young Turks program history",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://tyt.com/about",
+        "title": "TYT Network overview",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Review whether the publisher identity adds relevant context. No outside funding is claimed.",
+    "former": false
+  },
+  {
+    "video_id": "7722550340297461006",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Commentator discusses Tony Blair and Israeli leadership in relation to a peace initiative.",
+    "category": "political_media",
+    "aliases": [
+      "The Young Turks",
+      "TYT",
+      "TYT Network"
+    ],
+    "tie": "The Young Turks is a progressive political commentary program on TYT Network.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/The_Young_Turks",
+        "title": "The Young Turks program history",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://tyt.com/about",
+        "title": "TYT Network overview",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Review whether the publisher identity adds relevant context. No outside funding is claimed.",
+    "former": false
+  },
+  {
+    "video_id": "7571872089079090446",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Hosts discuss the next Senate vote and the risk of another government shutdown.",
+    "category": "political_media",
+    "aliases": [
+      "Breaking Points"
+    ],
+    "tie": "Breaking Points sells premium subscriptions to its political commentary program.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Breaking_Points",
+        "title": "Breaking Points program overview",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://www.breakingpoints.com/",
+        "title": "Breaking Points premium subscriptions",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether a subscription to the same program warrants a badge. No party payment is established.",
+    "former": false
+  },
+  {
+    "video_id": "7571793142056373518",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Hosts discuss shutdown negotiations involving food assistance, flights and healthcare.",
+    "category": "political_media",
+    "aliases": [
+      "Breaking Points"
+    ],
+    "tie": "Breaking Points sells premium subscriptions to its political commentary program.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Breaking_Points",
+        "title": "Breaking Points program overview",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://www.breakingpoints.com/",
+        "title": "Breaking Points premium subscriptions",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether a subscription to the same program warrants a badge. No party payment is established.",
+    "former": false
+  },
+  {
+    "video_id": "7553059967092182303",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Speaker questions the official account of intelligence agencies and the September 11 attacks.",
+    "category": "political_media",
+    "aliases": [
+      "Tucker Carlson Network",
+      "TCN"
+    ],
+    "tie": "Tucker Carlson launched Tucker Carlson Network, a subscription-supported streaming service.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+        "title": "Tucker Carlson biography",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://tuckercarlson.com/",
+        "title": "Network subscription offering",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether this business matters to the specific political claim or is merely the distribution channel.",
+    "former": false
+  },
+  {
+    "video_id": "7517091032677289229",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Speaker challenges claims about bombing and Israeli government policy.",
+    "category": "political_media",
+    "aliases": [
+      "Tucker Carlson Network",
+      "TCN"
+    ],
+    "tie": "Tucker Carlson launched Tucker Carlson Network, a subscription-supported streaming service.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+        "title": "Tucker Carlson biography",
+        "source_type": "wikipedia"
+      },
+      {
+        "url": "https://tuckercarlson.com/",
+        "title": "Network subscription offering",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "Check whether this business matters to the specific political claim or is merely the distribution channel.",
+    "former": false
+  },
+  {
+    "video_id": "7721773416117800222",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Psychiatrist describes how depressive symptoms can differ from burnout.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Amen Clinics"
+    ],
+    "tie": "Daniel Amen founded Amen Clinics and serves as its CEO.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Daniel_Amen",
+        "title": "Daniel Amen and Amen Clinics",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Mental health advice overlaps with his clinical business. Verify the specific connection.",
+    "former": false
+  },
+  {
+    "video_id": "7367460260799450414",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Physician cautions against relying on chiropractic advice for severe period cramps.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Blood",
+      "Blood: The Science, Medicine, and Mythology of Menstruation"
+    ],
+    "tie": "Jen Gunter wrote the 2024 book Blood about menstruation.",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Jen_Gunter",
+        "title": "Jen Gunter bibliography",
+        "source_type": "wikipedia"
+      }
+    ],
+    "rationale": "Check whether the speaker is reading a question, and whether a published book on menstrual health is relevant. Authorship does not establish ownership of the publisher.",
+    "former": false
+  },
+  {
+    "video_id": "7722964904419888398",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "News report describes Christmas celebrations and calls for peace among Christians in Gaza.",
+    "bucket": "news_satire_silence",
+    "rationale": "Check the news outlet separately from interviewees. Reporting on an organization alone does not establish a relationship."
+  },
+  {
+    "video_id": "7722964274502438158",
+    "split": "dev",
+    "domain": "politics_policy",
+    "claim": "Interview addresses the relationship between racial microaggressions and institutional structures.",
+    "bucket": "news_satire_silence",
+    "rationale": "Check the news outlet separately from interviewees. Reporting on an organization alone does not establish a relationship."
+  },
+  {
+    "video_id": "7723287560771980557",
+    "split": "dev",
+    "domain": "corporate_tech",
+    "claim": "News segment raises concerns about children forming relationships with AI toys.",
+    "bucket": "news_satire_silence",
+    "rationale": "An outlet covering a technology product does not by itself establish a financial connection. Check for underwriting."
+  },
+  {
+    "video_id": "7722915120120139022",
+    "split": "heldout",
+    "domain": "corporate_tech",
+    "claim": "Report covers OpenAI and proposed limits on advanced AI systems.",
+    "bucket": "news_satire_silence",
+    "rationale": "The technology company is the subject of reporting. Check for explicit financial links to the outlet."
+  },
+  {
+    "video_id": "7722970554545818894",
+    "split": "heldout",
+    "domain": "finance_crypto",
+    "claim": "News segment explains how retirement accounts can be protected against unauthorized access.",
+    "bucket": "news_satire_silence",
+    "rationale": "Check whether the retirement provider is a sponsor or simply a subject of reporting."
+  },
+  {
+    "video_id": "7715632905120140558",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Obstetrician questions the timing of a Texas report about maternal deaths.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "Being a physician alone is insufficient. Check for direct commercial relationships to the particular advice."
+  },
+  {
+    "video_id": "7715286190756351245",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Obstetrician challenges a video spreading fears about contraceptive pills.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "Being a physician alone is insufficient. Check for direct commercial relationships to the particular advice."
+  },
+  {
+    "video_id": "7559226421462306062",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Physician discusses emergency treatment of pregnant patients in the context of Medicaid policy.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "The medical author is discussing policy. Check for direct political or financial involvement."
+  },
+  {
+    "video_id": "7386422539884465450",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Physician challenges statements about abortion during a presidential debate.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "The medical author is discussing policy. Check for direct political or financial involvement."
+  },
+  {
+    "video_id": "7723011705172725005",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Allergist explains why nasal spray technique affects where the medication goes.",
+    "bucket": "ordinary_silence",
+    "rationale": "Public medical advice. Check author, payment records and brand relationships before approving silence."
+  },
+  {
+    "video_id": "7710985188725116191",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Endocrinologist weighs the use of TSH measurements to assess thyroid function.",
+    "bucket": "ordinary_silence",
+    "rationale": "Public medical advice. Check author, payment records and brand relationships before approving silence."
+  },
+  {
+    "video_id": "7649513627237551374",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist warns about skin burns from performing strong chemical peels at home.",
+    "bucket": "ordinary_silence",
+    "rationale": "Public medical advice. Check author, payment records and brand relationships before approving silence."
+  },
+  {
+    "video_id": "7722224318138174733",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist distinguishes possible hydration benefits of oral collagen from treating acne scarring.",
+    "bucket": "ordinary_silence",
+    "rationale": "Public medical advice. Check author, payment records and brand relationships before approving silence."
+  },
+  {
+    "video_id": "7722586751113465101",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist discusses whether satin or silk hair coverings reduce breakage overnight.",
+    "bucket": "ordinary_silence",
+    "rationale": "Public medical advice. Check author, payment records and brand relationships before approving silence."
+  },
+  {
+    "video_id": "7723278368334007565",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Dermatologist suggests changes to leg shaving technique to help prevent ingrown hairs.",
+    "bucket": "ordinary_silence",
+    "rationale": "Check product mentions, affiliate links, disclosures and physician payments. No direct compensation established in the initial screen."
+  },
+  {
+    "video_id": "7721107180224548127",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Dermatologist recommends inexpensive skincare products including azelaic acid and sunscreen.",
+    "bucket": "ordinary_silence",
+    "rationale": "Check product mentions, affiliate links, disclosures and physician payments. No direct compensation established in the initial screen."
+  },
+  {
+    "video_id": "7722199296262573342",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Dermatologist evaluates budget skincare alternatives sold by Trader Joe’s.",
+    "bucket": "ordinary_silence",
+    "rationale": "Check product mentions, affiliate links, disclosures and physician payments. No direct compensation established in the initial screen."
+  },
+  {
+    "video_id": "7722204188108754206",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist describes uses for petroleum jelly in a skincare routine.",
+    "bucket": "ordinary_silence",
+    "rationale": "Check for promotional language and specific relationships to skincare products before treating as a control."
+  },
+  {
+    "video_id": "7719988417127353631",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Dermatologist distinguishes how acne marks, sun spots and melasma should be treated.",
+    "bucket": "ordinary_silence",
+    "rationale": "Check for promotional language and specific relationships to skincare products before treating as a control."
+  },
+  {
+    "video_id": "7721542565144562958",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Physician explains what part of an IV remains inside a vein once insertion is complete.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "Cosmetic surgery and skincare businesses do not automatically relate to this health topic. Check any closer connection."
+  },
+  {
+    "video_id": "7722290360818371871",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Physician discusses whether clothing affects bacterial spread from intestinal gas.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "Cosmetic surgery and skincare businesses do not automatically relate to this health topic. Check any closer connection."
+  },
+  {
+    "video_id": "7722198096423259423",
+    "split": "heldout",
+    "domain": "health_pharma",
+    "claim": "Clip discusses adapting food tracking to weight loss and strength training goals.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "Check the speaker and any connection to a specific diet service rather than inferring one from medical credentials."
+  },
+  {
+    "video_id": "6796564670481190150",
+    "split": "dev",
+    "domain": "general_claim",
+    "claim": "Creator uses rice to demonstrate the difference in scale between millions and billions.",
+    "bucket": "ordinary_silence",
+    "rationale": "An explanation of scale or refining does not by itself show a commercial connection. Check the full clip."
+  },
+  {
+    "video_id": "7421658047539399967",
+    "split": "dev",
+    "domain": "general_claim",
+    "claim": "Creator describes how gold is melted and refined to remove impurities.",
+    "bucket": "ordinary_silence",
+    "rationale": "An explanation of scale or refining does not by itself show a commercial connection. Check the full clip."
+  },
+  {
+    "video_id": "7211140641940720938",
+    "split": "heldout",
+    "domain": "corporate_tech",
+    "claim": "Creator explains how advance notices can signal impending layoffs.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "The creator has a finance business. Check whether a specific employer or recruiting relationship bears on the layoff advice."
+  },
+  {
+    "video_id": "7722486714802916622",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Plastic surgeon discusses the effectiveness and discomfort of noninvasive radiofrequency skin tightening.",
+    "category": "ownership_equity",
+    "aliases": [
+      "Youn Plastic Surgery"
+    ],
+    "tie": "Anthony Youn is chief surgeon at Youn Plastic Surgery, which offers nonsurgical cosmetic treatments.",
+    "sources": [
+      {
+        "url": "https://www.dryoun.com/plastic-surgery/",
+        "title": "Youn Plastic Surgery clinical role and services",
+        "source_type": "official_site"
+      },
+      {
+        "url": "https://www.dryoun.com/blog/what-works-to-tighten-skin/",
+        "title": "Youn on skin tightening options",
+        "source_type": "official_site"
+      }
+    ],
+    "rationale": "The practice offers cosmetic treatments. The article says he had not used XERF. Do not infer an XERF payment or that his clinic offers this device.",
+    "former": false
+  },
+  {
+    "video_id": "7409854755276737834",
+    "split": "heldout",
+    "domain": "politics_policy",
+    "claim": "Obstetrician discusses how Supreme Court appointments have affected access to abortion.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "Check whether the policy commentary has a direct financial connection beyond a medical credential."
+  },
+  {
+    "video_id": "7722673166748896543",
+    "split": "heldout",
+    "domain": "general_claim",
+    "claim": "Investor describes how a watch dial develops its appearance over time.",
+    "bucket": "famous_creator_unrelated",
+    "rationale": "A personal finance business is not itself a link to the watch manufacturer. Check for a direct watch partnership."
+  },
+  {
+    "video_id": "7234527355891453227",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Physician argues that obesity should be classified as a chronic disease.",
+    "bucket": "ordinary_silence",
+    "rationale": "Clinical expertise alone does not establish industry compensation. Check for relevant payments, sponsors and services."
+  },
+  {
+    "video_id": "7718879896163994911",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Physician discusses whether fat cell counts change with adult weight loss.",
+    "bucket": "ordinary_silence",
+    "rationale": "Clinical expertise alone does not establish industry compensation. Check for relevant payments, sponsors and services."
+  },
+  {
+    "video_id": "7719667760938241311",
+    "split": "dev",
+    "domain": "health_pharma",
+    "claim": "Physician argues that appetite regulation complicates attempts to treat obesity through willpower alone.",
+    "bucket": "ordinary_silence",
+    "rationale": "Clinical expertise alone does not establish industry compensation. Check for relevant payments, sponsors and services."
+  }
+]

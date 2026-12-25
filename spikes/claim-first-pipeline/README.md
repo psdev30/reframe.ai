@@ -54,3 +54,16 @@ Run `python3 public_clips.py .cache/public` from this directory to restore the p
 ## Review the Shofo additions
 
 Install DuckDB in your local Python environment and use Python 3.11 or newer. With the pinned metadata from [the handoff](../../handoff.md), run `python3 review_clips.py --shofo /tmp/shofo_metadata.parquet`. This builds `.cache/v2_review.html` from the original splits and the [proposals](datasets/v2_proposals.json). The command checks the metadata digest, each post identity and both splits before rendering. Repeat with the same arguments plus `--decisions PATH` to validate an export. Keep v2 decisions separate from v1 scoring. Proposed silence means that no relevant tie has yet been established. Check before approving.
+
+## Full Phase 1 review
+
+The complete review includes **235 records**. Use Python 3.11 or newer with Pydantic 2 and DuckDB. From this directory, download the pinned Shofo metadata described in [the handoff](../../handoff.md) and run the following locally.
+
+```sh
+python3 public_clips.py .cache/public
+python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
+```
+
+Open `.cache/v2_review.html` in a browser. The first 63 records are additions and the remaining 172 are the original set. Decide before revealing suggestions. Check speaker identity, summary accuracy, promotion disclosures, timing, source support and whether the relationship matters. Flag missing evidence, wrong categories or dubious silence with a correction. A title, profession, book, publisher or paid subscription by itself may be insufficient. No negative label certifies absence of financial ties.
+
+Export after each session. For validation add `--decisions /path/to/decisions.json` to the same review command with **both** data options. The smaller review commands are for development only. Scripts are versioned. Raw subtitle caches, the generated HTML and decisions are private. Keep the original generated page and export together in case live sources change. Regenerating the page after a correction requires new approval for each changed record. The existing paired development CLI still uses v1 inputs until v2 decisions are reconciled.

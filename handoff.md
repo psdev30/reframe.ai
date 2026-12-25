@@ -8,17 +8,23 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
-**Shofo checkpoint** · First 17 screened. 13 excluded, 2 held (crime narration and sulfur skincare), 2 proposed. Three more public dataset examples bring the [review additions](spikes/claim-first-pipeline/README.md#review-the-shofo-additions) to five provisional silence controls. The local review page with Shofo enabled validated 177 records. 101 pipeline tests passed. The original 172 and scoring inputs are unchanged. No human approvals yet.
+**Ready for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Use the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). The generated private file is `spikes/claim-first-pipeline/.cache/v2_review.html`. Save it and export decisions across harness changes. A plain run without data options omits the additions. No human approvals yet. Spend $0.
 
-**Public sourcing checkpoint** · 102 English subtitle tracks from 28 additional handles recovered from public TikTok embeds. See [recovery instructions](spikes/claim-first-pipeline/README.md#recover-public-v2-candidates). All 102 local records matched their digests and two independent re-downloads matched. This pool is unscored. Check speakers, disclosure, timeline, relevance and sources before proposing labels. No paid calls. The paired runner also supports blinded draft grading and separate factual support and relevance judgments.
+| Review pool | Clips | Handles | Stage 2 | Proposed show | Proposed silence in Stage 2 |
+|---|---:|---:|---:|---:|---:|
+| Development | 157 | 67 | 81 | 49 | 32 |
+| Held-out | 78 | 41 | 48 | 26 | 22 |
+| Total | 235 | 108 | 129 | 75 | 54 |
+
+Original 172 preserved. The first 63 in the UI are new. Five Shofo candidates and 58 of 113 public TikToks are proposed, with 55 held aside. Every new handle stays in one split. There are 35 handles with proposed positive examples. These figures are provisional. A topic screen and local model summaries helped generate hypotheses. Neither speaker identity nor relevance nor completeness of silence labels is assured. Check clinical payments, disclosure, author and publisher relevance, former roles, and the Gundry source (D35). Treat flagged clips as unresolved.
+
+104 pipeline tests passed. Both splits validated together. All 113 local public clip digests matched. All 25 new evidence links yielded at least 200 characters. The browser workflow passed mobile-width tests for 235 entries, blind decisions, flag navigation, export and import. Availability can change. No paid calls, held-out inference or architecture results.
 
 **Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
 
-**Checkpoint `7af311a`** added the offline review interface, tests and 17 unlabeled candidates. V1 still has 172 provisional clips, 66 eligible for Stage 2 and zero human approvals. No paired OpenRouter run has started. Spend remains $0. All 86 pipeline tests passed. Browser checks covered save, reload, flag, export and import at mobile width.
+**Next task** · Collect the owner's private decisions export. Resolve flags with the owner and regenerate changed records. After approval, freeze the reviewed v2 development inputs and evidence, update the paired runner to use those inputs and gate final scoring on the matching decisions. Keep held-out cases separate until finalist selection. Get explicit approval before any paid inference.
 
-**Next task** is screening the 102 public candidate records and checking evidence. Screening is separate from the paired runner. See the targets below. For the later paired comparison, reuse each Researcher draft across both arms. Start with fixed evidence before full retrieval.
-
-On a fresh checkout, use the latest remote branch tip, run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root, then change into `spikes/claim-first-pipeline/`. Regenerate the local review page with `python3 review_clips.py`. Review decisions live in browser storage or the owner's private export. Never commit those files.
+On a fresh checkout use the branch tip. Run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root and change into `spikes/claim-first-pipeline/`. Keep private text and exports out of Git.
 
 To recover the candidate source on a new machine, download [the pinned Shofo metadata](https://huggingface.co/datasets/Shofo/shofo-tiktok-general-small/resolve/93625fe8042be012276b2d88fd27860c4ee68200/metadata.parquet) to `/tmp/shofo_metadata.parquet`. SHA-256 is `ffeaafb1a8e27181d1869eab09c5ff0d6f371b4c5e2b9aa9f14b9e9977b59809`. This DuckDB check returned 17 matches and 17 distinct IDs without printing any clip text.
 
@@ -49,7 +55,7 @@ WHERE length(s.transcript) >= 120
 - All v1 records are marked `human_reviewed: false` pending full owner review in [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59).
 - `validate_dataset_splits` enforces creator disjointness, unique IDs/URLs, real `instagram.com`/`tiktok.com` URLs, `>= 120` char transcripts, zero 5-consecutive-word overlap between `claim_query` and raw `caption`/`transcript`, and non-empty `verified_sources` on every `show` record.
 
-### Currently in progress: v2 dataset expansion (Phase 1)
+### Original Phase 1 expansion plan (historical)
 
 - Goal: expand from 19 positive creators / 66 Stage 2 clips to roughly **35–42 positive creators / ~120–150 Stage 2 clips**, preserving 100% of v1's creator split assignments.
 - Planned additions (~31 verified public TikTok creators, up to 3 usable EN clips each + 16 ordinary claim-making clips from `shofo_metadata.parquet`):
@@ -61,14 +67,7 @@ WHERE length(s.transcript) >= 120
   - 16 ordinary claim-making clips from `shofo_metadata.parquet`
 - All 40 v1 URLs returned HTTP 200. Evidence quality remains open. The Gundry MD about page yielded only a heading and store promotion. See D35.
 
-### Next steps
-
-0. Screen the public pool and resolve holds in the [Shofo shortlist](spikes/claim-first-pipeline/datasets/v2_candidates.json). Keep them out of scoring until checked. Preserve all existing creator assignments.
-
-1. After expansion, complete [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59) using the [offline review page](spikes/claim-first-pipeline/README.md#human-review). Review every clip, resolve flags, regenerate and reapprove any changed records before final scoring.
-2. Build and run the Thread 1 (`PRA-58`) Researcher-only vs. Researcher+Verifier benchmark script on the dataset (**ask owner before any paid OpenRouter spend**).
-3. Thread 2 (`PRA-39`, tiny custom-trained on-device Stage 1 claim detector) stays **deferred** until Thread 1 finishes.
-4. Linear is reachable. Mention `PRA-58` in PR title/description once ready to open a PR.
+See the current review checkpoint above. Keep PRA-58 in progress and reference it in any PR.
 
 ---
 

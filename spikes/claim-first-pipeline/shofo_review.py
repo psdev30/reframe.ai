@@ -12,7 +12,7 @@ def proposals():
     return json.loads((DATASETS_DIR / "v2_proposals.json").read_text())
 
 
-def hydrate(item, source):
+def hydrate(item, source, *, origin="shofo_tiktok"):
     handle, vid = item["creator"], item["video_id"]
     url = f"https://www.tiktok.com/@{handle}/video/{vid}"
     if (source["creator"], str(source["video_id"]), source["web_url"]) != (handle, vid, url):
@@ -20,8 +20,8 @@ def hydrate(item, source):
     positive = "tie" in item
     return RealClipRecord(
         id=f"tt:{vid}", split=item["split"],
-        clip=dict(platform="tiktok", source="shofo_tiktok", post_url=url,
-                  platform_handle=handle, raw_display_name=handle,
+        clip=dict(platform="tiktok", source=origin, post_url=url,
+                  platform_handle=handle, raw_display_name=source.get("name", handle),
                   upload_date=str(source["date_posted"])[:10].replace("-", ""),
                   duration_s=source["duration_ms"]/1000,
                   caption=source["description"] or "", transcript=source["transcript"]),
@@ -32,7 +32,7 @@ def hydrate(item, source):
                           bucket="positive_tie" if positive else item.get("bucket", "ordinary_silence"),
                           tie_category=item.get("category", "none"),
                           relevant_tie_summary=item.get("tie", ""),
-                          expected_org_aliases=item.get("aliases", []),
+                          expected_org_aliases=item.get("aliases", []), is_former_role=item.get("former",False),
                           verified_sources=item.get("sources", []),
                           rationale=item["rationale"], human_reviewed=False))
 
