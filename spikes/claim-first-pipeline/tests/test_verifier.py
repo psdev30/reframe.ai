@@ -218,6 +218,81 @@ class FetchUrlTests(unittest.TestCase):
         with self.assertRaises(urllib.error.URLError):
             handler.redirect_request(req, None, 302, "Found", Message(), "http://example.org/downgrade")
 
+    def test_fetch_url_find_returns_intro_and_buried_match(self) -> None:
+        filler = "".join(f"<p>Mark Hyman section {i}: general nutrition background and public lectures across many decades.</p>" for i in range(60))
+        html = (
+            "<html><head><title>Mark Hyman - Bio</title></head><body>"
+            "<h1>Mark Hyman</h1>"
+            "<p>Mark Hyman is an American physician and author.</p>"
+            f"{filler}"
+            "<p>In 2022, Mark Hyman co-founded Function Health, a diagnostic lab testing company.</p>"
+            "<p>He later wrote several books on preventive medicine.</p>"
+            "</body></html>"
+        ).encode("utf-8")
+        self.assertGreater(len(html), 6000)
+
+        res = verifier.fetch_url(
+            "https://example.org/wiki/mark_hyman",
+            find="Function Health",
+            opener=_FakeOpener(_FakeResponse(html)),
+            resolve_host=_public_dns,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["source"], "live_fetch")
+        self.assertEqual(res.get("find"), "Function Health")
+        self.assertLessEqual(len(res["text"]), 2000)
+        self.assertIn("Mark Hyman", res["text"])
+        self.assertIn("American physician and author", res["text"])
+        self.assertIn("co-founded Function Health", res["text"])
+        self.assertNotIn("note", res)
+
+    def test_fetch_url_find_missing_term_returns_opening_and_note(self) -> None:
+        filler = "".join(f"<p>Mark Hyman section {i}: general nutrition background and public lectures across many decades.</p>" for i in range(60))
+        html = (
+            "<html><head><title>Mark Hyman - Bio</title></head><body>"
+            "<h1>Mark Hyman</h1>"
+            "<p>Mark Hyman is an American physician and author.</p>"
+            f"{filler}"
+            "<p>In 2022, Mark Hyman co-founded Function Health.</p>"
+            "</body></html>"
+        ).encode("utf-8")
+        self.assertGreater(len(html), 6000)
+
+        res = verifier.fetch_url(
+            "https://example.org/wiki/mark_hyman",
+            find="collagen",
+            opener=_FakeOpener(_FakeResponse(html)),
+            resolve_host=_public_dns,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["source"], "live_fetch")
+        self.assertEqual(res.get("find"), "collagen")
+        self.assertLessEqual(len(res["text"]), 2000)
+        self.assertIn("American physician and author", res["text"])
+        self.assertIn("no match", res.get("note", "").lower())
+        self.assertIn("collagen", res.get("note", "").lower())
+
+    def test_fetch_url_find_works_on_exa_fallback(self) -> None:
+        filler = "\n".join(f"Background paragraph {i} covering general wellness advice and speaking events." for i in range(80))
+        cached = f"Mark Hyman overview.\n{filler}\nIn 2022, Mark Hyman co-founded Function Health.\n"
+        self.assertGreater(len(cached), 4000)
+        err = urllib.error.HTTPError("https://example.org/blocked", 403, "Forbidden", Message(), io.BytesIO(b""))
+
+        res = verifier.fetch_url(
+            "https://example.org/blocked",
+            find="Function Health",
+            cached_pages={"https://example.org/blocked": cached},
+            opener=_FakeOpener(err),
+            resolve_host=_public_dns,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["source"], "exa_fallback")
+        self.assertEqual(res["http_status"], 403)
+        self.assertEqual(res.get("find"), "Function Health")
+        self.assertLessEqual(len(res["text"]), 2000)
+        self.assertIn("Mark Hyman overview", res["text"])
+        self.assertIn("co-founded Function Health", res["text"])
+
 
 class VerifierAgentTests(unittest.TestCase):
     def test_verifier_requires_successful_fetch_before_approving(self) -> None:
@@ -471,6 +546,95 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertEqual(res.provider_used, "groq")
         self.assertEqual(chat_calls[-1], ("groq", "openai/gpt-oss-20b"))
         self.assertEqual(len(fetch_calls), 1)
+
+    def test_verifier_tool_exposes_find_and_supports_explicit_and_auto_focus(self) -> None:
+        from unittest.mock import patch
+
+        props = verifier.FETCH_URL_TOOL["function"]["parameters"]["properties"]
+        self.assertIn("find", props)
+        self.assertNotIn("find", verifier.FETCH_URL_TOOL["function"]["parameters"].get("required", []))
+
+        # (a) Explicit find passed by the Verifier model.
+        filler = "".join(f"<p>Paul Saladino section {i}: nutrition commentary, podcast episodes, and diet books.</p>" for i in range(80))
+        saladino_html = (
+            "<html><head><title>Paul Saladino</title></head><body>"
+            "<h1>Paul Saladino</h1>"
+            "<p>Paul Saladino is a physician and author.</p>"
+            f"{filler}"
+            "<p>Paul Saladino founded Heart &amp; Soil, a supplement company selling organ capsules.</p>"
+            "</body></html>"
+        ).encode("utf-8")
+        self.assertGreater(len(saladino_html), 6000)
+
+        seen_explicit: list[list[dict[str, Any]]] = []
+        explicit_replies = [
+            _tool_call("e1", "fetch_url", {"url": "https://example.org/saladino", "find": "Heart & Soil"}),
+            _tool_call("e2", "submit_verification", {"supported": True, "reason": "Page confirms founder role.", "verified_urls": ["https://example.org/saladino"]}),
+        ]
+
+        def ask_explicit(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen_explicit.append(json.loads(json.dumps(msgs)))
+            return explicit_replies.pop(0)
+
+        with (
+            patch.object(verifier, "_validate_public_https_url", return_value=(True, "")),
+            patch.object(verifier.urllib.request, "build_opener", return_value=_FakeOpener(_FakeResponse(saladino_html))),
+        ):
+            res_exp = verifier.verify_finding(
+                creator_name="Paul Saladino",
+                handle="paulsaladinomd",
+                badge="Heart & Soil founder",
+                takeaway="Paul Saladino founded Heart & Soil.",
+                cited_urls=["https://example.org/saladino"],
+                ask=ask_explicit,
+            )
+
+        self.assertTrue(res_exp.supported)
+        self.assertEqual(res_exp.fetches[0].get("find"), "Heart & Soil")
+        tool_msg_exp = json.loads(seen_explicit[1][-1]["content"])
+        self.assertLessEqual(len(tool_msg_exp["text"]), 2000)
+        self.assertIn("founded Heart & Soil", tool_msg_exp["text"])
+
+        # (b) Omitted find automatically focuses using badge + takeaway IDF ranking.
+        hyman_filler = "".join(f"<p>Mark Hyman section {i}: physician commentary, books, and public talks.</p>" for i in range(80))
+        hyman_html = (
+            "<html><head><title>Mark Hyman</title></head><body>"
+            "<h1>Mark Hyman</h1>"
+            "<p>Mark Hyman is an American physician and author.</p>"
+            f"{hyman_filler}"
+            "<p>In 2022, Mark Hyman co-founded Function Health, a lab testing service.</p>"
+            "</body></html>"
+        ).encode("utf-8")
+        self.assertGreater(len(hyman_html), 6000)
+
+        seen_auto: list[list[dict[str, Any]]] = []
+        auto_replies = [
+            _tool_call("a1", "fetch_url", {"url": "https://example.org/wiki/mark_hyman"}),
+            _tool_call("a2", "submit_verification", {"supported": True, "reason": "Page confirms co-founder role.", "verified_urls": ["https://example.org/wiki/mark_hyman"]}),
+        ]
+
+        def ask_auto(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen_auto.append(json.loads(json.dumps(msgs)))
+            return auto_replies.pop(0)
+
+        with (
+            patch.object(verifier, "_validate_public_https_url", return_value=(True, "")),
+            patch.object(verifier.urllib.request, "build_opener", return_value=_FakeOpener(_FakeResponse(hyman_html))),
+        ):
+            res_auto = verifier.verify_finding(
+                creator_name="Mark Hyman",
+                handle="drmarkhyman",
+                badge="Function Health co-founder",
+                takeaway="Mark Hyman co-founded Function Health in 2022.",
+                cited_urls=["https://example.org/wiki/mark_hyman"],
+                ask=ask_auto,
+            )
+
+        self.assertTrue(res_auto.supported)
+        tool_msg_auto = json.loads(seen_auto[1][-1]["content"])
+        self.assertLessEqual(len(tool_msg_auto["text"]), 2000)
+        self.assertIn("American physician and author", tool_msg_auto["text"])
+        self.assertIn("co-founded Function Health", tool_msg_auto["text"])
 
 
 if __name__ == "__main__":
