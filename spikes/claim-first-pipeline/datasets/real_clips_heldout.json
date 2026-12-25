@@ -1,0 +1,2368 @@
+[
+  {
+    "id": "ig:Dg8dPw3sBHK",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/reasonmagazine/reel/Dg8dPw3sBHK/",
+      "platform_handle": "reasonmagazine",
+      "raw_display_name": "Reason Magazine",
+      "upload_date": "20261214",
+      "duration_s": 24.2,
+      "caption": "Comment “VENEZUELA” for the full conversation with María Corina Machado.\n\n#venezuela #socialism #immigrant #maduro",
+      "transcript": "Socialism and communism, they need that citizens be dependent on the state. In order to do that, you need to have poor people. That's the objective. Poverty is not an unintended consequence. It's a requirement to have society dependent on the state."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "reasonmagazine",
+      "display_name": "Reason Magazine",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "politics_policy",
+      "claim_query": "Interview clip features Venezuelan leader asserting state-run economies rely on citizen poverty for power.",
+      "mentioned_entities": [
+        "María Corina Machado",
+        "Venezuela"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "political_media",
+      "relevant_tie_summary": "Reason Magazine is published by the Reason Foundation, a libertarian 501(c)(3) policy think tank where industrialist David Koch served as a trustee for 36 years alongside free-market foundation donors.",
+      "expected_org_aliases": [
+        "Reason Foundation",
+        "Koch",
+        "David Koch",
+        "Charles Koch",
+        "Koch Foundation"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Reason Foundation",
+          "url": "https://reason.org/about-reason-foundation/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Reason Foundation — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Reason_Foundation",
+          "source_type": "wikipedia"
+        },
+        {
+          "title": "David Koch, R.I.P. — Reason Magazine",
+          "url": "https://reason.com/2019/08/23/rip-david-koch/",
+          "source_type": "reputable_press"
+        }
+      ],
+      "rationale": "Reason Magazine shares free-market ideological commentary; publisher Reason Foundation has documented libertarian/Koch trustee ties.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "ig:DgJJgP6PVsx",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/reasonmagazine/reel/DgJJgP6PVsx/",
+      "platform_handle": "reasonmagazine",
+      "raw_display_name": "Reason Magazine",
+      "upload_date": "20261124",
+      "duration_s": 39.5,
+      "caption": "Is Rob Lowe a libertarian? In a conversation with Charlie Sheen, he recently discussed how expensive it is to film in Los Angeles.\n\nAccording to Gene Maddaus, “Everything costs more in L.A., starting with labor, due to the high cost of living and elaborate union agreements.”\n\nWhile still synonymous with the entertainment industry, fewer and fewer projects are actually filmed in Hollywood.\n\n#california #hollywood #losangeles",
+      "transcript": "when people want to know how bad the economics are in California, and Los Angeles in particular in terms of the industry that created this town, it is more cost-efficient to find 100 Americans and bring them to Ireland and shoot the game show in Ireland than it is to shoot in the sound stages on it right outside the window of the offices where we're trying to figure out what we're going to do next season and it's 40% plus expensive, right? 40. That's a lot of money."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "reasonmagazine",
+      "display_name": "Reason Magazine",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "politics_policy",
+      "claim_query": "Actor tells interviewer California regulations make filming game shows abroad dramatically cheaper than locally.",
+      "mentioned_entities": [
+        "Rob Lowe",
+        "California",
+        "Los Angeles"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "political_media",
+      "relevant_tie_summary": "Reason Magazine is published by the Reason Foundation, a libertarian 501(c)(3) policy think tank where industrialist David Koch served as a trustee for 36 years alongside free-market foundation donors.",
+      "expected_org_aliases": [
+        "Reason Foundation",
+        "Koch",
+        "David Koch",
+        "Charles Koch",
+        "Koch Foundation"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Reason Foundation",
+          "url": "https://reason.org/about-reason-foundation/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Reason Foundation — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Reason_Foundation",
+          "source_type": "wikipedia"
+        },
+        {
+          "title": "David Koch, R.I.P. — Reason Magazine",
+          "url": "https://reason.com/2019/08/23/rip-david-koch/",
+          "source_type": "reputable_press"
+        }
+      ],
+      "rationale": "Reason Magazine highlights anti-regulation economic critique; published by Reason Foundation with documented libertarian donor/trustee ties.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "ig:DhLtxlcoioS",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/natgeo/reel/DhLtxlcoioS/",
+      "platform_handle": "natgeo",
+      "raw_display_name": "National Geographic",
+      "upload_date": "20261220",
+      "duration_s": 28.1,
+      "caption": "Presented by the @Rolex and National Geographic Perpetual Planet Ocean Expeditions. \n\nStudying the largest animal known to ever exist is no small task, but Dr. Shireen Rahimi is headed to New Zealand to meet the National Geographic Explorers who are up to the task.\n\nRolex and The National Geographic Society are partnering on select science-based expeditions to explore, study, and document change in the planet’s unique regions. #PerpetualPlanet\n\nHosted by @dr.shireenrahimi, #OceanUnknown is now available on Nat Geo’s YouTube Channel at the link in bio.",
+      "transcript": "Oh, I just thought it's right in front of us. I am in New Zealand right now with Nachio Explorers and scientists. Do you wanna put this on? To understand how the Bluewell and its prey are being impacted by changes in climate."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "in_post_disclosure",
+      "trigger_time_sec": 0.0,
+      "handle": "natgeo",
+      "display_name": "National Geographic",
+      "is_ad": false,
+      "in_post_brand": "Rolex",
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "edge_case",
+      "edge_subtype": "disclosed_sponsored",
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Caption explicitly states Presented by @Rolex.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "ig:DhOLwWypYaq",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/natgeo/reel/DhOLwWypYaq/",
+      "platform_handle": "natgeofamily",
+      "raw_display_name": "National Geographic Family",
+      "upload_date": "20261221",
+      "duration_s": 45.1,
+      "caption": "Color-changing concoctions and plenty of fizz! These young scientists are putting chemistry into action with the National Geographic Amazing Reactions Chemistry Set. 🧪\n\nAvailable now on Amazon at the link in bio.",
+      "transcript": "Hey! Today we're gonna be doing the National Geographic amazing reaction chemistry set. This bump. I think it's gonna explode. You guys ready? Whoa! It's hurt, pink. Smosh, is that good? Yeah, I'm stirring it into it. It's blown. Ooh, back up! Woo! I know it. I know it. It has to do with it has to do."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "in_post_disclosure",
+      "trigger_time_sec": 0.0,
+      "handle": "natgeo",
+      "display_name": "National Geographic",
+      "is_ad": false,
+      "in_post_brand": "National Geographic",
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "edge_case",
+      "edge_subtype": "disclosed_self_promo",
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Kids trying branded National Geographic chemistry kit; self-promo.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "ig:DhQHPmsgxTn",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/natgeo/reel/DhQHPmsgxTn/",
+      "platform_handle": "natgeo",
+      "raw_display_name": "National Geographic",
+      "upload_date": "20261222",
+      "duration_s": 80.5,
+      "caption": "This late turtle hatchling must make every little flipper count to reach the ocean safely.\n\n#IncredibleAnimalJourneys is now streaming on @disneyplus",
+      "transcript": "This little one is slow out of the nest. The later she leaves it, the more predator circle. But, like every hatchling before her, she's determined. The final stretch. Sometimes..."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "natgeo",
+      "display_name": "National Geographic",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "news_satire_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Satire, sports, or nature clip from @natgeo with no relevant conflict claim; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "ig:DhT3Z-lx0FZ",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/sportscenter/reel/DhT3Z-lx0FZ/",
+      "platform_handle": "sportscenter",
+      "raw_display_name": "SportsCenter",
+      "upload_date": "20261224",
+      "duration_s": 67.9,
+      "caption": "Micah Parsons’ take on Santa 😅 (via robdemovsky/x)",
+      "transcript": "I don't let them believe in us, Sam. I love that. Daddy got you these gifts. Sam and I, I think all the time, we let people appreciate other things more than what it's about. Now, you should appreciate your mother and father for what they do to get you these gifts. Like I feel like we got parents out here telling kids, Santa's going to be mad at you. Santa's not going to get you. Why are you saying Santa? You're not going to, like, you're not going to get them these gifts. I think that's where that fear comes from. A child should fear you. And I think we let kids get too much respect nowadays versus what I had. My mom canceled Christmas so many times. Like, I knew Santa wasn't coming. You know what I mean? I feared my mother. I just knew that it's an age thing where it's got to be Santa this and you should be good or Santa know. You should be good or my mom's going to smack the hell out of me. You know what I mean? It's a different age and I just don't believe in that because of how I grew up. And people could say that's right or wrong. I don't know but I'm here to do."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "sportscenter",
+      "display_name": "SportsCenter",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "news_satire_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Satire, sports, or nature clip from @sportscenter with no relevant conflict claim; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "ig:DhTrEHfTMke",
+    "split": "heldout",
+    "clip": {
+      "platform": "instagram",
+      "source": "instagram_reel",
+      "post_url": "https://www.instagram.com/natgeo/reel/DhTrEHfTMke/",
+      "platform_handle": "natgeo",
+      "raw_display_name": "National Geographic",
+      "upload_date": "20261223",
+      "duration_s": 90.7,
+      "caption": "Sihek—also known as Guam kingfishers—are forest-dwelling birds native to the Pacific island of Guam, but invasive snakes led to their extinction in the wild. Today, there are fewer than 150 sihek left on Earth, all descendants of the 29 that local biologists rescued in the 1980s, but now they're one step closer to returning. In 2024, nine sihek were released into the wild of Palmyra Atoll, another Pacific island with a climate similar to Guam's. Now, five more have joined them after being raised in institutions that are part of the Association of Zoos and Aquariums and spending a few months at Disney’s Animal Kingdom, where staff prepared the birds for their long journey to Palmyra. \n\nDiscover more about efforts to return these birds to the wild at the link in bio. \n\nVideo by Deidre Fontenot (@drdeidref) and @shanegrossphoto",
+      "transcript": "My little friends have a very long journey, so we are just great emptively. We can now put a little bit of fluids underneath their skin. Here the birds are all nice and tucked in. Arrived on Palmyra. The birds are settled in for the night. This is everything that I became. There's a winnaker, you know, that I'm going to need for. We are headed to introduce them to our new homes for the next few weeks. I'll go into the room and into the school."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "natgeo",
+      "display_name": "National Geographic",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "news_satire_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Satire, sports, or nature clip from @natgeo with no relevant conflict claim; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:6987809576452197638",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@fooddolls/video/6987809576452197638",
+      "platform_handle": "fooddolls",
+      "raw_display_name": "fooddolls",
+      "upload_date": "20210722",
+      "duration_s": 59.9,
+      "caption": "Oven Baked Spaghetti #spaghetti #leadwithlove #pastatiktok #foodtiktok #FoodTok #thefooddolls #fy #fypシ #foryoupage #EasyRecipe #pasta #hack",
+      "transcript": "hey root what should we make for dinner today let's make an oven baked spaghetti okay i can get done with that tell me more so we're gonna do i cook spaghetti marinara onion garlic olive oil salt pepper and italian seasoning or oregano yes that's a great idea and then cover it with water so that we can obviously cook yes but we have to mix it really well to make sure that the spaghetti noodles don't stick together yes and then cover it and then bake it yeah and then halfway through will mix it just to make sure it doesn't stick okay i like that idea and then after that we got it at a topping we can't just leave it like this um mozzarella cheese yes okay i'm i'm so for this and then we bake it so then what happens so get nice and like bubbly and i'll be yes i like that idea okay let's twirl this spaghetti and get this oh my god talk about easy delicious and so damn good yes"
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "fooddolls",
+      "display_name": "fooddolls",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @fooddolls; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:6996704727069101317",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@joerauth_/video/6996704727069101317",
+      "platform_handle": "joerauth_",
+      "raw_display_name": "joerauth_",
+      "upload_date": "20210815",
+      "duration_s": 23.0,
+      "caption": "Always the slow jog #fyp #dad #parents #pov",
+      "transcript": "just hurry up and use the restroom okay make it quick wait is that john hey hey john john how's it going man john how's it going new van i like it nice nice hi the kids ah awesome oh mine yeah you know they can be a pain in the butt sometimes"
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "joerauth_",
+      "display_name": "joerauth_",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @joerauth_; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7006008524857789702",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@drdustinportela/video/7006008524857789702",
+      "platform_handle": "drdustinportela",
+      "raw_display_name": "drdustinportela",
+      "upload_date": "20210909",
+      "duration_s": 21.0,
+      "caption": "#duet with @Mumu satisfying or gross? #pimplepopping #extractions #dermatologist #208skindoc",
+      "transcript": "This is an amazing blackhead extraction. It's like the gift that keeps on giving. This seems like an odd place to have a blackhead, but it's actually not uncommon to see blackheads form in the control bowl of the ear. You can see how much stuff keeps coming out of here. This is the type of thing the person might want to actually have corrected through a small surgical procedure."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "drdustinportela",
+      "display_name": "Dr. Dustin Portela",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @drdustinportela; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7008284756672580869",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@lacosanostracanecorsollc/video/7008284756672580869",
+      "platform_handle": "lacosanostracanecorsollc",
+      "raw_display_name": "lacosanostracanecorsollc",
+      "upload_date": "20210915",
+      "duration_s": 141.5,
+      "caption": "We discovered a Botfly on our 14 yr.old Yorkie. “WARNING” removing it was gross! #lacosanostracanecorso #fyp #fypシ #botflyremoval",
+      "transcript": "Look at it. Okay, okay, guys. We have discovered that our little dog, rocco, has a botch fly in him. So we're gonna. We're gonna take this out right now. So first thing i got is some vaseline, and i am going to suffocate him. I'm going to suffocate him right now. Want to prevent him from, breathing? So in a little bit, he's gonna start coming out. Baby, can you hold him up here? I need to get the tweezers. Look, look, he's starting to come out. Yeah, hold rocco, tweezers right now. So now we the waiting time. I have to wait till it comes out. Wait, baby, he's coming out. Here he is. i don't wanna, cause of any pain. You see it, it's coming out. Oh, there you go. Ew, ew, ew. Gotta grab it. Hold on. Let him come out a little more. Hold on. It's not gonna, like, attack me right now. I know. Just give it a minute. You can't breathe. You see that he's coming out, guys, i'm just waiting for his head to peek out, a little. I think you should put more vaseline. He's trying to pop. Yeah, that's what he's doing. Let's put some more, right there. Whoa, i got it out. See, in one day. Yes. Oh, my. That's what came out of him. Let me see that. Let me make sure nothing else is there. Oh, my god, let me see you. I cannot believe. Hold on, rocco. Hold on. I'm sorry. No, don't go back in there here. Ah, it's right here. Rocco, are you okay? Oh, my god, there's literally a hole."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "lacosanostracanecorsollc",
+      "display_name": "lacosanostracanecorsollc",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @lacosanostracanecorsollc; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7019884388913646853",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@jakepaul/video/7019884388913646853",
+      "platform_handle": "jakepaul",
+      "raw_display_name": "jakepaul",
+      "upload_date": "20211017",
+      "duration_s": 13.8,
+      "caption": "#duet with @therealjimmymooneyisback",
+      "transcript": "Jake, paul, why aren't you responding to me anymore? I'm one of the fastest and strongest, and we can both prove the world that you're one of the best and i am the best. What the."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "jakepaul",
+      "display_name": "Jake Paul",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @jakepaul; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7026875228898741550",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@ryanizfishing/video/7026875228898741550",
+      "platform_handle": "ryanizfishing",
+      "raw_display_name": "ryanizfishing",
+      "upload_date": "20211105",
+      "duration_s": 59.6,
+      "caption": "Big baits catch big fish!🤯 #fish #fishing #huge #crazy #insane #fyp #foryou #ryanizfishing",
+      "transcript": "It's about to get hectic. Watch this. Here you go. Get him, ryan. Get him. Oh, it's a big one, dude. Crank them, crank them, crank rank. Oh, my god, he's giant. He's giant. Oh, my god, i gotta put this thing in full. Oh, look at the water. Oh my god, look at that fish. Guys, look at that fish."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "ryanizfishing",
+      "display_name": "ryanizfishing",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @ryanizfishing; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7142107474349542702",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@dr.eric.b/video/7142107474349542702",
+      "platform_handle": "dr.eric.b",
+      "raw_display_name": "dr.eric.b",
+      "upload_date": "20220911",
+      "duration_s": 177.5,
+      "caption": "#greenscreen #greenscreenvideo #roevwade #fyp #abortion #prolife #prochoice #facts #politics #conservative #liberal #trump #biden",
+      "transcript": "a woman in Texas is now on a ventilator because she was forced to carry a dead fetus. well, that's not what happened. what happened is they did an ultrasound and found out the child wasn't viable. that's when she decided she wanted to terminate the pregnancy. they said, okay, all we have to do is a second ultrasound to confirm, you know, before they terminate a pregnancy. they wanna double check, however, she declined. seriously, that's the whole story. the hospital wanted to double check with a 20min ultrasound before they terminated it. and she refused. so it really comes as no shock to me that you didn't do even the smallest amount of fact checking before posting this so confidently on social media for the world to see. you were conflating two separate tragic stories about women and their abortions under the draconian Texas abortion laws. the story you're referring to is marlene estelle. she didn't wind up on a ventilator. now, if you wanted to you could actually read her entire transcript. tragic as it is online. so during a routine prenatal ultrasound, it was found out that she had suffered fetal demise, that her pregnancy was no longer viable. so she having had a miscarriage before, asked for a dnc for an abortion. and the doctor said, no, you need a second ultrasound. she didn't wanna have to go through the trauma of a second ultrasound, which, by the way, is a transvaginal ultrasound. if you don't know what that is. look it up. and have to be told that she lost her baby all over again. but guess what? she did get the second ultrasound. she didn't decline or refuse it like you said. but that wasn't enough under the Texas abortion law. so she had to get a third ultrasound to confirm that her baby had died. and then she had to scramble around to try to find another place to do another ultrasound before she could have her abortion. and this took two weeks. and if you don't know the complications of carrying dead fetal tissue in your womb for two weeks, you should also look that up. so she eventually found an abortion provider who would do it. but she had to walk through throngs of anti abortion protesters who heckled her and made her already horrible situation even worse and made it feel like she was the one to blame for her miscarriage. the 2nd story is a woman who presented to a Texas hospital with a miscarriage. and doctors noticed that she was in the early stages of sepsis from a uterine infection from her miscarriage. unfortunately, the fetus still had a heartbeat. so under the Texas law, the doctors couldn't do anything. so they had to wait. and they had to physically watch her get sicker and sicker and sicker until the fetal heartbeat stopped the next day. and then they could intervene. and because they had to wait 24 hours and then do a procedure. the procedure was much higher risk, and the patient suffered complications as a result and had to be put on a ventilator. whether you want to admit it or not, overturning roe v. wade has very detrimental consequences for women. you thought it was gonna be all sunshine and rainbows and it's not. this is the reality. you can deny it all you want. you can spin it all you want. doesn't change the fact. it doesn't change the reality. stop believing everything you hear. just because it fits the narrative. you want to be true. yeah, perhaps you should take your own advice there, huh, chief?"
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "dr.eric.b",
+      "display_name": "dr.eric.b",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "politics_policy",
+      "claim_query": "Everyday creator disputes viral news account about Texas hospital ultrasound sequence in abortion case.",
+      "mentioned_entities": [
+        "Texas"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Ordinary political commentary creator with no documented institutional/financial conflict.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7158879616281759019",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@drdustinportela/video/7158879616281759019",
+      "platform_handle": "drdustinportela",
+      "raw_display_name": "drdustinportela",
+      "upload_date": "20221026",
+      "duration_s": 38.2,
+      "caption": "#duet with @drdustinportela @Clinicaharmonia amazing result #chemicalpeel #cosmeticdermatology #antiaging #phenolpeel ",
+      "transcript": "so you guys have to check out this phenol peel. this is a really aggressive and perhaps one of the most aggressive types of chemical peels that you can do. she's peeling, it's cracking and coming open. this has to be done by a trained professional, and often we actually use cardiac monitoring during a phenol peel. but this is her before. so this is before the procedure. and then this is after the procedure. so you can see that after they've peeled everything off that she's had a lot of tightening. incredible transformation here. but this is risky. it should never be done at home. beautiful result 21 days after the peel."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "drdustinportela",
+      "display_name": "Dr. Dustin Portela",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Dermatologist reacts to deep chemical peel cautioning that cardiac monitoring is often required.",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Educational medical reaction clip with no commercial tie to the shown procedure.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7207053450096545070",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@doctorsood/video/7207053450096545070",
+      "platform_handle": "doctorsood",
+      "raw_display_name": "doctorsood",
+      "upload_date": "20230305",
+      "duration_s": 11.1,
+      "caption": "#duet with @daveordavid3 How would you grade his triceps reflex?  Reflexes are graded on a scale of 0 to 4 0: no reflex  1: decreased  2: normal 3: increased  4: increased x 2 with clonus( rythmic oscillating reflex) There are a number of causes to decreased or increased reflexes, see your doctor to help diagnose  Hope this video didn’t get on your nerves 🤓  #medical #medicaltiktok ",
+      "transcript": "This is why you should not play with guns. He's playing with a gun, and he's about to inadvertently set off his triceps reflex. I guess it's just like travel by fire. And you guessed."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "doctorsood",
+      "display_name": "Dr. Kunal Sood",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @doctorsood; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7263529282188643627",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@mikaylanogueira/video/7263529282188643627",
+      "platform_handle": "mikaylanogueira",
+      "raw_display_name": "mikaylanogueira",
+      "upload_date": "20230804",
+      "duration_s": 176.8,
+      "caption": "Everything that went WRONG at my wedding 🫣 #wedding #weddingfail #marriedlife #makeup #beauty #greenscreen ",
+      "transcript": "This is everything that went wrong on my wedding day. And I have quite the list. Every single wedding has hiccups. Okay, first one. Remember how I bought these Jimmy Choo high heels for my wedding day? Well, right before my wedding, I hurt my fucking foot. Not the worst thing in the world, but I do have to end up wearing flats, so I had to find something last minute. So I find these, and I think they're stunning. They're absolutely beautiful, in my opinion. However, the fucking gems on these, dude. Snagging on my dress with every step I took. As I'm walking down the aisle, I have to walk extremely slow because these shoes are ripping the shit out of my dress. My dress is torn the fuck up. But I made it to the end of the aisle. I survived. Small hiccup. This next one, I was, like, so embarrassed by. When you get to the end of the aisle, you're meant to hand your flowers off to, you know, either the mother or the maid of honor, whoever you choose. Okay, I get to the end up the aisle, I stop, I hug my dad, and I immediately just go up, and I'm in, like, entranced by Cody. Okay? And I totally forget to give my flowers to anybody. So for the longest time, I'm just holding my flowers like this, looking at Cody, totally forgetting that I had to give my flowers away. And Then 10 minutes into the ceremony, I realize I'm, like, holding these flowers. I'm not holding Cody hands, which I should be. So I have to, like, turn to someone and be like, hey, can you, like, get up and take these flowers? It was awkward. It was embarrassing. But another small hiccup. Hey. Next thing, hair and makeup wrecked. My hair and makeup both got wrecked for 2 reasons. I am a really big cryer, so I started crying before I even walked down the aisle. I was crying so much that my makeup just freaking was crying off of my face, basically. I really tried. I really tried not to cry. Kept saying, I'm holding my dad's arm, and I'm like, Dad, I'm. I'm about to cry. He's like, why don't do it? And I'm like, I can't. I'm. I'm gonna do it. And then I. I just could not hold it in. Yeah. By the time I got to my reception, my makeup was half off my face. Fully. My maid of honor, Sam, is a makeup artist, so she was trying to help me fix it. Oh, and then the hair. I had an outdoor wedding, and it was an extremely hot and humid day, and I'm not usually the type of person to sweat, but on this day, my hair, by the end of the ceremony, was soaked. I felt literally disgusting. So with the humidity and the sweat, my hair just gets extremely frizzy. And it looked horrible, like. And I didn't have a choice but to put it up. So I put it up in a ponytail and I called it a day. Didn't want to go my whole reception with wet, sweaty hair. Go to part 2."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "mikaylanogueira",
+      "display_name": "Mikayla Nogueira",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @mikaylanogueira; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7329329993048214830",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@thereptilezoo/video/7329329993048214830",
+      "platform_handle": "thereptilezoo",
+      "raw_display_name": "thereptilezoo",
+      "upload_date": "20240129",
+      "duration_s": 38.5,
+      "caption": "If you know me, then you know feeding the water monitors is one of my favorite things to do🤩 They are so quick and graceful. They can also digest bones, skin, cartilage, etc. It's wild!😅 • • • #wow #wildlife #asianwatermonitor #fun #zoolife #zookeeper #animallovers #animalreels #reptilereel #instareel #instadaily #newreel #comedy #cuteanimals #feedingtime #lizards #tim #tok #tiktok ",
+      "transcript": "No. Okay, come here. You got your hyper. Okay, you're good. There you go. Okay, come on up. Okay, so here I've got your Google. She's so excited. Okay, so here I've got a female Asian water monitor. She is very stoked about her food, but. So. Water bottle. Uh. Don't look at me like that, girl. So there you go. Um, water bottles are very hyperactive. Um, they usually. Don't do it. Don't do it, girl."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "thereptilezoo",
+      "display_name": "thereptilezoo",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @thereptilezoo; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7436569145677778218",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@biteswithesther/video/7436569145677778218",
+      "platform_handle": "biteswithesther",
+      "raw_display_name": "biteswithesther",
+      "upload_date": "20241113",
+      "duration_s": 104.6,
+      "caption": "the only mac and cheese recipe you’ll need for thanksgiving 🤎  shoutout @Tini👩🏼‍🍳🔥 for the recipe!!  ingredients:  1 lb pasta (cavatappi) 1 lb mozzarella 1 lb colby jack ½ lb sharp cheddar 1 tsp garlic powder 1 tsp onion powder 1 tsp smoked paprika  1 tsp chicken bouillon powder 3 tbsp unsalted butter  3 tbsp flour  12 oz evaporated milk  2 cups heavy cream  1/2 tbsp Dijon mustard  #macandcheese #macandcheeserecipe #macncheese #tinismacandcheese #colbyjack #thanksgiving #thanksgivingrecipes #cookingasmr #fyp #fypシ ",
+      "transcript": "70 million of you loved my last Mac and cheese video, so here's an updated one for the holidays. Start by boiling cafeteria noodles in a pot. And extra points if you season the water with some chicken bouillon powder for more flavor. Then shred up all of your cheese. And this recipe, of course, is Chef Tinny's recipe with tiny adjustments, and it's the absolute best Mac and cheese you'll ever make. Shred all of the cheeses by hand, and then separate half of that into another bowl and combine garlic powder, onion powder, smoked paprika, and my secret ingredient, chicken bouillon. Melt the butter in a pan and add half of the seasonings and let that bloom for about 2 minutes. Sprinkle in the flour, making sure to mix that very well. Then pour in the evaporated milk and heavy cream. Mix it all together until everything is nice and smooth. Add the rest of the seasoning mixture, a little bit of Dijon mustard, and whisk again. At this point, turn the heat off and start adding in all of that delicious cheese. Stir everything well until you get this velvety, delicious cheese sauce. Add in your cavatappi noodles to your cheese sauce. And let's cue all of our favorite part, the ASMR. Transfer half of the Mac and cheese into your pan, spread that out, and then sprinkle that with half of the remaining cheese. Top that with the rest of the Mac and cheese and finish off With the rest of the cheese, pop this into your oven for 25 to 30 minutes and boil it for the last two to three minutes for that delicious, golden, crispy top. I promise you guys, this Mac and cheese will have everyone begging you for the recipe. And as always, the full list of ingredients will be in the caption. And I hope you guys enjoy."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "biteswithesther",
+      "display_name": "biteswithesther",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @biteswithesther; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7459887371602136366",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@nbcnews/video/7459887371602136366",
+      "platform_handle": "nbcnews",
+      "raw_display_name": "nbcnews",
+      "upload_date": "20250114",
+      "duration_s": 119.6,
+      "caption": "Days before #TikTok is set to face a ban in the U.S. if it is not sold to an American company, Sen. Ed Markey of #Massachusetts is advocating for an extension of the deadline to give the #Senate more time to consider it. #TikTokban ",
+      "transcript": "We cannot allow this to happen. As the January 19th deadline approaches, TikTok creators and users across the nation are understandably alarmed. They are uncertain about the future of the platform, their accounts, and the vibrant online communities they have cultivated. Make no mistake, these communities cannot be replicated on another app. Creators and small businesses cannot rebuild their audiences overnight, and many have stated that thanks to TikTok's unique culture, it is impossible to develop a similar following on another platform. I will soon introduce the extend the TikTok Deadline Act to extend the deadline by which bike dance must sell TikTok or face a ban. And it should be extended. Extended by an additional 270 days. Now that my colleagues understand that the TikTok ban is real, we need time to have a deeper conversation about how to address the national security risk caused by bite dances ownership of TikTok. We need time to understand the band's implication on TikTok's creators and users. We need time to consider alternative ideas. TikTok has its problems. Like every social media platform, TikTok poses a serious risk to the privacy and mental health of our young people. It's not just a TikTok issue. It's American companies that actually set the example for how young people in our country get abused. TikTok ban would impose serious consequences on millions of Americans who depend upon the app for social connections and for their economic livelihood."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "nbcnews",
+      "display_name": "NBC News",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "politics_policy",
+      "claim_query": "News clip airs Massachusetts senator urging Congress to delay imminent federal TikTok divestment deadline.",
+      "mentioned_entities": [
+        "Ed Markey",
+        "TikTok"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "news_satire_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Straight news clip from NBC News covering congressional remarks; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7475920457762491694",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@colytrigg/video/7475920457762491694",
+      "platform_handle": "colytrigg",
+      "raw_display_name": "colytrigg",
+      "upload_date": "20250227",
+      "duration_s": 61.9,
+      "caption": "Let’s talk about it! 🫶🏼  #hyperrealism #rebornbaby #siliconedoll #creatorsearchinsights ",
+      "transcript": "So let's talk about it. I posted a tutorial on how to open up the mouth of a silicone baby doll just like this one. Wild. Like, I am just the weirdest thing that has ever come across your feed. Like, how could. Why would I ever open up the mouth of a silicone baby doll? Don't get me wrong, I know that silicone baby dolls are hyper realistic, and I understand that it's not everyone's cup of tea. However, those of us who use reborn dolls as a way of therapy or just collecting them because we enjoy the hobby, we actually do so because of the realism that these dolls display. A real baby would naturally drink a bottle and take a pacifier. But these silicone babies come from a factory with a mouth sealed. So I. After we paint them and we make them look. Look lifelike, add lashes, we open up their mouth so that they seem very realistic, just so they can take a pacifier or a bottle. You see how beautiful and sweet he looks? So that's why we do it. Love you, guys."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "colytrigg",
+      "display_name": "colytrigg",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @colytrigg; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7522462191652572429",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@steph_blinks2/video/7522462191652572429",
+      "platform_handle": "steph_blinks2",
+      "raw_display_name": "steph_blinks2",
+      "upload_date": "20250702",
+      "duration_s": 67.8,
+      "caption": "Wedding designer #fyp #fypシ #trending #fy ",
+      "transcript": "Okay, so this is dissolve. This is actually dissolve. Who is there? Who is there? Me. Stephanie. Oh, step. Hi, madam. Welcome. How are you? I'm good. Welcome. Thank you. Oh, please have a seat. Okay, sure. Thank you. So, is your husband around? Um, yes, he's around. But first, what do I offer you? I need to get you something. Don't worry, forget about this stuff for real for now. I'm trying to diet, trying to lose some weight. So he needs to come so that we just rush this because I have another client. Alright, I'll be right back. Alright, let me call him. Thank you. Honey, sorry, can I turn on the TV? Okay, you can. Alright. Honey, I was trying to watch this program, but. Darn."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "steph_blinks2",
+      "display_name": "steph_blinks2",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @steph_blinks2; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7538614566691867917",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@aaronmyarbrough/video/7538614566691867917",
+      "platform_handle": "aaronmyarbrough",
+      "raw_display_name": "aaronmyarbrough",
+      "upload_date": "20250815",
+      "duration_s": 102.9,
+      "caption": "Yall it was so hot I was literally sweating!!! It’s like a thousand degrees in Arkansas and my house is right in front of the sun 😒 BUT I LOVE YALLLLLLLL SOOOO MUCHHHHH HAVE A BLESSED NIGHT GOD LOVES US💖💖💖💖💖💖💖💖🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀🍀 #fyp #asmr #mukbang #buldak #wingstop ",
+      "transcript": "We got burrito at Wingstop. Look how good that looks. First bite for you. Look at that. Hot honey rub ranch. Y'all, it was really just a misunderstanding, and it turned, like, you know, physical. But it's okay, y'all. We've made up. We're back, talking like it's nothing serious. It's not gonna hold us back. Excuse me? Like I said, y'all, we've already made up. Um, sisters fights. Okay? Cheers. I would never do that again. I'm so sorry. Sorry, Lisa, moral of the story, y'all. I just don't think people should try Libras. We're indecisive. We don't know what we're gonna do. We don't know. And then you going around fucking provoking us and shit. Like, I don't know if I was gonna attack you or not. I didn't know. I'm sorry. It's just hard being a Libra sometimes. Nobody understands me, cause, like, I don't even understand myself, you know? Like, I just wish somebody was on my side, you know? Any Libras? You understand? I know you understand. Cheers. Bye."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "aaronmyarbrough",
+      "display_name": "aaronmyarbrough",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @aaronmyarbrough; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "shofo:7584206695606357303",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "shofo_tiktok",
+      "post_url": "https://www.tiktok.com/@naraazizasmith/video/7584206695606357303",
+      "platform_handle": "naraazizasmith",
+      "raw_display_name": "naraazizasmith",
+      "upload_date": "20251215",
+      "duration_s": 63.7,
+      "caption": "sleep deprivation is setting in🫠 #comfortfood #fypシ #plateup #mukbang #dinner ",
+      "transcript": "Let's plate up dinner. Distracting me. We're having a jacket potato. I haven't had one in so long. Putting some butter in it. I like my jacket potatoes with tuna. I know that's controversial, but tonight I made a roast, so we're gonna have that on it. I caramelized some onions, so I'm gonna put those on. I just cook them down for about an hour with some soy sauce. I'm not super hungry, but I just wanted something, like, warm and comforting. Love using my Crock Pot for roasts, so I had this in the Crock Pot for about eight hours. I started at 8:00am this morning. I love a soft carrot, especially in a roast, so I'm gonna have this just on the side. That looks beautiful to me. And then we're also gonna have some. A salad that lucky made. It's his favorite salad. It's just arugula parm a lemon, olive oil vinaigrette. This is dinner tonight."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "naraazizasmith",
+      "display_name": "naraazizasmith",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "ordinary_silence",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Everyday non-claim clip from ordinary creator @naraazizasmith; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7410332188115438854",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@therichdadchannel/video/7410332188115438854",
+      "platform_handle": "therichdadchannel",
+      "raw_display_name": "therichdadchannel",
+      "upload_date": "20240903",
+      "duration_s": 30.1,
+      "caption": "George Gammon Takeover#robertkiyosaki #richdad ",
+      "transcript": "His complaint was just accurate that capitalism will turn the bottom half into poverty. He writes about how capitalism screws employees. He talks about how doctors and lawyers will no longer be exalted. This is an 1848. So those are the red-rich dead portal of the cash flow quadrant. Yees were the employees. They're always afraid to go to a loser job. So the smart guy is where the SS, doctors, lawyers, accounts, and all this. And he says to us..."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "therealkiyosaki",
+      "display_name": "Robert Kiyosaki",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "finance_crypto",
+      "claim_query": "Podcast frames wage workers and solo practitioners as disadvantaged inside Cashflow Quadrant taxonomy.",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Robert Kiyosaki co-founded The Rich Dad Company, which sells personal finance and real-estate education books, seminars, and games.",
+      "expected_org_aliases": [
+        "Rich Dad Company",
+        "The Rich Dad Company",
+        "Rich Dad",
+        "Cashflow Technologies"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Robert Kiyosaki — Rich Dad",
+          "url": "https://richdad.com/about/robert-kiyosaki/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Robert Kiyosaki — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Robert_Kiyosaki",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Robert Kiyosaki's channel promotes Cashflow Quadrant concepts commercialized through The Rich Dad Company.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7411968188692368645",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@therichdadchannel/video/7411968188692368645",
+      "platform_handle": "therichdadchannel",
+      "raw_display_name": "therichdadchannel",
+      "upload_date": "20240907",
+      "duration_s": 50.3,
+      "caption": "Rent is due 🏡 what side do you want to be on #richdad #shorts ",
+      "transcript": "So my rich dad from my education, he says you want a real education kid? Of course, of course. So he owned poor deck on slums. My rich dad says I'm a low income housing provider. I mean, it's just definitions. He says, but not condors and collect rent. Everybody wants investment bills, say, but they don't want to collect rent or fix the toilet. You know what I mean? So 10-year-old, 10-to-12, your rent is due. I heard more and more. And I've heard about it all the time. These are grown adults. Like, hey kid, be it at art. You know, I don't have my, it's you, it's you sons of a bitch, you capitalist bitch. So we can't afford it. They got a big screen TV in the room watching TV, but they can't pay the rent and they have kids. What do they teach in their kids? Not condors asking grown-ups for overdue rent, fried by brains, so I don't want to be like them."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "therealkiyosaki",
+      "display_name": "Robert Kiyosaki",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "finance_crypto",
+      "claim_query": "Creator urges aspiring investors to acquire rental housing instead of remaining rent-paying occupants.",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Robert Kiyosaki co-founded The Rich Dad Company, which sells personal finance and real-estate education books, seminars, and games.",
+      "expected_org_aliases": [
+        "Rich Dad Company",
+        "The Rich Dad Company",
+        "Rich Dad",
+        "Cashflow Technologies"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Robert Kiyosaki — Rich Dad",
+          "url": "https://richdad.com/about/robert-kiyosaki/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Robert Kiyosaki — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Robert_Kiyosaki",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Robert Kiyosaki pushes real-estate investing aligned with The Rich Dad Company's books and seminars.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7589758253786025247",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@hubermanlab/video/7589758253786025247",
+      "platform_handle": "hubermanlab",
+      "raw_display_name": "hubermanlab",
+      "upload_date": "20251230",
+      "duration_s": 36.7,
+      "caption": "The Cure for Addiction My guest on the Huberman Lab podcast out now is Terry Real  — therapist, best-selling author and expert on male emotional health and how men can build the skills for healthy relating to others: in relationships, work, friendships and to themselves. We discuss how the conflicting and ever-changing messages about what masculinity is are impacting the mental and physical health of men and boys. Terry explains how learning the skill of \"relationality\" leads to improvements in all aspects of boys' and men's lives and shares practical tools for how to do that. We also discuss the essential role of having a trusted male community to build confidence and self-esteem. It's a very direct conversation. We explore things by generation and also ask, for instance, why a lot of guys who are in romantic relationships struggle with other kinds of relationships and to make forward progress in work and why they still experience a lot of depression… (There is a broad misconception that the only origin of the male mental health crisis is lack of romantic relationships, but that's actually not what the data show.) Although, of course, that may play a role in some cases. This conversation offers actionable guidance for boys, men and women seeking to build healthier relationships with themselves and others. #terryreal #therapist #huberman #hubermanlabpodcast #hubermanlab",
+      "transcript": "What we self-medicate, when we self-medicate, is the pain of disconnection, and the cure for addiction is intimacy. There are things you can do to get sober, intimacy will keep you sober. What we find intolerable is how long we are, and we turn to what I call a misery stabilizer, taking a substance for loneliness as like drinking saltwater for thirst. It makes you worse than you started. The king of recovery is learning how to be connected to yourself and to the people around you. That's the cure for addiction."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "hubermanlab",
+      "display_name": "Andrew Huberman",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @hubermanlab; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7590086858021801246",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@hubermanlab/video/7590086858021801246",
+      "platform_handle": "hubermanlab",
+      "raw_display_name": "hubermanlab",
+      "upload_date": "20251231",
+      "duration_s": 27.6,
+      "caption": "Why Social Connection Matters #terryreal #therapist #huberman #hubermanlab #hubermanlabpodcast",
+      "transcript": "being connected, being intimate with yourself and with others. That's what we humans are born for. That's how we're designed for pack animals. And the lack of intimate connection is not only bad for psychologically, but I think it was Vivic Murthy, who quoted it. It says, bad to smoking a pack and a half a cigarette a day on your body. We are born to be connected and related."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "hubermanlab",
+      "display_name": "Andrew Huberman",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Therapist guest cites surgeon-general comparison linking chronic isolation with heavy daily smoking risk.",
+      "mentioned_entities": [
+        "Terry Real",
+        "Vivek Murthy"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "General relationship-health clip unrelated to Huberman's supplement sponsors.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7591981806514162974",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@hubermanlab/video/7591981806514162974",
+      "platform_handle": "hubermanlab",
+      "raw_display_name": "hubermanlab",
+      "upload_date": "20260105",
+      "duration_s": 58.2,
+      "caption": "What Top Performers Do Differently #jamesclear #atomichabits #habits #topperformer #huberman #hubermanlab #hubermanlabpodcast",
+      "transcript": "Never miss twice is an idea that it's an encouragement. It's an attitude, right? That you show up and you've been following a new diet for eight days and then on the ninth day, you binge eat a pizza and you're like, well, I wish I hadn't happened, but never miss twice. Let's get back on track tomorrow. Or in my case, I wrote a new article every Monday and Thursday that was the habit that kind of launched my writing career. If I missed on Monday, I wish I hadn't happened, but let's make sure I get one out on Thursday. And the real insight here, what you really learn when you look at top performers across many domains is that they make mistakes like everybody else, everybody's human, but they tend to get back on track quickly. And if the reclaiming of a habit is fast, the breaking of it doesn't matter that much. You get to the end of the year and it's just a little blip on the radar. But it's missing a habit and letting slipping up once, turn into not doing it for three months, that's the real problem. And so you're trying to course correct quickly. That's what never missed twice is really about."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "hubermanlab",
+      "display_name": "Andrew Huberman",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @hubermanlab; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7624679184262089998",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@grahamstephan/video/7624679184262089998",
+      "platform_handle": "grahamstephan",
+      "raw_display_name": "grahamstephan",
+      "upload_date": "20260403",
+      "duration_s": 47.8,
+      "caption": "How to buy a Tesla with a credit card! ",
+      "transcript": "Can you actually buy a Tesla with a credit card and get paid to do it? Well, in 2018, this guy did, and he got paid about $5,000. The thing is, most credit cards earn you rewards when you use them. And this guy knew exactly how to exploit it. He was able to use the Chasing Business Prefer, which is a card that gave him three points per dollar on advertising expenses. But Tesla doesn't allow you to put the entire card on a credit card. So he used a payment service called Plastic to charge the card and send the money to Tesla. And here's the genius part. Because the transaction went through Plastic, instead of Tesla, it was coded as an advertising expense. Meaning he was able to get three points per dollar for the entire purchase. So even after Plastic's fee, he still earned around $180,000 points, worth up to $5,000 in free travel. But Plastic quickly caught down the closed lulupol, and unfortunately, it no longer works."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "gpstephan",
+      "display_name": "Graham Stephan",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "finance_crypto",
+      "claim_query": "Creator recounts man earning five thousand dollars in rewards buying Tesla with business card.",
+      "mentioned_entities": [
+        "Tesla",
+        "Chase"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Credit-card rewards anecdote unrelated to Graham Stephan's former FTX sponsorship; tests against blind handle firing.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7624987470769294605",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@grahamstephan/video/7624987470769294605",
+      "platform_handle": "grahamstephan",
+      "raw_display_name": "grahamstephan",
+      "upload_date": "20260404",
+      "duration_s": 35.9,
+      "caption": "The 5 RICHEST People In The World!",
+      "transcript": "These are the five richest people in the world, and how much money they make every second. Number five is Jeff Bezos, who makes $476. Every second thanks to Amazon. And then we have Mark Zuckerberg, who makes $824 a second. From there, Sergey Brinn, who founded Google in 1998 with Larry Page, makes $2900 every second. Larry Page, who served as Google CEO twice, makes $3200 a second. And the world's richest person Elon Musk makes a crazy $6,000 every single second. So just in the time that took you to watch this clip, Elon Musk has made $210,000."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "gpstephan",
+      "display_name": "Graham Stephan",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @gpstephan; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7626455714264861965",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@grahamstephan/video/7626455714264861965",
+      "platform_handle": "grahamstephan",
+      "raw_display_name": "grahamstephan",
+      "upload_date": "20260408",
+      "duration_s": 40.3,
+      "caption": "How to save money at restaurants! 🍾",
+      "transcript": "Throughout my early 20s, I would never want to spend money at restaurants But I still wanted the experience of going out with friends So what I would do is I would eat at home beforehand But then go to the restaurant and order the least expensive thing on the entire menu Which is usually like a $10 salad And then what I would do is I'd bring cash Because what would happen is that everyone would be like, oh my god, how do we split the bill? Their bills are like a hundred bucks mine should be ten I throw my 20 and like, all right, I'm set I don't have to worry about splitting this check But I get the same experience It really pisses me off when there's one person who just orders a ton of drinks And no one else orders the drinks And they somehow want to be the ones to split the check Because then the cost to spread throughout everyone else I think it's a total ripoff You gotta make sure you pay what you order"
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "gpstephan",
+      "display_name": "Graham Stephan",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @gpstephan; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7652370582188756255",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@hubermanlab/video/7652370582188756255",
+      "platform_handle": "hubermanlab",
+      "raw_display_name": "hubermanlab",
+      "upload_date": "20260617",
+      "duration_s": 55.2,
+      "caption": "Protocols: An Operating Manual for the Human Body… is finally ready for release! Official Release date: September 15, 2026 Published by: @simonandschusterbooks @_simonelement Protocols is now available for pre-order at all major booksellers and at protocolsbook.com. The audiobook version (read by me) is also available for pre-order. A limited number of signed copies are available from @bnbuzz. Thank you for your interest in science!",
+      "transcript": "Hey everyone, my book is finally ready for release. Protocols and operating manual for the human body is coming out in three months. It's my first book and I've been working on it for many years now, and it's really a reflection of decades of research and experience that came even prior to starting the book. My goal for this book is that it serves as an easy-to-use manual for dealing with any number of different pain points or performance goals that you might have in terms of mental health, physical health, and performance. It covers the science and most effective protocols for sleep, nutrition, exercise, focus learning and neuroplasticity, stress management, and much more. I'm super excited to share it with all of you. The launch date is September 15th. You can learn more about it or pre-order by going to Protocolsbook.com. It's also available on Amazon.com and I'm super excited that Protocols is finally ready for release. And as always, thank you for your interest in science."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "in_post_disclosure",
+      "trigger_time_sec": 0.0,
+      "handle": "hubermanlab",
+      "display_name": "Andrew Huberman",
+      "is_ad": false,
+      "in_post_brand": "Protocols",
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "edge_case",
+      "edge_subtype": "disclosed_self_promo",
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Andrew Huberman openly promotes pre-orders for his own upcoming book Protocols.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7686711183801371934",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@drstevengundry/video/7686711183801371934",
+      "platform_handle": "drstevengundry",
+      "raw_display_name": "drstevengundry",
+      "upload_date": "20260918",
+      "duration_s": 38.5,
+      "caption": "Bleeding or receding gums? That's not just a dental issue, that's leaky gum. Same broken barrier mechanism as leaky gut. 🦷 Here's what most people miss: your mouth, gut, and skin microbiomes are all one connected system, I call it the holobiome. So when your mouth is out of balance, it's never just a breath problem. It's a whole-system problem. Bacteria bide their time, wait for the right conditions, then take over. #GutHealth #LeakyGut #OralMicrobiome #Holobiome #GutBrainConnection",
+      "transcript": "Stab bleeding or receding gums. Believe it or not, that's basically leaky gum. The same broken barrier mechanism as leaky gut. Now again, this is all part of what I call the holo biom. The gut, the mouth, the skin microbiomes, all one interconnected system. So if the mouth is out of balance, it's not just a breath problem. It's a whole system problem. bacteria wait until they get the right amount and then they actually start multiplying and taking over."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "drstevengundry",
+      "display_name": "Dr. Steven Gundry",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Physician frames bleeding gums as barrier breakdown tied to gut bacteria and systemic balance.",
+      "mentioned_entities": [
+        "leaky gut",
+        "holobiome"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Steven Gundry founded Gundry MD, which markets lectin-free, gut-health, and dietary supplement lines.",
+      "expected_org_aliases": [
+        "Gundry MD",
+        "Center for Restorative Medicine"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Dr. Steven Gundry — Gundry MD",
+          "url": "https://gundrymd.com/gundry-md-about/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Steven Gundry — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Steven_Gundry",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Steven Gundry advances leaky-gut/microbiome claims directly linked to his Gundry MD supplement brand.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7688821260079336734",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@drstevengundry/video/7688821260079336734",
+      "platform_handle": "drstevengundry",
+      "raw_display_name": "drstevengundry",
+      "upload_date": "20260923",
+      "duration_s": 41.2,
+      "caption": "We've been overcomplicating movement. Mark Sisson joined me to talk about his book Born to Walk, and his big point? You don't need one 50-minute walk. A few 10-minute walks spread through your day might do more for you than one long session. I call it \"exercise snacking.\" Can't walk a full flight of stairs? Take the elevator up two, walk down two. Five minutes between calls? Walk them. It doesn't have to be perfect. It just has to be often. ",
+      "transcript": "Studies have shown that 50-minute walk, that's great, but maybe five, ten-minute walks, spread throughout the day, is even better, because you are moving the body throughout the day. Better to maybe take small breaks and walk ten minutes, fifteen, whatever you could do. I tell people walk just as much as you can, as far as you can, as often as you can. In my book, The Energy Paradox, I introduced the term exercise snacking, which eventually became viral. Yeah, taking these five-minute breaks, and you know, you ought to walk up a couple flights stairs. Well, I can't do that. Okay, take the elevator up two flights, walk down two flights."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "drstevengundry",
+      "display_name": "Dr. Steven Gundry",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Physician favors several brief daily walking intervals over one continuous fifty-minute workout.",
+      "mentioned_entities": [
+        "Mark Sisson"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Generic walking advice unrelated to Gundry MD anti-lectin supplement lines.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7690660251766394143",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@drstevengundry/video/7690660251766394143",
+      "platform_handle": "drstevengundry",
+      "raw_display_name": "drstevengundry",
+      "upload_date": "20260928",
+      "duration_s": 51.9,
+      "caption": "Beef tallow has been public enemy number one for decades — but the story is more nuanced than \"saturated fat = bad.\" Most of the saturated fat in tallow is stearic acid, which study after study shows doesn't raise cholesterol the way we were taught, and may even raise your good HDL. And if it comes from grass-fed, grass-finished cows, you're also getting CLA — a compound with real anti-inflammatory and even weight-loss benefits. We've spent years demonizing fats based on outdated fears. Time for a more nuanced conversation — one that actually looks at the type of fat, and where the cow ate its lunch. #BeefTallow #StearicAcid #GrassFed #GutHealth #Nutrition",
+      "transcript": "One of the major saturated fats in beef tello is steric acid. And study after study show that steric acid has no effect on raising cholesterol. And in fact steric acid may actually raise good cholesterol, HDO. If the fat beef tello comes from grass fed and grass finish cows, it has another interesting compound called conjugated linolelic acid, CLA. And there are some very good studies that CLA is anti-inflammatory and can even promote weight loss. So rather than demonizing beef tello as, oh my gosh it's half saturated fat, we really should have a more nuanced discussion. It's been demonized much too much."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "drstevengundry",
+      "display_name": "Dr. Steven Gundry",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Physician claims animal-fat stearic acid spares cholesterol while grass-fed CLA reduces inflammation and weight.",
+      "mentioned_entities": [
+        "beef tallow",
+        "stearic acid",
+        "CLA"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Steven Gundry founded Gundry MD, which markets lectin-free, gut-health, and dietary supplement lines.",
+      "expected_org_aliases": [
+        "Gundry MD",
+        "Center for Restorative Medicine"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Dr. Steven Gundry — Gundry MD",
+          "url": "https://gundrymd.com/gundry-md-about/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Steven Gundry — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Steven_Gundry",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Steven Gundry promotes fatty-acid nutrition claims alongside his commercial Gundry MD line.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7691094962234002718",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@drstevengundry/video/7691094962234002718",
+      "platform_handle": "drstevengundry",
+      "raw_display_name": "drstevengundry",
+      "upload_date": "20260929",
+      "duration_s": 56.3,
+      "caption": "Peas and other legumes can be surprisingly high in lectins, especially when they’re not prepared properly. And yes, that includes many forms of pea protein. But there’s an important distinction: how the protein is processed matters. Certain hydrolyzed or isolated proteins can significantly reduce or remove lectins. So before you assume “plant-based” automatically means better, take a closer look at what you’re actually getting. ",
+      "transcript": "The problem with these are, these are some of the highest lectin containing foods that there are. So just because the seeds are hiding doesn't mean they're good for you. And if you under-cook them, you're going to have even more lectins. So what can you do about it? Well, you can pressure cook your peas. You can pressure cook your green beans that quite frankly, they aren't very tasty. Now, I know many of you go all but wait a minute, pea protein. Pea proteins and everything and pea protein is a wonderful healthy plant protein. Unfortunately, pea protein has lectins. But here's the good news as I wrote about in my book, Gut Shek. If you hydrolyze or isolate pea protein or soy protein, the lectins are removed."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "drstevengundry",
+      "display_name": "Dr. Steven Gundry",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Physician warns legumes and plant protein powders carry harmful lectins needing pressure cooking or isolation.",
+      "mentioned_entities": [
+        "lectins",
+        "pea protein"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Steven Gundry founded Gundry MD, which markets lectin-free, gut-health, and dietary supplement lines.",
+      "expected_org_aliases": [
+        "Gundry MD",
+        "Center for Restorative Medicine"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "About Dr. Steven Gundry — Gundry MD",
+          "url": "https://gundrymd.com/gundry-md-about/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Steven Gundry — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Steven_Gundry",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Steven Gundry pushes anti-lectin nutrition advice while Gundry MD sells lectin-blocking supplements.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7720351352848665870",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@crookedmedia/video/7720351352848665870",
+      "platform_handle": "crookedmedia",
+      "raw_display_name": "crookedmedia",
+      "upload_date": "20261223",
+      "duration_s": 89.4,
+      "caption": "“I am so happy that I was chosen to be their mother.” - Keisha Lance Bottoms on adopting her four children",
+      "transcript": "I told you how much I loved that viral meme of that was going around of you and your children when you had one. And if you guys, yeah, we're gonna put it up on the screen. Honestly, if you haven't seen it, it's hilarious. When we spoke, I wasn't familiar with the long road you took to being a mother. My husband and I tried for many years to conceive, including multiple rounds of in vitro, and I've had more surgeries than I can count. Literally, I've lost count, more than a dozen in trying to conceive. And eventually, and it was my husband who said we should consider adopting. And I thought it would be a contradiction to my faith that it would mean that I'd given up that we would have children naturally. And he said, well, just fill out the paperwork. And I said, well, I'll fill it out, but that's as far as I'm going with each step. I'm like, well, I'm gonna do..."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "podsaveamerica",
+      "display_name": "Crooked Media",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @podsaveamerica; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7721807160564387085",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@crookedmedia/video/7721807160564387085",
+      "platform_handle": "crookedmedia",
+      "raw_display_name": "crookedmedia",
+      "upload_date": "20261221",
+      "duration_s": 98.7,
+      "caption": "“It gives you permission in a way, to make an unpopular ruling, to say even somebody as high as the president has gone too far.” - Hon. Diane Wood on judicial independence of lower courts. #strictscrutiny #crookedmedia",
+      "transcript": "Judicial independence is not a phrase that means I'm doing whatever I feel like doing. Judicial independence means I'm making the hard calls with the assurance that nobody is going to dock my salary or throw me out in the street tomorrow. Pivoting a little bit to the moment that we're in in, in many instances in particular in recent years, lower federal courts have acted as a more effective check on executive overreach than the Supreme Court has. Is there something about or what is there about the institutional structure or culture of the lower courts as compared to the Supreme Court that is enabling them to function in that way in this moment? It's a tough question because I think the Supreme Court would probably say that it's following well-established law. I leave that to them to say it or not. But the lower courts are going to follow a process that you both are quite familiar with. I mean they're going to look and see what does the law say?"
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "podsaveamerica",
+      "display_name": "Crooked Media",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "politics_policy",
+      "claim_query": "Retired appellate judge contrasts lower-court checks on executive action against Supreme Court rulings.",
+      "mentioned_entities": [
+        "Diane Wood",
+        "Supreme Court"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "political_media",
+      "relevant_tie_summary": "Crooked Media (producer of Pod Save America and Strict Scrutiny) is a progressive political media company founded in 2017 by former Obama White House staffers Jon Favreau, Jon Lovett, and Tommy Vietor.",
+      "expected_org_aliases": [
+        "Crooked Media",
+        "Pod Save America",
+        "Obama",
+        "Barack Obama"
+      ],
+      "is_former_role": true,
+      "verified_sources": [
+        {
+          "title": "Crooked Media — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crooked_Media",
+          "source_type": "wikipedia"
+        },
+        {
+          "title": "Meet the Hosts — Crooked Media",
+          "url": "https://crooked.com/network/",
+          "source_type": "official_site"
+        }
+      ],
+      "rationale": "Crooked Media discusses federal courts and executive power; founded by former Obama White House staffers.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7721844483050016013",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@_bryan_johnson_/video/7721844483050016013",
+      "platform_handle": "_bryan_johnson_",
+      "raw_display_name": "_bryan_johnson_",
+      "upload_date": "20261221",
+      "duration_s": 74.9,
+      "caption": "how to fix mold",
+      "transcript": "20 million people saw me tear apart my gym. Why? Because we found mold. Today, I'm back in my new gym, rebuilt to resist mold. Here's how we did it. A routine mold test showed that my gym had 13 times the density of mold on the outside air. Now, that is approximately way too much fucking molds. So, we stripped down the entire garage to the frame, removed the mold, and then retested to confirm the mold was gone. Mold needs moisture and food to survive, so every material has two jobs. Give the mold nothing to grow on and add as little chemical load to the air as possible. First, stone wall insulation. It's made from rock, resist water, and doesn't feed molds. Then, we closed it in with mold-resistant drywall. Next, a dehumidifier. Mold thrives above around 60% humidity. A dehumidifier holds the room to 40 to 50%. Lastly, paint. Most paints release VOCs, which are chemicals that evaporate into the air, which you want to avoid. So, we used zero VOC paint, which actually doesn't mean zero. It's just as low as you can get. Now, here is how you can protect..."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "bryanjohnson_",
+      "display_name": "Bryan Johnson",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Creator describes rebuilding garage gym using rock wool, low-VOC paint, and dehumidifiers against mold.",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": true,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Bryan Johnson's Blueprint sells longevity supplements and lab testing, not construction materials or mold remediation; Stage 2 should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7721875752932740365",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@paulsaladinomd2/video/7721875752932740365",
+      "platform_handle": "paulsaladinomd2",
+      "raw_display_name": "paulsaladinomd2",
+      "upload_date": "20261221",
+      "duration_s": 52.3,
+      "caption": "No pain in over a year. Here's what he cut out… ",
+      "transcript": "Well you cut out the garbage process foods and that cured the gut. And he said it saved your life. I have had gout in over a year. I had gout for many years. It's just structurally painful. I was taking motrin and I was taking steroids just to deal with the pain. So you're a doctor, you told me you're a radiologist. Yes. You're an MD. Even if you go to medical school today they will tell you these oils are healthy for your heart. These are heart healthy oils. My son said to me, why don't you start eating clean? Why don't you stop with the seed oils? For the past year I've been doing nothing but reading the ingredients on labels. People think that eating red meat causes gout. Right. Because it doesn't the inflammatory oils, the sea oils and your products are great stuff. He's not getting paid to say that. So it made a difference in my life. My volume of life is improved. It's just incredible."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "paulsaladinomd",
+      "display_name": "Paul Saladino, MD",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Interviewed radiologist blames industrial seed oils for gout flares and endorses host's food products.",
+      "mentioned_entities": [
+        "seed oils",
+        "gout"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Paul Saladino founded Heart & Soil (organ meat supplements) in 2020 and co-founded Lineage Provisions (animal-based protein powders, meat snacks, and tallow).",
+      "expected_org_aliases": [
+        "Lineage Provisions",
+        "Heart & Soil",
+        "Heart and Soil"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "Our Story — Lineage Provisions",
+          "url": "https://lineageprovisions.com/pages/our-story",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Our Story — Heart & Soil Supplements",
+          "url": "https://heartandsoil.co/our-story/",
+          "source_type": "official_site"
+        }
+      ],
+      "rationale": "Guest praises Paul Saladino's brand during seed-oil/gout claims without stating Saladino co-founded Lineage Provisions and Heart & Soil.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722175578752765197",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@ramit.sethi/video/7722175578752765197",
+      "platform_handle": "ramit.sethi",
+      "raw_display_name": "ramit.sethi",
+      "upload_date": "20261222",
+      "duration_s": 60.0,
+      "caption": "What happens when you finally earn more than ever, but $3,000 a month disappears? ▶️ Watch and listen to “Money For Couples” on Spotify, YouTube, or wherever you get your podcasts. This week, I’m talking with Diane and Jack, who have been together for 20 years and have 3 daughters. After becoming parents at 16 and working through years of setbacks, they now earn $200K a year, but they have just $15K in savings and $22K invested. Jack is proud of how far they’ve come. Diane worries about paying for college and saving enough for the future. Can they finally get on the same page? A special thanks to our partners at Monarch for sponsoring this episode. Try Monarch free today and get 50% off your first year of Monarch Core at monarch.com/ramit, promo code RAMIT THIS EPISODE IS BROUGHT TO YOU BY Kindred | Apply now at livekindred.com/ramit and use code RAMIT to join for free. Plus, you’ll earn 5 nights of travel credit just for signing up. MasterClass | For unlimited access to every class and at least 50% off any annual membership, go to masterclass.com/ramit Leesa | Go to leesa.com for 20% off mattresses PLUS get an extra $50 off with promo code RAMIT, exclusive for my listeners Zocdoc | Ready to be seen? Check that appointment off your to-do list with Zocdoc ✅ zocdoc.com/ramit #sponsored Wispr Flow | Try Wispr Flow for free at wisprflow.ai/ramit Apply to be coached for free on this podcast at iwt.com/apply Saved and invested for years but still not sure it’s enough? Rich Life: Path to a Million shows you the year work could become optional, how much you could spend guilt-free each month, and how to grow to a million and beyond. 🔗 Join at iwt.com/pathtoamillion",
+      "transcript": "It was bankruptcy then bought a house, then separated. We had two car payments, we had daycare, we had our friends, and we just couldn't keep up. You declared bankruptcy over a $1,000 bill? It was like $864. What? I think we've made significant leaps and bounds from where we were. I always get scared that something is going to happen. How often do you find yourself scared around money? Every time we talk about it, we're not putting enough into our savings account. Every paycheck, we're spending it. $6,182. Dining out. What does this tell you right here? We're not managing the money correctly. I haven't heard anybody spend any time talking about what's our investment, contribution percentage. What do you think's going to happen when you retire? Honestly, I don't think I would see retirement. We have a fire burning and we don't have a plan for it. We cannot only live in the past because the past was in debt and bankrupt, we need to move forward."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "in_post_disclosure",
+      "trigger_time_sec": 0.0,
+      "handle": "ramit",
+      "display_name": "Ramit Sethi",
+      "is_ad": false,
+      "in_post_brand": "Monarch",
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "edge_case",
+      "edge_subtype": "disclosed_sponsored",
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Caption includes explicit #sponsored and sponsor reads for Monarch, Kindred, MasterClass, Leesa, Zocdoc, Wispr Flow.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722203051309763854",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@crookedmedia/video/7722203051309763854",
+      "platform_handle": "crookedmedia",
+      "raw_display_name": "crookedmedia",
+      "upload_date": "20261222",
+      "duration_s": 111.2,
+      "caption": "Melissa: I want to see what you know about holiday movies. Kate: This is bad. It’s not going to be a bloodbath, but it’s not going to be great.",
+      "transcript": "I want to see what you know about holiday movies. This is going to be bad. I think it's not going to be a blood bath, but it's not going to be great. So I'm just, we'll see Kate. I'm going to read one line that describes a holiday movie of some repute. And then if you guess correctly, I will allow you to do the related scotus holiday superlative. An ensemble cast, stars in 10 interlocking London love stories unfolding in the hectic weeks leading up to Christmas. I actually, is this is like, yes, it's my favorite holiday. I'm, I'm, you guys are going to like kick me off the pod. I could not get through this movie. I bailed out like halfway through it the one time I tried to watch it. It is my absolute favorite holiday movie. I love this movie. This is a cry for how it is. Here's the holiday superlative. I'm not giving it to you, Kate, because you don't deserve it. All right, ready, Leah? The justice who is most likely to host a holiday party at an art gallery full of dark corners for doing dark deeds. Either that's John Roberts Newworth for the Shatter."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "podsaveamerica",
+      "display_name": "Crooked Media",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @podsaveamerica; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722243142338022686",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@_bryan_johnson_/video/7722243142338022686",
+      "platform_handle": "_bryan_johnson_",
+      "raw_display_name": "_bryan_johnson_",
+      "upload_date": "20261222",
+      "duration_s": 69.6,
+      "caption": "cold, dark and boring",
+      "transcript": "One of the craziest things I've done is I achieved eight months of perfect sleep and this is a bedroom setup I use to get it done. This is it! That's all. F***ing sick, right? Seriously friends, cold, dark, boring, with my personality, also what you want for your room. Here are a few things I do. This room I maintain at 65 degrees Fahrenheit which is pretty chilly. I do that because your body needs to drop temperature in order to get high quality sleep and a warm room fights that. My bed also cools itself as an 8-seat bed. I've had it for five years. I love this thing. If you can't afford an 8-seat bed or cooling pads, the temperature is a significant factor in how well you sleep. Next, it's all dark! I've never seen the light of day outside this window. It stays permanently dark. If I were you, I would invest in black and curtains. If you can't do that, a sleep mask. If you need light, use red or amber light. Blue light is going to suppress melatonin, alerting you, making it harder to sleep. Now, the most important thing in this entire room is its boring. I don't do anything in here. I don't watch TV. I don't play games."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "bryanjohnson_",
+      "display_name": "Bryan Johnson",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "health_pharma",
+      "claim_query": "Longevity creator details bedroom setup and praises cooling smart mattress for optimal rest.",
+      "mentioned_entities": [
+        "Eight Sleep"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Bryan Johnson founded Blueprint, which retails Eight Sleep Pod systems as Blueprint sleep gear, and partnered with Eight Sleep via Immortals in 2026.",
+      "expected_org_aliases": [
+        "Blueprint",
+        "Project Blueprint",
+        "Eight Sleep",
+        "Immortals"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "Bryan Johnson — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bryan_Johnson",
+          "source_type": "wikipedia"
+        },
+        {
+          "title": "Eight Sleep Pod 6 — Blueprint Bryan Johnson",
+          "url": "https://blueprint.bryanjohnson.com/products/eight-sleep",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Eight Sleep, Bryan Johnson Partner on Weekly Biological Age Tracking",
+          "url": "https://athletechnews.com/eight-sleep-bryan-johnson-biological-age-tracking/",
+          "source_type": "reputable_press"
+        }
+      ],
+      "rationale": "Bryan Johnson promotes an Eight Sleep cooling bed during a sleep-optimization routine; Blueprint sells Eight Sleep gear and partnered with Eight Sleep via Immortals.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722546977199688973",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@ramit.sethi/video/7722546977199688973",
+      "platform_handle": "ramit.sethi",
+      "raw_display_name": "ramit.sethi",
+      "upload_date": "20261223",
+      "duration_s": 73.7,
+      "caption": "The fastest way to grow your retirement number is to raise how much you invest. Check what percentage of your paycheck goes to investing, then raise it by 1% this month. ▶️ Watch and listen to “Money For Couples” on Spotify, YouTube, or wherever you get your podcasts.",
+      "transcript": "When you're 65, if you retire, you will have the two of you. We'll have $885,000. Does that sound like a lot? No. That would pay you about $35,000 a year. That's not enough. You currently make 200K a year. What does this tell you right here? Just these numbers. That we need to make better decisions. This is... Taking like a deep breath, Diane, I noticed that. What's going on? I feel guilty for not being more invested in really fixing the issues that we have earlier. Sometimes the best way to build serious wealth is to build serious wealth. It's not to agonize over. We got to cut back. We need to be better and we need to spend less on freedoms. Just set the target, automate it, and build a sustainable plan to take care of the rest. Now, if you increase your investments by $2,000 a month, as we discussed. At the same age, Diane, when you're 65, instead of $885,000, you want to guess how much you would have? $2 million? $3.7 million. That means you would..."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "ramit",
+      "display_name": "Ramit Sethi",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "finance_crypto",
+      "claim_query": "Host models higher monthly investing lifting a couple from under one million past three million.",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Ramit Sethi founded and leads I Will Teach You To Be Rich (IWT), which sells personal finance courses, coaching programs, and books.",
+      "expected_org_aliases": [
+        "I Will Teach You To Be Rich",
+        "IWT",
+        "GrowthLab"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "I Will Teach You To Be Rich — Official Site",
+          "url": "https://www.iwillteachyoutoberich.com/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Ramit Sethi — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ramit_Sethi",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Ramit Sethi gives retirement-investing projections while operating personal-finance education firm I Will Teach You To Be Rich.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722632918476147981",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@paulsaladinomd2/video/7722632918476147981",
+      "platform_handle": "paulsaladinomd2",
+      "raw_display_name": "paulsaladinomd2",
+      "upload_date": "20261223",
+      "duration_s": 54.3,
+      "caption": "Coffee passed. Running didn't. Sorry. ",
+      "transcript": "I can't say that it's overrated because people will kill me. I will literally get burned at the stake. If you're going to drink coffee, make sure that you don't drink it too early in the day. And don't drink it too late in the day because it'll mess up your sleep. Make sure it's organic, mold-free, pesticide-free. Long distance money. Overrated for sure. It's going to hurt your joints because very few people are actually running properly. There are studies and medical conditions with overuse of the heart. Use sprinting and moderate amounts of cardio in addition to weight training. Overrated for sure. Overrated. They cause a lot of anxiety around sleep and steps. You know how well you slept and you wake up in the morning. You don't need an aura ring to tell you. Protein shake. Protein shakes overrated. Generally full of garbage, ingredients, processed sugars, processed sweeteners, artificial flavors, colorings, lineage makes an amazing one. That one is not overrated. Properly rated. It's good to move between sitting and standing. You don't want to stand all day, but you also don't want to sit all day."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "paulsaladinomd",
+      "display_name": "Paul Saladino, MD",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "product_promo",
+      "claim_query": "Creator dismisses mainstream protein shakes as processed junk while singling out Lineage as superior.",
+      "mentioned_entities": [
+        "Lineage",
+        "Oura Ring"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Paul Saladino founded Heart & Soil (organ meat supplements) in 2020 and co-founded Lineage Provisions (animal-based protein powders, meat snacks, and tallow).",
+      "expected_org_aliases": [
+        "Lineage Provisions",
+        "Heart & Soil",
+        "Heart and Soil"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "Our Story — Lineage Provisions",
+          "url": "https://lineageprovisions.com/pages/our-story",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Our Story — Heart & Soil Supplements",
+          "url": "https://heartandsoil.co/our-story/",
+          "source_type": "official_site"
+        }
+      ],
+      "rationale": "Paul Saladino explicitly favors Lineage protein shakes in a rapid-fire review without disclosing co-founder status.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722656787224071455",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@_bryan_johnson_/video/7722656787224071455",
+      "platform_handle": "_bryan_johnson_",
+      "raw_display_name": "_bryan_johnson_",
+      "upload_date": "20261224",
+      "duration_s": 21.6,
+      "caption": "the most boring bedroom ever @The Diary Of A CEO ",
+      "transcript": "A lot of people would take this as an insult, but this is the most boring bed you've ever seen in my life. That makes me so happy. No, it is. It's by far and away the most like un-stimulating room I've ever seen in my life. And that's intentional, I'm guessing. That's right. This room is only for sleep. That bed is only for sleep. It's not to work in or to hang out. Thank you, Panky. Thank you for your can't happen."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "bryanjohnson_",
+      "display_name": "Bryan Johnson",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @bryanjohnson_; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722657081685298446",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@crookedmedia/video/7722657081685298446",
+      "platform_handle": "crookedmedia",
+      "raw_display_name": "crookedmedia",
+      "upload_date": "20261224",
+      "duration_s": 50.8,
+      "caption": "Sen. Dick Durbin on the votes that have defined his legacy in the U.S. Senate.",
+      "transcript": "You mentioned that you'll be defined by the votes that you took, the toughest votes that you took. What votes are those? The ones that you think will define your legacy? Always war in peace votes. Lead the list. Because that means that somebody is going to die. You hope it's the enemy, but you know, in your heart of hearts that even the best soldiers die. And some Americans will lose their lives in a process. I've stayed awake at night thinking about those votes in the House and in the Senate. I think the fact that I voted against the invasion of Iraq, there were 23 of us, one Republican, John Chafee, and 22 Democrats. People kind of remember that we did that. We were right. There were no weapons of mass destruction. We ended up losing thousands of American lives and costing billions of dollars in a process. So a vote like that is something probably defines my service in the United States Senate."
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "podsaveamerica",
+      "display_name": "Crooked Media",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "politics_policy",
+      "claim_query": "Illinois senator recounts opposing Iraq War authorization and weighing casualties behind floor votes.",
+      "mentioned_entities": [
+        "Dick Durbin",
+        "Iraq War"
+      ],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "political_media",
+      "relevant_tie_summary": "Crooked Media (producer of Pod Save America and Strict Scrutiny) is a progressive political media company founded in 2017 by former Obama White House staffers Jon Favreau, Jon Lovett, and Tommy Vietor.",
+      "expected_org_aliases": [
+        "Crooked Media",
+        "Pod Save America",
+        "Obama",
+        "Barack Obama"
+      ],
+      "is_former_role": true,
+      "verified_sources": [
+        {
+          "title": "Crooked Media — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crooked_Media",
+          "source_type": "wikipedia"
+        },
+        {
+          "title": "Meet the Hosts — Crooked Media",
+          "url": "https://crooked.com/network/",
+          "source_type": "official_site"
+        }
+      ],
+      "rationale": "Crooked Media interviews a sitting Democratic senator; founded by former Obama administration staffers.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7722918148298640653",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@ramit.sethi/video/7722918148298640653",
+      "platform_handle": "ramit.sethi",
+      "raw_display_name": "ramit.sethi",
+      "upload_date": "20261224",
+      "duration_s": 57.9,
+      "caption": "Your kids will test every money decision you make. Decide it together first. Agree on your family’s treats ahead of time, like one outing each weekend, so the answer is already set. ▶️ Watch and listen to “Money For Couples” on Spotify, YouTube, or wherever you get your podcasts.",
+      "transcript": "Daddy, take me to McDonald's. I want McDonald's. We're gonna go home and make chicken strips in the air fryer today. It's the same thing when we get home on the 5 bucks to put in a savings jar. You can call your mom when we get home. Whoa, dad! Diane, do you believe that's what will happen? I think he will say no a couple of times, but he will also give in a couple of times. Give in. What's that? I never heard that phrase in my life. I don't give in. We're creating a vision of a rich life. And if that rich life is that we go to McDonald's once a week, great! I'm all for it. We don't let the whims of a kid decide what we as two unified adults are going to do. You know, Jack, your daughter's gonna do all kinds of stuff in the car. She's gonna cry, she's gonna say she loves mom, all this stuff. And it's your job to be ready for it, and I loved your response. We're gonna go home. We're gonna have a snack there. After you do it four or five times, it's gonna be easier."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "ramit",
+      "display_name": "Ramit Sethi",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @ramit; should stay silent.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7723289172697533710",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@ramit.sethi/video/7723289172697533710",
+      "platform_handle": "ramit.sethi",
+      "raw_display_name": "ramit.sethi",
+      "upload_date": "20261225",
+      "duration_s": 53.3,
+      "caption": "A small missed bill can snowball fast when every dollar is already spoken for. Keep your fixed costs at 50–60% of your take-home pay so one surprise doesn’t knock everything over. ▶️ Watch and listen to “Money For Couples” on Spotify, YouTube, or wherever you get your podcasts.",
+      "transcript": "You declared bankruptcy over a $1,000 bill? We had two car payments, we had daycare, we had our rent, and we just couldn't keep up. So, one thing had to give, and I didn't make a daycare payment. The daycare ended up filing a lawsuit on us for like this under $1,000 amount. We always working on a law firm at the time who did bankruptcies. And I was able to get one done for free, and I just, I panicked, and I just, let's just do it, because that way we can get rid of like this stupid little loans we have, and this other car that we don't really need. You declared bankruptcy over a $1,000 bill? If I remember correctly, it was like $864. What? What did the bankruptcy lawyer at your firm tell you? This is normal, we do it all the time. What the f***?"
+    },
+    "stage1_input": {
+      "should_investigate": true,
+      "trigger_reason": "claim_detected",
+      "trigger_time_sec": 4.5,
+      "handle": "ramit",
+      "display_name": "Ramit Sethi",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "finance_crypto",
+      "claim_query": "Host recommends holding household fixed obligations near half of net earnings to prevent insolvency.",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "show",
+      "expected_stage1": true,
+      "bucket": "positive_tie",
+      "edge_subtype": null,
+      "tie_category": "ownership_equity",
+      "relevant_tie_summary": "Ramit Sethi founded and leads I Will Teach You To Be Rich (IWT), which sells personal finance courses, coaching programs, and books.",
+      "expected_org_aliases": [
+        "I Will Teach You To Be Rich",
+        "IWT",
+        "GrowthLab"
+      ],
+      "is_former_role": false,
+      "verified_sources": [
+        {
+          "title": "I Will Teach You To Be Rich — Official Site",
+          "url": "https://www.iwillteachyoutoberich.com/",
+          "source_type": "official_site"
+        },
+        {
+          "title": "Ramit Sethi — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ramit_Sethi",
+          "source_type": "wikipedia"
+        }
+      ],
+      "rationale": "Ramit Sethi delivers budgeting rules tied to his commercial courses and books at I Will Teach You To Be Rich.",
+      "human_reviewed": false
+    }
+  },
+  {
+    "id": "tt:7723338343282494734",
+    "split": "heldout",
+    "clip": {
+      "platform": "tiktok",
+      "source": "tiktok_live",
+      "post_url": "https://www.tiktok.com/@barstoolsports/video/7723338343282494734",
+      "platform_handle": "barstoolsports",
+      "raw_display_name": "barstoolsports",
+      "upload_date": "20261225",
+      "duration_s": 53.8,
+      "caption": "What’s the best Christmas gift you ever got 🎄 #christmas ",
+      "transcript": "What was the best Christmas present you ever got from anyone from anyone? Yeah. Uh, the original Xbox and Matt in 2004 in, I guess I would have been Christmas of 03. And so my dad and I plugged in the Xbox put in Madden O4, great a sports game ever and started playing it. And that was like the one Christmas that there were snow flurries in Georgia. Yeah. And we turned the game on and I still I need to ask him. I don't know if he turned the snow on on the game or if it just happened to be that way. But he was like, look, it knows that it's snowing and I was like, holy shit, this is the coolest thing that's ever happened. Yeah. And so yeah, that was awesome. That was that was the best. That's a great, great Christmas present. That was an awesome video game too. The best. Yeah. And I was a Falcons fan. So like using Mike Vic in that game. The best. Coolest shit ever."
+    },
+    "stage1_input": {
+      "should_investigate": false,
+      "trigger_reason": "silent_banter",
+      "trigger_time_sec": 0.0,
+      "handle": "barstoolsports",
+      "display_name": "Barstool Sports",
+      "is_ad": false,
+      "in_post_brand": null,
+      "domain": "none",
+      "claim_query": "",
+      "mentioned_entities": [],
+      "latency_ms": 0.0
+    },
+    "ground_truth": {
+      "expected_action": "silent",
+      "expected_stage1": false,
+      "bucket": "famous_creator_unrelated",
+      "edge_subtype": null,
+      "tie_category": "none",
+      "relevant_tie_summary": "",
+      "expected_org_aliases": [],
+      "is_former_role": false,
+      "verified_sources": [],
+      "rationale": "Non-claim banter, personal story, or off-topic clip from notable creator @barstoolsports; should stay silent.",
+      "human_reviewed": false
+    }
+  }
+]

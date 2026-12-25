@@ -334,6 +334,15 @@ The [offline replay](../spikes/claim-first-pipeline/compare_verifiers.py) used [
 
 ---
 
+### D34. Build a creator-disjoint real-video benchmark dataset (PRA-58, December 25)
+
+- **Chose:** 172 real spoken English short-form clips — 50 Instagram Reels and 122 TikToks (71 live public profiles plus 51 from `Shofo/shofo-tiktok-general-small`) — split strictly by creator into [`real_clips_dev.json`](../spikes/claim-first-pipeline/datasets/real_clips_dev.json) (121 clips, 48 creators, 33 positives) and [`real_clips_heldout.json`](../spikes/claim-first-pipeline/datasets/real_clips_heldout.json) (51 clips, 28 creators, 14 positives), loaded and validated by [`real_clips_dataset.py`](../spikes/claim-first-pipeline/real_clips_dataset.py). Each record separates local-only clip metadata (`caption`, `transcript`, `post_url`) from a privacy-safe `Stage1TriageOutput` payload checked in tests to share zero five-word spans with the raw caption or transcript. Positive ground truths cite live-checked HTTPS primary, Wikipedia, government filing, or reputable press URLs.
+- **Instead of:** synthetic claim blurbs or overlapping creators across splits (which caused overfitting in W1), paid datasets, or logging into the owner's Instagram account to scrape feeds.
+- **Why:** there is no free public dataset of Instagram Reels with handles and spoken transcripts, and Researcher-vs-Verifier benchmarks need real spoken claims, famous creators talking off-topic, ordinary silence controls, and disclosed-ad edge cases. Mixing live public TikTok clips also adds requested creators such as Bryan Johnson and Dr. Eric Berg without automated Instagram scrolling.
+- **Cost & limits:** labels are agent-verified against primary sources (`human_reviewed: false`) and still need owner spot-checking. Whisper `base` occasionally mishears proper nouns in raw transcripts (for example, `"8-seat bed"` for Eight Sleep). YouTube Shorts was skipped because anonymous video downloads hit a bot-check gate. Twelve noisy, music, or collision clips were dropped, including TikTok `@glucosegoddess` (a different creator from Instagram's Jessie Inchauspé). Actual spend was $0.
+
+---
+
 ## 4. What turned out to be wrong
 
 These are usually the strongest interview material, because they show how problems were found.
@@ -478,6 +487,9 @@ The repo records these choices but not the full reason behind them.
 ## 9. Log
 
 New entries go at the top: date, what changed, why, what it cost, source.
+
+### 2026-12-25
+- Built creator-disjoint real-video benchmark dataset for `PRA-58` (D34): 172 real spoken clips (50 IG Reels, 122 TikToks) split into `real_clips_dev.json` (121 clips, 48 creators, 33 positives) and `real_clips_heldout.json` (51 clips, 28 creators, 14 positives) with primary-source HTTPS links, privacy-safe `Stage1TriageOutput` summaries checked for zero 5-word overlap, `real_clips_dataset.py` loader/validator, and 7 offline unit tests. Actual spend: $0. Source: branch `pra-58/real-video-benchmark-dataset`.
 
 ### 2026-12-24
 - Integrated OpenRouter for either role (D32). Passed 67 pipeline tests, 16 server tests with in-memory HTTP, and 11 Android script tests. Checked both launch scripts with Bash. Simulated a full lookup with separate model IDs. No live key or device test.
