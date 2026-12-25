@@ -59,7 +59,7 @@ def search(query: str) -> list[dict[str, str]]:
         raw = llm.post_json_with_retry(
             EXA_SEARCH_URL,
             payload,
-            headers={"x-api-key": api_key},
+            headers={"Authorization": f"Bearer {api_key}"},
             timeout=8.0,
             label="Exa search",
             wait_for_quota=False,

@@ -127,6 +127,41 @@ class TestResearchLoop(unittest.TestCase):
         finding, _, _, _ = self._run([search_msg, bad, wrong_org])
         self.assertIsNone(finding["badge"])
 
+    def test_lookup_registry_tool_and_cap(self) -> None:
+        reg_calls: list[dict[str, Any]] = []
+
+        def fake_reg(args: dict[str, Any]) -> dict[str, Any]:
+            reg_calls.append(args)
+            if args.get("source") == "bad":
+                raise ValueError("Invalid registry source: bad")
+            return {"source": args.get("source"), "status": "hit", "data": {"ok": True}}
+
+        queue = [
+            _says("", _call("lookup_registry", '{"source": "wikidata"}', "r1")),
+            _says("", _call("lookup_registry", '{"source": "senate_lda", "name": "Acme"}', "r2")),
+            _says("", _call("lookup_registry", '{"source": "bad"}', "r3")),
+            _says("", _call("lookup_registry", '{"source": "fara", "name": "Acme"}', "r4")),
+            _says("", _call("submit_finding", _finding(), "done")),
+        ]
+        seen: list[list[dict[str, Any]]] = []
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen.append(json.loads(json.dumps(msgs)))
+            self.assertEqual([t["function"]["name"] for t in tools], ["web_search", "lookup_registry", "submit_finding"])
+            return queue.pop(0)
+
+        finding, _ = research.run_research(
+            ask,
+            lambda q: [],
+            "sys",
+            "user",
+            lookup_registry=fake_reg,
+        )
+        self.assertEqual(finding["level"], 3)
+        self.assertEqual(len(reg_calls), research.MAX_REGISTRY_CALLS)
+        self.assertIn("Invalid registry source", seen[3][-1]["content"])
+        self.assertIn("No registry lookups left", seen[4][-1]["content"])
+
 
 if __name__ == "__main__":
     unittest.main()

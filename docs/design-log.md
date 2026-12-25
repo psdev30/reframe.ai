@@ -284,10 +284,10 @@ The app retries a failed Gemini lookup on Groq. Counting that answer for Gemini 
 Sources include [the backup logic](../spikes/claim-first-pipeline/stage2.py) and [the comparison script](../spikes/claim-first-pipeline/compare_stage2.py).
 
 ### D29. Clean slate: Option C + accuracy-only Verifier Agent with `fetch_url` (PRA-56)
-- **Chose:** optional registry selection (`option_c.py`) → Exa researcher writing specific 2–4 word badges → independent accuracy-only Verifier Agent (`verifier.py`) with a safe SSRF-checked `fetch_url` tool (Exa fallback only on bot-block/5xx/timeout/PDF, never `404`/`410`, zero registry fallback). Wired directly into `mvp/server/app.py`. Deleted legacy `stage1.py`, `stage2.py`, `validator.py`, `amounts.py`, dead probes, and old eval scripts/logs (kept `pra55-reels.json` and this log).
-- **Instead of:** keeping Python regex quote-matching, dollar/year regexes, word banlists (which broke `"clean energy"` and `"Prime"` vs. `"PRIME Hydration"`), and vague fixed badge templates like `"Pharma payments"`.
-- **Why:** regex rules were brittle on English yet blind to meaning (role swaps, podcast vs. host). PRA-55 showed a narrow evidence-only LLM judge is cleaner than bundling relevance and evidence together. Removing dead code avoids confusion while developing.
-- **Cost:** one extra LLM call and page fetch per drafted finding (skipped whenever Stage 1 or the researcher stays silent). Not yet tested live on full Reels with transcripts.
+- **Chose:** Researcher with `web_search` (Exa `Bearer` auth) + optional `lookup_registry` tool directly in the tool loop (`option_c.py`, `research.py` — no separate upfront picker) → independent accuracy-only Verifier Agent (`verifier.py`, Gemini with Groq `20b` failover) with a safe SSRF-checked `fetch_url` tool (max 2 fetches, chrome stripped, 2,000 chars, Exa fallback only on bot-block/5xx/timeout/PDF, never `404`/`410`, zero registry fallback). Wired directly into `mvp/server/app.py`. Deleted legacy `stage1.py`, `stage2.py`, `validator.py`, `amounts.py`, dead probes, and old eval scripts/logs (kept `pra55-reels.json` and this log).
+- **Instead of:** keeping Python regex quote-matching, dollar/year regexes, word banlists (which broke `"clean energy"` and `"Prime"` vs. `"PRIME Hydration"`), vague fixed badge templates like `"Pharma payments"`, and a separate upfront `choose_registries` LLM call.
+- **Why:** regex rules were brittle on English yet blind to meaning (role swaps, podcast vs. host). PRA-55 showed a narrow evidence-only LLM judge is cleaner than bundling relevance and evidence together. Giving registries directly as a tool saves a round-trip LLM call and lets the Researcher query registries mid-search.
+- **Cost:** one extra LLM call and up to 2 page fetches per drafted finding (skipped whenever Stage 1 or the researcher stays silent).
 - **Source:** branch `pra-56/verifier-fetch-url`, [`option_c.py`](../spikes/claim-first-pipeline/option_c.py), [`verifier.py`](../spikes/claim-first-pipeline/verifier.py).
 
 ---
@@ -438,6 +438,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-24
+- Rewired registries directly as the Researcher's optional `lookup_registry` tool (deleted upfront `choose_registries`), switched Exa auth to `Authorization: Bearer`, trimmed `fetch_url` to max 2 fetches / 2,000 chars with `<nav>`/`<header>`/`<footer>`/`<aside>` stripped, and added Gemini -> Groq `20b` failover with URL fetch caching to `verifier.py` (D29).
 - Clean slate on `pra-56/verifier-fetch-url`: wired `mvp/server/app.py` to Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback), rewrote `wording-rules.md` without vague templates or regex word banlists, and deleted legacy Stage 1/2 code, dead probes, and old eval scripts/logs while keeping `pra55-reels.json` and this log (D29).
 - Compared both providers on 28 fixtures with Exa (PRA-44, section 5). Keep Gemini first pending more evidence.
 - Tested Flash-Lite and Groq separately with Exa (D28, section 5). Both passed validation, but only Groq named the testing company and budgeting app.

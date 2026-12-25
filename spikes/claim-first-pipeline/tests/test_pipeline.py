@@ -43,6 +43,26 @@ class TestSharedHelpers(unittest.TestCase):
             self.assertTrue(is_banned_domain(url), f"Expected banned: {url}")
         self.assertFalse(is_banned_domain("https://www.reuters.com/world/"))
 
+    def test_exa_search_uses_bearer_auth_and_filters_banned_domains(self) -> None:
+        import web_search
+
+        fake_raw = {
+            "results": [
+                {"title": "Reddit Post", "url": "https://www.reddit.com/r/news/1", "highlights": ["gossip"]},
+                {"title": "Reuters", "url": "https://www.reuters.com/article", "highlights": ["Fact one.", "Fact two."]},
+            ]
+        }
+        with (
+            patch.dict(os.environ, {"EXA_API_KEY": "exa-test-key"}, clear=True),
+            patch.object(llm, "post_json_with_retry", return_value=fake_raw) as post,
+        ):
+            results = web_search.search("example query")
+        self.assertEqual(post.call_args.kwargs["headers"], {"Authorization": "Bearer exa-test-key"})
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["url"], "https://www.reuters.com/article")
+        self.assertIn("Fact one.", results[0]["text"])
+        self.assertIn("Fact two.", results[0]["text"])
+
 
 class TestRegistryDisambiguation(unittest.TestCase):
     def test_multi_npi_ambiguous_skipped_without_hint(self) -> None:

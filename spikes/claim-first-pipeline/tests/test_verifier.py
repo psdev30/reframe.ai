@@ -87,13 +87,15 @@ class FetchUrlTests(unittest.TestCase):
             "<style>.x{color:red;}</style>"
             "<script>var secret = 'ignore me';</script>"
             "<noscript>Enable JS</noscript></head>"
-            f"<body><h1>Example &amp; Co.</h1><p>{long_body}</p></body></html>"
+            "<body><header>Site Header</header><nav>Menu Links</nav>"
+            "<aside>Sidebar Ad</aside><form>Search Form</form>"
+            f"<h1>Example &amp; Co.</h1><p>{long_body}</p>"
+            "<footer>Copyright Footer</footer></body></html>"
         ).encode("utf-8")
         opener = _FakeOpener(_FakeResponse(html))
 
         res = verifier.fetch_url(
             "https://example.org/bio",
-            max_chars=4000,
             opener=opener,
             resolve_host=_public_dns,
         )
@@ -101,13 +103,12 @@ class FetchUrlTests(unittest.TestCase):
         self.assertTrue(res["ok"])
         self.assertEqual(res["source"], "live_fetch")
         self.assertEqual(res["http_status"], 200)
-        self.assertLessEqual(len(res["text"]), 4000)
+        self.assertLessEqual(len(res["text"]), 2000)
         self.assertIn("Example Bio", res["text"])
         self.assertIn("Example & Co.", res["text"])
         self.assertIn("Clean energy facts.", res["text"])
-        self.assertNotIn("ignore me", res["text"])
-        self.assertNotIn("color:red", res["text"])
-        self.assertNotIn("Enable JS", res["text"])
+        for noise in ("ignore me", "color:red", "Enable JS", "Site Header", "Menu Links", "Sidebar Ad", "Search Form", "Copyright Footer"):
+            self.assertNotIn(noise, res["text"])
 
     def test_fetch_url_rejects_404_even_with_exa_fallback(self) -> None:
         for code in (404, 410):
@@ -397,6 +398,79 @@ class VerifierAgentTests(unittest.TestCase):
         )
         self.assertFalse(res_exhausted.supported)
         self.assertEqual(res_exhausted.status, "error")
+
+    def test_verifier_enforces_max_fetches_two(self) -> None:
+        fetch_calls: list[str] = []
+        seen_msgs: list[list[dict[str, Any]]] = []
+        replies = [
+            _tool_call("f1", "fetch_url", {"url": "https://example.org/1"}),
+            _tool_call("f2", "fetch_url", {"url": "https://example.org/2"}),
+            _tool_call("f3", "fetch_url", {"url": "https://example.org/3"}),
+            _tool_call("done", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/1"]}),
+        ]
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen_msgs.append(json.loads(json.dumps(msgs)))
+            return replies.pop(0)
+
+        def fetcher(url: str) -> dict[str, Any]:
+            fetch_calls.append(url)
+            return {"ok": True, "url": url, "source": "live_fetch", "http_status": 200, "text": "Confirmed."}
+
+        res = verifier.verify_finding(
+            creator_name="A",
+            handle="a",
+            badge="B",
+            takeaway="C",
+            cited_urls=["https://example.org/1", "https://example.org/2", "https://example.org/3"],
+            ask=ask,
+            fetcher=fetcher,
+        )
+        self.assertEqual(verifier.MAX_FETCHES, 2)
+        self.assertEqual(len(fetch_calls), 2)
+        self.assertIn("No fetches left", seen_msgs[-1][-1]["content"])
+        self.assertTrue(res.supported)
+
+    def test_verifier_failover_reuses_cached_fetches(self) -> None:
+        from unittest.mock import patch
+
+        fetch_calls: list[str] = []
+        chat_calls: list[tuple[str, str | None]] = []
+
+        def fake_chat(provider: str, model: str | None, messages: list[dict[str, Any]], tools: list[dict[str, Any]], wait_for_quota: bool = False) -> dict[str, Any]:
+            chat_calls.append((provider, model))
+            if provider == "gemini":
+                if sum(1 for p, _ in chat_calls if p == "gemini") == 1:
+                    return _tool_call("g1", "fetch_url", {"url": "https://example.org/bio"})
+                raise verifier.llm.QuotaError("402")
+            if sum(1 for p, _ in chat_calls if p == "groq") == 1:
+                return _tool_call("q1", "fetch_url", {"url": "https://example.org/bio"})
+            return _tool_call("q2", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/bio"]})
+
+        def fetcher(url: str) -> dict[str, Any]:
+            fetch_calls.append(url)
+            return {"ok": True, "url": url, "source": "live_fetch", "http_status": 200, "text": "Confirmed bio."}
+
+        with (
+            patch.object(verifier.llm, "has_key", return_value=True),
+            patch.object(verifier.llm, "chat_with_tools", side_effect=fake_chat),
+        ):
+            res = verifier.verify_finding(
+                creator_name="A",
+                handle="a",
+                badge="B",
+                takeaway="C",
+                cited_urls=["https://example.org/bio"],
+                provider="gemini",
+                allow_backup=True,
+                fetcher=fetcher,
+            )
+
+        self.assertTrue(res.supported)
+        self.assertEqual(res.status, "approved")
+        self.assertEqual(res.provider_used, "groq")
+        self.assertEqual(chat_calls[-1], ("groq", "openai/gpt-oss-20b"))
+        self.assertEqual(len(fetch_calls), 1)
 
 
 if __name__ == "__main__":

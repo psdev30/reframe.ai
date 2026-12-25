@@ -19,8 +19,8 @@ Read this first. Where older historical sections below disagree with it, this is
 | Stage 0 | Fixed rules (ads, disclosed promos, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
 | Stage 1 (claim check) | Gemma 4 E2B | On phone or Mac | Free |
-| Optional registry picker + Researcher | Gemini 3.5 Flash-Lite (Groq backup), Exa web search, optional registries | Server (`option_c.py`) | Free plans |
-| Verifier Agent | Accuracy-only LLM judge with `fetch_url` (Exa fallback only on bot-block/timeout/PDF, never 404/410) | Server (`verifier.py`) | Free plans |
+| Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
+| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
 
 **Next step**
 

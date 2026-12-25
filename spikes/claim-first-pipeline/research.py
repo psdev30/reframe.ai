@@ -1,7 +1,8 @@
 """Researcher tool-calling loop for Reframe.
 
-The model chooses web searches (at most 3), reads the passages returned by Exa,
-and submits a draft finding for the independent Verifier Agent to check.
+The model chooses web searches (at most 3) and optional public registry lookups
+(at most 3), reads the results, and submits a draft finding for the independent
+Verifier Agent to check.
 """
 
 from __future__ import annotations
@@ -14,7 +15,8 @@ from urllib.parse import unquote, urlsplit
 from schemas import TieCategory
 
 MAX_SEARCHES = 3
-MAX_TURNS = 7
+MAX_REGISTRY_CALLS = 3
+MAX_TURNS = 8
 
 SEARCH_TOOL: dict[str, Any] = {
     "type": "function",
@@ -25,6 +27,33 @@ SEARCH_TOOL: dict[str, Any] = {
             "type": "object",
             "properties": {"query": {"type": "string"}},
             "required": ["query"],
+        },
+    },
+}
+
+REGISTRY_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "lookup_registry",
+        "description": (
+            "Optional official public registry lookup. Use only when helpful: "
+            "wikidata (identity/affiliations), senate_lda (US lobbying by org name), "
+            "fara (foreign agents by org name), openfec (US campaign donations; needs full name plus state or employer), "
+            "cms_open_payments (pharma payments to US doctors)."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "source": {
+                    "type": "string",
+                    "enum": ["wikidata", "senate_lda", "fara", "openfec", "cms_open_payments"],
+                },
+                "name": {"type": "string", "description": "Person or organization name (optional for wikidata)."},
+                "state": {"type": "string", "description": "Optional US state abbreviation or name (for openfec/cms)."},
+                "employer": {"type": "string", "description": "Optional employer (for openfec)."},
+                "specialty": {"type": "string", "description": "Optional medical specialty (for cms_open_payments)."},
+            },
+            "required": ["source"],
         },
     },
 }
@@ -44,7 +73,7 @@ FINDING_TOOL: dict[str, Any] = {
                 },
                 "badge": {
                     "type": ["string", "null"],
-                    "description": "2 to 4 plain words naming the actual org/payer. Mark former roles clearly. null only at level 0.",
+                    "description": "2 to 4 plain words naming the actual org/payer, accurate on its own. Mark former/past roles clearly. null only at level 0.",
                 },
                 "takeaway": {"type": "string"},
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
@@ -80,6 +109,7 @@ FINDING_TOOL: dict[str, Any] = {
 
 Ask = Callable[[list[dict[str, Any]], list[dict[str, Any]]], dict[str, Any]]
 Search = Callable[[str], list[dict[str, str]]]
+RegistryLookup = Callable[[dict[str, Any]], dict[str, Any]]
 
 
 def _read_arguments(text: Any) -> dict[str, Any]:
@@ -153,8 +183,10 @@ def run_research(
     search: Search,
     system_prompt: str,
     user_prompt: str,
+    *,
+    lookup_registry: RegistryLookup | None = None,
 ) -> tuple[dict[str, Any], dict[str, str]]:
-    """Let the model search until it submits a draft finding.
+    """Let the model search and optionally call public registries until it submits a draft finding.
 
     Returns the finding and the Exa passage text shown to the model for each page, by URL.
     """
@@ -162,17 +194,25 @@ def run_research(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
+    tools = [SEARCH_TOOL, REGISTRY_TOOL, FINDING_TOOL] if lookup_registry is not None else [SEARCH_TOOL, FINDING_TOOL]
     pages: dict[str, str] = {}
     searches = 0
+    registry_calls = 0
+
     for _ in range(MAX_TURNS):
-        message = ask(messages, [SEARCH_TOOL, FINDING_TOOL])
+        message = ask(messages, tools)
         calls = message.get("tool_calls") or []
         messages.append({"role": "assistant", "content": message.get("content") or ""})
         if not calls:
             finding = _read_arguments(message.get("content"))
-            if "level" in finding and searches:
+            if "level" in finding and (searches + registry_calls > 0):
                 return _with_badge(ask, messages, [], finding), pages
-            messages.append({"role": "user", "content": "Search first, then answer by calling submit_finding."})
+            prompt_msg = (
+                "Use web_search or lookup_registry first, then answer by calling submit_finding."
+                if lookup_registry is not None
+                else "Search first, then answer by calling submit_finding."
+            )
+            messages.append({"role": "user", "content": prompt_msg})
             continue
 
         messages[-1]["tool_calls"] = calls
@@ -180,9 +220,13 @@ def run_research(
             name = str(call["function"].get("name") or "")
             arguments = _read_arguments(call["function"].get("arguments"))
             if "level" in arguments:
-                if searches:
+                if searches + registry_calls > 0:
                     return _with_badge(ask, messages, calls[index:], arguments), pages
-                answer = "Search first. Call web_search before submit_finding."
+                answer = (
+                    "Use web_search or lookup_registry first before submit_finding."
+                    if lookup_registry is not None
+                    else "Search first. Call web_search before submit_finding."
+                )
             elif name.endswith("web_search") and arguments.get("query"):
                 if searches < MAX_SEARCHES:
                     searches += 1
@@ -193,7 +237,18 @@ def run_research(
                     answer = json.dumps(results, ensure_ascii=False)
                 else:
                     answer = "No searches left. Call submit_finding with what you have."
+            elif lookup_registry is not None and name.endswith("lookup_registry"):
+                if registry_calls < MAX_REGISTRY_CALLS:
+                    registry_calls += 1
+                    try:
+                        reg_result = lookup_registry(arguments)
+                    except (ValueError, RuntimeError, OSError) as exc:
+                        reg_result = {"status": "error", "error": str(exc)}
+                    answer = json.dumps(reg_result, ensure_ascii=False)
+                else:
+                    answer = "No registry lookups left. Use web_search or call submit_finding."
             else:
-                answer = f"There is no tool called {name}. Use web_search or submit_finding."
+                valid = "web_search, lookup_registry or submit_finding" if lookup_registry is not None else "web_search or submit_finding"
+                answer = f"There is no tool called {name}. Use {valid}."
             messages.append({"role": "tool", "tool_call_id": call.get("id"), "content": answer})
     raise ValueError("The model never submitted a finding.")
