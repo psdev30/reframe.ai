@@ -8,9 +8,11 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
-**Last code checkpoint `7af311a`** added the offline review interface, tests and 17 unlabeled candidates. V1 still has 172 provisional clips, 66 eligible for Stage 2 and zero human approvals. No paired OpenRouter run has started. Spend remains $0. All 86 pipeline tests passed. Browser checks covered save, reload, flag, export and import at mobile width.
+**Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
 
-**Next task** is screening the 17 candidates, then sourcing more creators. No background collection job is running. See the targets below. For the later paired comparison, reuse each Researcher draft across both arms. Start with fixed evidence before full retrieval.
+**Checkpoint `7af311a`** added the offline review interface, tests and 17 unlabeled candidates. V1 still has 172 provisional clips, 66 eligible for Stage 2 and zero human approvals. No paired OpenRouter run has started. Spend remains $0. All 86 pipeline tests passed. Browser checks covered save, reload, flag, export and import at mobile width.
+
+**Next task** is screening the 17 candidates, then sourcing more creators. Screening is separate from the paired runner. See the targets below. For the later paired comparison, reuse each Researcher draft across both arms. Start with fixed evidence before full retrieval.
 
 On a fresh checkout, use the latest remote branch tip, run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root, then change into `spikes/claim-first-pipeline/`. Regenerate the local review page with `python3 review_clips.py`. Review decisions live in browser storage or the owner's private export. Never commit those files.
 

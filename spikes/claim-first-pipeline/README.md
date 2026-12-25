@@ -36,3 +36,11 @@ Run `python3 review_clips.py` from this directory on your own computer. Open the
 3. Export decisions regularly. Import that file to resume in another browser. Keep captions and transcripts out of notes.
 4. Correct flagged records in the source JSON and regenerate the page. Import your previous export. Changed records need fresh review.
 5. Run `python3 review_clips.py --decisions ~/Downloads/decisions.json` with the latest export. Only complete approvals produce reviewed copies in `.cache/reviewed_dev.json` and `.cache/reviewed_heldout.json`. The original records stay provisional. Regenerate the reviewed copies for the current data before scoring. Keep held-out cases separate from prompt tuning.
+
+## Paired development evaluation
+
+From this directory, run `python3 paired_eval.py --freeze` once to fetch the public pages in [the development manifest](datasets/dev_evidence_urls.json). This stores up to 3,000 characters per page in `.cache/paired/dev.json`. Preserve that private snapshot across runs. A fresh fetch can change the evidence. Run `python3 paired_eval.py` to check coverage and print its fingerprint offline.
+
+Only after cost approval, `--live --researcher ALIAS --verifier ALIAS --limit N` sends the first N eligible development inputs and saved evidence to OpenRouter. Backups are off. Live app behavior stays unchanged. Search returns the same excerpts for every query. Verification can only open a cited page in the packet. This isolates reasoning given curated sources. It cannot measure real search quality. Some negative controls have only topic background. Inspect packets before model selection.
+
+The local cache stores one draft per input, evidence, code and researcher. A new verifier uses the saved draft. Repeated runs reuse completed pairs including errors. Archive the cache before an intentional rerun. A service error stops a batch. Research cost and time are attributed to both architectures, so count each research ID once when totaling actual spend. Missing usage stays unknown. Run files contain decisions and drafts for independent assessment. Neither the suggested clip label nor the verifier's own verdict establishes that a draft is supported.
