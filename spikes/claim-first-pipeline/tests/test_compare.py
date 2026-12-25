@@ -81,10 +81,10 @@ class ComparisonTests(unittest.TestCase):
         saved[cv.CASES[0]["url"]]["turns"] = [{"error": True}]
         report = cv.compare("@luna", saved)
         self.assertEqual(report["errors"], 1)
-        self.assertEqual(report["misses"], 4)
+        self.assertEqual(report["misses"], 8)
         self.assertEqual(report["median_ms"], 20)
         self.assertIsNone(report["cost"])
-        self.assertAlmostEqual(report["reported_cost"], .009)
+        self.assertAlmostEqual(report["reported_cost"], .019)
         network.assert_not_called()
 
     @patch.dict("os.environ", {"OPENROUTER_API_KEY": "fixture"}, clear=True)

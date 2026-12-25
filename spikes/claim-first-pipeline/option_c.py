@@ -42,15 +42,27 @@ OPTION_C_SYSTEM_PROMPT = (
     "You are Reframe's researcher. A creator is making a claim in a short video.\n"
     "Find any documented tie of theirs that genuinely matters to that claim: a company they "
     "founded, own, work for or are paid by, or a relevant political, donor, or lobbying role.\n"
+    "Payment is not required. Investigate publicly documented personal_relationship ties "
+    "(spouse, partner, family or close personal connection), professional_network ties "
+    "(shared representation, joint ventures, recurring collaborators or advisory roles), and "
+    "institutional_affiliation ties (employer, research institution, advocacy group or campaign). "
+    "Consider who is behind the specific product, person or proposal being recommended. "
+    "Look for the creator's connection to them and their role in the subject of this claim. "
+    "Use a precise existing category for direct ownership, payment, representation or lobbying. "
+    "For an indirect tie cite only the one or two public sources necessary to prove the full chain, "
+    "including the relationship and the other person's role. A single source can establish both. "
+    "Do not infer a relationship from a surname, photo, follows, one appearance or rumor. "
+    "Avoid private details. Never infer payment, intent, bias or shared ownership. "
+    "A true connection unrelated to the specific claim, or an incomplete chain, requires level 0.\n"
     "You have web_search (up to 3 searches) and optional lookup_registry (up to 3 lookups). "
     "Skip registries when web search is enough. Do not rely on memory for company names or roles.\n"
     "Check that every source is about this creator, not a namesake or co-host.\n"
     "If there is no relevant, well-documented tie — or if the only tie found is unrelated to the claim — "
     "call submit_finding with level=0, badge=null, receipts=[].\n"
     "Otherwise call submit_finding with:\n"
-    "- level (1=single verified event, 2=institutional/lobbying/donor/pharma tie, 3=explicit ownership/role)\n"
+    "- level (1=single verified event, 2=personal/network/institutional/lobbying/donor/pharma tie, 3=explicit ownership/role)\n"
     "- organization (the entity tied to the creator)\n"
-    "- badge: The short badge (2 to 4 words) must be accurate on its own: name the specific org or payer, "
+    "- badge: The short badge (2 to 4 words) must be accurate on its own: identify the specific relationship and organization or public subject, "
     "make the direction of the tie clear, and mark past roles or deals as former or dated.\n"
     "- takeaway (1 short plain sentence stating only documented facts, dates, and amounts; no motive or effect claims)\n"
     "- tie_category, gate2_relevant, identity_resolved\n"
@@ -328,6 +340,20 @@ def run_option_c(
             model_provider=model_provider,
         )
 
+    relationship = draft.get("tie_category") in (
+        "personal_relationship", "professional_network", "institutional_affiliation"
+    )
+    # A factually correct relationship can still be irrelevant. The accuracy judge
+    # intentionally never receives the claim and cannot repair that decision.
+    gates = ("identity_resolved", "gate2_relevant")
+    if any(draft.get(k) is not True for k in gates if relationship or k in draft) or (
+        relationship and (len(cited_urls) > verifier.MAX_FETCHES
+                          or any(not url.startswith("https://") for url in cited_urls))
+    ):
+        timing_ms["total_ms"] = _elapsed_ms(t_total)
+        return _empty_result(outcome="incomplete_draft", registries_used=registries_used,
+                             timing_ms=timing_ms, draft=draft, model_provider=model_provider)
+
     verifier_runner = verify_fn or verifier.verify_finding
     t_verify = time.perf_counter()
     verification = verifier_runner(
@@ -346,6 +372,11 @@ def run_option_c(
     timing_ms["total_ms"] = _elapsed_ms(t_total)
     used_verifier = verification.provider_used or verifier_provider
 
+    if relationship and verification.supported and set(verification.verified_urls) != set(cited_urls):
+        verification = verification.model_copy(update={
+            "supported": False, "status": "unverified_source", "verified_urls": [],
+            "reason": "The full relationship was not verified against all cited sources.",
+        })
     if verification.supported:
         return {
             "outcome": "shown",

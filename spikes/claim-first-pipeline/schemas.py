@@ -52,6 +52,9 @@ TieCategory = Literal[
     "institutional_lobbying",
     "foreign_agent",
     "agency_rep",
+    "personal_relationship",
+    "professional_network",
+    "institutional_affiliation",
     "none",
 ]
 

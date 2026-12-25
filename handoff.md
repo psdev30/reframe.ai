@@ -8,7 +8,9 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
-**Ready for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Use the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). The generated private file is `spikes/claim-first-pipeline/.cache/v2_review.html`. Save it and export decisions across harness changes. A plain run without data options omits the additions. No human approvals yet. Spend $0.
+**Relationship coverage update** · D40 adds personal, professional network and institutional categories, requires verified public evidence for each link, and adds ten fictional verifier cases. 110 pipeline and 17 server tests passed. No live inference. Pause final scoring until the real relationship cases and revised review guidance are included.
+
+**Previous checkpoint for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Use the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). The generated private file is `spikes/claim-first-pipeline/.cache/v2_review.html`. Save it and export decisions across harness changes. A plain run without data options omits the additions. No human approvals yet. Spend $0.
 
 | Review pool | Clips | Handles | Stage 2 | Proposed show | Proposed silence in Stage 2 |
 |---|---:|---:|---:|---:|---:|

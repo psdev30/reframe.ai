@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from typing import Any, get_args
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 
 from schemas import TieCategory
 
@@ -69,11 +69,11 @@ FINDING_TOOL: dict[str, Any] = {
                 "level": {"type": "integer", "enum": [0, 1, 2, 3]},
                 "organization": {
                     "type": ["string", "null"],
-                    "description": "The company, payer, group, or campaign tied to the creator.",
+                    "description": "The organization, campaign or public subject connected directly or through a documented relationship.",
                 },
                 "badge": {
                     "type": ["string", "null"],
-                    "description": "2 to 4 plain words naming the actual org/payer, accurate on its own. Mark former/past roles clearly. null only at level 0.",
+                    "description": "2 to 4 plain words identifying the relationship to the actual subject, accurate on its own. Mark former/past roles clearly. null only at level 0.",
                 },
                 "takeaway": {"type": "string"},
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
@@ -147,7 +147,7 @@ def _with_badge(
     if str(finding["level"]) == "0" or 1 <= len((clean_badge(finding.get("badge")) or "").split()) <= 4:
         return finding
     request = (
-        "This finding needs a specific badge of 2 to 4 words naming the actual org or payer. "
+        "This finding needs a specific badge of 2 to 4 words identifying the relationship to the actual subject. "
         "People see it before the takeaway, so it must be true on its own: "
         "if the tie is over or is a dispute, say so. Call submit_finding again with the same finding and the badge."
     )
@@ -174,8 +174,10 @@ def _with_badge(
 
 def _same_page_key(url: str) -> str:
     """Normalized host + path key for matching URLs across trailing slashes and www."""
-    parts = urlsplit(unquote(url.strip()))
-    return (parts.hostname or "").removeprefix("www.") + parts.path.rstrip("/")
+    parts = urlsplit(url.strip())
+    # Query parameters can distinguish two profiles in the same registry.
+    return parts._replace(netloc=parts.netloc.lower().removeprefix("www."),
+                          path=parts.path.rstrip("/"), fragment="").geturl()
 
 
 def run_research(

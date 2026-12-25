@@ -206,7 +206,7 @@ Reframe covers documented context behind a voice across multiple categories:
 - **Representation & industry ties:** Agencies, talent management, PR firms, advisory boards.
 - **Institutional & organizational affiliations:** Think tanks, nonprofits, employers, trade groups, lobbies.
 - **Political & ideological affiliations:** Campaigns, PACs, donors, movements, aligned media networks.
-- **Network & personal ties:** Co-founders, shared investors, recurring collaborators, cross-promotion circles.
+- **Network & personal ties:** Publicly documented family and partner relationships, co-founders, shared investors, recurring collaborators and cross-promotion networks. Each must directly matter to the claim.
 
 ---
 
