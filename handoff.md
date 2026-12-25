@@ -1,10 +1,57 @@
-# Reframe handoff · December 24, 2026
+# Reframe handoff · December 25, 2026
 
-Continue on **`pra-56/verifier-fetch-url`** (commit `7caa6f7`, branched from `origin/codex/continue-handoff` @ `558db7b`). `main` is untouched. Leave `extension/` untouched.
+Continue on **`pra-58/real-video-benchmark-dataset`** (branched from `main` @ `136f1df`, which includes merged `PRA-56` and `PRA-43`). Leave `extension/` untouched.
 
 Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), and [`docs/design-log.md`](docs/design-log.md) before changing code.
 
-## Latest handoff (2026-12-24 · `pra-56/verifier-fetch-url` @ `7caa6f7`)
+## Latest handoff (2026-12-25 · PRA-58 · `pra-58/real-video-benchmark-dataset`)
+
+### Current state & commits on this branch
+
+1. **`222252c` — `PRA-58: add creator-disjoint real-video benchmark dataset` (v1 checkpoint)**
+   - Added [`spikes/claim-first-pipeline/datasets/real_clips_dev.json`](spikes/claim-first-pipeline/datasets/real_clips_dev.json): **121 clips / 48 creators / 33 positives (`show`) / 45 Stage 2 clips (`should_investigate=True`)**.
+   - Added [`spikes/claim-first-pipeline/datasets/real_clips_heldout.json`](spikes/claim-first-pipeline/datasets/real_clips_heldout.json): **51 clips / 28 creators / 14 positives (`show`) / 21 Stage 2 clips (`should_investigate=True`)**.
+   - Total v1: **172 kept real English spoken clips** (50 Instagram Reels + 122 TikToks), **76 unique creators**, zero creator overlap between `dev` and `heldout`.
+   - Added [`spikes/claim-first-pipeline/real_clips_dataset.py`](spikes/claim-first-pipeline/real_clips_dataset.py) (Pydantic schema, `load_split`, `load_stage2_cases`, `has_verbatim_overlap`, `validate_dataset_splits`) and 7 offline TDD unit tests in [`spikes/claim-first-pipeline/tests/test_real_clips_dataset.py`](spikes/claim-first-pipeline/tests/test_real_clips_dataset.py).
+   - Updated [`docs/design-log.md`](docs/design-log.md) with Decision **D34** and a `2026-12-25` log entry.
+   - Offline tests passing on `222252c`: **82 pipeline**, **17 server**, **30 Java core + 11 Android script**. (Mac tests were not run because shared core was untouched.)
+   - **Spend so far:** \$0.
+
+### Label accuracy status
+
+- All v1 labels were created after reading full clip transcripts and checking live HTTPS primary/official/Wikipedia/government/press URLs.
+- All v1 records are marked `human_reviewed: false` pending owner spot-check.
+- `validate_dataset_splits` enforces creator disjointness, unique IDs/URLs, real `instagram.com`/`tiktok.com` URLs, `>= 120` char transcripts, zero 5-consecutive-word overlap between `claim_query` and raw `caption`/`transcript`, and non-empty `verified_sources` on every `show` record.
+
+### Currently in progress: v2 dataset expansion (Phase 1)
+
+- Goal: expand from 19 positive creators / 66 Stage 2 clips to roughly **35–42 positive creators / ~120–150 Stage 2 clips**, preserving 100% of v1's creator split assignments.
+- Planned additions (~31 verified public TikTok creators, up to 3 usable EN clips each + 16 ordinary claim-making clips from `shofo_metadata.parquet`):
+  - 8 CMS Open Payments pharma doctors (`dermguru`, `rubin_allergy`, `drdendy`, `dermatologysurgeon`, `shereeneidriss`, `doctoryoun`, `drspencer`, `drkarlnadolsky`)
+  - 4 mid-tier wellness founders (`biolayne`, `flavcity`, `docamen`, `drgabriellelyon`)
+  - 5 mid-tier finance/crypto founders & former-tie creators (`kevinolearytv`, `herfirst100k`, `yourrichbff`, `raoulpal`, `humphreytalks`)
+  - 7 lobbying / think-tank / former-tie political media accounts (`nra`, `humanrightscampaign`, `greenpeaceusa`, `catoinstitute`, `theyoungturks`, `tuckercarlson`, `breakingpoints`)
+  - 7 clean-doctor / straight-news hard negative controls (`doctormike`, `drdrayzday`, `mamadoctorjones`, `drjengunter`, `npr`, `apnews`, `cnbc`)
+  - 16 ordinary claim-making clips from `shofo_metadata.parquet`
+- Also running a read-only URL proof check across all unique v1 `verified_sources` URLs (\$0, no LLM calls).
+
+### Scratch locations on current VM (not committed to git)
+
+- Raw v1 corpus: `.../14b4ffb3-87d2-441e-8388-3130604c68e4/scratch/dataset_build/raw_clips.jsonl`
+- Shofo parquet (279 MB): `.../14b4ffb3-87d2-441e-8388-3130604c68e4/scratch/dataset_probe/shofo_metadata.parquet`
+- v2 outputs (in progress): `.../scratch/dataset_build/v1_source_audit.json`, `.../scratch/dataset_build/raw_clips_v2.jsonl`
+- All committed benchmark files live strictly in git under `spikes/claim-first-pipeline/`.
+
+### Next steps (after v2 expansion finishes)
+
+1. Run owner spot-check on borderline labels (especially former ties, CMS doctor drug-claim relevance, and disclosed promos).
+2. Build and run the Thread 1 (`PRA-58`) Researcher-only vs. Researcher+Verifier benchmark script on the dataset (**ask owner before any paid OpenRouter spend**).
+3. Thread 2 (`PRA-39`, tiny custom-trained on-device Stage 1 claim detector) stays **deferred** until Thread 1 finishes.
+4. Linear updates (unreachable from this VM): mention `PRA-58` in PR title/description once ready to open a PR.
+
+---
+
+## Previous handoff (2026-12-24 · `pra-56/verifier-fetch-url` @ `7caa6f7`)
 
 ### Commits on this branch
 
