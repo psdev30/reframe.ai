@@ -568,3 +568,11 @@ The private review now covers 242 clips from 113 handles. Proposed Stage 2 count
 The [runner](../spikes/claim-first-pipeline/paired_eval.py) and [review page](../spikes/claim-first-pipeline/review_clips.py) now share one loader. Requiring the full current export before expanded live calls and scoring prevents partial or stale approvals from releasing labels. Only development claims enter inference. Different inputs or evidence invalidate the run. Human draft grading remains separate from clip approval.
 
 The offline preflight covered 85 development claims from 39 creators using 64 distinct URLs. This is a coverage check. Some controls use topic pages alone, and the first excerpt of the ACLU filing cut off the amount. Inspect the saved evidence before inference. No paid calls. Cost $0.
+
+### D43. Inspect the exact evidence available for a decision (PRA-58)
+
+A page can load yet its saved excerpt can miss the key sentence. The first ACLU excerpt stopped before the reported expenses. Other omissions included Grant Cardone’s role, Cato’s policy positions and Tucker Carlson’s subscription service. For nine development URLs the [passage plan](../spikes/claim-first-pipeline/datasets/v2_dev_passages.json) keeps either the introduction or the introduction plus specific source passages within 3,000 characters. A missing passage stops a new freeze. This measures reasoning on curated evidence. It gives no estimate of real search quality.
+
+The [expanded review](../spikes/claim-first-pipeline/README.md#expanded-development-evaluation) can show saved excerpts after the reviewer chooses. The verifier can open cited pages only. Twelve [provisional revisions](../spikes/claim-first-pipeline/datasets/v2_dev_revisions.json) narrow the reported lobbying amount, remove later business activity from a 2022 example and avoid claims about ownership or offerings beyond the available sources. Revisions invalidate old decisions for those clips. The original files and Stage 1 inputs remain unchanged. Human review is still required for all 242 clips.
+
+Offline checks exercised 85 drafts with two simulated verifier outcomes each. No real models, held-out calls or paid services. Cost $0.

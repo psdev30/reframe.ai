@@ -23,6 +23,9 @@ textarea{width:100%;cursor:text}a{color:#07604e}summary{cursor:pointer}#status{c
 <div class="row" id="choices" style="margin-top:12px"></div></section>
 <section id="answer" hidden><small>PROVISIONAL LABEL</small><h2 id="action"></h2>
 <p id="claim"></p><p id="tie"></p><p id="reason"></p><div id="sources"></div>
+<details id="packet" hidden><summary>Read the saved evidence</summary>
+<p>The researcher can read these excerpts. The verifier can open only the cited ones. Check whether the excerpts support the proposed facts. Flag missing context, even when the full page has it.</p>
+<div id="excerpts"></div></details>
 <p>Check the speaker, relationship and role at the time of the claim. For a spouse, verify both the marriage and the spouse’s connection to the subject. Avoid guessing why someone spoke. Flag anything uncertain or incorrect.</p>
 <textarea id="note" aria-label="Correction or concern" placeholder="What should change?"></textarea>
 <div class="row"><button class="primary" id="approve">Approve label</button><button id="flag">Flag for correction</button><button id="undo">Clear decision</button><strong id="state"></strong></div></section>
@@ -87,6 +90,15 @@ function draw(){
  for(const s of g.verified_sources){
   const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noreferrer';a.textContent=s.title+' ↗';
   el('sources').append(a,document.createElement('br'))
+ }
+ el('packet').hidden=!r.evidence;
+ el('packet').open=false;
+ el('excerpts').replaceChildren();
+ for(const [url,text] of Object.entries(r.evidence||{})){
+  const link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noreferrer';link.textContent=new URL(url).hostname+' ↗';
+  const passage=document.createElement('p');passage.textContent=text;
+  el('excerpts').append(link,passage)
  }
  el('note').value=d.note;el('state').textContent=d.decision;
 }

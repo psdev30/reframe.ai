@@ -111,3 +111,35 @@ class ExpandedTests(unittest.TestCase):
                 pe.write(root/'owner.json', decisions)
                 with self.assertRaises(ValueError):
                     pe.main()
+
+    def test_selected_public_passages_survive_truncation(self):
+        url = self.urls[self.handle][0]
+        page = 'Organization introduction. ' * 250 + 'Section one. ' + 'a' * 5000 + 'Section two.'
+        packet = pe.freeze(self.urls, lambda _: dict(ok=True, text=page),
+                           passages={url:['Section one.', 'Section two.']})
+        text = packet[self.handle][url]
+        self.assertLessEqual(len(text), 3000)
+        self.assertTrue(text.startswith('Organization introduction.'))
+        self.assertIn('Section one.', text)
+        self.assertIn('Section two.', text)
+        with self.assertRaises(ValueError):
+            pe.freeze(self.urls, lambda _: dict(ok=True, text=page), passages={url:['Missing section']})
+
+    def test_private_review_shows_only_eligible_evidence_after_choice(self):
+        self.pages[self.handle][self.urls[self.handle][0]] = 'Excerpt </script><script>alert(1)</script>'
+        html = review.render([self.record], evidence=self.pages)
+        self.assertIn('Excerpt',html)
+        self.assertNotIn('Excerpt </script>',html)
+        self.assertNotIn('Excerpt',review.render(review.load_split('heldout'), evidence=self.pages))
+        self.assertNotIn('Excerpt',review.render([], evidence=self.pages))
+
+    def test_v2_review_cautions_are_private_and_need_fresh_approval(self):
+        with patch('public_clips.load_public',return_value=[]), patch('shofo_review.load_proposals',return_value=[]):
+            dev, _ = review.review_pool(Path('metadata'), Path('public'))
+        original = {r.id:r for r in review.load_split('dev')}
+        changed = [r for r in dev if r.ground_truth != original[r.id].ground_truth]
+        self.assertGreater(len(changed),0)
+        for r in changed:
+            self.assertFalse(r.ground_truth.human_reviewed)
+            self.assertEqual(r.stage1_input, original[r.id].stage1_input)
+            self.assertNotEqual(review.entries([r])[0]['version'],review.entries([original[r.id]])[0]['version'])

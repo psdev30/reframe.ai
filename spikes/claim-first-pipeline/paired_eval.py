@@ -163,8 +163,34 @@ def read_expanded_run(run, snapshot):
     return run["rows"]
 
 
-def freeze(urls, fetch):
+def passage_plan():
+    return json.loads((HERE / "datasets/v2_dev_passages.json").read_text())
+
+
+def select_passages(text, anchors):
+    """Keep the introduction and the specified source passages, in page order."""
+    positions = []
+    for anchor in anchors:
+        if not anchor or anchor not in text:
+            raise ValueError("Public source changed. Recheck the selected passages.")
+        positions.append(text.index(anchor))
+    if not positions or len(text) <= 3000:
+        return text[:3000]
+    width = 1800 // len(positions) - 5
+    parts = [text[:1200]]
+    for position in sorted(positions):
+        start = max(0, min(position - width // 3, len(text) - width))
+        parts.append(text[start:start + width])
+    return "\n...\n".join(parts)
+
+
+def freeze(urls, fetch, *, passages=None):
     """Capture once per creator. Never send a claim, label or transcript to a source."""
+    passages = passages or {}
+    unique_urls = {u for group in urls.values() for u in group}
+    if set(passages) - unique_urls:
+        raise ValueError("Passage plan references sources outside the development manifest")
+
     def capture(url):
         reply = fetch(url)
         if not reply.get("ok") or len(reply.get("text", "").strip()) < 200:
@@ -172,9 +198,14 @@ def freeze(urls, fetch):
         return url, reply["text"]
 
     with ThreadPoolExecutor(4) as pool:
-        texts = dict(pool.map(capture, sorted({u for group in urls.values() for u in group})))
-    return {handle: {u: verifier._select_excerpt(texts[u], handle, max_chars=3000)[0]
-                     for u in group} for handle, group in urls.items()}
+        texts = dict(pool.map(capture, sorted(unique_urls)))
+
+    def excerpt(handle, url):
+        if url in passages:
+            return select_passages(texts[url], passages[url])
+        return verifier._select_excerpt(texts[url], handle, max_chars=3000)[0]
+
+    return {handle: {u: excerpt(handle, u) for u in group} for handle, group in urls.items()}
 
 
 def fingerprint(value):
@@ -316,7 +347,8 @@ def main():
         if args.freeze:
             if snapshot.exists():
                 parser.error("Archive the existing snapshot before refreshing")
-            data = freeze(urls, lambda u: verifier.fetch_url(u, timeout=20, max_chars=None))
+            data = freeze(urls, lambda u: verifier.fetch_url(u, timeout=20, max_chars=None),
+                          passages=passage_plan() if args.v2 else None)
             if args.v2:
                 snapshot_id(dev, urls, data)
             write(snapshot, data)

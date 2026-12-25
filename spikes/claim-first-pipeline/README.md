@@ -81,7 +81,15 @@ python3 paired_eval.py --v2 --public-dir .cache/public --shofo /tmp/shofo_metada
 python3 paired_eval.py --v2 --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
 ```
 
-The first command fetches the development manifest plus [the additions](datasets/v2_dev_evidence_urls.json) once. Keep the private `.cache/paired/v2/dev.json` across runs. Inspect its excerpts for source support. Several negative controls only have topic background. The fingerprint covers the ordered development inputs, URLs and saved text. Refreshing pages or changing inputs can invalidate a run. Keep earlier snapshots in separate directories.
+To see the saved passages after your initial choice, run the following after the freeze.
+
+```sh
+python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --evidence .cache/paired/v2/dev.json
+```
+
+Open `.cache/v2_review.html` and select **Read the saved evidence** after choosing an answer on a development claim. A clip approval covers the proposed record. It does not certify every excerpt. If a source changes, compare the new fingerprint and inspect the changed text before using it. The [revised proposals](datasets/v2_dev_revisions.json) apply only to the full pool. Previous decisions for changed records need fresh review. When correcting a revised label, edit the revision itself.
+
+The freeze command fetches the development manifest plus [the additions](datasets/v2_dev_evidence_urls.json) once. Keep the private `.cache/paired/v2/dev.json` across runs. Inspect its excerpts for source support. Several negative controls only have topic background. The fingerprint covers the ordered development inputs, URLs and saved text. Refreshing pages or changing inputs can invalidate a run. Keep earlier snapshots in separate directories.
 
 For all subsequent steps repeat the second command with the following extra options.
 

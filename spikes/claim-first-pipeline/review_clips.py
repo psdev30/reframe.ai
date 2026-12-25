@@ -19,10 +19,13 @@ def entries(records):
     return items
 
 
-def render(records, added=()):
+def render(records, added=(), *, evidence=None):
     data = entries(records)
     for item in data:
         item["added"] = item["id"] in added
+        triage = item["stage1_input"]
+        if evidence and item["split"] == "dev" and triage["should_investigate"]:
+            item["evidence"] = evidence[triage["handle"]]
     data.sort(key=lambda item: not item["added"])
     payload = json.dumps(data).replace("<", r"\u003c")
     return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
@@ -44,6 +47,27 @@ def reviewed(records, decisions):
     return result
 
 
+def revise_development(records):
+    """Apply source corrections only to the named proposals in the expanded pool."""
+    by_id = {r.id: r for r in records}
+    for change in json.loads((HERE / "datasets/v2_dev_revisions.json").read_text()):
+        for case_id in change["ids"]:
+            record = by_id.get(case_id)
+            if record is None:
+                continue
+            truth = record.ground_truth
+            if (record.stage1_input.handle != change["creator"] or record.split != "dev"
+                    or truth.expected_action != "show" or truth.human_reviewed):
+                raise ValueError(f"Recheck development revision for {case_id}")
+            record.ground_truth = type(truth).model_validate({
+                **truth.model_dump(),
+                "relevant_tie_summary": change["summary"],
+                "rationale": change["rationale"],
+                "expected_org_aliases": change.get("aliases", truth.expected_org_aliases),
+                "tie_category": change.get("category", truth.tie_category),
+            })
+
+
 def review_pool(shofo=None, public_dir=None):
     """Build the identical ordered splits for private review and paired evaluation."""
     dev, heldout = load_split("dev"), load_split("heldout")
@@ -55,6 +79,8 @@ def review_pool(shofo=None, public_dir=None):
         from public_clips import load_public
         for record in load_public(public_dir):
             (dev if record.split == "dev" else heldout).append(record)
+    if shofo and public_dir:
+        revise_development(dev)
     errors = validate_dataset_splits(dev, heldout)
     if errors:
         raise ValueError(errors)
@@ -66,7 +92,10 @@ def main():
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--shofo", type=Path, help="Include provisional v2 rows from local metadata")
     parser.add_argument("--public-dir", type=Path, help="Include pinned public v2 proposals")
+    parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts after reveal")
     args = parser.parse_args()
+    if args.evidence and (args.decisions or not args.shofo or not args.public_dir):
+        parser.error("--evidence is for generating the full v2 review page")
     dev, heldout = review_pool(args.shofo, args.public_dir)
     original = {r.id for split in ("dev", "heldout") for r in load_split(split)}
     CACHE.mkdir(exist_ok=True)
@@ -79,7 +108,13 @@ def main():
         print(f"Validated {len(approved)} approvals. Reviewed copies saved in {CACHE}")
     else:
         path = CACHE / f"{prefix}review.html"
-        path.write_text(render(dev + heldout, {r.id for r in dev + heldout} - original))
+        evidence = None
+        if args.evidence:
+            from paired_eval import manifest, snapshot_id
+            evidence = json.loads(args.evidence.read_text())
+            print("Development fingerprint", snapshot_id(dev, manifest(v2=True), evidence))
+        path.write_text(render(dev + heldout, {r.id for r in dev + heldout} - original,
+                               evidence=evidence))
         print(path.resolve())
 
 
