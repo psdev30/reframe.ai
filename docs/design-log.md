@@ -576,3 +576,20 @@ A page can load yet its saved excerpt can miss the key sentence. The first ACLU 
 The [expanded review](../spikes/claim-first-pipeline/README.md#expanded-development-evaluation) can show saved excerpts after the reviewer chooses. The verifier can open cited pages only. Twelve [provisional revisions](../spikes/claim-first-pipeline/datasets/v2_dev_revisions.json) narrow the reported lobbying amount, remove later business activity from a 2022 example and avoid claims about ownership or offerings beyond the available sources. Revisions invalidate old decisions for those clips. The original files and Stage 1 inputs remain unchanged. Human review is still required for all 242 clips.
 
 Offline checks exercised 85 drafts with two simulated verifier outcomes each. No real models, held-out calls or paid services. Cost $0.
+
+### D44. Preselect a varied development pilot and estimate the cost offline (PRA-58)
+
+The first 12 eligible clips cover four creators, nine proposed shows and three proposed silences. The [pilot](../spikes/claim-first-pipeline/datasets/v2_dev_pilot.json) includes 12 different creators across all six topics with six proposals of each kind. The real development mix is 51 to 34. The pilot checks tool use and billing. It cannot estimate deployment accuracy.
+
+The [OpenRouter catalog](https://openrouter.ai/api/v1/models) and public endpoint listings showed at least one tool-capable route for each of the six candidates. DeepSeek’s headline input/output prices changed from $0.013/$0.21 to $0.02/$0.10 per million tokens. Providers can charge different rates. Checked public weight files and licenses for [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (MIT), [GLM](https://huggingface.co/zai-org/GLM-5.3-Flash) (MIT) and [Mistral](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603) (Apache 2.0). Keep the other three models as additional comparisons. The exact Qwen Flash ID had no linked weights.
+
+[Scripted estimates](../spikes/claim-first-pipeline/phase1_plan.py) use each model's public tokenizer for its own row, including repeated message history and tool schemas, with 512 output tokens per call. Every case produced a scripted draft and used one or two pages for verification. Each research batch is counted once across three verifiers.
+
+| Scenario | 12 pilot cases | 85 development cases |
+|---|---:|---:|
+| DeepSeek in both roles | $0.0045 | $0.0324 |
+| GLM in both roles | $0.0131 | $0.0947 |
+| Mistral in both roles | $0.0296 | $0.2136 |
+| All nine combinations | $0.0971 | $0.7039 |
+
+The figures are scenarios, with no guarantee of a spending limit. No inference or charge. Cost $0.

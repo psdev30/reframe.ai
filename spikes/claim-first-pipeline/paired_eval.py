@@ -306,6 +306,18 @@ def relationship_cases():
     return cases, packets
 
 
+def pilot_ids():
+    return json.loads((HERE / "datasets/v2_dev_pilot.json").read_text())
+
+
+def select_pilot(cases):
+    ids = pilot_ids()
+    by_id = {case[0]: case for case in cases}
+    if len(ids) != len(set(ids)) or not set(ids) <= by_id.keys():
+        raise ValueError("Review the pilot IDs against the current development data")
+    return [by_id[key] for key in ids]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -314,6 +326,7 @@ def main():
     parser.add_argument("--decisions", type=Path, help="Current owner clip decisions")
     modes.add_argument("--freeze", action="store_true", help="Fetch the public development pages")
     modes.add_argument("--live", action="store_true", help="Paid OpenRouter run. Requires prior approval")
+    parser.add_argument("--pilot", action="store_true", help="Use the pinned v2 development pilot")
     parser.add_argument("--v2", action="store_true", help="Use the full review pool for development")
     parser.add_argument("--shofo", type=Path, help="Pinned Shofo metadata for v2")
     parser.add_argument("--public-dir", type=Path, help="Private public clip directory for v2")
@@ -322,6 +335,8 @@ def main():
     parser.add_argument("--verifier", choices=CATALOG)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
+    if args.pilot and (not args.v2 or args.freeze or args.grade_run):
+        parser.error("--pilot selects v2 cases for preflight or live runs only")
     if args.relationships and (args.v2 or args.freeze or args.grade_run or args.grades or args.decisions):
         parser.error("Fictional cases are separate from real clip snapshots and scoring")
     if args.v2 and not (args.public_dir and args.shofo):
@@ -374,13 +389,17 @@ def main():
                 json.dump(grade_sheet(rows, dev, data), f, indent=2)
             print(path)
         return
+    if args.pilot:
+        cases = select_pilot(cases)
     if args.limit is not None and not 1 <= args.limit <= len(cases):
         parser.error("Invalid case limit")
     for _, triage, _ in cases:
         if not data.get(triage.handle):
             parser.error("Missing development evidence")
     if not args.live:
-        print(f"Offline preflight: {len(cases)} cases, {len(data)} creators, snapshot {batch_id}")
+        selected = cases[:args.limit]
+        handles = {t.handle for _, t, _ in selected}
+        print(f"Offline preflight: {len(selected)} cases, {len(handles)} creators, snapshot {batch_id}")
         return
     if not args.researcher or not args.verifier or not args.limit or not llm.has_key("openrouter"):
         parser.error("Live runs require two model aliases, an explicit limit and OpenRouter credentials")

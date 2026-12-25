@@ -99,3 +99,16 @@ For all subsequent steps repeat the second command with the following extra opti
 - Use `--grade-run RUN --grades SHEET --decisions PATH` for the two development reports. Check the complete flag before comparing models. A pilot or interrupted batch may cover a subset.
 
 The original runner without `--v2` still uses v1. It cannot grade expanded runs.
+
+## Offline pilot and cost planning
+
+The [pinned pilot](datasets/v2_dev_pilot.json) spans 12 creators and all six development topics. It contains six proposed badges and six proposed silences. Use it for checking the workflow. Estimate accuracy on the full approved development pool, then compare finalists on the separate held-out set.
+
+```sh
+python3 paired_eval.py --v2 --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --pilot
+python3 phase1_plan.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
+```
+
+The planner uses the local evidence snapshot and scripted messages. It assumes one search and a visible draft on each case, one or two evidence fetches, and 512 output tokens per call. Change `--output-per-call` for sensitivity checks. Without dependencies it approximates input tokens at 3.5 bytes per token. For closer estimates, install `tokenizers` and supply `--tokenizer PATH` to a local tokenizer.json. This counts serialized messages and tool definitions with that tokenizer for **every** model. Repeat with each model's own tokenizer and read its row. Actual chat formatting, routes, retries, reasoning and tool turns can change costs. Recheck rates before live calls.
+
+Add `--pilot` to the expanded live command with `--limit 12` only after approvals. The same case IDs are used for every pairing. Grade the resulting file with the normal expanded grading command. A pilot alone leaves `complete` false.
