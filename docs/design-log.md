@@ -292,6 +292,28 @@ Sources include [the backup logic](../spikes/claim-first-pipeline/stage2.py) and
 
 ---
 
+### D30. Choose each agent's model independently (PRA-56, December 24)
+
+The Python backend runs both agents. The Researcher chooses searches or registry lookups and returns a draft with source URLs. The Verifier checks the facts against those sources. The server used to pass one provider to both roles, even though the pipeline already supported separate choices.
+
+The [server and evaluation CLI](../mvp/server/README.md#choosing-models) now take a provider and optional model ID for each role. This lets us change one model while holding the other fixed. Existing launches still start both roles on Gemini. Live failover uses the backup provider's default model for that role. Disable failover during comparisons so a backup cannot get credit for another model's result. Different primary providers can still end up on the same provider after a failure.
+
+Keep one verifier per live finding. Asking several models to vote would use more quota and could slow down scrolling. Compare candidates offline on the same labeled cases. Track false approvals, missed findings, median and 95th percentile latency, and total cost including tool turns and retries. Choose the least expensive option that meets accuracy and latency needs. No thresholds or winner yet.
+
+**Candidates for later testing.** Start with Qwen 3.5 Flash because input cost matters when reading long sources. Compare Luna, Haiku, GLM Flash, DeepSeek Flash and Mistral Small. Recheck regional prices and tool support before testing. No new providers, paid calls or self-hosting changes in this step.
+
+### D31. Plan evidence selection around model capacity (deferred, December 24)
+
+The D29 replay missed evidence when a generic role matched early on a long page. The 2,000-character excerpt was a workaround for Groq's free allowance. A per-minute allowance and a model's context window are different limits. Neither gives a universal character count.
+
+**Planned flow.** After fetching and cleaning a cited page, send the whole page when it fits the available input budget. Account for instructions, history, tool definitions, reply space and rate limits. Otherwise embed the badge and takeaway and the page passages, rank by cosine similarity, and include neighboring context where it fits. Keep the cached page searchable. Similarity finds possible evidence, and the Verifier still checks whether it proves the claim.
+
+Embeddings may find paraphrases that exact words miss, at the cost of more computation and latency. Benchmark that tradeoff before rollout. No embedding model or hosting choice yet. The current 2,000-character limit and lexical ranking remain in place.
+
+**Sources for D30–31.** Owner discussion on December 24, [handoff replay](../handoff.md), [server](../mvp/server/app.py), [pipeline](../spikes/claim-first-pipeline/option_c.py) and [verifier](../spikes/claim-first-pipeline/verifier.py).
+
+---
+
 ## 4. What turned out to be wrong
 
 These are usually the strongest interview material, because they show how problems were found.
@@ -438,6 +460,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-24
+- Added independent role settings (D30) and recorded the deferred retrieval design (D31). All 62 pipeline tests passed. All 15 server tests passed with in-memory HTTP transport because the sandbox denied port binding. No live provider calls or device tests. See `mvp/server/tests/test_server.py` and `tests/test_option_c.py` in the pipeline.
 - Added `Ctrl+F` (`find`) and automatic IDF-ranked paragraph excerpting to `verifier.fetch_url` while keeping the page intro and a 2,000-char cap (cached full-page per URL, zero extra HTTP calls). Fixes top-of-page truncation without exceeding Groq's 8K TPM cap. All 4 offline suites passed (61 pipeline, 11 server, 30 Android core + 11 script, 44 Mac). Live end-to-end hit Groq's 100/day `120b` limit; replaying the 2 saved Smoke Test v2 drafts through the `20b` Verifier flipped `@paulsaladinomd` to approved (`1.7s`) while `@drmarkhyman` stayed rejected because the model searched `"co-founder"` instead of `"Function Health"` (confirmed both `find="Function Health"` and auto-focus surface `2021`, `co-founded Function Health`, and `chief medical officer` on Wikipedia in ~1.9K chars) (D29).
 - Rewired registries directly as the Researcher's optional `lookup_registry` tool (deleted upfront `choose_registries`), switched Exa auth to `Authorization: Bearer`, trimmed `fetch_url` to max 2 fetches / 2,000 chars with `<nav>`/`<header>`/`<footer>`/`<aside>` stripped, and added Gemini -> Groq `20b` failover with URL fetch caching to `verifier.py` (D29).
 - Clean slate on `pra-56/verifier-fetch-url`: wired `mvp/server/app.py` to Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback), rewrote `wording-rules.md` without vague templates or regex word banlists, and deleted legacy Stage 1/2 code, dead probes, and old eval scripts/logs while keeping `pra55-reels.json` and this log (D29).

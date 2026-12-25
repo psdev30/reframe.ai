@@ -36,8 +36,30 @@ python3 mvp/server/app.py --mode live
 - `--host` (default `127.0.0.1`)
 - `--port` (default `8765`)
 - `--mode live|offline|mock` (default `live`)
-- `--llm-provider gemini|groq` (default `gemini`): provider to try first; the other is the backup.
+- `--llm-provider gemini|groq` (default `gemini`): shared default when a role has no provider override.
 - `--no-cache` — disable registry disk cache.
+
+## Choosing models
+
+The server and `option_c.py` accept the same four role settings. A flag overrides the corresponding environment variable. Restart the server after changing the environment.
+
+| Flag | Environment variable |
+|---|---|
+| `--research-provider` | `REFRAME_RESEARCH_PROVIDER` |
+| `--research-model` | `REFRAME_RESEARCH_MODEL` |
+| `--verifier-provider` | `REFRAME_VERIFIER_PROVIDER` |
+| `--verifier-model` | `REFRAME_VERIFIER_MODEL` |
+
+For example, keep Gemini for research and choose Groq's 120B model for verification.
+
+```bash
+python3 mvp/server/app.py --research-provider gemini \
+  --verifier-provider groq --verifier-model openai/gpt-oss-120b
+```
+
+Each role defaults to Gemini 3.5 Flash-Lite. When using Groq, the default is GPT-OSS-120B for research and GPT-OSS-20B for verification. A model ID applies only to the primary provider. Set the matching provider when overriding a model. The server retries with the other provider's own default if needed. Pass `--no-backup` to keep a comparison on the selected models. The standalone evaluation CLI disables failover unless given `--allow-backup`.
+
+The legacy `/health` field `llm_provider` reports the shared default. The startup line shows the primary providers for both roles.
 
 ## Tests
 

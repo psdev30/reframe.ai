@@ -33,7 +33,7 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 import llm  # noqa: E402
 from llm import LLMProvider  # noqa: E402
-from option_c import run_stage2_verdict  # noqa: E402
+from option_c import add_role_arguments, run_stage2_verdict  # noqa: E402
 from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 try:
@@ -57,6 +57,11 @@ class ServerConfig:
     llm_provider: LLMProvider = "gemini"
     no_cache: bool = False
     log_requests: bool = True
+    research_provider: LLMProvider | None = None
+    research_model: str | None = None
+    verifier_provider: LLMProvider | None = None
+    verifier_model: str | None = None
+    allow_backup: bool = True
 
 
 class _ReframeHTTPServer(ThreadingHTTPServer):
@@ -115,7 +120,11 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
             llm_provider=config.llm_provider,
             use_cache=not config.no_cache,
             wait_for_quota=False,  # Someone is watching the Reel right now.
-            allow_backup=True,
+            research_provider=config.research_provider,
+            research_model=config.research_model,
+            verifier_provider=config.verifier_provider,
+            verifier_model=config.verifier_model,
+            allow_backup=config.allow_backup,
         )
     except Exception as exc:  # Fail safe to L0 rather than 500 during live scrolling.
         # The type only: the message could contain what was looked up.
@@ -261,6 +270,12 @@ def create_server(
     llm_provider: LLMProvider = "gemini",
     no_cache: bool = False,
     log_requests: bool = True,
+    *,
+    research_provider: LLMProvider | None = None,
+    research_model: str | None = None,
+    verifier_provider: LLMProvider | None = None,
+    verifier_model: str | None = None,
+    allow_backup: bool = True,
 ) -> ThreadingHTTPServer:
     """Create a configured ThreadingHTTPServer ready to serve or test."""
     config = ServerConfig(
@@ -268,6 +283,11 @@ def create_server(
         llm_provider=llm_provider,
         no_cache=no_cache,
         log_requests=log_requests,
+        research_provider=research_provider,
+        research_model=research_model,
+        verifier_provider=verifier_provider,
+        verifier_model=verifier_model,
+        allow_backup=allow_backup,
     )
     return _ReframeHTTPServer((host, port), _BridgeHandler, config)
 
@@ -286,31 +306,29 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--llm-provider",
-        choices=("gemini", "groq"),
+        choices=tuple(llm.DEFAULT_MODELS),
         default="gemini",
-        help="Model to try first in live mode; the other is the backup (default: gemini)",
+        help="Default provider for roles without an override (default: gemini)",
     )
     parser.add_argument(
         "--no-cache",
         action="store_true",
         help="Disable registry disk cache",
     )
+    add_role_arguments(parser)
+    parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
+                        help="Disable provider failover for controlled comparisons")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
-    server = create_server(
-        host=args.host,
-        port=args.port,
-        mode=args.mode,
-        llm_provider=args.llm_provider,
-        no_cache=args.no_cache,
-    )
+    server = create_server(**vars(args))
     bind_host, bind_port = server.server_address[:2]
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
-        f"(mode={args.mode}, llm_provider={args.llm_provider})",
+        f"(mode={args.mode}, research={args.research_provider or args.llm_provider}, "
+        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup})",
         flush=True,
     )
     try:

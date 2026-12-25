@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import sys
 import time
 from collections.abc import Callable
@@ -385,6 +386,10 @@ def run_stage2_verdict(
     triage: Stage1TriageOutput,
     *,
     llm_provider: llm.LLMProvider = "gemini",
+    research_provider: llm.LLMProvider | None = None,
+    research_model: str | None = None,
+    verifier_provider: llm.LLMProvider | None = None,
+    verifier_model: str | None = None,
     use_cache: bool = True,
     wait_for_quota: bool = False,
     allow_backup: bool = True,
@@ -408,8 +413,10 @@ def run_stage2_verdict(
     runner = run_option_c_fn or run_option_c
     result = runner(
         triage,
-        research_provider=llm_provider,
-        verifier_provider=llm_provider,
+        research_provider=research_provider or llm_provider,
+        research_model=research_model,
+        verifier_provider=verifier_provider or llm_provider,
+        verifier_model=verifier_model,
         use_cache=use_cache,
         wait_for_quota=wait_for_quota,
         allow_backup=allow_backup,
@@ -456,6 +463,26 @@ def run_stage2_verdict(
     )
 
 
+def add_role_arguments(parser: argparse.ArgumentParser, *, default_provider: str | None = None) -> None:
+    """Share the same provider and model switches between live and evaluation runs."""
+    def provider_name(value: str) -> str:
+        # argparse skips choices checks for environment-supplied defaults.
+        if value not in llm.DEFAULT_MODELS:
+            raise argparse.ArgumentTypeError("Unsupported provider. Choose " + " or ".join(llm.DEFAULT_MODELS))
+        return value
+
+    for role in ("research", "verifier"):
+        prefix = "REFRAME_" + role.upper()
+        parser.add_argument(
+            f"--{role}-provider", type=provider_name, choices=tuple(llm.DEFAULT_MODELS),
+            default=os.getenv(prefix + "_PROVIDER", "").strip() or default_provider,
+        )
+        parser.add_argument(
+            f"--{role}-model", default=os.getenv(prefix + "_MODEL", "").strip() or None,
+            help=f"Model ID for the primary {role} provider only",
+        )
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(description="Run Option C + Verifier Agent.")
     parser.add_argument("--handle", help="Instagram handle (without @)")
@@ -463,9 +490,8 @@ def _main() -> int:
     parser.add_argument("--domain", default="general_claim")
     parser.add_argument("--claim", help="Short claim summary")
     parser.add_argument("--input", type=Path, help="JSONL file of Stage1TriageOutput records")
-    parser.add_argument("--research-provider", choices=("gemini", "groq"), default="gemini")
-    parser.add_argument("--verifier-provider", choices=("gemini", "groq"), default="gemini")
-    parser.add_argument("--allow-backup", action="store_true", help="Fail over from Gemini to Groq if needed.")
+    add_role_arguments(parser, default_provider="gemini")
+    parser.add_argument("--allow-backup", action="store_true", help="Allow each role to retry with the other provider.")
     args = parser.parse_args()
 
     items: list[Stage1TriageOutput] = []
@@ -492,7 +518,9 @@ def _main() -> int:
         result = run_option_c(
             triage,
             research_provider=args.research_provider,
+            research_model=args.research_model,
             verifier_provider=args.verifier_provider,
+            verifier_model=args.verifier_model,
             allow_backup=args.allow_backup,
         )
         print(json.dumps(result, ensure_ascii=False))

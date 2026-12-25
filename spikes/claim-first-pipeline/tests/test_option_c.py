@@ -238,6 +238,17 @@ class OptionCTests(unittest.TestCase):
         self.assertEqual(titles["https://example.org/about"], "About Page")
         self.assertIn("https://example.org/about", pages)
 
+    def test_eval_cli_passes_both_models(self) -> None:
+        args = ["option_c.py", "--handle", "example", "--claim", "test",
+                "--research-model", "research-id", "--verifier-provider", "groq",
+                "--verifier-model", "verify-id"]
+        with patch.object(sys, "argv", args), patch("builtins.print"), \
+             patch.object(option_c, "run_option_c", return_value={}) as runner:
+            self.assertEqual(option_c._main(), 0)
+        self.assertEqual(runner.call_args.kwargs["research_model"], "research-id")
+        self.assertEqual(runner.call_args.kwargs["verifier_model"], "verify-id")
+        self.assertFalse(runner.call_args.kwargs["allow_backup"])
+
     def test_run_stage2_verdict_shown_rejected_and_manual_tap(self) -> None:
         shown_out = {
             "outcome": "shown",

@@ -113,6 +113,50 @@ class TestMockFixtures(unittest.TestCase):
         self.assertEqual(second.validation_errors, [])
 
 
+class TestRoleConfig(unittest.TestCase):
+    def route(self, argv, env=None):
+        # Exercise the full server configuration path without binding a port.
+        with patch.dict("os.environ", env or {}, clear=True), \
+             patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg), \
+             patch("option_c.run_option_c", return_value={"shown": False}) as runner:
+            cfg = server_app.create_server(**vars(server_app.parse_args(argv)))
+            server_app._investigate(Stage1TriageOutput(**_make_triage()), cfg)
+            runner.assert_called_once()
+            return runner.call_args.kwargs
+
+    def test_shared_default_and_legacy_flag(self):
+        for args, provider in [([], "gemini"), (["--llm-provider", "groq"], "groq")]:
+            result = self.route(args)
+            self.assertEqual(result["research_provider"], provider)
+            self.assertEqual(result["verifier_provider"], provider)
+            self.assertTrue(result["allow_backup"])
+
+    def test_independent_overrides_and_no_backup(self):
+        result = self.route([
+            "--research-provider", "groq", "--research-model", "research-id",
+            "--verifier-model", "verify-id", "--no-backup",
+        ])
+        self.assertEqual(result["research_provider"], "groq")
+        self.assertEqual(result["research_model"], "research-id")
+        self.assertEqual(result["verifier_provider"], "gemini")
+        self.assertEqual(result["verifier_model"], "verify-id")
+        self.assertFalse(result["allow_backup"])
+
+    def test_role_flags_override_environment(self):
+        result = self.route(["--verifier-model", "override"], {
+            "REFRAME_VERIFIER_PROVIDER": "groq", "REFRAME_VERIFIER_MODEL": "old",
+        })
+        self.assertEqual(result["research_provider"], "gemini")
+        self.assertIsNone(result["research_model"])
+        self.assertEqual(result["verifier_provider"], "groq")
+        self.assertEqual(result["verifier_model"], "override")
+
+    def test_invalid_environment_provider_rejected(self):
+        with patch.dict("os.environ", {"REFRAME_RESEARCH_PROVIDER": "unknown"}), \
+             patch("sys.stderr"), self.assertRaises(SystemExit):
+            server_app.parse_args([])
+
+
 class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
     def test_services_endpoint_checks_only_services_with_a_key(self) -> None:
         with patch.object(server_app.llm, "has_key", lambda provider: provider == "groq"), \
