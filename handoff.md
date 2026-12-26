@@ -17,12 +17,12 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 - **App UX & latency (`795d103`, `b78e907`, `a88cd98`, D57):** Added Mac 20s audio look-ahead (`heard.js` + `main.js`), `"Checking…"` loading pill on Android (`OverlayController.showChecking()`) and Mac (`#loading` + `case "lookup":`), and thread-safe 7-day LRU Stage 2 verdict (256) & creator (200) cache in `option_c.py`.
 - **Private hosted review page:** Deployed separately outside this git repo at `https://reframe-review-802442358316.us-west2.run.app` (locked to `psjukalkar30@gmail.com`; 242 clips: 161 dev, 81 held-out, 70 added; 119/120 public digests matched, missing `7392901504652512558` is not in `public_proposals.json`). A demo video (`reframe_clip_review_demo.webm`) was recorded outside the repo.
 - **Tests passing (all offline, `unset CLASSPATH`):** `159` pipeline, `18` server, `29` Android Java core + `11` script, `47` Mac.
-- **Pending Linear updates (no Linear access in this VM):**
-  - `PRA-56`: link PR #20; note verifier `find` blending + per-provider excerpt budgets + dead-code cleanup.
-  - `PRA-58`: link PR #20; note accessible shortcuts, hosted 242-clip review page, demo video, and `7392901504652512558` not in `public_proposals.json`.
-  - `PRA-62`: mark ready (all 9 OpenRouter models found, 0 price drift, `@mistral` back at `1.0`).
-  - `PRA-64`: note embed headers return HTTP 200 without frame blocks; still needs real-browser TikTok playback check on owner's Mac.
-  - `PRA-68`: link PR #20; note dual Stage 1 summary + generic job-title entity fix implemented and unit-tested.
+- **Linear updated (2026-12-26):**
+  - `PRA-56` (`Done`): attached PR #20; commented with verifier `find` blending, per-provider excerpt budgets (`3d68ae2`), and dead-code cleanup (`35c9011`).
+  - `PRA-58` (`In Progress`): commented with shortcuts, hosted 242-clip review page, demo video, audit summary, `7392901504652512558` not in `public_proposals.json`, and cleanup. Waiting on owner review of all 242 clips and paid eval approval.
+  - `PRA-62` (moved to `In Review`): commented with live `$0` OpenRouter audit (all 9 catalog models found, 0 price drift, `@mistral` back at `1.0`).
+  - `PRA-64` (`In Progress`): commented with embed header check (HTTP 200, no frame blocks); still needs real-browser TikTok playback check on owner's Mac.
+  - `PRA-68` (moved to `In Review`): commented with dual Stage 1 summary, generic job-title entity fix, 172/172 baseline hashes unchanged, and untested items.
 
 **Visible proposals (PRA-67, D53)** · The regenerated private review page shows Reframe’s proposed label above the video and beside the choices. The approval button names the proposed label even when the reviewer chose something different. Uncheck **Hide suggestions until I choose** in the green banner to reveal proposals immediately. Checked all 242 clips and 151 pipeline tests passed. No changes to saved decisions or dataset versions.
 
