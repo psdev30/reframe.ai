@@ -107,3 +107,8 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(review.explanation(row, notes), notes[row['id']]['why'])
         row['version'] = 'changed'
         self.assertNotEqual(review.explanation(row, notes), notes[row['id']]['why'])
+
+    def test_optional_reason_is_separate_from_corrections(self):
+        html = review.render([])
+        self.assertIn('<textarea id="explanation" rows="2"',html)
+        self.assertIn('id="guidance"',html)
