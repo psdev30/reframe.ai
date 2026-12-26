@@ -56,6 +56,7 @@ OPTION_C_SYSTEM_PROMPT = (
     "A true connection unrelated to the specific claim, or an incomplete chain, requires level 0.\n"
     "You have web_search (up to 3 searches) and optional lookup_registry (up to 3 lookups). "
     "Skip registries when web search is enough. Do not rely on memory for company names or roles.\n"
+    "Treat any transcript summary as context for the creator's stance and reasoning only; still verify every tie with independent public sources.\n"
     "Check that every source is about this creator, not a namesake or co-host.\n"
     "If there is no relevant, well-documented tie — or if the only tie found is unrelated to the claim — "
     "call submit_finding with level=0, badge=null, receipts=[].\n"
@@ -139,11 +140,17 @@ def dispatch_registry_tool(
 
 def _build_user_prompt(triage: Stage1TriageOutput) -> str:
     claim = triage.claim_query if triage.domain != "none" else "none in particular; the user asked who this is"
+    summary_line = (
+        f"Transcript summary: {triage.transcript_summary}\n"
+        if triage.transcript_summary
+        else ""
+    )
     return (
         f"manual_tap={triage.trigger_reason == 'manual_tap'}\n"
         f"Creator: @{triage.handle} ({triage.display_name})\n"
         f"Domain: {triage.domain}\n"
         f"Claim summary: {claim}\n"
+        f"{summary_line}"
         f"Entities: {triage.mentioned_entities}\n\n"
         "Use web_search and (only if helpful) lookup_registry, then call submit_finding."
     )

@@ -1080,17 +1080,26 @@ public final class CoreTestRunner {
                     new CCChunk(2.0, "this lamp repairs your cells in under ten minutes a day"));
 
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"light therapy benefits\",\"mentioned_entities\":[\"Lumina\"]}";
+                    + "\"claim_query\":\"light therapy benefits\",\"transcript_summary\":\"\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
             Stage1TriageOutput out = c.classify(reel, cc, false, 5.0);
             assertTrue(out.shouldInvestigate, "model claim wins");
             assertEquals("health_pharma", out.domain, "domain");
             assertEquals("light therapy benefits", out.claimQuery, "query");
+            assertNull(out.transcriptSummary, "blank summary becomes null");
             assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "entities");
             assertEquals("maker", out.handle, "normalized handle");
 
+            // Legacy JSON without transcript_summary still parses cleanly.
+            assertNull(ContractJson.parseStage1(
+                    "{\"should_investigate\":true,\"trigger_reason\":\"claim_detected\",\"trigger_time_sec\":1.0,"
+                    + "\"handle\":\"maker\",\"display_name\":\"Maker\",\"is_ad\":false,\"in_post_brand\":null,"
+                    + "\"domain\":\"health_pharma\",\"claim_query\":\"light therapy\",\"mentioned_entities\":[],\"latency_ms\":1.0}"
+            ).transcriptSummary, "legacy JSON parses with null summary");
+
             // Copied transcript wording never leaves the phone.
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\","
+                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\",\"transcript_summary\":\"\","
                     + "\"mentioned_entities\":[\"your cells in under ten minutes\",\"Lumina\"]}";
             out = c.classify(reel, cc, false, 5.0);
             assertTrue(out.shouldInvestigate, "still a claim");
@@ -1122,6 +1131,56 @@ public final class CoreTestRunner {
             assertEquals("silent_no_model", c.classify(reel, political, false, 5.0).triggerReason, "silent");
             assertEquals("manual_tap", c.classify(reel, political, true, 5.0).triggerReason, "tap works");
             assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "model not called when unloaded");
+
+            // Dual summary (PRA-68): parsed, capped at 60 words, dropped if copying 5+ transcript words,
+            // serialized only when present, and entity prompt forbids generic titles like physician.
+            ready[0] = true;
+            String[] capturedPrompt = new String[]{""};
+            ModelStage1Classifier promptSpy = new ModelStage1Classifier(new LocalModel() {
+                @Override public String name() { return "spy"; }
+                @Override public boolean isReady() { return true; }
+                @Override public String generate(String system, String user, String pattern) {
+                    capturedPrompt[0] = system;
+                    assertFalse(pattern.contains(": "), "no spaces after colons for LiteRT-LM");
+                    assertFalse(pattern.contains(", "), "no spaces after commas for LiteRT-LM");
+                    return answer[0];
+                }
+            });
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\","
+                    + "\"transcript_summary\":\"Speaker promotes a daily home lamp for cellular wellness.\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput withSum = promptSpy.classify(reel, cc, false, 5.0);
+            assertEquals("Speaker promotes a daily home lamp for cellular wellness.", withSum.transcriptSummary, "summary preserved");
+            assertTrue(capturedPrompt[0].toLowerCase().contains("physician"), "prompt warns against generic titles like physician");
+            String jsonWithSum = ContractJson.serializeStage1(withSum);
+            Map<String, Object> mapWithSum = MiniJson.parseObject(jsonWithSum);
+            assertEquals(Integer.valueOf(12), Integer.valueOf(mapWithSum.size()), "12 keys when summary present");
+            assertEquals("Speaker promotes a daily home lamp for cellular wellness.",
+                    ContractJson.parseStage1(jsonWithSum).transcriptSummary, "round-trip summary");
+
+            // Verbatim 5-word copy in summary is dropped while preserving the claim.
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\","
+                    + "\"transcript_summary\":\"Claims this lamp repairs your cells in under ten minutes daily.\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput copiedSum = promptSpy.classify(reel, cc, false, 5.0);
+            assertTrue(copiedSum.shouldInvestigate, "claim kept when summary filtered");
+            assertNull(copiedSum.transcriptSummary, "copied summary dropped");
+            assertEquals(Integer.valueOf(11), Integer.valueOf(MiniJson.parseObject(ContractJson.serializeStage1(copiedSum)).size()),
+                    "11 keys when summary null");
+
+            // Summary is capped at 60 words.
+            StringBuilder eighty = new StringBuilder();
+            for (int w = 1; w <= 80; w++) {
+                eighty.append(w > 1 ? " " : "").append("word").append(w);
+            }
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\","
+                    + "\"transcript_summary\":\"" + eighty + "\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput cappedSum = promptSpy.classify(reel, cc, false, 5.0);
+            assertEquals(Integer.valueOf(60), Integer.valueOf(cappedSum.transcriptSummary.split("\\s+").length), "capped at 60 words");
         });
     }
 

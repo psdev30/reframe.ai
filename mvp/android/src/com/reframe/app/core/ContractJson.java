@@ -32,6 +32,9 @@ public final class ContractJson {
         obj.put("claim_query", t.claimQuery);
         obj.put("mentioned_entities", new ArrayList<String>(t.mentionedEntities));
         obj.put("latency_ms", Double.valueOf(finiteNonNegative(t.latencyMs)));
+        if (t.transcriptSummary != null) {
+            obj.put("transcript_summary", t.transcriptSummary);
+        }
         return MiniJson.stringify(obj);
     }
 
@@ -82,7 +85,8 @@ public final class ContractJson {
                 asString(obj.get("domain"), "none"),
                 asString(obj.get("claim_query"), ""),
                 asStringList(obj.get("mentioned_entities")),
-                asDouble(obj.get("latency_ms"), 0.0));
+                asDouble(obj.get("latency_ms"), 0.0),
+                asNullableString(obj.get("transcript_summary")));
     }
 
     public static Stage2Verdict parseStage2Verdict(String json) {

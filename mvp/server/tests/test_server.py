@@ -434,6 +434,15 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "raw_transcript_forbidden")
 
+        with_summary = _make_triage(transcript_summary="Speaker promotes routine blood tests.")
+        status, data = self.request_json(port, "POST", "/v1/investigate", with_summary)
+        self.assertEqual(status, 200)
+
+        too_long = _make_triage(transcript_summary="x" * 601)
+        status, data = self.request_json(port, "POST", "/v1/investigate", too_long)
+        self.assertEqual(status, 400)
+        self.assertEqual(data.get("error"), "invalid_payload")
+
     def test_request_validation_and_size_limit(self) -> None:
         _, port = self.start_server(mode="mock")
 

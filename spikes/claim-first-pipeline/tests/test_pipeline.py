@@ -367,5 +367,36 @@ class TestRefusals(unittest.TestCase):
                     self.assertIn("/models", self.asked[0].full_url)
 
 
+class TestStage1DualSummary(unittest.TestCase):
+    def test_optional_transcript_summary_omitted_when_none_and_capped(self) -> None:
+        from pydantic import ValidationError
+        from schemas import Stage1TriageOutput
+
+        base = dict(
+            should_investigate=True,
+            trigger_reason="claim_detected",
+            trigger_time_sec=2.5,
+            handle="example",
+            display_name="Example",
+            domain="health_pharma",
+            claim_query="blood test recommendations",
+        )
+        t_none = Stage1TriageOutput(**base)
+        dumped_none = t_none.model_dump(mode="json")
+        self.assertNotIn("transcript_summary", dumped_none)
+        self.assertEqual(len(dumped_none), 11)
+
+        t_blank = Stage1TriageOutput(**base, transcript_summary="   ")
+        self.assertIsNone(t_blank.transcript_summary)
+        self.assertNotIn("transcript_summary", t_blank.model_dump(mode="json"))
+
+        t_with = Stage1TriageOutput(**base, transcript_summary="  Speaker promotes routine lab panels.  ")
+        self.assertEqual(t_with.transcript_summary, "Speaker promotes routine lab panels.")
+        self.assertEqual(t_with.model_dump(mode="json")["transcript_summary"], "Speaker promotes routine lab panels.")
+
+        with self.assertRaises(ValidationError):
+            Stage1TriageOutput(**base, transcript_summary="x" * 601)
+
+
 if __name__ == "__main__":
     unittest.main()

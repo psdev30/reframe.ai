@@ -316,6 +316,38 @@ class OptionCTests(unittest.TestCase):
         self.assertEqual(v_manual.level, 0)
         self.assertEqual(v_manual.takeaway, option_c.MANUAL_TAP_EMPTY_TAKEAWAY)
 
+    def test_transcript_summary_sent_to_researcher_not_verifier(self) -> None:
+        summary = "Speaker argues routine biomarker panels catch issues early."
+        triage = _triage(True).model_copy(update={"transcript_summary": summary})
+        seen_user_prompt = ""
+        seen_sys_prompt = ""
+        verifier_kwargs: dict[str, Any] = {}
+
+        def fake_research(sys_p: str, user_p: str):
+            nonlocal seen_sys_prompt, seen_user_prompt
+            seen_sys_prompt = sys_p
+            seen_user_prompt = user_p
+            return (
+                {
+                    "level": 3,
+                    "badge": "TestLab co-founder",
+                    "takeaway": "Example Voice co-founded TestLab.",
+                    "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                },
+                {"https://example.org/about": "Example Voice co-founded TestLab."},
+            )
+
+        def fake_verify(**kw: Any) -> VerificationResult:
+            verifier_kwargs.update(kw)
+            return VerificationResult(supported=True, status="approved", reason="ok", verified_urls=["https://example.org/about"])
+
+        res = option_c.run_option_c(triage, run_research_fn=fake_research, verify_fn=fake_verify)
+        self.assertTrue(res["shown"])
+        self.assertIn(summary, seen_user_prompt)
+        self.assertIn("transcript summary", seen_sys_prompt.lower())
+        self.assertNotIn("transcript_summary", verifier_kwargs)
+        self.assertNotIn(summary, json.dumps(verifier_kwargs))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_serializer
 
 MANUAL_TAP_EMPTY_TAKEAWAY = (
     "Nothing documented found in public records. This does not mean no ties exist."
@@ -96,6 +96,22 @@ class Stage1TriageOutput(BaseModel):
     claim_query: str = ""
     mentioned_entities: list[str] = Field(default_factory=list)
     latency_ms: float = Field(default=0.0, ge=0.0)
+    transcript_summary: str | None = Field(default=None, max_length=600)
+
+    @field_validator("transcript_summary", mode="before")
+    @classmethod
+    def _clean_transcript_summary(cls, value: object) -> object:
+        if isinstance(value, str):
+            trimmed = value.strip()
+            return trimmed or None
+        return value
+
+    @model_serializer(mode="wrap")
+    def _omit_null_transcript_summary(self, handler):
+        data = handler(self)
+        if isinstance(data, dict) and data.get("transcript_summary") is None:
+            data.pop("transcript_summary", None)
+        return data
 
 
 class Receipt(BaseModel):
