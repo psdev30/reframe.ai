@@ -191,12 +191,6 @@ public final class EngineMain {
                 }
             });
         }
-
-        @Override
-        public void onRequestDevStage1(
-                String reelKey, ReelSnapshot snapshot, List<CCChunk> ccChunks, boolean manualTap) {
-            throw new IllegalStateException("The Mac app never sends captions to the server");
-        }
     }
 
     /** Reports why each check ended as it did. Only the reason and time, never what was said. */

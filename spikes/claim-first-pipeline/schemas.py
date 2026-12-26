@@ -59,26 +59,6 @@ TieCategory = Literal[
 ]
 
 
-class CCChunk(BaseModel):
-    """A single live native Instagram Closed Caption event."""
-
-    t_sec: float = Field(ge=0.0, description="Seconds since Reel settled on screen.")
-    text: str = Field(description="Live spoken caption text observed on-device.")
-
-
-class ReelCaptureInput(BaseModel):
-    """Raw on-device capture bundle observed from Android Accessibility Service."""
-
-    reel_id: str
-    handle: str
-    display_name: str
-    is_ad: bool = False
-    caption_line_1: str = ""
-    cc_chunks: list[CCChunk] = Field(default_factory=list)
-    manual_tap: bool = False
-    co_handles: list[str] = Field(default_factory=list)
-
-
 class Stage1TriageOutput(BaseModel):
     """Minimal off-device payload emitted by Stage 1 on-device triage.
 

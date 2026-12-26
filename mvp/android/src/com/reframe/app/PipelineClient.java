@@ -1,9 +1,7 @@
 package com.reframe.app;
 
-import com.reframe.app.core.CCChunk;
 import com.reframe.app.core.ContractJson;
 import com.reframe.app.core.ReelDwellController;
-import com.reframe.app.core.ReelSnapshot;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
 
@@ -14,7 +12,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
@@ -39,11 +36,6 @@ public final class PipelineClient {
 
     public interface VerdictCallback {
         void onSuccess(Stage2Verdict verdict);
-        void onError(String error);
-    }
-
-    public interface TriageCallback {
-        void onSuccess(Stage1TriageOutput triage);
         void onError(String error);
     }
 
@@ -106,54 +98,6 @@ public final class PipelineClient {
                 Stage2Verdict verdict = ContractJson.parseStage2Verdict(body);
                 if (!handle.isCancelled()) {
                     cb.onSuccess(verdict);
-                }
-            } catch (Exception e) {
-                if (!handle.isCancelled()) {
-                    cb.onError(describeError(e));
-                }
-            } finally {
-                handle.detach();
-                closeQuietly(conn);
-            }
-        });
-        return handle;
-    }
-
-    public ReelDwellController.Cancellable devTriage(
-            String baseUrl,
-            ReelSnapshot snap,
-            List<CCChunk> chunks,
-            boolean manualTap,
-            TriageCallback cb
-    ) {
-        final String endpoint = normalizeUrl(baseUrl) + "/v1/dev/triage";
-        final String payload = ContractJson.serializeDevCaptureInput(snap, chunks, manualTap);
-        final RequestHandle handle = new RequestHandle(cancelExecutor);
-
-        executor.execute(() -> {
-            if (handle.isCancelled()) {
-                return;
-            }
-            HttpURLConnection conn = null;
-            try {
-                conn = openConnection(endpoint, "POST");
-                handle.attach(conn);
-                if (handle.isCancelled()) {
-                    return;
-                }
-                writeJsonBody(conn, payload);
-                int code = conn.getResponseCode();
-                String body = readBody(conn, code);
-                if (handle.isCancelled()) {
-                    return;
-                }
-                if (code < 200 || code >= 300) {
-                    cb.onError("HTTP " + code + (body.isEmpty() ? "" : ": " + truncate(body, 200)));
-                    return;
-                }
-                Stage1TriageOutput triage = ContractJson.parseStage1(body);
-                if (!handle.isCancelled()) {
-                    cb.onSuccess(triage);
                 }
             } catch (Exception e) {
                 if (!handle.isCancelled()) {

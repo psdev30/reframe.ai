@@ -58,7 +58,13 @@ class OptionCTests(unittest.TestCase):
         self.assertFalse(verify_called)
 
     def test_no_upfront_registry_calls_when_researcher_uses_web_only(self) -> None:
-        with patch("registries.run_all_registries") as run_regs:
+        with (
+            patch("registries.fetch_wikidata") as p_wd,
+            patch("registries.fetch_senate_lda") as p_lda,
+            patch("registries.fetch_fara") as p_fara,
+            patch("registries.fetch_openfec") as p_fec,
+            patch("registries.fetch_npi_and_cms") as p_cms,
+        ):
             result = option_c.run_option_c(
                 _triage(True),
                 run_research_fn=lambda sys_p, user_p: (
@@ -82,7 +88,8 @@ class OptionCTests(unittest.TestCase):
                     provider_used="gemini",
                 ),
             )
-        run_regs.assert_not_called()
+        for mock_fn in (p_wd, p_lda, p_fara, p_fec, p_cms):
+            mock_fn.assert_not_called()
         self.assertEqual(result["outcome"], "shown")
         self.assertTrue(result["shown"])
         self.assertEqual(result["registries_used"], [])

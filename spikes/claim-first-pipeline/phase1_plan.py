@@ -8,7 +8,6 @@ from pathlib import Path
 from compare_verifiers import estimate
 from model_catalog import CATALOG
 import paired_eval as pe
-from review_clips import review_pool
 
 
 def tool(name, **args):

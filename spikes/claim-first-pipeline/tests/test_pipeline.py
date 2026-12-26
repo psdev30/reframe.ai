@@ -183,59 +183,6 @@ class TestSenateLdaRegistries(unittest.TestCase):
         self.assertIsNone(resolve_lda_full_name("AMA", ambiguous))
 
 
-class TestGeminiPayloads(unittest.TestCase):
-    def test_stage1_payload_omits_temperature_and_sets_minimal_thinking(self) -> None:
-        payload = llm.build_gemini_stage1_payload("classify this")
-        cfg = payload["generationConfig"]
-        self.assertNotIn("temperature", cfg)
-        self.assertEqual(cfg["thinkingConfig"]["thinkingLevel"], "MINIMAL")
-        self.assertEqual(cfg["responseMimeType"], "application/json")
-
-    def test_extract_gemini_text_skips_thought_parts(self) -> None:
-        fake_response = {
-            "candidates": [
-                {
-                    "content": {
-                        "parts": [
-                            {"thought": True, "text": "internal reasoning noise"},
-                            {"text": '{"level": 0, "badge": null}'},
-                        ]
-                    }
-                }
-            ]
-        }
-        self.assertEqual(llm.extract_gemini_text(fake_response), '{"level": 0, "badge": null}')
-
-
-class TestGroqClient(unittest.TestCase):
-    def test_build_groq_payload_json_mode_and_reasoning_effort(self) -> None:
-        payload = llm.build_groq_payload(
-            model="openai/gpt-oss-20b",
-            system_prompt="rules",
-            user_prompt="classify",
-            max_completion_tokens=512,
-            reasoning_effort="low",
-        )
-        self.assertEqual(payload["response_format"], {"type": "json_object"})
-        self.assertEqual(payload["reasoning_effort"], "low")
-        self.assertNotIn("reasoning_format", payload)
-        self.assertEqual(payload["max_completion_tokens"], 512)
-        self.assertEqual(payload["messages"][0]["role"], "system")
-        self.assertEqual(payload["messages"][1]["role"], "user")
-
-    def test_parse_json_response_strips_markdown_fences(self) -> None:
-        fenced = '```json\n{"level": 1, "badge": "Rally appearance"}\n```'
-        parsed = llm.parse_json_response(fenced)
-        self.assertEqual(parsed["level"], 1)
-        self.assertEqual(parsed["badge"], "Rally appearance")
-
-    def test_call_llm_json_errors_cleanly_without_groq_key(self) -> None:
-        with patch.dict(os.environ, {}, clear=True):
-            with self.assertRaises(RuntimeError) as ctx:
-                llm.call_llm_json("groq", None, "sys", "user")
-            self.assertIn("GROQ_API_KEY", str(ctx.exception))
-
-
 class TestQuota(unittest.TestCase):
     def test_live_lookup_does_not_sit_out_a_rate_limit(self) -> None:
         def limited(req, timeout):

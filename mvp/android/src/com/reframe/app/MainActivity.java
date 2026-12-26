@@ -18,7 +18,6 @@ import android.view.WindowInsets;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import com.reframe.app.ui.ReframeTokens;
@@ -34,7 +33,6 @@ public class MainActivity extends Activity {
     private EditText serverUrlInput;
     private TextView serverStatusText;
     private TextView previewHintText;
-    private Switch devStage1Switch;
     private ModelStore modelStore;
     private TextView modelStatusText;
     private TextView modelButton;
@@ -237,32 +235,7 @@ public class MainActivity extends Activity {
         serverCard.addView(serverStatusText);
         root.addView(serverCard, cardLayoutParams());
 
-        // Card 4: Dev remote Stage 1 toggle (OFF by default).
-        LinearLayout devCard = createCard();
-        devStage1Switch = new Switch(this);
-        devStage1Switch.setText("Dev: Use local server Groq Stage 1 (sends 5s CC to local server)");
-        devStage1Switch.setTextColor(ReframeTokens.COLOR_TEXT_PRIMARY);
-        devStage1Switch.setTextSize(ReframeTokens.TEXT_BODY_SP);
-        devStage1Switch.setChecked(prefs.isDevRemoteStage1Enabled());
-        devStage1Switch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            prefs.setDevRemoteStage1Enabled(isChecked);
-            notifyService();
-        });
-        devCard.addView(devStage1Switch, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-
-        TextView privacyNote = createBodyText(
-                "Privacy default (OFF): raw closed captions stay strictly on-device. "
-                        + "Only @handle and a short claim topic leave the phone when Stage 1 fires."
-        );
-        privacyNote.setTextColor(ReframeTokens.COLOR_TEXT_MUTED);
-        privacyNote.setTextSize(ReframeTokens.TEXT_META_SP);
-        privacyNote.setPadding(0, ReframeTokens.dp(this, 8), 0, 0);
-        devCard.addView(privacyNote);
-        root.addView(devCard, cardLayoutParams());
-
-        // Card 5: Overlay preview buttons.
+        // Card 4: Overlay preview buttons.
         LinearLayout previewCard = createCard();
         previewCard.addView(createSectionTitle("Overlay Preview"));
 
@@ -318,7 +291,6 @@ public class MainActivity extends Activity {
         super.onResume();
         updateServiceStatus();
         updateModelCard();
-        devStage1Switch.setChecked(prefs.isDevRemoteStage1Enabled());
     }
 
     @Override

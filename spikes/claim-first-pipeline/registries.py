@@ -18,11 +18,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
-
-from schemas import Stage1TriageOutput
 
 USER_AGENT = "ReframeSpike/0.1 (contact@reframe.ai)"
 CACHE_DIR = Path(__file__).resolve().parent / ".cache"
@@ -57,24 +55,6 @@ _ORG_STOP_WORDS = {
     "and",
     "for",
     "american",
-}
-
-_PHYSICIAN_HINT_RE = re.compile(r"\b(dr\.?|m\.?d\.?|d\.?o\.?|physician|doctor|surgeon)\b", re.IGNORECASE)
-
-_STATE_ABBR: dict[str, str] = {
-    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR",
-    "california": "CA", "colorado": "CO", "connecticut": "CT", "delaware": "DE",
-    "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID",
-    "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS",
-    "kentucky": "KY", "louisiana": "LA", "maine": "ME", "maryland": "MD",
-    "massachusetts": "MA", "michigan": "MI", "minnesota": "MN", "mississippi": "MS",
-    "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
-    "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY",
-    "north carolina": "NC", "north dakota": "ND", "ohio": "OH", "oklahoma": "OK",
-    "oregon": "OR", "pennsylvania": "PA", "rhode island": "RI", "south carolina": "SC",
-    "south dakota": "SD", "tennessee": "TN", "texas": "TX", "utah": "UT",
-    "vermont": "VT", "virginia": "VA", "washington": "WA", "west virginia": "WV",
-    "wisconsin": "WI", "wyoming": "WY", "district of columbia": "DC",
 }
 
 
@@ -125,14 +105,6 @@ def _cache_read(path: Path, ttl_sec: float) -> Any | None:
 def _cache_write(path: Path, payload: Any) -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload), encoding="utf-8")
-
-
-def _extract_state_abbr(text: str) -> str | None:
-    low = text.lower()
-    for state_name, abbr in _STATE_ABBR.items():
-        if re.search(rf"\b{re.escape(state_name)}\b", low):
-            return abbr
-    return None
 
 
 def _split_person_name(full_name: str) -> tuple[str, str] | None:
@@ -760,113 +732,3 @@ def fetch_fara(org_names: list[str], use_cache: bool = True) -> dict[str, Any]:
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             "data": None,
         }
-
-
-def run_all_registries(triage: Stage1TriageOutput, use_cache: bool = True) -> dict[str, Any]:
-    """Run all applicable free registries using Wikidata identity gating first."""
-    t0 = time.perf_counter()
-    cache_key = re.sub(r"[^a-zA-Z0-9._-]+", "_", f"{triage.handle}_{triage.domain}")
-    creator_cache = CACHE_DIR / f"reg_v3_{cache_key}.json"
-    if use_cache:
-        cached = _cache_read(creator_cache, CREATOR_CACHE_TTL_SEC)
-        if isinstance(cached, dict):
-            cached_wd_status = ((cached.get("sources") or {}).get("wikidata") or {}).get("status")
-            if cached_wd_status != "error":
-                # Re-run FARA match from local cache? Already included; note cache hit.
-                cached["cache_hit"] = True
-                cached["total_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-                return cached
-
-    # Step 1: Resolve creator identity via Wikidata P2003 (cached per handle).
-    wd = fetch_wikidata(triage.handle, use_cache=use_cache)
-    wd_data = wd.get("data") or {}
-    instances = {i.lower() for i in wd_data.get("instances", [])}
-    is_human = "human" in instances
-    verified_name = wd_data.get("label") if is_human else None
-    is_org_item = bool(wd_data) and not is_human
-
-    # Gather ONLY creator-attributed org candidates (avoid blaming creators for mentioned
-    # third-party brands like Gatorade/Novo Nordisk, or unrelated employers on drug clips).
-    org_candidates: list[str] = []
-    self_tokens = {_normalize_org_name(triage.handle), _normalize_org_name(triage.display_name)}
-    wikidata_orgs = (
-        ([wd_data.get("label")] if is_org_item and wd_data.get("label") else [])
-        + wd_data.get("founded_orgs", [])
-        + wd_data.get("owners", [])
-        + wd_data.get("employers", [])
-        + wd_data.get("affiliations", [])
-    )
-    self_matching_entities = [
-        ent
-        for ent in triage.mentioned_entities
-        if _normalize_org_name(ent) in self_tokens
-    ]
-    raw_org_pool = self_matching_entities + (
-        wikidata_orgs
-        if (is_org_item or triage.domain == "politics_policy")
-        else []
-    )
-    for org in raw_org_pool:
-        if org and org not in org_candidates and len(org) >= 3:
-            if org.lower() in {"jd vance", "pete hegseth", "donald trump", "joe biden", "gpu compute", "pennsylvania", "us manufacturing", "the onion"}:
-                continue
-            org_candidates.append(org)
-
-    # Determine eligibility for physician NPI/CMS lookup.
-    looks_physician = (
-        bool(_PHYSICIAN_HINT_RE.search(triage.display_name))
-        or bool(_PHYSICIAN_HINT_RE.search(wd_data.get("description", "")))
-        or any("physician" in o.lower() or "doctor" in o.lower() or "surgeon" in o.lower() for o in wd_data.get("occupations", []))
-    )
-    run_cms = (triage.domain == "health_pharma") or (looks_physician and triage.domain == "health_pharma")
-    # Also run NPI lookup only when we have a plausible physician name (never query random handles on CMS).
-    cms_person_name = None
-    if run_cms and looks_physician:
-        cms_person_name = verified_name or triage.display_name
-
-    # State / employer hints for strict OpenFEC gate (NEVER display name alone).
-    state_hint = None
-    for res_loc in wd_data.get("residences", []):
-        abbr = _extract_state_abbr(res_loc)
-        if abbr:
-            state_hint = abbr
-            break
-    if not state_hint:
-        state_hint = _extract_state_abbr(wd_data.get("wikipedia_extract", ""))
-    employer_hint = wd_data.get("employers", [None])[0] if wd_data.get("employers") else None
-
-    # Step 2: Run LDA, FARA, CMS (if physician), OpenFEC (if policy + verified gate) in parallel.
-    results: dict[str, Any] = {"wikidata": wd}
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        futures = {
-            pool.submit(fetch_senate_lda, org_candidates): "senate_lda",
-            pool.submit(fetch_fara, org_candidates, use_cache): "fara",
-        }
-        if cms_person_name:
-            futures[pool.submit(fetch_npi_and_cms, cms_person_name, state_hint, None, use_cache)] = "cms_open_payments"
-        else:
-            results["cms_open_payments"] = {"status": "skipped", "elapsed_ms": 0.0, "data": None}
-
-        if triage.domain == "politics_policy":
-            futures[pool.submit(fetch_openfec, verified_name, state_hint, employer_hint)] = "openfec"
-        else:
-            results["openfec"] = {"status": "skipped", "elapsed_ms": 0.0, "data": None}
-
-        for fut in as_completed(futures):
-            name = futures[fut]
-            try:
-                results[name] = fut.result()
-            except Exception as exc:
-                results[name] = {"status": "error", "error": str(exc)[:180], "elapsed_ms": 0.0, "data": None}
-
-    bundle = {
-        "cache_hit": False,
-        "identity_resolved": bool(wd.get("status") == "hit"),
-        "verified_name": verified_name,
-        "org_candidates": org_candidates[:6],
-        "sources": results,
-        "total_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-    }
-    if use_cache and wd.get("status") != "error":
-        _cache_write(creator_cache, bundle)
-    return bundle
