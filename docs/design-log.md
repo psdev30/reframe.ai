@@ -617,3 +617,17 @@ The [cost planner](../spikes/claim-first-pipeline/phase1_plan.py) estimated $2.7
 ### D48. Rehearse the complete six-model matrix before spending (PRA-58)
 
 The [full runner](../spikes/claim-first-pipeline/full_eval.py) bypasses pilot selection and partial limits. The [offline rehearsal](../spikes/claim-first-pipeline/README.md#run-and-score-the-complete-comparison) exercised 510 development drafts and 306 held-out drafts with scripted responses. Sharing those drafts across six verifiers produced 3,060 and 1,836 paired outcomes respectively. The routine tested tool flow, case coverage and cache reuse. It provides no model quality evidence. Scoring requires all pairs for each split and independent draft grades. No live inference, no real approvals and $0 spent.
+
+### D49. Include the app’s three current models in both roles (PRA-58)
+
+The owner approved adding GPT-OSS 120B, GPT-OSS 20B and Gemini 3.5 Flash-Lite to the [original catalog](../spikes/claim-first-pipeline/model_catalog.py). Run them through OpenRouter under the same conditions as the original six. This compares models on a common gateway. It cannot establish latency or cost on the app’s direct Groq or Google routes. Live app defaults remain unchanged.
+
+The [OpenRouter catalog](https://openrouter.ai/api/v1/models) listed the following prices per million input and output tokens. Public endpoint listings showed tool support for all three. Both [GPT-OSS 120B](https://huggingface.co/openai/gpt-oss-120b) and [GPT-OSS 20B](https://huggingface.co/openai/gpt-oss-20b) publish Apache 2.0 weights, bringing the open-weight subtotal to five candidates. The [Mistral endpoint listing](https://openrouter.ai/api/v1/models/mistralai/mistral-small-2603/endpoints) showed one route with 80% uptime over the prior 30 minutes. [PRA-62](https://linear.app/prateekjukalkar/issue/PRA-62) tracks a fresh check before spending.
+
+| Added model | Input | Output |
+|---|---:|---:|
+| GPT-OSS 120B | $0.09 | $0.36 |
+| GPT-OSS 20B | $0.03 | $0.13 |
+| Gemini 3.5 Flash-Lite | $0.30 | $2.50 |
+
+The [full rehearsal](../spikes/claim-first-pipeline/full_eval.py) accounted for all 242 records. It checked 106 fixed skips, then used 765 development and 459 held-out scripted drafts for 6,885 and 4,131 paired outcomes respectively. No accuracy results. The [planner](../spikes/claim-first-pipeline/phase1_plan.py) estimates $13.47 across both splits at 512 output tokens per turn assuming a visible draft for every claim. For each of the five models with linked weights use its own tokenizer. The GPT-OSS tokenizer files were identical. Use DeepSeek as a proxy for the other four. Sum each research cost once and each verification cost nine times. The estimate covers fixed evidence only. Actual token counts and provider rates can vary. No paid calls or spending authorization. Cost $0.

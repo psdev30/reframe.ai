@@ -28,12 +28,13 @@ class FullTests(unittest.TestCase):
         chat.assert_not_called()
 
     def test_full_grid_counts_all_models_and_only_charges_each_draft_once(self):
-        self.assertEqual(len(pe.CATALOG),6)
+        self.assertEqual(len(pe.CATALOG),9)
+        self.assertEqual(len({c.model for c in pe.CATALOG.values()}),9)
         models={name:dict(research_usd=1,verification_usd=2) for name in pe.CATALOG}
         grid=plan.price_grid(models)
-        self.assertEqual(grid['research_batches'],6)
-        self.assertEqual(grid['verification_batches'],36)
-        self.assertEqual(grid['estimated_usd'],78)
+        self.assertEqual(grid['research_batches'],9)
+        self.assertEqual(grid['verification_batches'],81)
+        self.assertEqual(grid['estimated_usd'],171)
 
     def test_heldout_requires_explicit_matching_partition(self):
         records=self.split['heldout']
@@ -87,7 +88,7 @@ class FullTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fe.require_complete(records,rows)
 
-    def test_rehearsal_uses_each_claim_36_times_and_zero_calls_for_skips(self):
+    def test_rehearsal_uses_each_claim_81_times_and_zero_calls_for_skips(self):
         import full_eval as fe
         import tempfile
         records=self.split['dev']
@@ -96,8 +97,8 @@ class FullTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch('llm.chat_with_tools',side_effect=AssertionError), \
                 patch('verifier.fetch_url',side_effect=AssertionError):
             runs=fe.run_matrix(records,pages,Path(tmp),fe.scripted)
-            self.assertEqual(len(runs),36)
-            self.assertEqual(len({rows[records[0].id]['research_id'] for rows in runs.values()}),6)
+            self.assertEqual(len(runs),81)
+            self.assertEqual(len({rows[records[0].id]['research_id'] for rows in runs.values()}),9)
             self.assertTrue(all(set(rows)=={records[0].id} for rows in runs.values()))
             with self.assertRaises(ValueError):
                 fe.run_matrix(records,pages,Path(tmp),fe.live_transport)
@@ -134,8 +135,8 @@ class FullTests(unittest.TestCase):
                 r.ground_truth.human_reviewed=True
             metrics=fe.score_run(root,'heldout','sample',records,pages,root)
             self.assertTrue(metrics['complete'])
-            self.assertEqual(len(metrics['pairs']),36)
-            self.assertEqual(len(metrics['researchers']),6)
+            self.assertEqual(len(metrics['pairs']),81)
+            self.assertEqual(len(metrics['researchers']),9)
             raw=json.loads((root/'run.json').read_text())
             raw['runs'].pop()
             pe.write(root/'run.json',raw)

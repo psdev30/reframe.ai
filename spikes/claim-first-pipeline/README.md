@@ -102,7 +102,7 @@ The original runner without `--v2` still uses v1. It cannot grade expanded runs.
 
 ## Offline pilot and cost planning
 
-The [pinned pilot](datasets/v2_dev_pilot.json) spans 12 creators and all six development topics. It contains six proposed badges and six proposed silences. Use it for checking the workflow. Estimate accuracy on the full approved development pool, then compare finalists on the separate held-out set.
+The [pinned pilot](datasets/v2_dev_pilot.json) spans 12 creators and all six development topics. It contains six proposed badges and six proposed silences. Use it for checking the workflow. Estimate accuracy on the full approved development pool, then evaluate every pairing on the separate held-out set.
 
 ```sh
 python3 paired_eval.py --v2 --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --pilot
@@ -135,7 +135,7 @@ The `same_creator` section includes only creators with both approved actions in 
 
 ## Full Phase 1 evaluation
 
-Use the full 242-record review pool. Keep both splits separate and use the same frozen settings for all six candidates across both. The pilot remains a diagnostic only. Rebuild development evidence as above. On a new machine also freeze the held-out pages once. Preserve both files in `.cache/paired/v2/`.
+Use the full 242-record review pool. Keep both splits separate and use the same frozen settings for all nine candidates across both. The [catalog](model_catalog.py) includes GPT-OSS 120B, GPT-OSS 20B and Gemini 3.5 Flash-Lite in both roles through OpenRouter. Hosting, pricing and latency may differ from the app’s direct providers. The pilot remains a diagnostic only. Rebuild development evidence as above. On a new machine also freeze the held-out pages once. Preserve both files in `.cache/paired/v2/`.
 
 ```sh
 python3 full_eval.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --freeze-heldout
@@ -144,11 +144,11 @@ python3 phase1_plan.py --public-dir .cache/public --shofo /tmp/shofo_metadata.pa
 python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --evidence .cache/paired/v2/dev.json --heldout-evidence .cache/paired/v2/heldout.json
 ```
 
-The preflight accounts for each record. It replays the no-research path for fixed skips and validates evidence for every claim. It does not retest the phone classifier. The planner includes six research batches and 36 pairings with shared research. The three-model subtotal covers the candidates with confirmed public weights. In the full review, check [three revised sources](datasets/v2_heldout_revisions.json) alongside the development revisions. Keep the held-out results separate from prompt and model tuning.
+The preflight accounts for each record. It replays the no-research path for fixed skips and validates evidence for every claim. It does not retest the phone classifier. The planner includes nine research batches and 81 pairings with shared research. The five-model subtotal covers the candidates with confirmed public weights. In the full review, check [three revised sources](datasets/v2_heldout_revisions.json) alongside the development revisions. Keep the held-out results separate from prompt and model tuning.
 
 ### Run and score the complete comparison
 
-Repeat the `full_eval.py` preflight with `--rehearse` to exercise all six research baselines and all 36 pairings using scripted responses in temporary storage. No keys are needed. It covers the exact eligible inputs in each split. The 106 fixed skips are checked separately and earn no Stage 2 accuracy credit.
+Repeat the `full_eval.py` preflight with `--rehearse` to exercise all nine research baselines and all 81 pairings using scripted responses in temporary storage. No keys are needed. It covers the exact eligible inputs in each split. The 106 fixed skips are checked separately and earn no Stage 2 accuracy credit.
 
 After all clips have matching approvals and the owner has explicitly approved the cost, add `--decisions PATH --live-all` to the preflight command. This sends all eligible inputs to OpenRouter. It has no pilot or limit option. Both splits use identical model settings. A new service error or unknown usage stops the job for inspection. Preserve the cache. Resuming on unchanged code and inputs reuses completed attempts, including failures.
 

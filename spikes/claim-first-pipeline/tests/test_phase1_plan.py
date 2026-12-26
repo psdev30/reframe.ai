@@ -14,7 +14,21 @@ class PlanningTests(unittest.TestCase):
     def test_price_and_weight_links(self):
         self.assertEqual(CATALOG['@deepseek'][1:3], (.02, .1))
         self.assertEqual({a for a,c in CATALOG.items() if c.weights},
-                         {'@glm','@deepseek','@mistral'})
+                         {'@glm','@deepseek','@mistral','@oss120b','@oss20b'})
+
+    def test_existing_app_models_are_available_in_both_roles(self):
+        import full_eval
+        import llm
+        current = {
+            '@oss120b': (llm.default_model_for('groq', 'stage2'), .09, .36),
+            '@oss20b': (llm.default_model_for('groq', 'stage1'), .03, .13),
+            '@gemini': ('google/' + llm.default_model_for('gemini', 'stage2'), .30, 2.50),
+        }
+        for alias, expected in current.items():
+            self.assertEqual(CATALOG[alias][:3], expected)
+            for model in CATALOG.values():
+                self.assertIn((expected[0], model.model), full_eval.model_pairs())
+                self.assertIn((model.model, expected[0]), full_eval.model_pairs())
 
     def test_pilot_is_pinned_and_fails_on_missing_case(self):
         ids = pe.pilot_ids()
@@ -39,8 +53,8 @@ class PlanningTests(unittest.TestCase):
         self.assertGreater(result['research']['input_tokens'], 2000)
         price = result['models']['@deepseek']
         self.assertAlmostEqual(price['paired_usd'], price['research_usd'] + price['verification_usd'])
-        self.assertEqual(result['open_weight_grid']['research_batches'],3)
-        self.assertEqual(result['open_weight_grid']['verification_batches'],9)
+        self.assertEqual(result['open_weight_grid']['research_batches'],5)
+        self.assertEqual(result['open_weight_grid']['verification_batches'],25)
         self.assertNotIn(t.claim_query, json.dumps(result))
         chat.assert_not_called()
         fetch.assert_not_called()
