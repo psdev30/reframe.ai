@@ -8,6 +8,8 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ### Resume here · PRA-58 in progress
 
+**Current scope (D47)** · Use [the full evaluation](spikes/claim-first-pipeline/README.md#full-phase-1-evaluation) with all six catalog models, six researcher baselines and 36 pairs on both splits. No pilot or finalist filtering. Of 242 fixed inputs, 106 take the skip path and 136 reach research. Estimate $4.34 total. No inference or approval to spend. The private snapshot for 51 held-out cases has fingerprint `9bd16faf8b7bafe658d91ffe5b3f78a5f234c8d8015d8f78964e933f3f2c0909`. Use both evidence flags when rebuilding. Three Gundry proposals need fresh review. Earlier pilot and development-only checkpoints below are historical.
+
 **Ready for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Follow the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). Save the private `spikes/claim-first-pipeline/.cache/v2_review.html` and export decisions before switching harnesses. Rebuild with both data options. Review all clips for relevant family, personal, professional, institutional, political and financial ties. Revisit earlier decisions made using a financial-only standard. No human approvals recorded in the repo. Resolve flags before scoring.
 
 | Review pool | Clips | Handles | Stage 2 | Proposed show | Proposed silence in Stage 2 |
@@ -30,7 +32,7 @@ First 70 are additions (five Shofo, 65 public TikToks, 55 more public candidates
 
 **Comparison report (D46)** · [Offline multi-run comparison](spikes/claim-first-pipeline/README.md#compare-multiple-graded-runs) checks equal inputs and grades and counts shared costs once. Scripted three-by-three rehearsal passed with 255 research drafts and 765 paired outcomes. 133 pipeline and 17 server tests passed. Only four development creators currently have both proposed Stage 2 actions. [PRA-60](https://linear.app/prateekjukalkar/issue/PRA-60) tracks further relationship coverage after review. No real model calls, human approvals or spending.
 
-**Next task** · Collect the owner's private decisions export, resolve flags and regenerate changed records. The runner requires matching approvals for all clips before v2 live calls and scoring. Keep held-out cases separate until finalist selection. Get explicit approval before paid inference.
+**Next task** · Collect the owner's private decisions export, resolve flags and regenerate changed records. The runner requires matching approvals for all clips before v2 live calls and scoring. Report held-out results separately without changing settings. Get explicit approval before paid inference.
 
 On a fresh checkout use the branch tip. Run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root and change into `spikes/claim-first-pipeline/`. Keep private text and exports out of Git.
 

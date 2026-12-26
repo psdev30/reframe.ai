@@ -19,13 +19,14 @@ def entries(records):
     return items
 
 
-def render(records, added=(), *, evidence=None):
+def render(records, added=(), *, evidence=None, heldout_evidence=None):
     data = entries(records)
     for item in data:
         item["added"] = item["id"] in added
         triage = item["stage1_input"]
-        if evidence and item["split"] == "dev" and triage["should_investigate"]:
-            item["evidence"] = evidence[triage["handle"]]
+        packets = evidence if item["split"] == "dev" else heldout_evidence
+        if packets and triage["should_investigate"]:
+            item["evidence"] = packets[triage["handle"]]
     data.sort(key=lambda item: not item["added"])
     payload = json.dumps(data).replace("<", r"\u003c")
     return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
@@ -47,22 +48,23 @@ def reviewed(records, decisions):
     return result
 
 
-def revise_development(records):
+def revise_proposals(records, split):
     """Apply source corrections only to the named proposals in the expanded pool."""
     by_id = {r.id: r for r in records}
-    for change in json.loads((HERE / "datasets/v2_dev_revisions.json").read_text()):
+    for change in json.loads((HERE / f"datasets/v2_{split}_revisions.json").read_text()):
         for case_id in change["ids"]:
             record = by_id.get(case_id)
             if record is None:
                 continue
             truth = record.ground_truth
-            if (record.stage1_input.handle != change["creator"] or record.split != "dev"
+            if (record.stage1_input.handle != change["creator"] or record.split != split
                     or truth.expected_action != "show" or truth.human_reviewed):
-                raise ValueError(f"Recheck development revision for {case_id}")
+                raise ValueError(f"Recheck {split} revision for {case_id}")
             record.ground_truth = type(truth).model_validate({
                 **truth.model_dump(),
                 "relevant_tie_summary": change["summary"],
                 "rationale": change["rationale"],
+                "verified_sources": change.get("sources", truth.verified_sources),
                 "expected_org_aliases": change.get("aliases", truth.expected_org_aliases),
                 "tie_category": change.get("category", truth.tie_category),
             })
@@ -80,7 +82,8 @@ def review_pool(shofo=None, public_dir=None):
         for record in load_public(public_dir):
             (dev if record.split == "dev" else heldout).append(record)
     if shofo and public_dir:
-        revise_development(dev)
+        revise_proposals(dev, "dev")
+        revise_proposals(heldout, "heldout")
     errors = validate_dataset_splits(dev, heldout)
     if errors:
         raise ValueError(errors)
@@ -93,7 +96,10 @@ def main():
     parser.add_argument("--shofo", type=Path, help="Include provisional v2 rows from local metadata")
     parser.add_argument("--public-dir", type=Path, help="Include pinned public v2 proposals")
     parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts after reveal")
+    parser.add_argument("--heldout-evidence", type=Path, help="Include the separate held-out excerpts")
     args = parser.parse_args()
+    if args.heldout_evidence and not args.evidence:
+        parser.error("--heldout-evidence requires --evidence")
     if args.evidence and (args.decisions or not args.shofo or not args.public_dir):
         parser.error("--evidence is for generating the full v2 review page")
     dev, heldout = review_pool(args.shofo, args.public_dir)
@@ -113,8 +119,13 @@ def main():
             from paired_eval import manifest, snapshot_id
             evidence = json.loads(args.evidence.read_text())
             print("Development fingerprint", snapshot_id(dev, manifest(v2=True), evidence))
+        final_pages = None
+        if args.heldout_evidence:
+            from full_eval import heldout_manifest
+            final_pages = json.loads(args.heldout_evidence.read_text())
+            print("Held-out fingerprint", snapshot_id(heldout, heldout_manifest(), final_pages, split="heldout"))
         path.write_text(render(dev + heldout, {r.id for r in dev + heldout} - original,
-                               evidence=evidence))
+                               evidence=evidence, heldout_evidence=final_pages))
         print(path.resolve())
 
 

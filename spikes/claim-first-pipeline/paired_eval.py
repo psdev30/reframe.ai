@@ -143,18 +143,18 @@ def manifest(*, v2=False):
     return urls
 
 
-def snapshot_id(dev, urls, pages):
+def snapshot_id(records, urls, pages, *, split="dev"):
     """Bind paid runs to an ordered set of inputs and the exact evidence they saw."""
-    if any(r.split != "dev" for r in dev):
-        raise ValueError("Only development cases can enter this runner")
-    inputs = [(r.id, r.stage1_input.model_dump()) for r in dev if r.stage1_input.should_investigate]
+    if split not in ("dev", "heldout") or any(r.split != split for r in records):
+        raise ValueError("Evidence must match a single dataset split")
+    inputs = [(r.id, r.stage1_input.model_dump()) for r in records if r.stage1_input.should_investigate]
     if {item["handle"] for _, item in inputs} != set(urls) or set(pages) != set(urls):
-        raise ValueError("Development creators differ from the evidence manifest")
+        raise ValueError("Creators differ from the evidence manifest")
     for handle, group in urls.items():
         packet = pages[handle]
         if not group or list(packet) != group or any(
                 not isinstance(text, str) or len(text.strip()) < 200 for text in packet.values()):
-            raise ValueError(f"Missing or changed development sources for {handle}")
+            raise ValueError(f"Missing or changed sources for {handle}")
     return fingerprint([inputs, urls, pages])
 
 
@@ -195,7 +195,7 @@ def freeze(urls, fetch, *, passages=None):
     passages = passages or {}
     unique_urls = {u for group in urls.values() for u in group}
     if set(passages) - unique_urls:
-        raise ValueError("Passage plan references sources outside the development manifest")
+        raise ValueError("Passage plan references sources outside the evidence manifest")
 
     def capture(url):
         reply = fetch(url)

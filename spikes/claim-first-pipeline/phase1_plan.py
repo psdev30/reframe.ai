@@ -1,4 +1,4 @@
-"""Estimate fixed-evidence development costs with scripted tool turns, entirely offline."""
+"""Estimate full fixed-evidence costs with scripted tool turns, entirely offline."""
 import argparse
 from collections import Counter
 import json
@@ -14,6 +14,12 @@ from review_clips import review_pool
 def tool(name, **args):
     return {"tool_calls": [{"id": "1", "type": "function", "function": {
         "name": name, "arguments": json.dumps(args)}}]}
+
+
+def price_grid(models):
+    n = len(models)
+    return dict(research_batches=n, verification_batches=n*n,
+                estimated_usd=sum(m["research_usd"] + n*m["verification_usd"] for m in models.values()))
 
 
 def plan(cases, packets, count, output_per_call=512):
@@ -52,13 +58,10 @@ def plan(cases, packets, count, output_per_call=512):
         prices = {role + "_usd": estimate(alias, row["input_tokens"], row["output_tokens"])
                   for role, row in usage.items()}
         models[alias] = dict(**prices, paired_usd=sum(prices.values()), weights=candidate.weights)
-    open_models = [item for item in models.values() if item["weights"]]
-    n = len(open_models)
-    grid = dict(research_batches=n, verification_batches=n*n,
-                estimated_usd=sum(m["research_usd"] + n*m["verification_usd"] for m in open_models))
+    open_models = {k:v for k,v in models.items() if v["weights"]}
     return dict(cases=len(cases), creators=len({t.handle for _, t, _ in cases}),
                 domains=dict(Counter(t.domain for _, t, _ in cases)),
-                **usage, models=models, open_weight_grid=grid)
+                **usage, models=models, all_models=price_grid(models), open_weight_grid=price_grid(open_models))
 
 
 def main():
@@ -70,10 +73,8 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.output_per_call <= 2048:
         parser.error("Use 1 to 2048 output tokens per call")
-    dev, _ = review_pool(args.shofo, args.public_dir)
-    packets = json.loads((pe.CACHE / "v2/dev.json").read_text())
-    batch_id = pe.snapshot_id(dev, pe.manifest(v2=True), packets)
-    cases = [(r.id, r.stage1_input, r.ground_truth) for r in dev if r.stage1_input.should_investigate]
+    from full_eval import load_pools, routing
+    pools = load_pools(args.shofo, args.public_dir)
     if args.tokenizer:
         from tokenizers import Tokenizer
         tokenizer = Tokenizer.from_file(str(args.tokenizer))
@@ -82,12 +83,16 @@ def main():
     else:
         def count(text):
             return math.ceil(len(text.encode()) / 3.5)
-    result = dict(snapshot=batch_id, output_per_call=args.output_per_call,
+    result = dict(output_per_call=args.output_per_call,
                   tokenizer=args.tokenizer.name if args.tokenizer else "approximate 3.5 bytes/token",
-                  scenario="All drafts visible, one search, one or two fetches. Estimate only.")
-    for name, group in [("pilot", pe.select_pilot(cases)), ("development", cases)]:
-        result[name] = plan(group, packets, count, args.output_per_call)
-        result[name]["provisional_actions"] = dict(Counter(g.expected_action for _, _, g in group))
+                  scenario="All eligible drafts visible, one search, one or two fetches. Estimate only.")
+    for split, (records, pages, snapshot) in pools.items():
+        cases = [(r.id, r.stage1_input, r.ground_truth) for r in records if r.stage1_input.should_investigate]
+        result[split] = plan(cases, pages, count, args.output_per_call)
+        result[split].update(snapshot=snapshot, routing=routing(records))
+    result["full"] = dict(clips=sum(len(r) for r, _, _ in pools.values()),
+                          stage2=sum(result[s]["cases"] for s in pools),
+                          estimated_usd=sum(result[s]["all_models"]["estimated_usd"] for s in pools))
     print(json.dumps(result, indent=2))
 
 

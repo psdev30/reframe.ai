@@ -132,3 +132,16 @@ python3 comparison_grid.py --public-dir .cache/public --shofo /tmp/shofo_metadat
 The report checks the full approval export, development snapshot and equal case coverage. It rejects inconsistent research attempts, drafts, grades or charges. The top-level cost counts cached attempts once across supplied runs. Each row represents the cost of running that architecture on its own. Missing usage leaves total cost unknown. The `complete` flag refers to case coverage for the supplied pairs. Check that all intended pairs are present.
 
 The `same_creator` section includes only creators with both approved actions in the submitted cases. It counts how often each architecture got every one of that creator’s cases right. An outage or malformed reply fails this check even when the desired screen would be silent. Small counts are descriptive only.
+
+## Full Phase 1 evaluation
+
+Use the full 242-record review pool. Keep both splits separate and use the same frozen settings for all six candidates across both. The pilot remains a diagnostic only. Rebuild development evidence as above. On a new machine also freeze the held-out pages once. Preserve both files in `.cache/paired/v2/`.
+
+```sh
+python3 full_eval.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --freeze-heldout
+python3 full_eval.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
+python3 phase1_plan.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
+python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet --evidence .cache/paired/v2/dev.json --heldout-evidence .cache/paired/v2/heldout.json
+```
+
+The preflight accounts for each record. It replays the no-research path for fixed skips and validates evidence for every claim. It does not retest the phone classifier. The planner includes six research batches and 36 pairings with shared research. The three-model subtotal covers the candidates with confirmed public weights. In the full review, check [three revised sources](datasets/v2_heldout_revisions.json) alongside the development revisions. Keep the held-out results separate from prompt and model tuning.
