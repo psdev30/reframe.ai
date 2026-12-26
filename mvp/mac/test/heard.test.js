@@ -11,13 +11,26 @@ beforeEach(() => {
 });
 const texts = (seconds) => heard.due(1, seconds).map((phrase) => phrase.text);
 
-test("gives each phrase once, when playback reaches it", () => {
+test("gives each phrase once, when playback reaches it when lookahead is 0", () => {
+  const strict = new Heard({ lookaheadSeconds: 0 });
+  strict.startReel(1);
+  strict.settle();
+  strict.addPhrase(FIRST);
+  strict.addPhrase(SECOND);
+  assert.deepEqual(strict.due(1, 1).map((p) => p.text), [FIRST.text]);
+  assert.deepEqual(strict.due(1, 2).map((p) => p.text), []);
+  assert.deepEqual(strict.due(1, 5.1).map((p) => p.text), [SECOND.text]);
+});
+
+test("releases pre-buffered phrases up to 20s ahead once settled by default", () => {
   heard.settle();
   heard.addPhrase(FIRST);
   heard.addPhrase(SECOND);
-  assert.deepEqual(texts(1), [FIRST.text]);
-  assert.deepEqual(texts(2), []);
-  assert.deepEqual(texts(5.1), [SECOND.text]);
+  heard.addPhrase({ id: 1, start: 14, text: "buffered ahead" });
+  heard.addPhrase({ id: 1, start: 25, text: "beyond lookahead" });
+  assert.deepEqual(texts(0.5), [FIRST.text, SECOND.text, "buffered ahead"]);
+  assert.deepEqual(texts(0.5), []);
+  assert.deepEqual(texts(6), ["beyond lookahead"]);
 });
 
 test("waits until the engine is ready for this Reel", () => {

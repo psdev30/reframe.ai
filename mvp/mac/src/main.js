@@ -26,6 +26,7 @@ let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
 let source = ""; // How the page delivers its video.
+let playbackSeconds = 0;
 let unchecked = false; // The engine wanted to check this Reel before the claim model was loaded.
 const heard = new Heard();
 let log = new ResultsLog(null);
@@ -152,7 +153,10 @@ function onEngine(message) {
       setStatus({ step: "" });
       return show({ mode: "hidden" });
     case "settled":
-      if (message.handle === reel?.handle) heard.settle();
+      if (message.handle === reel?.handle) {
+        heard.settle();
+        flushSpeech();
+      }
       setStatus({ words: 0, step: reel?.isAd ? REASONS.ig_ad : "Listening" });
       return show({ mode: "mark", handle: message.handle });
     case "checking":
@@ -189,11 +193,17 @@ function noteSound() {
   if (reel) log.note(`${heard.summary()}. Video: ${source}`, reel.handle);
 }
 
-function sendSpeech({ id, seconds }) {
-  for (const { text } of heard.due(id, seconds)) {
+function flushSpeech() {
+  if (!reel) return;
+  for (const { text } of heard.due(reel.id, playbackSeconds)) {
     engine.send({ type: "speech", text });
     setStatus({ words: status.words + text.split(/\s+/).length });
   }
+}
+
+function sendSpeech({ id, seconds }) {
+  if (reel && id === reel.id) playbackSeconds = seconds;
+  flushSpeech();
 }
 
 /** Only accepts messages from the view that is supposed to send them. */
@@ -209,6 +219,7 @@ function connect() {
     reel = next;
     source = "";
     area = null;
+    playbackSeconds = 0;
     heard.startReel(next?.id ?? null);
     setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
     startReel();
@@ -275,7 +286,10 @@ function startModels() {
   if (heard.audio) speech.postMessage({ type: "audio", ...heard.audio }); // The page sends it only once.
   speech.on("message", (message) => {
     if (message.type === "ready") setStatus({ speech: "on" });
-    else heard.addPhrase(message);
+    else {
+      heard.addPhrase(message);
+      flushSpeech();
+    }
   });
   speech.on("exit", () => {
     speech = null;
