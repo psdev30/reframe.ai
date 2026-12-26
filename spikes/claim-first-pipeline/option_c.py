@@ -10,10 +10,13 @@ Flow:
 from __future__ import annotations
 
 import argparse
+from collections import OrderedDict
+import copy
 import datetime
 import json
 import os
 import sys
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -32,11 +35,116 @@ from schemas import (
     Stage1TriageOutput,
     Stage2Verdict,
     TieCategory,
+    normalize_handle,
 )
 
 VALID_REGISTRY_SOURCES: frozenset[str] = frozenset(
     {"wikidata", "senate_lda", "fara", "openfec", "cms_open_payments"}
 )
+
+STAGE2_CACHE_TTL_SECONDS = 7 * 24 * 3600
+STAGE2_CACHE_MAX_ENTRIES = 256
+CREATOR_CACHE_MAX_ENTRIES = 200
+_CACHE_LOCK = threading.Lock()
+_VERDICT_CACHE: OrderedDict[tuple[Any, ...], tuple[float, dict[str, Any]]] = OrderedDict()
+_CREATOR_CACHE: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
+
+
+def clear_stage2_cache() -> None:
+    """Clear both in-memory Stage 2 verdict and creator caches."""
+    with _CACHE_LOCK:
+        _VERDICT_CACHE.clear()
+        _CREATOR_CACHE.clear()
+
+
+def _verdict_cache_key(
+    triage: Stage1TriageOutput,
+    research_provider: str,
+    research_model: str | None,
+    verifier_provider: str,
+    verifier_model: str | None,
+) -> tuple[Any, ...]:
+    return (
+        normalize_handle(triage.handle).lower(),
+        triage.domain,
+        " ".join((triage.claim_query or "").lower().split()),
+        tuple(sorted(e.strip().lower() for e in triage.mentioned_entities if e.strip())),
+        " ".join((triage.transcript_summary or "").lower().split()),
+        research_provider,
+        research_model or "",
+        verifier_provider,
+        verifier_model or "",
+        triage.trigger_reason == "manual_tap",
+    )
+
+
+def _get_cached_verdict(key: tuple[Any, ...]) -> dict[str, Any] | None:
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        entry = _VERDICT_CACHE.get(key)
+        if entry is None:
+            return None
+        stored_at, payload = entry
+        if now - stored_at > STAGE2_CACHE_TTL_SECONDS:
+            _VERDICT_CACHE.pop(key, None)
+            return None
+        _VERDICT_CACHE.move_to_end(key)
+        return copy.deepcopy(payload)
+
+
+def _store_cached_verdict(key: tuple[Any, ...], result: dict[str, Any]) -> None:
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        _VERDICT_CACHE[key] = (now, copy.deepcopy(result))
+        _VERDICT_CACHE.move_to_end(key)
+        while len(_VERDICT_CACHE) > STAGE2_CACHE_MAX_ENTRIES:
+            _VERDICT_CACHE.popitem(last=False)
+
+
+def _get_cached_creator(handle: str) -> dict[str, Any] | None:
+    key = normalize_handle(handle).lower()
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        entry = _CREATOR_CACHE.get(key)
+        if entry is None:
+            return None
+        stored_at, payload = entry
+        if now - stored_at > STAGE2_CACHE_TTL_SECONDS:
+            _CREATOR_CACHE.pop(key, None)
+            return None
+        _CREATOR_CACHE.move_to_end(key)
+        return copy.deepcopy(payload)
+
+
+def _store_cached_creator(handle: str, result: dict[str, Any], pages: dict[str, str]) -> None:
+    key = normalize_handle(handle).lower()
+    now = time.monotonic()
+    tie = {
+        "badge": result.get("badge"),
+        "takeaway": result.get("takeaway"),
+        "tie_category": result.get("tie_category"),
+        "verified_urls": list(result.get("verified_urls") or []),
+    }
+    verified_pages = {
+        url: text
+        for url, text in (pages or {}).items()
+        if isinstance(url, str) and isinstance(text, str) and url in tie["verified_urls"]
+    }
+    with _CACHE_LOCK:
+        existing = _CREATOR_CACHE.get(key)
+        if existing and now - existing[0] <= STAGE2_CACHE_TTL_SECONDS:
+            ties = list(existing[1].get("ties") or [])
+            merged_pages = dict(existing[1].get("pages") or {})
+        else:
+            ties = []
+            merged_pages = {}
+        ties = [t for t in ties if t.get("badge") != tie["badge"]]
+        ties.append(tie)
+        merged_pages.update(verified_pages)
+        _CREATOR_CACHE[key] = (now, {"ties": ties[-8:], "pages": merged_pages})
+        _CREATOR_CACHE.move_to_end(key)
+        while len(_CREATOR_CACHE) > CREATOR_CACHE_MAX_ENTRIES:
+            _CREATOR_CACHE.popitem(last=False)
 
 OPTION_C_SYSTEM_PROMPT = (
     "You are Reframe's researcher. A creator is making a claim in a short video.\n"
@@ -286,7 +394,34 @@ def run_option_c(
         timing_ms["total_ms"] = _elapsed_ms(t_total)
         return _empty_result(outcome="silent", registries_used=[], timing_ms=timing_ms)
 
+    cache_key = None
+    cached_creator = None
+    if use_cache:
+        cache_key = _verdict_cache_key(
+            triage, research_provider, research_model, verifier_provider, verifier_model
+        )
+        hit = _get_cached_verdict(cache_key)
+        if hit is not None:
+            hit["timing_ms"] = {
+                "research_ms": 0.0,
+                "verify_ms": 0.0,
+                "total_ms": _elapsed_ms(t_total),
+                "cache_hit": 1.0,
+            }
+            return hit
+        cached_creator = _get_cached_creator(triage.handle)
+
     user_prompt = _build_user_prompt(triage)
+    if cached_creator and cached_creator.get("ties"):
+        summary_lines = [
+            f"- {t.get('badge')}: {t.get('takeaway')} ({', '.join(t.get('verified_urls') or [])})"
+            for t in cached_creator["ties"]
+        ]
+        user_prompt += (
+            "\n\nPreviously verified public ties for this creator "
+            "(use only if relevant to THIS specific claim; call web_search if none fit):\n"
+            + "\n".join(summary_lines)
+        )
     t_research = time.perf_counter()
     if run_research_fn is not None:
         research_out = run_research_fn(OPTION_C_SYSTEM_PROMPT, user_prompt)
@@ -314,11 +449,14 @@ def run_option_c(
     else:
         draft, pages = research_out
 
+    merged_pages = dict(cached_creator.get("pages") or {}) if cached_creator else {}
+    merged_pages.update(pages or {})
+
     identity_resolved = bool(draft.get("identity_resolved", False))
     level = int(draft.get("level") or 0)
     if level <= 0:
         timing_ms["total_ms"] = _elapsed_ms(t_total)
-        return _empty_result(
+        silent_out = _empty_result(
             outcome="silent",
             registries_used=registries_used,
             timing_ms=timing_ms,
@@ -326,6 +464,9 @@ def run_option_c(
             draft=draft,
             model_provider=model_provider,
         )
+        if use_cache and cache_key is not None:
+            _store_cached_verdict(cache_key, silent_out)
+        return silent_out
 
     badge = research.clean_badge(draft.get("badge"))
     takeaway = str(draft.get("takeaway") or "").strip()
@@ -369,7 +510,7 @@ def run_option_c(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
-        cached_pages=pages,
+        cached_pages=merged_pages,
         provider=verifier_provider,
         model=verifier_model,
         wait_for_quota=wait_for_quota,
@@ -385,7 +526,7 @@ def run_option_c(
             "reason": "The full relationship was not verified against all cited sources.",
         })
     if verification.supported:
-        return {
+        shown_out = {
             "outcome": "shown",
             "shown": True,
             "level": max(1, min(3, level)),
@@ -403,9 +544,13 @@ def run_option_c(
             "verifier_provider": used_verifier,
             "timing_ms": timing_ms,
         }
+        if use_cache and cache_key is not None:
+            _store_cached_verdict(cache_key, shown_out)
+            _store_cached_creator(triage.handle, shown_out, merged_pages)
+        return shown_out
 
     outcome = "verify_error" if verification.status in {"error", "invalid"} else "rejected"
-    return _empty_result(
+    rejected_out = _empty_result(
         outcome=outcome,
         registries_used=registries_used,
         timing_ms=timing_ms,
@@ -417,6 +562,9 @@ def run_option_c(
         model_provider=model_provider,
         verifier_provider=used_verifier,
     )
+    if use_cache and cache_key is not None and outcome == "rejected":
+        _store_cached_verdict(cache_key, rejected_out)
+    return rejected_out
 
 
 def run_stage2_verdict(
