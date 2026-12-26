@@ -6,7 +6,15 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/word
 
 ## Latest handoff (2026-12-25 · PRA-58 · `pra-58/real-video-benchmark-dataset`)
 
-### Resume here · PRA-58 in progress
+### Resume here · Overnight polish ready for PR (`overnight/pra-58-68-polish`)
+
+**Overnight run (2026-12-26 · D54–D57)** · Branched off `origin/pra-58/real-video-benchmark-dataset` @ `6e4f7a5`. Spend $0. All 172 baseline v1 SHA-256 hashes preserved unchanged.
+- **Review UI shortcuts (`848a314`, D54):** Added accessible keyboard shortcuts (`1`–`4`, `a`, `f`, `r`, `e`, `ArrowLeft`/`ArrowRight`, `n`, `t`, `Esc` blur) with collapsed `<details id="shortcuts">`, `:focus-visible`, `<kbd aria-hidden="true">`, and `aria-keyshortcuts`.
+- **Readiness audit (`c467ddd`, `PRA-62`/`PRA-64`, D54):** Added `spikes/claim-first-pipeline/audit_readiness.py`. Live `$0` check: all 9 OpenRouter models found with 0 price drift and tool support (`@mistral` back at `1.0`, `@gemini` `0.9524..1.0`); 99 manifest URLs returned `94 ok`, `0 dead (404/410)`, `0 errors`, `3 bot_blocked (403)` (`drgundry.com/about/`, `tuckercarlson.com/`, `functionhealth.com/about`), `2 short_text` (`gundrymd.com/gundry-md-about/` 155 chars, `drdrayzday.com/` 117 chars); IG/TikTok embed endpoints all returned HTTP `200` with no `X-Frame-Options` or `CSP frame-ancestors` block (earlier TikTok 403 was client-side datacenter blocking, not headers).
+- **Verifier `Ctrl+F` blending & per-provider budget (`3d68ae2`, `PRA-56`, D55):** Blended explicit `find` (`1.5 * idf`) with `badge + takeaway` context (`1.0 * idf`) in `verifier.py`, tightened `FETCH_URL_TOOL` / system prompt, and added `MAX_FETCH_CHARS_BY_PROVIDER` (`groq: 2000`, `gemini: 6000`, `openrouter: 6000`) across failover on one cached fetch.
+- **Dual Stage 1 summary (`b65c1ed`, `PRA-68`, D56):** Added optional `transcriptSummary` / `transcript_summary` (60-word cap, 600-char grammar/Pydantic cap, 5-word verbatim privacy check, omitted when absent), forbade generic job titles (`doctor`, `physician`, `coach`, `scientist`, `company`) as entities, and passed `Transcript summary:` to Researcher only (never Verifier).
+- **App UX & latency (`795d103`, `b78e907`, `a88cd98`, D57):** Added Mac 20s audio look-ahead (`heard.js` + `main.js`), `"Checking…"` loading pill on Android (`OverlayController.showChecking()`) and Mac (`#loading` + `case "lookup":`), and thread-safe 7-day LRU Stage 2 verdict (256) & creator (200) cache in `option_c.py`.
+- **Private hosted review page:** Deployed separately outside this git repo (242 clips: 161 dev, 81 held-out, 70 added; 119/120 public digests matched, missing `7392901504652512558` is not in `public_proposals.json`).
 
 **Visible proposals (PRA-67, D53)** · The regenerated private review page shows Reframe’s proposed label above the video and beside the choices. The approval button names the proposed label even when the reviewer chose something different. Uncheck **Hide suggestions until I choose** in the green banner to reveal proposals immediately. Checked all 242 clips and 151 pipeline tests passed. No changes to saved decisions or dataset versions.
 
