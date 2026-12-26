@@ -165,6 +165,9 @@ public class ReframeAccessibilityService extends AccessibilityService {
         @Override
         public void onRequestStage2(String reelKey, Stage1TriageOutput triage, boolean isManualTap) {
             cancelInFlight();
+            if (!isManualTap && overlay != null && triage != null) {
+                overlay.showChecking(triage.handle);
+            }
             String baseUrl = prefs.getServerUrl();
             final ReelDwellController.Cancellable[] handleRef = new ReelDwellController.Cancellable[1];
             ReelDwellController.Cancellable handle = pipelineClient.investigate(

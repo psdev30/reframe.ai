@@ -167,6 +167,7 @@ function onEngine(message) {
     case "loading":
       return show({ mode: "loading", handle: message.handle });
     case "lookup":
+      if (!message.manual) show({ mode: "loading", handle: reel?.handle });
       return setStatus({ step: "Looking up", detail: message.manual ? "this creator" : [message.claim, ...message.names].join(" · ") });
     case "lookup_done":
       return setStatus({ lookupProblem: null, step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
