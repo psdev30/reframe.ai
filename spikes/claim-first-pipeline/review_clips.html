@@ -28,7 +28,10 @@ aside{min-width:0}main section:first-child{margin-top:0}
 #choices button[aria-pressed=true]{opacity:1}
 #creator{margin:4px 0}
 #answer{background:#eef7f2;border-left:4px solid #10715a;padding:14px;margin:14px 0}
-#answer h2{color:#075340;margin:2px 0}
+#proposal{background:#075340;color:white;justify-content:space-between;padding:12px 18px;border-radius:12px;margin-top:12px}
+#action{display:block;font-size:22px;line-height:1.25}
+#proposal #blindOption{background:transparent;color:white;cursor:pointer}
+#choiceProposal{color:#075340;font-weight:700;border-bottom:1px solid #bfd1ca;padding-bottom:8px}
 #answer p:empty{display:none}
 #blindOption{display:block;border:none;padding:4px 0;font-size:14px}
 #reasonBox{margin-top:12px}
@@ -45,6 +48,10 @@ main.text-mode{display:block}
 <small id="count"></small><progress id="progress"></progress>
 <nav><button id="back">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next">Next →</button><button id="pending">Next pending</button><button id="flagged">Next flagged</button></nav>
 <div role="status" id="status"></div>
+<div id="proposal" class="row">
+<div aria-live="polite">Reframe’s proposed label<strong id="action"></strong></div>
+<label id="blindOption"><input type="checkbox" id="blind"> Hide suggestions until I choose</label>
+</div>
 <main>
 <aside>
 <div id="player"></div>
@@ -63,15 +70,14 @@ main.text-mode{display:block}
 </aside>
 <div>
 <section><small id="batch"></small><h2 id="creator"></h2>
-<label id="blindOption"><input type="checkbox" id="blind"> Hide suggestions until I choose</label>
 <div id="answer" hidden>
-<small>Proposed dataset label</small><h2 id="action"></h2>
 <p id="claim"></p><p id="tie"></p><p><strong>Why this label? </strong><span id="why"></span></p>
 <p id="reason"></p><small id="category"></small><div id="sources"></div>
 <details id="packet" hidden><summary>Read the saved evidence</summary>
 <p>The researcher can read these excerpts. The verifier can open only the cited ones. Check whether the excerpts support the proposed facts. Flag missing context, even when the full page has it.</p>
 <div id="excerpts"></div></details>
 </div>
+<p id="choiceProposal"></p>
 <h2>Your call</h2>
 <div id="choices"></div>
 <div id="reasonBox" hidden>
@@ -84,15 +90,15 @@ main.text-mode{display:block}
 <p>Choose silent if research finds no supported, relevant link. Choose unsure if you need more evidence.</p></details>
 </section>
 <section id="decision" hidden>
-<p>Check the speaker, relationship and role at the time of the claim. For a spouse, verify both the marriage and the spouse’s connection to the subject. Avoid guessing why someone spoke. Flag anything uncertain or incorrect.</p>
-<textarea id="note" aria-label="Correction or concern" placeholder="What should change?"></textarea>
-<div class="row"><button class="primary" id="approve">Approve label</button><button id="flag">Flag for correction</button><button id="undo">Clear decision</button><strong id="state"></strong></div></section>
+<p><strong id="comparison"></strong></p>
+<textarea id="note" aria-label="Correction or concern" placeholder="If you disagree or are unsure, say what needs checking."></textarea>
+<div class="row"><button class="primary" id="approve">Approve label</button><button id="flag">Flag for correction</button><button id="undo">Reset choice and notes</button><strong id="state"></strong></div></section>
 </div></main>
 <small>Saved in this browser when available. Export before closing or switching devices. Exports can include your explanations and notes, so keep private clip text out of them.</small>
 <script>
 const rows=/*DATA*/;
 const el=id=>document.getElementById(id), key=rows.some(r=>r.added)?'reframe-pra58-v2':'reframe-pra58-v1';
-const labels={skip:'Skip',silent:'Investigate · silent',show:'Show badge',unsure:'Unsure'};
+const labels={skip:'Skip',silent:'Investigate and stay silent',show:'Show badge',unsure:'Unsure'};
 let i=0, decisions=Object.create(null);
 function restore(raw){
  const obj=JSON.parse(raw);
@@ -206,9 +212,14 @@ function draw(){
  el('sharing').textContent=r.split==='dev'
   ?'After approval or flagging, this explanation goes into Export guidance for future reviews.'
   :'Held-out clip. Your explanation stays in the decisions file only.';
- el('answer').hidden=el('blind').checked&&!d;
- if(el('answer').hidden)return;
- el('action').textContent=!g.expected_stage1?'Skip this clip':g.expected_action==='show'?'Investigate and show a badge':'Investigate and stay silent';
+ const hidden=el('blind').checked&&!d;
+ const proposal=labels[g.expected_stage1?g.expected_action:'skip'];
+ el('answer').hidden=hidden;
+ el('action').textContent=hidden?'Hidden until you choose':proposal;
+ el('choiceProposal').textContent=hidden?'Uncheck “Hide suggestions” at the top to see the label.':'Reframe proposes “'+proposal+'”';
+ el('approve').textContent=hidden?'Approve label':'Approve “'+proposal+'”';
+ el('comparison').textContent=d?'You chose “'+labels[d.initial]+'”. Do you agree with Reframe’s proposed label “'+proposal+'”?':'';
+ if(hidden)return;
  el('claim').textContent=r.stage1_input.claim_query?'Claim · '+r.stage1_input.claim_query:'';
  el('tie').textContent=g.relevant_tie_summary?'Proposed connection · '+g.relevant_tie_summary:'';
  el('why').textContent=r.why;

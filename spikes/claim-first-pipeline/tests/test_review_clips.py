@@ -112,3 +112,10 @@ class ReviewTests(unittest.TestCase):
         html = review.render([])
         self.assertIn('<textarea id="explanation" rows="2"',html)
         self.assertIn('id="guidance"',html)
+
+    def test_proposal_visible_before_video_and_at_choice(self):
+        html = review.render([])
+        self.assertTrue('Reframe’s proposed label' in html)
+        self.assertLess(html.index('id="action"'), html.index('id="player"'))
+        self.assertLess(html.index('id="choiceProposal"'), html.index('id="choices"'))
+        self.assertNotIn('For a spouse', html)

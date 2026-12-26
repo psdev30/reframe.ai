@@ -647,3 +647,7 @@ Showing a suggestion first may influence reviewers. The browser remembers the op
 ### D52. Preserve the reviewer’s reasoning for future examples (PRA-66)
 
 The owner wants to explain choices without having to flag a correction. The [review page](../spikes/claim-first-pipeline/review_clips.html) saves an optional explanation with each choice. The full export retains it for resuming review. A separate guidance file includes only approved or flagged development examples with explanations, preserving the initial choice and outcome. This allows future reviewers to learn from disagreements while keeping held-out examples separate. No automatic training or model calls. Chromium checks with mocked players covered reload, old imports, navigation and guidance export. Cost $0.
+
+### D53. Name the proposed label at approval (PRA-67)
+
+The reviewer could lose sight of the suggested action while reading evidence or choosing a label. The [review page](../spikes/claim-first-pipeline/review_clips.html) repeats the proposal above the video, above the choices and on the approval button. A comparison of the two choices replaces the generic spouse instructions. The banner also explains when the reviewer has hidden suggestions. Chromium checks with mocked players covered 242 proposals, four widths, hidden suggestions and decision recovery. Cost $0.
