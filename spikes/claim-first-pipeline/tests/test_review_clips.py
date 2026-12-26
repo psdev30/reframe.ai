@@ -119,3 +119,28 @@ class ReviewTests(unittest.TestCase):
         self.assertLess(html.index('id="action"'), html.index('id="player"'))
         self.assertLess(html.index('id="choiceProposal"'), html.index('id="choices"'))
         self.assertNotIn('For a spouse', html)
+
+    def test_keyboard_shortcuts_are_accessible_and_collapsed(self):
+        html = review.render(self.records)
+        self.assertIn('<details id="shortcuts"><summary>Keyboard shortcuts</summary>', html)
+        self.assertNotIn('<details open>', html)
+        self.assertNotIn('<details id="shortcuts" open', html)
+        self.assertIn(':focus-visible', html)
+        for shortcut in (
+            'aria-keyshortcuts="a"',
+            'aria-keyshortcuts="f"',
+            'aria-keyshortcuts="r"',
+            'aria-keyshortcuts="ArrowLeft"',
+            'aria-keyshortcuts="ArrowRight"',
+            'aria-keyshortcuts="n"',
+            'aria-keyshortcuts="t"',
+        ):
+            self.assertIn(shortcut, html)
+        self.assertIn("aria-keyshortcuts", html)
+        self.assertIn("addEventListener('keydown'", html)
+        self.assertIn("e.isComposing", html)
+        self.assertIn("e.key==='Escape'", html)
+        # Ensure version hashes remain identical to original entries.
+        rows = json.loads(html.split('const rows=', 1)[1].split(';\n', 1)[0])
+        self.assertEqual([r['version'] for r in rows], [e['version'] for e in self.entries])
+
