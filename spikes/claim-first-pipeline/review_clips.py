@@ -42,9 +42,26 @@ def player_url(platform, post_url):
     return None
 
 
+def explanation(item, notes):
+    """Use only the proposal on this record and commentary for its exact version."""
+    truth = item["ground_truth"]
+    if item["stage1_input"]["trigger_reason"] == "in_post_disclosure":
+        return "The post already discloses a promotion. Check that the disclosure covers this recommendation."
+    if not truth["expected_stage1"]:
+        return "The dataset found no claim here that calls for a relationship check."
+    if truth["expected_action"] == "silent":
+        return "The claim warrants a check. The evidence so far establishes no relevant relationship."
+    note = notes.get(item["id"])
+    if note and note["version"] == item["version"]:
+        return note["why"]
+    return "Check whether the proposed relationship below matters to this claim."
+
+
 def render(records, added=(), *, evidence=None, heldout_evidence=None):
+    notes = json.loads((HERE / "datasets/review_relevance.json").read_text())
     data = entries(records)
     for item in data:
+        item["why"] = explanation(item, notes)
         item["added"] = item["id"] in added
         clip = item["clip"]
         item["player_url"] = player_url(clip["platform"], clip["post_url"])
@@ -120,7 +137,7 @@ def main():
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--shofo", type=Path, help="Include provisional v2 rows from local metadata")
     parser.add_argument("--public-dir", type=Path, help="Include pinned public v2 proposals")
-    parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts after reveal")
+    parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts with each proposal")
     parser.add_argument("--heldout-evidence", type=Path, help="Include the separate held-out excerpts")
     args = parser.parse_args()
     if args.heldout_evidence and not args.evidence:

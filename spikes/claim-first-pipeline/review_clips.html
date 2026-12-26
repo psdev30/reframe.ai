@@ -27,6 +27,10 @@ aside{min-width:0}main section:first-child{margin-top:0}
 #choices button{line-height:1.25;min-height:48px}
 #choices button[aria-pressed=true]{opacity:1}
 #creator{margin:4px 0}
+#answer{background:#eef7f2;border-left:4px solid #10715a;padding:14px;margin:14px 0}
+#answer h2{color:#075340;margin:2px 0}
+#answer p:empty{display:none}
+#blindOption{display:block;border:none;padding:4px 0;font-size:14px}
 #guide{margin-top:16px;font-size:15px}
 #guide summary{color:#07604e}
 main.text-mode{display:block}
@@ -56,17 +60,22 @@ main.text-mode{display:block}
 </aside>
 <div>
 <section><small id="batch"></small><h2 id="creator"></h2>
-<h2>What should Reframe do?</h2>
+<label id="blindOption"><input type="checkbox" id="blind"> Hide suggestions until I choose</label>
+<div id="answer" hidden>
+<small>Proposed dataset label</small><h2 id="action"></h2>
+<p id="claim"></p><p id="tie"></p><p><strong>Why this label? </strong><span id="why"></span></p>
+<p id="reason"></p><small id="category"></small><div id="sources"></div>
+<details id="packet" hidden><summary>Read the saved evidence</summary>
+<p>The researcher can read these excerpts. The verifier can open only the cited ones. Check whether the excerpts support the proposed facts. Flag missing context, even when the full page has it.</p>
+<div id="excerpts"></div></details>
+</div>
+<h2>Your call</h2>
 <div id="choices"></div>
 <details id="guide"><summary>How to decide</summary>
 <p>Skip if there’s no claim to investigate. Show a badge when a documented relationship matters to the claim. Consider partners, family, professional networks, institutions, politics and financial interests. No payment is required.</p>
 <p>Choose silent if research finds no supported, relevant link. Choose unsure if you need more evidence.</p></details>
 </section>
-<section id="answer" hidden><small>PROVISIONAL LABEL</small><h2 id="action"></h2>
-<p id="claim"></p><p id="tie"></p><p id="reason"></p><div id="sources"></div>
-<details id="packet" hidden><summary>Read the saved evidence</summary>
-<p>The researcher can read these excerpts. The verifier can open only the cited ones. Check whether the excerpts support the proposed facts. Flag missing context, even when the full page has it.</p>
-<div id="excerpts"></div></details>
+<section id="decision" hidden>
 <p>Check the speaker, relationship and role at the time of the claim. For a spouse, verify both the marriage and the spouse’s connection to the subject. Avoid guessing why someone spoke. Flag anything uncertain or incorrect.</p>
 <textarea id="note" aria-label="Correction or concern" placeholder="What should change?"></textarea>
 <div class="row"><button class="primary" id="approve">Approve label</button><button id="flag">Flag for correction</button><button id="undo">Clear decision</button><strong id="state"></strong></div></section>
@@ -182,13 +191,15 @@ function draw(){
   b.onclick=()=>{if(!d){decisions[r.id]={version:r.version,initial:k,decision:'pending',note:''};persist();draw()}};
   b.disabled=Boolean(d);el('choices').append(b)
  }
- el('answer').hidden=!d;
- el('answer').querySelector('small').textContent='PROVISIONAL LABEL · '+r.split.toUpperCase();
- if(!d)return;
- el('action').textContent=labels[g.expected_stage1?g.expected_action:'skip'];
- el('claim').textContent='Claim summary · '+(r.stage1_input.claim_query||'None');
- el('tie').textContent=[g.tie_category==='none'?'':g.tie_category.replaceAll('_',' '),g.relevant_tie_summary,g.expected_org_aliases.join(', '),g.is_former_role?'Former role':''].filter(Boolean).join('\n');
+ el('decision').hidden=!d;
+ el('answer').hidden=el('blind').checked&&!d;
+ if(el('answer').hidden)return;
+ el('action').textContent=!g.expected_stage1?'Skip this clip':g.expected_action==='show'?'Investigate and show a badge':'Investigate and stay silent';
+ el('claim').textContent=r.stage1_input.claim_query?'Claim · '+r.stage1_input.claim_query:'';
+ el('tie').textContent=g.relevant_tie_summary?'Proposed connection · '+g.relevant_tie_summary:'';
+ el('why').textContent=r.why;
  el('reason').textContent=g.rationale;
+ el('category').textContent=[g.tie_category==='none'?'':g.tie_category.replaceAll('_',' '),g.expected_org_aliases.join(', '),g.is_former_role?'Former role':''].filter(Boolean).join(' · ');
  el('sources').replaceChildren();
  for(const s of g.verified_sources){
   const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noreferrer';a.textContent=s.title+' ↗';
@@ -203,8 +214,14 @@ function draw(){
   const passage=document.createElement('p');passage.textContent=text;
   el('excerpts').append(link,passage)
  }
+ if(!d)return;
  el('note').value=d.note;el('state').textContent=d.decision;
 }
+try{el('blind').checked=localStorage.getItem(key+'-blind')==='yes'}catch{}
+el('blind').onchange=()=>{
+ try{localStorage.setItem(key+'-blind',el('blind').checked?'yes':'no')}catch{}
+ draw()
+};
 el('note').oninput=e=>{decisions[rows[i].id].note=e.target.value;persist()};
 for(const k of ['approve','flag'])el(k).onclick=()=>{
  const d=decisions[rows[i].id];

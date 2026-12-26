@@ -85,3 +85,25 @@ class ReviewTests(unittest.TestCase):
         self.assertIn('media-src blob:',html)
         self.assertIn('type="file" accept="video/*"',html)
         self.assertIn('URL.revokeObjectURL',html)
+
+    def test_proposals_explain_the_action_without_changing_records(self):
+        records = load_split('dev') + load_split('heldout')
+        html = review.render(records)
+        rows = json.loads(html.split('const rows=',1)[1].split(';\n',1)[0])
+        for row, original in zip(rows, review.entries(records), strict=True):
+            self.assertTrue(row['why'].strip())
+            self.assertEqual(row['version'], original['version'])
+            self.assertNotIn('why', original)
+            if row['stage1_input']['trigger_reason'] == 'in_post_disclosure':
+                self.assertIn('disclos', row['why'])
+            if row['ground_truth']['expected_action'] == 'show':
+                self.assertNotEqual(row['why'], row['ground_truth']['rationale'])
+        self.assertTrue('Hide suggestions until I choose' in html)
+
+    def test_changed_badge_proposal_drops_old_explanation(self):
+        row = next(r for r in review.entries(load_split('dev'))
+                   if r['ground_truth']['expected_action'] == 'show')
+        notes = json.loads((review.HERE / 'datasets/review_relevance.json').read_text())
+        self.assertEqual(review.explanation(row, notes), notes[row['id']]['why'])
+        row['version'] = 'changed'
+        self.assertNotEqual(review.explanation(row, notes), notes[row['id']]['why'])
