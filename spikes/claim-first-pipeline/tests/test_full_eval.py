@@ -72,3 +72,72 @@ class FullTests(unittest.TestCase):
         html=render(records,heldout_evidence=pages)
         self.assertIn('final evidence',html)
         self.assertNotIn('final evidence',render(self.split['dev'],heldout_evidence=pages))
+
+    def test_matrix_requires_every_pair_and_every_case(self):
+        import full_eval as fe
+        records = self.split['dev']
+        key = records[0].id
+        models=[c.model for c in pe.CATALOG.values()]
+        rows={(a,b):{key:dict(researcher=a,verifier=b)} for a in models for b in models}
+        fe.require_complete(records,rows)
+        rows[models[0],models[1]].clear()
+        with self.assertRaises(ValueError):
+            fe.require_complete(records,rows)
+        rows.pop((models[0],models[1]))
+        with self.assertRaises(ValueError):
+            fe.require_complete(records,rows)
+
+    def test_rehearsal_uses_each_claim_36_times_and_zero_calls_for_skips(self):
+        import full_eval as fe
+        import tempfile
+        records=self.split['dev']
+        t = records[0].stage1_input
+        pages={t.handle:{'https://example.org':'content '*100}}
+        with tempfile.TemporaryDirectory() as tmp, patch('llm.chat_with_tools',side_effect=AssertionError), \
+                patch('verifier.fetch_url',side_effect=AssertionError):
+            runs=fe.run_matrix(records,pages,Path(tmp),fe.scripted)
+            self.assertEqual(len(runs),36)
+            self.assertEqual(len({rows[records[0].id]['research_id'] for rows in runs.values()}),6)
+            self.assertTrue(all(set(rows)=={records[0].id} for rows in runs.values()))
+            with self.assertRaises(ValueError):
+                fe.run_matrix(records,pages,Path(tmp),fe.live_transport)
+
+    def test_live_or_scoring_needs_approved_records(self):
+        import full_eval as fe
+        for mode in [['--live-all'],['--score','grades']]:
+            with patch('sys.argv',['full_eval.py','--shofo','x','--public-dir','y',*mode]), \
+                    patch('sys.stderr'),patch('llm.chat_with_tools') as api:
+                with self.assertRaises(SystemExit):
+                    fe.main()
+                api.assert_not_called()
+
+    def test_full_grading_round_trip_binds_each_split(self):
+        import full_eval as fe
+        import json
+        import tempfile
+        records=self.split['heldout']
+        pages={records[0].stage1_input.handle:{'https://example.org':'evidence '*100}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            runs=fe.run_matrix(records,pages,root/'cache',fe.scripted)
+            fe.save_run(root,'heldout','sample',records,pages,runs)
+            sheet=pe.grade_sheet(next(iter(runs.values())),records,pages)
+            name=pe.fingerprint(sheet)
+            self.assertIn(name+'.json',(root/(name+'.html')).read_text())
+            for item in sheet.values():
+                item.update(supported=False,relevant=True)
+            pe.write(root/(name+'.json'),sheet)
+            for split,snapshot in [('dev','sample'),('heldout','changed'),('heldout','sample')]:
+                with self.assertRaises(ValueError):
+                    fe.score_run(root,split,snapshot,records,pages,root)
+            for r in records:
+                r.ground_truth.human_reviewed=True
+            metrics=fe.score_run(root,'heldout','sample',records,pages,root)
+            self.assertTrue(metrics['complete'])
+            self.assertEqual(len(metrics['pairs']),36)
+            self.assertEqual(len(metrics['researchers']),6)
+            raw=json.loads((root/'run.json').read_text())
+            raw['runs'].pop()
+            pe.write(root/'run.json',raw)
+            with self.assertRaises(ValueError):
+                fe.score_run(root,'heldout','sample',records,pages,root)

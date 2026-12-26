@@ -94,7 +94,7 @@ el('jump').onchange=e=>go(Number(e.target.value));
 el('pending').onclick=()=>{for(let j=1;j<=ids.length;j++){const i=(index+j)%ids.length;if(!done(ids[i])){go(i);return}}};
 el('export').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(grades,null,2)],{type:'application/json'}));
- a.download='draft-grades.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ a.download='/*FILENAME*/.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };
 el('file').onchange=async e=>{
  try{

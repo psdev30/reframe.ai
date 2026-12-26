@@ -145,3 +145,11 @@ python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.p
 ```
 
 The preflight accounts for each record. It replays the no-research path for fixed skips and validates evidence for every claim. It does not retest the phone classifier. The planner includes six research batches and 36 pairings with shared research. The three-model subtotal covers the candidates with confirmed public weights. In the full review, check [three revised sources](datasets/v2_heldout_revisions.json) alongside the development revisions. Keep the held-out results separate from prompt and model tuning.
+
+### Run and score the complete comparison
+
+Repeat the `full_eval.py` preflight with `--rehearse` to exercise all six research baselines and all 36 pairings using scripted responses in temporary storage. No keys are needed. It covers the exact eligible inputs in each split. The 106 fixed skips are checked separately and earn no Stage 2 accuracy credit.
+
+After all clips have matching approvals and the owner has explicitly approved the cost, add `--decisions PATH --live-all` to the preflight command. This sends all eligible inputs to OpenRouter. It has no pilot or limit option. Both splits use identical model settings. A new service error or unknown usage stops the job for inspection. Preserve the cache. Resuming on unchanged code and inputs reuses completed attempts, including failures.
+
+Open the generated blind HTML files in each split's private grading directory. Export the completed grades into one private directory, retaining the generated file names. Run the same preflight with `--decisions PATH --score GRADES_DIRECTORY`. Scoring requires all cases, all catalog pairs and matching grades. Read the two reports separately. Freeze the protocol before viewing held-out outcomes.

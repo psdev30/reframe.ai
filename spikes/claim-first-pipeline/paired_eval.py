@@ -283,11 +283,14 @@ def grade_sheet(results, records, snapshot):
     return sheet
 
 
-def render_grades(sheet):
+def render_grades(sheet, *, named_export=False):
     """Generate a standalone page with no verifier outputs or reference labels."""
     template = (HERE / "draft_review.html").read_text()
     payload = json.dumps(sheet).replace("<", r"\u003c")
-    return template.replace("/*KEY*/", fingerprint(sheet)).replace("/*SHEET*/", payload)
+    key = fingerprint(sheet)
+    filename = key if named_export else "draft-grades"
+    return (template.replace("/*KEY*/", key).replace("/*FILENAME*/", filename)
+            .replace("/*SHEET*/", payload))
 
 
 def verifier_effect(results, grades):
