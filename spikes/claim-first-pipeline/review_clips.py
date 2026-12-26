@@ -1,8 +1,9 @@
-"""Generate a private offline review page or validate the owner's exported decisions."""
+"""Generate a private review page with optional online players or validate the owner's exported decisions."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from real_clips_dataset import load_split, validate_dataset_splits
 
@@ -19,10 +20,34 @@ def entries(records):
     return items
 
 
+def player_url(platform, post_url):
+    """Build only official player URLs from public post IDs. Keep IDs as strings."""
+    try:
+        url = urlsplit(post_url)
+    except ValueError:
+        return None
+    parts = url.path.strip("/").split("/")
+    if url.scheme != "https" or url.query or url.fragment or len(parts) != 3:
+        return None
+    account, kind, code = parts
+    if not account or not code or not code.isascii():
+        return None
+    if (platform == "instagram" and url.netloc == "www.instagram.com" and kind == "reel"
+            and all(c.isalnum() or c in "-_" for c in code)):
+        return f"https://www.instagram.com/reel/{code}/embed/"
+    if (platform == "tiktok" and url.netloc == "www.tiktok.com" and kind == "video"
+            and account.startswith("@") and code.isdecimal()):
+        return (f"https://www.tiktok.com/player/v1/{code}"
+                "?autoplay=0&rel=0&description=0&music_info=0")
+    return None
+
+
 def render(records, added=(), *, evidence=None, heldout_evidence=None):
     data = entries(records)
     for item in data:
         item["added"] = item["id"] in added
+        clip = item["clip"]
+        item["player_url"] = player_url(clip["platform"], clip["post_url"])
         triage = item["stage1_input"]
         packets = evidence if item["split"] == "dev" else heldout_evidence
         if packets and triage["should_investigate"]:

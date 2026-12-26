@@ -53,3 +53,35 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(c["url"], f'https://www.tiktok.com/@{c["creator"]}/video/{c["video_id"]}')
             seen.add(c["creator"].lower())
             ids.add(c["video_id"])
+
+    def test_only_canonical_clip_links_can_be_embedded(self):
+        self.assertEqual(review.player_url('instagram', 'https://www.instagram.com/example/reel/A_b-01/'),
+                         'https://www.instagram.com/reel/A_b-01/embed/')
+        self.assertEqual(review.player_url('tiktok', 'https://www.tiktok.com/@sample/video/7250012345678901234'),
+                         'https://www.tiktok.com/player/v1/7250012345678901234?autoplay=0&rel=0&description=0&music_info=0')
+        for url in ('http://www.instagram.com/user/reel/code/',
+                    'https://www.instagram.com.evil.org/user/reel/code/',
+                    'https://www.instagram.com/user/reel/code/?data=private',
+                    'https://www.instagram.com/user/reel/%2f..',
+                    'https://www.instagram.com/user/reel/../',
+                    'https://www.instagram.com/user/reel/code/extra',
+                    'https://www.tiktok.com/@person/video/123'):
+            self.assertIsNone(review.player_url('instagram',url))
+        self.assertIsNone(review.player_url('tiktok','https://www.tiktok.com/@sample/video/invalid'))
+
+    def test_player_is_presentation_only(self):
+        records = load_split('dev') + load_split('heldout')
+        html = review.render(records)
+        rows = json.loads(html.split('const rows=',1)[1].split(';\n',1)[0])
+        for item, before in zip(rows,review.entries(records),strict=True):
+            self.assertTrue(item['player_url'])
+            self.assertEqual(item['version'],before['version'])
+            self.assertNotIn('player_url', before)
+        self.assertTrue('frame-src https://www.instagram.com https://www.tiktok.com' in html)
+        self.assertFalse('<details open>' in html)
+
+    def test_local_video_stays_in_the_browser(self):
+        html = review.render([])
+        self.assertIn('media-src blob:',html)
+        self.assertIn('type="file" accept="video/*"',html)
+        self.assertIn('URL.revokeObjectURL',html)

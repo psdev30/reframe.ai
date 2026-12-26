@@ -29,9 +29,9 @@ python3 -m unittest discover -s spikes/claim-first-pipeline/tests -v
 
 ## Human review
 
-Run `python3 review_clips.py` from this directory on your own computer. Open the generated `.cache/review.html` locally. It contains private clip text, so keep it out of Git and off public servers. Only opening an original clip or evidence link requires a connection.
+Run `python3 review_clips.py` from this directory on your own computer. Open the generated `.cache/review.html` locally. It contains private clip text, so keep it out of Git and off public servers. The official Instagram or TikTok player loads only for the selected post. Playback needs a connection and may require sign-in or permission from the publisher. The page keeps review notes and transcript text local. **Text only** turns off online players and remembers that preference in the browser.
 
-1. Read the clip and make an independent decision. The page then reveals the suggested label and evidence.
+1. Press play on the clip and make an independent decision. If the player is unavailable, expand **Caption and transcript** or **Video unavailable?** to choose a local copy. The local copy stays in the browser until you change clips. Check that the file matches the post. The page then reveals the suggested label and evidence.
 2. Check the claim summary, organization, dates, relationship and relevance. Approve or flag with a correction. A working link alone cannot prove a claim.
 3. Export decisions regularly. Import that file to resume in another browser. Keep captions and transcripts out of notes.
 4. Correct flagged records in the source JSON and regenerate the page. Import your previous export. Changed records need fresh review.
@@ -64,7 +64,7 @@ python3 public_clips.py .cache/public
 python3 review_clips.py --public-dir .cache/public --shofo /tmp/shofo_metadata.parquet
 ```
 
-Open `.cache/v2_review.html` in a browser. The first 70 records are additions and the remaining 172 are the original set. Decide before revealing suggestions. Check speaker identity, summary accuracy, promotion disclosures, timing, source support and whether the relationship matters. Flag missing evidence, wrong categories or dubious silence with a correction. A title, profession, book, publisher or paid subscription by itself may be insufficient. Look for personal, professional, institutional, political and financial ties on every clip, including any you previously reviewed for money alone. For example, if someone recommends a spouse’s company, verify the marriage and the spouse’s role. A payment is unnecessary. Leave motives out. A silence label means no relevant connection has been established.
+Open `.cache/v2_review.html` in a browser and press play on the selected post. [Playback and fallback options](#human-review) are the same for both review pages. The first 70 records are additions and the remaining 172 are the original set. Decide before revealing suggestions. Check speaker identity, summary accuracy, promotion disclosures, timing, source support and whether the relationship matters. Flag missing evidence, wrong categories or dubious silence with a correction. A title, profession, book, publisher or paid subscription by itself may be insufficient. Look for personal, professional, institutional, political and financial ties on every clip, including any you previously reviewed for money alone. For example, if someone recommends a spouse’s company, verify the marriage and the spouse’s role. A payment is unnecessary. Leave motives out. A silence label means no relevant connection has been established.
 
 Export after each session. For validation add `--decisions /path/to/decisions.json` to the same review command with **both** data options. The smaller review commands are for development only. Scripts are versioned. Raw subtitle caches, the generated HTML and decisions are private. Keep the original generated page and export together in case live sources change. Regenerating the page after a correction requires new approval for each changed record. The expanded runner reads these same records and checks the full decisions export.
 

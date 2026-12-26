@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://www.instagram.com https://www.tiktok.com; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Reframe · Clip review</title>
 <style>
 *{box-sizing:border-box}select{max-width:100%}body{margin:auto;max-width:940px;padding:24px;background:#f6f6f0;color:#172d2c;font:16px/1.55 system-ui}
@@ -12,15 +12,56 @@ button,select,label,textarea{font:inherit;border:1px solid #bfd1ca;border-radius
 button:hover,label:hover,button[aria-pressed=true]{background:#e2f3ec;border-color:#10715a}
 .primary{background:#14634f;color:white}.primary:hover{background:#074632}button:disabled{opacity:.45;cursor:default}
 textarea{width:100%;cursor:text}a{color:#07604e}summary{cursor:pointer}#status{color:#974523}p{white-space:pre-wrap;margin:10px 0}
+main{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);gap:22px;align-items:start;margin:16px 0}
+aside{min-width:0}main section:first-child{margin-top:0}
+#player{background:#10221f;border-radius:15px;overflow:hidden}
+#player>*{display:block;width:100%;border:0;height:clamp(410px,68vh,640px)}
+#player video{object-fit:contain;background:#101413}
+#mediaActions{justify-content:space-between;margin:9px 0;gap:6px;font-size:14px}
+#mediaActions button,#mediaActions label{font-size:14px;padding:6px 10px}
+#mediaNotice{display:block;line-height:1.4}
+#mediaNotice:empty{display:none}
+#words{margin-top:14px;overflow-wrap:anywhere}
+#words summary{font-weight:600}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#choices button{line-height:1.25;min-height:48px}
+#choices button[aria-pressed=true]{opacity:1}
+#creator{margin:4px 0}
+#guide{margin-top:16px;font-size:15px}
+#guide summary{color:#07604e}
+main.text-mode{display:block}
+.text-mode #words{padding:16px;background:white;border:1px solid #d4ded9;border-radius:14px}
+@media(min-width:761px) and (min-height:760px){main:not(.text-mode) aside:not(:has(details[open])){position:sticky;top:12px}}
+@media(max-width:760px){body{padding:12px}header,nav{gap:6px}h1{font-size:19px;margin:6px 0}nav select{order:-1;width:100%}nav button,header button,header label{padding:6px 8px;font-size:14px}main{display:block;margin-top:10px}aside{max-width:390px;margin:0 auto 12px}section{padding:15px}#player>*{height:clamp(380px,57svh,610px)}#player.instagram>*{height:clamp(490px,75svh,650px)}.text-mode aside{max-width:none}progress{margin:7px 0}}
 </style>
 <header><h1>Reframe / Clip review</h1><div class="row"><label>Import<input id="file" type="file" accept=".json" hidden></label><button id="save">Export decisions</button></div></header>
 <small id="count"></small><progress id="progress"></progress>
 <nav><button id="back">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next">Next →</button><button id="pending">Next pending</button><button id="flagged">Next flagged</button></nav>
 <div role="status" id="status"></div>
-<section><small id="batch"></small><div class="row"><h2 id="creator"></h2><a id="clip" rel="noreferrer" target="_blank">Open original ↗</a></div>
-<p id="caption"></p><details open><summary>Transcript</summary><p id="transcript"></p></details>
-<h2>What should Reframe do?</h2><small>Skip if there’s no claim to investigate. Show a badge when a documented relationship matters to the claim. Consider partners, family, professional networks, institutions, politics and financial interests. No payment is required. Choose silent if research finds no supported, relevant link. Choose unsure if you need more evidence.</small>
-<div class="row" id="choices" style="margin-top:12px"></div></section>
+<main>
+<aside>
+<div id="player"></div>
+<div id="mediaActions" class="row">
+<button id="toggleMedia">Text only</button>
+<button id="retry">Reload player</button>
+<a id="clip" rel="noreferrer" target="_blank">Open original ↗</a>
+</div>
+<small id="mediaNotice" role="status"></small>
+<details id="words"><summary>Caption and transcript</summary>
+<p id="caption"></p><p id="transcript"></p></details>
+<details id="help"><summary>Video unavailable?</summary>
+<p>Some posts require sign-in or block embedding. Try reloading, use the transcript, or play a copy of this clip from your device.</p>
+<label>Choose local video<input id="localFile" type="file" accept="video/*" hidden></label>
+<p><small>Local videos stay on this device. Online players contact the platform for the selected post. Text only turns them off.</small></p></details>
+</aside>
+<div>
+<section><small id="batch"></small><h2 id="creator"></h2>
+<h2>What should Reframe do?</h2>
+<div id="choices"></div>
+<details id="guide"><summary>How to decide</summary>
+<p>Skip if there’s no claim to investigate. Show a badge when a documented relationship matters to the claim. Consider partners, family, professional networks, institutions, politics and financial interests. No payment is required.</p>
+<p>Choose silent if research finds no supported, relevant link. Choose unsure if you need more evidence.</p></details>
+</section>
 <section id="answer" hidden><small>PROVISIONAL LABEL</small><h2 id="action"></h2>
 <p id="claim"></p><p id="tie"></p><p id="reason"></p><div id="sources"></div>
 <details id="packet" hidden><summary>Read the saved evidence</summary>
@@ -29,6 +70,7 @@ textarea{width:100%;cursor:text}a{color:#07604e}summary{cursor:pointer}#status{c
 <p>Check the speaker, relationship and role at the time of the claim. For a spouse, verify both the marriage and the spouse’s connection to the subject. Avoid guessing why someone spoke. Flag anything uncertain or incorrect.</p>
 <textarea id="note" aria-label="Correction or concern" placeholder="What should change?"></textarea>
 <div class="row"><button class="primary" id="approve">Approve label</button><button id="flag">Flag for correction</button><button id="undo">Clear decision</button><strong id="state"></strong></div></section>
+</div></main>
 <small>Saved in this browser when available. Export before closing or switching devices. Exports include your notes, so keep private clip text out of them.</small>
 <script>
 const rows=/*DATA*/;
@@ -60,6 +102,64 @@ function goNext(matches=pending){
  }
  draw()
 }
+let mediaId=null, localUrl=null, textOnly=false;
+try{textOnly=localStorage.getItem(key+'-text')==='yes'}catch{}
+function clearPlayer(){
+ const video=el('player').querySelector('video');
+ if(video)video.pause();
+ el('player').replaceChildren();
+ if(localUrl)URL.revokeObjectURL(localUrl);
+ localUrl=null;
+ el('mediaNotice').textContent='';
+}
+function showMedia(r,force=false){
+ // A reveal, flag or import can redraw the same clip. Keep its playback position.
+ if(!force && mediaId===r.id)return;
+ mediaId=r.id;
+ clearPlayer();
+ el('help').open=false;
+ el('localFile').value='';
+ el('player').className=r.clip.platform;
+ const showText=textOnly||!r.player_url;
+ document.querySelector('main').classList.toggle('text-mode',showText);
+ el('words').open=showText;
+ el('toggleMedia').textContent=showText?'Show video':'Text only';
+ el('toggleMedia').disabled=!r.player_url;
+ el('retry').textContent='Reload player';
+ el('retry').hidden=showText;
+ if(showText)return;
+ const frame=document.createElement('iframe');
+ frame.title=(r.clip.platform==='instagram'?'Instagram Reel':'TikTok video')+' by @'+r.clip.platform_handle;
+ frame.referrerPolicy='no-referrer';
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+ frame.allow='fullscreen; picture-in-picture';
+ frame.allowFullscreen=true;
+ frame.src=r.player_url;
+ el('player').append(frame);
+}
+el('toggleMedia').onclick=()=>{
+ textOnly=localUrl?true:!textOnly;
+ try{localStorage.setItem(key+'-text',textOnly?'yes':'no')}catch{}
+ showMedia(rows[i],true)
+};
+el('retry').onclick=()=>showMedia(rows[i],true);
+el('localFile').onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ clearPlayer();
+ document.querySelector('main').classList.remove('text-mode');
+ el('words').open=false;el('help').open=false;
+ el('toggleMedia').textContent='Text only';
+ el('retry').textContent='Online player';
+ el('retry').hidden=textOnly||!rows[i].player_url;
+ const video=document.createElement('video');
+ video.controls=true;video.playsInline=true;
+ localUrl=URL.createObjectURL(file);
+ video.src=localUrl;
+ video.onerror=()=>{if(video.isConnected)el('mediaNotice').textContent='Cannot play this file. Try another video or read the transcript.'};
+ el('mediaNotice').textContent='Local copy · Check that this is the right post.';
+ el('player').append(video);
+};
 function draw(){
  const r=rows[i], c=r.clip,g=r.ground_truth,d=decisions[r.id];
  const approved=rows.filter(x=>decisions[x.id]?.decision==='approve').length;
@@ -71,7 +171,10 @@ function draw(){
  el('batch').textContent=(r.added?'New proposal':'Original set')+' · '+c.platform+' · '+c.upload_date+' · '+Math.round(c.duration_s)+' s';
  el('flagged').disabled=rows.length===approved+todo;
  el('creator').textContent=c.raw_display_name+' · @'+c.platform_handle;
- el('clip').href=c.post_url;
+ el('clip').hidden=!r.player_url;
+ if(r.player_url)el('clip').href=c.post_url;
+ else el('clip').removeAttribute('href');
+ showMedia(r);
  for(const name of ['caption','transcript'])el(name).textContent=c[name];
  el('choices').replaceChildren();
  for(const [k,v] of Object.entries(labels)){
