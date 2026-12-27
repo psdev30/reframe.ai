@@ -702,6 +702,8 @@ All on Groq free models, because this cloud session could not call Gemini the wa
 
 Fixes: robot checks that answer 203 or 402 (PubMed, USA Today) no longer count as dead links. Web sources no longer show this year as their date (a 2018 study was labelled 2026; ties had the same fault). Neither kind of note shows the checker's own reasoning under a source any more.
 
+**Ties were not repeatable.** Seven checks of one Hyman Reel (about gluten and thyroid disease) on Groq free models, with slightly different claim wording each time: a tie was confirmed twice, came back empty at least twice, and the rest failed or gave no reason. The app never showed both halves in one fully live run; the demo clip joins two separate real answers. The smaller Groq model also missed a claim note the larger one had found.
+
 **Known problems.** On Groq alone, one Reel can use most of a minute's free tokens, so quick back-to-back Reels fail or show only one half. The ties checker approved a sentence saying Function Health sells supplements; it sells lab tests.
 
 ### D61. Keep the old Stage 1 wording (PRA-71)
