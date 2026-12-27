@@ -36,7 +36,7 @@ Viewers scroll Instagram Reels passively. Almost nobody will notice a creator-ti
 - **No video-frame or screenshot verification** (deepfakes, edited clips, recycled footage). Avoiding `takeScreenshot()` preserves Android Play Store guardrails documented in `docs/context.md` (Subthread #2). v1 checks **spoken and caption claims** only.
 - **No third "synthesizer" LLM** blending creator ties and Claim Context into a single prose paragraph.
 - **No SSE/WebSocket streaming in v1.** Keep the single `POST /v1/investigate` HTTP JSON response; the JSON contract stays structured so progressive streaming can be added later without changing the payload shape.
-- **No automatic Claim Context on disclosed ads** (`ig_ad` or `in_post_disclosure`) unless the user manually taps — keep Stage 0 silence rules unchanged *(agent call)*.
+- **No Claim Context on disclosed ads** (`ig_ad` or `in_post_disclosure`) in v1 — keep Stage 0 and Stage 1 untouched. Disclosed ads stay silent automatically, and manual taps on disclosed ads (or Reels where Stage 1 found no claim) remain Ties-only because `Stage0Rules.java` emits `domain="none"` without a claim summary *(agent call)*.
 - **No inert `Helpful? Yes / No` rating buttons** in the shipped Android/Mac apps until a backend store/cache exists to consume those votes *(agent call)*.
 
 ### Anti-Goals
@@ -52,10 +52,10 @@ Viewers scroll Instagram Reels passively. Almost nobody will notice a creator-ti
 
 - **Privacy boundary (`AGENTS.md`, `D7`):** Raw Instagram captions and transcribed speech stay strictly on-device and unlogged. `mvp/server/app.py` keeps rejecting `cc_chunks`, `raw_cc`, `transcript`, and `caption_line_1` with HTTP 400.
 - **Stage 1 handoff (`PRA-68` alignment):** Checking a claim needs the **testable assertion**, not just a broad 2–3 word topic. PR #20 (`overnight/pra-58-68-polish`, `PRA-68`) adds optional `transcript_summary: str | None = Field(default=None, max_length=600)` (up to 60 words paraphrased on-device, stripped of 5-word transcript copies) and sharpens `claim_query` to the specific claim.
-  - The Claim Context track reads `claim_query`, `transcript_summary` (when present), `domain`, and `mentioned_entities`.
+  - The Claim Context track reads `claim_query`, `transcript_summary` (when present), `domain`, and `mentioned_entities`, plus `handle` and `display_name` strictly to resolve first-person references (*"our study"*, *"I passed…"*) and recognize obvious satire/parody accounts (such as `@theonion`) with an explicit anti-bias prompt rule *(agent call)*.
   - If Phase 1 starts before PR #20 merges to `main`, add the identical backward-compatible optional `transcript_summary` field to `Stage1TriageOutput` in [`spikes/claim-first-pipeline/schemas.py`](../../../spikes/claim-first-pipeline/schemas.py).
   - If an older client omits `transcript_summary`, fall back to `claim_query`; if that string is too vague to check a specific claim, the Researcher returns `not_enough_evidence` or `no_note_needed` and stays silent.
-- **Manual tap with no claim:** When `trigger_reason == "manual_tap"` and there is no claim/speech (`domain == "none"` and no `transcript_summary`), skip Claim Context (0 extra LLM calls) and run only the Ties track to answer *"who is this creator?"* *(agent call)*. When a claim or speech summary *is* present on manual tap, run both tracks.
+- **Manual tap with no claim:** On non-ad Reels where Gemma detects a claim during a manual tap (`trigger_reason == "claim_detected"`), both tracks run. When `Stage0Rules` or Gemma emits `domain == "none"` with no `transcript_summary` (disclosed ads or Reels where Stage 1 found no claim), skip Claim Context (0 extra LLM calls) and run only the Ties track to answer *"who is this creator?"* *(agent call)*.
 - **Latency budget:** Per [`docs/reel-dwell-time-research.md`](../../reel-dwell-time-research.md), cold Stage 2 holds until ~3s and targets ≤10.5s total arrival. The client HTTP timeout is 20s.
 - **No Python regex policing of model English (`D29`, `AGENTS.md`):** Fixed code rules remain strictly for Stage 0, privacy enforcement, HTTPS/SSRF safety, and fail-closed schema parsing.
 - **Model selection & failover (`D30`, `D32`):** Support independent provider/model selection and live failover across `gemini`, `groq`, and `openrouter` for both the Claim Context Researcher and Claim Context Verifier, with fallback disabled during offline/eval comparisons.
@@ -88,6 +88,7 @@ From inspecting [`twitter/communitynotes`](https://github.com/twitter/communityn
 
 Runs a lean tool-calling loop (reusing or mirroring `research.run_research`, max 3 searches, max 8 turns):
 
+- **Inputs:** `claim_query`, `transcript_summary` (if present), `domain`, `mentioned_entities`, plus `handle` and `display_name` strictly to resolve first-person references (*"our study"*, *"I passed…"*) and recognize obvious satire/parody accounts (such as `@theonion`) *(agent call)*. Include an explicit anti-bias prompt rule: *"Evaluate the factual claim strictly on primary evidence; never dismiss, weaken, or accept a claim based on who posted it."*
 - **Tools:** `web_search` (Exa) and `submit_claim_context`. **No `lookup_registry` tool** *(agent call)* — `senate_lda`, `openfec`, `cms_open_payments`, `fara`, and `wikidata` answer who-is-behind-the-creator questions, whereas clinical guidelines, official statistics, and primary studies live on the open web.
 - **Explicit 3-way decision:**
   - `write_note`: A concrete, checkable factual claim in the Reel has authoritative primary evidence that **materially changes what a viewer takes away**.
@@ -104,7 +105,7 @@ Runs a lean tool-calling loop (reusing or mirroring `research.run_research`, max
 
 - **Leave the existing Ties verifier ([`spikes/claim-first-pipeline/verifier.py`](../../../spikes/claim-first-pipeline/verifier.py)) untouched** so Ties accuracy-only invariants (including `test_verifier_prompt_omits_topic_and_researcher_quote`) never regress.
 - Reuse `verifier.fetch_url` (SSRF-safe HTTPS-only, max 2 fetches, chrome stripped, `Ctrl+F` `find` + IDF auto-focus, Exa fallback only on bot-block/5xx/timeout/non-text/PDF, **never** `404`/`410`) and provider failover logic.
-- **Inputs:** `claim_query`, `transcript_summary` (if present), draft `badge`, draft `takeaway`, and `cited_urls`. Still **never** pass Researcher quotes — the Verifier must judge against the page text it actually loaded. Passing the Reel's claim summary is required here (unlike Ties) because checking **materiality** requires comparing the note against what the Reel claimed.
+- **Inputs:** `handle`, `display_name` (with the same anti-bias rule as §5.2: strictly for first-person references and obvious satire/parody detection) *(agent call)*, `claim_query`, `transcript_summary` (if present), draft `badge`, draft `takeaway`, and `cited_urls`. Still **never** pass Researcher quotes — the Verifier must judge against the page text it actually loaded. Passing the Reel's claim summary is required here (unlike Ties) because checking **materiality** requires comparing the note against what the Reel claimed.
 - **Approve only when all three hold:**
   1. **Source proof:** At least one credible cited source loaded and proves every factual detail, number, date, and attribution in both `badge` and `takeaway` (no extra unproven claims).
   2. **Materiality ("changes the takeaway"):** Modeled on X's `cn_rejector_1` prompt — reject accurate-but-trivial nitpicks, notes attached to jokes/opinions/predictions, or notes that simply echo or agree with the speaker.
@@ -173,7 +174,7 @@ Runs a lean tool-calling loop (reusing or mirroring `research.run_research`, max
 - **Docs update (during implementation):** Add concise Claim Context wording principles to `docs/wording-rules.md` and record the `D1` expansion/revision in `docs/design-log.md`.
 - **Phase 1 — Offline tests:**
   - `spikes/claim-first-pipeline/tests/test_claim_context.py`: 3-way decisions, missing/incomplete draft bail-out, materiality prompt invariants (no Researcher quote passed, Reel claim + summary passed), `404`/`410` rejection, SSRF block, Exa fallback only on bot-block/5xx/timeout/PDF.
-  - `mvp/server/tests/test_server.py`: 4 merge outcomes, partial error/timeout preserves sibling finding, both-errored triggers failed-lookup semantics on manual tap, privacy rejection of forbidden keys, backward compatibility with old clients omitting `transcript_summary`.
+  - `mvp/server/tests/test_server.py`: 4 merge outcomes, partial error/timeout preserves sibling finding, any attempted track error (including Verifier `status == "error"`) with no finding triggers failed-lookup semantics on manual tap, privacy rejection of forbidden keys, backward compatibility with old clients omitting `transcript_summary`.
 - **Phase 1 — Small labeled evaluation (15–20 cases, zero-spend or owner-approved):**
   - Mix of: (a) clearly false/unsupported factual claims, (b) pedantic nitpicks (*"48% vs 50%"* — must stay silent), (c) opinions/predictions/jokes (must stay silent), (d) broadly accurate claims (must stay silent), and (e) creator-tie + misleading-claim pairs.
   - Measure: unsupported verifier approvals (target `0`), false-positive rate on nitpicks/opinions, recall on clear misinformation, and p50/p95 wall-clock latency.
@@ -186,7 +187,7 @@ Runs a lean tool-calling loop (reusing or mirroring `research.run_research`, max
 ## 6. Agent Calls (Check These While Reviewing)
 
 All items below were filled in sensibly and can be changed anytime:
-1. Keep disclosed ads (`ig_ad` / `in_post_disclosure`) silent for Claim Context unless manually tapped.
+1. Leave Stage 0 and Stage 1 untouched in v1: disclosed ads (`ig_ad` / `in_post_disclosure`) stay silent automatically, and manual taps on disclosed ads or Reels where Stage 1 found no claim remain Ties-only.
 2. Skip no-op `Helpful? Yes / No` rating buttons in the apps until a backend store/cache exists.
 3. Skip Claim Context on manual taps when there is no claim/speech (`domain == "none"` and no `transcript_summary`).
 4. Give Claim Context Researcher `web_search` only (no `lookup_registry` tool).
@@ -195,6 +196,8 @@ All items below were filled in sensibly and can be changed anytime:
 7. Lead the collapsed combined pill with `ⓘ <claim badge>` + compact `+Tie` chip (matching the fact-check-first card lean; easy to swap to Tie + `+Context`).
 8. Raise Android `CARD_MAX_HEIGHT_FRACTION` from `0.58f` to `0.68f` when both sections appear.
 9. Log Claim Context findings in Mac `--log` results (without raw speech/captions) and add mock fixtures for offline UI testing.
+10. Pass `handle` and `display_name` to Claim Context strictly to resolve first-person references and recognize obvious satire/parody accounts, paired with an explicit anti-bias prompt rule.
+11. On a manual tap with no verified finding, treat *any* attempted track error (including Verifier `status == "error"`) as *"The lookup did not finish…"* per `W7`.
 
 ---
 
