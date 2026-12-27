@@ -700,7 +700,7 @@ All on Groq free models, because this cloud session could not call Gemini the wa
 | After fixes, 8 of those cases rerun | 6 of 6 shown, 0 of 2 false alarms. Median 2.6 s, slowest 4.2 s | Reran the cases the fixes were written for, so expect worse on new ones. The other 10 were not rerun |
 | Real public Reels in the Mac app | See `PRA-70` for the Reels and notes | A handful, picked by hand, not a score |
 
-Fixes: robot checks that answer 203 or 402 (PubMed, USA Today) no longer count as dead links. Web sources no longer show this year as their date (a 2018 study was labelled 2026; ties had the same fault). Claim notes no longer show the checker's own reasoning as if it came from the source.
+Fixes: robot checks that answer 203 or 402 (PubMed, USA Today) no longer count as dead links. Web sources no longer show this year as their date (a 2018 study was labelled 2026; ties had the same fault). Neither kind of note shows the checker's own reasoning under a source any more.
 
 **Known problems.** On Groq alone, one Reel can use most of a minute's free tokens, so quick back-to-back Reels fail or show only one half. The ties checker approved a sentence saying Function Health sells supplements; it sells lab tests.
 

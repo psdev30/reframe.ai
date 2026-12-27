@@ -310,6 +310,7 @@ class OptionCTests(unittest.TestCase):
         self.assertEqual(v_shown.receipts[0].title, "TestLab About")
         self.assertEqual(v_shown.receipts[0].url, "https://example.org/about")
         self.assertEqual(v_shown.receipts[0].date, "")  # Unknown, so never this year's date.
+        self.assertEqual(v_shown.receipts[0].detail, "")  # The checker's reasoning isn't for readers.
         self.assertEqual(v_shown.validation_errors, [])
 
         rejected_out = {"outcome": "rejected", "shown": False, "identity_resolved": True, "timing_ms": {"total_ms": 80.0}}

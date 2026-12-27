@@ -673,14 +673,13 @@ def run_stage2_verdict(
         )
 
     titles = result.get("titles") or {}
-    detail = str(result.get("verification_reason") or "").strip()
     receipts = [
         Receipt(
             title=str(titles.get(url) or "").strip() or (urlsplit(url).hostname or "Source"),
             source_type="web",
             url=url,
             date="",  # Not known. Never pass off today's year as the page's.
-            detail=detail,
+            detail="",  # The checker's reasoning is written for us, not for readers.
         )
         for url in (result.get("verified_urls") or [])
     ]
