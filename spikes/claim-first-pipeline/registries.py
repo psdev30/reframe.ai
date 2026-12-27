@@ -15,12 +15,12 @@ import json
 import os
 import re
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+import httpx2
 
 USER_AGENT = "ReframeSpike/0.1 (contact@reframe.ai)"
 CACHE_DIR = Path(__file__).resolve().parent / ".cache"
@@ -58,29 +58,18 @@ _ORG_STOP_WORDS = {
 }
 
 
+def _http_json(method: str, url: str, timeout: float, body: dict[str, Any] | None = None) -> Any:
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    response = httpx2.request(method, url, json=body, headers=headers, timeout=timeout, follow_redirects=True)
+    return response.raise_for_status().json()
+
+
 def _http_get_json(url: str, timeout: float = SOURCE_TIMEOUT_SEC) -> Any:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    return _http_json("GET", url, timeout)
 
 
 def _http_post_json(url: str, body: dict[str, Any], timeout: float = SOURCE_TIMEOUT_SEC) -> Any:
-    data = json.dumps(body).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    return _http_json("POST", url, timeout, body)
 
 
 def _normalize_org_name(name: str) -> str:
@@ -645,11 +634,12 @@ def fetch_openfec(
                 + urllib.parse.urlencode({"contributor_name": verified_full_name or ""}),
             },
         }
-    except urllib.error.HTTPError as exc:
-        status = "rate_limited" if exc.code == 429 else "error"
+    except httpx2.HTTPStatusError as exc:
+        code = exc.response.status_code
+        status = "rate_limited" if code == 429 else "error"
         return {
             "status": status,
-            "error": f"HTTP {exc.code}",
+            "error": f"HTTP {code}",
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             "data": None,
         }

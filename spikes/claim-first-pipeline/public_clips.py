@@ -2,41 +2,20 @@
 import argparse
 import hashlib
 import json
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+
+import httpx2
+from bs4 import BeautifulSoup
 
 from real_clips_dataset import DATASETS_DIR
 
 
-class VideoHTML(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.inside = False
-        self.data = ""
-
-    def handle_starttag(self, tag, attrs):
-        self.inside = tag == "script" and dict(attrs).get("id") == "__UNIVERSAL_DATA_FOR_REHYDRATION__"
-
-    def handle_endtag(self, tag):
-        self.inside = False
-
-    def handle_data(self, data):
-        if self.inside:
-            self.data += data
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
 def download(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.build_opener(NoRedirect()).open(request, timeout=15) as response:
-        return response.read(5_000_000).decode()
+    response = httpx2.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+    response.raise_for_status()  # Redirects count as errors too.
+    return response.content[:5_000_000].decode()
 
 
 def reference(row):
@@ -51,9 +30,8 @@ def recover(ref, read=download):
     if (url != ref["url"] or not vid.isdecimal() or not handle
             or not all(c.isalnum() or c in "._" for c in handle)):
         raise ValueError("Invalid post reference")
-    parser = VideoHTML()
-    parser.feed(read(url))
-    item = json.loads(parser.data)["__DEFAULT_SCOPE__"]["webapp.video-detail"]["itemInfo"]["itemStruct"]
+    data = BeautifulSoup(read(url), "html.parser").find("script", id="__UNIVERSAL_DATA_FOR_REHYDRATION__")
+    item = json.loads(data.string if data else "")["__DEFAULT_SCOPE__"]["webapp.video-detail"]["itemInfo"]["itemStruct"]
     if (item["id"] != vid or item["author"]["uniqueId"] != handle
             or item["isAd"] or item.get("IsAigc")):
         raise ValueError("Unexpected post or ad")
@@ -122,7 +100,7 @@ def main():
             with path.open("x") as stream:
                 json.dump(row, stream)
             return True
-        except (KeyError, ValueError, TypeError, OSError, IndexError):
+        except (KeyError, ValueError, TypeError, OSError, IndexError, httpx2.HTTPError):
             return False
 
     with ThreadPoolExecutor(4) as pool:

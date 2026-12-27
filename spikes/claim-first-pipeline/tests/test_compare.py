@@ -5,7 +5,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx2
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fake_http import answering, no_network
 import option_c
 import compare_verifiers as cv
 
@@ -58,23 +61,8 @@ class ComparisonTests(unittest.TestCase):
         self.assertIsNone(report["cost"])
         self.assertIsNone(report["completion_tokens"])
 
-    @patch("llm.time.sleep")
-    @patch("llm.urllib.request.urlopen")
-    def test_retry_usage(self, urlopen, sleep):
-        from io import BytesIO
-        from urllib.error import HTTPError
-        from unittest.mock import MagicMock
-        import llm
-
-        response = MagicMock()
-        response.__enter__.return_value.read.return_value = b'{"usage":{"cost":0.02}}'
-        urlopen.side_effect = [HTTPError("https://example.test", 503, "", {}, BytesIO(b"{}")), response]
-        usage = []
-        llm.post_json_with_retry("https://example.test", {}, {}, usage=usage)
-        self.assertEqual(usage, [{}, {"cost": .02}])
-
-    @patch("llm.urllib.request.urlopen", side_effect=AssertionError)
-    def test_saved_run(self, network):
+    @no_network()
+    def test_saved_run(self):
         saved = {case["url"]: {"ms": 20, "turns": [
             {"message": {"content": '{"supported":false}'}, "usage": {"cost": .001}}
         ]} for case in cv.CASES}
@@ -85,17 +73,20 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(report["median_ms"], 20)
         self.assertIsNone(report["cost"])
         self.assertAlmostEqual(report["reported_cost"], .019)
-        network.assert_not_called()
 
     @patch.dict("os.environ", {"OPENROUTER_API_KEY": "fixture"}, clear=True)
-    @patch("llm.urllib.request.urlopen")
-    def test_comparison_routing(self, send):
-        from io import BytesIO
-        send.side_effect = [BytesIO(b'{"choices":[{"message":{}}]}') for _ in cv.CASES]
-        report = cv.compare("@glm", live=True)
+    def test_comparison_routing(self):
+        sent = []
+
+        def server(request):
+            sent.append(json.loads(request.content))
+            return httpx2.Response(200, json={"choices": [{"message": {}}]})
+
+        with answering(server):
+            report = cv.compare("@glm", live=True)
         self.assertEqual(report["invalid"], len(cv.CASES))
-        for call in send.call_args_list:
-            payload = json.loads(call.args[0].data)
+        self.assertEqual(len(sent), len(cv.CASES))
+        for payload in sent:
             self.assertFalse(payload["provider"]["allow_fallbacks"])
             self.assertEqual(payload["model"], "z-ai/glm-5.3-flash")
 

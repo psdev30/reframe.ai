@@ -731,3 +731,27 @@ D61 kept the old wording because it passed made-up examples. Real clips were mes
 | Older cases | 31 of 32, 3 of 25 false alarms | 31 of 32, 3 of 25 false alarms |
 
 **Cost.** About 16% more lookups on dev clips (94 to 109). Some of the 12 extra "Skip" clips have a real fact in them; others are satire, opinions or sports talk. An extra lookup costs time and allowance, but only shows something if the lookup finds a sourced note, so a miss was judged worse. **Limits:** the drafted labels are unconfirmed, and the wording was written after reading these same dev clips, so the gain on new clips is probably smaller. Disclosed posts are not counted here.
+
+### D64. Use libraries instead of hand-written web code (PRA-77)
+
+Model calls, searches and page fetches were written by hand on Python's `urllib`. That dates from the first spike, and no reason for keeping it was ever recorded. It came up while comparing Datadog and New Relic, whose automatic AI tracing works with the OpenAI SDK but not with raw requests. The owner's rule: if a tool already does the job, use it.
+
+| Job | Now | Why this one |
+|---|---|---|
+| Gemini, Groq, OpenRouter | OpenAI SDK | All three accept OpenAI's format, so one SDK covers them |
+| Web search | Exa's SDK (`exa-py`) | Exa's own |
+| Registries, service checks, dev scripts | `httpx2` | The OpenAI SDK already installs it |
+| Keeping links off private addresses | `safehttpx` | It connects to the address it checked. Our version looked the name up twice, so a hostile site could have changed its answer in between |
+| Page to text | BeautifulSoup | Same text as our parser on 21 of 21 real evidence pages |
+
+**Considered for pages and rejected**
+- **Trafilatura**, which extracts the main article: it lost 0 to 100% of the words on those pages, and everything on an SEC filing. Those are the facts we verify.
+- **Exa's page tool:** it worked, but costs $1 per 1,000 pages from the same $10 monthly credit as searches. Fetching pages ourselves is free.
+
+**Same behavior, checked.** The old and new code ran side by side on 302 pretend cases: requests, waits, answers and failures. Every request to Gemini, Groq, OpenRouter and Exa was the same. The check caught two accidental changes, now fixed: links ending in `.local` or `.internal` were no longer refused by name, and a link with a stray space was refused. What still differs: an empty answer from a model now tries the backup instead of ending the lookup, and a redirect loop or a redirect to a local file still fails but is logged differently.
+
+**What we still write ourselves:** when to wait or repeat a model call (a live lookup never waits), HTTPS only, cutting a page at 512 KB, never using a search passage for a dead link, and choosing which parts of a long page the verifier sees.
+
+**Cost of the choice:** five new packages to install and keep updated, and Python 3.10 or newer. Behind a web proxy, the proxy picks the address, so that protection is weaker there.
+
+**Tested:** 200 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.

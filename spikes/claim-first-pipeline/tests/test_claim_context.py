@@ -2,22 +2,23 @@
 
 from __future__ import annotations
 
-import io
 import json
 import sys
 import threading
 import time
 import unittest
-import urllib.error
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
+import httpx2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import claim_context  # noqa: E402
 import combined  # noqa: E402
 import llm  # noqa: E402
 import verifier  # noqa: E402
+from fake_http import answering  # noqa: E402
 from schemas import ClaimContext, Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
 from verifier import VerificationResult  # noqa: E402
 
@@ -182,15 +183,9 @@ class ClaimVerifierTests(unittest.TestCase):
         # PubMed answers robots with a 203 page, and some newspapers with a 402.
         page = "https://pubmed.ncbi.nlm.nih.gov/1/"
         for status in (203, 402):
-            opener = MagicMock()
-            if status == 203:
-                response = MagicMock(status=203, headers={"Content-Type": "text/html"})
-                response.read.return_value = b"<p>Checking your browser</p>"
-                opener.open.return_value.__enter__.return_value = response
-            else:
-                opener.open.side_effect = urllib.error.HTTPError(page, 402, "", {}, io.BytesIO(b""))
-            result = verifier.fetch_url(page, cached_pages={page: "No increase in risk."}, opener=opener,
-                                        resolve_host=lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+            reply = httpx2.Response(status, html="<p>Checking your browser</p>")
+            with answering(reply), patch.object(verifier.socket, "getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 443))]):
+                result = verifier.fetch_url(page, cached_pages={page: "No increase in risk."})
             self.assertTrue(result["ok"], status)
             self.assertIn("No increase in risk.", result["text"])
 

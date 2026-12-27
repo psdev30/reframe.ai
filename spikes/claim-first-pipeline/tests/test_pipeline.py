@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-import io
-import json
 import os
 import sys
 import unittest
-import urllib.error
 from pathlib import Path
 from unittest.mock import patch
+
+import httpx2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import llm  # noqa: E402
+from fake_http import answering  # noqa: E402
 from registries import (  # noqa: E402
     can_query_openfec,
     fetch_senate_lda,
@@ -43,7 +43,7 @@ class TestSharedHelpers(unittest.TestCase):
             self.assertTrue(is_banned_domain(url), f"Expected banned: {url}")
         self.assertFalse(is_banned_domain("https://www.reuters.com/world/"))
 
-    def test_exa_search_uses_bearer_auth_and_filters_banned_domains(self) -> None:
+    def test_exa_search_sends_our_settings_and_filters_banned_domains(self) -> None:
         import web_search
 
         fake_raw = {
@@ -54,14 +54,32 @@ class TestSharedHelpers(unittest.TestCase):
         }
         with (
             patch.dict(os.environ, {"EXA_API_KEY": "exa-test-key"}, clear=True),
-            patch.object(llm, "post_json_with_retry", return_value=fake_raw) as post,
+            patch.object(web_search.Exa, "request", autospec=True, return_value=fake_raw) as post,
         ):
             results = web_search.search("example query")
-        self.assertEqual(post.call_args.kwargs["headers"], {"Authorization": "Bearer exa-test-key"})
+        client, path, sent = post.call_args.args[:3]
+        self.assertEqual((client.headers["x-api-key"], path), ("exa-test-key", "/search"))
+        self.assertEqual(sent, {
+            "query": "example query", "type": "lite", "numResults": 5,
+            "excludeDomains": sorted(web_search.BANNED_DOMAINS),
+            "contents": {"highlights": {"maxCharacters": 1200}},
+        })
+        self.assertEqual(post.call_args.kwargs["timeout"], 8.0)
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["url"], "https://www.reuters.com/article")
         self.assertIn("Fact one.", results[0]["text"])
         self.assertIn("Fact two.", results[0]["text"])
+
+    def test_any_exa_failure_is_a_search_error(self) -> None:
+        import web_search
+
+        for failure in (ValueError("429"), OSError("down"), KeyError("results")):
+            with (
+                patch.dict(os.environ, {"EXA_API_KEY": "k"}, clear=True),
+                patch.object(web_search.Exa, "request", side_effect=failure),
+                self.assertRaises(web_search.SearchError),
+            ):
+                web_search.search("example query")
 
 
 class TestRegistryDisambiguation(unittest.TestCase):
@@ -183,89 +201,10 @@ class TestSenateLdaRegistries(unittest.TestCase):
         self.assertIsNone(resolve_lda_full_name("AMA", ambiguous))
 
 
-class TestQuota(unittest.TestCase):
-    def test_live_lookup_does_not_sit_out_a_rate_limit(self) -> None:
-        def limited(req, timeout):
-            raise urllib.error.HTTPError(req.full_url, 429, "limit", {"Retry-After": "7"}, io.BytesIO(b"{}"))
-
-        with patch.object(llm.urllib.request, "urlopen", limited), patch.object(llm.time, "sleep") as sleep:
-            with self.assertRaises(llm.QuotaError):
-                llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
-            sleep.assert_not_called()
-
-    def post(self, *replies, wait_for_quota: bool = False):
-        self.sent, waiting = [], list(replies)
-
-        def server(req, timeout):
-            self.sent.append(req.data)
-            answer = waiting.pop(0)
-            if isinstance(answer, dict):
-                return io.BytesIO(json.dumps(answer).encode())
-            raise urllib.error.HTTPError(req.full_url, answer[0], "error", {}, io.BytesIO(answer[1].encode()))
-
-        with patch.object(llm.urllib.request, "urlopen", server), patch.object(llm.time, "sleep") as self.sleep:
-            return llm.post_json_with_retry("https://x.test", {"a": 1}, {}, wait_for_quota=wait_for_quota)
-
-    UNREADABLE = (
-        400,
-        json.dumps(
-            {
-                "error": {
-                    "message": "Parsing failed. The model generated output that could not be parsed.",
-                    "type": "invalid_request_error",
-                    "code": "output_parse_failed",
-                    "failed_generation": "We have a result " + "x" * 600,
-                }
-            }
-        ),
-    )
-
-    def test_unreadable_reply_is_asked_for_again_at_once(self) -> None:
-        for wait_for_quota in (False, True):
-            self.assertEqual(self.post(self.UNREADABLE, {"ok": 1}, wait_for_quota=wait_for_quota), {"ok": 1})
-            self.assertEqual(self.sent, [b'{"a": 1}'] * 2)
-            self.sleep.assert_not_called()
-
-    def test_unreadable_reply_is_asked_for_again_only_once(self) -> None:
-        for wait_for_quota in (False, True):
-            with self.assertRaisesRegex(RuntimeError, "output_parse_failed"):
-                self.post(self.UNREADABLE, self.UNREADABLE, {"ok": 1}, wait_for_quota=wait_for_quota)
-            self.assertEqual(len(self.sent), 2)
-
-    def test_rate_limit_on_the_second_try_still_counts_as_quota(self) -> None:
-        with self.assertRaises(llm.QuotaError):
-            self.post(self.UNREADABLE, (429, "{}"), {"ok": 1})
-        self.assertEqual(len(self.sent), 2)
-
-    def test_rate_limit_with_a_strange_body_still_counts_as_quota(self) -> None:
-        with self.assertRaises(llm.QuotaError):
-            self.post((429, "[" * 200_000))
-
-    def test_other_errors_are_not_asked_again(self) -> None:
-        bodies = (
-            '{"error": {"message": "See \'failed_generation\'"}}',
-            '[{"error": {"message": "bad key"}}]',
-            '{"error": "failed_generation"}',
-            "not json",
-            "",
-            "null",
-        )
-        for status, body in [(400, body) for body in bodies] + [(500, self.UNREADABLE[1])]:
-            with self.assertRaises(RuntimeError):
-                self.post((status, body), {"ok": 1})
-            self.assertEqual(len(self.sent), 1, body)
-
-    def test_used_up_credit_counts_as_quota(self) -> None:
-        def broke(req, timeout):
-            raise urllib.error.HTTPError(req.full_url, 402, "credits", {}, io.BytesIO(b"{}"))
-
-        with patch.object(llm.urllib.request, "urlopen", broke), self.assertRaises(llm.QuotaError):
-            llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
-
-
 class TestModelChoice(unittest.TestCase):
     def test_gemini_lookups_use_the_cheap_model(self) -> None:
-        with patch.object(llm, "post_json_with_retry", return_value={"choices": [{"message": {}}]}) as post:
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "k"}), \
+             patch.object(llm, "_complete", return_value={"choices": [{"message": {}}]}) as post:
             llm.chat_with_tools("gemini", None, [], [])
         self.assertEqual(post.call_args.args[1]["model"], "gemini-3.5-flash-lite")
 
@@ -276,25 +215,11 @@ class TestRefusals(unittest.TestCase):
     def answer(self, reply):
         self.asked = []
 
-        def server(req, timeout):
-            self.asked.append(req)
-            if isinstance(reply, Exception):
-                raise reply
-            if reply[0] == 200:
-                return io.BytesIO(reply[1].encode())
-            raise urllib.error.HTTPError(req.full_url, reply[0], "error", {}, io.BytesIO(reply[1].encode()))
+        def server(request):
+            self.asked.append(request)
+            return reply if isinstance(reply, Exception) else httpx2.Response(reply[0], text=reply[1])
 
-        return patch.object(llm.urllib.request, "urlopen", server)
-
-    def test_a_lookup_says_what_kind_of_refusal_it_was(self) -> None:
-        for reply, kind in (
-            (self.NETWORK, llm.NetworkRefusedError),
-            ((401, "{}"), llm.KeyRefusedError),
-            ((403, "{}"), llm.KeyRefusedError),
-            ((400, '{"error":{"message":"API key not valid."}}'), llm.KeyRefusedError),
-        ):
-            with self.answer(reply), self.assertRaises(kind):
-                llm.post_json_with_retry("https://x.test", {}, {}, wait_for_quota=False)
+        return answering(server)
 
     def test_checks_a_service_without_asking_its_model_anything(self) -> None:
         with patch.dict(llm.os.environ, {"GROQ_API_KEY": "k", "GEMINI_API_KEY": "k"}):
@@ -305,13 +230,13 @@ class TestRefusals(unittest.TestCase):
                     ((401, "{}"), "key_refused"),
                     ((429, "{}"), "reachable"),
                     ((500, "{}"), "no_answer"),
-                    (TimeoutError(), "no_answer"),
-                    (urllib.error.URLError("down"), "no_answer"),
+                    (httpx2.ReadTimeout("slow"), "no_answer"),
+                    (httpx2.ConnectError("down"), "no_answer"),
                 ):
                     with self.answer(reply):
                         self.assertEqual(llm.check_service(provider), state)
-                    self.assertEqual([req.get_method() for req in self.asked], ["GET"])
-                    self.assertIn("/models", self.asked[0].full_url)
+                    self.assertEqual([req.method for req in self.asked], ["GET"])
+                    self.assertIn("/models", str(self.asked[0].url))
 
 
 class TestStage1DualSummary(unittest.TestCase):

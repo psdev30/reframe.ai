@@ -2,10 +2,11 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import paired_eval as pe
+from fake_http import no_network
 from real_clips_dataset import load_split
 
 
@@ -24,7 +25,7 @@ class PairedTests(unittest.TestCase):
     def run_pair(self, finding, verdict):
         ask = Mock(side_effect=[tool("web_search", query="owner"), tool("submit_finding", **finding)])
         judge = Mock(side_effect=[tool("fetch_url", url=self.url), {"content":json.dumps({"supported":verdict})}])
-        with patch("llm.urllib.request.urlopen", side_effect=AssertionError):
+        with no_network():
             row = pe.pair(self.record.stage1_input, self.pages, ask, judge)
         self.assertEqual(ask.call_count, 2)
         self.assertNotIn(self.record.clip.transcript, str(ask.call_args))

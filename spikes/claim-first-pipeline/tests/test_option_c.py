@@ -268,7 +268,8 @@ class OptionCTests(unittest.TestCase):
             reply("fetch_url", {"url": url}),
             reply("submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
         ]
-        with patch.object(option_c.llm, "post_json_with_retry", side_effect=replies) as post, \
+        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "k"}), \
+             patch.object(option_c.llm, "_complete", side_effect=replies) as post, \
              patch.object(option_c.web_search, "search", return_value=[page]), \
              patch.object(option_c.verifier, "fetch_url", return_value={**page, "ok": True}):
             result = option_c.run_option_c(

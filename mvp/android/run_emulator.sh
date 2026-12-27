@@ -33,6 +33,8 @@ ADB="$ANDROID_HOME/platform-tools/adb"
 EMULATOR="$ANDROID_HOME/emulator/emulator"
 adb_emu() { "$ADB" -e "$@"; }
 
+bash "$SCRIPT_DIR/../server/check_packages.sh"
+
 # Always build: the first build downloads the model runtime, later ones reuse it.
 bash "$SCRIPT_DIR/build.sh"
 

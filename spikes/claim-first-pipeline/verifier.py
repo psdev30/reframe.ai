@@ -9,20 +9,19 @@ No Python regex rules police amounts, dates, quotes, or wording here.
 
 from __future__ import annotations
 
-import ipaddress
 import json
 import math
 import re
 import socket
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
-from html.parser import HTMLParser
 from typing import Any, Literal
-from urllib.parse import urljoin, urlsplit
+from urllib.request import getproxies, proxy_bypass
 
+import httpx2
+from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field
+from safehttpx import SecureTransport, is_public_ip
 
 import llm
 import research
@@ -36,6 +35,7 @@ MAX_FETCH_CHARS_BY_PROVIDER: dict[str, int] = {
     "openrouter": 6000,
 }
 MAX_RESPONSE_BYTES = 512_000
+MAX_REDIRECTS = 10
 DEFAULT_TIMEOUT = 5.0
 
 
@@ -66,9 +66,7 @@ _STOPWORDS: frozenset[str] = frozenset(
     }
 )
 _BLOCKED_HOST_SUFFIXES: tuple[str, ...] = (".local", ".internal")
-_CHARSET_RE = re.compile(r"charset=([A-Za-z0-9._-]+)", re.IGNORECASE)
 _SPACE_RE = re.compile(r"[ \t\r\f\v]+")
-_NEWLINE_RE = re.compile(r"\n{3,}")
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.?!])\s+")
 
@@ -151,51 +149,16 @@ class VerificationResult(BaseModel):
     provider_used: str = ""
 
 
-class _BlockedRedirectError(urllib.error.URLError):
-    """Raised when an HTTP redirect targets a non-HTTPS or non-public host."""
-
-
-class _HTMLTextExtractor(HTMLParser):
-    """Minimal stdlib HTML-to-text converter that skips scripts, styles, and SVG."""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self._skip_depth = 0
-        self._parts: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        low = tag.lower()
-        if low in _SKIP_TAGS:
-            self._skip_depth += 1
-        elif self._skip_depth == 0 and low in _BLOCK_TAGS:
-            self._parts.append("\n")
-
-    def handle_endtag(self, tag: str) -> None:
-        low = tag.lower()
-        if low in _SKIP_TAGS and self._skip_depth > 0:
-            self._skip_depth -= 1
-        elif self._skip_depth == 0 and low in _BLOCK_TAGS:
-            self._parts.append("\n")
-
-    def handle_data(self, data: str) -> None:
-        if self._skip_depth == 0 and data:
-            self._parts.append(data)
-
-    def get_text(self) -> str:
-        raw = "".join(self._parts)
-        lines = [_SPACE_RE.sub(" ", line).strip() for line in raw.splitlines()]
-        cleaned = "\n".join(line for line in lines if line)
-        return _NEWLINE_RE.sub("\n\n", cleaned).strip()
-
-
-def _strip_html(html: str, max_chars: int | None = MAX_FETCH_CHARS) -> str:
-    parser = _HTMLTextExtractor()
-    parser.feed(html)
-    parser.close()
-    text = parser.get_text()
-    if max_chars is None:
-        return text
-    return text[:max_chars].strip()
+def _html_to_text(html: str) -> str:
+    """The page's text, one block a line, without menus, scripts and other page furniture."""
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(list(_SKIP_TAGS)):
+        tag.decompose()
+    for tag in soup(list(_BLOCK_TAGS)):
+        tag.insert_before("\n")
+        tag.insert_after("\n")
+    lines = (_SPACE_RE.sub(" ", line).strip() for line in soup.get_text().splitlines())
+    return "\n".join(line for line in lines if line)
 
 
 def _split_long_line(line: str, target_chars: int = 360) -> list[str]:
@@ -420,70 +383,51 @@ def _format_page_result(
     return out
 
 
-def _validate_public_https_url(
-    url: str,
-    resolve_host: Callable[..., Any] = socket.getaddrinfo,
-) -> tuple[bool, str]:
-    """Ensure a URL uses HTTPS and resolves strictly to globally routable IPs."""
-    parts = urlsplit(str(url or "").strip())
-    if parts.scheme.lower() != "https":
-        return False, "Only https URLs are allowed."
-    host = (parts.hostname or "").strip().lower().rstrip(".")
-    if not host:
-        return False, "URL has no hostname."
-    if host == "localhost" or host.endswith(_BLOCKED_HOST_SUFFIXES):
-        return False, f"Host {host} is not allowed."
+class _BlockedAddressError(httpx2.RequestError):
+    """The link, or a page it redirects to, is not HTTPS on a public address."""
 
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        ip = None
 
-    if ip is not None:
-        if not ip.is_global:
-            return False, f"IP address {host} is not public."
-        return True, ""
+class _PublicHttpsTransport(httpx2.BaseTransport):
+    """Lets a client reach public HTTPS addresses only. The client asks again for every redirect.
 
-    try:
-        infos = resolve_host(host, None)
-    except OSError as exc:
-        return False, f"Could not resolve host: {exc}"
-    if not infos:
-        return False, "Host resolved to no addresses."
+    A model picks these links, so they must not reach private machines. safehttpx says which
+    addresses are public and connects to the one checked, so a second lookup cannot swap it.
+    Its own `get` is not used because it allows http and refuses a long page instead of cutting it.
+    """
 
-    for info in infos:
-        sockaddr = info[4]
-        raw_ip = str(sockaddr[0]).split("%", 1)[0]
+    def __init__(self) -> None:
+        self._opened: list[httpx2.HTTPTransport] = []
+
+    def handle_request(self, request: httpx2.Request) -> httpx2.Response:
+        host = request.url.host
+        if request.url.scheme != "https" or not host:
+            raise _BlockedAddressError("Only https URLs are allowed.")
+        if host.lower().rstrip(".").endswith(_BLOCKED_HOST_SUFFIXES):
+            raise _BlockedAddressError(f"Host {host} is not allowed.")
         try:
-            resolved_ip = ipaddress.ip_address(raw_ip)
-        except ValueError:
-            return False, f"Invalid resolved IP: {raw_ip}"
-        if not resolved_ip.is_global:
-            return False, f"Resolved IP {raw_ip} is not public."
-    return True, ""
+            addresses = list(dict.fromkeys(str(info[4][0]) for info in socket.getaddrinfo(host, None)))
+        except (OSError, UnicodeError) as exc:
+            raise _BlockedAddressError(f"Could not resolve host: {exc}") from exc
+        if not addresses or not all(map(is_public_ip, addresses)):
+            raise _BlockedAddressError(f"Host {host} is not public.")
 
+        proxy = None if proxy_bypass(host) else getproxies().get("https")
+        if proxy:  # The proxy makes the connection, so it cannot be tied to the address checked.
+            return self._send(httpx2.HTTPTransport(proxy=proxy), request)
+        for address in addresses[:-1]:
+            try:
+                return self._send(SecureTransport(address), request)
+            except httpx2.ConnectError:
+                continue  # Such as an IPv6 address on a network without IPv6.
+        return self._send(SecureTransport(addresses[-1]), request)
 
-class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Validate every redirect hop before following it."""
+    def _send(self, transport: httpx2.HTTPTransport, request: httpx2.Request) -> httpx2.Response:
+        self._opened.append(transport)
+        return transport.handle_request(request)
 
-    def __init__(self, resolve_host: Callable[..., Any] = socket.getaddrinfo) -> None:
-        super().__init__()
-        self._resolve_host = resolve_host
-
-    def redirect_request(
-        self,
-        req: urllib.request.Request,
-        fp: Any,
-        code: int,
-        msg: str,
-        headers: Any,
-        newurl: str,
-    ) -> urllib.request.Request | None:
-        target = urljoin(req.full_url, newurl)
-        allowed, reason = _validate_public_https_url(target, resolve_host=self._resolve_host)
-        if not allowed:
-            raise _BlockedRedirectError(f"Blocked redirect: {reason}")
-        return super().redirect_request(req, fp, code, msg, headers, target)
+    def close(self) -> None:
+        for transport in self._opened:
+            transport.close()
 
 
 def _lookup_fallback(url: str, mapping: dict[str, str] | None) -> str | None:
@@ -507,15 +451,6 @@ def _is_text_content_type(content_type: str) -> bool:
     if media_type in {"application/json", "application/xml", "application/xhtml+xml"}:
         return True
     return media_type.endswith(("+json", "+xml"))
-
-
-def _decode_bytes(body: bytes, content_type: str) -> str:
-    match = _CHARSET_RE.search(content_type)
-    charset = match.group(1) if match else "utf-8"
-    try:
-        return body.decode(charset, errors="replace")
-    except LookupError:
-        return body.decode("utf-8", errors="replace")
 
 
 def _fallback_result(
@@ -550,6 +485,25 @@ def _fallback_result(
     }
 
 
+def _read_page(url: str, timeout: float) -> tuple[httpx2.Response, str]:
+    """Return the final response and at most MAX_RESPONSE_BYTES of its body as text."""
+    headers = {
+        "User-Agent": llm.USER_AGENT,
+        "Accept": "text/html, text/plain, application/json;q=0.9",
+        "Accept-Encoding": "identity",  # A small compressed page could unpack into a huge one.
+    }
+    # Without trust_env=False, proxy settings on the computer would replace our transport.
+    with httpx2.Client(transport=_PublicHttpsTransport(), trust_env=False, follow_redirects=True,
+                       max_redirects=MAX_REDIRECTS, timeout=timeout, headers=headers) as client:
+        with client.stream("GET", url) as response:
+            body = bytearray()
+            for chunk in response.iter_bytes():
+                body += chunk
+                if len(body) >= MAX_RESPONSE_BYTES:
+                    break
+            return response, bytes(body[:MAX_RESPONSE_BYTES]).decode(response.encoding or "utf-8", errors="replace")
+
+
 def fetch_url(
     url: str,
     *,
@@ -557,132 +511,51 @@ def fetch_url(
     find: str | None = None,
     timeout: float = DEFAULT_TIMEOUT,
     max_chars: int | None = MAX_FETCH_CHARS,
-    opener: urllib.request.OpenerDirector | None = None,
-    resolve_host: Callable[..., Any] = socket.getaddrinfo,
 ) -> dict[str, Any]:
     """Fetch a public HTTPS URL and return clean text, falling back to Exa only when blocked or non-text."""
-    allowed, reason = _validate_public_https_url(url, resolve_host=resolve_host)
-    if not allowed:
-        return {
-            "ok": False,
-            "url": url,
-            "source": "blocked",
-            "http_status": None,
-            "error": reason,
-        }
 
-    client = opener or urllib.request.build_opener(_SafeRedirectHandler(resolve_host=resolve_host))
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": llm.USER_AGENT,
-            "Accept": "text/html, text/plain, application/json;q=0.9",
-        },
-        method="GET",
-    )
+    def failed(error: str, status: int | None = None, source: str = "live_fetch") -> dict[str, Any]:
+        return {"ok": False, "url": url, "source": source, "http_status": status, "error": error}
+
+    def search_passage(error: str, status: int | None = None) -> dict[str, Any]:
+        return _fallback_result(
+            url, cached_pages=cached_pages, http_status=status, max_chars=max_chars, find=find, error=error
+        )
 
     try:
-        with client.open(req, timeout=timeout) as resp:
-            status = int(getattr(resp, "status", None) or resp.getcode() or 200)
-            final_url = str(resp.geturl() or url)
-            headers = getattr(resp, "headers", None)
-            content_type = str(headers.get("Content-Type", "")) if headers is not None else ""
-            raw_bytes = resp.read(MAX_RESPONSE_BYTES)
-    except urllib.error.HTTPError as exc:
-        if exc.code in DEAD_LINK_STATUSES:
-            return {
-                "ok": False,
-                "url": url,
-                "source": "live_fetch",
-                "http_status": exc.code,
-                "error": f"HTTP {exc.code}",
-            }
-        if exc.code in BOT_BLOCK_STATUSES or exc.code >= 500:
-            return _fallback_result(
-                url,
-                cached_pages=cached_pages,
-                http_status=exc.code,
-                max_chars=max_chars,
-                find=find,
-                error=f"HTTP {exc.code}",
-            )
-        return {
-            "ok": False,
+        response, body = _read_page(url.strip(), timeout)
+    except (_BlockedAddressError, httpx2.UnsupportedProtocol, httpx2.InvalidURL) as exc:
+        return failed(str(exc), source="blocked")
+    except httpx2.TooManyRedirects as exc:
+        return failed(str(exc))
+    except (httpx2.HTTPError, OSError) as exc:
+        return search_passage(str(exc))
+
+    status = response.status_code
+    if status in BOT_BLOCK_STATUSES or status >= 500:
+        return search_passage(f"HTTP {status}", status)
+    if status != 200:  # Includes DEAD_LINK_STATUSES, which must never use a search passage.
+        return failed(f"HTTP {status}", status)
+
+    content_type = response.headers.get("Content-Type", "")
+    if not _is_text_content_type(content_type):
+        return search_passage(f"Unsupported content type: {content_type}", status)
+    text = _html_to_text(body) if "html" in content_type.split(";", 1)[0].lower() else body.strip()
+    if not text:
+        return search_passage("Page returned empty text.", status)
+    return _format_page_result(
+        {
+            "ok": True,
             "url": url,
+            "final_url": str(response.url),
             "source": "live_fetch",
-            "http_status": exc.code,
-            "error": f"HTTP {exc.code}",
-        }
-    except _BlockedRedirectError as exc:
-        return {
-            "ok": False,
-            "url": url,
-            "source": "blocked",
-            "http_status": None,
-            "error": str(exc),
-        }
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        return _fallback_result(
-            url,
-            cached_pages=cached_pages,
-            http_status=None,
-            max_chars=max_chars,
-            find=find,
-            error=str(exc),
-        )
-
-    if status in BOT_BLOCK_STATUSES:
-        return _fallback_result(
-            url,
-            cached_pages=cached_pages,
-            http_status=status,
-            max_chars=max_chars,
-            find=find,
-            error=f"HTTP {status}",
-        )
-    if status == 200:
-        if not _is_text_content_type(content_type):
-            return _fallback_result(
-                url,
-                cached_pages=cached_pages,
-                http_status=status,
-                max_chars=max_chars,
-                find=find,
-                error=f"Unsupported content type: {content_type}",
-            )
-        decoded = _decode_bytes(raw_bytes, content_type)
-        media_type = content_type.split(";", 1)[0].strip().lower()
-        text = _strip_html(decoded, max_chars=None) if "html" in media_type else decoded.strip()
-        if text:
-            return _format_page_result(
-                {
-                    "ok": True,
-                    "url": url,
-                    "final_url": final_url,
-                    "source": "live_fetch",
-                    "http_status": status,
-                    "text": text,
-                },
-                find=find,
-                default_query=None,
-                max_chars=max_chars,
-            )
-        return _fallback_result(
-            url,
-            cached_pages=cached_pages,
-            http_status=status,
-            max_chars=max_chars,
-            find=find,
-            error="Page returned empty text.",
-        )
-
-    return {
-        "ok": False,
-        "url": url,
-        "source": "live_fetch",
-        "http_status": status,
-        "error": f"HTTP {status}",
-    }
+            "http_status": status,
+            "text": text,
+        },
+        find=find,
+        default_query=None,
+        max_chars=max_chars,
+    )
 
 
 def _elapsed_ms(start: float) -> float:

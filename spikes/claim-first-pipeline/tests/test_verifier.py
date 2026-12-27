@@ -2,67 +2,44 @@
 
 from __future__ import annotations
 
-import io
 import json
 import socket
 import sys
 import unittest
-import urllib.error
-import urllib.request
-from email.message import Message
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
+
+import httpx2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import verifier  # noqa: E402
+from fake_http import answering  # noqa: E402
 
 
-def _public_dns(host: str, port: Any, *args: Any, **kwargs: Any) -> list[Any]:
-    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+PUBLIC_IP = "93.184.216.34"
 
 
-def _private_dns(ip: str) -> Any:
-    def resolver(host: str, port: Any, *args: Any, **kwargs: Any) -> list[Any]:
-        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
-        return [(family, socket.SOCK_STREAM, 6, "", (ip, 0))]
+def _web(reply: Any, *, hosts: dict[str, list[str]] | None = None, proxy: str | None = None) -> ExitStack:
+    """A pretend web. Every host is on a public address unless `hosts` says otherwise."""
 
-    return resolver
+    def getaddrinfo(host: str, port: Any, *args: Any, **kwargs: Any) -> list[Any]:
+        if host.replace(".", "").isdigit():
+            ips = [host]
+        else:
+            ips = {"localhost": ["127.0.0.1"], **(hosts or {})}.get(host, [PUBLIC_IP])
+        return [(socket.AF_INET6 if ":" in ip else socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0)) for ip in ips]
 
-
-class _FakeResponse:
-    def __init__(self, body: bytes, content_type: str = "text/html; charset=utf-8", url: str = "https://example.org/page", status: int = 200) -> None:
-        self._stream = io.BytesIO(body)
-        self.headers = Message()
-        self.headers["Content-Type"] = content_type
-        self._url = url
-        self.status = status
-
-    def read(self, n: int = -1) -> bytes:
-        return self._stream.read(n)
-
-    def geturl(self) -> str:
-        return self._url
-
-    def getcode(self) -> int:
-        return self.status
-
-    def __enter__(self) -> _FakeResponse:
-        return self
-
-    def __exit__(self, *args: Any) -> None:
-        return None
+    stack = ExitStack()
+    stack.enter_context(patch.object(verifier.socket, "getaddrinfo", getaddrinfo))
+    stack.enter_context(patch.object(verifier, "getproxies", return_value={"https": proxy} if proxy else {}))
+    stack.enter_context(answering(reply))
+    return stack
 
 
-class _FakeOpener:
-    def __init__(self, outcome: Any) -> None:
-        self.outcome = outcome
-        self.calls: list[urllib.request.Request] = []
-
-    def open(self, req: urllib.request.Request, timeout: float = 0) -> Any:
-        self.calls.append(req)
-        if isinstance(self.outcome, Exception):
-            raise self.outcome
-        return self.outcome
+def _page(body: bytes, content_type: str = "text/html; charset=utf-8", status: int = 200) -> httpx2.Response:
+    return httpx2.Response(status, headers={"Content-Type": content_type}, content=body)
 
 
 def _tool_call(call_id: str, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
@@ -92,13 +69,10 @@ class FetchUrlTests(unittest.TestCase):
             f"<h1>Example &amp; Co.</h1><p>{long_body}</p>"
             "<footer>Copyright Footer</footer></body></html>"
         ).encode("utf-8")
-        opener = _FakeOpener(_FakeResponse(html))
-
-        res = verifier.fetch_url(
-            "https://example.org/bio",
-            opener=opener,
-            resolve_host=_public_dns,
-        )
+        with _web(_page(html)):
+            res = verifier.fetch_url(
+                "https://example.org/bio",
+            )
 
         self.assertTrue(res["ok"])
         self.assertEqual(res["source"], "live_fetch")
@@ -113,48 +87,44 @@ class FetchUrlTests(unittest.TestCase):
     def test_fetch_url_rejects_404_even_with_exa_fallback(self) -> None:
         for code in (404, 410):
             with self.subTest(code=code):
-                err = urllib.error.HTTPError("https://example.org/dead", code, "Missing", Message(), io.BytesIO(b""))
-                res = verifier.fetch_url(
-                    "https://example.org/dead",
-                    cached_pages={"https://example.org/dead": "Old cached Exa snippet."},
-                    opener=_FakeOpener(err),
-                    resolve_host=_public_dns,
-                )
+                err = httpx2.Response(code)
+                with _web(err):
+                    res = verifier.fetch_url(
+                        "https://example.org/dead",
+                        cached_pages={"https://example.org/dead": "Old cached Exa snippet."},
+                    )
                 self.assertFalse(res["ok"])
                 self.assertEqual(res["http_status"], code)
                 self.assertEqual(res["source"], "live_fetch")
 
     def test_fetch_url_falls_back_to_exa_on_403(self) -> None:
-        err = urllib.error.HTTPError("https://www.example.org/article/", 403, "Forbidden", Message(), io.BytesIO(b""))
-        res = verifier.fetch_url(
-            "https://www.example.org/article/",
-            cached_pages={"https://example.org/article": "Founder of Example Labs since 2020."},
-            opener=_FakeOpener(err),
-            resolve_host=_public_dns,
-        )
+        err = httpx2.Response(403)
+        with _web(err):
+            res = verifier.fetch_url(
+                "https://www.example.org/article/",
+                cached_pages={"https://example.org/article": "Founder of Example Labs since 2020."},
+            )
         self.assertTrue(res["ok"])
         self.assertEqual(res["source"], "exa_fallback")
         self.assertEqual(res["http_status"], 403)
         self.assertEqual(res["text"], "Founder of Example Labs since 2020.")
 
         # Timeout / URLError also falls back to Exa for the matching URL.
-        net_err = urllib.error.URLError("timed out")
-        res_timeout = verifier.fetch_url(
-            "https://www.example.org/article/",
-            cached_pages={"https://example.org/article": "Founder of Example Labs since 2020."},
-            opener=_FakeOpener(net_err),
-            resolve_host=_public_dns,
-        )
+        net_err = httpx2.ReadTimeout("timed out")
+        with _web(net_err):
+            res_timeout = verifier.fetch_url(
+                "https://www.example.org/article/",
+                cached_pages={"https://example.org/article": "Founder of Example Labs since 2020."},
+            )
         self.assertTrue(res_timeout["ok"])
         self.assertEqual(res_timeout["source"], "exa_fallback")
 
         # HTTP 403 for a URL NOT in cached_pages fails closed.
-        res_miss = verifier.fetch_url(
-            "https://example.org/unknown",
-            cached_pages={"https://example.org/other": "Different page."},
-            opener=_FakeOpener(err),
-            resolve_host=_public_dns,
-        )
+        with _web(err):
+            res_miss = verifier.fetch_url(
+                "https://example.org/unknown",
+                cached_pages={"https://example.org/other": "Different page."},
+            )
         self.assertFalse(res_miss["ok"])
         self.assertEqual(res_miss["http_status"], 403)
 
@@ -162,24 +132,22 @@ class FetchUrlTests(unittest.TestCase):
         filing_url = "https://lda.gov/filings/public/filing/abc/print/"
         exa_text = "Acme Corp reported $1.2M in lobbying expenses for Q4 2025."
 
-        pdf_resp = _FakeResponse(b"%PDF-1.4 binary bytes", content_type="application/pdf", url=filing_url)
-        res_pdf_exa = verifier.fetch_url(
-            filing_url,
-            cached_pages={filing_url: exa_text},
-            opener=_FakeOpener(pdf_resp),
-            resolve_host=_public_dns,
-        )
+        pdf_resp = _page(b"%PDF-1.4 binary bytes", content_type="application/pdf")
+        with _web(pdf_resp):
+            res_pdf_exa = verifier.fetch_url(
+                filing_url,
+                cached_pages={filing_url: exa_text},
+            )
         self.assertTrue(res_pdf_exa["ok"])
         self.assertEqual(res_pdf_exa["source"], "exa_fallback")
         self.assertEqual(res_pdf_exa["text"], exa_text)
 
-        pdf_resp_miss = _FakeResponse(b"%PDF-1.4 binary bytes", content_type="application/pdf", url=filing_url)
-        res_pdf_miss = verifier.fetch_url(
-            filing_url,
-            cached_pages=None,
-            opener=_FakeOpener(pdf_resp_miss),
-            resolve_host=_public_dns,
-        )
+        pdf_resp_miss = _page(b"%PDF-1.4 binary bytes", content_type="application/pdf")
+        with _web(pdf_resp_miss):
+            res_pdf_miss = verifier.fetch_url(
+                filing_url,
+                cached_pages=None,
+            )
         self.assertFalse(res_pdf_miss["ok"])
         self.assertEqual(res_pdf_miss["http_status"], 200)
 
@@ -191,32 +159,91 @@ class FetchUrlTests(unittest.TestCase):
             "https://127.0.0.1/a",
             "https://169.254.169.254/latest/meta-data/",
         ]
-        for url in blocked_urls:
-            with self.subTest(url=url):
-                opener = _FakeOpener(_FakeResponse(b"secret"))
-                res = verifier.fetch_url(url, opener=opener, resolve_host=_public_dns)
+        seen: list[httpx2.Request] = []
+
+        def server(request: httpx2.Request) -> httpx2.Response:
+            seen.append(request)
+            return _page(b"secret")
+
+        for url in blocked_urls + ["not a link", "https://", "https://printer.local/", "https://api.internal./x"]:
+            with self.subTest(url=url), _web(server):
+                res = verifier.fetch_url(url, cached_pages={url: "Old passage."})
                 self.assertFalse(res["ok"])
                 self.assertEqual(res["source"], "blocked")
-                self.assertEqual(opener.calls, [])
+        for ips in (["10.0.0.1"], ["::1"], ["::ffff:10.0.0.1"], ["100.64.0.1"], [PUBLIC_IP, "10.0.0.1"], []):
+            for proxy in (None, "http://127.0.0.1:9"):
+                with self.subTest(ips=ips, proxy=proxy), _web(server, hosts={"alias.example.org": ips}, proxy=proxy):
+                    res = verifier.fetch_url("https://alias.example.org/a")
+                    self.assertFalse(res["ok"])
+                    self.assertEqual(res["source"], "blocked")
+        self.assertEqual(seen, [])
 
-        for private_ip in ("10.0.0.1", "::1"):
-            with self.subTest(ip=private_ip):
-                opener = _FakeOpener(_FakeResponse(b"secret"))
-                res = verifier.fetch_url(
-                    "https://internal-alias.example.org/a",
-                    opener=opener,
-                    resolve_host=_private_dns(private_ip),
-                )
+    def test_fetch_url_checks_every_redirect(self) -> None:
+        for target in ("https://internal.example.org/secret", "http://example.org/downgrade", "https://127.0.0.1/", "file:///etc/passwd"):
+            seen: list[str] = []
+
+            def server(request: httpx2.Request) -> httpx2.Response:
+                seen.append(request.headers["Host"])
+                return httpx2.Response(302, headers={"Location": target})
+
+            with self.subTest(target=target), _web(server, hosts={"internal.example.org": ["10.0.0.1"]}):
+                res = verifier.fetch_url("https://example.org/start", cached_pages={"https://example.org/start": "Old."})
                 self.assertFalse(res["ok"])
                 self.assertEqual(res["source"], "blocked")
-                self.assertEqual(opener.calls, [])
+                self.assertEqual(seen, ["example.org"])
 
-        handler = verifier._SafeRedirectHandler(resolve_host=_private_dns("10.0.0.1"))
-        req = urllib.request.Request("https://example.org/start")
-        with self.assertRaises(urllib.error.URLError):
-            handler.redirect_request(req, None, 302, "Found", Message(), "https://internal.example.org/secret")
-        with self.assertRaises(urllib.error.URLError):
-            handler.redirect_request(req, None, 302, "Found", Message(), "http://example.org/downgrade")
+    def test_fetch_url_follows_a_public_redirect_but_not_a_loop(self) -> None:
+        def server(request: httpx2.Request) -> httpx2.Response:
+            if request.url.path == "/new":
+                return _page(b"<p>Moved here.</p>")
+            return httpx2.Response(301, headers={"Location": "/loop" if request.url.path == "/loop" else "/new"})
+
+        with _web(server):
+            res = verifier.fetch_url("https://example.org/old")
+            loop = verifier.fetch_url("https://example.org/loop", cached_pages={"https://example.org/loop": "Old."})
+        self.assertEqual((res["text"], res["final_url"]), ("Moved here.", "https://example.org/new"))
+        self.assertFalse(loop["ok"])
+
+    def test_fetch_url_connects_to_the_address_it_checked(self) -> None:
+        # Otherwise a site could answer the check with a public address and the connection with a private one.
+        seen: list[httpx2.Request] = []
+
+        def server(request: httpx2.Request) -> httpx2.Response:
+            seen.append((request.url.host, request.headers["Host"], request.extensions["sni_hostname"]))
+            return httpx2.ConnectError("no IPv6") if ":" in request.url.host else _page(b"<p>Hi</p>")
+
+        with _web(server, hosts={"example.org": ["2606:2800:220:1::1", PUBLIC_IP]}):
+            self.assertTrue(verifier.fetch_url("https://example.org/")["ok"])
+        self.assertEqual(seen, [("2606:2800:220:1::1", "example.org", "example.org"), (PUBLIC_IP, "example.org", "example.org")])
+
+    def test_fetch_url_accepts_a_port_and_stray_spaces(self) -> None:
+        seen: list[tuple[str, int | None]] = []
+
+        def server(request: httpx2.Request) -> httpx2.Response:
+            seen.append((request.headers["Host"], request.url.port))
+            return _page(b"<p>Hi</p>")
+
+        with _web(server):
+            self.assertTrue(verifier.fetch_url(" https://example.org/a ")["ok"])
+            self.assertTrue(verifier.fetch_url("https://example.org:8443/a")["ok"])
+        self.assertEqual(seen, [("example.org", None), ("example.org:8443", 8443)])
+
+    def test_fetch_url_cuts_a_huge_page_instead_of_loading_it(self) -> None:
+        pulled = []
+
+        def endless() -> Any:
+            for _ in range(1000):
+                pulled.append(1)
+                yield b"word " * 20_000
+
+        with _web(httpx2.Response(200, headers={"Content-Type": "text/plain"}, content=endless())):
+            res = verifier.fetch_url("https://example.org/huge", max_chars=None)
+        self.assertLessEqual(len(res["text"]), verifier.MAX_RESPONSE_BYTES)
+        self.assertLess(len(pulled), 10)
+
+    def test_html_text_keeps_words_whole_and_blocks_apart(self) -> None:
+        html = "<nav>Menu<p>Hello, <b>co</b>-founder of <a>Acme</a></p></nav><p>Hello, <b>co</b>-founder of <a>Acme</a>.</p><table><tr><td>2021</td><td>CEO</td></tr></table>"
+        self.assertEqual(verifier._html_to_text(html), "Hello, co-founder of Acme.\n2021\nCEO")
 
     def test_fetch_url_find_returns_intro_and_buried_match(self) -> None:
         filler = "".join(f"<p>Mark Hyman section {i}: general nutrition background and public lectures across many decades.</p>" for i in range(60))
@@ -231,12 +258,11 @@ class FetchUrlTests(unittest.TestCase):
         ).encode("utf-8")
         self.assertGreater(len(html), 6000)
 
-        res = verifier.fetch_url(
-            "https://example.org/wiki/mark_hyman",
-            find="Function Health",
-            opener=_FakeOpener(_FakeResponse(html)),
-            resolve_host=_public_dns,
-        )
+        with _web(_page(html)):
+            res = verifier.fetch_url(
+                "https://example.org/wiki/mark_hyman",
+                find="Function Health",
+            )
         self.assertTrue(res["ok"])
         self.assertEqual(res["source"], "live_fetch")
         self.assertEqual(res.get("find"), "Function Health")
@@ -258,12 +284,11 @@ class FetchUrlTests(unittest.TestCase):
         ).encode("utf-8")
         self.assertGreater(len(html), 6000)
 
-        res = verifier.fetch_url(
-            "https://example.org/wiki/mark_hyman",
-            find="collagen",
-            opener=_FakeOpener(_FakeResponse(html)),
-            resolve_host=_public_dns,
-        )
+        with _web(_page(html)):
+            res = verifier.fetch_url(
+                "https://example.org/wiki/mark_hyman",
+                find="collagen",
+            )
         self.assertTrue(res["ok"])
         self.assertEqual(res["source"], "live_fetch")
         self.assertEqual(res.get("find"), "collagen")
@@ -276,15 +301,14 @@ class FetchUrlTests(unittest.TestCase):
         filler = "\n".join(f"Background paragraph {i} covering general wellness advice and speaking events." for i in range(80))
         cached = f"Mark Hyman overview.\n{filler}\nIn 2022, Mark Hyman co-founded Function Health.\n"
         self.assertGreater(len(cached), 4000)
-        err = urllib.error.HTTPError("https://example.org/blocked", 403, "Forbidden", Message(), io.BytesIO(b""))
+        err = httpx2.Response(403)
 
-        res = verifier.fetch_url(
-            "https://example.org/blocked",
-            find="Function Health",
-            cached_pages={"https://example.org/blocked": cached},
-            opener=_FakeOpener(err),
-            resolve_host=_public_dns,
-        )
+        with _web(err):
+            res = verifier.fetch_url(
+                "https://example.org/blocked",
+                find="Function Health",
+                cached_pages={"https://example.org/blocked": cached},
+            )
         self.assertTrue(res["ok"])
         self.assertEqual(res["source"], "exa_fallback")
         self.assertEqual(res["http_status"], 403)
@@ -548,7 +572,6 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertEqual(len(fetch_calls), 1)
 
     def test_verifier_tool_exposes_find_and_supports_explicit_and_auto_focus(self) -> None:
-        from unittest.mock import patch
 
         props = verifier.FETCH_URL_TOOL["function"]["parameters"]["properties"]
         self.assertIn("find", props)
@@ -576,10 +599,7 @@ class VerifierAgentTests(unittest.TestCase):
             seen_explicit.append(json.loads(json.dumps(msgs)))
             return explicit_replies.pop(0)
 
-        with (
-            patch.object(verifier, "_validate_public_https_url", return_value=(True, "")),
-            patch.object(verifier.urllib.request, "build_opener", return_value=_FakeOpener(_FakeResponse(saladino_html))),
-        ):
+        with _web(_page(saladino_html)):
             res_exp = verifier.verify_finding(
                 creator_name="Paul Saladino",
                 handle="paulsaladinomd",
@@ -618,10 +638,7 @@ class VerifierAgentTests(unittest.TestCase):
             seen_auto.append(json.loads(json.dumps(msgs)))
             return auto_replies.pop(0)
 
-        with (
-            patch.object(verifier, "_validate_public_https_url", return_value=(True, "")),
-            patch.object(verifier.urllib.request, "build_opener", return_value=_FakeOpener(_FakeResponse(hyman_html))),
-        ):
+        with _web(_page(hyman_html)):
             res_auto = verifier.verify_finding(
                 creator_name="Mark Hyman",
                 handle="drmarkhyman",
@@ -639,7 +656,6 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertIn("co-founded Function Health", tool_msg_auto["text"])
 
     def test_verify_finding_blends_generic_find_with_badge_and_takeaway(self) -> None:
-        from unittest.mock import patch
 
         early_section = (
             "<p>Mark Hyman is a founder of The UltraWellness Center and writes bestselling nutrition books.</p>"
@@ -664,10 +680,7 @@ class VerifierAgentTests(unittest.TestCase):
             seen.append(json.loads(json.dumps(msgs)))
             return replies.pop(0)
 
-        with (
-            patch.object(verifier, "_validate_public_https_url", return_value=(True, "")),
-            patch.object(verifier.urllib.request, "build_opener", return_value=_FakeOpener(_FakeResponse(wiki_html))),
-        ):
+        with _web(_page(wiki_html)):
             res = verifier.verify_finding(
                 creator_name="Mark Hyman",
                 handle="drmarkhyman",
