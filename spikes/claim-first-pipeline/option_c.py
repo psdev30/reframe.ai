@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 from collections import OrderedDict
 import copy
-import datetime
 import json
 import os
 import sys
@@ -41,6 +40,8 @@ from schemas import (
 VALID_REGISTRY_SOURCES: frozenset[str] = frozenset(
     {"wikidata", "senate_lda", "fara", "openfec", "cms_open_payments"}
 )
+
+CLAIM_ROLES = ("claim-research", "claim-verifier")
 
 STAGE2_CACHE_TTL_SECONDS = 7 * 24 * 3600
 STAGE2_CACHE_MAX_ENTRIES = 256
@@ -671,16 +672,14 @@ def run_stage2_verdict(
             validation_errors=[],
         )
 
-    year = str(datetime.date.today().year)
     titles = result.get("titles") or {}
-    detail = str(result.get("verification_reason") or "").strip()
     receipts = [
         Receipt(
             title=str(titles.get(url) or "").strip() or (urlsplit(url).hostname or "Source"),
             source_type="web",
             url=url,
-            date=year,
-            detail=detail,
+            date="",  # Not known. Never pass off today's year as the page's.
+            detail="",  # The checker's reasoning is written for us, not for readers.
         )
         for url in (result.get("verified_urls") or [])
     ]
@@ -697,7 +696,17 @@ def run_stage2_verdict(
     )
 
 
-def add_role_arguments(parser: argparse.ArgumentParser, *, default_provider: str | None = None) -> None:
+def add_claim_role_arguments(parser: argparse.ArgumentParser) -> None:
+    """The same switches for the claim check. Unset ones follow the tie roles."""
+    add_role_arguments(parser, roles=CLAIM_ROLES)
+
+
+def add_role_arguments(
+    parser: argparse.ArgumentParser,
+    *,
+    default_provider: str | None = None,
+    roles: tuple[str, ...] = ("research", "verifier"),
+) -> None:
     """Share the same provider and model switches between live and evaluation runs."""
     def provider_name(value: str) -> str:
         # argparse skips choices checks for environment-supplied defaults.
@@ -705,8 +714,8 @@ def add_role_arguments(parser: argparse.ArgumentParser, *, default_provider: str
             raise argparse.ArgumentTypeError("Unsupported provider. Choose " + " or ".join(llm.PROVIDERS))
         return value
 
-    for role in ("research", "verifier"):
-        prefix = "REFRAME_" + role.upper()
+    for role in roles:
+        prefix = "REFRAME_" + role.upper().replace("-", "_")
         parser.add_argument(
             f"--{role}-provider", type=provider_name, choices=tuple(llm.PROVIDERS),
             default=os.getenv(prefix + "_PROVIDER", "").strip() or default_provider,
@@ -734,6 +743,23 @@ def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = No
         setattr(args, role + "_model", model)
         if provider == "openrouter" and not model:
             parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
+    for role in CLAIM_ROLES if hasattr(args, "claim_research_model") else ():
+        name, tie_role = role.replace("-", "_"), role.removeprefix("claim-")
+        tie_provider = getattr(args, tie_role + "_provider") or getattr(args, "llm_provider", None)
+        provider = getattr(args, name + "_provider") or tie_provider
+        env_provider = os.getenv(f"REFRAME_{name.upper()}_PROVIDER", "").strip() or tie_provider
+        model = (getattr(args, name + "_model") or "").strip()
+        if not model and provider == env_provider:
+            model = os.getenv(f"REFRAME_{name.upper()}_MODEL", "").strip()
+        if not model and provider == tie_provider:
+            model = getattr(args, tie_role + "_model") or ""
+        if model.startswith("@"):
+            if model not in CATALOG or provider != "openrouter":
+                parser.error(f"Use --{role}-provider openrouter with one of {', '.join(CATALOG)}")
+            model = CATALOG[model].model
+        if provider == "openrouter" and not model:
+            parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
+        setattr(args, name + "_model", model or None)
     return args
 
 

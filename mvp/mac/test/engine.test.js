@@ -61,6 +61,26 @@ test("a tap looks the creator up and shows the finding", async () => {
   assert.doesNotMatch(JSON.stringify(seen), /secret|seed oils/i);
 });
 
+const CONTEXT = {
+  badge: "No thyroid trials", takeaway: "No trials show it.", context_category: "factual_error",
+  receipts: [{ title: "NIH", source_type: "web", url: "https://nih.gov/a", date: "2026", detail: "d" }],
+};
+
+test("shows context on the claim, with or without a tie", async () => {
+  for (const [level, extra] of [[0, { validation_errors: ["tie_error:QuotaError"] }], [2, VERDICT]]) {
+    answer = { level, badge: null, takeaway: "server words", receipts: [], ...extra, claim_context: CONTEXT };
+    seen.length = 0;
+    engine.showReel({ ...REEL, handle: `maker_${level}` });
+    await until("settled");
+    engine.send({ type: "tap" });
+    const { failed, report } = await until("verdict");
+    assert.equal(failed, false);
+    assert.deepEqual(report.claim_context, CONTEXT);
+    assert.equal(report.level, level);
+    assert.deepEqual([(await until("lookup_done")).claim, (await until("lookup_done")).level], [true, level]);
+  }
+});
+
 test("stays silent without a model, and says why", async () => {
   engine.showReel(REEL);
   assert.equal((await until("checked")).reason, "silent_no_model");

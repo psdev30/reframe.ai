@@ -139,6 +139,11 @@ const REASONS = {
   manual_tap: "Checking because you asked",
 };
 
+function foundStep({ level, claim }) {
+  if (claim) return level > 0 ? "Found claim context and a documented tie" : "Found claim context";
+  return level > 0 ? "Found a documented tie" : "Nothing documented found";
+}
+
 function onEngine(message) {
   // A check can finish after a swipe. Its result belongs to the last Reel, so don't show it here.
   if (/^check/.test(message.type) && message.handle !== reel?.handle) return;
@@ -170,7 +175,7 @@ function onEngine(message) {
       if (!message.manual) show({ mode: "loading", handle: reel?.handle });
       return setStatus({ step: "Looking up", detail: message.manual ? "this creator" : [message.claim, ...message.names].join(" · ") });
     case "lookup_done":
-      return setStatus({ lookupProblem: null, step: (message.level > 0 ? "Found a documented tie" : "Nothing documented found") + seconds });
+      return setStatus({ lookupProblem: null, step: foundStep(message) + seconds });
     case "lookup_failed":
       return onLookupFailed(failureReason(message.reason), seconds);
     case "verdict":

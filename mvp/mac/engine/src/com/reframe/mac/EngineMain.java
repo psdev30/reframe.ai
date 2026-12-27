@@ -151,7 +151,7 @@ public final class EngineMain {
             Map<String, Object> message = message(
                     "verdict", "handle", snapshot.handle, "manual", isManualTap,
                     "failed", verdict.lookupFailed());
-            if (verdict.level <= 0) {
+            if (!verdict.hasAnyFinding()) {
                 // As on Android: with no finding, the app's own words, never the server's.
                 verdict = new Stage2Verdict(0, null, verdict.emptyMessage(), verdict.receipts,
                         verdict.tieCategory, false, verdict.identityResolved, verdict.validationErrors);
@@ -174,7 +174,8 @@ public final class EngineMain {
                 public void onSuccess(Stage2Verdict verdict) {
                     finish(verdict, verdict.lookupFailed()
                             ? message("lookup_failed", "reason", verdict.validationErrors.get(0), "ms", msSince(t0))
-                            : message("lookup_done", "level", verdict.level, "ms", msSince(t0)));
+                            : message("lookup_done", "level", verdict.level,
+                                    "claim", verdict.hasClaimContext(), "ms", msSince(t0)));
                 }
 
                 @Override

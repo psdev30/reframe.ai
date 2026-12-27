@@ -1,5 +1,7 @@
 # Reframe — Wording Guide
 
+**Two kinds of note:** the principles below are for creator ties. [Claim Context](#claim-context) has its own at the end.
+
 **Purpose:** Short style and safety principles for the AI researcher and verifier prompts. There are no fixed badge templates and no Python regex word banlists.
 
 ## Core Principles
@@ -26,3 +28,13 @@
    - When nothing relevant is verified, stay silent on screen.
    - On manual tap only: *"Nothing documented found in public records. This does not mean no ties exist."*
    - Never call a creator *"clean,"* *"unbiased,"* or *"no conflicts."*
+
+## Claim Context
+
+A note about the claim itself, whoever made it. The prompts are in `claim_context.py`.
+
+1. **Say what the evidence shows, not a verdict.** `No proof it cures`, never `False`, `Misinformation` or `Debunked`. No generic labels such as `Fact check`.
+2. **Only when it corrects a wrong impression.** Say nothing if the claim is true, an opinion, a joke or a minor slip.
+3. **Never overstate.** "Not proven" is different from "disproven".
+4. **About the claim, never the person.** Do not guess whether they meant to mislead.
+5. **Silence is not approval.** Never say a claim is true or checked because no note was found.

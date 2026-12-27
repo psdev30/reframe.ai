@@ -15,7 +15,7 @@ import java.util.Set;
  * can leave the phone. While no model is loaded, only a tap from the user triggers a lookup.
  */
 public final class ModelStage1Classifier implements Stage1Classifier {
-    /** Keep in step with SYSTEM_PROMPT in spikes/claim-first-pipeline/bench_ondevice.py. */
+    /** After a change here, run spikes/claim-first-pipeline/bench_stage1.py, which reads this file. */
     static final String SYSTEM_PROMPT =
             "You classify Instagram Reels for Reframe. Return JSON only.\n"
             + "Rules:\n"

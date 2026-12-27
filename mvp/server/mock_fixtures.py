@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from schemas import (
     MANUAL_TAP_EMPTY_TAKEAWAY,
+    ClaimContext,
     Receipt,
     Stage1TriageOutput,
     Stage2Verdict,
@@ -20,6 +21,21 @@ _ZERO_TIMING: dict[str, float] = {
     "research_ms": 0.0,
     "total_ms": 0.0,
 }
+
+_DETOX_CONTEXT = ClaimContext(
+    badge="Little detox research",
+    takeaway="Few studies have tested \"detox\" programs in people, and those had design problems, according to the NIH.",
+    context_category="unverified_or_disputed",
+    receipts=[
+        Receipt(
+            title="\"Detoxes\" and \"Cleanses\": What You Need To Know (NCCIH)",
+            source_type="web",
+            url="https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know",
+            date="2026",
+            detail="Synthetic demo fixture.",
+        )
+    ],
+)
 
 MOCK_VERDICTS: dict[str, Stage2Verdict] = {
     "drinkag1": Stage2Verdict(
@@ -148,6 +164,26 @@ MOCK_VERDICTS: dict[str, Stage2Verdict] = {
         identity_resolved=True,
         timing_ms=dict(_ZERO_TIMING),
     ),
+    "demo_claim_only": Stage2Verdict(level=0, claim_context=_DETOX_CONTEXT, timing_ms=dict(_ZERO_TIMING)),
+    "demo_tie_and_claim": Stage2Verdict(
+        level=3,
+        badge="Detox brand founder",
+        takeaway="Founded a company that sells detox kits (fictional demo).",
+        receipts=[
+            Receipt(
+                title="Fictional company page",
+                source_type="web",
+                url="https://example.com/about",
+                date="2026",
+                detail="Synthetic demo fixture.",
+            )
+        ],
+        tie_category="ownership_equity",
+        gate2_relevant=True,
+        identity_resolved=True,
+        claim_context=_DETOX_CONTEXT,
+        timing_ms=dict(_ZERO_TIMING),
+    ),
     "small_bakery_mom": Stage2Verdict(
         level=0,
         badge=None,
@@ -197,7 +233,7 @@ def lookup_mock_verdict(triage: Stage1TriageOutput) -> Stage2Verdict:
                 manual_tap=manual_tap,
                 identity_resolved=fixture.identity_resolved,
             )
-        if fixture.level == 0:
+        if fixture.level == 0 and fixture.claim_context is None:
             return make_empty_verdict(
                 manual_tap=manual_tap,
                 identity_resolved=fixture.identity_resolved,

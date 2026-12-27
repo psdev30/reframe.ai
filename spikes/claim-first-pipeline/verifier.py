@@ -43,7 +43,8 @@ def max_fetch_chars_for(provider: llm.LLMProvider | str) -> int:
     """Return excerpt char cap tuned for each provider's rate/context budget."""
     return MAX_FETCH_CHARS_BY_PROVIDER.get(str(provider), MAX_FETCH_CHARS)
 
-BOT_BLOCK_STATUSES: frozenset[int] = frozenset({401, 403, 429, 451, 503})
+# PubMed sends robots a browser check with 203. Some newspapers answer robots with 402.
+BOT_BLOCK_STATUSES: frozenset[int] = frozenset({203, 401, 402, 403, 429, 451, 503})
 DEAD_LINK_STATUSES: frozenset[int] = frozenset({404, 410})
 
 _SKIP_TAGS: frozenset[str] = frozenset(
@@ -630,6 +631,15 @@ def fetch_url(
             error=str(exc),
         )
 
+    if status in BOT_BLOCK_STATUSES:
+        return _fallback_result(
+            url,
+            cached_pages=cached_pages,
+            http_status=status,
+            max_chars=max_chars,
+            find=find,
+            error=f"HTTP {status}",
+        )
     if status == 200:
         if not _is_text_content_type(content_type):
             return _fallback_result(
@@ -771,10 +781,11 @@ def _run_verify_once(
     user_payload: dict[str, Any],
     start: float,
     provider_used: str,
+    system_prompt: str = _SYSTEM_PROMPT,
 ) -> tuple[VerificationResult, bool]:
     """Run one verifier loop. Returns (result, is_provider_error)."""
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": _SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
     ]
 
@@ -856,13 +867,14 @@ def _run_verify_once(
                 return res.model_copy(update={"provider_used": provider_used}), False
 
             if name.endswith("fetch_url") and args.get("url"):
-                if fetches_used < MAX_FETCHES:
+                if str(args["url"]).strip() not in user_payload["cited_urls"]:
+                    # Usually a typing slip, so it does not use up a fetch.
+                    answer = f"Only these exact URLs may be fetched: {json.dumps(user_payload['cited_urls'])}"
+                elif fetches_used < MAX_FETCHES:
                     fetches_used += 1
                     target_url = str(args["url"]).strip()
                     find_query = str(args.get("find") or "").strip() or None
                     try:
-                        if target_url not in user_payload["cited_urls"]:
-                            raise ValueError("Only exact cited URLs may be fetched.")
                         fetched = fetch_fn(target_url, find_query)
                     except Exception as exc:  # noqa: BLE001 - treat fetch exceptions as failed fetches.
                         fetched = {
@@ -919,8 +931,14 @@ def verify_finding(
     allow_backup: bool = False,
     ask: research.Ask | None = None,
     fetcher: Callable[[str], dict[str, Any]] | None = None,
+    system_prompt: str = _SYSTEM_PROMPT,
+    extra_fields: dict[str, Any] | None = None,
 ) -> VerificationResult:
-    """Run an independent accuracy-only verification loop with fetch_url and optional backup failover."""
+    """Run an independent accuracy-only verification loop with fetch_url and optional backup failover.
+
+    Claim Context passes its own system_prompt, and the claim in extra_fields. Ties pass neither:
+    their verifier must not know what the claim was.
+    """
     start = time.perf_counter()
     clean_urls = [str(u).strip() for u in cited_urls if isinstance(u, str) and str(u).strip()]
     if not clean_urls:
@@ -955,6 +973,7 @@ def verify_finding(
         "badge": badge,
         "takeaway": takeaway,
         "cited_urls": clean_urls,
+        **(extra_fields or {}),
     }
 
     if ask is not None:
@@ -963,6 +982,7 @@ def verify_finding(
             ask_fn=ask,
             fetch_fn=make_cached_fetch(limit),
             user_payload=user_payload,
+            system_prompt=system_prompt,
             start=start,
             provider_used=provider,
         )
@@ -988,6 +1008,7 @@ def verify_finding(
             ask_fn=ask_fn,
             fetch_fn=make_cached_fetch(limit),
             user_payload=user_payload,
+            system_prompt=system_prompt,
             start=start,
             provider_used=current,
         )

@@ -20,12 +20,13 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 0 | Phone/Mac, fixed rules | Skips ads, disclosed promos and Reels with no words |
 | Stage 1 | Phone/Mac, Gemma 4 E2B | Decides whether the Reel makes a claim worth looking into |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
+| Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
 | Verifier | Server, `verifier.py` (LLM judge + `fetch_url`) | Checks cited links load (Exa fallback only on bot-block/timeout/PDF, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
-- `mvp/server/`: a small local server calling `option_c.run_stage2_verdict`.
-- `spikes/claim-first-pipeline/`: the active Stage 2 modules (`schemas.py`, `llm.py`, `registries.py`, `web_search.py`, `research.py`, `verifier.py`, `option_c.py`) plus `pra55-reels.json` and offline unit tests.
+- `mvp/server/`: a small local server calling `combined.run_stage2_combined`.
+- `spikes/claim-first-pipeline/`: the active Stage 2 modules (`schemas.py`, `llm.py`, `registries.py`, `web_search.py`, `research.py`, `verifier.py`, `option_c.py`, `claim_context.py`, `combined.py`) plus `pra55-reels.json` and offline unit tests.
 
 ## Rules
 

@@ -11,6 +11,8 @@ const FAILURES = {
   KeyRefusedError: "a key was refused",
   QuotaError: "out of free allowance",
   SearchError: "web search failed",
+  TimeoutError: "took too long",
+  verify_error: "could not check the sources",
 };
 
 /** `services` is the server's answer, such as { groq: "network_refused" }. Null if there is nothing to say. */
@@ -27,7 +29,7 @@ function problemWith(services) {
 
 /** Only the kinds we know. Anything else could contain what was looked up. */
 function failureReason(error) {
-  return FAILURES[String(error).replace("stage2_error:", "")] || "";
+  return FAILURES[String(error).replace(/^(stage2|tie|claim_context)_error:/, "")] || "";
 }
 
 module.exports = { failureReason, problemWith };

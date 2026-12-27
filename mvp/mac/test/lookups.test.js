@@ -37,3 +37,10 @@ test("gives the kind of failure, never the server's own text", () => {
   assert.equal(failureReason("ConnectException: secret words"), "");
   assert.equal(failureReason(undefined), "");
 });
+
+test("names a failure from either lookup", () => {
+  assert.equal(failureReason("tie_error:QuotaError"), "out of free allowance");
+  assert.equal(failureReason("claim_context_error:SearchError"), "web search failed");
+  assert.equal(failureReason("tie_error:verify_error"), "could not check the sources");
+  assert.equal(failureReason("tie_error:TimeoutError"), "took too long");
+});

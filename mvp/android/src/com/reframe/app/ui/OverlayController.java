@@ -125,12 +125,12 @@ public final class OverlayController {
             Stage2Verdict effective = verdict != null ? verdict : Stage2Verdict.emptyLevel0(isManualTap);
             String cleanHandle = stripAt(handle);
 
-            if (effective.level <= 0 && !isManualTap) {
+            if (!effective.hasAnyFinding() && !isManualTap) {
                 showPassiveEdgeMarkLocked(cleanHandle, onManualTap);
                 return;
             }
 
-            if (effective.level <= 0) {
+            if (!effective.hasAnyFinding()) {
                 showPassiveEdgeMarkLocked(cleanHandle, onManualTap);
                 Stage2Verdict manualEmpty = new Stage2Verdict(
                         0,
@@ -200,9 +200,12 @@ public final class OverlayController {
     }
 
     private View buildBadgePill(String cleanHandle, Stage2Verdict verdict) {
-        String badgeText = (verdict.badge != null && !verdict.badge.trim().isEmpty())
+        String tieText = (verdict.badge != null && !verdict.badge.trim().isEmpty())
                 ? verdict.badge.trim()
                 : ReframeTokens.levelChipLabel(verdict.level);
+        // The claim leads. To lead with the tie instead, swap this and the section order in the panel.
+        boolean claimLeads = verdict.hasClaimContext();
+        String badgeText = claimLeads ? "ⓘ " + verdict.claimContext.badge : tieText;
 
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.HORIZONTAL);
@@ -216,7 +219,11 @@ public final class OverlayController {
                 ReframeTokens.dp(context, 7)
         );
         container.setElevation(ReframeTokens.dp(context, 4));
-        container.setContentDescription(ReframeTokens.levelChipLabel(verdict.level) + ": " + badgeText + " for @" + cleanHandle);
+        String description = claimLeads ? "Claim context: " + verdict.claimContext.badge : "";
+        if (verdict.hasTie()) {
+            description += (claimLeads ? ". " : "") + ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText;
+        }
+        container.setContentDescription(description + " for @" + cleanHandle);
 
         int bgColor;
         int textColor;
@@ -226,7 +233,11 @@ public final class OverlayController {
         int dotStrokeColor = 0;
         int dotStrokeWidth = 0;
 
-        if (verdict.level >= 3) {
+        if (claimLeads) {
+            bgColor = ReframeTokens.COLOR_CONTEXT_BG;
+            textColor = ReframeTokens.COLOR_CONTEXT_TEXT;
+            dotFillColor = 0x00000000;
+        } else if (verdict.level >= 3) {
             bgColor = ReframeTokens.COLOR_L3_BG;
             textColor = ReframeTokens.COLOR_L3_TEXT;
             dotFillColor = ReframeTokens.COLOR_L3_TEXT;
@@ -251,18 +262,20 @@ public final class OverlayController {
                 strokeColor
         ));
 
-        View dot = new View(context);
-        GradientDrawable dotBg = new GradientDrawable();
-        dotBg.setShape(GradientDrawable.OVAL);
-        dotBg.setColor(dotFillColor);
-        if (dotStrokeWidth > 0) {
-            dotBg.setStroke(dotStrokeWidth, dotStrokeColor);
+        if (!claimLeads) { // Claim context has ⓘ in its label instead.
+            View dot = new View(context);
+            GradientDrawable dotBg = new GradientDrawable();
+            dotBg.setShape(GradientDrawable.OVAL);
+            dotBg.setColor(dotFillColor);
+            if (dotStrokeWidth > 0) {
+                dotBg.setStroke(dotStrokeWidth, dotStrokeColor);
+            }
+            dot.setBackground(dotBg);
+            int dotSize = ReframeTokens.dp(context, 7);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
+            dotLp.setMarginEnd(ReframeTokens.dp(context, 6));
+            container.addView(dot, dotLp);
         }
-        dot.setBackground(dotBg);
-        int dotSize = ReframeTokens.dp(context, 7);
-        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
-        dotLp.setMarginEnd(ReframeTokens.dp(context, 6));
-        container.addView(dot, dotLp);
 
         TextView label = new TextView(context);
         label.setText(badgeText);
@@ -273,6 +286,16 @@ public final class OverlayController {
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setMaxWidth(ReframeTokens.dp(context, 210));
         container.addView(label);
+
+        if (claimLeads && verdict.hasTie()) {
+            TextView plus = buildLevelChip(verdict.level);
+            plus.setText("+Tie");
+            LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            plusLp.setMarginStart(ReframeTokens.dp(context, 6));
+            container.addView(plus, plusLp);
+        }
 
         return container;
     }
@@ -293,7 +316,8 @@ public final class OverlayController {
         scrim.setOnClickListener(v -> removePanelLocked());
 
         int maxCardHeight = Math.round(
-                context.getResources().getDisplayMetrics().heightPixels * ReframeTokens.CARD_MAX_HEIGHT_FRACTION
+                context.getResources().getDisplayMetrics().heightPixels * (verdict.hasTie() && verdict.hasClaimContext()
+                        ? ReframeTokens.CARD_MAX_HEIGHT_FRACTION_BOTH : ReframeTokens.CARD_MAX_HEIGHT_FRACTION)
         );
         BoundedCardLayout card = new BoundedCardLayout(context, maxCardHeight);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -333,7 +357,8 @@ public final class OverlayController {
         handleLp.setMarginEnd(ReframeTokens.dp(context, 8));
         header.addView(handleView, handleLp);
 
-        if (!verdict.lookupFailed()) { // "No record" would be false when the lookup never finished.
+        // "No record" would be false when the lookup never finished, and confusing beside claim context.
+        if (!verdict.lookupFailed() && (verdict.hasTie() || !verdict.hasClaimContext())) {
             TextView chip = buildLevelChip(verdict.level);
             LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -365,51 +390,43 @@ public final class OverlayController {
         LinearLayout scrollBody = new LinearLayout(context);
         scrollBody.setOrientation(LinearLayout.VERTICAL);
 
-        String takeawayText = (verdict.takeaway != null && !verdict.takeaway.trim().isEmpty())
-                ? verdict.takeaway.trim()
-                : verdict.emptyMessage();
-
-        TextView takeawayView = new TextView(context);
-        takeawayView.setText(takeawayText);
-        takeawayView.setTextColor(ReframeTokens.COLOR_TEXT_PRIMARY);
-        takeawayView.setTextSize(ReframeTokens.TEXT_TAKEAWAY_SP);
-        takeawayView.setLineSpacing(ReframeTokens.dp(context, 2), 1.0f);
-        LinearLayout.LayoutParams takeawayLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        takeawayLp.bottomMargin = ReframeTokens.dp(context, 12);
-        scrollBody.addView(takeawayView, takeawayLp);
-
         final TextView statusView = new TextView(context);
         statusView.setTextSize(ReframeTokens.TEXT_META_SP);
         statusView.setVisibility(View.GONE);
         statusView.setPadding(0, ReframeTokens.dp(context, 8), 0, ReframeTokens.dp(context, 4));
 
-        List<Receipt> receipts = verdict.receipts != null ? verdict.receipts : Collections.emptyList();
-        if (!receipts.isEmpty()) {
-            TextView sourcesLabel = new TextView(context);
-            sourcesLabel.setText("SOURCES");
-            sourcesLabel.setTextColor(ReframeTokens.COLOR_TEXT_MUTED);
-            sourcesLabel.setTextSize(ReframeTokens.TEXT_META_SP);
-            sourcesLabel.setLetterSpacing(0.08f);
-            sourcesLabel.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-            LinearLayout.LayoutParams srcLabelLp = new LinearLayout.LayoutParams(
+        if (verdict.hasClaimContext()) {
+            LinearLayout box = new LinearLayout(context);
+            box.setOrientation(LinearLayout.VERTICAL);
+            int pad = ReframeTokens.dp(context, 12);
+            box.setPadding(pad, pad, pad, ReframeTokens.dp(context, 4));
+            box.setBackground(createRoundedRect(
+                    ReframeTokens.COLOR_CONTEXT_SURFACE,
+                    ReframeTokens.dp(context, ReframeTokens.SECTION_RADIUS_DP),
+                    Math.max(1, ReframeTokens.dp(context, ReframeTokens.BORDER_WIDTH_DP)),
+                    ReframeTokens.COLOR_CONTEXT_BORDER
+            ));
+            addSectionLabel(box, "CLAIM CONTEXT", ReframeTokens.COLOR_CONTEXT_BG);
+            addTakeaway(box, verdict.claimContext.takeaway);
+            addReceipts(box, verdict.claimContext.receipts, statusView, onOpenUrlDone);
+            LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             );
-            srcLabelLp.bottomMargin = ReframeTokens.dp(context, 6);
-            scrollBody.addView(sourcesLabel, srcLabelLp);
-
-            for (Receipt receipt : receipts) {
-                if (receipt == null) {
-                    continue;
-                }
-                View row = buildReceiptRow(receipt, statusView, onOpenUrlDone);
-                LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                );
-                rowLp.bottomMargin = ReframeTokens.dp(context, 8);
-                scrollBody.addView(row, rowLp);
+            boxLp.bottomMargin = ReframeTokens.dp(context, 14);
+            scrollBody.addView(box, boxLp);
+        }
+        // With claim context alone, say nothing about ties rather than clear someone.
+        if (verdict.hasTie() || !verdict.hasClaimContext()) {
+            if (verdict.hasClaimContext()) {
+                addSectionLabel(scrollBody, "WHO’S BEHIND THIS", ReframeTokens.COLOR_TEXT_MUTED);
             }
+            addTakeaway(scrollBody, verdict.takeaway != null && !verdict.takeaway.trim().isEmpty()
+                    ? verdict.takeaway.trim()
+                    : verdict.emptyMessage());
+            if (!verdict.receipts.isEmpty() && !verdict.hasClaimContext()) {
+                addSectionLabel(scrollBody, "SOURCES", ReframeTokens.COLOR_TEXT_MUTED);
+            }
+            addReceipts(scrollBody, verdict.receipts, statusView, onOpenUrlDone);
         }
 
         scrollView.addView(scrollBody, new FrameLayout.LayoutParams(
@@ -503,6 +520,40 @@ public final class OverlayController {
         panelLp.gravity = Gravity.TOP | Gravity.START;
         panelView = scrim;
         safeAddView(scrim, panelLp);
+    }
+
+    private void addSectionLabel(LinearLayout parent, String text, int color) {
+        TextView label = new TextView(context);
+        label.setText(text);
+        label.setTextColor(color);
+        label.setTextSize(ReframeTokens.TEXT_META_SP);
+        label.setLetterSpacing(0.08f);
+        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        addSpaced(parent, label, 6);
+    }
+
+    private void addTakeaway(LinearLayout parent, String text) {
+        TextView view = new TextView(context);
+        view.setText(text);
+        view.setTextColor(ReframeTokens.COLOR_TEXT_PRIMARY);
+        view.setTextSize(ReframeTokens.TEXT_TAKEAWAY_SP);
+        view.setLineSpacing(ReframeTokens.dp(context, 2), 1.0f);
+        addSpaced(parent, view, 12);
+    }
+
+    private void addReceipts(
+            LinearLayout parent, List<Receipt> receipts, TextView statusView, Runnable onOpenUrlDone) {
+        for (Receipt receipt : receipts) {
+            addSpaced(parent, buildReceiptRow(receipt, statusView, onOpenUrlDone), 8);
+        }
+    }
+
+    private void addSpaced(LinearLayout parent, View view, int bottomMarginDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        lp.bottomMargin = ReframeTokens.dp(context, bottomMarginDp);
+        parent.addView(view, lp);
     }
 
     private View buildReceiptRow(Receipt receipt, TextView statusView, Runnable onOpenUrlDone) {

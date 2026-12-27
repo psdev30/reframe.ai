@@ -31,7 +31,7 @@ function receiptRow(receipt) {
   const isLink = receipt.url.startsWith("https://");
   const row = element(isLink ? "button" : "div", "", "receipt");
   row.append(element("b", receipt.title || "Documented record"));
-  const about = [receipt.source_type, receipt.date].filter(Boolean).join(" · ");
+  const about = [isLink ? new URL(receipt.url).hostname.replace(/^www\./, "") : receipt.source_type, receipt.date].filter(Boolean).join(" · ");
   if (about) row.append(element("small", about));
   if (receipt.detail) row.append(element("p", receipt.detail));
   if (isLink) {
@@ -45,14 +45,21 @@ function receiptRow(receipt) {
 
 function openPanel() {
   const { handle, failed, report } = verdict;
+  const context = report.claim_context;
+  const hasTie = report.level > 0;
   $("handle").textContent = `@${handle}`;
   $("level").textContent = LEVELS[report.level];
   $("level").className = `level-${report.level}`;
-  $("level").hidden = failed;
+  $("level").hidden = failed || (Boolean(context) && !hasTie); // "No record" next to claim context would confuse.
+  $("context").hidden = !context;
+  $("context-takeaway").textContent = context?.takeaway ?? "";
+  $("context-receipts").replaceChildren(...(context?.receipts ?? []).map(receiptRow));
+  $("tie").hidden = Boolean(context) && !hasTie; // Say nothing about ties rather than clear someone.
+  $("tie-heading").hidden = !context;
   $("takeaway").textContent = report.takeaway;
   $("receipts").replaceChildren(...report.receipts.map(receiptRow));
-  document.querySelector("h2").hidden = report.receipts.length === 0;
-  $("recheck").hidden = report.level > 0;
+  $("sources").hidden = Boolean(context) || report.receipts.length === 0;
+  $("recheck").hidden = hasTie || Boolean(context);
   $("note").textContent = "";
   setMode("panel");
 }
@@ -63,12 +70,18 @@ reframe.on("show", (message) => {
     return rest(message.mode);
   }
   verdict = message;
-  const { level, badge } = message.report;
-  if (level > 0) {
-    const label = badge || LEVELS[level];
-    $("pill").className = `pill level-${level}`;
-    $("pill").querySelector("span").textContent = label;
-    $("pill").setAttribute("aria-label", `${LEVELS[level]}: ${label} for @${message.handle}`);
+  const { level, badge, claim_context: context } = message.report;
+  if (level > 0 || context) {
+    const tie = level > 0 ? badge || LEVELS[level] : "";
+    const about = tie && `${LEVELS[level]}: ${tie}`;
+    // The claim leads. To lead with the tie instead, swap the two sides here and the sections in badge.html.
+    $("pill").className = context ? "pill context" : `pill level-${level}`;
+    $("dot").textContent = context ? "ⓘ" : "";
+    $("label").textContent = context ? context.badge : tie;
+    $("plus").hidden = !(context && tie);
+    $("plus").className = `level-${level}`;
+    const label = [context && `Claim context: ${context.badge}`, about].filter(Boolean).join(". ");
+    $("pill").setAttribute("aria-label", `${label} for @${message.handle}`);
     rest("pill");
   } else {
     rest("mark");

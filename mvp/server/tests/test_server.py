@@ -86,6 +86,23 @@ class _LiveServerMixin:
             conn.close()
 
 
+class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
+    def test_mock_fixtures_carry_the_claim(self) -> None:
+        _, port = self.start_server(mode="mock")
+        for handle, level in (("demo_claim_only", 0), ("demo_tie_and_claim", 3)):
+            status, body = self.request_json(port, "POST", "/v1/investigate", _make_triage(handle=handle))
+            self.assertEqual((status, body["level"]), (200, level))
+            self.assertTrue(body["claim_context"]["badge"])
+        _, body = self.request_json(port, "POST", "/v1/investigate", _make_triage())
+        self.assertIsNone(body["claim_context"])
+
+    def test_raw_speech_is_still_refused(self) -> None:
+        _, port = self.start_server(mode="mock")
+        for key in ("transcript", "cc_chunks", "raw_cc", "caption_line_1"):
+            status, _ = self.request_json(port, "POST", "/v1/investigate", _make_triage(**{key: "x"}))
+            self.assertEqual(status, 400)
+
+
 class TestMockFixtures(unittest.TestCase):
     def test_all_mock_fixtures_have_valid_shape(self) -> None:
         expected_handles = {
@@ -97,6 +114,8 @@ class TestMockFixtures(unittest.TestCase):
             "drdrewpinsky",
             "rudolph2mason",
             "small_bakery_mom",
+            "demo_claim_only",
+            "demo_tie_and_claim",
         }
         self.assertEqual(set(MOCK_VERDICTS.keys()), expected_handles)
         for handle, verdict in MOCK_VERDICTS.items():
@@ -111,6 +130,43 @@ class TestMockFixtures(unittest.TestCase):
         first.validation_errors.append("mutated")
         second = lookup_mock_verdict(triage)
         self.assertEqual(second.validation_errors, [])
+
+
+class TestClaimContextConfig(unittest.TestCase):
+    """On by default, and it can be turned off to save free allowance."""
+
+    def options(self, argv, env=None, **triage):
+        with patch.dict("os.environ", env or {}, clear=True), \
+             patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg), \
+             patch("option_c.run_option_c", return_value={"shown": False}), \
+             patch("claim_context.run_claim_context",
+                   return_value={"outcome": "no_note_needed", "claim_context": None}) as claim:
+            cfg = server_app.create_server(**vars(server_app.parse_args(argv)))
+            server_app._investigate(Stage1TriageOutput(**_make_triage(**triage)), cfg)
+            return claim.call_args.kwargs if claim.called else None
+
+    def test_it_runs_unless_turned_off(self):
+        self.assertIsNotNone(self.options([]))
+        self.assertIsNone(self.options(["--no-claim-context"]))
+        self.assertIsNone(self.options([], {"REFRAME_CLAIM_CONTEXT": "false"}))
+
+    def test_roles_follow_the_tie_roles_unless_set(self):
+        args = ["--research-provider", "groq", "--research-model", "tie-model"]
+        options = self.options(args)
+        self.assertEqual((options["research_provider"], options["research_model"]), ("groq", "tie-model"))
+        self.assertEqual((options["verifier_provider"], options["verifier_model"]), ("gemini", None))
+        options = self.options([*args, "--claim-research-provider", "gemini", "--claim-verifier-model", "v"])
+        self.assertEqual((options["research_provider"], options["research_model"]), ("gemini", None))
+        self.assertEqual((options["verifier_provider"], options["verifier_model"]), ("gemini", "v"))
+
+    def test_roles_can_come_from_the_environment(self):
+        options = self.options([], {
+            "REFRAME_CLAIM_RESEARCH_PROVIDER": "groq", "REFRAME_CLAIM_RESEARCH_MODEL": "m"})
+        self.assertEqual((options["research_provider"], options["research_model"]), ("groq", "m"))
+
+    def test_openrouter_needs_an_explicit_model(self):
+        with patch("sys.stderr"), self.assertRaises(SystemExit):
+            self.options(["--claim-verifier-provider", "openrouter"])
 
 
 class TestRoleConfig(unittest.TestCase):
@@ -378,8 +434,19 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
         self.assertEqual(data["validation_errors"], [])
 
+    def test_both_lookups_failing_is_logged_without_saying_who(self) -> None:
+        _, port = self.start_server(mode="live", no_cache=True)
+        boom = RuntimeError("boom @secretcreator")
+        with patch("option_c.run_option_c", side_effect=boom), \
+                patch("claim_context.run_claim_context", side_effect=boom), patch("builtins.print") as log:
+            _, data = self.request_json(port, "POST", "/v1/investigate", _make_triage(handle="secretcreator"))
+        self.assertIn("stage2_error:RuntimeError", data["validation_errors"])
+        logged = " ".join(str(call.args[0]) for call in log.call_args_list)
+        self.assertIn("claim_context_error:RuntimeError", logged)
+        self.assertNotIn("secretcreator", logged)
+
     def test_live_mode_uses_option_c_and_handles_errors_safely(self) -> None:
-        _, port = self.start_server(mode="live", no_cache=True, llm_provider="gemini")
+        _, port = self.start_server(mode="live", no_cache=True, llm_provider="gemini", claim_context=False)
 
         approved = Stage2Verdict(
             level=3,

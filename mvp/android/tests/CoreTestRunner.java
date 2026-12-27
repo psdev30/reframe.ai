@@ -75,6 +75,7 @@ public final class CoreTestRunner {
         testDwellLateHookAndWorkerStage1Recheck();
         testDwellIgnoresStaleCallbacksAfterSwipe();
         testFailedLookupIsNotAnEmptyResult();
+        testClaimContextContract();
         testDwellLeaveAndNullTreeClearState();
         testDwellManualTapNoCcAndDebugSummaryPrivacy();
         testDwellCustomStage1Classifier();
@@ -910,6 +911,42 @@ public final class CoreTestRunner {
                 ctrl2.onCaptionText("get your hair done");
                 fs2.advanceBy(15000);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l2.stage2Requests.size()), "banter stays silent through 15s");
+            }
+        });
+    }
+
+    private static void testClaimContextContract() {
+        runTest("Claim context is parsed, kept in the report, and never shown as a failed lookup", () -> {
+            String claim = "\"claim_context\":{\"badge\":\"No thyroid trials\",\"takeaway\":\"No trials show it.\","
+                    + "\"context_category\":\"factual_error\",\"receipts\":[{\"title\":\"NIH\",\"source_type\":\"web\","
+                    + "\"url\":\"https://nih.gov/a\",\"date\":\"2026\",\"detail\":\"d\"}]}";
+            Stage2Verdict only = ContractJson.parseStage2Verdict(
+                    "{\"level\":0," + claim + ",\"validation_errors\":[\"tie_error:QuotaError\"]}");
+            assertTrue(only.hasClaimContext() && !only.hasTie() && only.hasAnyFinding(), "claim only");
+            assertFalse(only.lookupFailed(), "a finding is not a failed lookup");
+            assertEquals("No thyroid trials", only.claimContext.badge, "badge");
+            assertEquals("factual_error", only.claimContext.contextCategory, "category");
+            assertEquals("https://nih.gov/a", only.claimContext.receipts.get(0).url, "source");
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> reported = (Map<String, Object>) MiniJson.parseObject(
+                    ContractJson.serializeDisputeReport("maker", only)).get("claim_context");
+            assertEquals("No trials show it.", reported.get("takeaway"), "report takeaway");
+            assertEquals(Integer.valueOf(1), Integer.valueOf(((List<?>) reported.get("receipts")).size()), "report sources");
+
+            Stage2Verdict both = ContractJson.parseStage2Verdict("{\"level\":3,\"badge\":\"Founder\"," + claim + "}");
+            assertTrue(both.hasTie() && both.hasClaimContext(), "both");
+
+            for (String none : new String[]{"{\"level\":0}", "{\"level\":0,\"claim_context\":null}",
+                    "{\"level\":0,\"claim_context\":{\"badge\":\" \",\"takeaway\":\"x\"}}"}) {
+                assertFalse(ContractJson.parseStage2Verdict(none).hasAnyFinding(), none);
+            }
+            for (String prefix : new String[]{"tie_error:", "claim_context_error:", "stage2_error:"}) {
+                assertTrue(ContractJson.parseStage2Verdict(
+                        "{\"level\":0,\"validation_errors\":[\"" + prefix + "TimeoutError\"]}").lookupFailed(), prefix);
+                assertFalse(ContractJson.parseStage2Verdict(
+                        "{\"level\":2,\"validation_errors\":[\"" + prefix + "TimeoutError\"]}").lookupFailed(),
+                        prefix + " beside a tie");
             }
         });
     }
