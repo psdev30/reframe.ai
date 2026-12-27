@@ -20,6 +20,7 @@ import urllib.request
 from typing import Any, Literal
 
 LLMProvider = Literal["groq", "gemini", "openrouter"]
+CHAT_TIMEOUT_SEC = 12.0  # Someone is watching. grade_clips.py --patient raises it.
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 PROVIDERS: tuple[LLMProvider, ...] = ("gemini", "groq", "openrouter")
 
@@ -248,7 +249,7 @@ def chat_with_tools(
         endpoint,
         payload,
         headers={"Authorization": f"Bearer {provider_key(provider)}"},
-        timeout=12.0,
+        timeout=CHAT_TIMEOUT_SEC,
         label=f"{provider} ({chosen_model})",
         wait_for_quota=wait_for_quota,
         **({"usage": usage} if usage is not None else {}),
