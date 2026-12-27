@@ -1,12 +1,45 @@
-# Reframe handoff · December 25, 2026
+# Reframe handoff · December 27, 2026
 
-Continue on **`pra-58/real-video-benchmark-dataset`** (branched from `main` @ `136f1df`, which includes merged `PRA-56` and `PRA-43`). Leave `extension/` untouched.
+Continue on **`pra-58/real-video-benchmark-dataset`** (strictly ahead of `origin/main` @ `136f1df`, ready to merge into `main`; includes merged PR #20 / `PRA-68` + review fixes + Claim Context design package). Leave `extension/` untouched.
 
-Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), and [`docs/design-log.md`](docs/design-log.md) before changing code.
+Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), [`docs/design-log.md`](docs/design-log.md), and [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md) before changing code.
 
-## Latest handoff (2026-12-25 · PRA-58 · `pra-58/real-video-benchmark-dataset`)
+## Latest handoff (2026-12-27 · `pra-58/real-video-benchmark-dataset` — Synthesized & Ready for `main`)
 
-### Resume here · Overnight polish + dead-code cleanup on PR #20 (`overnight/pra-58-68-polish`)
+### Ready to merge into `main`
+- **Compare URL:** `https://github.com/psdev30/reframe.ai/compare/main...pra-58/real-video-benchmark-dataset`
+- **Draft PR #21 (`claude/elegant-bell-t006rh`, `PRA-59`):** Left untouched and intact on top of `overnight/pra-58-68-polish` (branch was **not** deleted during the PR #20 merge). Retarget PR #21 to `main` (or `pra-58/real-video-benchmark-dataset`) once this branch merges.
+- **No paid API calls made (`$0` spent).**
+
+### 1. Merged PR #20 (`overnight/pra-58-68-polish` → `pra-58/real-video-benchmark-dataset`, merge `7104af8`)
+PR #20 passed review and had **3 bugs fixed with TDD regression tests** (`6b1bbde`) before merging:
+- **`LiteRtModel.java` token budget (`PRA-68` blocker fix):** Raised `MAX_ANSWER_TOKENS` `128 → 256` and `MAX_TOKENS` `1024 → 1536` so 60-word `transcript_summary` JSON answers do not truncate into `silent_bad_answer` on Android/Mac.
+- **`option_c.py` verdict cache fix:** Added `_is_cacheable_rejection()` so `unverified_source` and transient fetch failures (timeouts / 5xx / non-404/410 errors without fallback) are **never** cached for 7 days.
+- **`option_c.py` creator cache TTL fix:** Stored `stored_at` per tie and per page (passing fresh `pages` instead of `merged_pages`) and pruned expired items individually so active creators cannot keep obsolete Exa fallback pages alive past 7 days.
+- All 4 offline test suites pass (161 pipeline, 18 server, 29 Android core + 12 script, 47 Mac).
+
+### 2. Claim Context ("Fact-Checking") Design Package Included (docs & mockup only)
+- **Design spec:** [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md)
+- **Standalone offline mockup:** [`docs/superpowers/specs/2026-12-27-claim-context-mockup.html`](docs/superpowers/specs/2026-12-27-claim-context-mockup.html) (open directly in any browser; light/dark mode, all 3 native states, `Context first` vs. `Tie first` toggle, zero manual fact-check button, and collapsible **Figma Update Specs** drawer — Figma was not connected in the cloud session).
+- **Locked owner decisions:**
+  - Native simultaneous Ties + Claim Context (**Approach 1:** two parallel tracks + deterministic code merge, no third synthesizer LLM; manual *"Check this claim"* button rejected).
+  - X Community Notes inspiration (`twitter/communitynotes`, `xai-org/community-writer` Apache 2.0, `arXiv:2609.40067v1`): neutral *"Added context"* framing (no `FALSE` stamps), **"changes the takeaway" materiality bar** (*"accuracy is necessary, not sufficient"*), 3-way writer bail-out (`write_note` / `no_note_needed` / `not_enough_evidence`), and independent live-URL verifier. Skipped crowd bridging votes, multi-sampling, and screenshot checks (`takeScreenshot()` Play Store risk).
+  - UI: `"Context"` / `"Claim context"` labels for now; leaning toward showing **Claim Context first** when both exist (easy to flip); no inert `Helpful? Yes / No` buttons until a backend store exists.
+  - Cost posture: `$0` during exploration (ask before spending); paid APIs are fine once moving toward real users.
+- **2 remaining owner sign-offs before coding Claim Context** (PR #20 sequencing is now resolved!):
+  1. Approve `docs/superpowers/specs/2026-12-27-claim-context-design.md` (and check the 11 *(agent call)* items in §6).
+  2. Choose Phase 1 eval data (15–20 case synthetic set *(recommended)* vs. owner-supplied real transcripts) and spend (`$0` free-tier paced *(default)* vs. tiny paid OpenRouter/Exa cap, e.g., `<= $2`).
+
+### Exact next steps after switching harnesses
+1. Merge **`pra-58/real-video-benchmark-dataset`** into **`main`** (PR #20 / `PRA-68` is already inside it). Retarget draft PR #21 if desired.
+2. Get owner sign-off on the 2 remaining Claim Context items above, create/link Linear tickets, run `writing-plans`, then implement **Phase 1** (server `claim_context.py`, `schemas.py`, parallel merge in `mvp/server/app.py`, tests, 15–20 case eval) followed by **Phase 2** (shared Java core `ClaimContext.java` / `Stage2Verdict.java` / `ContractJson.java` + Android & Mac overlays — `PRA-68` `transcript_summary` is already in place).
+3. Continue `PRA-59` private clip review before approving paid `PRA-58` model benchmark runs (~`$13.47` estimated; `$0` spent so far).
+
+---
+
+## Previous handoff (2026-12-25/26 · PRA-58 · `pra-58/real-video-benchmark-dataset` & PR #20)
+
+### Overnight polish + dead-code cleanup (now merged into this branch via PR #20)
 
 **Overnight run + cleanup (2026-12-26 · D54–D58 · [PR #20](https://github.com/psdev30/reframe.ai/pull/20))** · Branched off `origin/pra-58/real-video-benchmark-dataset` @ `6e4f7a5`. Spend $0. All 172 baseline v1 SHA-256 hashes preserved unchanged. `extension/` untouched.
 - **Dead-code cleanup (`35c9011`, D58, 14 files, +45/−666 lines):** Removed dead `/v1/dev/triage` remote Stage 1 code across Android/shared core/Mac (`ReelDwellController`, `ContractJson`, `PipelineClient`, `AppPrefs`, `MainActivity`, `ReframeAccessibilityService`, `EngineMain`, `CoreTestRunner`), unused `CCChunk`/`ReelCaptureInput` in `schemas.py`, legacy Stage 1 LLM helpers in `llm.py` (`call_llm_json`, `build_groq_payload`, `build_gemini_stage1_payload`, `extract_gemini_text`, `gemini_endpoint`, `parse_json_response`; kept `DEFAULT_MODELS` and `default_model_for`), dead upfront `run_all_registries` + `_extract_state_abbr`/`_STATE_ABBR`/`_PHYSICIAN_HINT_RE` in `registries.py`, and unused `review_pool` import in `phase1_plan.py`. Zero leftover references found.
