@@ -165,7 +165,7 @@ class FetchUrlTests(unittest.TestCase):
             seen.append(request)
             return _page(b"secret")
 
-        for url in blocked_urls + ["not a link", "https://"]:
+        for url in blocked_urls + ["not a link", "https://", "https://printer.local/", "https://api.internal./x"]:
             with self.subTest(url=url), _web(server):
                 res = verifier.fetch_url(url, cached_pages={url: "Old passage."})
                 self.assertFalse(res["ok"])
@@ -215,6 +215,18 @@ class FetchUrlTests(unittest.TestCase):
         with _web(server, hosts={"example.org": ["2606:2800:220:1::1", PUBLIC_IP]}):
             self.assertTrue(verifier.fetch_url("https://example.org/")["ok"])
         self.assertEqual(seen, [("2606:2800:220:1::1", "example.org", "example.org"), (PUBLIC_IP, "example.org", "example.org")])
+
+    def test_fetch_url_accepts_a_port_and_stray_spaces(self) -> None:
+        seen: list[tuple[str, int | None]] = []
+
+        def server(request: httpx2.Request) -> httpx2.Response:
+            seen.append((request.headers["Host"], request.url.port))
+            return _page(b"<p>Hi</p>")
+
+        with _web(server):
+            self.assertTrue(verifier.fetch_url(" https://example.org/a ")["ok"])
+            self.assertTrue(verifier.fetch_url("https://example.org:8443/a")["ok"])
+        self.assertEqual(seen, [("example.org", None), ("example.org:8443", 8443)])
 
     def test_fetch_url_cuts_a_huge_page_instead_of_loading_it(self) -> None:
         pulled = []

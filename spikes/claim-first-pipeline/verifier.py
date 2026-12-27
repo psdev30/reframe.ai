@@ -65,6 +65,7 @@ _STOPWORDS: frozenset[str] = frozenset(
         "being", "while", "because", "until", "since", "under", "upon",
     }
 )
+_BLOCKED_HOST_SUFFIXES: tuple[str, ...] = (".local", ".internal")
 _SPACE_RE = re.compile(r"[ \t\r\f\v]+")
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.?!])\s+")
@@ -401,6 +402,8 @@ class _PublicHttpsTransport(httpx2.BaseTransport):
         host = request.url.host
         if request.url.scheme != "https" or not host:
             raise _BlockedAddressError("Only https URLs are allowed.")
+        if host.lower().rstrip(".").endswith(_BLOCKED_HOST_SUFFIXES):
+            raise _BlockedAddressError(f"Host {host} is not allowed.")
         try:
             addresses = list(dict.fromkeys(str(info[4][0]) for info in socket.getaddrinfo(host, None)))
         except (OSError, UnicodeError) as exc:
@@ -520,7 +523,7 @@ def fetch_url(
         )
 
     try:
-        response, body = _read_page(url, timeout)
+        response, body = _read_page(url.strip(), timeout)
     except (_BlockedAddressError, httpx2.UnsupportedProtocol, httpx2.InvalidURL) as exc:
         return failed(str(exc), source="blocked")
     except httpx2.TooManyRedirects as exc:

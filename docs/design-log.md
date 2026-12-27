@@ -733,8 +733,10 @@ Model calls, searches and page fetches were written by hand on Python's `urllib`
 - **Trafilatura**, which extracts the main article: it lost 0 to 100% of the words on those pages, and everything on an SEC filing. Those are the facts we verify.
 - **Exa's page tool:** it worked, but costs $1 per 1,000 pages from the same $10 monthly credit as searches. Fetching pages ourselves is free.
 
+**Same behavior, checked.** The old and new code ran side by side on 302 pretend cases: requests, waits, answers and failures. Every request to Gemini, Groq, OpenRouter and Exa was the same. The check caught two accidental changes, now fixed: links ending in `.local` or `.internal` were no longer refused by name, and a link with a stray space was refused. What still differs: an empty answer from a model now tries the backup instead of ending the lookup, and a redirect loop or a redirect to a local file still fails but is logged differently.
+
 **What we still write ourselves:** when to wait or repeat a model call (a live lookup never waits), HTTPS only, cutting a page at 512 KB, never using a search passage for a dead link, and choosing which parts of a long page the verifier sees.
 
 **Cost of the choice:** five new packages to install and keep updated, and Python 3.10 or newer. Behind a web proxy, the proxy picks the address, so that protection is weaker there.
 
-**Tested:** 198 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.
+**Tested:** 199 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.
