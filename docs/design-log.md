@@ -755,3 +755,23 @@ Model calls, searches and page fetches were written by hand on Python's `urllib`
 **Cost of the choice:** five new packages to install and keep updated, and Python 3.10 or newer. Behind a web proxy, the proxy picks the address, so that protection is weaker there.
 
 **Tested:** 200 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.
+
+### D65. Three plain questions for Stage 1, and a hosted model instead of Gemma (PRA-81)
+
+"Would mislead viewers if it were untrue" (D63) left Gemma to guess. The owner asked how it decides, and wanted jokes checked first. The replacement asks, in order: is it a joke, comedy or satire; what kind of statement is it (fact, advice, product, stance, taste, everyday); and, for a fact or advice, what it could affect if wrong (health, money, safety, voting, reputation, nothing). Each answer is a visible reason.
+
+| Dev clips (all 149 that are not disclosed) | Drafted claims flagged | Drafted "Skip" flagged |
+|---|---|---|
+| Gemma, wording in the app (D63) | 81 of 85 | 28 of 64 |
+| Gemma, new questions | 67 of 85 | 15 of 64 |
+
+| Same 55 dev clips, chosen at random | Drafted claims flagged | Drafted "Skip" flagged | Median time |
+|---|---|---|---|
+| Gemma, wording in the app | 26 of 28 | 10 of 27 | 8.1 s (cloud CPU, slower than a phone or Mac) |
+| Gemma, new questions | 21 of 28 | 4 of 27 | 6.0 s (same) |
+| Qwen 3.8 27B on Groq, new questions | 24 of 28 | 7 of 27 | 0.6 s |
+| GPT-OSS Safeguard 20B on Groq, new questions | 26 of 28 | 5 of 27 | 0.6 s |
+
+**Decision so far:** do not give Gemma the new questions, because it loses 14 real claims. The app is unchanged. The owner expects to replace Gemma, and does not want Reframe designed around it. A bigger on-device model would shut out more devices, so a hosted one is the likely route. That means captions and speech would leave the device. The owner accepts this, since the posts are public and Instagram already knows what is watched. The privacy rule in `AGENTS.md` still describes the app as it is today and changes when the app does.
+
+**Limits.** The drafted labels are unconfirmed. The wording was tuned on some of these clips, on Gemma. The hosted runs stopped at 55 shared clips when Groq's free daily limit ran out. Neither hosted model is on the benchmark list. No held-out clip was used. Cost $0.
