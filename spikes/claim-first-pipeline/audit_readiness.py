@@ -13,13 +13,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import urllib.error
-import urllib.request
 from collections import defaultdict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+import httpx2
 
 HERE = Path(__file__).resolve().parent
 DATASETS_DIR = HERE / "datasets"
@@ -86,13 +86,9 @@ def collect_dataset_urls(datasets_dir: Path | None = None) -> dict[str, list[str
 
 
 def _fetch_json(url: str, timeout: float = 12.0) -> dict[str, Any]:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": llm.USER_AGENT, "Accept": "application/json"},
-        method="GET",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    headers = {"User-Agent": llm.USER_AGENT, "Accept": "application/json"}
+    response = httpx2.get(url, headers=headers, timeout=timeout, follow_redirects=True)
+    return response.raise_for_status().json()
 
 
 def _parse_rate_per_million(raw: Any) -> float | None:
@@ -277,22 +273,13 @@ def _probe_embed(url: str, referer: str | None = None, timeout: float = 8.0) -> 
     headers = {"User-Agent": "Mozilla/5.0 (compatible; ReframeReadinessCheck/0.1)"}
     if referer:
         headers["Referer"] = referer
-    req = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with httpx2.stream("GET", url, headers=headers, timeout=timeout, follow_redirects=True) as response:
             return {
-                "http_status": resp.status,
-                "x_frame_options": resp.headers.get("X-Frame-Options"),
-                "csp_frame_ancestors": _extract_frame_ancestors(resp.headers.get("Content-Security-Policy")),
+                "http_status": response.status_code,
+                "x_frame_options": response.headers.get("X-Frame-Options"),
+                "csp_frame_ancestors": _extract_frame_ancestors(response.headers.get("Content-Security-Policy")),
             }
-    except urllib.error.HTTPError as exc:
-        return {
-            "http_status": exc.code,
-            "x_frame_options": exc.headers.get("X-Frame-Options") if exc.headers else None,
-            "csp_frame_ancestors": _extract_frame_ancestors(
-                exc.headers.get("Content-Security-Policy") if exc.headers else None
-            ),
-        }
     except Exception as exc:  # noqa: BLE001
         return {"http_status": None, "error": f"{type(exc).__name__}: {exc}"}
 

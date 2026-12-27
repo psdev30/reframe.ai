@@ -716,3 +716,25 @@ We expected Stage 1 to miss misleading claims dropped into vlogs, and wrote new 
 The review page said "Reframe proposes", but those labels were drafted while the dataset was built. They came from no Reframe run and cover creator ties only. The owner asked to see what Reframe itself says, claim check included. [`grade_clips.py`](../spikes/claim-first-pipeline/grade_clips.py) runs the app's real Stage 1 (Gemma, then the app's own Java) and the server's real lookups, and `review_clips.py --reframe` shows the result with its own right, wrong or not sure buttons. A failed lookup is never saved as silence. Finished reviews stay valid because a clip's version does not include Reframe's answer.
 
 **Limits.** These are Reframe's opinions, not correct answers. If the model used for this run is also a benchmark candidate, its answers must not become the answer key, or it would be marked against itself. A clip gives Stage 1 up to 1,500 characters of speech at once; in the app it may hear less before deciding. Lookups need paid OpenRouter use: one clip already exceeded Groq's free per-minute limit.
+
+### D63. Use libraries instead of hand-written web code (PRA-77)
+
+Model calls, searches and page fetches were written by hand on Python's `urllib`. That dates from the first spike, and no reason for keeping it was ever recorded. It came up while comparing Datadog and New Relic, whose automatic AI tracing works with the OpenAI SDK but not with raw requests. The owner's rule: if a tool already does the job, use it.
+
+| Job | Now | Why this one |
+|---|---|---|
+| Gemini, Groq, OpenRouter | OpenAI SDK | All three accept OpenAI's format, so one SDK covers them |
+| Web search | Exa's SDK (`exa-py`) | Exa's own |
+| Registries, service checks, dev scripts | `httpx2` | The OpenAI SDK already installs it |
+| Keeping links off private addresses | `safehttpx` | It connects to the address it checked. Our version looked the name up twice, so a hostile site could have changed its answer in between |
+| Page to text | BeautifulSoup | Same text as our parser on 21 of 21 real evidence pages |
+
+**Considered for pages and rejected**
+- **Trafilatura**, which extracts the main article: it lost 0 to 100% of the words on those pages, and everything on an SEC filing. Those are the facts we verify.
+- **Exa's page tool:** it worked, but costs $1 per 1,000 pages from the same $10 monthly credit as searches. Fetching pages ourselves is free.
+
+**What we still write ourselves:** when to wait or repeat a model call (a live lookup never waits), HTTPS only, cutting a page at 512 KB, never using a search passage for a dead link, and choosing which parts of a long page the verifier sees.
+
+**Cost of the choice:** five new packages to install and keep updated, and Python 3.10 or newer. Behind a web proxy, the proxy picks the address, so that protection is weaker there.
+
+**Tested:** 198 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.

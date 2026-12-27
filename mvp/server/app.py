@@ -1,6 +1,6 @@
 """Local Python Stage 2 HTTP bridge for Reframe.
 
-Uses only Python stdlib (`http.server.ThreadingHTTPServer`) and `pydantic`,
+Serves with Python stdlib (`http.server.ThreadingHTTPServer`) and `pydantic`,
 running the Option C researcher and accuracy-only Verifier Agent from
 `spikes/claim-first-pipeline/`.
 

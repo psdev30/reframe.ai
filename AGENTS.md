@@ -50,6 +50,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # if installe
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
 unset CLASSPATH           # leftover entries break the Java tests
+python3 -m pip install -r mvp/server/requirements.txt   # once, with Python 3.10 or newer
 
 bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server
 ```
@@ -69,4 +70,4 @@ bash mvp/android/test.sh
 bash mvp/mac/build_engine.sh && (cd mvp/mac && npm ci && npm test)
 ```
 
-They need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).
+The Python tests need the packages in `mvp/server/requirements.txt`, in a cloud session too. The tests need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).

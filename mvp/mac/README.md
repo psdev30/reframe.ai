@@ -4,7 +4,7 @@ Instagram Reels in a Mac window, with Reframe's badge on top. It runs the **same
 
 ## Run it
 
-Needs a Mac with Apple silicon, macOS 14 or newer, Java 21+, Node 22+, and Python 3 with `pydantic`.
+Needs a Mac with Apple silicon, macOS 14 or newer, Java 21+, Node 22+, and Python 3.10 or newer with the [server's packages](../server/requirements.txt): `python3 -m pip install -r mvp/server/requirements.txt`.
 
 ```bash
 bash mvp/mac/run.sh

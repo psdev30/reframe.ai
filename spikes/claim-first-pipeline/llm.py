@@ -15,19 +15,26 @@ from __future__ import annotations
 import json
 import os
 import time
-import urllib.error
-import urllib.request
+from functools import lru_cache
 from typing import Any, Literal
+
+import httpx2
+import openai
 
 LLMProvider = Literal["groq", "gemini", "openrouter"]
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 PROVIDERS: tuple[LLMProvider, ...] = ("gemini", "groq", "openrouter")
 
-GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
 GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
 USER_AGENT = "ReframeSpike/0.1 (contact@reframe.ai)"
-GEMINI_CHAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+# All three speak OpenAI's format, so one SDK serves them all.
+BASE_URLS: dict[LLMProvider, str] = {
+    "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "groq": "https://api.groq.com/openai/v1/",
+    "openrouter": OPENROUTER_BASE + "/",
+}
+CHAT_TIMEOUT_SEC = 12.0
 
 DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
     "groq": {
@@ -96,78 +103,88 @@ def _is_unreadable_reply(status: int, body: str) -> bool:
     return isinstance(error, dict) and "failed_generation" in error
 
 
-def post_json_with_retry(
-    endpoint: str,
-    payload: dict[str, Any],
-    headers: dict[str, str],
-    timeout: float = 25.0,
-    label: str = "LLM",
+@lru_cache(maxsize=8)
+def _client(provider: LLMProvider, key: str) -> openai.OpenAI:
+    """One client per provider, so that calls reuse its connections."""
+    return openai.OpenAI(
+        api_key=key,
+        base_url=BASE_URLS[provider],
+        timeout=CHAT_TIMEOUT_SEC,
+        max_retries=0,  # _complete decides, because a live lookup must not wait.
+        default_headers={
+            "User-Agent": USER_AGENT,
+            # The SDK would otherwise send these settings, meant for OpenAI, to other companies.
+            "OpenAI-Organization": openai.Omit(),
+            "OpenAI-Project": openai.Omit(),
+        },
+    )
+
+
+def _reported_usage(body: str) -> dict[str, Any]:
+    try:
+        usage = json.loads(body).get("usage")
+    except (ValueError, AttributeError, RecursionError):
+        return {}
+    return usage if isinstance(usage, dict) else {}
+
+
+def _complete(
+    provider: LLMProvider,
+    request: dict[str, Any],
+    label: str,
     wait_for_quota: bool = True,
     usage: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """POST JSON with bounded retry/backoff on HTTP 429/503 (respects Retry-After).
+    """Send a request through the SDK, with bounded waits on HTTP 429/503 (respects Retry-After).
 
     A reply from the model that the provider could not read is asked for once more, without waiting.
 
     Pass wait_for_quota=False when someone is waiting: the shortest wait outlasts a Reel.
+
+    The SDK's own errors come out as RuntimeError, OSError or ValueError, which callers
+    take as the sign to try the backup provider.
     """
-    body = json.dumps(payload).encode("utf-8")
+    client = _client(provider, provider_key(provider))
     backoffs = (12.0, 25.0, 40.0, 55.0)
-    merged_headers = {
-        "Content-Type": "application/json",
-        "User-Agent": USER_AGENT,
-        **headers,
-    }
-    last_exc: Exception | None = None
     asked_again = False
-    for attempt in range(len(backoffs) + 1):
-        req = urllib.request.Request(
-            endpoint,
-            data=body,
-            headers=merged_headers,
-            method="POST",
-        )
+    attempt = 0
+    while True:
+        can_wait = wait_for_quota and attempt < len(backoffs)
         # Keep an empty entry for attempts without reported usage, including timeouts.
         if usage is not None:
             usage.append({})
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                result = json.loads(resp.read().decode("utf-8"))
-                if usage is not None and isinstance(result.get("usage"), dict):
-                    usage[-1] = result["usage"]
-                return result
-        except urllib.error.HTTPError as exc:
-            answer = exc.read().decode("utf-8", errors="replace")
+            reply = client.chat.completions.create(**request)
+        except openai.APIStatusError as exc:
+            status, body = exc.status_code, exc.response.text
             if usage is not None:
-                try:
-                    reported = json.loads(answer).get("usage")
-                    if isinstance(reported, dict):
-                        usage[-1] = reported
-                except (ValueError, AttributeError):
-                    pass
-            detail = answer[:350]
-            last_exc = _error_type(exc.code, answer)(f"{label} HTTP {exc.code}: {detail}")
-            if not asked_again and _is_unreadable_reply(exc.code, answer):
+                usage[-1] = _reported_usage(body)
+            if not asked_again and _is_unreadable_reply(status, body):
                 asked_again = True
-                continue
-            if wait_for_quota and exc.code in {429, 503} and attempt < len(backoffs):
-                retry_after = exc.headers.get("Retry-After") if exc.headers else None
-                wait_sec = backoffs[attempt]
-                if retry_after:
-                    try:
-                        wait_sec = max(wait_sec, min(65.0, float(retry_after)))
-                    except ValueError:
-                        pass
-                time.sleep(wait_sec)
-                continue
-            raise last_exc from exc
-        except (urllib.error.URLError, TimeoutError) as exc:
-            last_exc = exc
-            if wait_for_quota and attempt < len(backoffs):
-                time.sleep(4.0)
-                continue
-            raise
-    raise last_exc or RuntimeError(f"{label} request failed")
+            elif can_wait and status in {429, 503}:
+                try:
+                    asked_wait = min(65.0, float(exc.response.headers.get("Retry-After", 0)))
+                except ValueError:
+                    asked_wait = 0.0
+                time.sleep(max(backoffs[attempt], asked_wait))
+            else:
+                raise _error_type(status, body)(f"{label} HTTP {status}: {body[:350]}") from exc
+        except openai.APIConnectionError as exc:  # Includes timeouts.
+            if not can_wait:
+                kind = TimeoutError if isinstance(exc, openai.APITimeoutError) else ConnectionError
+                raise kind(f"{label}: {exc}") from exc
+            time.sleep(4.0)
+        except openai.OpenAIError as exc:
+            raise RuntimeError(f"{label}: {exc}") from exc
+        else:
+            if not isinstance(reply, openai.BaseModel):
+                raise ValueError(f"{label} did not answer with JSON")
+            # As the provider sent it, with extras such as Gemini's thought signatures.
+            result = reply.to_dict(warnings=False)
+            if usage is not None and isinstance(result.get("usage"), dict):
+                usage[-1] = result["usage"]
+            return result
+        attempt += 1
 
 
 def provider_order(first: LLMProvider, allow_backup: bool) -> list[LLMProvider]:
@@ -202,14 +219,13 @@ def check_service(provider: LLMProvider, timeout: float = 5.0) -> str:
     else:
         url, headers = GEMINI_MODELS_URL, {"x-goog-api-key": get_gemini_api_key()}
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
-        with urllib.request.urlopen(request, timeout=timeout):
-            return "reachable"
-    except urllib.error.HTTPError as exc:
-        kind = _error_type(exc.code, exc.read().decode("utf-8", errors="replace"))
-        return {NetworkRefusedError: "network_refused", KeyRefusedError: "key_refused", QuotaError: "reachable"}.get(kind, "no_answer")
-    except OSError:  # Includes timeouts and a missing connection.
+        response = httpx2.get(url, headers={"User-Agent": USER_AGENT, **headers}, timeout=timeout, follow_redirects=True)
+    except httpx2.HTTPError:  # Includes timeouts and a missing connection.
         return "no_answer"
+    if response.is_success:
+        return "reachable"
+    kind = _error_type(response.status_code, response.text)
+    return {NetworkRefusedError: "network_refused", KeyRefusedError: "key_refused", QuotaError: "reachable"}.get(kind, "no_answer")
 
 
 def chat_with_tools(
@@ -225,32 +241,21 @@ def chat_with_tools(
 
     All three providers accept OpenAI-compatible tool messages.
     """
+    if not has_key(provider):
+        raise RuntimeError(f"Missing {provider} key")
     chosen_model = model or default_model_for(provider, "stage2")
-    payload: dict[str, Any] = {
-        "model": chosen_model,
-        "messages": messages,
-        "tools": tools,
-    }
+    request: dict[str, Any] = {"model": chosen_model, "messages": messages, "tools": tools}
+    # `extra_body` carries settings that are not part of OpenAI's own API.
     if provider == "openrouter":
-        if not has_key(provider):
-            raise RuntimeError("Missing OpenRouter key")
-        endpoint = OPENROUTER_BASE + "/chat/completions"
-        payload["max_tokens"] = 2048
+        request["max_tokens"] = 2048
         if isolate_route:
-            payload["provider"] = {"allow_fallbacks": False, "require_parameters": True}
+            request["extra_body"] = {"provider": {"allow_fallbacks": False, "require_parameters": True}}
     else:
-        endpoint = GROQ_CHAT_URL if provider == "groq" else GEMINI_CHAT_URL
-        payload.update(reasoning_effort="low", max_completion_tokens=2048)
+        request.update(reasoning_effort="low", max_completion_tokens=2048)
     if provider == "groq":
         # Otherwise Groq throws the whole reply away when the model misnames a tool.
-        payload["disable_tool_validation"] = True
-    raw = post_json_with_retry(
-        endpoint,
-        payload,
-        headers={"Authorization": f"Bearer {provider_key(provider)}"},
-        timeout=12.0,
-        label=f"{provider} ({chosen_model})",
-        wait_for_quota=wait_for_quota,
-        **({"usage": usage} if usage is not None else {}),
-    )
-    return raw["choices"][0]["message"]
+        request["extra_body"] = {"disable_tool_validation": True}
+    result = _complete(provider, request, f"{provider} ({chosen_model})", wait_for_quota, usage)
+    if not result.get("choices"):
+        raise ValueError(f"{provider} ({chosen_model}) sent no answer")
+    return result["choices"][0]["message"]

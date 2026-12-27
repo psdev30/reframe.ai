@@ -15,9 +15,10 @@ import json
 import subprocess
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 from typing import Any, Callable
+
+import httpx2
 
 import llm
 import option_c
@@ -79,10 +80,12 @@ def grade(rows: list[dict[str, Any]], triages: list[Stage1TriageOutput], done: d
 
 def openrouter_spend() -> float:
     """Dollars this key has spent so far."""
-    request = urllib.request.Request("https://openrouter.ai/api/v1/key", headers={
-        "Authorization": f"Bearer {llm.provider_key('openrouter')}"})
-    with urllib.request.urlopen(request, timeout=15) as response:
-        return float(json.load(response)["data"]["usage"])
+    response = httpx2.get(
+        "https://openrouter.ai/api/v1/key",
+        headers={"Authorization": f"Bearer {llm.provider_key('openrouter')}"},
+        timeout=15,
+    )
+    return float(response.raise_for_status().json()["data"]["usage"])
 
 
 def main() -> None:

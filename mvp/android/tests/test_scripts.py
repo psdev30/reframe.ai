@@ -61,6 +61,7 @@ class RunEmulatorTest(ScriptTest):
         self.stub(self.root / "bin/adb", ADB)
         self.stub(self.android / "build.sh")
         self.stub(self.android.parent / "server/app.py", "print('server started')\n")
+        self.stub(self.android.parent / "server/check_packages.sh")
 
     def run_emulator(self, *args, error="", running="reframe_ig_test"):
         return self.run_script("run_emulator.sh", *args, ADB_LOG=str(self.log),
@@ -74,6 +75,14 @@ class RunEmulatorTest(ScriptTest):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("server started", result.stdout)
         self.assertNotIn("uninstall", self.adb_calls())
+
+    def test_missing_python_packages_stop_before_touching_the_emulator(self):
+        shutil.copy(ANDROID.parent / "server/check_packages.sh", self.android.parent / "server/check_packages.sh")
+        self.stub(self.root / "bin/python3", "#!/usr/bin/env bash\nexit 1\n")
+        result = self.run_emulator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("pip install -r", result.stdout)
+        self.assertEqual(self.adb_calls(), "")
 
     def test_another_key_stops_without_uninstalling(self):
         result = self.run_emulator(error=WRONG_KEY)

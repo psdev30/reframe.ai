@@ -1,6 +1,10 @@
 # Reframe Local HTTP Bridge (`mvp/server`)
 
-Pure-stdlib (`http.server.ThreadingHTTPServer`) + `pydantic` bridge running the Option C researcher and accuracy-only Verifier Agent from `spikes/claim-first-pipeline/`. Requires no extra pip packages.
+A small server (Python's own `http.server`) running the Option C researcher and accuracy-only Verifier Agent from `spikes/claim-first-pipeline/`. Needs Python 3.10 or newer and the packages in [`requirements.txt`](requirements.txt):
+
+```bash
+python3 -m pip install -r mvp/server/requirements.txt
+```
 
 ## Quick Start
 

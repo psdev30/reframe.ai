@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import os
-from typing import Any
 from urllib.parse import urlparse
 
-import llm
+from exa_py import Exa
 
-EXA_SEARCH_URL = "https://api.exa.ai/search"
 RESULTS_PER_SEARCH = 5
 MAX_CHARS_PER_PAGE = 1200
+SEARCH_TIMEOUT_SEC = 8.0
 
 BANNED_DOMAINS: set[str] = {
     "reddit.com",
@@ -48,29 +47,22 @@ def search(query: str) -> list[dict[str, str]]:
     api_key = os.environ.get("EXA_API_KEY", "").strip()
     if not api_key:
         raise SearchError("EXA_API_KEY is not set; live lookups need it to search the web.")
-    payload: dict[str, Any] = {
-        "query": query,
-        "type": "lite",  # The cheapest and fastest kind.
-        "numResults": RESULTS_PER_SEARCH,
-        "excludeDomains": sorted(BANNED_DOMAINS),
-        "contents": {"highlights": {"maxCharacters": MAX_CHARS_PER_PAGE}},
-    }
     try:
-        raw = llm.post_json_with_retry(
-            EXA_SEARCH_URL,
-            payload,
-            headers={"Authorization": f"Bearer {api_key}"},
-            timeout=8.0,
-            label="Exa search",
-            wait_for_quota=False,
-        )
-    except (RuntimeError, OSError) as exc:
+        found = Exa(api_key=api_key).search(
+            query,
+            type="lite",  # The cheapest and fastest kind.
+            num_results=RESULTS_PER_SEARCH,
+            exclude_domains=sorted(BANNED_DOMAINS),
+            contents={"highlights": {"max_characters": MAX_CHARS_PER_PAGE}},
+            timeout=SEARCH_TIMEOUT_SEC,
+        ).results
+    except Exception as exc:  # The SDK documents ValueError, but also lets others through.
         raise SearchError(str(exc)) from exc
 
     results = []
-    for item in raw.get("results") or []:
-        url = str(item.get("url") or "")
-        text = "\n\n...\n\n".join(item.get("highlights") or [])
+    for item in found:
+        url = item.url or ""
+        text = "\n\n...\n\n".join(item.highlights or [])
         if url.startswith("https://") and text and not is_banned_domain(url):
-            results.append({"title": str(item.get("title") or ""), "url": url, "text": text})
+            results.append({"title": item.title or "", "url": url, "text": text})
     return results

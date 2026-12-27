@@ -28,10 +28,7 @@ fi
 # shellcheck source=java.sh
 source "$SCRIPT_DIR/java.sh"
 command -v npm >/dev/null || { echo "Node 22 or newer is needed: brew install node" >&2; exit 1; }
-python3 -c 'import pydantic' 2>/dev/null || {
-    echo "The lookup server needs pydantic: python3 -m pip install pydantic" >&2
-    exit 1
-}
+bash "$SCRIPT_DIR/../server/check_packages.sh"
 
 if [[ -n "$MOCK" ]]; then
     export REFRAME_SERVER_MODE=mock
