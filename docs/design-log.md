@@ -489,6 +489,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-27
+- Added Claim Context: every looked-up claim is now checked against sources alongside creator ties, on by default (D59, D60, `PRA-70`, `PRA-72`). This reverses the "never check claims" part of D1. Tried new Stage 1 wording and dropped it (D61, `PRA-71`). $0.
 - Fixed 3 review findings on PR #20 (`overnight/pra-58-68-polish`): raised `LiteRtModel.java` token budgets (`MAX_ANSWER_TOKENS` 128→256, `MAX_TOKENS` 1024→1536) so `PRA-68` 60-word summaries do not truncate into `silent_bad_answer`; updated `option_c.py` to cache rejections only when sources actually loaded/404'd/410'd/were policy-blocked (never `unverified_source` or transient timeouts/5xx) and to track 7-day TTL per tie and per page in `_CREATOR_CACHE` using fresh `pages` instead of renewing old evidence on `merged_pages`. Cost: $0.
 
 ### 2026-12-26
@@ -680,3 +681,29 @@ On Mac, waiting until playback catches up wastes seconds before Stage 1 runs. [`
 ### D58. Remove dead dev-triage, legacy Stage 1 LLM, and upfront registry code
 
 After Stage 1 moved on-device and `/v1/dev/triage` was deleted in D29, several obsolete paths remained across the repo with zero active callers: the Android/Mac remote Stage 1 toggle and request path (which could otherwise confuse contributors about Reframe's privacy boundary), legacy Stage 1 LLM helpers in [`llm.py`](../spikes/claim-first-pipeline/llm.py), the upfront `run_all_registries` bundler in [`registries.py`](../spikes/claim-first-pipeline/registries.py), unused raw-caption schemas (`CCChunk`, `ReelCaptureInput`) in [`schemas.py`](../spikes/claim-first-pipeline/schemas.py), and an unused import in [`phase1_plan.py`](../spikes/claim-first-pipeline/phase1_plan.py). Commit `35c9011` removed all of them (`+45 / −666` lines across 14 files) while keeping `DEFAULT_MODELS` / `default_model_for` (used by `verifier.py` and `test_phase1_plan.py`), `notifyService()` (used for model download/delete), and all 172 baseline v1 dataset hashes untouched. Tests updated and passing: 159 pipeline, 18 server, 29 Android Java core + 11 script, 47 Mac. Cost $0.
+
+### D59. Check the claim itself, whoever is making it (PRA-70, PRA-72)
+
+Reframe used to say only who is behind a Reel, so someone with no tie could say something misleading and get silence. Now two lookups run at once: creator ties ([`option_c.py`](../spikes/claim-first-pipeline/option_c.py)) and Claim Context ([`claim_context.py`](../spikes/claim-first-pipeline/claim_context.py)). Plain code in [`combined.py`](../spikes/claim-first-pipeline/combined.py) joins them, not a third model. The ties checker still never sees the claim, so it cannot be swayed by it.
+
+The researcher makes a three-way decision borrowed from X's Community Notes: write a note, no note needed, or not enough evidence. It must also say what wrong impression the note corrects; if there is none, nothing shows. Wording is neutral ("No proof it cures"), never "False" or "Misinformation".
+
+**Time limit.** The apps give up at 20 seconds. After 12 seconds the server returns whatever it has found; with nothing yet, it waits until 18. **Cost of the choice:** twice the lookups on the same free allowances. Off switch: `REFRAME_CLAIM_CONTEXT=false`.
+
+### D60. What testing Claim Context found
+
+All on Groq free models, because this cloud session could not call Gemini the way the app does. **The default Gemini setup has not been tested with Claim Context.**
+
+| Check | Result | Limits |
+|---|---|---|
+| First run, 18 made-up cases | Note shown in 5 of 8 cases that needed one; 2 false alarms in 10 | Both false alarms were notes that agreed with a true claim |
+| After fixes, 8 of those cases rerun | 6 of 6 shown, 0 of 2 false alarms. Median 2.6 s, slowest 4.2 s | Reran the cases the fixes were written for, so expect worse on new ones. The other 10 were not rerun |
+| Real public Reels in the Mac app | See `PRA-70` for the Reels and notes | A handful, picked by hand, not a score |
+
+Fixes: robot checks that answer 203 or 402 (PubMed, USA Today) no longer count as dead links. Web sources no longer show this year as their date (a 2018 study was labelled 2026; ties had the same fault). Claim notes no longer show the checker's own reasoning as if it came from the source.
+
+**Known problems.** On Groq alone, one Reel can use most of a minute's free tokens, so quick back-to-back Reels fail or show only one half. The ties checker approved a sentence saying Function Health sells supplements; it sells lab tests.
+
+### D61. Keep the old Stage 1 wording (PRA-71)
+
+We expected Stage 1 to miss misleading claims dropped into vlogs, and wrote new wording for it. Measured on Gemma with [`bench_stage1.py`](../spikes/claim-first-pipeline/bench_stage1.py), the old wording already caught 7 of 7 with 0 of 9 false alarms, the same as the new. On 57 older cases the old wording caught 31 of 32 and the new 30 of 32, both with 3 of 25 false alarms. **Decision:** no change. The test stays so the next wording idea can be measured first.

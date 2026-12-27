@@ -11,6 +11,8 @@ const FAILURES = {
   KeyRefusedError: "a key was refused",
   QuotaError: "out of free allowance",
   SearchError: "web search failed",
+  TimeoutError: "took too long",
+  verify_error: "could not check the sources",
 };
 
 /** `services` is the server's answer, such as { groq: "network_refused" }. Null if there is nothing to say. */

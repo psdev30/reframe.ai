@@ -10,6 +10,8 @@
 
 Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
+**Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
+
 **Clean-slate refactor complete (offline).** On branch `pra-56/verifier-fetch-url`, the repo now runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 
 **What each step does now**

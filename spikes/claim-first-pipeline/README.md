@@ -17,6 +17,8 @@ See [Choosing models](../../mvp/server/README.md#choosing-models) for independen
 - `web_search.py` — Exa web search (`lite` type, `Authorization: Bearer`) plus `BANNED_DOMAINS` / `is_banned_domain`.
 - `research.py` — Tool-calling loop (`web_search` / `lookup_registry` / `submit_finding`), badge retry helper, and `_same_page_key`.
 - `verifier.py` — Accuracy-only LLM judge with safe SSRF-checked `fetch_url` tool, Exa-only fallback, and provider failover.
+- `claim_context.py`: checks the claim itself and drafts a neutral note. `combined.py` runs it alongside ties and joins the results.
+- `claim_context_eval.py`: runs Claim Context live on `datasets/claim_context_cases.json` (made-up cases, uses free allowances). `bench_stage1.py`: runs the app's real Stage 1 prompt on Gemma.
 - `option_c.py` — Option C pipeline, direct registry tool dispatcher, backup failover, CLI, and `run_stage2_verdict` adapter for `mvp/server/app.py`.
 - `pra55-reels.json` — Saved list of 108 public Instagram Reel links collected from `@reframe_ai_test`.
 - `tests/` — Offline unit tests (no keys, no network).

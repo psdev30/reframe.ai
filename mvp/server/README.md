@@ -37,6 +37,7 @@ python3 mvp/server/app.py --mode live
 - `--port` (default `8765`)
 - `--mode live|offline|mock` (default `live`)
 - `--llm-provider gemini|groq|openrouter` (default `gemini`): shared default when a role has no provider override.
+- `--no-claim-context` (or `REFRAME_CLAIM_CONTEXT=false`): look up creator ties only.
 - `--no-cache` — disable registry disk cache.
 
 ## Choosing models
@@ -49,6 +50,8 @@ The server and `option_c.py` accept the same four role settings. A flag override
 | `--research-model` | `REFRAME_RESEARCH_MODEL` |
 | `--verifier-provider` | `REFRAME_VERIFIER_PROVIDER` |
 | `--verifier-model` | `REFRAME_VERIFIER_MODEL` |
+
+Claim Context takes the same four settings with `claim` in the name: `--claim-research-provider` or `REFRAME_CLAIM_RESEARCH_PROVIDER`, and so on. Left unset, it uses the ties settings.
 
 For example, keep Gemini for research and choose Groq's 120B model for verification.
 

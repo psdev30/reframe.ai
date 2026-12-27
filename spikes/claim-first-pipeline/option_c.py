@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 from collections import OrderedDict
 import copy
-import datetime
 import json
 import os
 import sys
@@ -673,7 +672,6 @@ def run_stage2_verdict(
             validation_errors=[],
         )
 
-    year = str(datetime.date.today().year)
     titles = result.get("titles") or {}
     detail = str(result.get("verification_reason") or "").strip()
     receipts = [
@@ -681,7 +679,7 @@ def run_stage2_verdict(
             title=str(titles.get(url) or "").strip() or (urlsplit(url).hostname or "Source"),
             source_type="web",
             url=url,
-            date=year,
+            date="",  # Not known. Never pass off today's year as the page's.
             detail=detail,
         )
         for url in (result.get("verified_urls") or [])

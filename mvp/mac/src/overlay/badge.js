@@ -31,7 +31,7 @@ function receiptRow(receipt) {
   const isLink = receipt.url.startsWith("https://");
   const row = element(isLink ? "button" : "div", "", "receipt");
   row.append(element("b", receipt.title || "Documented record"));
-  const about = [receipt.source_type, receipt.date].filter(Boolean).join(" · ");
+  const about = [isLink ? new URL(receipt.url).hostname.replace(/^www\./, "") : receipt.source_type, receipt.date].filter(Boolean).join(" · ");
   if (about) row.append(element("small", about));
   if (receipt.detail) row.append(element("p", receipt.detail));
   if (isLink) {

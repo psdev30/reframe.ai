@@ -35,6 +35,7 @@ function loadBadge() {
       getElementById: (id) => elements[id],
       createElement: (tag) => makeElement(tag),
     },
+    URL,
     reframe: {
       on: (event, fn) => { if (event === "show") onShow = fn; },
       send: (channel, payload) => sent.push({ channel, payload }),
@@ -96,6 +97,7 @@ test("claim context leads the pill, and a tie adds a tag in its own colour", () 
   assert.equal(elements.context.hidden, false);
   assert.equal(elements["context-takeaway"].textContent, "No trials show it.");
   assert.equal(elements["context-receipts"].children.length, 1);
+  assert.equal(elements["context-receipts"].children[0].children[1].textContent, "nih.gov"); // Which site, not "web".
   assert.equal(elements.tie.hidden, false);
   assert.equal(elements["tie-heading"].hidden, false);
   assert.equal(elements.takeaway.textContent, "Founded it.");

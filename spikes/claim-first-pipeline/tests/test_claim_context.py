@@ -77,6 +77,8 @@ class ResearcherTests(unittest.TestCase):
         note = result["claim_context"]
         self.assertEqual((note.badge, note.context_category), ("No thyroid trials", "factual_error"))
         self.assertEqual([(r.url, r.title) for r in note.receipts], [(URL, "Celery juice")])
+        # We don't know when the page was written, and the checker's reasoning isn't for readers.
+        self.assertEqual([(r.date, r.detail) for r in note.receipts], [("", "")])
 
     def test_both_silent_decisions_skip_the_verifier(self) -> None:
         for decision in ("no_note_needed", "not_enough_evidence"):

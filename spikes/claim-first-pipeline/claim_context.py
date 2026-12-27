@@ -311,7 +311,7 @@ def run_claim_context(
         context_category=category if category in get_args(ContextCategory) else "none",
         receipts=[
             Receipt(title=titles.get(url) or "Source", source_type="web", url=url,
-                    date=str(datetime.date.today().year), detail=verification.reason)
+                    date="", detail="")
             for url in verification.verified_urls
         ],
     )

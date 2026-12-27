@@ -1,6 +1,6 @@
 # Reframe handoff · December 27, 2026
 
-Continue on **`pra-58/real-video-benchmark-dataset`** (strictly ahead of `origin/main` @ `136f1df`, ready to merge into `main`; includes merged PR #20 / `PRA-68` + review fixes + Claim Context design package). Leave `extension/` untouched.
+**Newest first.** Everything from `pra-58/real-video-benchmark-dataset` is merged into `main`. Claim Context is approved, built and on by default (`PRA-70`, `PRA-72`, branch `claude/blissful-einstein-xpduem`): see D59 to D61 in [`docs/design-log.md`](docs/design-log.md). Next: test it with the default Gemini setup, then run it on Android. The merge and sign-off steps below are done and kept only for background. Leave `extension/` and draft PR #21 alone.
 
 Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), [`docs/design-log.md`](docs/design-log.md), and [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md) before changing code.
 

@@ -1,7 +1,7 @@
 # Reframe Design: Simultaneous Claim Context Alongside Creator Ties
 
 - **Date:** 2026-12-27
-- **Status:** Draft — awaiting owner approval
+- **Status:** Approved 2026-12-27 and built (Android not yet run). Where this differs from `docs/design-log.md` D59 to D61, the log is newer: with nothing found by 12 seconds, the server waits until 18
 - **Branch:** `pra-58/real-video-benchmark-dataset` (synthesized with merged PR #20 / `PRA-68`, ready to merge into `main`)
 - **Related docs:** [`docs/context.md`](../../context.md) · [`docs/wording-rules.md`](../../wording-rules.md) · [`docs/design-log.md`](../../design-log.md) · [`docs/reel-dwell-time-research.md`](../../reel-dwell-time-research.md)
 - **Visual mockup reference:** [`2026-12-27-claim-context-mockup.html`](2026-12-27-claim-context-mockup.html) (standalone offline HTML — open in any browser; light/dark mode, all 3 native states, `Context first` vs. `Tie first` preview toggle, zero manual fact-check button, and Subthread #5 + Claim Context Figma token specs).
