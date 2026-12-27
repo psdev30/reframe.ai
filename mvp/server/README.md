@@ -84,7 +84,7 @@ python3 -m unittest discover -s mvp/server/tests -v
 
 ## Model aliases and offline comparisons
 
-With the matching role provider set to `openrouter`, use an exact ID or an alias from the [catalog](../../spikes/claim-first-pipeline/model_catalog.py). The six aliases are `@qwen`, `@luna`, `@haiku`, `@mistral`, `@glm` and `@deepseek`. Set the provider and model together. Changing the role provider on the command line discards a different provider's environment model. Set `REFRAME_ALLOW_BACKUP=false` before starting either launcher to disable server failover. The evaluation CLI still requires explicit `--allow-backup` to enable it.
+With the matching role provider set to `openrouter`, use an exact ID or an alias from the [catalog](../../spikes/claim-first-pipeline/model_catalog.py). The nine aliases are `@qwen`, `@luna`, `@haiku`, `@mistral`, `@glm`, `@deepseek`, `@oss120b`, `@oss20b` and `@gemini`. The last three use OpenRouter for GPT-OSS 120B, GPT-OSS 20B and Gemini 3.5 Flash-Lite respectively. Direct Google and Groq defaults stay unchanged. Set the provider and model together. Changing the role provider on the command line discards a different provider's environment model. Set `REFRAME_ALLOW_BACKUP=false` before starting either launcher to disable server failover. The evaluation CLI still requires explicit `--allow-backup` to enable it.
 
 Run these offline from the repo root. The price command uses total tokens across all turns in one verification.
 

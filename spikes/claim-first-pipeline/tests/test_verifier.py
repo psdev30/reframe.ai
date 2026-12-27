@@ -586,6 +586,7 @@ class VerifierAgentTests(unittest.TestCase):
                 badge="Heart & Soil founder",
                 takeaway="Paul Saladino founded Heart & Soil.",
                 cited_urls=["https://example.org/saladino"],
+                provider="groq",
                 ask=ask_explicit,
             )
 
@@ -627,6 +628,7 @@ class VerifierAgentTests(unittest.TestCase):
                 badge="Function Health co-founder",
                 takeaway="Mark Hyman co-founded Function Health in 2022.",
                 cited_urls=["https://example.org/wiki/mark_hyman"],
+                provider="groq",
                 ask=ask_auto,
             )
 
@@ -636,6 +638,177 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertIn("American physician and author", tool_msg_auto["text"])
         self.assertIn("co-founded Function Health", tool_msg_auto["text"])
 
+    def test_verify_finding_blends_generic_find_with_badge_and_takeaway(self) -> None:
+        from unittest.mock import patch
+
+        early_section = (
+            "<p>Mark Hyman is a founder of The UltraWellness Center and writes bestselling nutrition books.</p>"
+        )
+        filler = "".join(
+            f"<p>Section {i}: Functional medicine talks, podcasts, recipes, and commentary on chronic care.</p>"
+            for i in range(65)
+        )
+        late_section = (
+            "<p>In 2021, Mark Hyman co-founded Function Health and serves as chief medical officer.</p>"
+        )
+        wiki_html = f"<html><body><h1>Mark Hyman</h1>{early_section}{filler}{late_section}</body></html>".encode("utf-8")
+        self.assertGreater(len(wiki_html), 5000)
+
+        seen: list[list[dict[str, Any]]] = []
+        replies = [
+            _tool_call("f1", "fetch_url", {"url": "https://example.org/wiki/mark_hyman", "find": "co-founder"}),
+            _tool_call("f2", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/wiki/mark_hyman"]}),
+        ]
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen.append(json.loads(json.dumps(msgs)))
+            return replies.pop(0)
+
+        with (
+            patch.object(verifier, "_validate_public_https_url", return_value=(True, "")),
+            patch.object(verifier.urllib.request, "build_opener", return_value=_FakeOpener(_FakeResponse(wiki_html))),
+        ):
+            res = verifier.verify_finding(
+                creator_name="Mark Hyman",
+                handle="drmarkhyman",
+                badge="Function Health co-founder",
+                takeaway="Mark Hyman co-founded Function Health in 2021.",
+                cited_urls=["https://example.org/wiki/mark_hyman"],
+                provider="groq",
+                ask=ask,
+            )
+
+        self.assertTrue(res.supported)
+        tool_msg = json.loads(seen[1][-1]["content"])
+        self.assertLessEqual(len(tool_msg["text"]), 2000)
+        self.assertIn("Function Health", tool_msg["text"])
+        self.assertIn("2021", tool_msg["text"])
+
+    def test_verify_finding_explicit_find_miss_still_sets_note(self) -> None:
+        long_text = "Opening intro about Example Person. " + ("General biography notes. " * 200)
+        direct = verifier._format_page_result(
+            {"ok": True, "url": "https://example.org/bio", "source": "live_fetch", "http_status": 200, "text": long_text},
+            find="NonexistentPhraseXYZ",
+            default_query=None,
+            max_chars=2000,
+        )
+        self.assertIn("No match for 'NonexistentPhraseXYZ' on full page; showing opening text.", direct.get("note", ""))
+
+        seen: list[list[dict[str, Any]]] = []
+        replies = [
+            _tool_call("f1", "fetch_url", {"url": "https://example.org/bio", "find": "NonexistentPhraseXYZ"}),
+            _tool_call("f2", "submit_verification", {"supported": False, "reason": "Missing.", "verified_urls": []}),
+        ]
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen.append(json.loads(json.dumps(msgs)))
+            return replies.pop(0)
+
+        verifier.verify_finding(
+            creator_name="Example Person",
+            handle="exampleperson",
+            badge="Acme founder",
+            takeaway="Founded Acme.",
+            cited_urls=["https://example.org/bio"],
+            provider="groq",
+            ask=ask,
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": long_text + " Founded Acme."},
+        )
+        tool_msg = json.loads(seen[1][-1]["content"])
+        self.assertIn("NonexistentPhraseXYZ", tool_msg.get("note", ""))
+        self.assertIn("Founded Acme.", tool_msg["text"])
+
+    def test_verify_finding_uses_larger_excerpt_budget_for_gemini_and_openrouter_than_groq(self) -> None:
+        from unittest.mock import patch
+
+        page_text = "Intro paragraph. " + ("Detailed evidence sentence. " * 165)  # ~4600 chars
+        self.assertGreater(len(page_text), 4000)
+        self.assertLess(len(page_text), 6000)
+
+        for provider, expect_full in (("gemini", True), ("openrouter", True), ("groq", False)):
+            with self.subTest(provider=provider):
+                seen: list[list[dict[str, Any]]] = []
+                replies = [
+                    _tool_call("f1", "fetch_url", {"url": "https://example.org/doc"}),
+                    _tool_call("f2", "submit_verification", {"supported": True, "reason": "ok", "verified_urls": ["https://example.org/doc"]}),
+                ]
+
+                def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]], _seen=seen, _rep=replies) -> dict[str, Any]:
+                    _seen.append(json.loads(json.dumps(msgs)))
+                    return _rep.pop(0)
+
+                verifier.verify_finding(
+                    creator_name="A", handle="a", badge="B", takeaway="C",
+                    cited_urls=["https://example.org/doc"],
+                    provider=provider,  # type: ignore[arg-type]
+                    ask=ask,
+                    fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": page_text},
+                )
+                tool_msg = json.loads(seen[1][-1]["content"])
+                if expect_full:
+                    self.assertEqual(len(tool_msg["text"]), len(page_text.strip()))
+                else:
+                    self.assertLessEqual(len(tool_msg["text"]), 2000)
+
+        # Failover gemini -> groq trims cached full page per provider with 1 fetch.
+        fetch_calls: list[str] = []
+        seen_by_provider: dict[str, str] = {}
+        gemini_turn = 0
+        groq_turn = 0
+
+        def fake_chat(provider: str, model: str | None, messages: list[dict[str, Any]], tools: list[dict[str, Any]], wait_for_quota: bool = False) -> dict[str, Any]:
+            nonlocal gemini_turn, groq_turn
+            if provider == "gemini":
+                gemini_turn += 1
+                if gemini_turn == 1:
+                    return _tool_call("g1", "fetch_url", {"url": "https://example.org/doc"})
+                seen_by_provider["gemini"] = json.loads(messages[-1]["content"])["text"]
+                raise verifier.llm.QuotaError("429")
+            groq_turn += 1
+            if groq_turn == 1:
+                return _tool_call("q1", "fetch_url", {"url": "https://example.org/doc"})
+            seen_by_provider["groq"] = json.loads(messages[-1]["content"])["text"]
+            return _tool_call("q2", "submit_verification", {"supported": True, "reason": "ok", "verified_urls": ["https://example.org/doc"]})
+
+        with (
+            patch.object(verifier.llm, "has_key", return_value=True),
+            patch.object(verifier.llm, "chat_with_tools", side_effect=fake_chat),
+        ):
+            res = verifier.verify_finding(
+                creator_name="A", handle="a", badge="B", takeaway="C",
+                cited_urls=["https://example.org/doc"],
+                provider="gemini",
+                allow_backup=True,
+                fetcher=lambda u: (fetch_calls.append(u) or {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": page_text}),
+            )
+        self.assertTrue(res.supported)
+        self.assertEqual(len(fetch_calls), 1)
+        self.assertEqual(len(seen_by_provider["gemini"]), len(page_text.strip()))
+        self.assertLessEqual(len(seen_by_provider["groq"]), 2000)
+
+    def test_verifier_prompt_omits_transcript_summary_topic_and_quote(self) -> None:
+        captured: list[dict[str, Any]] = []
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            if not captured:
+                captured.extend(msgs)
+                return _tool_call("1", "fetch_url", {"url": "https://example.org/bio"})
+            return _tool_call("2", "submit_verification", {"supported": True, "reason": "ok", "verified_urls": ["https://example.org/bio"]})
+
+        verifier.verify_finding(
+            creator_name="Dave Ramsey",
+            handle="daveramsey",
+            badge="Ramsey founder",
+            takeaway="Dave Ramsey founded Ramsey Solutions.",
+            cited_urls=["https://example.org/bio"],
+            ask=ask,
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Dave Ramsey founded Ramsey Solutions."},
+        )
+        initial_text = json.dumps(captured).lower()
+        for forbidden in ("topic", "quote", "claim_query", "transcript_summary"):
+            self.assertNotIn(forbidden, initial_text)
+
 
 if __name__ == "__main__":
     unittest.main()
+

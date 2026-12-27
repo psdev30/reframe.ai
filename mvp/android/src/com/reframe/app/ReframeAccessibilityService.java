@@ -92,7 +92,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
             }
             String action = intent.getAction();
             if (ACTION_SYNC_PREFS.equals(action)) {
-                syncDevPref();
                 if (modelWanted) {
                     modelWorker.execute(ReframeAccessibilityService.this::loadModel);
                 }
@@ -123,7 +122,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
 
         @Override
         public void onReelSettled(ReelSnapshot snapshot) {
-            syncDevPref();
             if (overlay != null && snapshot != null) {
                 overlay.showPassiveEdgeMark(snapshot.handle, () -> {
                     if (dwellController != null) {
@@ -165,6 +163,9 @@ public class ReframeAccessibilityService extends AccessibilityService {
         @Override
         public void onRequestStage2(String reelKey, Stage1TriageOutput triage, boolean isManualTap) {
             cancelInFlight();
+            if (!isManualTap && overlay != null && triage != null) {
+                overlay.showChecking(triage.handle);
+            }
             String baseUrl = prefs.getServerUrl();
             final ReelDwellController.Cancellable[] handleRef = new ReelDwellController.Cancellable[1];
             ReelDwellController.Cancellable handle = pipelineClient.investigate(
@@ -200,50 +201,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
             handleRef[0] = handle;
             inFlightRequest = handle;
         }
-
-        @Override
-        public void onRequestDevStage1(
-                String reelKey,
-                ReelSnapshot snapshot,
-                List<CCChunk> ccChunks,
-                boolean manualTap
-        ) {
-            cancelInFlight();
-            String baseUrl = prefs.getServerUrl();
-            final ReelDwellController.Cancellable[] handleRef = new ReelDwellController.Cancellable[1];
-            ReelDwellController.Cancellable handle = pipelineClient.devTriage(
-                    baseUrl,
-                    snapshot,
-                    ccChunks,
-                    manualTap,
-                    new PipelineClient.TriageCallback() {
-                        @Override
-                        public void onSuccess(Stage1TriageOutput triage) {
-                            mainHandler.post(() -> {
-                                clearIfCurrent(handleRef[0]);
-                                if (dwellController != null) {
-                                    dwellController.onDevStage1Result(reelKey, triage, manualTap);
-                                }
-                            });
-                        }
-
-                        @Override
-                        public void onError(String error) {
-                            Log.w(TAG, "Dev Stage 1 failed, staying silent: " + error);
-                            mainHandler.post(() -> {
-                                clearIfCurrent(handleRef[0]);
-                                if (dwellController != null) {
-                                    Stage1TriageOutput fallback = Stage0Rules.noClaim(
-                                            snapshot, manualTap, "silent_model_error", 0.0, System.nanoTime());
-                                    dwellController.onDevStage1Result(reelKey, fallback, manualTap);
-                                }
-                            });
-                        }
-                    }
-            );
-            handleRef[0] = handle;
-            inFlightRequest = handle;
-        }
     };
 
     @Override
@@ -256,7 +213,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         ensureInitialized();
-        syncDevPref();
         registerDebugReceiver();
         Log.i(TAG, "SERVICE_CONNECTED t=" + SystemClock.uptimeMillis());
     }
@@ -432,12 +388,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
 
         private static void log(String reason, long t0) {
             Log.i(TAG, "STAGE1 reason=" + reason + " ms=" + (SystemClock.uptimeMillis() - t0));
-        }
-    }
-
-    private void syncDevPref() {
-        if (prefs != null && dwellController != null) {
-            dwellController.setDevRemoteStage1Enabled(prefs.isDevRemoteStage1Enabled());
         }
     }
 

@@ -88,6 +88,10 @@ public final class OverlayController {
         });
     }
 
+    public void showChecking(String handle) {
+        showManualLoading(handle);
+    }
+
     public void showManualLoading(String handle) {
         runOnMain(() -> {
             removePanelLocked();

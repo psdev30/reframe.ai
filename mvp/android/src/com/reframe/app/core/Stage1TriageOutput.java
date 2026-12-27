@@ -20,6 +20,7 @@ public final class Stage1TriageOutput {
     public final String claimQuery;
     public final List<String> mentionedEntities;
     public final double latencyMs;
+    public final String transcriptSummary;
 
     public Stage1TriageOutput(
             boolean shouldInvestigate,
@@ -33,6 +34,23 @@ public final class Stage1TriageOutput {
             String claimQuery,
             List<String> mentionedEntities,
             double latencyMs) {
+        this(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName, isAd,
+                inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, null);
+    }
+
+    public Stage1TriageOutput(
+            boolean shouldInvestigate,
+            String triggerReason,
+            double triggerTimeSec,
+            String handle,
+            String displayName,
+            boolean isAd,
+            String inPostBrand,
+            String domain,
+            String claimQuery,
+            List<String> mentionedEntities,
+            double latencyMs,
+            String transcriptSummary) {
         this.shouldInvestigate = shouldInvestigate;
         this.triggerReason = triggerReason == null ? "silent_no_cc" : triggerReason;
         this.triggerTimeSec = sanitizeNonNegative(triggerTimeSec);
@@ -59,6 +77,8 @@ public final class Stage1TriageOutput {
                     : Collections.unmodifiableList(copy);
         }
         this.latencyMs = sanitizeNonNegative(latencyMs);
+        this.transcriptSummary = (transcriptSummary == null || transcriptSummary.trim().isEmpty())
+                ? null : transcriptSummary.trim();
     }
 
     private static double sanitizeNonNegative(double value) {

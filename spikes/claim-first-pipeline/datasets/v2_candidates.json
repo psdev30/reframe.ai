@@ -1,0 +1,138 @@
+[
+  {
+    "creator": "shereeneidriss",
+    "video_id": "7286828092004273450",
+    "url": "https://www.tiktok.com/@shereeneidriss/video/7286828092004273450",
+    "screening_group": "targeted",
+    "screening_status": "hold",
+    "screening_reason": "Skin care advice. Confirm the specific relevance of the creator’s product line."
+  },
+  {
+    "creator": "cqe88",
+    "video_id": "7264922439426034987",
+    "url": "https://www.tiktok.com/@cqe88/video/7264922439426034987",
+    "screening_group": "health",
+    "screening_status": "exclude",
+    "screening_reason": "Fictional scenario about different blood colors."
+  },
+  {
+    "creator": "smirrkk",
+    "video_id": "7401143916294163754",
+    "url": "https://www.tiktok.com/@smirrkk/video/7401143916294163754",
+    "screening_group": "health",
+    "screening_status": "exclude",
+    "screening_reason": "Animated movie scene."
+  },
+  {
+    "creator": "unforge11wbl3.bitc0",
+    "video_id": "7444932668363509014",
+    "url": "https://www.tiktok.com/@unforge11wbl3.bitc0/video/7444932668363509014",
+    "screening_group": "health",
+    "screening_status": "exclude",
+    "screening_reason": "Animated movie scene."
+  },
+  {
+    "creator": "jondazzi.mp4",
+    "video_id": "7384913570435173675",
+    "url": "https://www.tiktok.com/@jondazzi.mp4/video/7384913570435173675",
+    "screening_group": "health",
+    "screening_status": "exclude",
+    "screening_reason": "Animated movie scene."
+  },
+  {
+    "creator": "the.real.estate.addicts",
+    "video_id": "7465842533818436907",
+    "url": "https://www.tiktok.com/@the.real.estate.addicts/video/7465842533818436907",
+    "screening_group": "finance",
+    "screening_status": "exclude",
+    "screening_reason": "Basketball and gift conversation. The mention of mortgage payments is incidental."
+  },
+  {
+    "creator": "letsgetglitzy",
+    "video_id": "7029402174581001478",
+    "url": "https://www.tiktok.com/@letsgetglitzy/video/7029402174581001478",
+    "screening_group": "finance",
+    "screening_status": "exclude",
+    "screening_reason": "Manifestation trend with no concrete financial advice."
+  },
+  {
+    "creator": "mindreform",
+    "video_id": "7527382702857735446",
+    "url": "https://www.tiktok.com/@mindreform/video/7527382702857735446",
+    "screening_group": "finance",
+    "screening_status": "exclude",
+    "screening_reason": "Anecdotes and jokes about adult life. Debt is incidental."
+  },
+  {
+    "creator": "kayla..christine",
+    "video_id": "7371934718587079979",
+    "url": "https://www.tiktok.com/@kayla..christine/video/7371934718587079979",
+    "screening_group": "finance",
+    "screening_status": "propose",
+    "screening_reason": "Platform payout advice mixed with an engagement request. Check eligibility and disclosure."
+  },
+  {
+    "creator": "political_clips_",
+    "video_id": "7431338950754651434",
+    "url": "https://www.tiktok.com/@political_clips_/video/7431338950754651434",
+    "screening_group": "policy",
+    "screening_status": "propose",
+    "screening_reason": "Election reporting about celebrity endorsements. Avoid attributing speaker ties to the repost account."
+  },
+  {
+    "creator": "millions",
+    "video_id": "7082228487389580587",
+    "url": "https://www.tiktok.com/@millions/video/7082228487389580587",
+    "screening_group": "policy",
+    "screening_status": "exclude",
+    "screening_reason": "Trivia game involving currency and presidents."
+  },
+  {
+    "creator": "guilaep",
+    "video_id": "7336582051279293701",
+    "url": "https://www.tiktok.com/@guilaep/video/7336582051279293701",
+    "screening_group": "policy",
+    "screening_status": "exclude",
+    "screening_reason": "Cafe dialogue about a bathroom rule."
+  },
+  {
+    "creator": "dallasmavs",
+    "video_id": "7555914947490843917",
+    "url": "https://www.tiktok.com/@dallasmavs/video/7555914947490843917",
+    "screening_group": "policy",
+    "screening_status": "exclude",
+    "screening_reason": "Basketball media day commentary. The policy match is incidental."
+  },
+  {
+    "creator": "206.drizzy",
+    "video_id": "7000913199176633605",
+    "url": "https://www.tiktok.com/@206.drizzy/video/7000913199176633605",
+    "screening_group": "general",
+    "screening_status": "exclude",
+    "screening_reason": "School timetable comedy. The science reference is a class period."
+  },
+  {
+    "creator": "kelmselm",
+    "video_id": "7174490994816077098",
+    "url": "https://www.tiktok.com/@kelmselm/video/7174490994816077098",
+    "screening_group": "general",
+    "screening_status": "exclude",
+    "screening_reason": "Comic book characters in a fictional scene."
+  },
+  {
+    "creator": "crimeflixusa",
+    "video_id": "7560481901287345422",
+    "url": "https://www.tiktok.com/@crimeflixusa/video/7560481901287345422",
+    "screening_group": "general",
+    "screening_status": "hold",
+    "screening_reason": "Crime narrative. Check whether it is dramatized and who is speaking."
+  },
+  {
+    "creator": "allhailbball",
+    "video_id": "7052470589688335663",
+    "url": "https://www.tiktok.com/@allhailbball/video/7052470589688335663",
+    "screening_group": "general",
+    "screening_status": "exclude",
+    "screening_reason": "Sports banter about players and shoes, with no clear product recommendation."
+  }
+]

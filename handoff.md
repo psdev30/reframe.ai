@@ -1,10 +1,146 @@
-# Reframe handoff · December 24, 2026
+# Reframe handoff · December 27, 2026
 
-Continue on **`pra-56/verifier-fetch-url`** (commit `7caa6f7`, branched from `origin/codex/continue-handoff` @ `558db7b`). `main` is untouched. Leave `extension/` untouched.
+Continue on **`pra-58/real-video-benchmark-dataset`** (strictly ahead of `origin/main` @ `136f1df`, ready to merge into `main`; includes merged PR #20 / `PRA-68` + review fixes + Claim Context design package). Leave `extension/` untouched.
 
-Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), and [`docs/design-log.md`](docs/design-log.md) before changing code.
+Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), [`docs/design-log.md`](docs/design-log.md), and [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md) before changing code.
 
-## Latest handoff (2026-12-24 · `pra-56/verifier-fetch-url` @ `7caa6f7`)
+## Latest handoff (2026-12-27 · `pra-58/real-video-benchmark-dataset` — Synthesized & Ready for `main`)
+
+### Ready to merge into `main`
+- **Compare URL:** `https://github.com/psdev30/reframe.ai/compare/main...pra-58/real-video-benchmark-dataset`
+- **Draft PR #21 (`claude/elegant-bell-t006rh`, `PRA-59`):** Left untouched and intact on top of `overnight/pra-58-68-polish` (branch was **not** deleted during the PR #20 merge). Retarget PR #21 to `main` (or `pra-58/real-video-benchmark-dataset`) once this branch merges.
+- **No paid API calls made (`$0` spent).**
+
+### 1. Merged PR #20 (`overnight/pra-58-68-polish` → `pra-58/real-video-benchmark-dataset`, merge `7104af8`)
+PR #20 passed review and had **3 bugs fixed with TDD regression tests** (`6b1bbde`) before merging:
+- **`LiteRtModel.java` token budget (`PRA-68` blocker fix):** Raised `MAX_ANSWER_TOKENS` `128 → 256` and `MAX_TOKENS` `1024 → 1536` so 60-word `transcript_summary` JSON answers do not truncate into `silent_bad_answer` on Android/Mac.
+- **`option_c.py` verdict cache fix:** Added `_is_cacheable_rejection()` so `unverified_source` and transient fetch failures (timeouts / 5xx / non-404/410 errors without fallback) are **never** cached for 7 days.
+- **`option_c.py` creator cache TTL fix:** Stored `stored_at` per tie and per page (passing fresh `pages` instead of `merged_pages`) and pruned expired items individually so active creators cannot keep obsolete Exa fallback pages alive past 7 days.
+- All 4 offline test suites pass (161 pipeline, 18 server, 29 Android core + 12 script, 47 Mac).
+
+### 2. Claim Context ("Fact-Checking") Design Package Included (docs & mockup only)
+- **Design spec:** [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md)
+- **Standalone offline mockup:** [`docs/superpowers/specs/2026-12-27-claim-context-mockup.html`](docs/superpowers/specs/2026-12-27-claim-context-mockup.html) (open directly in any browser; light/dark mode, all 3 native states, `Context first` vs. `Tie first` toggle, zero manual fact-check button, and collapsible **Figma Update Specs** drawer — Figma was not connected in the cloud session).
+- **Locked owner decisions:**
+  - Native simultaneous Ties + Claim Context (**Approach 1:** two parallel tracks + deterministic code merge, no third synthesizer LLM; manual *"Check this claim"* button rejected).
+  - X Community Notes inspiration (`twitter/communitynotes`, `xai-org/community-writer` Apache 2.0, `arXiv:2609.40067v1`): neutral *"Added context"* framing (no `FALSE` stamps), **"changes the takeaway" materiality bar** (*"accuracy is necessary, not sufficient"*), 3-way writer bail-out (`write_note` / `no_note_needed` / `not_enough_evidence`), and independent live-URL verifier. Skipped crowd bridging votes, multi-sampling, and screenshot checks (`takeScreenshot()` Play Store risk).
+  - UI: `"Context"` / `"Claim context"` labels for now; leaning toward showing **Claim Context first** when both exist (easy to flip); no inert `Helpful? Yes / No` buttons until a backend store exists.
+  - Cost posture: `$0` during exploration (ask before spending); paid APIs are fine once moving toward real users.
+- **2 remaining owner sign-offs before coding Claim Context** (PR #20 sequencing is now resolved!):
+  1. Approve `docs/superpowers/specs/2026-12-27-claim-context-design.md` (and check the 11 *(agent call)* items in §6).
+  2. Choose Phase 1 eval data (15–20 case synthetic set *(recommended)* vs. owner-supplied real transcripts) and spend (`$0` free-tier paced *(default)* vs. tiny paid OpenRouter/Exa cap, e.g., `<= $2`).
+
+### Exact next steps after switching harnesses
+1. Merge **`pra-58/real-video-benchmark-dataset`** into **`main`** (PR #20 / `PRA-68` is already inside it). Retarget draft PR #21 if desired.
+2. Get owner sign-off on the 2 remaining Claim Context items above, create/link Linear tickets, run `writing-plans`, then implement **Phase 1** (server `claim_context.py`, `schemas.py`, parallel merge in `mvp/server/app.py`, tests, 15–20 case eval) followed by **Phase 2** (shared Java core `ClaimContext.java` / `Stage2Verdict.java` / `ContractJson.java` + Android & Mac overlays — `PRA-68` `transcript_summary` is already in place).
+3. Continue `PRA-59` private clip review before approving paid `PRA-58` model benchmark runs (~`$13.47` estimated; `$0` spent so far).
+
+---
+
+## Previous handoff (2026-12-25/26 · PRA-58 · `pra-58/real-video-benchmark-dataset` & PR #20)
+
+### Overnight polish + dead-code cleanup (now merged into this branch via PR #20)
+
+**Overnight run + cleanup (2026-12-26 · D54–D58 · [PR #20](https://github.com/psdev30/reframe.ai/pull/20))** · Branched off `origin/pra-58/real-video-benchmark-dataset` @ `6e4f7a5`. Spend $0. All 172 baseline v1 SHA-256 hashes preserved unchanged. `extension/` untouched.
+- **Dead-code cleanup (`35c9011`, D58, 14 files, +45/−666 lines):** Removed dead `/v1/dev/triage` remote Stage 1 code across Android/shared core/Mac (`ReelDwellController`, `ContractJson`, `PipelineClient`, `AppPrefs`, `MainActivity`, `ReframeAccessibilityService`, `EngineMain`, `CoreTestRunner`), unused `CCChunk`/`ReelCaptureInput` in `schemas.py`, legacy Stage 1 LLM helpers in `llm.py` (`call_llm_json`, `build_groq_payload`, `build_gemini_stage1_payload`, `extract_gemini_text`, `gemini_endpoint`, `parse_json_response`; kept `DEFAULT_MODELS` and `default_model_for`), dead upfront `run_all_registries` + `_extract_state_abbr`/`_STATE_ABBR`/`_PHYSICIAN_HINT_RE` in `registries.py`, and unused `review_pool` import in `phase1_plan.py`. Zero leftover references found.
+- **Review UI shortcuts (`848a314`, D54):** Added accessible keyboard shortcuts (`1`–`4`, `a`, `f`, `r`, `e`, `ArrowLeft`/`ArrowRight`, `n`, `t`, `Esc` blur) with collapsed `<details id="shortcuts">`, `:focus-visible`, `<kbd aria-hidden="true">`, and `aria-keyshortcuts`.
+- **Readiness audit (`c467ddd`, `PRA-62`/`PRA-64`, D54):** Added `spikes/claim-first-pipeline/audit_readiness.py`. Live `$0` check: all 9 OpenRouter models found with 0 price drift and tool support (`@mistral` back at `1.0`, `@gemini` `0.9524..1.0`); 99 manifest URLs returned `94 ok`, `0 dead (404/410)`, `0 errors`, `3 bot_blocked (403)` (`drgundry.com/about/`, `tuckercarlson.com/`, `functionhealth.com/about`), `2 short_text` (`gundrymd.com/gundry-md-about/` 155 chars, `drdrayzday.com/` 117 chars); IG/TikTok embed endpoints all returned HTTP `200` with no `X-Frame-Options` or `CSP frame-ancestors` block (earlier TikTok 403 was client-side datacenter blocking, not headers).
+- **Verifier `Ctrl+F` blending & per-provider budget (`3d68ae2`, `PRA-56`, D55):** Blended explicit `find` (`1.5 * idf`) with `badge + takeaway` context (`1.0 * idf`) in `verifier.py`, tightened `FETCH_URL_TOOL` / system prompt, and added `MAX_FETCH_CHARS_BY_PROVIDER` (`groq: 2000`, `gemini: 6000`, `openrouter: 6000`) across failover on one cached fetch.
+- **Dual Stage 1 summary (`b65c1ed`, `PRA-68`, D56):** Added optional `transcriptSummary` / `transcript_summary` (60-word cap, 600-char grammar/Pydantic cap, 5-word verbatim privacy check, omitted when absent), forbade generic job titles (`doctor`, `physician`, `coach`, `scientist`, `company`) as entities, and passed `Transcript summary:` to Researcher only (never Verifier).
+- **App UX & latency (`795d103`, `b78e907`, `a88cd98`, D57):** Added Mac 20s audio look-ahead (`heard.js` + `main.js`), `"Checking…"` loading pill on Android (`OverlayController.showChecking()`) and Mac (`#loading` + `case "lookup":`), and thread-safe 7-day LRU Stage 2 verdict (256) & creator (200) cache in `option_c.py`.
+- **Private hosted review page:** Deployed separately outside this git repo at `https://reframe-review-802442358316.us-west2.run.app` (locked to `psjukalkar30@gmail.com`; 242 clips: 161 dev, 81 held-out, 70 added; 119/120 public digests matched, missing `7392901504652512558` is not in `public_proposals.json`). A demo video (`reframe_clip_review_demo.webm`) was recorded outside the repo.
+- **Tests passing (all offline, `unset CLASSPATH`):** `159` pipeline, `18` server, `29` Android Java core + `11` script, `47` Mac.
+- **Linear updated (2026-12-26):**
+  - `PRA-56` (`Done`): attached PR #20; commented with verifier `find` blending, per-provider excerpt budgets (`3d68ae2`), and dead-code cleanup (`35c9011`).
+  - `PRA-58` (`In Progress`): commented with shortcuts, hosted 242-clip review page, demo video, audit summary, `7392901504652512558` not in `public_proposals.json`, and cleanup. Waiting on owner review of all 242 clips and paid eval approval.
+  - `PRA-62` (moved to `In Review`): commented with live `$0` OpenRouter audit (all 9 catalog models found, 0 price drift, `@mistral` back at `1.0`).
+  - `PRA-64` (`In Progress`): commented with embed header check (HTTP 200, no frame blocks); still needs real-browser TikTok playback check on owner's Mac.
+  - `PRA-68` (moved to `In Review`): commented with dual Stage 1 summary, generic job-title entity fix, 172/172 baseline hashes unchanged, and untested items.
+
+**Visible proposals (PRA-67, D53)** · The regenerated private review page shows Reframe’s proposed label above the video and beside the choices. The approval button names the proposed label even when the reviewer chose something different. Uncheck **Hide suggestions until I choose** in the green banner to reveal proposals immediately. Checked all 242 clips and 151 pipeline tests passed. No changes to saved decisions or dataset versions.
+
+**Optional reviewer explanations (PRA-66, D52)** · Refresh the private review page. After a choice, the optional explanation saves with the decision. Use **Export guidance** to share `review-guidance.json` for future content. When provided, consult those development examples for the owner’s relevance criteria. Distinguish initial choices from approvals and flags. Check new claims against their own sources. Keep held-out explanations out of prompt development. No owner explanations have been imported into this workspace. Browser checks covered navigation, reload, old exports and held-out exclusion. 150 pipeline tests passed. Spend $0.
+
+**Review explanations (PRA-65, D51)** · Refresh the regenerated private `spikes/claim-first-pipeline/.cache/v2_review.html`. All 242 clips show the proposed dataset action and reasoning up front. **Hide suggestions until I choose** restores independent review. The 80 badge proposals have [individual relevance notes](spikes/claim-first-pipeline/datasets/review_relevance.json) keyed by ID and version. Refresh the note when correcting a proposal. The owner still needs to review each clip before any paid run. Browser checks passed for all entries, export and restore. 149 pipeline and 17 server tests passed. Spend $0.
+
+**Inline review (PRA-63, D50)** · The private `spikes/claim-first-pipeline/.cache/v2_review.html` now opens with the selected post’s player. Rebuild with the same full review command and both evidence flags. Export existing decisions before switching browsers. All 242 public post IDs map to unique official player URLs. Browser checks verified three Instagram Reels, local video playback and decision recovery. TikTok requests returned HTTP 403 in the cloud test. [PRA-64](https://linear.app/prateekjukalkar/issue/PRA-64) tracks device verification. 147 pipeline and 17 server tests passed. Spend $0.
+
+**Current scope (D49)** · Use [the full evaluation](spikes/claim-first-pipeline/README.md#full-phase-1-evaluation) with all nine catalog models, nine researcher baselines and 81 pairs on both splits. Added GPT-OSS 120B, GPT-OSS 20B and Gemini 3.5 Flash-Lite through OpenRouter in both roles. Five candidates have verified public weights. No pilot or finalist filtering. Of 242 fixed inputs, 106 take the skip path and 136 reach research. Estimate $13.47 total using the D49 assumptions. Recheck rates and [Mistral availability](https://linear.app/prateekjukalkar/issue/PRA-62) before live calls. No inference or approval to spend. The private snapshot for 51 held-out cases has fingerprint `9bd16faf8b7bafe658d91ffe5b3f78a5f234c8d8015d8f78964e933f3f2c0909`. Use both evidence flags when rebuilding. Three Gundry proposals need fresh review. Earlier pilot and development-only checkpoints below are historical.
+
+**Full runner (D49)** · [Commands and scoring](spikes/claim-first-pipeline/README.md#run-and-score-the-complete-comparison). Offline rehearsal passed with all 1,224 scripted drafts and 11,016 verifier outcomes, using `python3 full_eval.py --public-dir /tmp/tik58 --shofo /tmp/shofo_metadata.parquet --rehearse`. 144 pipeline and 17 server tests passed. Keep both frozen snapshots. Live runs require a complete matching owner export and separate cost approval. No real scores yet.
+
+**Ready for [PRA-59 human review](https://linear.app/prateekjukalkar/issue/PRA-59)** · Follow the [full review instructions](spikes/claim-first-pipeline/README.md#full-phase-1-review). Save the private `spikes/claim-first-pipeline/.cache/v2_review.html` and export decisions before switching harnesses. Rebuild with both data options. Review all clips for relevant family, personal, professional, institutional, political and financial ties. Revisit earlier decisions made using a financial-only standard. No human approvals recorded in the repo. Resolve flags before scoring.
+
+| Review pool | Clips | Handles | Stage 2 | Proposed show | Proposed silence in Stage 2 |
+|---|---:|---:|---:|---:|---:|
+| Development | 161 | 69 | 85 | 51 | 34 |
+| Held-out | 81 | 44 | 51 | 29 | 22 |
+| Total | 242 | 113 | 136 | 80 | 56 |
+
+First 70 are additions (five Shofo, 65 public TikToks, 55 more public candidates held aside). Original 172 preserved. Forty handles have positive suggestions. Check speaker identity, relevance, dates, existing disclosures, clinical payments, authorship and the Gundry evidence (D35). Topic screening and local model summaries are provisional. D40–41 add relationship checks, seven real clips and separate fictional challenges. Run `python3 paired_eval.py --relationships` for the offline fictional preflight. The spouse-only business example is fictional.
+
+121 pipeline and 17 server tests passed. Splits validated, 120 local digests matched, 34 public proposal evidence links returned readable text. Mobile-width browser checks passed for blind review, flagging, navigation, export and restore. No paid inference or architecture scores. Spend $0.
+
+**Paired development checkpoint** · [PRA-58 runner](spikes/claim-first-pipeline/README.md#paired-development-evaluation) and seven offline tests added. 93 pipeline tests passed. The freeze step fetched 31 pages for 18 creators and covered all 45 v1 development claim cases. Snapshot SHA-256 of canonical JSON was `2c8f61950247aad55a5cf892b0c4b7ce9a1e5b946ed9c14036aeab859186ebc6`. Recreate from the manifest and check for drift if the local cache is gone. This is a coverage check only. No model scores, live retrieval comparison or paid inference yet.
+
+**Expanded runner (D42–43)** · [Instructions](spikes/claim-first-pipeline/README.md#expanded-development-evaluation). For this workspace use `python3 paired_eval.py --v2 --public-dir /tmp/tik58 --shofo /tmp/shofo_metadata.parquet` from the pipeline directory. Offline preflight covers all 85 development cases across 39 creators. 64 distinct URLs. The revised development fingerprint is `6ef851e870cab538ab96cad3367971355f9b9dcaffeb4d701a9965d8ef2a9664`. Preserve the private `.cache/paired/v2/dev.json`. Nine source selections changed after spot checks. Use `--evidence .cache/paired/v2/dev.json` with both review data paths for the excerpt view. The review page here was regenerated and tested. Twelve development proposals were revised in `datasets/v2_dev_revisions.json`. Recheck prior approvals for them. All 85 development inputs passed a local rehearsal with 85 scripted drafts reused across 170 simulated verifier decisions. No model accuracy measurements.
+
+**Pilot planning (D44)** · [Offline commands](spikes/claim-first-pipeline/README.md#offline-pilot-and-cost-planning). Add `--pilot` to v2 preflight for 12 creators across six topics. The three confirmed public weight releases are DeepSeek, GLM and Mistral. All nine pairings were estimated at $0.0971 for the pilot or $0.7039 for development with shared drafts and 512 output tokens per call. Route prices vary. No approval to spend. 124 pipeline tests passed.
+
+**Blind grading (D45)** · The paired runner now exports a [private draft review page](spikes/claim-first-pipeline/README.md#independent-draft-grades) alongside JSON. Reuse grades across identical drafts. Scoring reports verifier effects, stops on label conflicts and keeps outages separate. 129 pipeline and 17 server tests passed. No real draft grades or model calls.
+
+**Comparison report (D46)** · [Offline multi-run comparison](spikes/claim-first-pipeline/README.md#compare-multiple-graded-runs) checks equal inputs and grades and counts shared costs once. Scripted three-by-three rehearsal passed with 255 research drafts and 765 paired outcomes. 133 pipeline and 17 server tests passed. Only four development creators currently have both proposed Stage 2 actions. [PRA-60](https://linear.app/prateekjukalkar/issue/PRA-60) tracks further relationship coverage after review. No real model calls, human approvals or spending.
+
+**Next task** · Collect the owner's private decisions export, resolve flags and regenerate changed records. The runner requires matching approvals for all clips before v2 live calls and scoring. Report held-out results separately without changing settings. Get explicit approval before paid inference.
+
+On a fresh checkout use the branch tip. Run `python3 -m unittest discover -s spikes/claim-first-pipeline/tests` from the repo root and change into `spikes/claim-first-pipeline/`. Keep private text and exports out of Git.
+
+To recover the candidate source on a new machine, download [the pinned Shofo metadata](https://huggingface.co/datasets/Shofo/shofo-tiktok-general-small/resolve/93625fe8042be012276b2d88fd27860c4ee68200/metadata.parquet) to `/tmp/shofo_metadata.parquet`. SHA-256 is `ffeaafb1a8e27181d1869eab09c5ff0d6f371b4c5e2b9aa9f14b9e9977b59809`. This DuckDB check returned 17 matches and 17 distinct IDs without printing any clip text.
+
+```sql
+SELECT count(*), count(distinct c.video_id)
+FROM read_json_auto('datasets/v2_candidates.json') c
+JOIN read_parquet('/tmp/shofo_metadata.parquet') s
+ON CAST(s.video_id AS VARCHAR) = c.video_id AND s.creator = c.creator AND s.web_url = c.url
+WHERE length(s.transcript) >= 120
+```
+
+**At each milestone** update this section with completed work, tests, blockers and the next action. Commit and push to `origin/pra-58/real-video-benchmark-dataset` and verify the remote SHA. Keep partial progress recoverable without this VM.
+
+### V1 checkpoint
+
+1. **`222252c` — `PRA-58: add creator-disjoint real-video benchmark dataset` (v1 checkpoint)**
+   - Added [`spikes/claim-first-pipeline/datasets/real_clips_dev.json`](spikes/claim-first-pipeline/datasets/real_clips_dev.json): **121 clips / 48 creators / 33 positives (`show`) / 45 Stage 2 clips (`should_investigate=True`)**.
+   - Added [`spikes/claim-first-pipeline/datasets/real_clips_heldout.json`](spikes/claim-first-pipeline/datasets/real_clips_heldout.json): **51 clips / 28 creators / 14 positives (`show`) / 21 Stage 2 clips (`should_investigate=True`)**.
+   - Total v1: **172 kept real English spoken clips** (50 Instagram Reels + 122 TikToks), **76 unique creators**, zero creator overlap between `dev` and `heldout`.
+   - Added [`spikes/claim-first-pipeline/real_clips_dataset.py`](spikes/claim-first-pipeline/real_clips_dataset.py) (Pydantic schema, `load_split`, `load_stage2_cases`, `has_verbatim_overlap`, `validate_dataset_splits`) and 7 offline TDD unit tests in [`spikes/claim-first-pipeline/tests/test_real_clips_dataset.py`](spikes/claim-first-pipeline/tests/test_real_clips_dataset.py).
+   - Updated [`docs/design-log.md`](docs/design-log.md) with Decision **D34** and a `2026-12-25` log entry.
+   - Offline tests passing on `222252c`: **82 pipeline**, **17 server**, **30 Java core + 11 Android script**. (Mac tests were not run because shared core was untouched.)
+   - **Spend so far:** \$0.
+
+### Label accuracy status
+
+- All v1 labels were created after reading full clip transcripts and checking live HTTPS primary/official/Wikipedia/government/press URLs.
+- All v1 records are marked `human_reviewed: false` pending full owner review in [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59).
+- `validate_dataset_splits` enforces creator disjointness, unique IDs/URLs, real `instagram.com`/`tiktok.com` URLs, `>= 120` char transcripts, zero 5-consecutive-word overlap between `claim_query` and raw `caption`/`transcript`, and non-empty `verified_sources` on every `show` record.
+
+### Original Phase 1 expansion plan (historical)
+
+- Goal: expand from 19 positive creators / 66 Stage 2 clips to roughly **35–42 positive creators / ~120–150 Stage 2 clips**, preserving 100% of v1's creator split assignments.
+- Planned additions (~31 verified public TikTok creators, up to 3 usable EN clips each + 16 ordinary claim-making clips from `shofo_metadata.parquet`):
+  - 8 CMS Open Payments pharma doctors (`dermguru`, `rubin_allergy`, `drdendy`, `dermatologysurgeon`, `shereeneidriss`, `doctoryoun`, `drspencer`, `drkarlnadolsky`)
+  - 4 mid-tier wellness founders (`biolayne`, `flavcity`, `docamen`, `drgabriellelyon`)
+  - 5 mid-tier finance/crypto founders & former-tie creators (`kevinolearytv`, `herfirst100k`, `yourrichbff`, `raoulpal`, `humphreytalks`)
+  - 7 lobbying / think-tank / former-tie political media accounts (`nra`, `humanrightscampaign`, `greenpeaceusa`, `catoinstitute`, `theyoungturks`, `tuckercarlson`, `breakingpoints`)
+  - 7 clean-doctor / straight-news hard negative controls (`doctormike`, `drdrayzday`, `mamadoctorjones`, `drjengunter`, `npr`, `apnews`, `cnbc`)
+  - 16 ordinary claim-making clips from `shofo_metadata.parquet`
+- All 40 v1 URLs returned HTTP 200. Evidence quality remains open. The Gundry MD about page yielded only a heading and store promotion. See D35.
+
+See the current review checkpoint above. Keep PRA-58 in progress and reference it in any PR.
+
+---
+
+## Previous handoff (2026-12-24 · `pra-56/verifier-fetch-url` @ `7caa6f7`)
 
 ### Commits on this branch
 

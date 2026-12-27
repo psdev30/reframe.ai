@@ -1,0 +1,24 @@
+[
+  {
+    "creator": "drstevengundry",
+    "ids": [
+      "tt:7686711183801371934",
+      "tt:7690660251766394143",
+      "tt:7691094962234002718"
+    ],
+    "summary": "Steven Gundry launched Gundry MD in 2016. The brand sells supplements marketed for gut health.",
+    "rationale": "Check whether the advice relates to products the brand offers. The founder’s account describes the launch and product line.",
+    "sources": [
+      {
+        "title": "Steven Gundry on launching Gundry MD",
+        "url": "https://drgundry.com/about/",
+        "source_type": "official_site"
+      },
+      {
+        "title": "Steven Gundry biography",
+        "url": "https://en.wikipedia.org/wiki/Steven_Gundry",
+        "source_type": "wikipedia"
+      }
+    ]
+  }
+]

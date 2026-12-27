@@ -1,0 +1,36 @@
+[
+  {
+    "creator": "aclu_nationwide",
+    "ids": ["ig:DhN66byxDFL", "ig:DhOXcV0hgnD", "ig:DhRMt02vuT3", "ig:DhTUKj7vEEO"],
+    "summary": "The ACLU reported $520,000 in total lobbying expenses in a 2025 federal filing that lists civil rights issues.",
+    "rationale": "The amount covers the full report. Check the filing for a specific connection to this clip. A general lobbying role may add little to an advocacy post."
+  },
+  {
+    "creator": "pompglobal",
+    "ids": ["tt:7144363283271650565"],
+    "summary": "Anthony Pompliano helped create Morgan Creek Digital in 2018 and started Pomp Investments in 2020.",
+    "aliases": ["Morgan Creek Digital", "Pomp Investments"],
+    "rationale": "The clip dates to 2022. Check his investment role at that time. The 2025 merger announcement cannot establish a connection in 2022."
+  },
+  {
+    "creator": "drericberg",
+    "ids": ["tt:7720738177287294239", "tt:7722241993203584270", "tt:7722619741122120973", "tt:7722620376844356895"],
+    "summary": "Eric Berg is a chiropractor whose brand sells dietary supplements, including products marketed for stress support.",
+    "category": "medical_pharma",
+    "aliases": ["Dr. Berg"],
+    "rationale": "Check whether the product line relates directly to the specific advice. The store documents branded products. These pages do not establish legal ownership or a payment."
+  },
+  {
+    "creator": "garybrecka",
+    "ids": ["tt:7722593772281842958", "tt:7722612394165275934"],
+    "summary": "Gary Brecka founded The Ultimate Human, whose shop lists a 10X Health genetic test.",
+    "aliases": ["The Ultimate Human"],
+    "rationale": "Check whether the test relates closely enough to this claim. A product listing alone does not prove that Brecka founded 10X Health or owns either business today."
+  },
+  {
+    "creator": "herfirst100k",
+    "ids": ["tt:7718832667071958303"],
+    "summary": "Tori Dunlap founded Her First $100K, a financial education company.",
+    "rationale": "Check whether the financial education business is relevant to this discussion of spending habits. A personal story alone may warrant silence."
+  }
+]

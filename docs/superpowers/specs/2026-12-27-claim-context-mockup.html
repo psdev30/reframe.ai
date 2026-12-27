@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reframe Mockup — Native Simultaneous Ties + Claim Context</title>
+  <style>
+    :root {
+      --background: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --foreground: #0F172A;
+      --muted-foreground: #475569;
+      --primary: #0F172A;
+      --primary-foreground: #F8FAFC;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0B1120;
+        --card: #111827;
+        --border: rgba(255, 255, 255, 0.16);
+        --foreground: #F8FAFC;
+        --muted-foreground: #94A3B8;
+        --primary: #38BDF8;
+        --primary-foreground: #082F49;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--foreground);
+    }
+
+    .demo-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      max-width: 72ch;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .tab-btn:hover { color: var(--foreground); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .tab-btn:focus-visible,
+    .ctrl-btn:focus-visible,
+    .seg-btn:focus-visible,
+    .scenario-btn:focus-visible,
+    .rf-pill:focus-visible,
+    .rf-btn:focus-visible,
+    .rf-close:focus-visible {
+      outline: 2px solid #38BDF8;
+      outline-offset: 2px;
+    }
+
+    .tab-panel[hidden] { display: none !important; }
+
+    /* 3-State Grid */
+    .states-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    @media (min-width: 760px) {
+      .states-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .states-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .states-grid .phone-frame {
+        max-width: 326px;
+        height: 676px;
+      }
+      .states-grid .col-heading,
+      .states-grid .col-caption {
+        max-width: 326px;
+      }
+    }
+
+    .state-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .col-heading {
+      width: 100%;
+      max-width: 356px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .col-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+
+    .col-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+      background: var(--card);
+      white-space: nowrap;
+    }
+
+    .col-caption {
+      margin: 0;
+      width: 100%;
+      max-width: 356px;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+      padding: 0 2px;
+    }
+
+    /* Interactive Walkthrough Controls */
+    .walk-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .controls-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-right: 2px;
+    }
+
+    .seg-wrap {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--background);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .scenario-btn {
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .scenario-btn[aria-pressed="true"] {
+      border-color: #A78BFA;
+      background: rgba(196, 181, 253, 0.22);
+      color: var(--foreground);
+    }
+
+    .ctrl-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .walk-hint {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      text-align: center;
+    }
+
+    /* Simulated Android Phone Frame (Reframe Subthread #5 tokens) */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 356px;
+      height: 690px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #0B1120;
+      border: 3px solid #334155;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32);
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .reel-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 22% 55%, rgba(167, 139, 250, 0.12), transparent 50%),
+        linear-gradient(175deg, #1E293B 0%, #0F172A 48%, #070B14 100%);
+    }
+
+    .reel-bg.alt {
+      background:
+        radial-gradient(circle at 58% 26%, rgba(52, 211, 153, 0.16), transparent 46%),
+        radial-gradient(circle at 20% 60%, rgba(245, 158, 11, 0.10), transparent 50%),
+        linear-gradient(175deg, #1B2A29 0%, #0F172A 52%, #070B14 100%);
+    }
+
+    .presenter-hint {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 280px;
+      pointer-events: none;
+      opacity: 0.24;
+    }
+
+    .android-status {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.85);
+      z-index: 2;
+    }
+
+    .ig-top-bar {
+      position: absolute;
+      top: 30px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+      color: #F8FAFC;
+    }
+
+    .ig-reels-label { font-size: 16px; font-weight: 700; }
+
+    .reel-mock-note {
+      position: absolute;
+      top: 112px;
+      left: 14px;
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.65);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .ig-right-rail {
+      position: absolute;
+      right: 12px;
+      bottom: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 2;
+      color: rgba(248, 250, 252, 0.92);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ig-rail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ig-bottom-meta {
+      position: absolute;
+      left: 14px;
+      right: 58px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .ig-cc-box {
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #F8FAFC;
+      max-width: 96%;
+    }
+
+    .ig-author-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    .ig-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38BDF8, #818CF8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0F172A;
+      flex-shrink: 0;
+    }
+
+    .ig-follow-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #F8FAFC;
+    }
+
+    .ig-caption-line {
+      font-size: 12px;
+      color: rgba(248, 250, 252, 0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ig-scrubber {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      z-index: 2;
+    }
+
+    .ig-scrubber-fill { width: 44%; height: 100%; background: #F8FAFC; }
+
+    /* Top-right Safe Zone Pill (y=92dp, end=12dp) */
+    .safe-zone-anchor {
+      position: absolute;
+      top: 70px;
+      right: 12px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .rf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 286px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rf-pill-ctx { background: #C4B5FD; color: #1E1B4B; }
+    .rf-pill-l3 { background: #F59E0B; color: #111827; }
+    .rf-pill-l2 { background: #0EA5E9; color: #082F49; }
+
+    .rf-pill-loading {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #E2E8F0;
+      cursor: default;
+    }
+
+    .rf-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .rf-inline-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .rf-inline-tag.tie-l3 { background: #F59E0B; color: #111827; }
+    .rf-inline-tag.ctx { background: #C4B5FD; color: #1E1B4B; }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      border-top-color: #C4B5FD;
+      animation: spin 700ms linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Expanded Scrim + Card */
+    .rf-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      z-index: 6;
+    }
+
+    .rf-scrim[hidden] { display: none !important; }
+
+    .rf-card {
+      width: 100%;
+      max-height: 80%;
+      overflow-y: auto;
+      background: rgba(17, 24, 39, 0.94);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rf-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rf-handle {
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #F8FAFC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rf-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rf-chip-ctx { background: #C4B5FD; color: #1E1B4B; }
+    .rf-chip-l3 { background: #F59E0B; color: #111827; }
+
+    .rf-close {
+      width: 30px;
+      height: 30px;
+      margin-right: -6px;
+      border: 0;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 20px;
+      line-height: 1;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rf-close:hover { color: #F8FAFC; background: rgba(255, 255, 255, 0.08); }
+
+    .rf-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rf-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rf-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94A3B8;
+      text-transform: uppercase;
+    }
+
+    .rf-section-label.ctx { color: #C4B5FD; }
+
+    .rf-takeaway {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.42;
+      color: #F8FAFC;
+    }
+
+    .rf-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 1px 0;
+    }
+
+    .rf-receipt {
+      background: #1A2332;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rf-receipt.ctx-style {
+      background: rgba(167, 139, 250, 0.12);
+      border-color: rgba(167, 139, 250, 0.45);
+    }
+
+    .rf-receipt-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #F8FAFC;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rf-receipt-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: #38BDF8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rf-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .rf-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #1E293B;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rf-btn:hover { background: #273449; color: #F8FAFC; }
+
+    .rf-status-note {
+      margin: 0;
+      font-size: 12px;
+      color: #34D399;
+    }
+
+    /* Figma Specs Drawer */
+    .specs-details {
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .specs-details summary {
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--foreground);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .specs-details summary::-webkit-details-marker { display: none; }
+    .specs-details summary::after { content: "+"; font-size: 16px; color: var(--muted-foreground); }
+    .specs-details[open] summary::after { content: "−"; }
+
+    .specs-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .specs-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .specs-group h3 {
+      margin: 14px 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+
+    .token-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--background);
+      border: 1px solid var(--border);
+    }
+
+    .token-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--foreground);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .token-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+
+    .spec-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="page-header">
+      <div class="header-top">
+        <h1 class="page-title">Reframe Mockup — Native Simultaneous Ties + Claim Context</h1>
+        <span class="demo-tag">Illustrative mockup · fictional creators</span>
+      </div>
+      <p class="page-subtitle">
+        Shows the chosen design: <strong>zero manual fact-check buttons</strong>. Creator ties and Claim Context run automatically in parallel while you watch, then merge into one card (showing <strong>Claim Context first</strong> when both exist). Styled with Reframe's Subthread #5 Android tokens.
+      </p>
+    </header>
+
+    <div class="tab-bar" role="tablist" aria-label="Mockup views">
+      <button id="tab-states" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-states">
+        All 3 Native States
+      </button>
+      <button id="tab-walk" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-walk">
+        Interactive Preview
+      </button>
+    </div>
+
+    <!-- TAB 1: All 3 Native States -->
+    <section id="panel-states" class="tab-panel" role="tabpanel" aria-labelledby="tab-states">
+      <div class="states-grid">
+        <!-- State 1: Both -->
+        <div class="state-col">
+          <div class="col-heading">
+            <h2 class="col-title">Both: Context + Tie</h2>
+            <span class="col-badge">Context first</span>
+          </div>
+          <div class="phone-frame" aria-label="Both Claim Context and Creator Tie state">
+            <div class="reel-bg"></div>
+            <svg class="presenter-hint" viewBox="0 0 210 300" fill="none" aria-hidden="true">
+              <circle cx="105" cy="78" r="42" fill="#94A3B8" />
+              <path d="M25 275c8-64 38-108 80-108s72 44 80 108" fill="#64748B" />
+            </svg>
+            <div class="android-status"><span>9:41</span><span>5G · 88%</span></div>
+            <div class="ig-top-bar">
+              <span class="ig-reels-label">Reels</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            </div>
+            <span class="reel-mock-note">Illustrative Reel</span>
+            <div class="safe-zone-anchor" aria-hidden="true">
+              <div class="rf-pill rf-pill-ctx">
+                <span>ⓘ Unproven 90% stat</span>
+                <span class="rf-inline-tag tie-l3">+Tie</span>
+              </div>
+            </div>
+            <div class="ig-right-rail" aria-hidden="true">
+              <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>42K</span></div>
+              <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12z"/></svg><span>1.2K</span></div>
+            </div>
+            <div class="ig-bottom-meta" aria-hidden="true">
+              <div class="ig-cc-box">“This one blood panel catches 90% of issues early…”</div>
+              <div class="ig-author-row"><span class="ig-avatar">D</span><span>dr_dan_health</span><span class="ig-follow-pill">Follow</span></div>
+              <div class="ig-caption-line">Skip the yearly wait — check everything in one draw…</div>
+            </div>
+            <div class="ig-scrubber"><div class="ig-scrubber-fill"></div></div>
+            <div class="rf-scrim">
+              <div class="rf-card" role="region" aria-label="Context and Tie card">
+                <div class="rf-header">
+                  <span class="rf-handle">@dr_dan_health</span>
+                  <button class="rf-close" type="button" aria-label="Close card preview">×</button>
+                </div>
+                <div class="rf-section">
+                  <div class="rf-section-head">
+                    <span class="rf-section-label ctx">Claim context</span>
+                    <span class="rf-chip rf-chip-ctx">Added context</span>
+                  </div>
+                  <p class="rf-takeaway">USPSTF guidelines do not recommend broad multi-marker panels for healthy adults and find no evidence backing a “90% early detection” rate.</p>
+                  <div class="rf-receipt ctx-style"><span class="rf-receipt-title">USPSTF Guidelines</span><span class="rf-receipt-link">Open source ↗</span></div>
+                </div>
+                <div class="rf-divider"></div>
+                <div class="rf-section">
+                  <div class="rf-section-head">
+                    <span class="rf-section-label">Who's behind this</span>
+                    <span class="rf-chip rf-chip-l3">L3 Explicit</span>
+                  </div>
+                  <p class="rf-takeaway">Co-founder and CMO of VitalPanel Labs, a direct-to-consumer blood testing company (2022).</p>
+                  <div class="rf-receipt"><span class="rf-receipt-title">VitalPanel Labs</span><span class="rf-receipt-link">Open source ↗</span></div>
+                </div>
+                <div class="rf-footer">
+                  <button class="rf-btn" type="button" data-flag-target="status-both">Flag / Dispute</button>
+                </div>
+                <p id="status-both" class="rf-status-note" hidden></p>
+              </div>
+            </div>
+          </div>
+          <p class="col-caption">Both checks arrive together automatically — one tap opens both sections with Claim Context on top.</p>
+        </div>
+
+        <!-- State 2: Context Only -->
+        <div class="state-col">
+          <div class="col-heading">
+            <h2 class="col-title">Context Only</h2>
+            <span class="col-badge">No creator tie</span>
+          </div>
+          <div class="phone-frame" aria-label="Claim Context only state">
+            <div class="reel-bg alt"></div>
+            <svg class="presenter-hint" viewBox="0 0 210 300" fill="none" aria-hidden="true">
+              <circle cx="105" cy="78" r="42" fill="#94A3B8" />
+              <path d="M25 275c8-64 38-108 80-108s72 44 80 108" fill="#64748B" />
+            </svg>
+            <div class="android-status"><span>9:41</span><span>5G · 88%</span></div>
+            <div class="ig-top-bar">
+              <span class="ig-reels-label">Reels</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            </div>
+            <span class="reel-mock-note">Illustrative Reel</span>
+            <div class="safe-zone-anchor" aria-hidden="true">
+              <div class="rf-pill rf-pill-ctx"><span>ⓘ Unproven detox claim</span></div>
+            </div>
+            <div class="ig-right-rail" aria-hidden="true">
+              <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>118K</span></div>
+              <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12z"/></svg><span>3.4K</span></div>
+            </div>
+            <div class="ig-bottom-meta" aria-hidden="true">
+              <div class="ig-cc-box">“Warm lemon water flushes toxins out of your liver in 7 days.”</div>
+              <div class="ig-author-row"><span class="ig-avatar">J</span><span>everyday_tips_jay</span><span class="ig-follow-pill">Follow</span></div>
+              <div class="ig-caption-line">The cheapest reset nobody talks about #wellness</div>
+            </div>
+            <div class="ig-scrubber"><div class="ig-scrubber-fill"></div></div>
+            <div class="rf-scrim">
+              <div class="rf-card" role="region" aria-label="Context only card">
+                <div class="rf-header">
+                  <span class="rf-handle">@everyday_tips_jay</span>
+                  <button class="rf-close" type="button" aria-label="Close card preview">×</button>
+                </div>
+                <div class="rf-section">
+                  <div class="rf-section-head">
+                    <span class="rf-section-label ctx">Claim context</span>
+                    <span class="rf-chip rf-chip-ctx">Added context</span>
+                  </div>
+                  <p class="rf-takeaway">Healthy livers filter waste continuously without detox drinks. No clinical studies show lemon water clears toxins or resets liver function in 7 days.</p>
+                  <div class="rf-receipt ctx-style"><span class="rf-receipt-title">NCCIH Detox Review</span><span class="rf-receipt-link">Open source ↗</span></div>
+                </div>
+                <div class="rf-footer">
+                  <button class="rf-btn" type="button" data-flag-target="status-ctx">Flag / Dispute</button>
+                </div>
+                <p id="status-ctx" class="rf-status-note" hidden></p>
+              </div>
+            </div>
+          </div>
+          <p class="col-caption">Still fires natively even when an account has zero documented corporate ties.</p>
+        </div>
+
+        <!-- State 3: Tie Only -->
+        <div class="state-col">
+          <div class="col-heading">
+            <h2 class="col-title">Tie Only</h2>
+            <span class="col-badge">Context silent</span>
+          </div>
+          <div class="phone-frame" aria-label="Creator Tie only state">
+            <div class="reel-bg"></div>
+            <svg class="presenter-hint" viewBox="0 0 210 300" fill="none" aria-hidden="true">
+              <circle cx="105" cy="78" r="42" fill="#94A3B8" />
+              <path d="M25 275c8-64 38-108 80-108s72 44 80 108" fill="#64748B" />
+            </svg>
+            <div class="android-status"><span>9:41</span><span>5G · 88%</span></div>
+            <div class="ig-top-bar">
+              <span class="ig-reels-label">Reels</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            </div>
+            <span class="reel-mock-note">Illustrative Reel</span>
+            <div class="safe-zone-anchor" aria-hidden="true">
+              <div class="rf-pill rf-pill-l3"><span class="rf-pill-dot"></span><span>VitalPanel co-founder</span></div>
+            </div>
+            <div class="ig-right-rail" aria-hidden="true">
+              <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>19K</span></div>
+              <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12z"/></svg><span>410</span></div>
+            </div>
+            <div class="ig-bottom-meta" aria-hidden="true">
+              <div class="ig-cc-box">“Here is how often I personally get labs before marathon prep.”</div>
+              <div class="ig-author-row"><span class="ig-avatar">D</span><span>dr_dan_health</span><span class="ig-follow-pill">Follow</span></div>
+              <div class="ig-caption-line">My personal race-block bloodwork schedule…</div>
+            </div>
+            <div class="ig-scrubber"><div class="ig-scrubber-fill"></div></div>
+            <div class="rf-scrim">
+              <div class="rf-card" role="region" aria-label="Tie only card">
+                <div class="rf-header">
+                  <span class="rf-handle">@dr_dan_health</span>
+                  <button class="rf-close" type="button" aria-label="Close card preview">×</button>
+                </div>
+                <div class="rf-section">
+                  <div class="rf-section-head">
+                    <span class="rf-section-label">Who's behind this</span>
+                    <span class="rf-chip rf-chip-l3">L3 Explicit</span>
+                  </div>
+                  <p class="rf-takeaway">Co-founder and CMO of VitalPanel Labs, a direct-to-consumer blood testing company (2022).</p>
+                  <div class="rf-receipt"><span class="rf-receipt-title">VitalPanel Labs</span><span class="rf-receipt-link">Open source ↗</span></div>
+                </div>
+                <div class="rf-footer">
+                  <button class="rf-btn" type="button" data-flag-target="status-tie">Flag / Dispute</button>
+                </div>
+                <p id="status-tie" class="rf-status-note" hidden></p>
+              </div>
+            </div>
+          </div>
+          <p class="col-caption">When no claim fails the materiality bar, Claim Context stays silent — no “looks accurate!” filler.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Interactive Preview -->
+    <section id="panel-walk" class="tab-panel" role="tabpanel" aria-labelledby="tab-walk" hidden>
+      <div class="walk-wrap">
+        <div class="controls-card">
+          <div class="controls-row">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Scenario</span>
+              <button id="scen-both" class="scenario-btn" type="button" aria-pressed="true">Context + Tie</button>
+              <button id="scen-ctx" class="scenario-btn" type="button" aria-pressed="false">Context only</button>
+              <button id="scen-tie" class="scenario-btn" type="button" aria-pressed="false">Tie only</button>
+            </div>
+            <button id="walk-replay" class="ctrl-btn" type="button">Replay arrival (0s → Badge)</button>
+          </div>
+          <div class="controls-row">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Section order</span>
+              <div class="seg-wrap" role="group" aria-label="Section order when both exist">
+                <button id="order-ctx" class="seg-btn" type="button" aria-pressed="true">Context first</button>
+                <button id="order-tie" class="seg-btn" type="button" aria-pressed="false">Tie first</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="walk-hint" class="walk-hint">Tap the top-right badge to open the card.</p>
+
+        <div class="phone-frame" aria-label="Interactive Reel preview phone">
+          <div id="walk-bg" class="reel-bg"></div>
+          <svg class="presenter-hint" viewBox="0 0 210 300" fill="none" aria-hidden="true">
+            <circle cx="105" cy="78" r="42" fill="#94A3B8" />
+            <path d="M25 275c8-64 38-108 80-108s72 44 80 108" fill="#64748B" />
+          </svg>
+          <div class="android-status"><span>9:41</span><span id="walk-clock">t = 5.2s · 5G</span></div>
+          <div class="ig-top-bar">
+            <span class="ig-reels-label">Reels</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+          </div>
+          <span class="reel-mock-note">Illustrative Reel</span>
+          <div id="walk-pill-anchor" class="safe-zone-anchor"></div>
+          <div class="ig-right-rail" aria-hidden="true">
+            <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span id="walk-likes">42K</span></div>
+            <div class="ig-rail-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12z"/></svg><span id="walk-comments">1.2K</span></div>
+          </div>
+          <div class="ig-bottom-meta" aria-hidden="true">
+            <div id="walk-cc" class="ig-cc-box"></div>
+            <div class="ig-author-row"><span id="walk-avatar" class="ig-avatar">D</span><span id="walk-author">dr_dan_health</span><span class="ig-follow-pill">Follow</span></div>
+            <div id="walk-caption" class="ig-caption-line"></div>
+          </div>
+          <div class="ig-scrubber"><div class="ig-scrubber-fill"></div></div>
+          <div id="walk-scrim" class="rf-scrim" hidden>
+            <div id="walk-card" class="rf-card" role="dialog" aria-modal="true" aria-label="Evidence panel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Figma Specs -->
+    <details class="specs-details">
+      <summary>Figma Update Specs (Subthread #5 + Claim Context Tokens)</summary>
+      <div class="specs-body">
+        <div class="specs-group">
+          <h3>Existing Reframe Tokens (Subthread #5)</h3>
+          <ul class="token-list">
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: rgba(17,24,39,0.94);"></span>Card surface</span><span class="token-val">rgba(17,24,39,0.94)</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: rgba(255,255,255,0.2);"></span>Card &amp; row border</span><span class="token-val">rgba(255,255,255,0.20)</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #1A2332;"></span>Receipt row fill</span><span class="token-val">#1A2332 · r=12dp</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #F59E0B;"></span>L3 Explicit badge</span><span class="token-val">#F59E0B / #111827</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #0EA5E9;"></span>L2 Documented badge</span><span class="token-val">#0EA5E9 / #082F49</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #38BDF8;"></span>Source link</span><span class="token-val">#38BDF8</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #1E293B;"></span>Footer button bg</span><span class="token-val">#1E293B · r=10dp</span></li>
+          </ul>
+        </div>
+        <div class="specs-group">
+          <h3>Claim Context Token Additions</h3>
+          <ul class="token-list">
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #C4B5FD;"></span>COLOR_CONTEXT_BG</span><span class="token-val">#C4B5FD</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: #1E1B4B;"></span>COLOR_CONTEXT_TEXT</span><span class="token-val">#1E1B4B</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: rgba(167,139,250,0.45);"></span>COLOR_CONTEXT_BORDER</span><span class="token-val">rgba(167,139,250,0.45)</span></li>
+            <li class="token-item"><span class="token-left"><span class="swatch" style="background: rgba(167,139,250,0.12);"></span>COLOR_CONTEXT_SURFACE</span><span class="token-val">rgba(167,139,250,0.12)</span></li>
+            <li class="token-item"><span class="token-left">Live badge safe zone</span><span class="token-val">top=92dp · end=12dp</span></li>
+            <li class="token-item"><span class="token-left">Dual-section max height</span><span class="token-val">0.68f Android / 70% Mac</span></li>
+            <li class="token-item"><span class="token-left">No manual buttons</span><span class="token-val">Flag / Dispute only in v1</span></li>
+          </ul>
+        </div>
+        <p class="spec-note">
+          Matches <code>docs/superpowers/specs/2026-12-27-claim-context-design.md</code>. Rating buttons (<code>Helpful? Yes / No</code>) are deferred until a backend store/cache exists to consume them.
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (() => {
+      const SCENARIOS = {
+        both: {
+          handle: "dr_dan_health",
+          avatar: "D",
+          altBg: false,
+          likes: "42K",
+          comments: "1.2K",
+          cc: "“This one blood panel catches 90% of issues early…”",
+          caption: "Skip the yearly wait — check everything in one draw…",
+          hasTie: true,
+          tieBadge: "VitalPanel co-founder",
+          tieLevelLabel: "L3 Explicit",
+          tieText: "Co-founder and CMO of VitalPanel Labs, a direct-to-consumer blood testing company (2022).",
+          tieSource: "VitalPanel Labs",
+          hasCtx: true,
+          ctxBadge: "Unproven 90% stat",
+          ctxText: "USPSTF guidelines do not recommend broad multi-marker panels for healthy adults and find no evidence backing a “90% early detection” rate.",
+          ctxSource: "USPSTF Guidelines"
+        },
+        ctx: {
+          handle: "everyday_tips_jay",
+          avatar: "J",
+          altBg: true,
+          likes: "118K",
+          comments: "3.4K",
+          cc: "“Warm lemon water flushes toxins out of your liver in 7 days.”",
+          caption: "The cheapest reset nobody talks about #wellness",
+          hasTie: false,
+          tieBadge: "",
+          tieLevelLabel: "",
+          tieText: "",
+          tieSource: "",
+          hasCtx: true,
+          ctxBadge: "Unproven detox claim",
+          ctxText: "Healthy livers filter waste continuously without detox drinks. No clinical studies show lemon water clears toxins or resets liver function in 7 days.",
+          ctxSource: "NCCIH Detox Review"
+        },
+        tie: {
+          handle: "dr_dan_health",
+          avatar: "D",
+          altBg: false,
+          likes: "19K",
+          comments: "410",
+          cc: "“Here is how often I personally get labs before marathon prep.”",
+          caption: "My personal race-block bloodwork schedule…",
+          hasTie: true,
+          tieBadge: "VitalPanel co-founder",
+          tieLevelLabel: "L3 Explicit",
+          tieText: "Co-founder and CMO of VitalPanel Labs, a direct-to-consumer blood testing company (2022).",
+          tieSource: "VitalPanel Labs",
+          hasCtx: false,
+          ctxBadge: "",
+          ctxText: "",
+          ctxSource: ""
+        }
+      };
+
+      const el = (tag, cls, text) => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      };
+
+      /* Tabs */
+      const tabStates = document.getElementById("tab-states");
+      const tabWalk = document.getElementById("tab-walk");
+      const panelStates = document.getElementById("panel-states");
+      const panelWalk = document.getElementById("panel-walk");
+
+      function selectTab(which) {
+        const isStates = which === "states";
+        tabStates.setAttribute("aria-selected", String(isStates));
+        tabWalk.setAttribute("aria-selected", String(!isStates));
+        panelStates.hidden = !isStates;
+        panelWalk.hidden = isStates;
+      }
+
+      tabStates.addEventListener("click", () => selectTab("states"));
+      tabWalk.addEventListener("click", () => selectTab("walk"));
+
+      document.querySelectorAll("[data-flag-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.flagTarget);
+          if (target) {
+            target.textContent = "Dispute report copied (demo).";
+            target.hidden = false;
+          }
+        });
+      });
+
+      /* Tab 2 state */
+      const state = {
+        scenario: "both",
+        order: "ctx", // "ctx" | "tie"
+        phase: "ready", // "idle" | "checking" | "ready"
+        open: false,
+        statusMsg: ""
+      };
+
+      const scenButtons = {
+        both: document.getElementById("scen-both"),
+        ctx: document.getElementById("scen-ctx"),
+        tie: document.getElementById("scen-tie")
+      };
+      const orderCtx = document.getElementById("order-ctx");
+      const orderTie = document.getElementById("order-tie");
+      const replayBtn = document.getElementById("walk-replay");
+      const walkBg = document.getElementById("walk-bg");
+      const walkClock = document.getElementById("walk-clock");
+      const walkHint = document.getElementById("walk-hint");
+      const walkPillAnchor = document.getElementById("walk-pill-anchor");
+      const walkLikes = document.getElementById("walk-likes");
+      const walkComments = document.getElementById("walk-comments");
+      const walkCc = document.getElementById("walk-cc");
+      const walkAvatar = document.getElementById("walk-avatar");
+      const walkAuthor = document.getElementById("walk-author");
+      const walkCaption = document.getElementById("walk-caption");
+      const walkScrim = document.getElementById("walk-scrim");
+      const walkCard = document.getElementById("walk-card");
+      let timers = [];
+
+      function clearTimers() {
+        timers.forEach((t) => clearTimeout(t));
+        timers = [];
+      }
+
+      function buildCtxSection(s) {
+        const sec = el("div", "rf-section");
+        const head = el("div", "rf-section-head");
+        head.append(el("span", "rf-section-label ctx", "Claim context"), el("span", "rf-chip rf-chip-ctx", "Added context"));
+        sec.append(head, el("p", "rf-takeaway", s.ctxText));
+        const row = el("div", "rf-receipt ctx-style");
+        row.append(el("span", "rf-receipt-title", s.ctxSource), el("span", "rf-receipt-link", "Open source ↗"));
+        sec.append(row);
+        return sec;
+      }
+
+      function buildTieSection(s) {
+        const sec = el("div", "rf-section");
+        const head = el("div", "rf-section-head");
+        head.append(el("span", "rf-section-label", "Who's behind this"), el("span", "rf-chip rf-chip-l3", s.tieLevelLabel));
+        sec.append(head, el("p", "rf-takeaway", s.tieText));
+        const row = el("div", "rf-receipt");
+        row.append(el("span", "rf-receipt-title", s.tieSource), el("span", "rf-receipt-link", "Open source ↗"));
+        sec.append(row);
+        return sec;
+      }
+
+      function renderCard() {
+        const s = SCENARIOS[state.scenario];
+        walkCard.replaceChildren();
+        const header = el("div", "rf-header");
+        header.append(el("span", "rf-handle", "@" + s.handle));
+        const closeBtn = el("button", "rf-close", "×");
+        closeBtn.type = "button";
+        closeBtn.setAttribute("aria-label", "Close evidence panel");
+        closeBtn.addEventListener("click", () => { state.open = false; render(); });
+        header.append(closeBtn);
+        walkCard.append(header);
+
+        const sections = [];
+        if (s.hasCtx && s.hasTie) {
+          if (state.order === "ctx") {
+            sections.push(buildCtxSection(s), el("div", "rf-divider"), buildTieSection(s));
+          } else {
+            sections.push(buildTieSection(s), el("div", "rf-divider"), buildCtxSection(s));
+          }
+        } else if (s.hasCtx) {
+          sections.push(buildCtxSection(s));
+        } else {
+          sections.push(buildTieSection(s));
+        }
+        sections.forEach((n) => walkCard.append(n));
+
+        const footer = el("div", "rf-footer");
+        const flagBtn = el("button", "rf-btn", "Flag / Dispute");
+        flagBtn.type = "button";
+        flagBtn.addEventListener("click", () => {
+          state.statusMsg = "Dispute report copied (demo).";
+          renderCard();
+        });
+        footer.append(flagBtn);
+        walkCard.append(footer);
+
+        if (state.statusMsg) walkCard.append(el("p", "rf-status-note", state.statusMsg));
+      }
+
+      function render() {
+        const s = SCENARIOS[state.scenario];
+        Object.entries(scenButtons).forEach(([k, btn]) => btn.setAttribute("aria-pressed", String(state.scenario === k)));
+        const both = s.hasCtx && s.hasTie;
+        orderCtx.disabled = !both;
+        orderTie.disabled = !both;
+        orderCtx.setAttribute("aria-pressed", String(state.order === "ctx"));
+        orderTie.setAttribute("aria-pressed", String(state.order === "tie"));
+
+        walkBg.className = s.altBg ? "reel-bg alt" : "reel-bg";
+        walkLikes.textContent = s.likes;
+        walkComments.textContent = s.comments;
+        walkCc.textContent = s.cc;
+        walkAvatar.textContent = s.avatar;
+        walkAuthor.textContent = s.handle;
+        walkCaption.textContent = s.caption;
+
+        walkPillAnchor.replaceChildren();
+        if (state.phase === "idle") {
+          walkClock.textContent = "t = 0.8s · 5G";
+          walkHint.textContent = "Settling on Reel — waiting for captions before checking (0–3s).";
+        } else if (state.phase === "checking") {
+          walkClock.textContent = "t = 3.2s · 5G";
+          const load = el("div", "rf-pill rf-pill-loading");
+          load.append(el("span", "spinner"), el("span", "", "Checking tie + claim…"));
+          walkPillAnchor.append(load);
+          walkHint.textContent = "Both checks run automatically in parallel while you watch.";
+        } else {
+          walkClock.textContent = "t = 5.2s · 5G";
+          const pill = el("button", "rf-pill");
+          pill.type = "button";
+          if (both) {
+            if (state.order === "ctx") {
+              pill.classList.add("rf-pill-ctx");
+              pill.append(el("span", "", "ⓘ " + s.ctxBadge), el("span", "rf-inline-tag tie-l3", "+Tie"));
+              pill.setAttribute("aria-label", s.ctxBadge + " plus creator tie — tap to open");
+            } else {
+              pill.classList.add("rf-pill-l3");
+              pill.append(el("span", "rf-pill-dot"), el("span", "", s.tieBadge), el("span", "rf-inline-tag ctx", "+Context"));
+              pill.setAttribute("aria-label", s.tieBadge + " plus claim context — tap to open");
+            }
+          } else if (s.hasCtx) {
+            pill.classList.add("rf-pill-ctx");
+            pill.append(el("span", "", "ⓘ " + s.ctxBadge));
+            pill.setAttribute("aria-label", s.ctxBadge + " — tap to open");
+          } else {
+            pill.classList.add("rf-pill-l3");
+            pill.append(el("span", "rf-pill-dot"), el("span", "", s.tieBadge));
+            pill.setAttribute("aria-label", s.tieBadge + " — tap to open");
+          }
+          pill.addEventListener("click", () => { state.open = true; render(); });
+          walkPillAnchor.append(pill);
+          walkHint.textContent = state.open
+            ? "Tap × or the dimmed backdrop to return to the Reel."
+            : "Tap the top-right badge to open the card.";
+        }
+
+        walkScrim.hidden = !state.open;
+        if (state.open) renderCard();
+      }
+
+      Object.entries(scenButtons).forEach(([k, btn]) => {
+        btn.addEventListener("click", () => {
+          clearTimers();
+          state.scenario = k;
+          state.phase = "ready";
+          state.open = false;
+          state.statusMsg = "";
+          render();
+        });
+      });
+
+      orderCtx.addEventListener("click", () => { state.order = "ctx"; render(); });
+      orderTie.addEventListener("click", () => { state.order = "tie"; render(); });
+
+      replayBtn.addEventListener("click", () => {
+        clearTimers();
+        state.open = false;
+        state.statusMsg = "";
+        state.phase = "idle";
+        render();
+        timers.push(setTimeout(() => { state.phase = "checking"; render(); }, 700));
+        timers.push(setTimeout(() => { state.phase = "ready"; render(); }, 2000));
+      });
+
+      walkScrim.addEventListener("click", (e) => {
+        if (e.target === walkScrim) { state.open = false; render(); }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.open) { state.open = false; render(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

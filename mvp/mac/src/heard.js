@@ -1,9 +1,11 @@
 // What has been heard in the Reel on screen. Kept only in memory, and forgotten at the next Reel.
 
 const SAMPLE_RATE = 16000;
+const DEFAULT_LOOKAHEAD_SECONDS = 20;
 
 class Heard {
-  constructor() {
+  constructor({ lookaheadSeconds = DEFAULT_LOOKAHEAD_SECONDS } = {}) {
+    this.lookaheadSeconds = lookaheadSeconds;
     this.startReel(null);
   }
 
@@ -31,11 +33,13 @@ class Heard {
     this.waiting = [...this.phrases];
   }
 
-  /** The website gives us audio early. Each phrase counts from the moment it starts playing. */
+  /** The website gives us audio early. Release up to lookaheadSeconds ahead once settled. */
   due(id, seconds) {
     const phrases = [];
     if (id !== this.id || !this.settled) return phrases;
-    while (this.waiting.length && this.waiting[0].start <= seconds) phrases.push(this.waiting.shift());
+    while (this.waiting.length && this.waiting[0].start <= seconds + this.lookaheadSeconds) {
+      phrases.push(this.waiting.shift());
+    }
     return phrases;
   }
 
@@ -46,4 +50,4 @@ class Heard {
   }
 }
 
-module.exports = { Heard };
+module.exports = { DEFAULT_LOOKAHEAD_SECONDS, Heard };

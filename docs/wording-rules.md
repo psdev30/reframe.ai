@@ -15,6 +15,7 @@
 
 3. **Facts only — never motive or unproven effects.**
    - Describe the payment, ownership, or role, and let the viewer connect the dots.
+   - For an indirect tie, state exactly who holds the role. A spouse of a founder may have no ownership stake. Avoid unnecessary personal details.
    - Never guess why a creator posted, and never claim lobbying money changed an outcome.
 
 4. **Credible sources only — no gossip.**

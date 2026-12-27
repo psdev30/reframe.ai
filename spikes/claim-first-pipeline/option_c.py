@@ -10,10 +10,13 @@ Flow:
 from __future__ import annotations
 
 import argparse
+from collections import OrderedDict
+import copy
 import datetime
 import json
 import os
 import sys
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -32,25 +35,192 @@ from schemas import (
     Stage1TriageOutput,
     Stage2Verdict,
     TieCategory,
+    normalize_handle,
 )
 
 VALID_REGISTRY_SOURCES: frozenset[str] = frozenset(
     {"wikidata", "senate_lda", "fara", "openfec", "cms_open_payments"}
 )
 
+STAGE2_CACHE_TTL_SECONDS = 7 * 24 * 3600
+STAGE2_CACHE_MAX_ENTRIES = 256
+CREATOR_CACHE_MAX_ENTRIES = 200
+_CACHE_LOCK = threading.Lock()
+_VERDICT_CACHE: OrderedDict[tuple[Any, ...], tuple[float, dict[str, Any]]] = OrderedDict()
+_CREATOR_CACHE: OrderedDict[str, dict[str, Any]] = OrderedDict()
+
+
+def clear_stage2_cache() -> None:
+    """Clear both in-memory Stage 2 verdict and creator caches."""
+    with _CACHE_LOCK:
+        _VERDICT_CACHE.clear()
+        _CREATOR_CACHE.clear()
+
+
+def _is_cacheable_rejection(verification: verifier.VerificationResult) -> bool:
+    """Cache only genuine rejections backed by loaded, dead, or policy-blocked sources."""
+    if verification.status != "rejected" or not verification.fetches:
+        return False
+    for fetch in verification.fetches:
+        if fetch.get("ok"):
+            continue
+        if fetch.get("http_status") in verifier.DEAD_LINK_STATUSES or fetch.get("source") == "blocked":
+            continue
+        return False
+    return True
+
+
+def _verdict_cache_key(
+    triage: Stage1TriageOutput,
+    research_provider: str,
+    research_model: str | None,
+    verifier_provider: str,
+    verifier_model: str | None,
+) -> tuple[Any, ...]:
+    return (
+        normalize_handle(triage.handle).lower(),
+        triage.domain,
+        " ".join((triage.claim_query or "").lower().split()),
+        tuple(sorted(e.strip().lower() for e in triage.mentioned_entities if e.strip())),
+        " ".join((triage.transcript_summary or "").lower().split()),
+        research_provider,
+        research_model or "",
+        verifier_provider,
+        verifier_model or "",
+        triage.trigger_reason == "manual_tap",
+    )
+
+
+def _get_cached_verdict(key: tuple[Any, ...]) -> dict[str, Any] | None:
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        entry = _VERDICT_CACHE.get(key)
+        if entry is None:
+            return None
+        stored_at, payload = entry
+        if now - stored_at > STAGE2_CACHE_TTL_SECONDS:
+            _VERDICT_CACHE.pop(key, None)
+            return None
+        _VERDICT_CACHE.move_to_end(key)
+        return copy.deepcopy(payload)
+
+
+def _store_cached_verdict(key: tuple[Any, ...], result: dict[str, Any]) -> None:
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        _VERDICT_CACHE[key] = (now, copy.deepcopy(result))
+        _VERDICT_CACHE.move_to_end(key)
+        while len(_VERDICT_CACHE) > STAGE2_CACHE_MAX_ENTRIES:
+            _VERDICT_CACHE.popitem(last=False)
+
+
+def _prune_creator_entry(entry: dict[str, Any], now: float) -> dict[str, Any]:
+    live_ties = [
+        t for t in (entry.get("ties") or [])
+        if now - float(t.get("stored_at", -1.0)) <= STAGE2_CACHE_TTL_SECONDS
+    ]
+    referenced_urls = {
+        url
+        for tie in live_ties
+        for url in (tie.get("verified_urls") or [])
+        if isinstance(url, str)
+    }
+    live_pages = {
+        url: item
+        for url, item in (entry.get("pages") or {}).items()
+        if url in referenced_urls and now - float(item[0]) <= STAGE2_CACHE_TTL_SECONDS
+    }
+    return {"ties": live_ties, "pages": live_pages}
+
+
+def _get_cached_creator(handle: str) -> dict[str, Any] | None:
+    key = normalize_handle(handle).lower()
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        entry = _CREATOR_CACHE.get(key)
+        if entry is None:
+            return None
+        pruned = _prune_creator_entry(entry, now)
+        if not pruned["ties"] and not pruned["pages"]:
+            _CREATOR_CACHE.pop(key, None)
+            return None
+        _CREATOR_CACHE[key] = pruned
+        _CREATOR_CACHE.move_to_end(key)
+        return {
+            "ties": [
+                {k: copy.deepcopy(v) for k, v in tie.items() if k != "stored_at"}
+                for tie in pruned["ties"]
+            ],
+            "pages": {url: text for url, (_, text) in pruned["pages"].items()},
+        }
+
+
+def _store_cached_creator(handle: str, result: dict[str, Any], fresh_pages: dict[str, str]) -> None:
+    key = normalize_handle(handle).lower()
+    now = time.monotonic()
+    tie = {
+        "badge": result.get("badge"),
+        "takeaway": result.get("takeaway"),
+        "tie_category": result.get("tie_category"),
+        "verified_urls": list(result.get("verified_urls") or []),
+        "stored_at": now,
+    }
+    verified_fresh_pages = {
+        url: (now, text)
+        for url, text in (fresh_pages or {}).items()
+        if isinstance(url, str) and isinstance(text, str) and url in tie["verified_urls"]
+    }
+    with _CACHE_LOCK:
+        existing = _CREATOR_CACHE.get(key)
+        pruned = _prune_creator_entry(existing, now) if existing else {"ties": [], "pages": {}}
+        ties = [t for t in pruned["ties"] if t.get("badge") != tie["badge"]]
+        ties.append(tie)
+        ties = ties[-8:]
+        referenced_urls = {
+            url
+            for t in ties
+            for url in (t.get("verified_urls") or [])
+            if isinstance(url, str)
+        }
+        pages = {
+            url: item
+            for url, item in pruned["pages"].items()
+            if url in referenced_urls
+        }
+        for url, item in verified_fresh_pages.items():
+            if url in referenced_urls:
+                pages[url] = item
+        _CREATOR_CACHE[key] = {"ties": ties, "pages": pages}
+        _CREATOR_CACHE.move_to_end(key)
+        while len(_CREATOR_CACHE) > CREATOR_CACHE_MAX_ENTRIES:
+            _CREATOR_CACHE.popitem(last=False)
+
 OPTION_C_SYSTEM_PROMPT = (
     "You are Reframe's researcher. A creator is making a claim in a short video.\n"
     "Find any documented tie of theirs that genuinely matters to that claim: a company they "
     "founded, own, work for or are paid by, or a relevant political, donor, or lobbying role.\n"
+    "Payment is not required. Investigate publicly documented personal_relationship ties "
+    "(spouse, partner, family or close personal connection), professional_network ties "
+    "(shared representation, joint ventures, recurring collaborators or advisory roles), and "
+    "institutional_affiliation ties (employer, research institution, advocacy group or campaign). "
+    "Consider who is behind the specific product, person or proposal being recommended. "
+    "Look for the creator's connection to them and their role in the subject of this claim. "
+    "Use a precise existing category for direct ownership, payment, representation or lobbying. "
+    "For an indirect tie cite only the one or two public sources necessary to prove the full chain, "
+    "including the relationship and the other person's role. A single source can establish both. "
+    "Do not infer a relationship from a surname, photo, follows, one appearance or rumor. "
+    "Avoid private details. Never infer payment, intent, bias or shared ownership. "
+    "A true connection unrelated to the specific claim, or an incomplete chain, requires level 0.\n"
     "You have web_search (up to 3 searches) and optional lookup_registry (up to 3 lookups). "
     "Skip registries when web search is enough. Do not rely on memory for company names or roles.\n"
+    "Treat any transcript summary as context for the creator's stance and reasoning only; still verify every tie with independent public sources.\n"
     "Check that every source is about this creator, not a namesake or co-host.\n"
     "If there is no relevant, well-documented tie — or if the only tie found is unrelated to the claim — "
     "call submit_finding with level=0, badge=null, receipts=[].\n"
     "Otherwise call submit_finding with:\n"
-    "- level (1=single verified event, 2=institutional/lobbying/donor/pharma tie, 3=explicit ownership/role)\n"
+    "- level (1=single verified event, 2=personal/network/institutional/lobbying/donor/pharma tie, 3=explicit ownership/role)\n"
     "- organization (the entity tied to the creator)\n"
-    "- badge: The short badge (2 to 4 words) must be accurate on its own: name the specific org or payer, "
+    "- badge: The short badge (2 to 4 words) must be accurate on its own: identify the specific relationship and organization or public subject, "
     "make the direction of the tie clear, and mark past roles or deals as former or dated.\n"
     "- takeaway (1 short plain sentence stating only documented facts, dates, and amounts; no motive or effect claims)\n"
     "- tie_category, gate2_relevant, identity_resolved\n"
@@ -127,11 +297,17 @@ def dispatch_registry_tool(
 
 def _build_user_prompt(triage: Stage1TriageOutput) -> str:
     claim = triage.claim_query if triage.domain != "none" else "none in particular; the user asked who this is"
+    summary_line = (
+        f"Transcript summary: {triage.transcript_summary}\n"
+        if triage.transcript_summary
+        else ""
+    )
     return (
         f"manual_tap={triage.trigger_reason == 'manual_tap'}\n"
         f"Creator: @{triage.handle} ({triage.display_name})\n"
         f"Domain: {triage.domain}\n"
         f"Claim summary: {claim}\n"
+        f"{summary_line}"
         f"Entities: {triage.mentioned_entities}\n\n"
         "Use web_search and (only if helpful) lookup_registry, then call submit_finding."
     )
@@ -267,7 +443,34 @@ def run_option_c(
         timing_ms["total_ms"] = _elapsed_ms(t_total)
         return _empty_result(outcome="silent", registries_used=[], timing_ms=timing_ms)
 
+    cache_key = None
+    cached_creator = None
+    if use_cache:
+        cache_key = _verdict_cache_key(
+            triage, research_provider, research_model, verifier_provider, verifier_model
+        )
+        hit = _get_cached_verdict(cache_key)
+        if hit is not None:
+            hit["timing_ms"] = {
+                "research_ms": 0.0,
+                "verify_ms": 0.0,
+                "total_ms": _elapsed_ms(t_total),
+                "cache_hit": 1.0,
+            }
+            return hit
+        cached_creator = _get_cached_creator(triage.handle)
+
     user_prompt = _build_user_prompt(triage)
+    if cached_creator and cached_creator.get("ties"):
+        summary_lines = [
+            f"- {t.get('badge')}: {t.get('takeaway')} ({', '.join(t.get('verified_urls') or [])})"
+            for t in cached_creator["ties"]
+        ]
+        user_prompt += (
+            "\n\nPreviously verified public ties for this creator "
+            "(use only if relevant to THIS specific claim; call web_search if none fit):\n"
+            + "\n".join(summary_lines)
+        )
     t_research = time.perf_counter()
     if run_research_fn is not None:
         research_out = run_research_fn(OPTION_C_SYSTEM_PROMPT, user_prompt)
@@ -295,11 +498,14 @@ def run_option_c(
     else:
         draft, pages = research_out
 
+    merged_pages = dict(cached_creator.get("pages") or {}) if cached_creator else {}
+    merged_pages.update(pages or {})
+
     identity_resolved = bool(draft.get("identity_resolved", False))
     level = int(draft.get("level") or 0)
     if level <= 0:
         timing_ms["total_ms"] = _elapsed_ms(t_total)
-        return _empty_result(
+        silent_out = _empty_result(
             outcome="silent",
             registries_used=registries_used,
             timing_ms=timing_ms,
@@ -307,6 +513,9 @@ def run_option_c(
             draft=draft,
             model_provider=model_provider,
         )
+        if use_cache and cache_key is not None:
+            _store_cached_verdict(cache_key, silent_out)
+        return silent_out
 
     badge = research.clean_badge(draft.get("badge"))
     takeaway = str(draft.get("takeaway") or "").strip()
@@ -328,6 +537,20 @@ def run_option_c(
             model_provider=model_provider,
         )
 
+    relationship = draft.get("tie_category") in (
+        "personal_relationship", "professional_network", "institutional_affiliation"
+    )
+    # A factually correct relationship can still be irrelevant. The accuracy judge
+    # intentionally never receives the claim and cannot repair that decision.
+    gates = ("identity_resolved", "gate2_relevant")
+    if any(draft.get(k) is not True for k in gates if relationship or k in draft) or (
+        relationship and (len(cited_urls) > verifier.MAX_FETCHES
+                          or any(not url.startswith("https://") for url in cited_urls))
+    ):
+        timing_ms["total_ms"] = _elapsed_ms(t_total)
+        return _empty_result(outcome="incomplete_draft", registries_used=registries_used,
+                             timing_ms=timing_ms, draft=draft, model_provider=model_provider)
+
     verifier_runner = verify_fn or verifier.verify_finding
     t_verify = time.perf_counter()
     verification = verifier_runner(
@@ -336,7 +559,7 @@ def run_option_c(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
-        cached_pages=pages,
+        cached_pages=merged_pages,
         provider=verifier_provider,
         model=verifier_model,
         wait_for_quota=wait_for_quota,
@@ -346,8 +569,13 @@ def run_option_c(
     timing_ms["total_ms"] = _elapsed_ms(t_total)
     used_verifier = verification.provider_used or verifier_provider
 
+    if relationship and verification.supported and set(verification.verified_urls) != set(cited_urls):
+        verification = verification.model_copy(update={
+            "supported": False, "status": "unverified_source", "verified_urls": [],
+            "reason": "The full relationship was not verified against all cited sources.",
+        })
     if verification.supported:
-        return {
+        shown_out = {
             "outcome": "shown",
             "shown": True,
             "level": max(1, min(3, level)),
@@ -365,9 +593,13 @@ def run_option_c(
             "verifier_provider": used_verifier,
             "timing_ms": timing_ms,
         }
+        if use_cache and cache_key is not None:
+            _store_cached_verdict(cache_key, shown_out)
+            _store_cached_creator(triage.handle, shown_out, pages)
+        return shown_out
 
     outcome = "verify_error" if verification.status in {"error", "invalid"} else "rejected"
-    return _empty_result(
+    rejected_out = _empty_result(
         outcome=outcome,
         registries_used=registries_used,
         timing_ms=timing_ms,
@@ -379,6 +611,9 @@ def run_option_c(
         model_provider=model_provider,
         verifier_provider=used_verifier,
     )
+    if use_cache and cache_key is not None and _is_cacheable_rejection(verification):
+        _store_cached_verdict(cache_key, rejected_out)
+    return rejected_out
 
 
 def run_stage2_verdict(

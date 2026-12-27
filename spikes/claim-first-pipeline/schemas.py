@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_serializer
 
 MANUAL_TAP_EMPTY_TAKEAWAY = (
     "Nothing documented found in public records. This does not mean no ties exist."
@@ -52,28 +52,11 @@ TieCategory = Literal[
     "institutional_lobbying",
     "foreign_agent",
     "agency_rep",
+    "personal_relationship",
+    "professional_network",
+    "institutional_affiliation",
     "none",
 ]
-
-
-class CCChunk(BaseModel):
-    """A single live native Instagram Closed Caption event."""
-
-    t_sec: float = Field(ge=0.0, description="Seconds since Reel settled on screen.")
-    text: str = Field(description="Live spoken caption text observed on-device.")
-
-
-class ReelCaptureInput(BaseModel):
-    """Raw on-device capture bundle observed from Android Accessibility Service."""
-
-    reel_id: str
-    handle: str
-    display_name: str
-    is_ad: bool = False
-    caption_line_1: str = ""
-    cc_chunks: list[CCChunk] = Field(default_factory=list)
-    manual_tap: bool = False
-    co_handles: list[str] = Field(default_factory=list)
 
 
 class Stage1TriageOutput(BaseModel):
@@ -93,6 +76,22 @@ class Stage1TriageOutput(BaseModel):
     claim_query: str = ""
     mentioned_entities: list[str] = Field(default_factory=list)
     latency_ms: float = Field(default=0.0, ge=0.0)
+    transcript_summary: str | None = Field(default=None, max_length=600)
+
+    @field_validator("transcript_summary", mode="before")
+    @classmethod
+    def _clean_transcript_summary(cls, value: object) -> object:
+        if isinstance(value, str):
+            trimmed = value.strip()
+            return trimmed or None
+        return value
+
+    @model_serializer(mode="wrap")
+    def _omit_null_transcript_summary(self, handler):
+        data = handler(self)
+        if isinstance(data, dict) and data.get("transcript_summary") is None:
+            data.pop("transcript_summary", None)
+        return data
 
 
 class Receipt(BaseModel):

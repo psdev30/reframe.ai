@@ -334,6 +334,15 @@ The [offline replay](../spikes/claim-first-pipeline/compare_verifiers.py) used [
 
 ---
 
+### D34. Build a creator-disjoint real-video benchmark dataset (PRA-58, December 25)
+
+- **Chose:** 172 real spoken English short-form clips — 50 Instagram Reels and 122 TikToks (71 live public profiles plus 51 from `Shofo/shofo-tiktok-general-small`) — split strictly by creator into [`real_clips_dev.json`](../spikes/claim-first-pipeline/datasets/real_clips_dev.json) (121 clips, 48 creators, 33 positives) and [`real_clips_heldout.json`](../spikes/claim-first-pipeline/datasets/real_clips_heldout.json) (51 clips, 28 creators, 14 positives), loaded and validated by [`real_clips_dataset.py`](../spikes/claim-first-pipeline/real_clips_dataset.py). Each record separates local-only clip metadata (`caption`, `transcript`, `post_url`) from a privacy-safe `Stage1TriageOutput` payload checked in tests to share zero five-word spans with the raw caption or transcript. Positive ground truths cite live-checked HTTPS primary, Wikipedia, government filing, or reputable press URLs.
+- **Instead of:** synthetic claim blurbs or overlapping creators across splits (which caused overfitting in W1), paid datasets, or logging into the owner's Instagram account to scrape feeds.
+- **Why:** there is no free public dataset of Instagram Reels with handles and spoken transcripts, and Researcher-vs-Verifier benchmarks need real spoken claims, famous creators talking off-topic, ordinary silence controls, and disclosed-ad edge cases. Mixing live public TikTok clips also adds requested creators such as Bryan Johnson and Dr. Eric Berg without automated Instagram scrolling.
+- **Cost & limits:** labels are agent-verified against primary sources (`human_reviewed: false`) and still need owner spot-checking. Whisper `base` occasionally mishears proper nouns in raw transcripts (for example, `"8-seat bed"` for Eight Sleep). YouTube Shorts was skipped because anonymous video downloads hit a bot-check gate. Twelve noisy, music, or collision clips were dropped, including TikTok `@glucosegoddess` (a different creator from Instagram's Jessie Inchauspé). Actual spend was $0.
+
+---
+
 ## 4. What turned out to be wrong
 
 These are usually the strongest interview material, because they show how problems were found.
@@ -479,6 +488,16 @@ The repo records these choices but not the full reason behind them.
 
 New entries go at the top: date, what changed, why, what it cost, source.
 
+### 2026-12-27
+- Fixed 3 review findings on PR #20 (`overnight/pra-58-68-polish`): raised `LiteRtModel.java` token budgets (`MAX_ANSWER_TOKENS` 128→256, `MAX_TOKENS` 1024→1536) so `PRA-68` 60-word summaries do not truncate into `silent_bad_answer`; updated `option_c.py` to cache rejections only when sources actually loaded/404'd/410'd/were policy-blocked (never `unverified_source` or transient timeouts/5xx) and to track 7-day TTL per tie and per page in `_CREATOR_CACHE` using fresh `pages` instead of renewing old evidence on `merged_pages`. Cost: $0.
+
+### 2026-12-26
+- Removed dead `/v1/dev/triage` remote Stage 1 code across Android/shared core/Mac (`ReelDwellController`, `ContractJson`, `PipelineClient`, `AppPrefs`, `MainActivity`, `ReframeAccessibilityService`, `EngineMain`, `CoreTestRunner`), unused `CCChunk`/`ReelCaptureInput` schemas, legacy Stage 1 LLM helpers in `llm.py` (`call_llm_json`, `build_groq_payload`, `build_gemini_stage1_payload`, `extract_gemini_text`, `gemini_endpoint`, `parse_json_response`), dead upfront `run_all_registries` + helpers in `registries.py`, and unused `review_pool` import in `phase1_plan.py` (D58, `35c9011`, `-621` net lines). Tests passing: 159 pipeline, 18 server, 29 Android core + 11 script, 47 Mac. Cost $0.
+- Overnight run on `overnight/pra-58-68-polish` (branched from `origin/pra-58/real-video-benchmark-dataset` @ `6e4f7a5`): added accessible keyboard shortcuts to `review_clips.html` (D54), read-only Phase 1 readiness audit (`audit_readiness.py`, D54), Verifier `Ctrl+F` query blending + per-provider excerpt budgets (`PRA-56`, D55), `PRA-68` dual Stage 1 summary + tighter entity prompt keeping all 172 baseline SHA-256 hashes unchanged (D56), and Mac 20s audio look-ahead, `"Checking…"` pill on Android/Mac, plus thread-safe 7-day in-memory Stage 2 cache (D57). Live `$0` audit checked all 9 OpenRouter models (0 price drift, `@mistral` back at `1.0`, `@gemini` at `0.9524..1.0`), 99 manifest URLs (94 ok, 0 dead 404/410, 0 errors, 3 bot-blocked 403, 2 short-text), and IG/TikTok embed headers (all HTTP 200 without frame blocks). Actual spend: $0.
+
+### 2026-12-25
+- Built creator-disjoint real-video benchmark dataset for `PRA-58` (D34): 172 real spoken clips (50 IG Reels, 122 TikToks) split into `real_clips_dev.json` (121 clips, 48 creators, 33 positives) and `real_clips_heldout.json` (51 clips, 28 creators, 14 positives) with primary-source HTTPS links, privacy-safe `Stage1TriageOutput` summaries checked for zero 5-word overlap, `real_clips_dataset.py` loader/validator, and 7 offline unit tests. Actual spend: $0. Source: branch `pra-58/real-video-benchmark-dataset`.
+
 ### 2026-12-24
 - Integrated OpenRouter for either role (D32). Passed 67 pipeline tests, 16 server tests with in-memory HTTP, and 11 Android script tests. Checked both launch scripts with Bash. Simulated a full lookup with separate model IDs. No live key or device test.
 - Added independent role settings (D30) and recorded the deferred retrieval design (D31). All 62 pipeline tests passed. All 15 server tests passed with in-memory HTTP transport because the sandbox denied port binding. No live provider calls or device tests. See `mvp/server/tests/test_server.py` and `tests/test_option_c.py` in the pipeline.
@@ -512,3 +531,152 @@ New entries go at the top: date, what changed, why, what it cost, source.
 - First run on real Instagram with the model inside the app (W6).
 - Started this log, filled in from the repo history, open branches and PRs 1 to 4.
 - Gemma 4 E2B replaced the keyword rules in the app (D10, D11). Lobbying amounts and eval scoring were corrected (W2, W3). All of this is in PR 4, not merged. (It is in `main` now.)
+
+### D35. Require human review of every Phase 1 label (PRA-58, PRA-59)
+
+The owner wants to check every machine label before final scoring. The [local reviewer](../spikes/claim-first-pipeline/review_clips.py) asks for an independent call before showing the suggestion to reduce anchoring. Changed records lose approval. Flagged or incomplete exports cannot generate reviewed copies. The original splits remain provisional.
+
+On December 25, 2026, a read-only pass using [fetch_url](../spikes/claim-first-pipeline/verifier.py) over the 40 distinct evidence URLs at 73411ab returned 40 HTTP 200 responses. The [Gundry MD page](https://gundrymd.com/gundry-md-about/) yielded 155 characters of title and promotional content. Recheck evidence for those three positive examples during [PRA-59](https://linear.app/prateekjukalkar/issue/PRA-59). Availability alone does not establish factual support.
+
+The [v2 shortlist](../spikes/claim-first-pipeline/datasets/v2_candidates.json) contains 17 additional creators from [Shofo metadata](https://huggingface.co/datasets/Shofo/shofo-tiktok-general-small/tree/93625fe8042be012276b2d88fd27860c4ee68200). Among 4,340 rows with English audio metadata, 350–2,200 transcript characters, TikTok URLs and no ad or AI flag, we selected one targeted creator and four distinct candidates per topic by TF-IDF similarity. Topic matches can be incidental. Screen for substantive claims, identity, disclosures and evidence before assigning any label or split. No model calls. Cost $0.
+
+### D36. Reuse each development draft across both arms (PRA-58)
+
+The [paired runner](../spikes/claim-first-pipeline/paired_eval.py) keeps research fixed so a different search result cannot masquerade as a verifier improvement. The [31 public URLs](../spikes/claim-first-pipeline/datasets/dev_evidence_urls.json) produced evidence for 18 development creators covering 45 eligible v1 inputs. Some controls use topic pages. Positives draw on curated label sources. This creates selection bias and limits interpretation to a fixed-evidence diagnostic. Assess draft support independently and repeat with full retrieval before choosing an architecture. The offline preflight and 93 pipeline tests cost $0. No OpenRouter inference.
+
+### D37. Store public candidate references separately from labels (PRA-58)
+
+Public TikTok profile embeds provided links for all 31 target handles. Of these, 28 yielded 102 English tracks meeting the initial length and platform flag checks. There was no v1 handle overlap. [Candidate references](../spikes/claim-first-pipeline/datasets/public_candidates.json) pin the source and a digest so [local recovery](../spikes/claim-first-pipeline/public_clips.py) detects drift. All cached records matched and fresh fetches for the first two matched. Future availability is uncertain. Discovery alone establishes neither a claim nor a relevant interest. Spend $0.
+
+### D38. Separate provisional review additions from the scored dataset (PRA-58)
+
+Screening the [original 17](../spikes/claim-first-pipeline/datasets/v2_candidates.json) by topic and local Qwen2.5 1.5B summaries yielded 13 exclusions, two holds and two proposals. Added three more Shofo leads as provisional silence controls. [Local reconstruction](../spikes/claim-first-pipeline/shofo_review.py) validates the pinned metadata and builds a 177-record review set without committing new transcripts. Absence of evidence here is provisional. None of these five counts toward final scoring until checked. Spend $0.
+
+### D39. Submit 235 clips for owner review before freezing Phase 1 (PRA-58, PRA-59)
+
+A second public sourcing pass brought the [candidate pool](../spikes/claim-first-pipeline/datasets/public_candidates.json) to 113 clips from 29 handles. We [propose 58](../spikes/claim-first-pipeline/datasets/public_proposals.json) and [hold 55](../spikes/claim-first-pipeline/datasets/public_holds.json), including three explicit partner disclosures and two contest entries. An early build mixed one creator across splits and let two accounts contribute four clips each. Validation now keeps each new creator in one split with up to three clips. This reduced the preliminary Stage 2 count from 131 to 129.
+
+The [full review](../spikes/claim-first-pipeline/README.md#full-phase-1-review) combines the original 172, five Shofo proposals and 58 public proposals. Of 235 clips from 108 handles, 129 are proposed for Stage 2. Development has 49 show and 32 silence suggestions, held-out has 26 and 22. Thirty-five handles have at least one positive proposal. The additions use content topics, partial local Qwen2.5 1.5B screening and public sources. All 25 new evidence URLs returned readable text. No exhaustive negative search, full video review or human approval has occurred. Generic publisher relationships, authorship and clinical relevance need particular scrutiny. No paid OpenRouter calls. Spend $0.
+
+### D40. Include personal and network relationships in Stage 2 (PRA-58)
+
+The owner identified a missing case from [the product scope](context.md#scope-of-relationships-not-just-financial-stakes). Recommending a spouse’s business may warrant context without any known payment. The [Researcher](../spikes/claim-first-pipeline/option_c.py) now considers personal relationships, professional networks and institutional roles and must establish relevance. The [Verifier](../spikes/claim-first-pipeline/verifier.py) checks the relationship and the other person’s role against the cited pages without seeing the clip topic. One source can prove both. With two necessary citations both must verify. Incomplete or unrelated findings stay silent. Preserve distinct query parameters when caching pages because two records can share the same path.
+
+[Ten additional fictional verifier cases](../spikes/claim-first-pipeline/verifier_cases.json) exercise direct evidence, mistaken identity, rumors, former relationships and unsupported ownership. Offline tests check control flow and schema compatibility. They do not establish model accuracy. No paid calls or extra live tool allowance. Cost $0.
+
+### D41. Review the relevance of documented relationships across claims (PRA-58, PRA-59)
+
+The owner wants viewers to know when someone recommends a spouse’s business even without evidence of a payment. The [public proposals](../spikes/claim-first-pipeline/datasets/public_proposals.json) add seven clips including two same-creator comparisons. They test whether family information helps explain the specific claim. These real family examples involve other roles too. The [fictional pairs](../spikes/claim-first-pipeline/datasets/relationship_cases.json) isolate the spouse-only scenario and include an unsubstantiated rumor. Keep them out of the real clip scores.
+
+The private review now covers 242 clips from 113 handles. Proposed Stage 2 counts are 80 show and 56 silent. The remaining 106 are proposed skips. All 34 public proposal URLs returned readable text. The owner still needs to check the evidence and all labels, including earlier silence decisions. Cost $0.
+
+### D42. Bind expanded development runs to the review pool (PRA-58)
+
+The [runner](../spikes/claim-first-pipeline/paired_eval.py) and [review page](../spikes/claim-first-pipeline/review_clips.py) now share one loader. Requiring the full current export before expanded live calls and scoring prevents partial or stale approvals from releasing labels. Only development claims enter inference. Different inputs or evidence invalidate the run. Human draft grading remains separate from clip approval.
+
+The offline preflight covered 85 development claims from 39 creators using 64 distinct URLs. This is a coverage check. Some controls use topic pages alone, and the first excerpt of the ACLU filing cut off the amount. Inspect the saved evidence before inference. No paid calls. Cost $0.
+
+### D43. Inspect the exact evidence available for a decision (PRA-58)
+
+A page can load yet its saved excerpt can miss the key sentence. The first ACLU excerpt stopped before the reported expenses. Other omissions included Grant Cardone’s role, Cato’s policy positions and Tucker Carlson’s subscription service. For nine development URLs the [passage plan](../spikes/claim-first-pipeline/datasets/v2_dev_passages.json) keeps either the introduction or the introduction plus specific source passages within 3,000 characters. A missing passage stops a new freeze. This measures reasoning on curated evidence. It gives no estimate of real search quality.
+
+The [expanded review](../spikes/claim-first-pipeline/README.md#expanded-development-evaluation) can show saved excerpts after the reviewer chooses. The verifier can open cited pages only. Twelve [provisional revisions](../spikes/claim-first-pipeline/datasets/v2_dev_revisions.json) narrow the reported lobbying amount, remove later business activity from a 2022 example and avoid claims about ownership or offerings beyond the available sources. Revisions invalidate old decisions for those clips. The original files and Stage 1 inputs remain unchanged. Human review is still required for all 242 clips.
+
+Offline checks exercised 85 drafts with two simulated verifier outcomes each. No real models, held-out calls or paid services. Cost $0.
+
+### D44. Preselect a varied development pilot and estimate the cost offline (PRA-58)
+
+The first 12 eligible clips cover four creators, nine proposed shows and three proposed silences. The [pilot](../spikes/claim-first-pipeline/datasets/v2_dev_pilot.json) includes 12 different creators across all six topics with six proposals of each kind. The real development mix is 51 to 34. The pilot checks tool use and billing. It cannot estimate deployment accuracy.
+
+The [OpenRouter catalog](https://openrouter.ai/api/v1/models) and public endpoint listings showed at least one tool-capable route for each of the six candidates. DeepSeek’s headline input/output prices changed from $0.013/$0.21 to $0.02/$0.10 per million tokens. Providers can charge different rates. Checked public weight files and licenses for [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (MIT), [GLM](https://huggingface.co/zai-org/GLM-5.3-Flash) (MIT) and [Mistral](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603) (Apache 2.0). Keep the other three models as additional comparisons. The exact Qwen Flash ID had no linked weights.
+
+[Scripted estimates](../spikes/claim-first-pipeline/phase1_plan.py) use each model's public tokenizer for its own row, including repeated message history and tool schemas, with 512 output tokens per call. Every case produced a scripted draft and used one or two pages for verification. Each research batch is counted once across three verifiers.
+
+| Scenario | 12 pilot cases | 85 development cases |
+|---|---:|---:|
+| DeepSeek in both roles | $0.0045 | $0.0324 |
+| GLM in both roles | $0.0131 | $0.0947 |
+| Mistral in both roles | $0.0296 | $0.2136 |
+| All nine combinations | $0.0971 | $0.7039 |
+
+The figures are scenarios, with no guarantee of a spending limit. No inference or charge. Cost $0.
+
+### D45. Count what the verifier changed on identical drafts (PRA-58)
+
+An offline test found that a researcher timeout was retried when switching verifiers. The [paired runner](../spikes/claim-first-pipeline/paired_eval.py) now shares the failed attempt including unknown usage. It rejects impossible outcome pairs and separates deliberate rejections from service, format and evidence failures. A supported, relevant finding on a silence case requires adjudication before scoring. This avoids penalizing a model for a potentially missed relationship.
+
+The [private draft grader](../spikes/claim-first-pipeline/draft_review.html) shows cited text and separates factual support from relevance. Browser tests on fictional inputs checked narrow layouts, missing citations, export, restore, changed drafts and empty runs over loopback. A simulated 85-case rehearsal reused each draft across two verdicts. No model judgments or actual grades were produced. Cost $0.
+
+### D46. Compare runs on equal cases and count shared charges once (PRA-58)
+
+The [comparison report](../spikes/claim-first-pipeline/comparison_grid.py) requires the same case IDs across runs. When verifiers share a researcher, they also share the same cached attempts and independent grades. Per-architecture costs include research, while the combined cost counts each shared attempt once. A temporary offline rehearsal with mock model IDs and fictional grades used 255 research drafts across nine pairs and 85 development inputs. The cost check matched the injected values. No grades were written to the benchmark. Actual cost $0.
+
+The review pool has only four of 39 development creators and five of 28 held-out creators with both proposed Stage 2 actions. Only three real examples have a proposed personal relationship label. A separate same-creator check helps expose decisions driven solely by identity. These counts cannot establish performance on personal relationships. [PRA-60](https://linear.app/prateekjukalkar/issue/PRA-60) tracks coverage after the current review.
+
+### D47. Cover the complete review pool and original catalog (PRA-58)
+
+The owner requested the full comparison. The original [catalog](../spikes/claim-first-pipeline/model_catalog.py) at bf5e31b and [PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58) both specify six OpenRouter candidates. The pilot and open-weight subtotal had obscured the total scope. Keep six research baselines and 36 pairings, with identical settings across both partitions. Do not tune on held-out outcomes.
+
+[Full preflight](../spikes/claim-first-pipeline/full_eval.py) replayed 90 banter and 16 disclosure skips. They have no claim query. The remaining 136 Stage 2 inputs split into 85 development and 51 held-out. A separate held-out snapshot covers 28 creators. [Gundry’s account](https://drgundry.com/about/) describes the 2016 launch and supplements. It replaces a 155-character store page on three pending proposals. The preflight uses fixed routing and cannot estimate phone accuracy.
+
+The [cost planner](../spikes/claim-first-pipeline/phase1_plan.py) estimated $2.78 for development and $1.56 held out, or $4.34 total. D44 assumptions apply. Used each linked tokenizer for DeepSeek, Mistral and GLM, and DeepSeek as a proxy for the remaining models. This covers fixed evidence and excludes fresh retrieval. No model calls. Actual cost $0.
+
+### D48. Rehearse the complete six-model matrix before spending (PRA-58)
+
+The [full runner](../spikes/claim-first-pipeline/full_eval.py) bypasses pilot selection and partial limits. The [offline rehearsal](../spikes/claim-first-pipeline/README.md#run-and-score-the-complete-comparison) exercised 510 development drafts and 306 held-out drafts with scripted responses. Sharing those drafts across six verifiers produced 3,060 and 1,836 paired outcomes respectively. The routine tested tool flow, case coverage and cache reuse. It provides no model quality evidence. Scoring requires all pairs for each split and independent draft grades. No live inference, no real approvals and $0 spent.
+
+### D49. Include the app’s three current models in both roles (PRA-58)
+
+The owner approved adding GPT-OSS 120B, GPT-OSS 20B and Gemini 3.5 Flash-Lite to the [original catalog](../spikes/claim-first-pipeline/model_catalog.py). Run them through OpenRouter under the same conditions as the original six. This compares models on a common gateway. It cannot establish latency or cost on the app’s direct Groq or Google routes. Live app defaults remain unchanged.
+
+The [OpenRouter catalog](https://openrouter.ai/api/v1/models) listed the following prices per million input and output tokens. Public endpoint listings showed tool support for all three. Both [GPT-OSS 120B](https://huggingface.co/openai/gpt-oss-120b) and [GPT-OSS 20B](https://huggingface.co/openai/gpt-oss-20b) publish Apache 2.0 weights, bringing the open-weight subtotal to five candidates. The [Mistral endpoint listing](https://openrouter.ai/api/v1/models/mistralai/mistral-small-2603/endpoints) showed one route with 80% uptime over the prior 30 minutes. [PRA-62](https://linear.app/prateekjukalkar/issue/PRA-62) tracks a fresh check before spending.
+
+| Added model | Input | Output |
+|---|---:|---:|
+| GPT-OSS 120B | $0.09 | $0.36 |
+| GPT-OSS 20B | $0.03 | $0.13 |
+| Gemini 3.5 Flash-Lite | $0.30 | $2.50 |
+
+The [full rehearsal](../spikes/claim-first-pipeline/full_eval.py) accounted for all 242 records. It checked 106 fixed skips, then used 765 development and 459 held-out scripted drafts for 6,885 and 4,131 paired outcomes respectively. No accuracy results. The [planner](../spikes/claim-first-pipeline/phase1_plan.py) estimates $13.47 across both splits at 512 output tokens per turn assuming a visible draft for every claim. For each of the five models with linked weights use its own tokenizer. The GPT-OSS tokenizer files were identical. Use DeepSeek as a proxy for the other four. Sum each research cost once and each verification cost nine times. The estimate covers fixed evidence only. Actual token counts and provider rates can vary. No paid calls or spending authorization. Cost $0.
+
+### D50. Play the selected clip during human review (PRA-63)
+
+The owner found 242 transcripts too much to read and wanted to stay on the review page. The [review interface](../spikes/claim-first-pipeline/review_clips.html) loads one official platform frame at a time. The [generator](../spikes/claim-first-pipeline/review_clips.py) derives the player URL from the public post ID after computing each record version. Existing approvals remain valid. Choosing a label preserves playback and moving to a different record removes the old player. The frame receives no page referrer, transcript, evidence or decisions from the review app. The platform can observe a playback request. Text only disables the frames. Local files play via a temporary browser URL.
+
+The regenerated page includes 50 Instagram and 192 TikTok links. Three Instagram Reels played in an isolated Chromium session over loopback with the cloud proxy certificate exception confined to the test browser. No owner session was used. TikTok’s [player](https://developers.tiktok.com/doc/embed-player) loaded but video did not start and API requests returned HTTP 403. [PRA-64](https://linear.app/prateekjukalkar/issue/PRA-64) tracks a device check. A generated local test video played. Offline checks covered four widths, navigation, reveal, saved decisions, import and export. Cost $0.
+
+### D51. Explain the proposed action before human review (PRA-65)
+
+The owner asked to see how each clip was labeled and why. The [review page](../spikes/claim-first-pipeline/review_clips.html) shows the proposed action alongside the original rationale. It distinguishes disclosed promotions and clips without a relevant claim from cases where research has yet to establish a relevant connection. [Individual notes](../spikes/claim-first-pipeline/datasets/review_relevance.json) explain the potential relevance of each of the 80 proposed badges, including weak links to challenge. These are editorial judgments based on existing summaries. They supply no new evidence. The generator ignores a note when a record version changes.
+
+Showing a suggestion first may influence reviewers. The browser remembers the option to hide suggestions until a choice is made. Opening a clip leaves decisions untouched. A Chromium check with external frames mocked covered all 242 proposals, approval, flagging and export recovery. No inference ran. Cost $0.
+
+### D52. Preserve the reviewer’s reasoning for future examples (PRA-66)
+
+The owner wants to explain choices without having to flag a correction. The [review page](../spikes/claim-first-pipeline/review_clips.html) saves an optional explanation with each choice. The full export retains it for resuming review. A separate guidance file includes only approved or flagged development examples with explanations, preserving the initial choice and outcome. This allows future reviewers to learn from disagreements while keeping held-out examples separate. No automatic training or model calls. Chromium checks with mocked players covered reload, old imports, navigation and guidance export. Cost $0.
+
+### D53. Name the proposed label at approval (PRA-67)
+
+The reviewer could lose sight of the suggested action while reading evidence or choosing a label. The [review page](../spikes/claim-first-pipeline/review_clips.html) repeats the proposal above the video, above the choices and on the approval button. A comparison of the two choices replaces the generic spouse instructions. The banner also explains when the reviewer has hidden suggestions. Chromium checks with mocked players covered 242 proposals, four widths, hidden suggestions and decision recovery. Cost $0.
+
+### D54. Keyboard shortcuts and read-only Phase 1 readiness audit (PRA-58, PRA-62, PRA-64)
+
+Reviewing 242 clips with a mouse is slow. The [review page](../spikes/claim-first-pipeline/review_clips.html) adds accessible single-key shortcuts (`1`–`4`, `A`, `F`, `E`, `R`, `←`/`→`, `N`, `T`, `Esc` to blur) with a collapsed shortcut reference, `:focus-visible` outlines, `<kbd aria-hidden="true">` hints, `aria-keyshortcuts`, and IME/input guards so typing never triggers actions. Record version hashes are unchanged.
+
+A new read-only [`audit_readiness.py`](../spikes/claim-first-pipeline/audit_readiness.py) script checks OpenRouter model metadata (`PRA-62`), manifest URL reachability, and embed headers (`PRA-64`) at $0 spend. On 2026-12-26: all 9 catalog models were present with 0 price drift and tool support (`@mistral` back to `1.0..1.0` uptime from `0.8`, `@gemini` at `0.9524..1.0`); 99 unique manifest URLs returned `94 ok`, `0 dead (404/410)`, `0 errors`, `3 bot_blocked (403)` (`drgundry.com/about/`, `tuckercarlson.com/`, `functionhealth.com/about`), and `2 short_text` (`gundrymd.com/gundry-md-about/` at 155 chars, already revised in `v2_heldout_revisions.json`, and `drdrayzday.com/` at 117 chars); both Instagram and TikTok embed endpoints returned HTTP `200` with no `X-Frame-Options` or `CSP frame-ancestors` block, with and without `Referer`, indicating the earlier TikTok HTTP 403 in headless Chromium came from client-side datacenter blocking rather than iframe headers. Cost $0.
+
+### D55. Blend Verifier `find` queries and size excerpts by provider (PRA-56)
+
+Previously, an overly generic explicit `find` term (such as `"co-founder"`) could crowd out the specific org or person name (such as `"Function Health"`) in `verifier.fetch_url`, while a fixed 2,000-character excerpt cap starved Gemini and OpenRouter even though only Groq's 8K TPM cap needed it. [`verifier.py`](../spikes/claim-first-pipeline/verifier.py) now blends explicit `find` terms (`1.5 * idf`) with `badge + takeaway` context (`1.0 * idf`) while preserving exact explicit-miss notes, asks the Verifier to search specific organization/person names, and selects per-provider excerpt budgets (`groq: 2000`, `gemini: 6000`, `openrouter: 6000`) from one cached full-page fetch across failover. Cost $0.
+
+### D56. Add optional paraphrased transcript summary and tighten entity prompt (PRA-68)
+
+Gemma 4 E2B's short claim query sometimes dropped context from the rest of the Reel, and it occasionally listed generic job titles like `"physician"` as named entities. Both [`Stage1TriageOutput`](../mvp/android/src/com/reframe/app/core/Stage1TriageOutput.java) / [`ContractJson`](../mvp/android/src/com/reframe/app/core/ContractJson.java) and [`schemas.py`](../spikes/claim-first-pipeline/schemas.py) now support an optional `transcriptSummary` / `transcript_summary` field (60-word cap, 600-character grammar/Pydantic limit, 5-word verbatim overlap check against raw transcript/caption, omitted from JSON when absent). [`ModelStage1Classifier`](../mvp/android/src/com/reframe/app/core/ModelStage1Classifier.java) forbids generic job titles (`doctor`, `physician`, `coach`, `scientist`, `company`) as entities. [`option_c.py`](../spikes/claim-first-pipeline/option_c.py) forwards `Transcript summary:` to the Researcher prompt only, never to the Verifier, preserving the independent-check boundary and leaving all 172 baseline v1 SHA-256 hashes unchanged. Cost $0.
+
+### D57. Improve perceived latency with audio look-ahead, Checking pill, and 7-day cache
+
+On Mac, waiting until playback catches up wastes seconds before Stage 1 runs. [`heard.js`](../mvp/mac/src/heard.js) and [`main.js`](../mvp/mac/src/main.js) now feed up to `DEFAULT_LOOKAHEAD_SECONDS = 20` of pre-buffered Reel speech to the engine ahead of playback and flush on `settled`, `time`, and `speech` events. Both Android (`OverlayController.showChecking()` wired in `ReframeAccessibilityService.onRequestStage2` when `!isManualTap`) and Mac (`#loading` with `role="progressbar"` on `case "lookup":`) now display a subtle `"Checking…"` pill while Stage 2 runs. On the server, [`option_c.py`](../spikes/claim-first-pipeline/option_c.py) adds thread-safe bounded LRU in-memory caches with a 7-day TTL for Stage 2 verdicts (256 entries, never caching errors or leaking badges across claims) and creator research (200 entries, seeding Researcher prompt and Verifier `cached_pages` without skipping verification). Cost $0.
+
+### D58. Remove dead dev-triage, legacy Stage 1 LLM, and upfront registry code
+
+After Stage 1 moved on-device and `/v1/dev/triage` was deleted in D29, several obsolete paths remained across the repo with zero active callers: the Android/Mac remote Stage 1 toggle and request path (which could otherwise confuse contributors about Reframe's privacy boundary), legacy Stage 1 LLM helpers in [`llm.py`](../spikes/claim-first-pipeline/llm.py), the upfront `run_all_registries` bundler in [`registries.py`](../spikes/claim-first-pipeline/registries.py), unused raw-caption schemas (`CCChunk`, `ReelCaptureInput`) in [`schemas.py`](../spikes/claim-first-pipeline/schemas.py), and an unused import in [`phase1_plan.py`](../spikes/claim-first-pipeline/phase1_plan.py). Commit `35c9011` removed all of them (`+45 / −666` lines across 14 files) while keeping `DEFAULT_MODELS` / `default_model_for` (used by `verifier.py` and `test_phase1_plan.py`), `notifyService()` (used for model download/delete), and all 172 baseline v1 dataset hashes untouched. Tests updated and passing: 159 pipeline, 18 server, 29 Android Java core + 11 script, 47 Mac. Cost $0.

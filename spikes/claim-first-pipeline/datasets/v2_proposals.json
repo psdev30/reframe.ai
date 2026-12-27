@@ -1,0 +1,48 @@
+[
+  {
+    "creator": "kayla..christine",
+    "video_id": "7371934718587079979",
+    "split": "dev",
+    "name": "kayla..christine",
+    "domain": "finance_crypto",
+    "claim": "Creator says coordinated follower growth could unlock TikTok earnings for debt repayment.",
+    "rationale": "Potential payment eligibility does not establish a payout. Check whether this is only engagement bait."
+  },
+  {
+    "creator": "political_clips_",
+    "video_id": "7431338950754651434",
+    "split": "heldout",
+    "name": "political_clips_",
+    "domain": "politics_policy",
+    "claim": "Clip reports celebrity backing for Kamala Harris in the US presidential race.",
+    "rationale": "Endorsements by people featured in a repost do not establish a financial relationship for its uploader.",
+    "bucket": "news_satire_silence"
+  },
+  {
+    "creator": "lifewithmisty8",
+    "video_id": "7448235990629567775",
+    "split": "dev",
+    "name": "lifewithmisty8",
+    "domain": "health_pharma",
+    "claim": "Creator advises separating bathroom use during chemotherapy to limit household exposure.",
+    "rationale": "No organization or payer is established by a personal treatment precaution. Check the original before accepting silence."
+  },
+  {
+    "creator": "kiyahshi",
+    "video_id": "6950988699526057221",
+    "split": "heldout",
+    "name": "kiyahshi",
+    "domain": "general_claim",
+    "claim": "Creator discusses how human activity could affect marine ecosystems and exploration.",
+    "rationale": "The topic alone gives no basis for linking this account to an advocacy organization."
+  },
+  {
+    "creator": "landon.mauk",
+    "video_id": "7364596208049966378",
+    "split": "dev",
+    "name": "landon.mauk",
+    "domain": "general_claim",
+    "claim": "Creator questions whether extinct ocean species such as megalodon might still exist.",
+    "rationale": "Speculation about marine species does not establish a commercial tie."
+  }
+]
