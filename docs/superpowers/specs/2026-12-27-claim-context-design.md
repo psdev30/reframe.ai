@@ -123,8 +123,9 @@ Runs a lean tool-calling loop (reusing or mirroring `research.run_research`, max
 | Verified | Verified | Violet Claim Context pill (`ⓘ <claim badge>`) + compact `+Tie` chip in tie level color *(agent call)* | `CLAIM CONTEXT` section first, divider, `WHO'S BEHIND THIS` section second |
 | Verified | Silent / errored | Existing Tie badge (unchanged) | Ties section only (no "claim looks fine" text) |
 | Silent / errored | Verified | Violet Claim Context pill (`ⓘ <claim badge>`) | `CLAIM CONTEXT` section only |
-| Silent / errored | Silent / errored | Silent (passive right-edge mark) | Manual tap only: *"Nothing documented found…"* if clean, or *"The lookup did not finish…"* if all attempted tracks errored |
+| Silent / errored | Silent / errored | Silent (passive right-edge mark) | Manual tap only: *"Nothing documented found…"* only if every attempted track finished cleanly; *"The lookup did not finish…"* if any attempted track errored or timed out (per `W7`, a failure must never look like "nothing found") |
 
+- **Verifier error propagation:** When a track's Verifier finishes with `status == "error"` (provider/network failure, distinct from a normal rejection or `unverified_source`), the merge layer must emit `tie_error:<reason>` or `claim_context_error:<reason>` in `validation_errors` instead of collapsing it into clean silence *(agent call — matches `W7` and keeps `option_c.run_stage2_verdict` unchanged for standalone callers)*.
 - **Caching:** Do **not** cache Claim Context by `@handle` alone (claims change from Reel to Reel). Caching by `(handle, claim_query)` or Reel ID is deferred to `PRA-38` *(agent call)*.
 
 ### 5.5 Backward-Compatible JSON & Shared Java Contract
@@ -144,7 +145,7 @@ Runs a lean tool-calling loop (reusing or mirroring `research.run_research`, max
 - Add `ClaimContext.java` mirroring the Python model (`badge`, `takeaway`, `contextCategory`, `receipts`).
 - Add `public final ClaimContext claimContext` to [`Stage2Verdict.java`](../../../mvp/android/src/com/reframe/app/core/Stage2Verdict.java) (keep existing constructor overload defaulting `claimContext` to `null` for minimal test churn).
 - Add helpers on `Stage2Verdict`: `hasTie()` (`level > 0`), `hasClaimContext()` (`claimContext != null`), `hasAnyFinding()` (`hasTie() || hasClaimContext()`).
-- Update `lookupFailed()`: return `true` **only** when `!hasAnyFinding()` and `validationErrors` contains a failure prefix (`stage2_error:`, `tie_error:`, or `claim_context_error:`). Partial failure where the other track succeeded must still display the verified finding without showing a failure state.
+- Update `lookupFailed()`: return `true` **only** when `!hasAnyFinding()` and `validationErrors` contains any failure prefix (`stage2_error:`, `tie_error:`, or `claim_context_error:`). Partial failure where the other track succeeded must still display the verified finding without showing a failure state; when neither track returned a finding and any attempted track errored, show *"The lookup did not finish…"* per `W7`.
 - Update [`ContractJson.java`](../../../mvp/android/src/com/reframe/app/core/ContractJson.java):
   - Parse optional `claim_context` object in `parseStage2Verdict`.
   - Include `claim_context` (when non-null) in `serializeDisputeReport` so `Flag / Dispute` copies both sections.
