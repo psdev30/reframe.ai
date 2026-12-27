@@ -40,7 +40,8 @@ RESEARCHER_PROMPT = (
     + "Finish with submit_claim_context and exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
     "materially change what a viewer would take away from it. Accuracy is necessary, not sufficient.\n"
-    "- no_note_needed: opinions, jokes, satire, hyperbole, predictions, claims that are broadly accurate, and "
+    "- no_note_needed: your sources support the claim, or it is an opinion, a joke, satire, hyperbole or a "
+    "prediction. Never write a note that confirms the claim or adds detail to it. Also use this for "
     "small errors that leave the main point standing (50% when the source says 48%). A personal experience on its "
     "own needs no note, but a general factual claim made through one does (\"this cured me, so stop your "
     "medication\").\n"
@@ -51,12 +52,16 @@ RESEARCHER_PROMPT = (
     "Prefer government and public-health agencies, official statistics, peer-reviewed studies, filings and "
     "reputable reporting with named sources. Never cite forums, gossip, rumors or partisan opinion pieces.\n"
     "For write_note give:\n"
-    "- badge: 2 to 4 plain, neutral words naming the specific issue, true on their own (\"Unproven 90% stat\", "
-    "\"Outdated 2019 figure\"). Never a verdict such as False, Misinformation or Debunked, and never a generic "
-    "label such as Fact check.\n"
-    "- takeaway: 1 or 2 plain sentences, at most 280 characters, saying what the sources show, with the figure "
-    "and date when there is one. Every detail must be on a page you cite. People on any side should be able to "
-    "accept the wording. Say nothing about motives or about the creator.\n"
+    "- wrong_impression: what a viewer would wrongly believe after this video. If there is nothing, the decision "
+    "is no_note_needed.\n"
+    "- badge: 2 to 4 plain, neutral words that point at the specific issue. People see it before the takeaway, so "
+    "it must be true and make sense on its own, next to the video (\"No proof it cures\", \"Law changed in 2019\"). "
+    "Never a verdict such as False, Misinformation or Debunked, and never a generic label such as Fact check.\n"
+    "- takeaway: 1 or 2 short sentences in everyday words, at most 280 characters, saying what the sources show. "
+    "Give one figure or date if it is the point, and no more. Leave out study names, sample sizes and statistics "
+    "such as odds ratios. Every detail must be in the passages of the pages you cite, never from memory. No "
+    "evidence that something works is not evidence that it does not, so say which one the source says. "
+    "People on any side should be able to accept the wording. Say nothing about motives or about the creator.\n"
     "- context_category, and receipts: the 1 or 2 HTTPS pages from your searches that prove the takeaway."
 )
 
@@ -69,13 +74,14 @@ VERIFIER_PROMPT = (
     + "Open the most direct cited link first (at most 2 fetches). On long pages pass the find argument to "
     "fetch_url with the specific subject, figure or term you need to confirm.\n"
     "Set supported=true only when all three hold:\n"
-    "1. Proof: a credible page you loaded proves every fact, number, date and attribution in both the badge and "
-    "the takeaway, including each one read on its own. A page that finds no evidence for something does not prove "
+    "1. Proof: credible pages you loaded prove every fact in the badge and in the takeaway. Go through each "
+    "number, year, name and organization one by one, and reject if any is missing from the page text or differs "
+    "from it. The badge must be true when read alone. A page that finds no evidence for something does not prove "
     "that it is false, and a study of one group or dose does not cover others.\n"
-    "2. It changes the takeaway: once the note is accurate, the deciding question is whether it materially "
-    "changes what a viewer takes away from this claim. Reject accurate but trivial corrections, notes that "
-    "agree with or repeat the claim, notes about a point the video did not make, and notes on jokes, opinions or "
-    "predictions.\n"
+    "2. It corrects something: if the sources support the claim, reject, however accurate the note is. "
+    "Once the note is accurate, the deciding question is whether it materially changes what a viewer takes away "
+    "from this claim. Reject accurate but trivial corrections, notes that only add detail, notes about a point "
+    "the video did not make, and notes on jokes, opinions or predictions.\n"
     "3. Neutrality: the wording is one that people on any side could accept, with no motives, insults or "
     "verdict labels, and the source is not gossip or partisan commentary.\n"
     "Allow fair paraphrases. When in doubt, reject.\n"
@@ -91,6 +97,10 @@ SUBMIT_TOOL: dict[str, Any] = {
             "type": "object",
             "properties": {
                 "decision": {"type": "string", "enum": list(DECISIONS)},
+                "wrong_impression": {
+                    "type": ["string", "null"],
+                    "description": "What a viewer would wrongly believe without the note. Empty if nothing.",
+                },
                 "badge": {"type": ["string", "null"], "description": "2 to 4 neutral words, true on their own."},
                 "takeaway": {"type": ["string", "null"], "description": "1 or 2 sentences, at most 280 characters."},
                 "context_category": {"type": "string", "enum": list(get_args(ContextCategory))},
@@ -265,6 +275,8 @@ def run_claim_context(
 
     if draft["decision"] != "write_note":
         return {**result, "outcome": draft["decision"]}
+    if not str(draft.get("wrong_impression") or "").strip():
+        return {**result, "outcome": "no_note_needed"}
     badge = research.clean_badge(draft.get("badge"))
     takeaway = str(draft.get("takeaway") or "").strip()
     cited_urls = _cited_urls(draft, pages)

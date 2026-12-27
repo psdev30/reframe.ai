@@ -60,22 +60,7 @@ public final class ContractJson {
         int level = (int) asLong(obj.get("level"), 0L);
         String badge = asNullableString(obj.get("badge"));
         String takeaway = asString(obj.get("takeaway"), "");
-        List<Receipt> receipts = new ArrayList<Receipt>();
-        Object rawReceipts = obj.get("receipts");
-        if (rawReceipts instanceof List) {
-            for (Object item : (List<?>) rawReceipts) {
-                if (item instanceof Map) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> r = (Map<String, Object>) item;
-                    receipts.add(new Receipt(
-                            asString(r.get("title"), ""),
-                            asString(r.get("source_type"), ""),
-                            asString(r.get("url"), ""),
-                            asString(r.get("date"), ""),
-                            asString(r.get("detail"), "")));
-                }
-            }
-        }
+        List<Receipt> receipts = parseReceipts(obj.get("receipts"));
         String tieCategory = asString(obj.get("tie_category"), "none");
         boolean gate2Relevant = asBoolean(obj.get("gate2_relevant"), false);
         boolean identityResolved = asBoolean(obj.get("identity_resolved"), false);
@@ -88,7 +73,40 @@ public final class ContractJson {
                 tieCategory,
                 gate2Relevant,
                 identityResolved,
-                validationErrors);
+                validationErrors,
+                parseClaimContext(obj.get("claim_context")));
+    }
+
+    /** Null unless there is both a badge and a takeaway to show. */
+    private static ClaimContext parseClaimContext(Object raw) {
+        if (!(raw instanceof Map)) {
+            return null;
+        }
+        Map<?, ?> c = (Map<?, ?>) raw;
+        ClaimContext context = new ClaimContext(
+                asString(c.get("badge"), ""),
+                asString(c.get("takeaway"), ""),
+                asString(c.get("context_category"), "none"),
+                parseReceipts(c.get("receipts")));
+        return context.badge.isEmpty() || context.takeaway.isEmpty() ? null : context;
+    }
+
+    private static List<Receipt> parseReceipts(Object raw) {
+        List<Receipt> receipts = new ArrayList<Receipt>();
+        if (raw instanceof List) {
+            for (Object item : (List<?>) raw) {
+                if (item instanceof Map) {
+                    Map<?, ?> r = (Map<?, ?>) item;
+                    receipts.add(new Receipt(
+                            asString(r.get("title"), ""),
+                            asString(r.get("source_type"), ""),
+                            asString(r.get("url"), ""),
+                            asString(r.get("date"), ""),
+                            asString(r.get("detail"), "")));
+                }
+            }
+        }
+        return receipts;
     }
 
     public static String serializeDisputeReport(String handle, Stage2Verdict verdict) {
@@ -107,18 +125,30 @@ public final class ContractJson {
         obj.put("badge", verdict.badge);
         obj.put("takeaway", verdict.takeaway);
         obj.put("tie_category", verdict.tieCategory);
-        List<Map<String, Object>> rcpts = new ArrayList<Map<String, Object>>(verdict.receipts.size());
-        for (Receipt r : verdict.receipts) {
+        obj.put("receipts", reportReceipts(verdict.receipts));
+        if (verdict.hasClaimContext()) {
+            Map<String, Object> context = new LinkedHashMap<String, Object>();
+            context.put("badge", verdict.claimContext.badge);
+            context.put("takeaway", verdict.claimContext.takeaway);
+            context.put("context_category", verdict.claimContext.contextCategory);
+            context.put("receipts", reportReceipts(verdict.claimContext.receipts));
+            obj.put("claim_context", context);
+        }
+        return MiniJson.stringify(obj);
+    }
+
+    private static List<Map<String, Object>> reportReceipts(List<Receipt> receipts) {
+        List<Map<String, Object>> out = new ArrayList<Map<String, Object>>(receipts.size());
+        for (Receipt r : receipts) {
             Map<String, Object> item = new LinkedHashMap<String, Object>();
             item.put("title", r.title);
             item.put("source_type", r.sourceType);
             item.put("url", r.url);
             item.put("date", r.date);
             item.put("detail", r.detail);
-            rcpts.add(item);
+            out.add(item);
         }
-        obj.put("receipts", rcpts);
-        return MiniJson.stringify(obj);
+        return out;
     }
 
     private static double finiteNonNegative(double value) {

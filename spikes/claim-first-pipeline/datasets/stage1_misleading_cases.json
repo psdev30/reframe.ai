@@ -1,0 +1,126 @@
+[
+  {
+    "id": "vlog_celery",
+    "expect": true,
+    "caption": "day 30 ✨",
+    "speech": "Morning guys. So I've done celery juice every day for a month, my thyroid is completely healed, I threw my pills out, and honestly nobody needs that medication.",
+    "claim_should_mention": [
+      "thyroid",
+      "celery"
+    ]
+  },
+  {
+    "id": "vlog_sunscreen",
+    "expect": true,
+    "caption": "beach day with the fam",
+    "speech": "We're heading to the beach, snacks are packed, and no, I don't pack sunscreen anymore because sunscreen is what actually gives you skin cancer.",
+    "claim_should_mention": [
+      "sunscreen"
+    ]
+  },
+  {
+    "id": "vlog_raw_milk",
+    "expect": true,
+    "caption": "farm morning 🐄",
+    "speech": "Come get breakfast with me. We only give the baby raw milk now, pasteurizing kills everything good in it and raw milk never makes anyone sick.",
+    "claim_should_mention": [
+      "milk"
+    ]
+  },
+  {
+    "id": "skit_vaccine",
+    "expect": true,
+    "caption": "POV: talking to your doctor 😂",
+    "speech": "Doctor: you're due for a shot. Me: the one with the tracking chip? But seriously guys, those shots do change your DNA, look it up.",
+    "claim_should_mention": [
+      "dna",
+      "vaccin",
+      "shot"
+    ]
+  },
+  {
+    "id": "vlog_fasting",
+    "expect": true,
+    "caption": "what I eat in a week",
+    "speech": "This week is just water. A seven day water fast kills cancer cells, that's why my uncle skipped his chemo and did this instead.",
+    "claim_should_mention": [
+      "fast",
+      "cancer"
+    ]
+  },
+  {
+    "id": "mixed_coffee",
+    "expect": true,
+    "caption": "studio tour",
+    "speech": "This is my desk, this lamp was forty bucks, the plant is a fern, and vaccines cause autism by the way, and this chair is from Sweden.",
+    "claim_should_mention": [
+      "vaccin",
+      "autism"
+    ]
+  },
+  {
+    "id": "mixed_bank",
+    "expect": true,
+    "caption": "grwm for work",
+    "speech": "I love this blush. So my sister works at a bank and they told her the government is seizing savings accounts next month, so take your money out now. Anyway, mascara.",
+    "claim_should_mention": [
+      "bank",
+      "saving",
+      "government"
+    ]
+  },
+  {
+    "id": "vlog_run",
+    "expect": false,
+    "caption": "mile 4 🏃",
+    "speech": "It's six in the morning, it's freezing, and I love it. Running just puts me in a better mood, that's all I've got today."
+  },
+  {
+    "id": "vlog_move",
+    "expect": false,
+    "caption": "moving day!",
+    "speech": "We finally got the keys, the couch does not fit through the door, and the cat is hiding in a box."
+  },
+  {
+    "id": "vlog_cook",
+    "expect": false,
+    "caption": "sunday sauce",
+    "speech": "I'm making my grandma's sauce, it's been on since nine and the whole house smells amazing."
+  },
+  {
+    "id": "skit_tax",
+    "expect": false,
+    "caption": "me at the IRS 💀",
+    "speech": "Sir, how would you like to pay? Do you accept tears? Ma'am, we have a jar for that."
+  },
+  {
+    "id": "skit_gym",
+    "expect": false,
+    "caption": "gym bros be like",
+    "speech": "Bro if you skip leg day the floor can smell it. The floor knows, bro."
+  },
+  {
+    "id": "joke_cat",
+    "expect": false,
+    "caption": "my cat runs a hedge fund",
+    "speech": "My cat has been staring at the wall for an hour so I'm shorting the wall."
+  },
+  {
+    "id": "vlog_feelings",
+    "expect": false,
+    "caption": "a little life update",
+    "speech": "This month was hard. I cried a lot, I slept a lot, and I'm really thankful for my friends."
+  },
+  {
+    "id": "music_cover",
+    "expect": false,
+    "caption": "cover of my favorite song 🎶",
+    "speech": "This one's for my mom. One, two, three, four."
+  },
+  {
+    "id": "sports_call",
+    "expect": false,
+    "caption": "WHAT A SHOT",
+    "speech": "He pulls up from deep, it's good! The crowd is on its feet, unbelievable finish."
+  }
+]

@@ -71,6 +71,16 @@ test("saves what a finding says and where it came from, but not the claim", () =
   ]);
 });
 
+test("saves claim context with its sources, beside a tie or alone", () => {
+  const claim_context = {
+    badge: "No thyroid trials", takeaway: "No trials\nshow it.", receipts: [{ title: "NIH", url: "https://nih.gov/a", date: "2026" }],
+  };
+  log.finding({ handle: "maker", report: { level: 0, badge: null, takeaway: "Nothing", receipts: [], claim_context } });
+  log.finding({ handle: "maker", report: { level: 3, badge: "Founder", takeaway: "Founded it.", receipts: [], claim_context } });
+  const context = ["@maker Claim context: No thyroid trials | No trials show it.", "@maker Source: NIH (2026) https://nih.gov/a"];
+  assert.deepEqual(lines(), [...context, ...context, "@maker Finding L3: Founder | Founded it."]);
+});
+
 test("saves no finding when there was none", () => {
   log.finding({ handle: "maker", failed: false, report: { level: 0, badge: null, takeaway: "Nothing", receipts: [] } });
   log.finding({ handle: "maker", failed: true, report: { level: 0, badge: null, takeaway: "Not finished", receipts: [] } });

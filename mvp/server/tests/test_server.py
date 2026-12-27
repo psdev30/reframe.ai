@@ -97,7 +97,7 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
         self.assertIsNone(body["claim_context"])
 
     def test_raw_speech_is_still_refused(self) -> None:
-        _, port = self.start_server(mode="mock", claim_context=True)
+        _, port = self.start_server(mode="mock")
         for key in ("transcript", "cc_chunks", "raw_cc", "caption_line_1"):
             status, _ = self.request_json(port, "POST", "/v1/investigate", _make_triage(**{key: "x"}))
             self.assertEqual(status, 400)
@@ -133,7 +133,7 @@ class TestMockFixtures(unittest.TestCase):
 
 
 class TestClaimContextConfig(unittest.TestCase):
-    """Off by default until the apps can show it: it would cost a second lookup and delay every badge."""
+    """On by default, and it can be turned off to save free allowance."""
 
     def options(self, argv, env=None, **triage):
         with patch.dict("os.environ", env or {}, clear=True), \
@@ -145,13 +145,13 @@ class TestClaimContextConfig(unittest.TestCase):
             server_app._investigate(Stage1TriageOutput(**_make_triage(**triage)), cfg)
             return claim.call_args.kwargs if claim.called else None
 
-    def test_it_runs_only_when_turned_on(self):
-        self.assertIsNone(self.options([]))
-        self.assertIsNotNone(self.options(["--claim-context"]))
-        self.assertIsNotNone(self.options([], {"REFRAME_CLAIM_CONTEXT": "true"}))
+    def test_it_runs_unless_turned_off(self):
+        self.assertIsNotNone(self.options([]))
+        self.assertIsNone(self.options(["--no-claim-context"]))
+        self.assertIsNone(self.options([], {"REFRAME_CLAIM_CONTEXT": "false"}))
 
     def test_roles_follow_the_tie_roles_unless_set(self):
-        args = ["--claim-context", "--research-provider", "groq", "--research-model", "tie-model"]
+        args = ["--research-provider", "groq", "--research-model", "tie-model"]
         options = self.options(args)
         self.assertEqual((options["research_provider"], options["research_model"]), ("groq", "tie-model"))
         self.assertEqual((options["verifier_provider"], options["verifier_model"]), ("gemini", None))
@@ -160,13 +160,13 @@ class TestClaimContextConfig(unittest.TestCase):
         self.assertEqual((options["verifier_provider"], options["verifier_model"]), ("gemini", "v"))
 
     def test_roles_can_come_from_the_environment(self):
-        options = self.options(["--claim-context"], {
+        options = self.options([], {
             "REFRAME_CLAIM_RESEARCH_PROVIDER": "groq", "REFRAME_CLAIM_RESEARCH_MODEL": "m"})
         self.assertEqual((options["research_provider"], options["research_model"]), ("groq", "m"))
 
     def test_openrouter_needs_an_explicit_model(self):
         with patch("sys.stderr"), self.assertRaises(SystemExit):
-            self.options(["--claim-context", "--claim-verifier-provider", "openrouter"])
+            self.options(["--claim-verifier-provider", "openrouter"])
 
 
 class TestRoleConfig(unittest.TestCase):
@@ -434,8 +434,19 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
         self.assertEqual(data["validation_errors"], [])
 
+    def test_both_lookups_failing_is_logged_without_saying_who(self) -> None:
+        _, port = self.start_server(mode="live", no_cache=True)
+        boom = RuntimeError("boom @secretcreator")
+        with patch("option_c.run_option_c", side_effect=boom), \
+                patch("claim_context.run_claim_context", side_effect=boom), patch("builtins.print") as log:
+            _, data = self.request_json(port, "POST", "/v1/investigate", _make_triage(handle="secretcreator"))
+        self.assertIn("stage2_error:RuntimeError", data["validation_errors"])
+        logged = " ".join(str(call.args[0]) for call in log.call_args_list)
+        self.assertIn("claim_context_error:RuntimeError", logged)
+        self.assertNotIn("secretcreator", logged)
+
     def test_live_mode_uses_option_c_and_handles_errors_safely(self) -> None:
-        _, port = self.start_server(mode="live", no_cache=True, llm_provider="gemini")
+        _, port = self.start_server(mode="live", no_cache=True, llm_provider="gemini", claim_context=False)
 
         approved = Stage2Verdict(
             level=3,

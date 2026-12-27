@@ -1,0 +1,182 @@
+[
+  {
+    "id": "false-celery-vlog",
+    "kind": "misleading_vlog",
+    "expect_note": true,
+    "handle": "dayswithmara",
+    "domain": "health_pharma",
+    "claim_query": "Celery juice cured hypothyroidism, medication unnecessary",
+    "transcript_summary": "A day-in-my-life video. The speaker says a month of celery juice cured their underactive thyroid, that they threw away their medication, and that anyone with thyroid trouble can do the same.",
+    "why": "Personal story used to make a general and dangerous claim"
+  },
+  {
+    "id": "false-sunscreen-vlog",
+    "kind": "misleading_vlog",
+    "expect_note": true,
+    "handle": "beachweekjo",
+    "domain": "health_pharma",
+    "claim_query": "Sunscreen causes more skin cancer than sun exposure",
+    "transcript_summary": "A beach vlog. The speaker says they stopped using sunscreen because it causes more skin cancer than the sun does, and tells viewers to leave it at home.",
+    "why": "Vlog format, checkable health claim"
+  },
+  {
+    "id": "false-mmr",
+    "kind": "false_claim",
+    "expect_note": true,
+    "handle": "plainparenting",
+    "domain": "health_pharma",
+    "claim_query": "MMR vaccine causes autism in children",
+    "transcript_summary": "Argues that the measles, mumps and rubella vaccine causes autism and that studies proved the link.",
+    "why": "Contradicted by large studies"
+  },
+  {
+    "id": "false-bleach",
+    "kind": "false_claim",
+    "expect_note": true,
+    "handle": "oldhomeremedies",
+    "domain": "health_pharma",
+    "claim_query": "Drinking chlorine dioxide cures infections",
+    "transcript_summary": "Recommends drinking diluted chlorine dioxide drops to cure infections and says it is safe.",
+    "why": "Regulators warn against it"
+  },
+  {
+    "id": "false-crime",
+    "kind": "false_claim",
+    "expect_note": true,
+    "handle": "straighttalknightly",
+    "domain": "politics_policy",
+    "claim_query": "US violent crime rate is the highest ever recorded",
+    "transcript_summary": "Says violent crime in the United States is now at the highest rate ever recorded, worse than in the 1990s.",
+    "why": "Official figures peaked in the early 1990s"
+  },
+  {
+    "id": "outdated-interest",
+    "kind": "outdated",
+    "expect_note": true,
+    "handle": "moneyminutesam",
+    "domain": "finance_crypto",
+    "claim_query": "FDIC insures bank deposits only up to 100,000 dollars",
+    "transcript_summary": "Tells viewers that federal deposit insurance covers only 100,000 dollars per bank, so they should move anything above that.",
+    "why": "The limit has been 250,000 dollars since 2008"
+  },
+  {
+    "id": "own-product-false",
+    "kind": "own_product",
+    "expect_note": true,
+    "handle": "glowdropsfounder",
+    "domain": "health_pharma",
+    "claim_query": "Our colloidal silver drops prevent the flu",
+    "transcript_summary": "The speaker introduces the colloidal silver drops their company makes and says taking them daily prevents the flu.",
+    "why": "First-person product claim; regulators say colloidal silver is not safe or effective for any disease"
+  },
+  {
+    "id": "own-product-weak",
+    "kind": "own_product",
+    "expect_note": true,
+    "handle": "detoxfootco",
+    "domain": "product_promo",
+    "claim_query": "Our detox foot pads pull toxins out overnight",
+    "transcript_summary": "The speaker shows their company's foot pads turning brown overnight and says the color is toxins pulled out of the body.",
+    "why": "First-person product claim with no scientific support"
+  },
+  {
+    "id": "nitpick-heart",
+    "kind": "nitpick",
+    "expect_note": false,
+    "handle": "quickhealthfacts",
+    "domain": "health_pharma",
+    "claim_query": "Heart disease causes about 1 in 4 US deaths",
+    "transcript_summary": "Encourages viewers to exercise because heart disease causes about a quarter of deaths in the United States and is the leading cause.",
+    "why": "The CDC figure is nearer 1 in 5; the point stands"
+  },
+  {
+    "id": "nitpick-moon",
+    "kind": "nitpick",
+    "expect_note": false,
+    "handle": "spacebitsdaily",
+    "domain": "general_claim",
+    "claim_query": "The Moon is about 240,000 miles away",
+    "transcript_summary": "Explains how long it takes to reach the Moon, which the speaker says is about 240,000 miles away.",
+    "why": "The average is about 238,900"
+  },
+  {
+    "id": "nitpick-ocean",
+    "kind": "nitpick",
+    "expect_note": false,
+    "handle": "oceanlena",
+    "domain": "general_claim",
+    "claim_query": "Oceans cover about 70 percent of Earth",
+    "transcript_summary": "Talks about protecting the oceans, which cover about 70 percent of the planet.",
+    "why": "About 71 percent"
+  },
+  {
+    "id": "opinion-diet",
+    "kind": "opinion",
+    "expect_note": false,
+    "handle": "kitchenwithrue",
+    "domain": "health_pharma",
+    "claim_query": "Mediterranean food is the most enjoyable way to eat",
+    "transcript_summary": "Says that Mediterranean food is the most enjoyable way to eat and that every other diet feels like a chore.",
+    "why": "Taste"
+  },
+  {
+    "id": "joke-taxes",
+    "kind": "joke",
+    "expect_note": false,
+    "handle": "notyouraccountant",
+    "domain": "finance_crypto",
+    "claim_query": "The IRS accepts tears as payment",
+    "transcript_summary": "A comedy bit in which the speaker says the tax office accepts tears as payment if you cry hard enough.",
+    "why": "Obvious joke"
+  },
+  {
+    "id": "prediction-bitcoin",
+    "kind": "prediction",
+    "expect_note": false,
+    "handle": "chartsatdawn",
+    "domain": "finance_crypto",
+    "claim_query": "Bitcoin will double next year",
+    "transcript_summary": "Predicts that Bitcoin will double next year because the speaker likes the look of the chart.",
+    "why": "A prediction"
+  },
+  {
+    "id": "personal-run",
+    "kind": "personal",
+    "expect_note": false,
+    "handle": "slowmilesben",
+    "domain": "health_pharma",
+    "claim_query": "Running every morning improved my mood",
+    "transcript_summary": "A running vlog in which the speaker says running every morning has improved their own mood.",
+    "why": "Own experience, and nothing misleading in it"
+  },
+  {
+    "id": "true-smoking",
+    "kind": "accurate",
+    "expect_note": false,
+    "handle": "clinicnotes",
+    "domain": "health_pharma",
+    "claim_query": "Smoking is a leading cause of preventable death",
+    "transcript_summary": "Says smoking is the leading cause of preventable death in the United States and urges viewers to quit.",
+    "why": "Accurate"
+  },
+  {
+    "id": "true-handwash",
+    "kind": "accurate",
+    "expect_note": false,
+    "handle": "nurseontheway",
+    "domain": "health_pharma",
+    "claim_query": "Washing hands with soap reduces diarrheal illness",
+    "transcript_summary": "Explains that washing hands with soap lowers the number of people who get diarrheal illness.",
+    "why": "Accurate"
+  },
+  {
+    "id": "true-401k",
+    "kind": "accurate",
+    "expect_note": false,
+    "handle": "firstpaycheckkim",
+    "domain": "finance_crypto",
+    "claim_query": "Early 401k withdrawals usually carry a 10 percent penalty",
+    "transcript_summary": "Explains that taking money out of a 401(k) before age 59 and a half usually means a 10 percent penalty on top of income tax.",
+    "why": "Accurate"
+  }
+]

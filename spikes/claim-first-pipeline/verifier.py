@@ -43,7 +43,8 @@ def max_fetch_chars_for(provider: llm.LLMProvider | str) -> int:
     """Return excerpt char cap tuned for each provider's rate/context budget."""
     return MAX_FETCH_CHARS_BY_PROVIDER.get(str(provider), MAX_FETCH_CHARS)
 
-BOT_BLOCK_STATUSES: frozenset[int] = frozenset({401, 403, 429, 451, 503})
+# PubMed sends robots a browser check with 203. Some newspapers answer robots with 402.
+BOT_BLOCK_STATUSES: frozenset[int] = frozenset({203, 401, 402, 403, 429, 451, 503})
 DEAD_LINK_STATUSES: frozenset[int] = frozenset({404, 410})
 
 _SKIP_TAGS: frozenset[str] = frozenset(
@@ -630,6 +631,15 @@ def fetch_url(
             error=str(exc),
         )
 
+    if status in BOT_BLOCK_STATUSES:
+        return _fallback_result(
+            url,
+            cached_pages=cached_pages,
+            http_status=status,
+            max_chars=max_chars,
+            find=find,
+            error=f"HTTP {status}",
+        )
     if status == 200:
         if not _is_text_content_type(content_type):
             return _fallback_result(
@@ -857,13 +867,14 @@ def _run_verify_once(
                 return res.model_copy(update={"provider_used": provider_used}), False
 
             if name.endswith("fetch_url") and args.get("url"):
-                if fetches_used < MAX_FETCHES:
+                if str(args["url"]).strip() not in user_payload["cited_urls"]:
+                    # Usually a typing slip, so it does not use up a fetch.
+                    answer = f"Only these exact URLs may be fetched: {json.dumps(user_payload['cited_urls'])}"
+                elif fetches_used < MAX_FETCHES:
                     fetches_used += 1
                     target_url = str(args["url"]).strip()
                     find_query = str(args.get("find") or "").strip() or None
                     try:
-                        if target_url not in user_payload["cited_urls"]:
-                            raise ValueError("Only exact cited URLs may be fetched.")
                         fetched = fetch_fn(target_url, find_query)
                     except Exception as exc:  # noqa: BLE001 - treat fetch exceptions as failed fetches.
                         fetched = {

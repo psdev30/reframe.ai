@@ -15,16 +15,19 @@ import java.util.Set;
  * can leave the phone. While no model is loaded, only a tap from the user triggers a lookup.
  */
 public final class ModelStage1Classifier implements Stage1Classifier {
-    /** Keep in step with SYSTEM_PROMPT in spikes/claim-first-pipeline/bench_ondevice.py. */
+    /** After a change here, run spikes/claim-first-pipeline/bench_stage1.py, which reads this file. */
     static final String SYSTEM_PROMPT =
             "You classify Instagram Reels for Reframe. Return JSON only.\n"
             + "Rules:\n"
             + "- should_investigate=true ONLY if the creator makes a factual, health, finance, policy or"
             + " corporate claim, takes a stance, frames news, or recommends a product or brand without"
             + " disclosing a sponsor.\n"
+            + "- This includes a factual claim that could mislead viewers, even when it comes up inside a"
+            + " vlog, story or joke. Do not judge whether the claim is true.\n"
             + "- should_investigate=false for comedy, skits, memes, sports play-by-play, music, personal"
-            + " vlogs, and posts that already disclose a sponsor, partner or discount code.\n"
-            + "- claim_query: at most 10 words, the specific claim to investigate (abstract, no copied sentences).\n"
+            + " vlogs with no such claim, and posts that already disclose a sponsor, partner or discount code.\n"
+            + "- claim_query: at most 10 words, the specific claim to investigate (abstract, no copied"
+            + " sentences). If there are several, pick the one that could mislead viewers the most.\n"
             + "- transcript_summary: up to 60 words summarizing the speaker's reasoning, stance, and context"
             + " from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive"
             + " words from the transcript; use \"\" if there is no speech).\n"

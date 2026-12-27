@@ -27,7 +27,7 @@ function problemWith(services) {
 
 /** Only the kinds we know. Anything else could contain what was looked up. */
 function failureReason(error) {
-  return FAILURES[String(error).replace("stage2_error:", "")] || "";
+  return FAILURES[String(error).replace(/^(stage2|tie|claim_context)_error:/, "")] || "";
 }
 
 module.exports = { failureReason, problemWith };

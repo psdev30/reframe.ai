@@ -28,6 +28,7 @@ public final class ReframeTokens {
     public static final float BORDER_WIDTH_DP = 1.0f;
     public static final float L1_STROKE_DP = 1.5f;
     public static final float CARD_MAX_HEIGHT_FRACTION = 0.58f;
+    public static final float CARD_MAX_HEIGHT_FRACTION_BOTH = 0.68f;
 
     // Dark glass surfaces, borders, and text.
     public static final int COLOR_APP_BG = 0xFF0B1120;
@@ -55,6 +56,12 @@ public final class ReframeTokens {
     public static final int COLOR_L1_BG = 0xCC111827;
     public static final int COLOR_L1_STROKE = 0xFF94A3B8;
     public static final int COLOR_L1_TEXT = 0xFFE2E8F0;
+
+    // Claim context: violet, so it is never read as an evidence level.
+    public static final int COLOR_CONTEXT_BG = 0xFFC4B5FD;
+    public static final int COLOR_CONTEXT_TEXT = 0xFF1E1B4B;
+    public static final int COLOR_CONTEXT_BORDER = 0x73A78BFA;
+    public static final int COLOR_CONTEXT_SURFACE = 0x1FA78BFA;
 
     public static final int COLOR_L0_MARK = 0x6694A3B8;
     public static final int COLOR_L0_CHIP_BG = 0xCC1E293B;

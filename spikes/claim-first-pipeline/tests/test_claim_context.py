@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import threading
 import time
 import unittest
+import urllib.error
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import claim_context  # noqa: E402
@@ -35,7 +37,7 @@ def _triage(**overrides: Any) -> Stage1TriageOutput:
 
 def _draft(**overrides: Any) -> dict[str, Any]:
     return {
-        "decision": "write_note", "badge": "No thyroid trials",
+        "decision": "write_note", "wrong_impression": "That celery juice can replace medication", "badge": "No thyroid trials",
         "takeaway": "No clinical trials show celery juice treats thyroid disease.",
         "context_category": "factual_error", "receipts": [{"title": "Celery", "url": URL}], **overrides,
     }
@@ -109,6 +111,11 @@ class ResearcherTests(unittest.TestCase):
     def test_an_opinion_can_be_passed_over_without_a_search(self) -> None:
         self.assertEqual(_run(_call("submit_claim_context", decision="no_note_needed"))["outcome"], "no_note_needed")
 
+    def test_a_note_must_correct_something(self) -> None:
+        submit = _call("submit_claim_context", **_draft(wrong_impression=" "))
+        result = _run(_call("web_search", query="q"), submit, verify_fn=lambda **kw: self.fail("verifier called"))
+        self.assertEqual(result["outcome"], "no_note_needed")
+
     def test_searches_are_limited_and_registries_are_not_offered(self) -> None:
         searched: list[str] = []
         script = _Script(*[_call("web_search", query=f"q{i}") for i in range(5)],
@@ -168,6 +175,28 @@ class ClaimVerifierTests(unittest.TestCase):
                              _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
             result = self.verify(script, {"ok": False, "http_status": status, "source": "live_fetch"})
             self.assertFalse(result.supported)
+
+    def test_a_robot_check_uses_the_search_passage(self) -> None:
+        # PubMed answers robots with a 203 page, and some newspapers with a 402.
+        page = "https://pubmed.ncbi.nlm.nih.gov/1/"
+        for status in (203, 402):
+            opener = MagicMock()
+            if status == 203:
+                response = MagicMock(status=203, headers={"Content-Type": "text/html"})
+                response.read.return_value = b"<p>Checking your browser</p>"
+                opener.open.return_value.__enter__.return_value = response
+            else:
+                opener.open.side_effect = urllib.error.HTTPError(page, 402, "", {}, io.BytesIO(b""))
+            result = verifier.fetch_url(page, cached_pages={page: "No increase in risk."}, opener=opener,
+                                        resolve_host=lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+            self.assertTrue(result["ok"], status)
+            self.assertIn("No increase in risk.", result["text"])
+
+    def test_a_mistyped_link_does_not_use_up_a_fetch(self) -> None:
+        script = _Script(_call("fetch_url", url=URL + "x"), _call("fetch_url", url=URL + "y"), _call("fetch_url", url=URL),
+                         _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
+        result = self.verify(script, {"ok": True, "text": "No trials.", "source": "live_fetch"})
+        self.assertEqual((result.status, [f["url"] for f in result.fetches]), ("approved", [URL]))
 
     def test_the_ties_verifier_still_never_sees_the_claim(self) -> None:
         script = _Script(_call("fetch_url", url=URL),

@@ -27,10 +27,14 @@ class ResultsLog {
     this.last = key;
   }
 
-  /** Saves what the badge and panel say about a documented tie. */
-  finding({ handle, report: { level, badge, takeaway, receipts } }) {
-    if (!(level > 0)) return;
-    this.note(`Finding L${level}: ${badge} | ${takeaway}`, handle);
+  /** Saves what the badge and panel say about the claim and about a documented tie. */
+  finding({ handle, report: { level, badge, takeaway, receipts, claim_context: context } }) {
+    if (context) this.sourced(`Claim context: ${context.badge} | ${context.takeaway}`, context.receipts, handle);
+    if (level > 0) this.sourced(`Finding L${level}: ${badge} | ${takeaway}`, receipts, handle);
+  }
+
+  sourced(text, receipts, handle) {
+    this.note(text, handle);
     for (const { title, date, url } of receipts) {
       this.note(["Source:", title, date && `(${date})`, url].filter(Boolean).join(" "), handle);
     }

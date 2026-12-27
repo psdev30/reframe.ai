@@ -1,6 +1,7 @@
 package com.reframe.app.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -10,6 +11,8 @@ import java.util.List;
 public final class Stage2Verdict {
     /** How the server marks an empty verdict it sent because the lookup broke. */
     private static final String FAILED_PREFIX = "stage2_error:";
+    private static final List<String> FAILED_PREFIXES =
+            Arrays.asList(FAILED_PREFIX, "tie_error:", "claim_context_error:");
     private static final String FAILED_MESSAGE = "The lookup did not finish. Try again in a minute.";
 
     public final int level;
@@ -20,6 +23,8 @@ public final class Stage2Verdict {
     public final boolean gate2Relevant;
     public final boolean identityResolved;
     public final List<String> validationErrors;
+    /** Null when there is nothing to add about the claim. */
+    public final ClaimContext claimContext;
 
     public Stage2Verdict(
             int level,
@@ -30,6 +35,20 @@ public final class Stage2Verdict {
             boolean gate2Relevant,
             boolean identityResolved,
             List<String> validationErrors) {
+        this(level, badge, takeaway, receipts, tieCategory, gate2Relevant, identityResolved, validationErrors, null);
+    }
+
+    public Stage2Verdict(
+            int level,
+            String badge,
+            String takeaway,
+            List<Receipt> receipts,
+            String tieCategory,
+            boolean gate2Relevant,
+            boolean identityResolved,
+            List<String> validationErrors,
+            ClaimContext claimContext) {
+        this.claimContext = claimContext;
         this.level = level;
         this.badge = badge;
         this.takeaway = takeaway == null ? "" : takeaway;
@@ -70,11 +89,32 @@ public final class Stage2Verdict {
                 Collections.singletonList(FAILED_PREFIX + reason));
     }
 
-    /** True if the lookup broke, for example when a free allowance ran out. Not the same as finding nothing. */
+    public boolean hasTie() {
+        return level > 0;
+    }
+
+    public boolean hasClaimContext() {
+        return claimContext != null;
+    }
+
+    public boolean hasAnyFinding() {
+        return hasTie() || hasClaimContext();
+    }
+
+    /**
+     * True if there is nothing to show because a lookup broke, for example when a free allowance ran
+     * out. Not the same as finding nothing. If only one of the two lookups broke, the other's finding
+     * still counts.
+     */
     public boolean lookupFailed() {
+        if (hasAnyFinding()) {
+            return false;
+        }
         for (String error : validationErrors) {
-            if (error.startsWith(FAILED_PREFIX)) {
-                return true;
+            for (String prefix : FAILED_PREFIXES) {
+                if (error.startsWith(prefix)) {
+                    return true;
+                }
             }
         }
         return false;

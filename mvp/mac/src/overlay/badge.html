@@ -8,7 +8,7 @@
 
 <button id="mark" hidden></button>
 <div id="loading" class="pill" role="progressbar" aria-label="Checking context" hidden>Checking…</div>
-<button id="pill" class="pill" hidden><i></i><span></span></button>
+<button id="pill" class="pill" hidden><i id="dot"></i><span id="label"></span><em id="plus" hidden>+Tie</em></button>
 
 <div id="scrim" hidden>
   <section id="card" role="dialog" aria-labelledby="handle">
@@ -18,9 +18,17 @@
       <button id="close" aria-label="Close evidence panel">×</button>
     </header>
     <div id="body">
-      <p id="takeaway"></p>
-      <h2>SOURCES</h2>
-      <div id="receipts"></div>
+      <section id="context" hidden>
+        <h2>CLAIM CONTEXT</h2>
+        <p id="context-takeaway" class="takeaway"></p>
+        <div id="context-receipts"></div>
+      </section>
+      <section id="tie">
+        <h2 id="tie-heading">WHO’S BEHIND THIS</h2>
+        <p id="takeaway" class="takeaway"></p>
+        <h2 id="sources">SOURCES</h2>
+        <div id="receipts"></div>
+      </section>
     </div>
     <p id="note" role="status"></p>
     <footer>

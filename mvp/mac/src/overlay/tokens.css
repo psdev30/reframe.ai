@@ -16,6 +16,10 @@
   --l2-text: #082f49;
   --l1: rgba(17, 24, 39, 0.8);
   --l1-text: #e2e8f0;
+  --context: #c4b5fd;
+  --context-text: #1e1b4b;
+  --context-border: rgba(167, 139, 250, 0.45);
+  --context-surface: rgba(167, 139, 250, 0.12);
 }
 * { box-sizing: border-box; margin: 0; }
 body {

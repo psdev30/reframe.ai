@@ -65,8 +65,7 @@ class ServerConfig:
     verifier_provider: LLMProvider | None = None
     verifier_model: str | None = None
     allow_backup: bool = True
-    # Off until the apps can show it. Until then it only costs a second lookup and delays badges.
-    claim_context: bool = False
+    claim_context: bool = True
     claim_research_provider: LLMProvider | None = None
     claim_research_model: str | None = None
     claim_verifier_provider: LLMProvider | None = None
@@ -135,7 +134,7 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options())
-        return lookup(
+        verdict = lookup(
             triage,
             llm_provider=config.llm_provider,
             use_cache=not config.no_cache,
@@ -146,6 +145,9 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
             verifier_model=config.verifier_model,
             allow_backup=config.allow_backup,
         )
+        if verdict.validation_errors:  # The kind of error only, never what was looked up.
+            print("lookup failed: " + ", ".join(verdict.validation_errors), flush=True)
+        return verdict
     except Exception as exc:  # Fail safe to L0 rather than 500 during live scrolling.
         # The type only: the message could contain what was looked up.
         print(f"lookup failed: {type(exc).__name__}", flush=True)
@@ -351,9 +353,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     add_role_arguments(parser)
     add_claim_role_arguments(parser)
-    parser.add_argument("--claim-context", action="store_true",
-                        default=env_flag(parser, "REFRAME_CLAIM_CONTEXT", "false"),
-                        help="Also check the claim itself. The apps cannot show this yet (default: off)")
+    parser.add_argument("--no-claim-context", dest="claim_context", action="store_false",
+                        default=env_flag(parser, "REFRAME_CLAIM_CONTEXT", "true"),
+                        help="Only look for creator ties, which uses about half the free allowance")
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
     args = parse_role_args(parser, argv)
