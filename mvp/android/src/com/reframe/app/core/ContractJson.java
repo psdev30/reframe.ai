@@ -32,40 +32,9 @@ public final class ContractJson {
         obj.put("claim_query", t.claimQuery);
         obj.put("mentioned_entities", new ArrayList<String>(t.mentionedEntities));
         obj.put("latency_ms", Double.valueOf(finiteNonNegative(t.latencyMs)));
-        return MiniJson.stringify(obj);
-    }
-
-    /**
-     * Opt-in dev-only serializer matching ReelCaptureInput for /v1/dev/triage.
-     */
-    public static String serializeDevCaptureInput(
-            ReelSnapshot snap,
-            List<CCChunk> chunks,
-            boolean manualTap) {
-        if (snap == null) {
-            throw new IllegalArgumentException("ReelSnapshot is null");
+        if (t.transcriptSummary != null) {
+            obj.put("transcript_summary", t.transcriptSummary);
         }
-        Map<String, Object> obj = new LinkedHashMap<String, Object>();
-        obj.put("reel_id", snap.reelKey);
-        obj.put("handle", snap.handle);
-        obj.put("display_name", snap.displayName);
-        obj.put("is_ad", Boolean.valueOf(snap.isAd));
-        obj.put("caption_line_1", snap.captionLine1);
-        List<Map<String, Object>> ccList = new ArrayList<Map<String, Object>>();
-        if (chunks != null) {
-            for (CCChunk chunk : chunks) {
-                if (chunk == null) {
-                    continue;
-                }
-                Map<String, Object> item = new LinkedHashMap<String, Object>();
-                item.put("t_sec", Double.valueOf(finiteNonNegative(chunk.tSec)));
-                item.put("text", chunk.text);
-                ccList.add(item);
-            }
-        }
-        obj.put("cc_chunks", ccList);
-        obj.put("manual_tap", Boolean.valueOf(manualTap));
-        obj.put("co_handles", new ArrayList<String>(snap.coHandles));
         return MiniJson.stringify(obj);
     }
 
@@ -82,7 +51,8 @@ public final class ContractJson {
                 asString(obj.get("domain"), "none"),
                 asString(obj.get("claim_query"), ""),
                 asStringList(obj.get("mentioned_entities")),
-                asDouble(obj.get("latency_ms"), 0.0));
+                asDouble(obj.get("latency_ms"), 0.0),
+                asNullableString(obj.get("transcript_summary")));
     }
 
     public static Stage2Verdict parseStage2Verdict(String json) {

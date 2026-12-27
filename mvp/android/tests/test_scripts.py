@@ -1,6 +1,7 @@
 """Tests for the shell scripts. Everything that could touch a device or the network is a stub."""
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -171,6 +172,17 @@ class SigningKeyTest(ScriptTest):
             result = self.run_script("test_reels/build.sh", SIGNED_WITH=str(self.signed_with))
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertEqual(self.signed_with.read_text(), key)
+
+
+class LiteRtModelBudgetTest(unittest.TestCase):
+    def test_token_budgets_fit_pra68_transcript_summary_response(self):
+        src = (ANDROID / "src/com/reframe/app/LiteRtModel.java").read_text(encoding="utf-8")
+        answer_match = re.search(r"MAX_ANSWER_TOKENS\s*=\s*(\d+)\s*;", src)
+        total_match = re.search(r"MAX_TOKENS\s*=\s*(\d+)\s*;", src)
+        self.assertIsNotNone(answer_match, "MAX_ANSWER_TOKENS constant missing")
+        self.assertIsNotNone(total_match, "MAX_TOKENS constant missing")
+        self.assertGreaterEqual(int(answer_match.group(1)), 256)
+        self.assertGreaterEqual(int(total_match.group(1)), 1536)
 
 
 if __name__ == "__main__":

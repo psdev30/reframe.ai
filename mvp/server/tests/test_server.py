@@ -151,6 +151,20 @@ class TestRoleConfig(unittest.TestCase):
         self.assertEqual(result["verifier_provider"], "groq")
         self.assertEqual(result["verifier_model"], "override")
 
+    def test_server_no_cache_flag_bypasses_stage2_cache(self):
+        import option_c
+        option_c.clear_stage2_cache()
+        self.addCleanup(option_c.clear_stage2_cache)
+        with patch.dict("os.environ", {}, clear=True), \
+             patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg), \
+             patch("option_c.run_option_c", return_value={"shown": False}) as runner:
+            cfg = server_app.create_server(**vars(server_app.parse_args(["--no-cache"])))
+            triage = Stage1TriageOutput(**_make_triage())
+            server_app._investigate(triage, cfg)
+            server_app._investigate(triage, cfg)
+            self.assertEqual(runner.call_count, 2)
+            self.assertFalse(runner.call_args.kwargs["use_cache"])
+
     def test_openrouter_can_run_either_role_with_explicit_model(self):
         for role in ("research", "verifier"):
             flags = [f"--{role}-provider", "openrouter"]
@@ -433,6 +447,15 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
         status, data = self.request_json(port, "POST", "/v1/investigate", nested_payload)
         self.assertEqual(status, 400)
         self.assertEqual(data.get("error"), "raw_transcript_forbidden")
+
+        with_summary = _make_triage(transcript_summary="Speaker promotes routine blood tests.")
+        status, data = self.request_json(port, "POST", "/v1/investigate", with_summary)
+        self.assertEqual(status, 200)
+
+        too_long = _make_triage(transcript_summary="x" * 601)
+        status, data = self.request_json(port, "POST", "/v1/investigate", too_long)
+        self.assertEqual(status, 400)
+        self.assertEqual(data.get("error"), "invalid_payload")
 
     def test_request_validation_and_size_limit(self) -> None:
         _, port = self.start_server(mode="mock")

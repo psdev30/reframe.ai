@@ -58,7 +58,13 @@ class OptionCTests(unittest.TestCase):
         self.assertFalse(verify_called)
 
     def test_no_upfront_registry_calls_when_researcher_uses_web_only(self) -> None:
-        with patch("registries.run_all_registries") as run_regs:
+        with (
+            patch("registries.fetch_wikidata") as p_wd,
+            patch("registries.fetch_senate_lda") as p_lda,
+            patch("registries.fetch_fara") as p_fara,
+            patch("registries.fetch_openfec") as p_fec,
+            patch("registries.fetch_npi_and_cms") as p_cms,
+        ):
             result = option_c.run_option_c(
                 _triage(True),
                 run_research_fn=lambda sys_p, user_p: (
@@ -82,7 +88,8 @@ class OptionCTests(unittest.TestCase):
                     provider_used="gemini",
                 ),
             )
-        run_regs.assert_not_called()
+        for mock_fn in (p_wd, p_lda, p_fara, p_fec, p_cms):
+            mock_fn.assert_not_called()
         self.assertEqual(result["outcome"], "shown")
         self.assertTrue(result["shown"])
         self.assertEqual(result["registries_used"], [])
@@ -315,6 +322,320 @@ class OptionCTests(unittest.TestCase):
         v_manual = option_c.run_stage2_verdict(manual, run_option_c_fn=lambda *a, **kw: rejected_out)
         self.assertEqual(v_manual.level, 0)
         self.assertEqual(v_manual.takeaway, option_c.MANUAL_TAP_EMPTY_TAKEAWAY)
+
+    def test_transcript_summary_sent_to_researcher_not_verifier(self) -> None:
+        summary = "Speaker argues routine biomarker panels catch issues early."
+        triage = _triage(True).model_copy(update={"transcript_summary": summary})
+        seen_user_prompt = ""
+        seen_sys_prompt = ""
+        verifier_kwargs: dict[str, Any] = {}
+
+        def fake_research(sys_p: str, user_p: str):
+            nonlocal seen_sys_prompt, seen_user_prompt
+            seen_sys_prompt = sys_p
+            seen_user_prompt = user_p
+            return (
+                {
+                    "level": 3,
+                    "badge": "TestLab co-founder",
+                    "takeaway": "Example Voice co-founded TestLab.",
+                    "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                },
+                {"https://example.org/about": "Example Voice co-founded TestLab."},
+            )
+
+        def fake_verify(**kw: Any) -> VerificationResult:
+            verifier_kwargs.update(kw)
+            return VerificationResult(supported=True, status="approved", reason="ok", verified_urls=["https://example.org/about"])
+
+        res = option_c.run_option_c(triage, run_research_fn=fake_research, verify_fn=fake_verify)
+        self.assertTrue(res["shown"])
+        self.assertIn(summary, seen_user_prompt)
+        self.assertIn("transcript summary", seen_sys_prompt.lower())
+        self.assertNotIn("transcript_summary", verifier_kwargs)
+        self.assertNotIn(summary, json.dumps(verifier_kwargs))
+
+    def test_stage2_cache_reuses_identical_claim_verdict_within_ttl(self) -> None:
+        option_c.clear_stage2_cache()
+        self.addCleanup(option_c.clear_stage2_cache)
+        calls = {"research": 0, "verify": 0}
+
+        def fake_research(sys_p: str, user_p: str):
+            calls["research"] += 1
+            return (
+                {
+                    "level": 3,
+                    "badge": "TestLab co-founder",
+                    "takeaway": "Example Voice co-founded TestLab.",
+                    "tie_category": "ownership_equity",
+                    "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                },
+                {"https://example.org/about": "Example Voice co-founded TestLab."},
+            )
+
+        def fake_verify(**kw: Any) -> VerificationResult:
+            calls["verify"] += 1
+            return VerificationResult(
+                supported=True, status="approved", reason="Confirmed.",
+                verified_urls=["https://example.org/about"],
+            )
+
+        first = option_c.run_option_c(_triage(True), use_cache=True, run_research_fn=fake_research, verify_fn=fake_verify)
+        first["verified_urls"].append("https://mutated.example/")
+        second = option_c.run_option_c(_triage(True), use_cache=True, run_research_fn=fake_research, verify_fn=fake_verify)
+
+        self.assertEqual(calls, {"research": 1, "verify": 1})
+        self.assertTrue(second["shown"])
+        self.assertEqual(second["verified_urls"], ["https://example.org/about"])
+        self.assertEqual(second["timing_ms"].get("cache_hit"), 1.0)
+
+    def test_stage2_cache_does_not_leak_badge_to_different_claim_by_same_creator(self) -> None:
+        option_c.clear_stage2_cache()
+        self.addCleanup(option_c.clear_stage2_cache)
+        seen_prompts: list[str] = []
+        seen_pages: list[dict[str, str]] = []
+
+        def fake_research(sys_p: str, user_p: str):
+            seen_prompts.append(user_p)
+            if len(seen_prompts) == 1:
+                return (
+                    {
+                        "level": 3,
+                        "badge": "Function Health co-founder",
+                        "takeaway": "Co-founded Function Health.",
+                        "tie_category": "ownership_equity",
+                        "receipts": [{"url": "https://example.org/fn", "title": "Function Health"}],
+                    },
+                    {"https://example.org/fn": "Co-founded Function Health in 2021."},
+                )
+            return ({"level": 0, "badge": None, "takeaway": "", "receipts": []}, {})
+
+        def fake_verify(**kw: Any) -> VerificationResult:
+            seen_pages.append(dict(kw.get("cached_pages") or {}))
+            return VerificationResult(supported=True, status="approved", reason="Confirmed.", verified_urls=["https://example.org/fn"])
+
+        claim1 = _triage(True).model_copy(update={"handle": "drmarkhyman", "claim_query": "blood test panels"})
+        claim2 = _triage(True).model_copy(update={"handle": "drmarkhyman", "claim_query": "best dog walking routes"})
+
+        r1 = option_c.run_option_c(claim1, use_cache=True, run_research_fn=fake_research, verify_fn=fake_verify)
+        r2 = option_c.run_option_c(claim2, use_cache=True, run_research_fn=fake_research, verify_fn=fake_verify)
+
+        self.assertTrue(r1["shown"])
+        self.assertFalse(r2["shown"])
+        self.assertEqual(len(seen_prompts), 2)
+        self.assertIn("Previously verified public ties", seen_prompts[1])
+        self.assertIn("Function Health", seen_prompts[1])
+
+    def test_stage2_cache_never_caches_errors_and_respects_ttl_and_disable(self) -> None:
+        option_c.clear_stage2_cache()
+        self.addCleanup(option_c.clear_stage2_cache)
+        calls = 0
+
+        def fake_research(sys_p: str, user_p: str):
+            nonlocal calls
+            calls += 1
+            return (
+                {
+                    "level": 3,
+                    "badge": "TestLab co-founder",
+                    "takeaway": "Example Voice co-founded TestLab.",
+                    "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                },
+                {"https://example.org/about": "Example Voice co-founded TestLab."},
+            )
+
+        verdicts = [
+            VerificationResult(supported=False, status="error", reason="timeout"),
+            VerificationResult(supported=True, status="approved", reason="ok", verified_urls=["https://example.org/about"]),
+            VerificationResult(supported=True, status="approved", reason="ok", verified_urls=["https://example.org/about"]),
+        ]
+        now = [1000.0]
+        with patch.object(option_c.time, "monotonic", side_effect=lambda: now[0]):
+            r_err = option_c.run_option_c(_triage(True), use_cache=True, run_research_fn=fake_research, verify_fn=lambda **kw: verdicts.pop(0))
+            self.assertEqual(r_err["outcome"], "verify_error")
+            self.assertEqual(calls, 1)
+
+            # Error was not cached, so next call runs fresh and caches the approved result.
+            r_ok = option_c.run_option_c(_triage(True), use_cache=True, run_research_fn=fake_research, verify_fn=lambda **kw: verdicts.pop(0))
+            self.assertTrue(r_ok["shown"])
+            self.assertEqual(calls, 2)
+
+            # use_cache=False bypasses cache even within TTL.
+            r_bypass = option_c.run_option_c(_triage(True), use_cache=False, run_research_fn=fake_research, verify_fn=lambda **kw: verdicts.pop(0))
+            self.assertTrue(r_bypass["shown"])
+            self.assertEqual(calls, 3)
+
+            # Within TTL, cached hit.
+            r_hit = option_c.run_option_c(_triage(True), use_cache=True, run_research_fn=fake_research, verify_fn=lambda **kw: (_ for _ in ()).throw(AssertionError("should hit cache")))
+            self.assertTrue(r_hit["shown"])
+            self.assertEqual(calls, 3)
+
+            # Past 7-day TTL, evicted.
+            now[0] += option_c.STAGE2_CACHE_TTL_SECONDS + 1
+            r_exp = option_c.run_option_c(
+                _triage(True), use_cache=True, run_research_fn=fake_research,
+                verify_fn=lambda **kw: VerificationResult(supported=True, status="approved", reason="fresh", verified_urls=["https://example.org/about"]),
+            )
+            self.assertTrue(r_exp["shown"])
+            self.assertEqual(calls, 4)
+
+    def test_stage2_cache_never_caches_unverified_source_or_transient_fetch_failures(self) -> None:
+        option_c.clear_stage2_cache()
+        self.addCleanup(option_c.clear_stage2_cache)
+
+        def fake_research(sys_p: str, user_p: str):
+            return (
+                {
+                    "level": 3,
+                    "badge": "TestLab co-founder",
+                    "takeaway": "Example Voice co-founded TestLab.",
+                    "receipts": [{"url": "https://example.org/about", "title": "About"}],
+                },
+                {"https://example.org/about": "Example Voice co-founded TestLab."},
+            )
+
+        # Case A: unverified_source (HTTP 503 with no fallback) must NOT be cached.
+        calls_a = 0
+        seq_a = [
+            VerificationResult(
+                supported=False, status="unverified_source", reason="HTTP 503",
+                fetches=[{"url": "https://example.org/about", "ok": False, "source": "live_fetch", "http_status": 503, "error": "HTTP 503"}],
+            ),
+            VerificationResult(
+                supported=True, status="approved", reason="recovered",
+                verified_urls=["https://example.org/about"],
+            ),
+        ]
+
+        def research_a(sys_p: str, user_p: str):
+            nonlocal calls_a
+            calls_a += 1
+            return fake_research(sys_p, user_p)
+
+        triage_a = _triage(True).model_copy(update={"claim_query": "case a outage"})
+        r_a1 = option_c.run_option_c(triage_a, use_cache=True, run_research_fn=research_a, verify_fn=lambda **kw: seq_a.pop(0))
+        r_a2 = option_c.run_option_c(triage_a, use_cache=True, run_research_fn=research_a, verify_fn=lambda **kw: seq_a.pop(0))
+        self.assertFalse(r_a1["shown"])
+        self.assertTrue(r_a2["shown"])
+        self.assertEqual(calls_a, 2)
+
+        # Case B: status="rejected" backed by a timed-out fetch must NOT be cached.
+        calls_b = 0
+        seq_b = [
+            VerificationResult(
+                supported=False, status="rejected", reason="Source timed out",
+                fetches=[{"url": "https://example.org/about", "ok": False, "source": "live_fetch", "http_status": None, "error": "timed out"}],
+            ),
+            VerificationResult(
+                supported=True, status="approved", reason="recovered",
+                verified_urls=["https://example.org/about"],
+            ),
+        ]
+
+        def research_b(sys_p: str, user_p: str):
+            nonlocal calls_b
+            calls_b += 1
+            return fake_research(sys_p, user_p)
+
+        triage_b = _triage(True).model_copy(update={"claim_query": "case b timeout"})
+        r_b1 = option_c.run_option_c(triage_b, use_cache=True, run_research_fn=research_b, verify_fn=lambda **kw: seq_b.pop(0))
+        r_b2 = option_c.run_option_c(triage_b, use_cache=True, run_research_fn=research_b, verify_fn=lambda **kw: seq_b.pop(0))
+        self.assertFalse(r_b1["shown"])
+        self.assertTrue(r_b2["shown"])
+        self.assertEqual(calls_b, 2)
+
+        # Case C: genuine rejection on a loaded HTTP 200 page IS cached.
+        calls_c = 0
+
+        def research_c(sys_p: str, user_p: str):
+            nonlocal calls_c
+            calls_c += 1
+            return fake_research(sys_p, user_p)
+
+        triage_c = _triage(True).model_copy(update={"claim_query": "case c real rejection"})
+        genuine_reject = VerificationResult(
+            supported=False, status="rejected", reason="Source does not prove claim",
+            fetches=[{"url": "https://example.org/about", "ok": True, "source": "live_fetch", "http_status": 200, "error": None}],
+        )
+        r_c1 = option_c.run_option_c(triage_c, use_cache=True, run_research_fn=research_c, verify_fn=lambda **kw: genuine_reject)
+        r_c2 = option_c.run_option_c(
+            triage_c, use_cache=True, run_research_fn=research_c,
+            verify_fn=lambda **kw: (_ for _ in ()).throw(AssertionError("should hit cached rejection")),
+        )
+        self.assertFalse(r_c1["shown"])
+        self.assertFalse(r_c2["shown"])
+        self.assertEqual(calls_c, 1)
+
+    def test_creator_cache_expires_old_ties_and_pages_individually(self) -> None:
+        option_c.clear_stage2_cache()
+        self.addCleanup(option_c.clear_stage2_cache)
+        seen_prompts: list[str] = []
+        seen_cached_pages: list[dict[str, str]] = []
+        day = 86400.0
+        now = [1000.0]
+
+        def research_a(sys_p: str, user_p: str):
+            seen_prompts.append(user_p)
+            return (
+                {
+                    "level": 3,
+                    "badge": "Tie A",
+                    "takeaway": "Co-founded Alpha Corp.",
+                    "tie_category": "ownership_equity",
+                    "receipts": [{"url": "https://example.org/a", "title": "Alpha"}],
+                },
+                {"https://example.org/a": "Page A text"},
+            )
+
+        def research_b(sys_p: str, user_p: str):
+            seen_prompts.append(user_p)
+            return (
+                {
+                    "level": 3,
+                    "badge": "Tie B",
+                    "takeaway": "Advisor to Beta Labs.",
+                    "tie_category": "ownership_equity",
+                    "receipts": [{"url": "https://example.org/b", "title": "Beta"}],
+                },
+                {"https://example.org/b": "Page B text"},
+            )
+
+        def research_c(sys_p: str, user_p: str):
+            seen_prompts.append(user_p)
+            return (
+                {
+                    "level": 3,
+                    "badge": "Tie C",
+                    "takeaway": "Speaker at Gamma Summit.",
+                    "tie_category": "ownership_equity",
+                    "receipts": [{"url": "https://example.org/c", "title": "Gamma"}],
+                },
+                {"https://example.org/c": "Page C text"},
+            )
+
+        def make_verify(expected_url: str):
+            def _v(**kw: Any) -> VerificationResult:
+                seen_cached_pages.append(dict(kw.get("cached_pages") or {}))
+                return VerificationResult(supported=True, status="approved", reason="ok", verified_urls=[expected_url])
+            return _v
+
+        with patch.object(option_c.time, "monotonic", side_effect=lambda: now[0]):
+            c1 = _triage(True).model_copy(update={"handle": "creatorx", "claim_query": "claim one"})
+            c2 = _triage(True).model_copy(update={"handle": "creatorx", "claim_query": "claim two"})
+            c3 = _triage(True).model_copy(update={"handle": "creatorx", "claim_query": "claim three"})
+
+            option_c.run_option_c(c1, use_cache=True, run_research_fn=research_a, verify_fn=make_verify("https://example.org/a"))
+            now[0] += 6 * day
+            option_c.run_option_c(c2, use_cache=True, run_research_fn=research_b, verify_fn=make_verify("https://example.org/b"))
+            now[0] += 2 * day  # 8 days after A (expired), 2 days after B (still fresh)
+            option_c.run_option_c(c3, use_cache=True, run_research_fn=research_c, verify_fn=make_verify("https://example.org/c"))
+
+        third_prompt = seen_prompts[2]
+        third_pages = seen_cached_pages[2]
+        self.assertIn("Tie B", third_prompt)
+        self.assertNotIn("Tie A", third_prompt)
+        self.assertIn("https://example.org/b", third_pages)
+        self.assertNotIn("https://example.org/a", third_pages)
 
 
 if __name__ == "__main__":

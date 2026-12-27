@@ -39,6 +39,9 @@ aside{min-width:0}main section:first-child{margin-top:0}
 #explanation{resize:vertical;display:block}
 #guide{margin-top:16px;font-size:15px}
 #guide summary{color:#07604e}
+#shortcuts{margin-top:8px;font-size:14px}#shortcuts summary{color:#07604e}
+kbd{display:inline-block;padding:1px 5px;font:600 12px/1.3 ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;opacity:.75;margin-left:6px;vertical-align:middle}
+:where(button,a,summary,select,textarea,input):focus-visible{outline:3px solid #10715a;outline-offset:2px}
 main.text-mode{display:block}
 .text-mode #words{padding:16px;background:white;border:1px solid #d4ded9;border-radius:14px}
 @media(min-width:761px) and (min-height:760px){main:not(.text-mode) aside:not(:has(details[open])){position:sticky;top:12px}}
@@ -46,7 +49,7 @@ main.text-mode{display:block}
 </style>
 <header><h1>Reframe / Clip review</h1><div class="row"><label>Import<input id="file" type="file" accept=".json" hidden></label><button id="guidance">Export guidance</button><button id="save">Export decisions</button></div></header>
 <small id="count"></small><progress id="progress"></progress>
-<nav><button id="back">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next">Next →</button><button id="pending">Next pending</button><button id="flagged">Next flagged</button></nav>
+<nav><button id="back" aria-keyshortcuts="ArrowLeft">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next" aria-keyshortcuts="ArrowRight">Next →</button><button id="pending" aria-keyshortcuts="n">Next pending</button><button id="flagged">Next flagged</button></nav>
 <div role="status" id="status"></div>
 <div id="proposal" class="row">
 <div aria-live="polite">Reframe’s proposed label<strong id="action"></strong></div>
@@ -56,7 +59,7 @@ main.text-mode{display:block}
 <aside>
 <div id="player"></div>
 <div id="mediaActions" class="row">
-<button id="toggleMedia">Text only</button>
+<button id="toggleMedia" aria-keyshortcuts="t">Text only</button>
 <button id="retry">Reload player</button>
 <a id="clip" rel="noreferrer" target="_blank">Open original ↗</a>
 </div>
@@ -88,11 +91,13 @@ main.text-mode{display:block}
 <details id="guide"><summary>How to decide</summary>
 <p>Skip if there’s no claim to investigate. Show a badge when a documented relationship matters to the claim. Consider partners, family, professional networks, institutions, politics and financial interests. No payment is required.</p>
 <p>Choose silent if research finds no supported, relevant link. Choose unsure if you need more evidence.</p></details>
+<details id="shortcuts"><summary>Keyboard shortcuts</summary>
+<p>1 Skip · 2 Silent · 3 Show badge · 4 Unsure · A Approve · F Flag · E Explain · R Reset · ←/→ Prev/Next · N Next pending · T Text only · Esc Leave text box</p></details>
 </section>
 <section id="decision" hidden>
 <p><strong id="comparison"></strong></p>
 <textarea id="note" aria-label="Correction or concern" placeholder="If you disagree or are unsure, say what needs checking."></textarea>
-<div class="row"><button class="primary" id="approve">Approve label</button><button id="flag">Flag for correction</button><button id="undo">Reset choice and notes</button><strong id="state"></strong></div></section>
+<div class="row"><button class="primary" id="approve" aria-keyshortcuts="a">Approve label</button><button id="flag" aria-keyshortcuts="f">Flag for correction</button><button id="undo" aria-keyshortcuts="r">Reset choice and notes</button><strong id="state"></strong></div></section>
 </div></main>
 <small>Saved in this browser when available. Export before closing or switching devices. Exports can include your explanations and notes, so keep private clip text out of them.</small>
 <script>
@@ -201,11 +206,16 @@ function draw(){
  showMedia(r);
  for(const name of ['caption','transcript'])el(name).textContent=c[name];
  el('choices').replaceChildren();
- for(const [k,v] of Object.entries(labels)){
-  const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',d?.initial===k);
+ Object.entries(labels).forEach(([k,v],idx)=>{
+  const b=document.createElement('button');
+  b.textContent=v;
+  const kbd=document.createElement('kbd');kbd.textContent=String(idx+1);kbd.setAttribute('aria-hidden','true');
+  b.append(kbd);
+  b.setAttribute('aria-keyshortcuts',String(idx+1));
+  b.setAttribute('aria-pressed',d?.initial===k);
   b.onclick=()=>{if(!d){decisions[r.id]={version:r.version,initial:k,decision:'pending',note:'',explanation:''};persist();draw()}};
   b.disabled=Boolean(d);el('choices').append(b)
- }
+ });
  el('decision').hidden=!d;
  el('reasonBox').hidden=!d;
  el('explanation').value=d?.explanation||'';
@@ -283,5 +293,25 @@ el('file').onchange=async e=>{
  }catch{el('status').textContent='Could not read decisions.'}
  e.target.value=''
 };
+document.addEventListener('keydown',e=>{
+ if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+ const tag=e.target?.tagName;
+ const typing=tag==='TEXTAREA'||tag==='INPUT'||tag==='SELECT'||e.target?.isContentEditable;
+ if(typing){if(e.key==='Escape')e.target.blur();return}
+ if(['1','2','3','4'].includes(e.key)&&!decisions[rows[i].id]){
+  const btn=el('choices').querySelectorAll('button')[Number(e.key)-1];
+  if(btn&&!btn.disabled){e.preventDefault();btn.click()}
+  return;
+ }
+ const k=e.key.toLowerCase();
+ if(k==='a'&&!el('decision').hidden){e.preventDefault();el('approve').click()}
+ else if(k==='f'&&!el('decision').hidden){e.preventDefault();el('flag').click()}
+ else if(k==='r'&&decisions[rows[i].id]){e.preventDefault();el('undo').click()}
+ else if(k==='e'&&!el('reasonBox').hidden){e.preventDefault();el('explanation').focus()}
+ else if(e.key==='ArrowLeft'&&!el('back').disabled){e.preventDefault();el('back').click()}
+ else if(e.key==='ArrowRight'&&!el('next').disabled){e.preventDefault();el('next').click()}
+ else if(k==='n'){e.preventDefault();el('pending').click()}
+ else if(k==='t'&&!el('toggleMedia').disabled){e.preventDefault();el('toggleMedia').click()}
+});
 i=Math.max(0,rows.findIndex(pending));draw();
 </script></html>

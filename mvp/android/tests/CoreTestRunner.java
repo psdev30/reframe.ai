@@ -50,7 +50,6 @@ public final class CoreTestRunner {
         testMiniJsonEscapesAndSurrogates();
         testMiniJsonRejectsMalformed();
         testContractJsonStage1RoundTripAndPrivacy();
-        testContractJsonDevCaptureInput();
         testContractJsonStage2VerdictAndDispute();
 
         // ReelTreeParser
@@ -73,7 +72,7 @@ public final class CoreTestRunner {
         testDwellStage0InstantAndCaptionClaimWaits();
         testDwellStage0cSpokenDisclosureBefore3s();
         testDwellHoldUntil3sAndPrimaryGate();
-        testDwellLateHookAndDevStage1Recheck();
+        testDwellLateHookAndWorkerStage1Recheck();
         testDwellIgnoresStaleCallbacksAfterSwipe();
         testFailedLookupIsNotAnEmptyResult();
         testDwellLeaveAndNullTreeClearState();
@@ -255,37 +254,6 @@ public final class CoreTestRunner {
                 assertEquals(triage.claimQuery, reparsed.claimQuery, "claimQuery");
                 assertEquals(triage.mentionedEntities, reparsed.mentionedEntities, "entities");
                 assertNull(reparsed.inPostBrand, "nullable inPostBrand");
-            }
-        });
-    }
-
-    private static void testContractJsonDevCaptureInput() {
-        runTest("ContractJson serializeDevCaptureInput", new Runnable() {
-            @Override
-            public void run() {
-                ReelSnapshot snap = new ReelSnapshot(
-                        "nightcapshow_",
-                        Arrays.asList("shannonsharpe", "ochocinco"),
-                        "Nightcap",
-                        false,
-                        "Unc and Ocho");
-                List<CCChunk> chunks = Arrays.asList(
-                        new CCChunk(0.6, "Oh man"),
-                        new CCChunk(3.2, "What happened?"));
-                String json = ContractJson.serializeDevCaptureInput(snap, chunks, true);
-                Map<String, Object> obj = MiniJson.parseObject(json);
-                assertEquals(snap.reelKey, obj.get("reel_id"), "reel_id");
-                assertEquals("nightcapshow_", obj.get("handle"), "handle");
-                assertEquals("Nightcap", obj.get("display_name"), "display_name");
-                assertEquals(Boolean.FALSE, obj.get("is_ad"), "is_ad");
-                assertEquals("Unc and Ocho", obj.get("caption_line_1"), "caption_line_1");
-                assertEquals(Boolean.TRUE, obj.get("manual_tap"), "manual_tap");
-                assertEquals(Arrays.asList("shannonsharpe", "ochocinco"), obj.get("co_handles"), "co_handles");
-                @SuppressWarnings("unchecked")
-                List<Map<String, Object>> cc = (List<Map<String, Object>>) obj.get("cc_chunks");
-                assertEquals(Integer.valueOf(2), Integer.valueOf(cc.size()), "cc chunk count");
-                assertEquals("What happened?", cc.get(1).get("text"), "chunk text");
-                assertEquals(Double.valueOf(3.2), cc.get(1).get("t_sec"), "chunk t_sec");
             }
         });
     }
@@ -749,8 +717,6 @@ public final class CoreTestRunner {
         final List<Stage1TriageOutput> stage2Requests = new ArrayList<Stage1TriageOutput>();
         final List<String> stage2Keys = new ArrayList<String>();
         final List<Boolean> stage2ManualFlags = new ArrayList<Boolean>();
-        final List<String> devStage1Keys = new ArrayList<String>();
-        final List<Boolean> devStage1ManualFlags = new ArrayList<Boolean>();
 
         @Override public void onReelCleared() { clearedCount++; }
         @Override public void onReelSettled(ReelSnapshot s) { settledKeys.add(s.reelKey); }
@@ -764,10 +730,6 @@ public final class CoreTestRunner {
             stage2Keys.add(k);
             stage2Requests.add(t);
             stage2ManualFlags.add(Boolean.valueOf(m));
-        }
-        @Override public void onRequestDevStage1(String k, ReelSnapshot s, List<CCChunk> c, boolean m) {
-            devStage1Keys.add(k);
-            devStage1ManualFlags.add(Boolean.valueOf(m));
         }
     }
 
@@ -897,14 +859,26 @@ public final class CoreTestRunner {
         });
     }
 
-    private static void testDwellLateHookAndDevStage1Recheck() {
-        runTest("ReelDwellController 9s late-hook recheck and dev Stage 1 bounding", new Runnable() {
+    private static void testDwellLateHookAndWorkerStage1Recheck() {
+        runTest("ReelDwellController 9s late-hook recheck and worker Stage 1 bounding", new Runnable() {
             @Override
             public void run() {
+                final int[] classifyCalls = new int[]{0};
+                Stage1Classifier counting = new Stage1Classifier() {
+                    @Override public String backendName() { return "counting-stub"; }
+                    @Override public boolean isAvailable() { return true; }
+                    @Override public Stage1TriageOutput classify(
+                            ReelSnapshot s, List<CCChunk> cc, boolean manualTap, double windowSec) {
+                        classifyCalls[0]++;
+                        return stubModel().classify(s, cc, manualTap, windowSec);
+                    }
+                };
+                java.util.concurrent.Executor inlineWorker = new java.util.concurrent.Executor() {
+                    @Override public void execute(Runnable command) { command.run(); }
+                };
                 FakeScheduler fs = new FakeScheduler();
                 RecordingListener l = new RecordingListener();
-                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
-                ctrl.setDevRemoteStage1Enabled(true);
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, counting, inlineWorker);
 
                 ReelSnapshot s = new ReelSnapshot("creator", null, "Creator", false, "Storytime");
                 ctrl.onTreeObserved(s);
@@ -912,31 +886,19 @@ public final class CoreTestRunner {
                 fs.advanceBy(1000);
                 ctrl.onCaptionText("Just hanging out in the studio");
                 fs.advanceBy(3500); // t = 4500ms primary gate
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.devStage1Keys.size()), "dev stage1 called at 4.5s");
-
-                // Return silent at 4.5s
-                ctrl.onDevStage1Result(s.reelKey, stubModel().classify(s, Collections.singletonList(new CCChunk(1.0, "hi")), false, 5.0), false);
+                assertEquals(Integer.valueOf(1), Integer.valueOf(classifyCalls[0]), "worker stage1 called at 4.5s");
 
                 // No new chunk before 9s -> silent (no wasted call)
                 fs.advanceBy(4500); // t = 9000ms
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.devStage1Keys.size()), "no duplicate call without new CC");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(classifyCalls[0]), "no duplicate call without new CC");
 
-                // New chunk arrives at 10s while dev mode active; wait for 15s? Actually >=3s dev mode only fires when lastCheckedChunkCount == 0
+                // New chunk arrives at 10s while worker-backed mode active; waits for 15s recheck
                 fs.advanceBy(1000); // t = 10000ms
                 ctrl.onCaptionText("Actually Congress passed a huge tax bill affecting tariffs");
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.devStage1Keys.size()), "bounded until 15s recheck");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(classifyCalls[0]), "bounded until 15s recheck");
                 fs.advanceBy(5000); // t = 15000ms
-                assertEquals(Integer.valueOf(2), Integer.valueOf(l.devStage1Keys.size()), "15s late recheck fired with new CC");
-
-                // Stale/false manual dev result emits emptyLevel0(true)
-                ctrl.onManualTap();
-                assertEquals(Integer.valueOf(3), Integer.valueOf(l.devStage1Keys.size()), "manual tap dev call");
-                assertTrue(l.devStage1ManualFlags.get(2).booleanValue(), "manual flag true");
-                ctrl.onDevStage1Result(s.reelKey,
-                        new Stage1TriageOutput(false, "silent_banter", 1.0, "creator", "Creator", false, null, "none", "", Collections.<String>emptyList(), 10.0),
-                        true);
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.verdicts.size()), "manual empty L0 emitted");
-                assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, l.verdicts.get(0).takeaway, "exact manual disclaimer");
+                assertEquals(Integer.valueOf(2), Integer.valueOf(classifyCalls[0]), "15s late recheck fired with new CC");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "stage2 fired on late claim");
 
                 // Late hook: early banter, no CC at 9s -> stays silent
                 FakeScheduler fs2 = new FakeScheduler();
@@ -974,7 +936,7 @@ public final class CoreTestRunner {
     }
 
     private static void testDwellIgnoresStaleCallbacksAfterSwipe() {
-        runTest("ReelDwellController drops stale Stage2 and DevStage1 results after swipe", new Runnable() {
+        runTest("ReelDwellController drops stale Stage2 results after swipe", new Runnable() {
             @Override
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
@@ -993,11 +955,6 @@ public final class CoreTestRunner {
                         "in_post_ad", true, true, Collections.<String>emptyList());
                 ctrl.onStage2Result(a.reelKey, staleVerdict, false);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "stale Stage2 ignored");
-
-                ctrl.onDevStage1Result(a.reelKey,
-                        new Stage1TriageOutput(true, "claim_detected", 1.0, "reel_a", "A", false, null, "general_claim", "q", Collections.<String>emptyList(), 1.0),
-                        false);
-                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "stale DevStage1 ignored");
 
                 ctrl.onStage2Result(b.reelKey, staleVerdict, false);
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.verdicts.size()), "current reel verdict delivered");
@@ -1080,17 +1037,26 @@ public final class CoreTestRunner {
                     new CCChunk(2.0, "this lamp repairs your cells in under ten minutes a day"));
 
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"light therapy benefits\",\"mentioned_entities\":[\"Lumina\"]}";
+                    + "\"claim_query\":\"light therapy benefits\",\"transcript_summary\":\"\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
             Stage1TriageOutput out = c.classify(reel, cc, false, 5.0);
             assertTrue(out.shouldInvestigate, "model claim wins");
             assertEquals("health_pharma", out.domain, "domain");
             assertEquals("light therapy benefits", out.claimQuery, "query");
+            assertNull(out.transcriptSummary, "blank summary becomes null");
             assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "entities");
             assertEquals("maker", out.handle, "normalized handle");
 
+            // Legacy JSON without transcript_summary still parses cleanly.
+            assertNull(ContractJson.parseStage1(
+                    "{\"should_investigate\":true,\"trigger_reason\":\"claim_detected\",\"trigger_time_sec\":1.0,"
+                    + "\"handle\":\"maker\",\"display_name\":\"Maker\",\"is_ad\":false,\"in_post_brand\":null,"
+                    + "\"domain\":\"health_pharma\",\"claim_query\":\"light therapy\",\"mentioned_entities\":[],\"latency_ms\":1.0}"
+            ).transcriptSummary, "legacy JSON parses with null summary");
+
             // Copied transcript wording never leaves the phone.
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\","
+                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\",\"transcript_summary\":\"\","
                     + "\"mentioned_entities\":[\"your cells in under ten minutes\",\"Lumina\"]}";
             out = c.classify(reel, cc, false, 5.0);
             assertTrue(out.shouldInvestigate, "still a claim");
@@ -1122,6 +1088,56 @@ public final class CoreTestRunner {
             assertEquals("silent_no_model", c.classify(reel, political, false, 5.0).triggerReason, "silent");
             assertEquals("manual_tap", c.classify(reel, political, true, 5.0).triggerReason, "tap works");
             assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "model not called when unloaded");
+
+            // Dual summary (PRA-68): parsed, capped at 60 words, dropped if copying 5+ transcript words,
+            // serialized only when present, and entity prompt forbids generic titles like physician.
+            ready[0] = true;
+            String[] capturedPrompt = new String[]{""};
+            ModelStage1Classifier promptSpy = new ModelStage1Classifier(new LocalModel() {
+                @Override public String name() { return "spy"; }
+                @Override public boolean isReady() { return true; }
+                @Override public String generate(String system, String user, String pattern) {
+                    capturedPrompt[0] = system;
+                    assertFalse(pattern.contains(": "), "no spaces after colons for LiteRT-LM");
+                    assertFalse(pattern.contains(", "), "no spaces after commas for LiteRT-LM");
+                    return answer[0];
+                }
+            });
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\","
+                    + "\"transcript_summary\":\"Speaker promotes a daily home lamp for cellular wellness.\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput withSum = promptSpy.classify(reel, cc, false, 5.0);
+            assertEquals("Speaker promotes a daily home lamp for cellular wellness.", withSum.transcriptSummary, "summary preserved");
+            assertTrue(capturedPrompt[0].toLowerCase().contains("physician"), "prompt warns against generic titles like physician");
+            String jsonWithSum = ContractJson.serializeStage1(withSum);
+            Map<String, Object> mapWithSum = MiniJson.parseObject(jsonWithSum);
+            assertEquals(Integer.valueOf(12), Integer.valueOf(mapWithSum.size()), "12 keys when summary present");
+            assertEquals("Speaker promotes a daily home lamp for cellular wellness.",
+                    ContractJson.parseStage1(jsonWithSum).transcriptSummary, "round-trip summary");
+
+            // Verbatim 5-word copy in summary is dropped while preserving the claim.
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\","
+                    + "\"transcript_summary\":\"Claims this lamp repairs your cells in under ten minutes daily.\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput copiedSum = promptSpy.classify(reel, cc, false, 5.0);
+            assertTrue(copiedSum.shouldInvestigate, "claim kept when summary filtered");
+            assertNull(copiedSum.transcriptSummary, "copied summary dropped");
+            assertEquals(Integer.valueOf(11), Integer.valueOf(MiniJson.parseObject(ContractJson.serializeStage1(copiedSum)).size()),
+                    "11 keys when summary null");
+
+            // Summary is capped at 60 words.
+            StringBuilder eighty = new StringBuilder();
+            for (int w = 1; w <= 80; w++) {
+                eighty.append(w > 1 ? " " : "").append("word").append(w);
+            }
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
+                    + "\"claim_query\":\"light therapy benefits\","
+                    + "\"transcript_summary\":\"" + eighty + "\","
+                    + "\"mentioned_entities\":[\"Lumina\"]}";
+            Stage1TriageOutput cappedSum = promptSpy.classify(reel, cc, false, 5.0);
+            assertEquals(Integer.valueOf(60), Integer.valueOf(cappedSum.transcriptSummary.split("\\s+").length), "capped at 60 words");
         });
     }
 
@@ -1290,14 +1306,12 @@ public final class CoreTestRunner {
         final String baseUrl = rawBaseUrl.endsWith("/")
                 ? rawBaseUrl.substring(0, rawBaseUrl.length() - 1)
                 : rawBaseUrl;
-        final boolean[] devStage1Enabled = new boolean[]{false};
         runTest("wire GET /health", new Runnable() {
             @Override
             public void run() {
                 String body = httpRequest("GET", baseUrl + "/health", null);
                 Map<String, Object> obj = MiniJson.parseObject(body);
                 assertEquals(Boolean.TRUE, obj.get("ok"), "/health ok=true");
-                devStage1Enabled[0] = Boolean.TRUE.equals(obj.get("allow_dev_stage1"));
             }
         });
         runTest("wire POST /v1/investigate (labelled ad @drinkag1 stays silent)", new Runnable() {
@@ -1365,21 +1379,6 @@ public final class CoreTestRunner {
                 assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, v.takeaway, "exact disclaimer");
             }
         });
-        if (devStage1Enabled[0]) {
-            runTest("wire POST /v1/dev/triage", new Runnable() {
-                @Override
-                public void run() {
-                    ReelSnapshot snap = new ReelSnapshot("phrma", null, "PhRMA", false, "Medicare drug prices");
-                    List<CCChunk> chunks = Collections.singletonList(
-                            new CCChunk(0.8, "PhRMA warns that Congress legislation slows clinical trials"));
-                    String body = httpRequest("POST", baseUrl + "/v1/dev/triage",
-                            ContractJson.serializeDevCaptureInput(snap, chunks, false));
-                    Stage1TriageOutput t = ContractJson.parseStage1(body);
-                    assertTrue(t.shouldInvestigate, "dev triage investigates");
-                    assertEquals("phrma", t.handle, "handle echoed");
-                }
-            });
-        }
     }
 
     private static String httpRequest(String method, String urlStr, String jsonBody) {

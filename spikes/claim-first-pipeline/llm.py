@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import time
 import urllib.error
 import urllib.request
@@ -41,8 +40,6 @@ DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
     },
 }
 
-_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n?(.*?)\n?\s*```\s*$", re.DOTALL | re.IGNORECASE)
-
 
 def default_model_for(provider: LLMProvider, stage: Literal["stage1", "stage2"]) -> str:
     if provider == "openrouter":
@@ -60,73 +57,6 @@ def get_gemini_api_key() -> str:
 
 def get_groq_api_key() -> str:
     return os.environ.get("GROQ_API_KEY", "").strip()
-
-
-def gemini_endpoint(model: str) -> str:
-    return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-
-def build_gemini_stage1_payload(prompt: str, thinking_level: str = "MINIMAL") -> dict[str, Any]:
-    """Build Gemini 3.5+ Stage 1 payload (no deprecated temperature param)."""
-    return {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "maxOutputTokens": 512,
-            "thinkingConfig": {"thinkingLevel": thinking_level},
-        },
-    }
-
-
-def extract_gemini_text(payload: dict[str, Any]) -> str:
-    """Extract final response text, skipping internal thought summary parts."""
-    parts = payload["candidates"][0]["content"]["parts"]
-    text_parts = [
-        str(p.get("text", ""))
-        for p in parts
-        if isinstance(p, dict) and not p.get("thought", False) and "text" in p
-    ]
-    return "".join(text_parts).strip()
-
-
-def build_groq_payload(
-    model: str,
-    system_prompt: str,
-    user_prompt: str,
-    max_completion_tokens: int = 1024,
-    reasoning_effort: str = "low",
-) -> dict[str, Any]:
-    """Build Groq OpenAI-compatible JSON-mode payload.
-
-    Avoids `reasoning_format="raw"` because Groq rejects it with JSON mode.
-    Sets `reasoning_effort` (valid values: low/medium/high) for gpt-oss / qwen.
-    """
-    messages: list[dict[str, str]] = []
-    if system_prompt.strip():
-        messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": user_prompt})
-    payload: dict[str, Any] = {
-        "model": model,
-        "messages": messages,
-        "response_format": {"type": "json_object"},
-        "max_completion_tokens": max_completion_tokens,
-    }
-    low_model = model.lower()
-    if "gpt-oss" in low_model or "qwen" in low_model:
-        payload["reasoning_effort"] = reasoning_effort
-    return payload
-
-
-def parse_json_response(raw_text: str) -> dict[str, Any]:
-    """Parse JSON string, stripping optional markdown code fences."""
-    cleaned = raw_text.strip()
-    m = _FENCE_RE.match(cleaned)
-    if m:
-        cleaned = m.group(1).strip()
-    data = json.loads(cleaned)
-    if not isinstance(data, dict):
-        raise ValueError(f"Expected JSON object from LLM, got {type(data).__name__}.")
-    return data
 
 
 class QuotaError(RuntimeError):
@@ -324,53 +254,3 @@ def chat_with_tools(
         **({"usage": usage} if usage is not None else {}),
     )
     return raw["choices"][0]["message"]
-
-
-def call_llm_json(
-    provider: LLMProvider,
-    model: str | None,
-    system_prompt: str,
-    user_prompt: str,
-) -> dict[str, Any]:
-    """Call configured LLM provider and return parsed JSON object (Stage 1)."""
-    chosen_model = model or default_model_for(provider, "stage1")
-
-    if provider == "groq":
-        api_key = get_groq_api_key()
-        if not api_key:
-            raise RuntimeError("GROQ_API_KEY is not set; required for llm_provider='groq'.")
-        payload = build_groq_payload(
-            model=chosen_model,
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            max_completion_tokens=1024,
-            reasoning_effort="low",
-        )
-        raw = post_json_with_retry(
-            GROQ_CHAT_URL,
-            payload,
-            headers={"Authorization": f"Bearer {api_key}"},
-            timeout=25.0,
-            label=f"Groq stage1 ({chosen_model})",
-        )
-        content = raw["choices"][0]["message"]["content"]
-        return parse_json_response(str(content or ""))
-
-    if provider == "gemini":
-        api_key = get_gemini_api_key()
-        if not api_key:
-            raise RuntimeError(
-                "GEMINI_LIVE_API_KEY / GEMINI_API_KEY is not set; required for llm_provider='gemini'."
-            )
-        combined = f"{system_prompt}\n\n{user_prompt}".strip() if system_prompt.strip() else user_prompt
-        payload = build_gemini_stage1_payload(combined)
-        raw = post_json_with_retry(
-            gemini_endpoint(chosen_model),
-            payload,
-            headers={"x-goog-api-key": api_key},
-            timeout=25.0,
-            label=f"Gemini stage1 ({chosen_model})",
-        )
-        return parse_json_response(extract_gemini_text(raw))
-
-    raise ValueError(f"Unsupported LLM provider: {provider}")

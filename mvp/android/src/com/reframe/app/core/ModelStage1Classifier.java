@@ -24,8 +24,13 @@ public final class ModelStage1Classifier implements Stage1Classifier {
             + " disclosing a sponsor.\n"
             + "- should_investigate=false for comedy, skits, memes, sports play-by-play, music, personal"
             + " vlogs, and posts that already disclose a sponsor, partner or discount code.\n"
-            + "- claim_query: at most 10 words, an abstract topic summary (no copied sentences).\n"
-            + "- mentioned_entities: up to 4 proper nouns (people, companies, agencies, brands).";
+            + "- claim_query: at most 10 words, the specific claim to investigate (abstract, no copied sentences).\n"
+            + "- transcript_summary: up to 60 words summarizing the speaker's reasoning, stance, and context"
+            + " from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive"
+            + " words from the transcript; use \"\" if there is no speech).\n"
+            + "- mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products,"
+            + " agencies, or brands — never generic job titles or common nouns such as doctor, physician,"
+            + " coach, scientist, or company).";
 
     /**
      * "No" ends the answer at once, so most Reels cost only a few output tokens. No spaces after
@@ -35,6 +40,7 @@ public final class ModelStage1Classifier implements Stage1Classifier {
             "\\{\"should_investigate\":(false\\}|true,\"domain\":\"(health_pharma|politics_policy"
             + "|finance_crypto|product_promo|corporate_tech|sports_entertainment|general_claim)\""
             + ",\"claim_query\":\"[^\"\\\\\\n]{1,100}\""
+            + ",\"transcript_summary\":\"[^\"\\\\\\n]{0,600}\""
             + ",\"mentioned_entities\":\\[(\"[^\"\\\\\\n]{1,40}\"(,\"[^\"\\\\\\n]{1,40}\"){0,3})?\\]\\})";
 
     private static final Map<String, String> TOPIC_LABELS = Map.of(
@@ -49,6 +55,7 @@ public final class ModelStage1Classifier implements Stage1Classifier {
     private static final int MAX_CAPTION_CHARS = 400;
     private static final int MAX_SPEECH_CHARS = 1500;
     private static final int MAX_QUERY_WORDS = 15;
+    private static final int MAX_SUMMARY_WORDS = 60;
     private static final int MAX_ENTITY_WORDS = 4;
     private static final int LEAK_WORDS = 5;
 
@@ -111,12 +118,13 @@ public final class ModelStage1Classifier implements Stage1Classifier {
                 ? (String) rawDomain : "general_claim";
         String source = caption + " " + speech;
         List<String> entities = safeEntities(answer.get("mentioned_entities"), source);
+        String summary = safeTranscriptSummary(answer.get("transcript_summary"), source);
         return new Stage1TriageOutput(
                 true, "claim_detected", triggerTime,
                 Stage0Rules.normalizeHandle(snapshot.handle), snapshot.displayName,
                 false, null, domain,
                 safeQuery(answer.get("claim_query"), source, domain, entities),
-                entities, Stage0Rules.elapsedMs(t0));
+                entities, Stage0Rules.elapsedMs(t0), summary);
     }
 
     /** An unreadable answer counts as "no claim": stay silent rather than guess. */
@@ -139,6 +147,23 @@ public final class ModelStage1Classifier implements Stage1Classifier {
         return query.isEmpty() || copiesTranscript(query, source)
                 ? plainQuery(domain, entities)
                 : query;
+    }
+
+    private static String safeTranscriptSummary(Object raw, String source) {
+        if (!(raw instanceof String)) {
+            return null;
+        }
+        String trimmed = ((String) raw).trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String[] words = trimmed.split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Math.min(words.length, MAX_SUMMARY_WORDS); i++) {
+            sb.append(i > 0 ? " " : "").append(words[i]);
+        }
+        String summary = sb.toString();
+        return summary.isEmpty() || copiesTranscript(summary, source) ? null : summary;
     }
 
     /** A query built only from the topic and names, for when the model copied the transcript. */

@@ -47,12 +47,6 @@ public final class ReelDwellController {
                 String reelKey,
                 Stage1TriageOutput triage,
                 boolean isManualTap);
-
-        void onRequestDevStage1(
-                String reelKey,
-                ReelSnapshot snapshot,
-                List<CCChunk> ccChunks,
-                boolean manualTap);
     }
 
     private final Clock clock;
@@ -65,12 +59,10 @@ public final class ReelDwellController {
     /** Bumped whenever in-flight Stage 1 work becomes stale, so its result is dropped. */
     private volatile int stage1Generation = 0;
     private boolean stage1InFlight = false;
-    private boolean devRemoteStage1Enabled = false;
     private ReelSnapshot pendingSnapshot = null;
     private ReelSnapshot activeSnapshot = null;
     private long settledAtMs = 0L;
     private boolean investigated = false;
-    private boolean devStage1InFlight = false;
     private int lastCheckedChunkCount = 0;
     private final List<CCChunk> ccChunks = new ArrayList<CCChunk>();
 
@@ -106,10 +98,6 @@ public final class ReelDwellController {
         this.listener = listener;
         this.stage1Classifier = stage1Classifier;
         this.stage1Worker = stage1Worker;
-    }
-
-    public void setDevRemoteStage1Enabled(boolean enabled) {
-        this.devRemoteStage1Enabled = enabled;
     }
 
     public void onTreeObserved(ReelSnapshot snapshot) {
@@ -181,18 +169,17 @@ public final class ReelDwellController {
                 tSec + 1.0);
         if (stage0c != null) {
             investigated = true;
-            devStage1InFlight = false;
             invalidateStage1();
             cancelGateTimers();
             return;
         }
 
-        if (elapsedMs < HOLD_STAGE2_MS || devStage1InFlight) {
+        if (elapsedMs < HOLD_STAGE2_MS) {
             return;
         }
 
-        // Remote and model-backed classifiers are costly: check once here, then at the timed gates.
-        if (devRemoteStage1Enabled || stage1Worker != null) {
+        // Model-backed classifiers are costly: check once here, then at the timed gates.
+        if (stage1Worker != null) {
             if (lastCheckedChunkCount == 0) {
                 evaluateGate(Math.max(10.0, tSec + 1.0), false);
             }
@@ -208,34 +195,12 @@ public final class ReelDwellController {
         cancelGateTimers();
         invalidateStage1();
         investigated = true;
-        devStage1InFlight = false;
 
         final ReelSnapshot snap = activeSnapshot;
         listener.onManualTapLoading(snap.reelKey, snap);
 
         List<CCChunk> snapshotChunks = snapshotCcChunks();
-        if (devRemoteStage1Enabled && !snapshotChunks.isEmpty()) {
-            devStage1InFlight = true;
-            lastCheckedChunkCount = snapshotChunks.size();
-            listener.onRequestDevStage1(snap.reelKey, snap, snapshotChunks, true);
-            return;
-        }
-
         runStage1(snap, snapshotChunks, true, 30.0);
-    }
-
-    public void onDevStage1Result(String reelKey, Stage1TriageOutput triage, boolean isManualTap) {
-        if (activeSnapshot == null || reelKey == null || !activeSnapshot.reelKey.equals(reelKey)) {
-            return;
-        }
-        devStage1InFlight = false;
-        if (triage != null && triage.shouldInvestigate) {
-            investigated = true;
-            cancelGateTimers();
-            listener.onRequestStage2(reelKey, triage, isManualTap);
-        } else if (isManualTap) {
-            listener.onVerdictReady(reelKey, activeSnapshot, Stage2Verdict.emptyLevel0(true), true);
-        }
     }
 
     public void onStage2Result(String reelKey, Stage2Verdict verdict, boolean isManualTap) {
@@ -259,19 +224,13 @@ public final class ReelDwellController {
             return "state=settled handle=@" + activeSnapshot.handle
                     + " dwellMs=" + dwellMs
                     + " chunks=" + ccChunks.size()
-                    + " investigated=" + investigated
-                    + " devStage1=" + devRemoteStage1Enabled
-                    + " devInFlight=" + devStage1InFlight;
+                    + " investigated=" + investigated;
         }
         if (pendingSnapshot != null) {
             return "state=pending handle=@" + pendingSnapshot.handle
-                    + " dwellMs=0 chunks=0 investigated=false"
-                    + " devStage1=" + devRemoteStage1Enabled
-                    + " devInFlight=false";
+                    + " dwellMs=0 chunks=0 investigated=false";
         }
-        return "state=idle handle= dwellMs=0 chunks=0 investigated=false"
-                + " devStage1=" + devRemoteStage1Enabled
-                + " devInFlight=false";
+        return "state=idle handle= dwellMs=0 chunks=0 investigated=false";
     }
 
     private void handleReelSettled(ReelSnapshot snapshot) {
@@ -279,7 +238,6 @@ public final class ReelDwellController {
         activeSnapshot = snapshot;
         settledAtMs = clock.uptimeMillis();
         investigated = false;
-        devStage1InFlight = false;
         lastCheckedChunkCount = 0;
         ccChunks.clear();
 
@@ -303,9 +261,8 @@ public final class ReelDwellController {
                 primaryGateTimer = null;
                 double elapsedSec = Math.max(0L, clock.uptimeMillis() - settledAtMs) / 1000.0;
                 double windowSec = Math.max(5.0, elapsedSec + 0.5);
-                boolean skipUnchangedDev =
-                        (devRemoteStage1Enabled || stage1Worker != null) && lastCheckedChunkCount > 0;
-                evaluateGate(windowSec, skipUnchangedDev);
+                boolean skipUnchanged = stage1Worker != null && lastCheckedChunkCount > 0;
+                evaluateGate(windowSec, skipUnchanged);
             }
         });
 
@@ -333,7 +290,7 @@ public final class ReelDwellController {
     }
 
     private void evaluateGate(double ccWindowSec, boolean requireNewChunks) {
-        if (activeSnapshot == null || investigated || devStage1InFlight || stage1InFlight) {
+        if (activeSnapshot == null || investigated || stage1InFlight) {
             return;
         }
         if (requireNewChunks && ccChunks.size() <= lastCheckedChunkCount) {
@@ -341,11 +298,6 @@ public final class ReelDwellController {
         }
         lastCheckedChunkCount = ccChunks.size();
         List<CCChunk> snapshotChunks = snapshotCcChunks();
-        if (devRemoteStage1Enabled && !snapshotChunks.isEmpty()) {
-            devStage1InFlight = true;
-            listener.onRequestDevStage1(activeSnapshot.reelKey, activeSnapshot, snapshotChunks, false);
-            return;
-        }
         runStage1(activeSnapshot, snapshotChunks, false, ccWindowSec);
     }
 
@@ -425,7 +377,6 @@ public final class ReelDwellController {
         activeSnapshot = null;
         settledAtMs = 0L;
         investigated = false;
-        devStage1InFlight = false;
         lastCheckedChunkCount = 0;
         if (notifyIfHadReel && hadReel) {
             listener.onReelCleared();
