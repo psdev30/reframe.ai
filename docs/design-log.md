@@ -707,7 +707,7 @@ Fixes: robot checks that answer 203 or 402 (PubMed, USA Today) no longer count a
 
 **Known problems.** On Groq alone, one Reel can use most of a minute's free tokens, so quick back-to-back Reels fail or show only one half. The ties checker approved a sentence saying Function Health sells supplements; it sells lab tests.
 
-### D61. Keep the old Stage 1 wording (PRA-71)
+### D61. Keep the old Stage 1 wording (PRA-71; reversed by D63)
 
 We expected Stage 1 to miss misleading claims dropped into vlogs, and wrote new wording for it. Measured on Gemma with [`bench_stage1.py`](../spikes/claim-first-pipeline/bench_stage1.py), the old wording already caught 7 of 7 with 0 of 9 false alarms, the same as the new. On 57 older cases the old wording caught 31 of 32 and the new 30 of 32, both with 3 of 25 false alarms. **Decision:** no change. The test stays so the next wording idea can be measured first.
 
@@ -717,7 +717,22 @@ The review page said "Reframe proposes", but those labels were drafted while the
 
 **Limits.** These are Reframe's opinions, not correct answers. If the model used for this run is also a benchmark candidate, its answers must not become the answer key, or it would be marked against itself. A clip gives Stage 1 up to 1,500 characters of speech at once; in the app it may hear less before deciding. Lookups need paid OpenRouter use: one clip already exceeded Groq's free per-minute limit.
 
-### D63. Use libraries instead of hand-written web code (PRA-77)
+### D63. Stage 1 also flags facts said in passing or as a joke (PRA-78)
+
+D61 kept the old wording because it passed made-up examples. Real clips were messier. Reading the start of all 55 dev clips it skipped found several with checkable facts, such as one tagged #comedy insisting the megalodon is still alive. The owner pointed out the gap: someone can say something wrong without seeming to "make a claim".
+
+**Decision:** flag a clip if **either** is true: the creator makes a claim, takes a stance or recommends something (as before), **or** anyone states something as fact that would mislead viewers if it were untrue. Stage 1 still does not judge whether it is true. The skip rule changed from "comedy" and "personal vlogs" to obvious jokes and everyday life with nothing to check.
+
+| Check (Gemma, [`bench_stage1.py`](../spikes/claim-first-pipeline/bench_stage1.py)) | Old | New |
+|---|---|---|
+| Dev clips drafted as having a claim, flagged | 78 of 85 | 81 of 85 |
+| Dev clips drafted as "Skip", flagged | 16 of 64 | 28 of 64 |
+| Made-up misleading cases | 7 of 7, 0 of 9 false alarms | 7 of 7, 1 of 9 false alarms |
+| Older cases | 31 of 32, 3 of 25 false alarms | 31 of 32, 3 of 25 false alarms |
+
+**Cost.** About 16% more lookups on dev clips (94 to 109). Some of the 12 extra "Skip" clips have a real fact in them; others are satire, opinions or sports talk. An extra lookup costs time and allowance, but only shows something if the lookup finds a sourced note, so a miss was judged worse. **Limits:** the drafted labels are unconfirmed, and the wording was written after reading these same dev clips, so the gain on new clips is probably smaller. Disclosed posts are not counted here.
+
+### D64. Use libraries instead of hand-written web code (PRA-77)
 
 Model calls, searches and page fetches were written by hand on Python's `urllib`. That dates from the first spike, and no reason for keeping it was ever recorded. It came up while comparing Datadog and New Relic, whose automatic AI tracing works with the OpenAI SDK but not with raw requests. The owner's rule: if a tool already does the job, use it.
 
@@ -739,4 +754,4 @@ Model calls, searches and page fetches were written by hand on Python's `urllib`
 
 **Cost of the choice:** five new packages to install and keep updated, and Python 3.10 or newer. Behind a web proxy, the proxy picks the address, so that protection is weaker there.
 
-**Tested:** 199 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.
+**Tested:** 200 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.

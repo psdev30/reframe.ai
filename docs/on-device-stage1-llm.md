@@ -59,6 +59,8 @@ Why keep Stage 0 deterministic:
 
 ## 3. Compact On-Device Prompt & Strict JSON Schema
 
+> The wording below is the original design. The current prompt is in `ModelStage1Classifier.java`; see D63 in the design log.
+
 Small 0.5B–2B models perform best with a short system instruction, 2 contrasting rules, and constrained JSON output (target `max_output_tokens = 96`, `temperature = 0`):
 
 ```text

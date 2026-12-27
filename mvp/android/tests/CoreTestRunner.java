@@ -1147,6 +1147,9 @@ public final class CoreTestRunner {
             Stage1TriageOutput withSum = promptSpy.classify(reel, cc, false, 5.0);
             assertEquals("Speaker promotes a daily home lamp for cellular wellness.", withSum.transcriptSummary, "summary preserved");
             assertTrue(capturedPrompt[0].toLowerCase().contains("physician"), "prompt warns against generic titles like physician");
+            // PRA-78: a false fact told as a joke or in passing must reach the lookup too.
+            assertTrue(capturedPrompt[0].contains("takes a stance"), "prompt still asks for claims and stances");
+            assertTrue(capturedPrompt[0].contains("would mislead viewers if it were untrue"), "prompt asks for checkable facts");
             String jsonWithSum = ContractJson.serializeStage1(withSum);
             Map<String, Object> mapWithSum = MiniJson.parseObject(jsonWithSum);
             assertEquals(Integer.valueOf(12), Integer.valueOf(mapWithSum.size()), "12 keys when summary present");

@@ -85,6 +85,14 @@ class ModelClientTests(unittest.TestCase):
             self.assertEqual(len(self.sent), 1)
             self.sleep.assert_not_called()
 
+    def test_the_time_limit_can_change_while_running(self):
+        # grade_clips.py --patient raises it after earlier calls may have made the client.
+        self.chat(OK)
+        self.assertEqual(self.sent[0].extensions["timeout"]["read"], 12.0)
+        with patch.object(llm, "CHAT_TIMEOUT_SEC", 90.0):
+            self.chat(OK)
+        self.assertEqual(self.sent[0].extensions["timeout"]["read"], 90.0)
+
     def test_an_evaluation_waits_out_a_rate_limit(self):
         busy = httpx2.Response(429, headers={"Retry-After": "30"}, json={})
         usage = []

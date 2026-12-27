@@ -12,7 +12,7 @@ Read this first. Where older historical sections below disagree with it, this is
 
 **Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
 
-**Libraries instead of hand-written web code (Dec 27, PRA-77).** The server now needs `python3 -m pip install -r mvp/server/requirements.txt` once, with Python 3.10 or newer. Both launchers stop with that command if a package is missing. Still to do: run it on the owner's Mac, and with Gemini. See D63 in [`design-log.md`](design-log.md).
+**Libraries instead of hand-written web code (Dec 27, PRA-77).** The server now needs `python3 -m pip install -r mvp/server/requirements.txt` once, with Python 3.10 or newer. Both launchers stop with that command if a package is missing. Still to do: run it on the owner's Mac, and with Gemini. See D64 in [`design-log.md`](design-log.md).
 
 **Clean-slate refactor complete (offline).** On branch `pra-56/verifier-fetch-url`, the repo now runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 

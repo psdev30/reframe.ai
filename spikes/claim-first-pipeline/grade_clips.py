@@ -20,9 +20,9 @@ from typing import Any, Callable
 
 import httpx2
 
+import combined
 import llm
 import option_c
-from combined import run_stage2_combined
 from schemas import Stage1TriageOutput
 
 HERE = Path(__file__).resolve().parent
@@ -95,11 +95,17 @@ def main() -> None:
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--only", nargs="+", help="Clip IDs")
     parser.add_argument("--max-dollars", type=float, help="Required with OpenRouter. Stop once this run has spent it")
+    parser.add_argument("--patient", action="store_true", help="For slow free models: wait instead of giving up "
+                        "when a viewer would have moved on. The answers then say nothing about speed")
     option_c.add_role_arguments(parser, default_provider="gemini")
     args = parser.parse_args()
     paid = args.live and "openrouter" in (args.research_provider, args.verifier_provider)
     if paid and args.max_dollars is None:
         parser.error("OpenRouter costs money: set --max-dollars to the approved amount.")
+
+    if args.patient:
+        llm.CHAT_TIMEOUT_SEC = 120.0
+        combined.SOFT_DEADLINE_SEC = combined.HARD_DEADLINE_SEC = 900.0
 
     rows = [row for path in args.stage1 for row in json.loads(path.read_text(encoding="utf-8"))]
     rows = [r for r in rows if not args.only or r["id"] in args.only]
@@ -107,7 +113,8 @@ def main() -> None:
     options = {k: getattr(args, k) for k in ("research_provider", "research_model", "verifier_provider", "verifier_model")}
 
     def look_up(triage: Stage1TriageOutput) -> Any:
-        return run_stage2_combined(triage, claim_options=options, allow_backup=False, use_cache=False, **options)
+        return combined.run_stage2_combined(triage, claim_options=options, allow_backup=False, use_cache=False,
+                                            wait_for_quota=args.patient, **options)
 
     def save() -> None:
         args.output.parent.mkdir(exist_ok=True)

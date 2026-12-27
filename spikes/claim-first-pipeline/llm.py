@@ -22,6 +22,7 @@ import httpx2
 import openai
 
 LLMProvider = Literal["groq", "gemini", "openrouter"]
+CHAT_TIMEOUT_SEC = 12.0  # Someone is watching. grade_clips.py --patient raises it.
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 PROVIDERS: tuple[LLMProvider, ...] = ("gemini", "groq", "openrouter")
 
@@ -34,7 +35,6 @@ BASE_URLS: dict[LLMProvider, str] = {
     "groq": "https://api.groq.com/openai/v1/",
     "openrouter": OPENROUTER_BASE + "/",
 }
-CHAT_TIMEOUT_SEC = 12.0
 
 DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
     "groq": {
@@ -109,7 +109,6 @@ def _client(provider: LLMProvider, key: str) -> openai.OpenAI:
     return openai.OpenAI(
         api_key=key,
         base_url=BASE_URLS[provider],
-        timeout=CHAT_TIMEOUT_SEC,
         max_retries=0,  # _complete decides, because a live lookup must not wait.
         default_headers={
             "User-Agent": USER_AGENT,
@@ -154,7 +153,7 @@ def _complete(
         if usage is not None:
             usage.append({})
         try:
-            reply = client.chat.completions.create(**request)
+            reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
         except openai.APIStatusError as exc:
             status, body = exc.status_code, exc.response.text
             if usage is not None:
