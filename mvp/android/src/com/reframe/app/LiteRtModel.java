@@ -24,8 +24,8 @@ import java.util.Collections;
  * Call {@link #load}, {@link #generate} and {@link #close} from one worker thread.
  */
 public final class LiteRtModel implements LocalModel, AutoCloseable {
-    private static final int MAX_TOKENS = 1024;
-    private static final int MAX_ANSWER_TOKENS = 128;
+    private static final int MAX_TOKENS = 1536;
+    private static final int MAX_ANSWER_TOKENS = 256;
 
     private volatile Engine engine;
     private volatile String backendName = "none";

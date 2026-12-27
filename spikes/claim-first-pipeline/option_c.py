@@ -47,7 +47,7 @@ STAGE2_CACHE_MAX_ENTRIES = 256
 CREATOR_CACHE_MAX_ENTRIES = 200
 _CACHE_LOCK = threading.Lock()
 _VERDICT_CACHE: OrderedDict[tuple[Any, ...], tuple[float, dict[str, Any]]] = OrderedDict()
-_CREATOR_CACHE: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
+_CREATOR_CACHE: OrderedDict[str, dict[str, Any]] = OrderedDict()
 
 
 def clear_stage2_cache() -> None:
@@ -55,6 +55,19 @@ def clear_stage2_cache() -> None:
     with _CACHE_LOCK:
         _VERDICT_CACHE.clear()
         _CREATOR_CACHE.clear()
+
+
+def _is_cacheable_rejection(verification: verifier.VerificationResult) -> bool:
+    """Cache only genuine rejections backed by loaded, dead, or policy-blocked sources."""
+    if verification.status != "rejected" or not verification.fetches:
+        return False
+    for fetch in verification.fetches:
+        if fetch.get("ok"):
+            continue
+        if fetch.get("http_status") in verifier.DEAD_LINK_STATUSES or fetch.get("source") == "blocked":
+            continue
+        return False
+    return True
 
 
 def _verdict_cache_key(
@@ -101,6 +114,25 @@ def _store_cached_verdict(key: tuple[Any, ...], result: dict[str, Any]) -> None:
             _VERDICT_CACHE.popitem(last=False)
 
 
+def _prune_creator_entry(entry: dict[str, Any], now: float) -> dict[str, Any]:
+    live_ties = [
+        t for t in (entry.get("ties") or [])
+        if now - float(t.get("stored_at", -1.0)) <= STAGE2_CACHE_TTL_SECONDS
+    ]
+    referenced_urls = {
+        url
+        for tie in live_ties
+        for url in (tie.get("verified_urls") or [])
+        if isinstance(url, str)
+    }
+    live_pages = {
+        url: item
+        for url, item in (entry.get("pages") or {}).items()
+        if url in referenced_urls and now - float(item[0]) <= STAGE2_CACHE_TTL_SECONDS
+    }
+    return {"ties": live_ties, "pages": live_pages}
+
+
 def _get_cached_creator(handle: str) -> dict[str, Any] | None:
     key = normalize_handle(handle).lower()
     now = time.monotonic()
@@ -108,15 +140,22 @@ def _get_cached_creator(handle: str) -> dict[str, Any] | None:
         entry = _CREATOR_CACHE.get(key)
         if entry is None:
             return None
-        stored_at, payload = entry
-        if now - stored_at > STAGE2_CACHE_TTL_SECONDS:
+        pruned = _prune_creator_entry(entry, now)
+        if not pruned["ties"] and not pruned["pages"]:
             _CREATOR_CACHE.pop(key, None)
             return None
+        _CREATOR_CACHE[key] = pruned
         _CREATOR_CACHE.move_to_end(key)
-        return copy.deepcopy(payload)
+        return {
+            "ties": [
+                {k: copy.deepcopy(v) for k, v in tie.items() if k != "stored_at"}
+                for tie in pruned["ties"]
+            ],
+            "pages": {url: text for url, (_, text) in pruned["pages"].items()},
+        }
 
 
-def _store_cached_creator(handle: str, result: dict[str, Any], pages: dict[str, str]) -> None:
+def _store_cached_creator(handle: str, result: dict[str, Any], fresh_pages: dict[str, str]) -> None:
     key = normalize_handle(handle).lower()
     now = time.monotonic()
     tie = {
@@ -124,24 +163,34 @@ def _store_cached_creator(handle: str, result: dict[str, Any], pages: dict[str, 
         "takeaway": result.get("takeaway"),
         "tie_category": result.get("tie_category"),
         "verified_urls": list(result.get("verified_urls") or []),
+        "stored_at": now,
     }
-    verified_pages = {
-        url: text
-        for url, text in (pages or {}).items()
+    verified_fresh_pages = {
+        url: (now, text)
+        for url, text in (fresh_pages or {}).items()
         if isinstance(url, str) and isinstance(text, str) and url in tie["verified_urls"]
     }
     with _CACHE_LOCK:
         existing = _CREATOR_CACHE.get(key)
-        if existing and now - existing[0] <= STAGE2_CACHE_TTL_SECONDS:
-            ties = list(existing[1].get("ties") or [])
-            merged_pages = dict(existing[1].get("pages") or {})
-        else:
-            ties = []
-            merged_pages = {}
-        ties = [t for t in ties if t.get("badge") != tie["badge"]]
+        pruned = _prune_creator_entry(existing, now) if existing else {"ties": [], "pages": {}}
+        ties = [t for t in pruned["ties"] if t.get("badge") != tie["badge"]]
         ties.append(tie)
-        merged_pages.update(verified_pages)
-        _CREATOR_CACHE[key] = (now, {"ties": ties[-8:], "pages": merged_pages})
+        ties = ties[-8:]
+        referenced_urls = {
+            url
+            for t in ties
+            for url in (t.get("verified_urls") or [])
+            if isinstance(url, str)
+        }
+        pages = {
+            url: item
+            for url, item in pruned["pages"].items()
+            if url in referenced_urls
+        }
+        for url, item in verified_fresh_pages.items():
+            if url in referenced_urls:
+                pages[url] = item
+        _CREATOR_CACHE[key] = {"ties": ties, "pages": pages}
         _CREATOR_CACHE.move_to_end(key)
         while len(_CREATOR_CACHE) > CREATOR_CACHE_MAX_ENTRIES:
             _CREATOR_CACHE.popitem(last=False)
@@ -546,7 +595,7 @@ def run_option_c(
         }
         if use_cache and cache_key is not None:
             _store_cached_verdict(cache_key, shown_out)
-            _store_cached_creator(triage.handle, shown_out, merged_pages)
+            _store_cached_creator(triage.handle, shown_out, pages)
         return shown_out
 
     outcome = "verify_error" if verification.status in {"error", "invalid"} else "rejected"
@@ -562,7 +611,7 @@ def run_option_c(
         model_provider=model_provider,
         verifier_provider=used_verifier,
     )
-    if use_cache and cache_key is not None and outcome == "rejected":
+    if use_cache and cache_key is not None and _is_cacheable_rejection(verification):
         _store_cached_verdict(cache_key, rejected_out)
     return rejected_out
 
