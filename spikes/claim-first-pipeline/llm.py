@@ -21,6 +21,8 @@ from typing import Any, Literal
 import httpx2
 import openai
 
+import monitoring
+
 LLMProvider = Literal["groq", "gemini", "openrouter"]
 CHAT_TIMEOUT_SEC = 12.0  # Someone is watching. grade_clips.py --patient raises it.
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
@@ -153,7 +155,9 @@ def _complete(
         if usage is not None:
             usage.append({})
         try:
-            reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
+            with monitoring.step("llm", "model call", model_name=request["model"], model_provider=provider) as step:
+                reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
+                step.tokens(getattr(reply, "usage", None))
         except openai.APIStatusError as exc:
             status, body = exc.status_code, exc.response.text
             if usage is not None:
