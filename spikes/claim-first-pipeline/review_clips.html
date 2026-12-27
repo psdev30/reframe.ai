@@ -123,6 +123,14 @@ function persist(){
  try{localStorage.setItem(key,JSON.stringify(decisions))}
  catch{el('status').textContent='Browser storage unavailable. Export now to keep your work.'}
 }
+function savePlace(){try{localStorage.setItem(key+'-place',rows[i].id)}catch{}}
+function resumeIndex(){
+ // Reopen the last viewed clip. A choice alone leaves a clip pending, so the first pending clip is only a fallback.
+ let place=null;
+ try{place=localStorage.getItem(key+'-place')}catch{}
+ const j=rows.findIndex(r=>r.id===place);
+ return j>=0?j:Math.max(0,rows.findIndex(pending));
+}
 function pending(r){return !decisions[r.id]||decisions[r.id].decision==='pending'}
 function goNext(matches=pending){
  for(let n=1;n<=rows.length;n++){
@@ -192,9 +200,10 @@ el('localFile').onchange=e=>{
 function draw(){
  const r=rows[i], c=r.clip,g=r.ground_truth,d=decisions[r.id];
  const approved=rows.filter(x=>decisions[x.id]?.decision==='approve').length;
- const todo=rows.filter(pending).length;
+ const todo=rows.filter(pending).length, chosen=rows.filter(x=>decisions[x.id]?.decision==='pending').length;
  el('progress').max=rows.length;el('progress').value=approved;
- el('count').textContent=approved+' of '+rows.length+' approved · '+(rows.length-approved-todo)+' flagged · '+todo+' pending';
+ el('count').textContent=approved+' of '+rows.length+' approved · '+(rows.length-approved-todo)+' flagged · '+todo+' pending ('+chosen+' with a saved choice)';
+ savePlace();
  el('jump').replaceChildren(...rows.map((x,j)=>new Option((j+1)+' · '+x.split+' · @'+x.clip.platform_handle+' · '+(decisions[x.id]?.decision||'pending'),j)));
  el('jump').value=i;el('back').disabled=!i;el('next').disabled=i===rows.length-1;
  el('batch').textContent=(r.added?'New proposal':'Original set')+' · '+c.platform+' · '+c.upload_date+' · '+Math.round(c.duration_s)+' s';
@@ -250,7 +259,7 @@ function draw(){
   el('excerpts').append(link,passage)
  }
  if(!d)return;
- el('note').value=d.note;el('state').textContent=d.decision;
+ el('note').value=d.note;el('state').textContent=d.decision==='pending'?'Choice saved. Approve or flag to finish this clip.':d.decision;
 }
 try{el('blind').checked=localStorage.getItem(key+'-blind')==='yes'}catch{}
 el('blind').onchange=()=>{
@@ -313,5 +322,5 @@ document.addEventListener('keydown',e=>{
  else if(k==='n'){e.preventDefault();el('pending').click()}
  else if(k==='t'&&!el('toggleMedia').disabled){e.preventDefault();el('toggleMedia').click()}
 });
-i=Math.max(0,rows.findIndex(pending));draw();
+i=resumeIndex();draw();
 </script></html>

@@ -120,6 +120,12 @@ class ReviewTests(unittest.TestCase):
         self.assertLess(html.index('id="choiceProposal"'), html.index('id="choices"'))
         self.assertNotIn('For a spouse', html)
 
+    def test_reopening_resumes_at_the_last_viewed_clip(self):
+        page = (Path(__file__).parents[1] / "review_clips.html").read_text()
+        self.assertIn("localStorage.setItem(key+'-place',rows[i].id)", page)
+        self.assertIn("i=resumeIndex();draw();", page)
+        self.assertNotIn("i=Math.max(0,rows.findIndex(pending));draw();", page)
+
     def test_keyboard_shortcuts_are_accessible_and_collapsed(self):
         html = review.render(self.records)
         self.assertIn('<details id="shortcuts"><summary>Keyboard shortcuts</summary>', html)
