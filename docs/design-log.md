@@ -489,6 +489,7 @@ The repo records these choices but not the full reason behind them.
 New entries go at the top: date, what changed, why, what it cost, source.
 
 ### 2026-12-27
+- The review page can now show what Reframe really says about each clip, kept apart from the drafted labels (D62, `PRA-76`). $0.
 - Added Claim Context: every looked-up claim is now checked against sources alongside creator ties, on by default (D59, D60, `PRA-70`, `PRA-72`). This reverses the "never check claims" part of D1. Tried new Stage 1 wording and dropped it (D61, `PRA-71`). $0.
 - Fixed 3 review findings on PR #20 (`overnight/pra-58-68-polish`): raised `LiteRtModel.java` token budgets (`MAX_ANSWER_TOKENS` 128→256, `MAX_TOKENS` 1024→1536) so `PRA-68` 60-word summaries do not truncate into `silent_bad_answer`; updated `option_c.py` to cache rejections only when sources actually loaded/404'd/410'd/were policy-blocked (never `unverified_source` or transient timeouts/5xx) and to track 7-day TTL per tie and per page in `_CREATOR_CACHE` using fresh `pages` instead of renewing old evidence on `merged_pages`. Cost: $0.
 
@@ -709,3 +710,9 @@ Fixes: robot checks that answer 203 or 402 (PubMed, USA Today) no longer count a
 ### D61. Keep the old Stage 1 wording (PRA-71)
 
 We expected Stage 1 to miss misleading claims dropped into vlogs, and wrote new wording for it. Measured on Gemma with [`bench_stage1.py`](../spikes/claim-first-pipeline/bench_stage1.py), the old wording already caught 7 of 7 with 0 of 9 false alarms, the same as the new. On 57 older cases the old wording caught 31 of 32 and the new 30 of 32, both with 3 of 25 false alarms. **Decision:** no change. The test stays so the next wording idea can be measured first.
+
+### D62. Show Reframe's real answers in the clip review (PRA-76)
+
+The review page said "Reframe proposes", but those labels were drafted while the dataset was built. They came from no Reframe run and cover creator ties only. The owner asked to see what Reframe itself says, claim check included. [`grade_clips.py`](../spikes/claim-first-pipeline/grade_clips.py) runs the app's real Stage 1 (Gemma, then the app's own Java) and the server's real lookups, and `review_clips.py --reframe` shows the result with its own right, wrong or not sure buttons. A failed lookup is never saved as silence. Finished reviews stay valid because a clip's version does not include Reframe's answer.
+
+**Limits.** These are Reframe's opinions, not correct answers. If the model used for this run is also a benchmark candidate, its answers must not become the answer key, or it would be marked against itself. A clip gives Stage 1 up to 1,500 characters of speech at once; in the app it may hear less before deciding. Lookups need paid OpenRouter use: one clip already exceeded Groq's free per-minute limit.

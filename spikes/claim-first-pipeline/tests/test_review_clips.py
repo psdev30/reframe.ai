@@ -31,6 +31,16 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.reviewed(self.records, {})
 
+    def test_reframes_real_answer_is_shown_without_undoing_a_review(self):
+        clip = self.records[0].id
+        run = {clip: {"outcome": "claim", "stage1": {"claim_query": "Juice cures"}, "verdict": {
+            "level": 0, "badge": None, "takeaway": "", "receipts": [],
+            "claim_context": {"badge": "No proof it cures", "takeaway": "No trials.", "receipts": []}}}}
+        html = review.render(self.records, reframe=run)
+        self.assertIn("No proof it cures", html)
+        self.assertIn(self.decisions[clip]["version"], html)  # Same version, so the saved review still counts.
+        self.assertNotIn("No proof it cures", review.render(self.records))
+
     def test_changes_invalidate_prior_approval(self):
         self.records[0].ground_truth.rationale += " New evidence."
         with self.assertRaises(ValueError):
@@ -115,7 +125,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_proposal_visible_before_video_and_at_choice(self):
         html = review.render([])
-        self.assertTrue('Reframe’s proposed label' in html)
+        self.assertIn('Drafted label', html)
+        self.assertNotIn('Reframe proposes', html)  # Those labels never came from running Reframe.
         self.assertLess(html.index('id="action"'), html.index('id="player"'))
         self.assertLess(html.index('id="choiceProposal"'), html.index('id="choices"'))
         self.assertNotIn('For a spouse', html)

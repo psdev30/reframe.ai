@@ -70,6 +70,10 @@ Open `.cache/v2_review.html` in a browser and press play on the selected post. [
 
 Export after each session. For validation add `--decisions /path/to/decisions.json` to the same review command with **both** data options. The smaller review commands are for development only. Scripts are versioned. Raw subtitle caches, the generated HTML and decisions are private. Keep the original generated page and export together in case live sources change. Regenerating the page after a correction requires new approval for each changed record. The expanded runner reads these same records and checks the full decisions export.
 
+### Show what Reframe says
+
+The page's drafted labels never came from Reframe. To add its real answers, run Stage 1 with `bench_stage1.py --output`, then `grade_clips.py` (see its header), then add `--reframe .cache/reframe_run.json` to the review command. Earlier reviews stay valid. **Export Reframe grades** saves your right or wrong marks separately.
+
 ### Fictional relationship checks
 
 Run `python3 paired_eval.py --relationships` for an offline check of ten fictional inputs. Each creator has two claims and the same evidence for both. The [cases](datasets/relationship_cases.json) include a spouse who runs the recommended business, unrelated claims and a rumor. Keep these separate from the real clips and review the proposed outcomes before using them. The paid mode requires separate approval. The real clip grader excludes fictional runs.
