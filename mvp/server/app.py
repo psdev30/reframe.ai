@@ -9,6 +9,8 @@ Privacy boundary:
   `raw_cc`, `transcript`, `caption_line_1`) with HTTP 400.
 - Performs zero watch-history persistence and logs only method, path, status,
   and latency (never handles, display names, or queries).
+- With DD_API_KEY set, sends Datadog step timings, outcomes and token counts, but
+  nothing about what was looked up (see `monitoring.py`).
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ if str(_PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(_PIPELINE_DIR))
 
 import llm  # noqa: E402
+import monitoring  # noqa: E402
 from llm import LLMProvider  # noqa: E402
 from combined import run_stage2_combined  # noqa: E402
 from option_c import add_claim_role_arguments, add_role_arguments, parse_role_args, run_stage2_verdict  # noqa: E402
@@ -121,6 +124,12 @@ def _format_validation_error(exc: ValidationError) -> str:
     return "; ".join(parts) or "schema validation failed"
 
 
+def _lookup_outcome(verdict: Stage2Verdict) -> str:
+    if verdict.level > 0 or verdict.claim_context is not None:
+        return "shown"
+    return "failed" if any(e.startswith("stage2_error:") for e in verdict.validation_errors) else "nothing"
+
+
 def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verdict:
     if not triage.should_investigate:
         return make_empty_verdict(manual_tap=False, identity_resolved=False)
@@ -134,17 +143,22 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options())
-        verdict = lookup(
-            triage,
-            llm_provider=config.llm_provider,
-            use_cache=not config.no_cache,
-            wait_for_quota=False,  # Someone is watching the Reel right now.
-            research_provider=config.research_provider,
-            research_model=config.research_model,
-            verifier_provider=config.verifier_provider,
-            verifier_model=config.verifier_model,
-            allow_backup=config.allow_backup,
-        )
+        with monitoring.step("workflow", "lookup") as step:
+            verdict = lookup(
+                triage,
+                llm_provider=config.llm_provider,
+                use_cache=not config.no_cache,
+                wait_for_quota=False,  # Someone is watching the Reel right now.
+                research_provider=config.research_provider,
+                research_model=config.research_model,
+                verifier_provider=config.verifier_provider,
+                verifier_model=config.verifier_model,
+                allow_backup=config.allow_backup,
+            )
+            step.note(
+                outcome=_lookup_outcome(verdict),
+                hit_deadline="yes" if any(e.endswith("_error:TimeoutError") for e in verdict.validation_errors) else "no",
+            )
         if verdict.validation_errors:  # The kind of error only, never what was looked up.
             print("lookup failed: " + ", ".join(verdict.validation_errors), flush=True)
         return verdict
@@ -366,12 +380,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
+    monitored = args.mode == "live" and monitoring.start()
     server = create_server(**vars(args))
     bind_host, bind_port = server.server_address[:2]
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
         f"(mode={args.mode}, research={args.research_provider or args.llm_provider}, "
-        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup}, claim_context={args.claim_context})",
+        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup}, claim_context={args.claim_context}, datadog={monitored})",
         flush=True,
     )
     try:

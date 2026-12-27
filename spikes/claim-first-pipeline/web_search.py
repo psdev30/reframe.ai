@@ -7,6 +7,8 @@ from urllib.parse import urlparse
 
 from exa_py import Exa
 
+import monitoring
+
 RESULTS_PER_SEARCH = 5
 MAX_CHARS_PER_PAGE = 1200
 SEARCH_TIMEOUT_SEC = 8.0
@@ -42,6 +44,7 @@ def is_banned_domain(url: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS)
 
 
+@monitoring.traced("tool", "web search")
 def search(query: str) -> list[dict[str, str]]:
     """Return `{title, url, text}` for the best pages, leaving out gossip and social sites."""
     api_key = os.environ.get("EXA_API_KEY", "").strip()

@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from safehttpx import SecureTransport, is_public_ip
 
 import llm
+import monitoring
 import research
 
 MAX_FETCHES = 2
@@ -504,6 +505,11 @@ def _read_page(url: str, timeout: float) -> tuple[httpx2.Response, str]:
             return response, bytes(body[:MAX_RESPONSE_BYTES]).decode(response.encoding or "utf-8", errors="replace")
 
 
+@monitoring.traced(
+    "tool", "read page",
+    page_from=lambda page: page["source"],
+    page_read=lambda page: "yes" if page["ok"] else "no",
+)
 def fetch_url(
     url: str,
     *,
@@ -789,6 +795,7 @@ def _run_verify_once(
     )
 
 
+@monitoring.traced("agent", "verify", outcome=lambda result: result.status)
 def verify_finding(
     *,
     creator_name: str,

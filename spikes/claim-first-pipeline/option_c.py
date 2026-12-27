@@ -24,6 +24,7 @@ from urllib.parse import urlsplit
 
 import llm
 from model_catalog import CATALOG
+import monitoring
 import registries
 import research
 import verifier
@@ -262,6 +263,11 @@ def _compact_registry_result(source: str, result: dict[str, Any]) -> dict[str, A
     return {"source": source, "status": "hit", "data": data}
 
 
+@monitoring.traced(
+    "tool", "registry",
+    registry=lambda result: result["source"],
+    registry_status=lambda result: result["status"],
+)
 def dispatch_registry_tool(
     triage: Stage1TriageOutput,
     args: dict[str, Any],
@@ -418,6 +424,7 @@ def _empty_result(
     return out
 
 
+@monitoring.traced("workflow", "creator ties", outcome=lambda result: result["outcome"])
 def run_option_c(
     triage: Stage1TriageOutput,
     *,
