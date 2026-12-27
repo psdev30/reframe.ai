@@ -57,12 +57,16 @@ def explanation(item, notes):
     return "Check whether the proposed relationship below matters to this claim."
 
 
-def render(records, added=(), *, evidence=None, heldout_evidence=None):
+def render(records, added=(), *, evidence=None, heldout_evidence=None, reframe=None):
     notes = json.loads((HERE / "datasets/review_relevance.json").read_text())
     data = entries(records)
     for item in data:
         item["why"] = explanation(item, notes)
         item["added"] = item["id"] in added
+        answer = (reframe or {}).get(item["id"])  # Added after the version, so earlier reviews still count.
+        if answer:
+            digest = hashlib.sha256(json.dumps(answer, sort_keys=True).encode()).hexdigest()
+            item["reframe"] = dict(answer, version=digest)
         clip = item["clip"]
         item["player_url"] = player_url(clip["platform"], clip["post_url"])
         triage = item["stage1_input"]
@@ -139,6 +143,7 @@ def main():
     parser.add_argument("--public-dir", type=Path, help="Include pinned public v2 proposals")
     parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts with each proposal")
     parser.add_argument("--heldout-evidence", type=Path, help="Include the separate held-out excerpts")
+    parser.add_argument("--reframe", type=Path, help="Show Reframe's real answers, saved by grade_clips.py")
     args = parser.parse_args()
     if args.heldout_evidence and not args.evidence:
         parser.error("--heldout-evidence requires --evidence")
@@ -167,7 +172,8 @@ def main():
             final_pages = json.loads(args.heldout_evidence.read_text())
             print("Held-out fingerprint", snapshot_id(heldout, heldout_manifest(), final_pages, split="heldout"))
         path.write_text(render(dev + heldout, {r.id for r in dev + heldout} - original,
-                               evidence=evidence, heldout_evidence=final_pages))
+                               evidence=evidence, heldout_evidence=final_pages,
+                               reframe=json.loads(args.reframe.read_text()) if args.reframe else None))
         print(path.resolve())
 
 

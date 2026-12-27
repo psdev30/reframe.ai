@@ -47,12 +47,12 @@ main.text-mode{display:block}
 @media(min-width:761px) and (min-height:760px){main:not(.text-mode) aside:not(:has(details[open])){position:sticky;top:12px}}
 @media(max-width:760px){body{padding:12px}header,nav{gap:6px}h1{font-size:19px;margin:6px 0}nav select{order:-1;width:100%}nav button,header button,header label{padding:6px 8px;font-size:14px}main{display:block;margin-top:10px}aside{max-width:390px;margin:0 auto 12px}section{padding:15px}#player>*{height:clamp(380px,57svh,610px)}#player.instagram>*{height:clamp(490px,75svh,650px)}.text-mode aside{max-width:none}progress{margin:7px 0}}
 </style>
-<header><h1>Reframe / Clip review</h1><div class="row"><label>Import<input id="file" type="file" accept=".json" hidden></label><button id="guidance">Export guidance</button><button id="save">Export decisions</button></div></header>
+<header><h1>Reframe / Clip review</h1><div class="row"><label>Import<input id="file" type="file" accept=".json" hidden></label><button id="guidance">Export guidance</button><button id="save">Export decisions</button><button id="saveGrades">Export Reframe grades</button></div></header>
 <small id="count"></small><progress id="progress"></progress>
 <nav><button id="back" aria-keyshortcuts="ArrowLeft">← Previous</button><select aria-label="Jump to clip" id="jump"></select><button id="next" aria-keyshortcuts="ArrowRight">Next →</button><button id="pending" aria-keyshortcuts="n">Next pending</button><button id="flagged">Next flagged</button></nav>
 <div role="status" id="status"></div>
 <div id="proposal" class="row">
-<div aria-live="polite">Reframe’s proposed label<strong id="action"></strong></div>
+<div aria-live="polite">Drafted label (not from Reframe)<strong id="action"></strong></div>
 <label id="blindOption"><input type="checkbox" id="blind"> Hide suggestions until I choose</label>
 </div>
 <main>
@@ -73,6 +73,8 @@ main.text-mode{display:block}
 </aside>
 <div>
 <section><small id="batch"></small><h2 id="creator"></h2>
+<div id="reframe"><h2>What Reframe says</h2><p><strong id="rfOutcome"></strong></p><div id="rfNotes"></div>
+<div class="row" id="rfGrade"></div></div>
 <div id="answer" hidden>
 <p id="claim"></p><p id="tie"></p><p><strong>Why this label? </strong><span id="why"></span></p>
 <p id="reason"></p><small id="category"></small><div id="sources"></div>
@@ -104,7 +106,40 @@ main.text-mode{display:block}
 const rows=/*DATA*/;
 const el=id=>document.getElementById(id), key=rows.some(r=>r.added)?'reframe-pra58-v2':'reframe-pra58-v1';
 const labels={skip:'Skip',silent:'Investigate and stay silent',show:'Show badge',unsure:'Unsure'};
-let i=0, decisions=Object.create(null);
+const outcomes={both:'Shows a claim note and a creator tie',claim:'Shows a claim note',tie:'Shows a creator tie',nothing:'Looked it up and shows nothing',skipped:'Skips it: no claim found, or already disclosed'};
+const verdicts={right:'Reframe is right',wrong:'Reframe is wrong',unsure:'Not sure'};
+let i=0, decisions=Object.create(null), grades=Object.create(null);
+function restoreGrades(obj){
+ let added=0;
+ for(const r of rows){
+  const g=obj?.grades?.[r.id];
+  if(r.reframe&&g?.version===r.reframe.version&&Object.hasOwn(verdicts,g.grade)){grades[r.id]={version:g.version,grade:g.grade};added++}
+ }
+ return added;
+}
+function drawReframe(r,hidden){
+ const a=r.reframe;
+ el('reframe').hidden=hidden;
+ el('rfOutcome').textContent=a?outcomes[a.outcome]:'Reframe has not been run on this clip yet.';
+ el('rfNotes').replaceChildren();el('rfGrade').replaceChildren();
+ if(!a||hidden)return;
+ const p=text=>{const n=document.createElement('p');n.textContent=text;el('rfNotes').append(n)};
+ if(a.stage1?.claim_query)p('Claim it looked up · '+a.stage1.claim_query);
+ const v=a.verdict;
+ for(const [name,n] of [['Claim',v?.claim_context],['Tie',v?.level>0?v:null]]){
+  if(!n)continue;
+  p(name+' · '+n.badge+' — '+n.takeaway);
+  for(const s of n.receipts){
+   if(!s.url.startsWith('https://'))continue;
+   const link=document.createElement('a');link.href=s.url;link.target='_blank';link.rel='noreferrer';link.textContent=s.title+' ↗';
+   el('rfNotes').append(link,document.createElement('br'))
+  }
+ }
+ for(const [k,label] of Object.entries(verdicts)){
+  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',grades[r.id]?.grade===k);
+  b.onclick=()=>{grades[r.id]={version:a.version,grade:k};persist();draw()};el('rfGrade').append(b)
+ }
+}
 function restore(raw){
  const obj=JSON.parse(raw);
  if(!obj || typeof obj!=='object'||Array.isArray(obj))throw Error();
@@ -118,9 +153,9 @@ function restore(raw){
  }
  return added;
 }
-try{restore(localStorage.getItem(key)||'{}')}catch{el('status').textContent='Storage unavailable. Export your decisions regularly.'}
+try{restore(localStorage.getItem(key)||'{}');restoreGrades(JSON.parse(localStorage.getItem(key+'-reframe')||'{}'))}catch{el('status').textContent='Storage unavailable. Export your decisions regularly.'}
 function persist(){
- try{localStorage.setItem(key,JSON.stringify(decisions))}
+ try{localStorage.setItem(key,JSON.stringify(decisions));localStorage.setItem(key+'-reframe',JSON.stringify({grades}))}
  catch{el('status').textContent='Browser storage unavailable. Export now to keep your work.'}
 }
 function pending(r){return !decisions[r.id]||decisions[r.id].decision==='pending'}
@@ -224,11 +259,12 @@ function draw(){
   :'Held-out clip. Your explanation stays in the decisions file only.';
  const hidden=el('blind').checked&&!d;
  const proposal=labels[g.expected_stage1?g.expected_action:'skip'];
+ drawReframe(r,hidden);
  el('answer').hidden=hidden;
  el('action').textContent=hidden?'Hidden until you choose':proposal;
- el('choiceProposal').textContent=hidden?'Uncheck “Hide suggestions” at the top to see the label.':'Reframe proposes “'+proposal+'”';
+ el('choiceProposal').textContent=hidden?'Uncheck “Hide suggestions” at the top to see the label.':'Drafted label: “'+proposal+'”';
  el('approve').textContent=hidden?'Approve label':'Approve “'+proposal+'”';
- el('comparison').textContent=d?'You chose “'+labels[d.initial]+'”. Do you agree with Reframe’s proposed label “'+proposal+'”?':'';
+ el('comparison').textContent=d?'You chose “'+labels[d.initial]+'”. Do you agree with the drafted label “'+proposal+'”?':'';
  if(hidden)return;
  el('claim').textContent=r.stage1_input.claim_query?'Claim · '+r.stage1_input.claim_query:'';
  el('tie').textContent=g.relevant_tie_summary?'Proposed connection · '+g.relevant_tie_summary:'';
@@ -273,6 +309,7 @@ function download(name,data){
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 el('save').onclick=()=>download('decisions.json',decisions);
+el('saveGrades').onclick=()=>download('reframe-grades.json',{grades});
 el('guidance').onclick=()=>{
  const notes=[];
  for(const r of rows){
@@ -288,6 +325,7 @@ el('guidance').onclick=()=>{
 el('file').onchange=async e=>{
  try{
   const raw=await e.target.files[0].text();
+  if(JSON.parse(raw)?.grades){el('status').textContent='Imported '+restoreGrades(JSON.parse(raw))+' Reframe grades.';persist();draw();return}
   if(Object.keys(decisions).length&&!confirm('Replace matching local decisions with imported decisions?'))return;
   const count=restore(raw);el('status').textContent='Imported '+count+' matching decisions. Changed or unknown clips were skipped.';persist();draw()
  }catch{el('status').textContent='Could not read decisions.'}
