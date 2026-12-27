@@ -58,6 +58,14 @@ TieCategory = Literal[
     "none",
 ]
 
+ContextCategory = Literal[
+    "factual_error",
+    "missing_important_context",
+    "outdated_information",
+    "unverified_or_disputed",
+    "none",
+]
+
 
 class Stage1TriageOutput(BaseModel):
     """Minimal off-device payload emitted by Stage 1 on-device triage.
@@ -104,6 +112,15 @@ class Receipt(BaseModel):
     detail: str
 
 
+class ClaimContext(BaseModel):
+    """Sourced context on the claim itself, whoever made it."""
+
+    badge: str
+    takeaway: str
+    context_category: ContextCategory = "none"
+    receipts: list[Receipt] = Field(default_factory=list)
+
+
 class Stage2Verdict(BaseModel):
     """Final UI-ready verdict adhering to docs/wording-rules.md."""
 
@@ -116,3 +133,4 @@ class Stage2Verdict(BaseModel):
     identity_resolved: bool = False
     timing_ms: dict[str, float] = Field(default_factory=dict)
     validation_errors: list[str] = Field(default_factory=list)
+    claim_context: ClaimContext | None = None

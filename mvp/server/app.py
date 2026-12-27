@@ -20,6 +20,7 @@ import json
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
@@ -34,7 +35,8 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 import llm  # noqa: E402
 from llm import LLMProvider  # noqa: E402
-from option_c import add_role_arguments, parse_role_args, run_stage2_verdict  # noqa: E402
+from combined import run_stage2_combined  # noqa: E402
+from option_c import add_claim_role_arguments, add_role_arguments, parse_role_args, run_stage2_verdict  # noqa: E402
 from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 try:
@@ -63,6 +65,20 @@ class ServerConfig:
     verifier_provider: LLMProvider | None = None
     verifier_model: str | None = None
     allow_backup: bool = True
+    # Off until the apps can show it. Until then it only costs a second lookup and delays badges.
+    claim_context: bool = False
+    claim_research_provider: LLMProvider | None = None
+    claim_research_model: str | None = None
+    claim_verifier_provider: LLMProvider | None = None
+    claim_verifier_model: str | None = None
+
+    def claim_options(self) -> dict[str, Any]:
+        return {
+            "research_provider": self.claim_research_provider or self.research_provider or self.llm_provider,
+            "research_model": self.claim_research_model,
+            "verifier_provider": self.claim_verifier_provider or self.verifier_provider or self.llm_provider,
+            "verifier_model": self.claim_verifier_model,
+        }
 
 
 class _ReframeHTTPServer(ThreadingHTTPServer):
@@ -116,7 +132,10 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
             return lookup_mock_verdict(triage)
         if config.mode == "offline":
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
-        return run_stage2_verdict(
+        lookup = run_stage2_verdict
+        if config.claim_context:
+            lookup = partial(run_stage2_combined, claim_options=config.claim_options())
+        return lookup(
             triage,
             llm_provider=config.llm_provider,
             use_cache=not config.no_cache,
@@ -139,7 +158,10 @@ def _check_services(config: ServerConfig) -> dict[str, str]:
     """Whether each model service we have a key for can be reached from this network."""
     if config.mode != "live":
         return {}
-    selected = (config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider)
+    selected = [config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider]
+    if config.claim_context:
+        options = config.claim_options()
+        selected += [options["research_provider"], options["verifier_provider"]]
     candidates = dict.fromkeys(p for role in selected for p in llm.provider_order(role, config.allow_backup))
     providers = [p for p in candidates if llm.has_key(p)]
     with ThreadPoolExecutor() as pool:
@@ -279,6 +301,7 @@ def create_server(
     verifier_provider: LLMProvider | None = None,
     verifier_model: str | None = None,
     allow_backup: bool = True,
+    **claim_settings: Any,
 ) -> ThreadingHTTPServer:
     """Create a configured ThreadingHTTPServer ready to serve or test."""
     config = ServerConfig(
@@ -291,8 +314,16 @@ def create_server(
         verifier_provider=verifier_provider,
         verifier_model=verifier_model,
         allow_backup=allow_backup,
+        **claim_settings,
     )
     return _ReframeHTTPServer((host, port), _BridgeHandler, config)
+
+
+def env_flag(parser: argparse.ArgumentParser, name: str, default: str) -> bool:
+    value = os.getenv(name, default).strip().lower()
+    if value not in {"true", "false", "1", "0", "yes", "no", "on", "off"}:
+        parser.error(f"Set {name} to true or false")
+    return value in {"true", "1", "yes", "on"}
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -319,14 +350,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Disable registry disk cache",
     )
     add_role_arguments(parser)
+    add_claim_role_arguments(parser)
+    parser.add_argument("--claim-context", action="store_true",
+                        default=env_flag(parser, "REFRAME_CLAIM_CONTEXT", "false"),
+                        help="Also check the claim itself. The apps cannot show this yet (default: off)")
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
     args = parse_role_args(parser, argv)
     if args.allow_backup:
-        value = os.getenv("REFRAME_ALLOW_BACKUP", "true").strip().lower()
-        if value not in {"true", "false", "1", "0", "yes", "no", "on", "off"}:
-            parser.error("Set REFRAME_ALLOW_BACKUP to true or false")
-        args.allow_backup = value in {"true", "1", "yes", "on"}
+        args.allow_backup = env_flag(parser, "REFRAME_ALLOW_BACKUP", "true")
     return args
 
 
@@ -337,7 +369,7 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
         f"(mode={args.mode}, research={args.research_provider or args.llm_provider}, "
-        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup})",
+        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup}, claim_context={args.claim_context})",
         flush=True,
     )
     try:

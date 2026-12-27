@@ -1,0 +1,260 @@
+"""Offline tests for Claim Context: its researcher, its verifier rules and the parallel merge."""
+
+from __future__ import annotations
+
+import json
+import sys
+import threading
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import claim_context  # noqa: E402
+import combined  # noqa: E402
+import llm  # noqa: E402
+import verifier  # noqa: E402
+from schemas import ClaimContext, Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
+from verifier import VerificationResult  # noqa: E402
+
+URL = "https://health.example.gov/celery"
+PAGE = {"title": "Celery juice", "url": URL, "text": "No trials show celery juice treats thyroid disease."}
+
+
+def _triage(**overrides: Any) -> Stage1TriageOutput:
+    values: dict[str, Any] = {
+        "should_investigate": True, "trigger_reason": "claim_detected", "trigger_time_sec": 2.0,
+        "handle": "examplevoice", "display_name": "Example Voice", "domain": "health_pharma",
+        "claim_query": "Celery juice cures thyroid disease",
+        "transcript_summary": "Says drinking celery juice replaced thyroid medication.",
+    }
+    return Stage1TriageOutput(**{**values, **overrides})
+
+
+def _draft(**overrides: Any) -> dict[str, Any]:
+    return {
+        "decision": "write_note", "badge": "No thyroid trials",
+        "takeaway": "No clinical trials show celery juice treats thyroid disease.",
+        "context_category": "factual_error", "receipts": [{"title": "Celery", "url": URL}], **overrides,
+    }
+
+
+def _call(name: str, **arguments: Any) -> dict[str, Any]:
+    return {"tool_calls": [{"id": name, "function": {"name": name, "arguments": json.dumps(arguments)}}]}
+
+
+class _Script:
+    """Plays back model replies and keeps what the model was shown."""
+
+    def __init__(self, *replies: dict[str, Any]) -> None:
+        self.replies = list(replies)
+        self.tools: list[str] = []
+        self.shown = ""
+
+    def __call__(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+        self.tools = [t["function"]["name"] for t in tools]
+        self.shown = json.dumps(messages, ensure_ascii=False)
+        return self.replies.pop(0)
+
+
+def _approve(*_: Any, **__: Any) -> VerificationResult:
+    return VerificationResult(supported=True, status="approved", reason="ok", verified_urls=[URL])
+
+
+def _run(*replies: dict[str, Any], verify_fn: Any = _approve, triage: Any = None) -> dict[str, Any]:
+    return claim_context.run_claim_context(
+        triage or _triage(), ask=_Script(*replies), search=lambda q: [PAGE], verify_fn=verify_fn)
+
+
+class ResearcherTests(unittest.TestCase):
+    def test_a_verified_note_is_shown_with_its_source(self) -> None:
+        result = _run(_call("web_search", query="celery"), _call("submit_claim_context", **_draft()))
+        self.assertEqual(result["outcome"], "shown")
+        note = result["claim_context"]
+        self.assertEqual((note.badge, note.context_category), ("No thyroid trials", "factual_error"))
+        self.assertEqual([(r.url, r.title) for r in note.receipts], [(URL, "Celery juice")])
+
+    def test_both_silent_decisions_skip_the_verifier(self) -> None:
+        for decision in ("no_note_needed", "not_enough_evidence"):
+            with self.subTest(decision):
+                result = _run(_call("web_search", query="q"),
+                              _call("submit_claim_context", **_draft(decision=decision)),
+                              verify_fn=lambda **kw: self.fail("verifier called"))
+                self.assertEqual(result["outcome"], decision)
+                self.assertIsNone(result["claim_context"])
+
+    def test_incomplete_or_invented_drafts_stay_silent(self) -> None:
+        for change in ({"badge": None}, {"takeaway": " "}, {"receipts": []}, {"receipts": "x"},
+                       {"receipts": [{"url": "https://never-searched.example/"}]},
+                       {"receipts": [{"url": "http://health.example.gov/celery"}]}):
+            with self.subTest(change):
+                submit = _call("submit_claim_context", **_draft(**change))
+                result = _run(_call("web_search", query="q"), submit, submit,
+                              verify_fn=lambda **kw: self.fail("verifier called"))
+                self.assertEqual(result["outcome"], "incomplete_draft")
+
+    def test_a_long_badge_is_sent_back_once(self) -> None:
+        result = _run(_call("web_search", query="q"),
+                      _call("submit_claim_context", **_draft(badge="There are no trials on this at all")),
+                      _call("submit_claim_context", **_draft()))
+        self.assertEqual(result["claim_context"].badge, "No thyroid trials")
+
+    def test_a_note_needs_a_search_first(self) -> None:
+        result = _run(_call("submit_claim_context", **_draft()), _call("web_search", query="q"),
+                      _call("submit_claim_context", **_draft()))
+        self.assertEqual(result["outcome"], "shown")
+
+    def test_an_opinion_can_be_passed_over_without_a_search(self) -> None:
+        self.assertEqual(_run(_call("submit_claim_context", decision="no_note_needed"))["outcome"], "no_note_needed")
+
+    def test_searches_are_limited_and_registries_are_not_offered(self) -> None:
+        searched: list[str] = []
+        script = _Script(*[_call("web_search", query=f"q{i}") for i in range(5)],
+                         _call("submit_claim_context", decision="not_enough_evidence"))
+        claim_context.run_claim_context(_triage(), ask=script, search=lambda q: searched.append(q) or [PAGE])
+        self.assertEqual(len(searched), claim_context.MAX_SEARCHES)
+        self.assertEqual(script.tools, ["web_search", "submit_claim_context"])
+
+    def test_the_researcher_sees_the_claim_and_the_summary(self) -> None:
+        script = _Script(_call("submit_claim_context", decision="no_note_needed"))
+        claim_context.run_claim_context(_triage(), ask=script, search=lambda q: [])
+        self.assertIn("Celery juice cures thyroid disease", script.shown)
+        self.assertIn("replaced thyroid medication", script.shown)
+
+    def test_no_claim_means_no_calls(self) -> None:
+        for triage in (_triage(should_investigate=False),
+                       _triage(trigger_reason="manual_tap", domain="none", transcript_summary=None)):
+            result = claim_context.run_claim_context(
+                triage, ask=lambda *a: self.fail("model called"), search=lambda q: self.fail("searched"))
+            self.assertEqual(result["outcome"], "skipped")
+
+    def test_the_backup_reuses_searches(self) -> None:
+        searched: list[str] = []
+        replies = {"gemini": [_call("web_search", query="Q"), llm.QuotaError("out")],
+                   "groq": [_call("web_search", query="q"), _call("submit_claim_context", **_draft())]}
+
+        def chat(provider: str, *_: Any, **__: Any) -> dict[str, Any]:
+            reply = replies[provider].pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        with patch.object(llm, "chat_with_tools", chat), patch.object(llm, "has_key", lambda p: True):
+            result = claim_context.run_claim_context(
+                _triage(), allow_backup=True, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
+        self.assertEqual((result["outcome"], result["model_provider"], len(searched)), ("shown", "groq", 1))
+
+
+class ClaimVerifierTests(unittest.TestCase):
+    def verify(self, script: _Script, fetched: dict[str, Any]) -> VerificationResult:
+        return claim_context.verify_claim(
+            _triage(), badge="No thyroid trials", takeaway="No trials show it works.", cited_urls=[URL],
+            ask=script, fetcher=lambda url: {"url": url, **fetched})
+
+    def test_it_sees_the_claim_but_no_researcher_quotes(self) -> None:
+        script = _Script(_call("fetch_url", url=URL),
+                         _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
+        result = self.verify(script, {"ok": True, "text": "No trials.", "source": "live_fetch"})
+        self.assertEqual(result.status, "approved")
+        self.assertIn("Celery juice cures thyroid disease", script.shown)
+        self.assertIn("replaced thyroid medication", script.shown)
+        self.assertNotIn("quote", script.shown.split('"role": "user"')[1].split("tool_calls")[0])
+
+    def test_a_dead_link_cannot_be_approved(self) -> None:
+        for status in (404, 410):
+            script = _Script(_call("fetch_url", url=URL),
+                             _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
+            result = self.verify(script, {"ok": False, "http_status": status, "source": "live_fetch"})
+            self.assertFalse(result.supported)
+
+    def test_the_ties_verifier_still_never_sees_the_claim(self) -> None:
+        script = _Script(_call("fetch_url", url=URL),
+                         _call("submit_verification", supported=False, reason="no", verified_urls=[]))
+        verifier.verify_finding(creator_name="A", handle="a", badge="B", takeaway="T", cited_urls=[URL],
+                                ask=script, fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
+        self.assertNotIn("claim_query", script.shown)
+        self.assertIn("Do not judge whether the tie matters", script.shown)
+
+
+NOTE = ClaimContext(badge="No thyroid trials", takeaway="No trials.", context_category="factual_error",
+                    receipts=[Receipt(title="t", source_type="web", url=URL, date="2026", detail="d")])
+TIE = {"outcome": "shown", "shown": True, "level": 3, "badge": "Celery Co founder", "takeaway": "Founded it.",
+       "tie_category": "ownership_equity", "verified_urls": [URL], "timing_ms": {"research_ms": 5.0}}
+NO_TIE = {"outcome": "silent", "shown": False}
+
+
+def _note(outcome: str = "shown") -> dict[str, Any]:
+    return {"outcome": outcome, "claim_context": NOTE if outcome == "shown" else None}
+
+
+class MergeTests(unittest.TestCase):
+    def merge(self, tie: Any, note: Any, soft: float = 0.3, hard: float = 0.6, **triage: Any) -> Stage2Verdict:
+        def play(value: Any) -> Any:
+            def run(*_: Any, **__: Any) -> Any:
+                result = value() if callable(value) else value
+                if isinstance(result, Exception):
+                    raise result
+                return result
+            return run
+        with patch("option_c.run_option_c", play(tie)), patch("claim_context.run_claim_context", play(note)), \
+                patch.object(combined, "SOFT_DEADLINE_SEC", soft), patch.object(combined, "HARD_DEADLINE_SEC", hard):
+            return combined.run_stage2_combined(_triage(**triage))
+
+    def test_the_four_outcomes(self) -> None:
+        for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),
+                                           (NO_TIE, _note(), 0, True), (NO_TIE, _note("no_note_needed"), 0, False)):
+            with self.subTest(level=level, has_note=has_note):
+                verdict = self.merge(tie, note)
+                self.assertEqual((verdict.level, verdict.claim_context is not None), (level, has_note))
+                self.assertEqual(verdict.validation_errors, [])
+                self.assertTrue({"tie_ms", "claim_context_ms", "total_ms"} <= set(verdict.timing_ms))
+
+    def test_a_failure_never_hides_the_other_finding(self) -> None:
+        verdict = self.merge(TIE, llm.QuotaError("secret"))
+        self.assertEqual((verdict.level, verdict.validation_errors), (3, ["claim_context_error:QuotaError"]))
+        verdict = self.merge(RuntimeError("secret"), _note())
+        self.assertIsNotNone(verdict.claim_context)
+        self.assertEqual(verdict.validation_errors, ["tie_error:RuntimeError"])
+
+    def test_a_failure_without_a_finding_reads_as_a_failed_lookup(self) -> None:
+        # Apps released before Claim Context only know the stage2_error prefix.
+        for tie, note, marker in ((RuntimeError("x"), _note("no_note_needed"), "tie_error:RuntimeError"),
+                                  (NO_TIE, _note("verify_error"), "claim_context_error:verify_error"),
+                                  ({"outcome": "verify_error", "shown": False}, _note("no_note_needed"),
+                                   "tie_error:verify_error")):
+            with self.subTest(marker):
+                errors = self.merge(tie, note).validation_errors
+                self.assertIn(marker, errors)
+                self.assertTrue(any(e.startswith("stage2_error:") for e in errors))
+
+    def test_a_finding_waits_only_until_the_first_deadline(self) -> None:
+        release = threading.Event()
+        self.addCleanup(release.set)
+        start = time.perf_counter()
+        verdict = self.merge(TIE, lambda: release.wait(5) and _note(), soft=0.2, hard=3)
+        self.assertLess(time.perf_counter() - start, 1.5)
+        self.assertEqual((verdict.level, verdict.validation_errors), (3, ["claim_context_error:TimeoutError"]))
+
+    def test_with_no_finding_yet_it_keeps_waiting(self) -> None:
+        verdict = self.merge(lambda: time.sleep(0.4) or TIE, _note("no_note_needed"), soft=0.1, hard=3)
+        self.assertEqual((verdict.level, verdict.validation_errors), (3, []))
+
+    def test_the_last_deadline_ends_the_wait(self) -> None:
+        release = threading.Event()
+        self.addCleanup(release.set)
+        slow = lambda: release.wait(5) and NO_TIE  # noqa: E731
+        errors = self.merge(slow, slow, soft=0.1, hard=0.2).validation_errors
+        self.assertIn("tie_error:TimeoutError", errors)
+        self.assertIn("claim_context_error:TimeoutError", errors)
+
+    def test_a_tap_without_a_claim_only_looks_for_ties(self) -> None:
+        verdict = self.merge(NO_TIE, lambda: self.fail("claim track ran"),
+                             trigger_reason="manual_tap", domain="none", transcript_summary=None)
+        self.assertEqual(verdict.validation_errors, [])
+        self.assertIn("does not mean no ties exist", verdict.takeaway)
+
+
+if __name__ == "__main__":
+    unittest.main()

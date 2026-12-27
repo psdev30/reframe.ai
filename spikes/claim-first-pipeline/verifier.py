@@ -771,10 +771,11 @@ def _run_verify_once(
     user_payload: dict[str, Any],
     start: float,
     provider_used: str,
+    system_prompt: str = _SYSTEM_PROMPT,
 ) -> tuple[VerificationResult, bool]:
     """Run one verifier loop. Returns (result, is_provider_error)."""
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": _SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
     ]
 
@@ -919,8 +920,14 @@ def verify_finding(
     allow_backup: bool = False,
     ask: research.Ask | None = None,
     fetcher: Callable[[str], dict[str, Any]] | None = None,
+    system_prompt: str = _SYSTEM_PROMPT,
+    extra_fields: dict[str, Any] | None = None,
 ) -> VerificationResult:
-    """Run an independent accuracy-only verification loop with fetch_url and optional backup failover."""
+    """Run an independent accuracy-only verification loop with fetch_url and optional backup failover.
+
+    Claim Context passes its own system_prompt, and the claim in extra_fields. Ties pass neither:
+    their verifier must not know what the claim was.
+    """
     start = time.perf_counter()
     clean_urls = [str(u).strip() for u in cited_urls if isinstance(u, str) and str(u).strip()]
     if not clean_urls:
@@ -955,6 +962,7 @@ def verify_finding(
         "badge": badge,
         "takeaway": takeaway,
         "cited_urls": clean_urls,
+        **(extra_fields or {}),
     }
 
     if ask is not None:
@@ -963,6 +971,7 @@ def verify_finding(
             ask_fn=ask,
             fetch_fn=make_cached_fetch(limit),
             user_payload=user_payload,
+            system_prompt=system_prompt,
             start=start,
             provider_used=provider,
         )
@@ -988,6 +997,7 @@ def verify_finding(
             ask_fn=ask_fn,
             fetch_fn=make_cached_fetch(limit),
             user_payload=user_payload,
+            system_prompt=system_prompt,
             start=start,
             provider_used=current,
         )
