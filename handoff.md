@@ -1,10 +1,48 @@
-# Reframe handoff · December 24, 2026
+# Reframe handoff · December 27, 2026
 
-Continue on **`pra-56/verifier-fetch-url`** (commit `7caa6f7`, branched from `origin/codex/continue-handoff` @ `558db7b`). `main` is untouched. Leave `extension/` untouched.
+Continue on **`design/claim-context`** (branched from `main` @ `136f1df`). `main` is untouched. Leave `extension/` untouched.
 
-Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), and [`docs/design-log.md`](docs/design-log.md) before changing code.
+Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), [`docs/design-log.md`](docs/design-log.md), and [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md) before changing code.
 
-## Latest handoff (2026-12-24 · `pra-56/verifier-fetch-url` @ `7caa6f7`)
+## Latest handoff (2026-12-27 · `design/claim-context` — Simultaneous Claim Context Design)
+
+### What is on this branch (docs & mockup only — zero product code modified)
+
+- **Design spec:** [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md)
+- **Standalone offline interactive mockup:** [`docs/superpowers/specs/2026-12-27-claim-context-mockup.html`](docs/superpowers/specs/2026-12-27-claim-context-mockup.html) (open directly in any browser; light/dark mode, all 3 native states, `Context first` vs. `Tie first` toggle, zero manual fact-check button, and collapsible **Figma Update Specs** drawer with exact Subthread #5 + Claim Context hex/dp values so the owner can mirror into Figma anytime — Figma was not connected in the cloud session).
+
+### Why this started & decisions already locked by the owner
+
+- **Rejected manual *"Check this claim"* button inside the card.** Earlier work explored an opt-in button; the owner moved this into its own thread because passive viewers will not tap a tie pill, read it, and then tap again to run a fact-check — and a tie-only trigger misses misinformation from creators with no corporate ties.
+- **Native simultaneous pipeline (Approach 1):** Run creator-tie investigation (`option_c.py` + `verifier.py`) and a new Claim Context track **automatically in parallel** via `ThreadPoolExecutor`, then merge both verified results in **plain deterministic code** (no third "synthesizer" LLM, avoiding added latency and invented motives). Surfaces Ties, Claim Context, or both.
+- **Borrowed from X Community Notes** (`twitter/communitynotes`, `xai-org/community-writer` Apache 2.0, `arXiv:2609.40067v1`):
+  - Neutral *"Added context"* framing (no `FALSE` / `MISINFORMATION` stamps).
+  - **"Changes the takeaway" materiality bar** (*"accuracy is necessary, not sufficient"*), preventing pedantic nitpicks like *"48% vs. 50%"*.
+  - Explicit 3-way writer decision (`write_note` / `no_note_needed` / `not_enough_evidence`) and independent live-URL verifier (`fetch_url`, Exa fallback only on bot-block/5xx/timeout/PDF, never `404`/`410`).
+  - **Skipped for v1:** Crowd bridging votes (too slow for live 5–10s Reels; no user base yet), multi-sample voting (`num_samples = 5`), and screenshot checks (`takeScreenshot()` Play Store risk).
+- **UI & wording:** `"Context"` / `"Claim context"` labels for now (easy to rename later); leaning toward showing **Claim Context first** when both exist (modular builders so order is a 2-line swap); no inert `Helpful? Yes / No` rating buttons until a backend store/cache exists.
+- **Cost posture:** Keep exploration at `$0` (ask before spending), but design cleanly for production quality — the owner is fine paying for APIs once moving toward real users.
+
+### Independent Builder Check status
+
+- Completed one reviewer pass on the spec. **3 engineering items are already settled in the spec (§6):**
+  - Q1: Manual taps on disclosed ads or no-claim Reels stay Ties-only in v1 (keeps Stage 0/1 untouched).
+  - Q3: On a manual tap with no verified finding, *any* attempted track error (including Verifier `status == "error"`) shows *"The lookup did not finish…"* per `W7`.
+  - Q5: Pass `handle`/`display_name` to Claim Context strictly for satire/parody detection (`@theonion`) and first-person resolution (*"our study"*), with an explicit anti-bias prompt rule.
+- **Open items awaiting owner sign-off (also boxed at the top of the spec):**
+  1. Spec approval (including checking the 11 *(agent call)* decisions in §6).
+  2. Phase 1 eval data & spend: start with a 15–20 case synthetic set *(recommended)* vs. wait for real Reel transcripts; keep calibration strictly `$0` free-tier paced *(default per `AGENTS.md`)* vs. approve a tiny paid OpenRouter/Exa cap (e.g., `<= $2`).
+  3. Sequencing with open **PR #20 (`PRA-68`)**: keep Phase 1 server-only (adding matching optional `transcript_summary` to `schemas.py` if needed) and wait for PR #20 to merge before Phase 2 client wiring *(recommended)* vs. fold `transcript_summary` into this branch.
+
+### Exact next steps for the next harness
+
+1. Confirm the 3 open items above with the owner before modifying any product code.
+2. Create/link Linear ticket(s) once approved (none were created during design brainstorming).
+3. Run `writing-plans`, then implement **Phase 1** (server `claim_context.py`, `schemas.py`, parallel merge in `mvp/server/app.py`, offline unit tests, and 15–20 case benchmark) before **Phase 2** (shared Java core `ClaimContext.java` / `Stage2Verdict.java` / `ContractJson.java` + Android & Mac overlays).
+
+---
+
+## Previous handoff (2026-12-24 · `pra-56/verifier-fetch-url`, merged to `main` @ `136f1df`)
 
 ### Commits on this branch
 

@@ -4,14 +4,27 @@
 - **Status:** Draft — awaiting owner approval
 - **Branch:** `design/claim-context`
 - **Related docs:** [`docs/context.md`](../../context.md) · [`docs/wording-rules.md`](../../wording-rules.md) · [`docs/design-log.md`](../../design-log.md) · [`docs/reel-dwell-time-research.md`](../../reel-dwell-time-research.md)
-- **Visual mockup reference:** Side-by-side interactive preview created during brainstorming (`reframe-card-mockup.html`) showing the **button-inside-card** option vs. **simultaneous Ties + Claim Context** card using Subthread #5 Android tokens.
+- **Visual mockup reference:** [`2026-12-27-claim-context-mockup.html`](2026-12-27-claim-context-mockup.html) (standalone offline HTML — open in any browser; light/dark mode, all 3 native states, `Context first` vs. `Tie first` preview toggle, zero manual fact-check button, and Subthread #5 + Claim Context Figma token specs).
 
 > **Relationship to `D1`:** This design expands/revises the *"instead of fact-checking"* clause of `D1` (*Show context, not verdicts* in [`docs/design-log.md`](../../design-log.md#d1-show-context-not-verdicts)). Reframe still avoids `"TRUE" / "FALSE"` stamps and motive accusations, and now adds neutral, source-backed **Claim Context** ("added context") automatically alongside documented creator ties.
+
+> **Open Decisions Before Implementation (Awaiting Owner Sign-Off):**
+> An independent builder review pass already settled 3 engineering items in this draft (Q1 manual taps on disclosed ads / no-claim Reels stay Ties-only; Q3 any attempted track error when no finding returns triggers *"The lookup did not finish…"* per `W7`, including Verifier `status == "error"`; Q5 pass `handle`/`display_name` strictly for satire and first-person resolution with an anti-bias prompt rule — see §6). Before running `writing-plans` or editing product code, confirm:
+> 1. **Spec approval:** Sign off on this design doc and the 11 *(agent call)* items in §6.
+> 2. **Phase 1 eval data & spend:** Start with a 15–20 case synthetic benchmark *(recommended)* vs. wait for owner-supplied real Reel transcripts; keep calibration strictly `$0` free-tier paced *(default per `AGENTS.md`)* vs. approve a small paid OpenRouter/Exa cap (e.g., `<= $2`).
+> 3. **PR #20 (`PRA-68`) sequencing:** Keep Phase 1 server-only (adding the matching optional `transcript_summary` field to `schemas.py` if needed) and wait for PR #20 to merge before Phase 2 Android/Mac client wiring *(recommended)* vs. fold `transcript_summary` into this branch.
 
 ---
 
 ## 1. Intent & Why (Owner-Decided)
 
+### Background & What Prompted This Design
+- Earlier work considered adding fact-checking via an opt-in *"Check this claim"* button inside the expanded creator-tie card.
+- The owner split this into a dedicated design thread and ruled out the manual button: viewers scroll Instagram Reels passively and will not tap a badge, read a creator tie, and then tap again to run a fact-check — and a tie-only trigger misses misinformation from creators with no documented corporate ties.
+- At the owner's request, we reviewed **X Community Notes** (`twitter/communitynotes`, `xai-org/community-writer` Apache 2.0, and `arXiv:2609.40067v1`), leading directly to the neutral *"Added context"* framing, 3-way writer bail-out, independent live-URL verifier, and X's **"changes the takeaway" materiality rule** (*"accuracy is necessary, not sufficient"*).
+- The owner confirmed: (a) native simultaneous Ties + Claim Context (**Approach 1:** two parallel tracks + deterministic code merge, no third synthesizer LLM), (b) `"Context"` / `"Claim context"` wording for now, leaning toward showing Claim Context first when both exist (easy to flip later), and (c) stay at `$0` during exploration (ask before spending), while designing cleanly for production quality since paid APIs are expected once Reframe has real users.
+
+### Core Product Decision
 Viewers scroll Instagram Reels passively. Almost nobody will notice a creator-tie pill, tap it, read the card, and then tap a second *"Check this claim"* button to trigger a fact-check. If fact-checking requires an extra click, it effectively never happens.
 
 **Core product decision:** Claim Context ("fact-checking") is a **first-class, automatic part of Reframe** that runs at the same time as creator-tie lookups whenever Stage 1 detects a claim. Reframe surfaces creator ties, materially misleading claims, or both together in one card.
