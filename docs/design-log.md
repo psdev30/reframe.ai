@@ -850,6 +850,8 @@ The owner wanted a link to open, not a file. `review_clips.py --stage1 ANSWERS.j
 
 **Cost.** Those pages cannot embed Instagram or TikTok, so each clip has a link to watch it in a new tab. The downloaded version still embeds the players. The clip text is now stored on claude.ai in the owner's account, private to them.
 
+**Update, 2026-12-28:** the owner made the page public, so anyone with the link can read the clip text and the model's answers. The database rules still let only the owner read or change the labels and notes.
+
 ### D71. Two questions for Stage 1, in the owner's words (PRA-86)
 
 After labelling a few clips, the owner found D66's reasons too literal. "Advice that could affect money" flagged Dave Ramsey saying to pay for food and utilities first, only because the topic was money. Asking what could go wrong let the topic decide, not what the person was doing.
