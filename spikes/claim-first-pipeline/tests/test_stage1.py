@@ -13,7 +13,7 @@ REEL = {"handle": "maker", "name": "Maker", "caption": "My morning", "speech": "
 
 
 def answer(**changes):
-    return {"joke": "no", "claim_query": "Celery juice heals thyroid disease", "kind": "fact", "could_affect": "health",
+    return {"unserious": "no", "claim_query": "Celery juice heals thyroid disease", "pushing": "claim",
             "domain": "health_pharma", "transcript_summary": "", "mentioned_entities": [], **changes}
 
 
@@ -31,33 +31,29 @@ class Stage1Tests(unittest.TestCase):
         with patch.object(llm, "has_key", return_value=True), patch.object(llm, "chat_json", ask):
             return stage1.judge(**REEL, **options), asked
 
-    def test_the_three_questions_decide(self):
+    def test_the_two_questions_decide(self):
         for changes, flagged, why in (
-            ({}, True, "a fact that could affect health"),
-            ({"kind": "advice", "could_affect": "money"}, True, "advice that could affect money"),
-            ({"kind": "stance", "could_affect": "nothing"}, True, "takes a side"),
-            ({"kind": "product", "could_affect": None}, True, "recommends a product"),
-            ({"joke": "yes"}, False, "a joke"),
-            ({"could_affect": "nothing"}, False, "a fact that does no harm if wrong"),
-            ({"kind": "taste"}, False, "personal taste"),
-            ({"kind": "everyday"}, False, "everyday life"),
+            ({}, True, "makes a claim"),
+            ({"pushing": "convince"}, True, "trying to convince you"),
+            ({"unserious": "yes"}, False, "not serious"),
+            ({"pushing": "common_sense"}, False, "common-sense advice"),
+            ({"pushing": "neither"}, False, "no claim"),
         ):
             result, _ = self.judge(answer(**changes))
             self.assertEqual((result["should_investigate"], result["why"]), (flagged, why), changes)
 
     def test_a_skipped_clip_returns_nothing_about_it(self):
-        result, _ = self.judge(answer(joke="yes", claim_query="Megalodon is alive"))
-        self.assertEqual(result, {"should_investigate": False, "why": "a joke"})
+        result, _ = self.judge(answer(unserious="yes", claim_query="Megalodon is alive"))
+        self.assertEqual(result, {"should_investigate": False, "why": "not serious"})
 
-    def test_the_joke_question_comes_first(self):
+    def test_the_unserious_question_comes_first(self):
         _, asked = self.judge(answer())
         prompt = asked[0][2][0]["content"]
-        self.assertLess(prompt.index("- joke:"), prompt.index("- kind:"))
-        self.assertLess(prompt.index("- kind:"), prompt.index("- could_affect:"))
+        self.assertLess(prompt.index("- unserious:"), prompt.index("- pushing:"))
         self.assertIn("Celery juice healed my thyroid", asked[0][2][1]["content"])
 
     def test_an_unusable_answer_or_a_used_up_allowance_tries_the_next_model(self):
-        for bad in ("not json", "[]", answer(joke="maybe"), answer(kind="other"), answer(could_affect="mood"),
+        for bad in ("not json", "[]", answer(unserious="maybe"), answer(pushing="other"), answer(pushing=None),
                     answer(claim_query=""), llm.QuotaError("full")):
             result, asked = self.judge(bad, answer())
             self.assertTrue(result["should_investigate"])

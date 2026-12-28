@@ -849,3 +849,15 @@ Choosing the Stage 1 model needs an answer key, and the drafted labels were neve
 The owner wanted a link to open, not a file. `review_clips.py --stage1 ANSWERS.json --hosted` makes the version for a private Claude page. Only the owner can open it, and each label is saved online, so clearing the browser or changing computer loses nothing and no export is needed.
 
 **Cost.** Those pages cannot embed Instagram or TikTok, so each clip has a link to watch it in a new tab. The downloaded version still embeds the players. The clip text is now stored on claude.ai in the owner's account, private to them.
+
+### D71. Two questions for Stage 1, in the owner's words (PRA-86)
+
+After labelling a few clips, the owner found D66's reasons too literal. "Advice that could affect money" flagged Dave Ramsey saying to pay for food and utilities first, only because the topic was money. Asking what could go wrong let the topic decide, not what the person was doing.
+
+**Decision:** ask (1) is it a joke, satire or just unserious, then (2) is it making a claim or trying to convince the viewer of something. The owner also decided to skip common-sense advice, so that is its own answer: advice nearly everyone agrees with, with nothing being sold. This replaces D66's second and third questions.
+
+**What we saw.** Without the common-sense answer, the two questions gave the same yes or no as before on 30 of 32 dev clips. They fixed a film story that had been "takes a side", but newly flagged a gift-budget tip and still flagged the food-first one. With it, GPT-OSS Safeguard 20B got all three clips checked by hand right (one flag, two skips). GPT-OSS 20B, the backup, still flagged the food-first clip when judging eight at a time.
+
+**Limits.** The wording was written after seeing those clips, so they are not a fair test. The fair one is PRA-83, on the owner's labels. "Common sense" is also a judgement: a wrong tip that sounds ordinary would now be skipped. Cost $0.
+
+**The labelling page** shows the new answers as they arrive, within the free limits. A clip still waiting shows its old yes or no, marked as such, with no reason to grade. Each grade now records which reason was graded.
