@@ -51,6 +51,13 @@ class ReviewTests(unittest.TestCase):
         self.records[0].clip.caption = "</script><script>alert(1)</script>"
         self.assertNotIn("</script><script>alert", review.render_stage1(self.records, {}))
 
+    def test_hosted_stage1_page_loads_no_outside_player(self):
+        local, hosted = review.render_stage1(self.records, {}), review.render_stage1(self.records, {}, hosted=True)
+        self.assertIn("const HOSTED=false", local)
+        self.assertIn("Content-Security-Policy", local)
+        self.assertIn("const HOSTED=true", hosted)
+        self.assertNotIn("Content-Security-Policy", hosted)  # The host sets its own, and this one would block saving.
+
     def test_changes_invalidate_prior_approval(self):
         self.records[0].ground_truth.rationale += " New evidence."
         with self.assertRaises(ValueError):
