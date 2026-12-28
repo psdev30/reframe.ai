@@ -758,6 +758,8 @@ Model calls, searches and page fetches were written by hand on Python's `urllib`
 
 ### D65. Monitor the server with Datadog, and send no private text (PRA-79)
 
+**Reversed by D67:** Langfuse replaced Datadog a day later, before Datadog was ever switched on. The privacy reasoning here still holds.
+
 The server printed only a status and a total time, so a slow or failed lookup gave no clue which step was to blame. The owner has both Datadog and New Relic free through the GitHub Student Developer Pack, and chose Datadog after both vendors' docs were read and both packages were run on our model calls with pretend replies.
 
 | | Datadog | New Relic |
@@ -795,7 +797,29 @@ The server printed only a status and a total time, so a slow or failed lookup ga
 
 **Limits.** The drafted labels are unconfirmed. The wording was tuned on some of these clips, on Gemma. The hosted runs stopped at 55 shared clips when Groq's free daily limit ran out. Neither hosted model is on the benchmark list. No held-out clip was used. Cost $0.
 
-### D67. Move the Mac app's claim check to the server (PRA-81)
+### D67. Switch monitoring from Datadog to Langfuse (PRA-82)
+
+D65 compared only the two tools in the owner's student pack. The owner then asked about Langfuse and LangSmith, which are made for AI apps. Both sets of docs and prices were read, and both packages were run on our model calls with pretend replies.
+
+| | Langfuse | LangSmith | Datadog |
+|---|---|---|---|
+| Free plan | 50,000 units a month, about 3,300 lookups | 5,000 lookups a month | 100,000 model calls as a student, then 40,000 |
+| Student approval | No | No | Yes, for the student plan |
+| Next paid step | $29 a month | $39 a person a month, or pay per extra lookup | $160 a month |
+| Run it ourselves for free | Yes, open source | No | No |
+| Parallel threads | Needs a small package | Needs a small change | Works |
+
+**Why.** The main question is whether a prompt or model change made answers better. Langfuse can compare versions on saved cases and can use Gemini as the judge. The server runs on one laptop, so Datadog's strength, watching servers, is not needed yet. The free plan has no overage price and needs no card, so it cannot charge us.
+
+**What stayed the same.** Only listed facts are sent, and never an error's message. Langfuse's OpenAI wrapper copies prompts and answers, so it is not used.
+
+**Cost of the choice.** No checks on whether the server is up, its memory or its logs; look again if it moves off the laptop (PRA-40). Details are visible for 30 days. Threads are followed by a separate OpenTelemetry package that is still in beta.
+
+**Lesson.** The first comparison took the options as given instead of asking what kind of tool the job needed. Because all of the vendor's code sat in one file, changing it was cheap.
+
+**Tested:** a full pretend lookup through Langfuse's real package, checking everything it would send for private words. **Not tested:** a real Langfuse account. **Sources:** [Langfuse pricing](https://langfuse.com/pricing), [LangSmith pricing](https://www.langchain.com/pricing), [Datadog pricing](https://www.datadoghq.com/pricing/).
+
+### D68. Move the Mac app's claim check to the server (PRA-81)
 
 The owner decided to move Stage 1 off the device: the models small enough for a phone are not good enough, and a bigger one would need hardware most people lack. The Mac app now sends the caption and speech to `/v1/claim`, where [`stage1.py`](../spikes/claim-first-pipeline/stage1.py) asks the three questions from D66. Fixed code turns the answers into yes or no, so the strip can say why ("a joke", "advice that could affect health"). Gemma is gone from the Mac app, which saves a 2.5 GB download.
 

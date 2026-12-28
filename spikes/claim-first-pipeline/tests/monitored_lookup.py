@@ -1,4 +1,4 @@
-"""Runs one pretend lookup with Datadog's real package and prints everything it would send.
+"""Runs one pretend lookup with Langfuse's real package and prints everything it would send.
 
 A separate program, because the package changes the whole process. test_monitoring.py runs it.
 """
@@ -9,17 +9,20 @@ import json
 import os
 import socket
 import sys
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
 from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
-os.environ.update(DD_API_KEY="0" * 32, GEMINI_API_KEY="g", GROQ_API_KEY="q", EXA_API_KEY="e", DD_TRACE_STARTUP_LOGS="false")
+os.environ.update(LANGFUSE_PUBLIC_KEY="pk-lf-0", LANGFUSE_SECRET_KEY="sk-lf-0", LANGFUSE_BASE_URL="http://127.0.0.1:9",
+                  GEMINI_API_KEY="g", GROQ_API_KEY="q", EXA_API_KEY="e")
 os.environ.pop("GEMINI_LIVE_API_KEY", None)
 
 import httpx2  # noqa: E402
+import langfuse  # noqa: E402
 from fake_http import answering  # noqa: E402
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter  # noqa: E402
 
 import app  # noqa: E402
 import monitoring  # noqa: E402
@@ -64,22 +67,9 @@ def web(request: httpx2.Request) -> httpx2.Response:
 
 
 def main() -> None:
-    assert monitoring.start(), "Datadog did not start"
-    from ddtrace.trace import TraceFilter, tracer
-
-    sent: list[dict[str, Any]] = []
-
-    class Record(TraceFilter):
-        def process_trace(self, trace: list[Any]) -> None:
-            for span in trace:
-                sent.append({
-                    "id": str(span.span_id), "parent": str(span.parent_id), "name": span.name, "resource": span.resource,
-                    "error": span.error, "tags": dict(span.get_tags()), "metrics": dict(span.get_metrics()),
-                    "data": span._get_struct_tag("_llmobs"),
-                })
-            return None  # Nothing leaves this program.
-
-    tracer.configure(trace_processors=[Record()])
+    outbox = InMemorySpanExporter()  # Nothing leaves this program.
+    with patch.object(langfuse, "Langfuse", partial(langfuse.Langfuse, span_exporter=outbox)):
+        assert monitoring.start(), "Langfuse did not start"
     triage = Stage1TriageOutput(
         should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
         display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
@@ -90,8 +80,10 @@ def main() -> None:
           patch.object(verifier.socket, "getaddrinfo", return_value=address),
           patch.object(verifier, "getproxies", return_value={})):
         verdict = app._investigate(triage, app.ServerConfig(no_cache=True, log_requests=False))
-    print(json.dumps({"level": verdict.level, "errors": verdict.validation_errors, "sent": sent}, default=str), flush=True)
-    os._exit(0)  # Skips Datadog's attempt to send on the way out.
+    monitoring._langfuse.flush()
+    sent = [json.loads(span.to_json()) for span in outbox.get_finished_spans()]
+    print(json.dumps({"level": verdict.level, "errors": verdict.validation_errors, "sent": sent}), flush=True)
+    os._exit(0)  # Skips Langfuse's own work on the way out.
 
 
 main()

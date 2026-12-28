@@ -11,7 +11,7 @@ Privacy boundary:
   `raw_cc`, `transcript`, `caption_line_1`) with HTTP 400.
 - Performs zero watch-history persistence and logs only method, path, status,
   and latency (never handles, display names, or queries).
-- With DD_API_KEY set, sends Datadog step timings, outcomes and token counts, but
+- With Langfuse keys set, sends Langfuse step timings, outcomes and token counts, but
   nothing about what was looked up (see `monitoring.py`).
 """
 
@@ -161,7 +161,7 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options())
-        with monitoring.step("workflow", "lookup") as step:
+        with monitoring.step("chain", "lookup") as step:
             verdict = lookup(
                 triage,
                 llm_provider=config.llm_provider,
@@ -430,7 +430,7 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
         f"(mode={args.mode}, research={args.research_provider or args.llm_provider}, "
-        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup}, claim_context={args.claim_context}, datadog={monitored})",
+        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup}, claim_context={args.claim_context}, monitoring={monitored})",
         flush=True,
     )
     try:
