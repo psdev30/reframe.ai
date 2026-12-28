@@ -78,8 +78,26 @@ def render(records, added=(), *, evidence=None, heldout_evidence=None, reframe=N
     return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
 
 
+def drafts(records):
+    """The drafted Stage 2 answer for each clip the dataset says to check. Unchecked statements about real people,
+    so the hosted page, which anyone can open, never contains them. They go in its owner-only database instead."""
+    notes = json.loads((HERE / "datasets/review_relevance.json").read_text())
+    result = {}
+    for item in entries(records):
+        truth = item["ground_truth"]
+        if not truth["expected_stage1"]:
+            continue
+        show = truth["expected_action"] == "show"
+        result[item["id"]] = {
+            "version": item["version"], "show": show, "why": explanation(item, notes),
+            "tie": truth["relevant_tie_summary"] if show else "",
+            "sources": [{"title": s["title"], "url": s["url"]} for s in truth["verified_sources"]] if show else [],
+        }
+    return result
+
+
 def render_stage1(records, guesses, hosted=False):
-    """The page that asks only whether a clip is worth looking up. `guesses` holds a model's answers by clip ID.
+    """The page that asks whether a clip is worth looking up and, if so, whether a badge should show. `guesses` holds a model's answers by clip ID.
     `hosted` makes the version for a private Claude page, which saves labels online but cannot embed videos."""
     data = [{
         "id": item["id"], "version": item["version"], "handle": item["clip"]["platform_handle"],
@@ -87,7 +105,9 @@ def render_stage1(records, guesses, hosted=False):
         "caption": item["clip"]["caption"], "speech": item["clip"]["transcript"],
         "post_url": item["clip"]["post_url"],
         "player_url": player_url(item["clip"]["platform"], item["clip"]["post_url"]),
-        "drafted": item["ground_truth"]["expected_stage1"],  # Only to read decisions from the older page.
+        # Only to read decisions from the older page.
+        "drafted": item["ground_truth"]["expected_stage1"],
+        "draftedBadge": item["ground_truth"]["expected_action"] == "show",
         "guess": guesses.get(item["id"]),
     } for item in entries(records)]
     payload = json.dumps(data).replace("<", r"\u003c")
@@ -95,7 +115,8 @@ def render_stage1(records, guesses, hosted=False):
     if hosted:
         html = "".join(line for line in html.splitlines(True) if "Content-Security-Policy" not in line)
         html = html.replace("const HOSTED=false", "const HOSTED=true")
-    return html.replace("/*DATA*/", payload)
+    saved = json.dumps({} if hosted else drafts(records)).replace("<", r"\u003c")
+    return html.replace("/*DRAFTS*/{}", saved).replace("/*DATA*/", payload)
 
 
 def reviewed(records, decisions):
@@ -164,9 +185,10 @@ def main():
     parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts with each proposal")
     parser.add_argument("--heldout-evidence", type=Path, help="Include the separate held-out excerpts")
     parser.add_argument("--reframe", type=Path, help="Show Reframe's real answers, saved by grade_clips.py")
-    parser.add_argument("--stage1", type=Path, help="Make the page that asks only whether each clip is worth "
-                        "looking up, beside a model's answers in this file")
-    parser.add_argument("--hosted", action="store_true", help="With --stage1: make the version for a private Claude page")
+    parser.add_argument("--stage1", type=Path, help="Make the page that labels both stages: is each clip worth "
+                        "looking up, and should a badge show, beside a model's answers in this file")
+    parser.add_argument("--hosted", action="store_true", help="With --stage1: make the version for a Claude page, and save the "
+                        "Stage 2 drafts separately for its owner-only database (document drafts/all)")
     args = parser.parse_args()
     if args.heldout_evidence and not args.evidence:
         parser.error("--heldout-evidence requires --evidence")
@@ -178,6 +200,8 @@ def main():
     if args.stage1:
         path = CACHE / ("stage1_hosted.html" if args.hosted else "stage1_review.html")
         path.write_text(render_stage1(dev + heldout, json.loads(args.stage1.read_text()), args.hosted), encoding="utf-8")
+        if args.hosted:
+            (CACHE / "stage2_drafts.json").write_text(json.dumps(drafts(dev + heldout)), encoding="utf-8")
         print(path.resolve())
         return
     prefix = "v2_" if args.shofo or args.public_dir else ""

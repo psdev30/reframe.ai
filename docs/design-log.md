@@ -908,3 +908,34 @@ To fit the free limits, most answers on the labelling page came from GPT-OSS 20B
 **Warning we missed:** the first check of groups against single clips matched on yes or no 8 of 8, but on the reason only 5 of 8 (D69).
 
 **Decision:** one clip per request, for the page and for the model comparison. The app always worked that way. All 181 grouped answers were redone by whichever free model had room, mostly Gemini 3.5 Flash-Lite, GPT-OSS 120B and Qwen 3.8 27B. Between the earlier answers and these, 35 clips changed between yes and no, with 124 now worth looking up. Because clips were shared out this way, the answers do not compare the models. Cost $0.
+
+### D75. Label both stages on one page (PRA-91)
+
+There were two review pages, one per stage. The owner asked for one.
+
+**Decision:** the Stage 1 page now asks a second question, "Should a badge show?", only when the clip is worth looking up. It shows the drafted creator tie and its sources. A "No" at Stage 1 needs nothing more. Earlier labels stay, and reviews exported from the older page fill in both answers.
+
+**Privacy.** The owner made the page public. The drafts are unchecked statements about real people, so `--hosted` leaves them out of the page and writes them to a separate file for the page's owner-only database. A test checks this.
+
+**Limit.** Drafts cover creator ties only, not notes about the claim itself. The owner can say one is needed and what it should say. Cost $0.
+
+### D76. Ready-made claim datasets do not replace the owner's labels (PRA-90)
+
+The owner asked whether public data could save them the labelling. We looked on Hugging Face and the web, and ran two ready-trained models on this machine.
+
+| Source | What it is | Why it does not fit as it is |
+|---|---|---|
+| [ViClaim](https://arxiv.org/abs/2504.12882) | 1,798 YouTube Shorts, each sentence labelled by people | Mostly politics. Releases video IDs, not transcripts, so the text has to be rebuilt |
+| [ClaimBuster](https://hf.co/datasets/Nithiwat/claimbuster) | Sentences from US presidential debates | One kind of speech |
+| [CheckThat! 2024](https://hf.co/datasets/iai-group/clef2024_checkthat_task1_en) | Sentences labelled worth checking or not | Not Reels |
+
+**Result** on the owner's first 26 labels, minus four that Stage 0 settles (22 left: 10 yes, 12 no). A clip scores as its highest sentence.
+
+| Model | Right at the normal 0.5 cut-off | Ranking score (AUC: 0.5 is guessing, 1 is perfect) |
+|---|---|---|
+| [ClaimBuster DeBERTa](https://hf.co/whispAI/ClaimBuster-DeBERTaV2) | 17 of 22 | 0.90 |
+| [ViClaim XLM-R](https://hf.co/pgied/viclaim_classifier) | 14 of 22 | 0.78 |
+
+**Reading it.** They ask whether a sentence states a checkable fact. Reframe also asks whether the clip is a joke, common sense or a sales pitch. ClaimBuster is promising as a starting point. With only 22 clips from five accounts this is a hint, not a ranking. Neither the training data nor the held-out clips were used here.
+
+**What it changes (proposed).** Public data and model answers can do the training. The owner's labels are then needed mainly for testing. Cost $0.

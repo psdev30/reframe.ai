@@ -58,6 +58,20 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("const HOSTED=true", hosted)
         self.assertNotIn("Content-Security-Policy", hosted)  # The host sets its own, and this one would block saving.
 
+    def test_drafted_ties_stay_out_of_the_public_page(self):
+        truth = next(r for r in load_split("dev") if r.ground_truth.expected_action == "show")
+        drafts = review.drafts([truth])
+        tie = truth.ground_truth.relevant_tie_summary
+        self.assertEqual(drafts[truth.id]["tie"], tie)
+        self.assertTrue(drafts[truth.id]["sources"][0]["url"].startswith("https://"))
+        local = review.render_stage1([truth], {})
+        self.assertIn(json.dumps(tie)[1:-1], local)
+        self.assertNotIn(json.dumps(tie)[1:-1], review.render_stage1([truth], {}, hosted=True))
+
+    def test_a_clip_nobody_drafted_a_check_for_has_no_draft(self):
+        skipped = next(r for r in load_split("dev") if not r.ground_truth.expected_stage1)
+        self.assertEqual(review.drafts([skipped]), {})
+
     def test_changes_invalidate_prior_approval(self):
         self.records[0].ground_truth.rationale += " New evidence."
         with self.assertRaises(ValueError):
