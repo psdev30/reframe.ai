@@ -72,6 +72,12 @@ def _run(*replies: dict[str, Any], verify_fn: Any = _approve, triage: Any = None
 
 
 class ResearcherTests(unittest.TestCase):
+    def test_serious_exaggeration_is_not_excused(self) -> None:
+        prompt = claim_context.RESEARCHER_PROMPT
+        self.assertNotIn("hyperbole", prompt)
+        self.assertIn("exaggerated claim made seriously still counts", prompt)
+        self.assertIn("a joke, satire", prompt)  # Jokes still get no note.
+
     def test_a_verified_note_is_shown_with_its_source(self) -> None:
         result = _run(_call("web_search", query="celery"), _call("submit_claim_context", **_draft()))
         self.assertEqual(result["outcome"], "shown")
