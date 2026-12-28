@@ -10,7 +10,7 @@
 
 Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks three plain questions and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
+**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks two plain questions (D71) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
 
 **Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
 

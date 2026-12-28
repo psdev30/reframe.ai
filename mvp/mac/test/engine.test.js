@@ -13,7 +13,7 @@ const VERDICT = {
 };
 const NO_CLAIM = { should_investigate: false, why: "a joke" };
 const CLAIM = {
-  should_investigate: true, why: "a fact that could affect health", domain: "health_pharma",
+  should_investigate: true, why: "makes a claim", domain: "health_pharma",
   claim_query: "Seed oils cause heart disease", transcript_summary: "", mentioned_entities: [],
 };
 let server, engine, seen, requests, checks, status, answer, claim;

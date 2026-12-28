@@ -35,8 +35,9 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-ra
 <div class="row" id="answer"></div>
 <div id="why" hidden><p><b>Is its reason right?</b> <span id="whyText"></span></p><div class="row" id="whyAnswer"></div></div>
 <textarea id="note" rows="2" aria-label="Note" placeholder="Note (optional)" hidden></textarea>
-<details><summary>How to decide</summary><p><b>Yes</b> if someone means what they say and it is a fact or advice that could hurt someone's health, money, safety, vote or a real person's reputation if it were wrong, or they recommend a product, or take a side on a public issue.
-<b>No</b> for jokes and satire, personal taste, everyday life, harmless facts, and posts that already disclose they are promotions.
+<details><summary>How to decide</summary><p>1. Is it a joke, satire or just unserious? Then <b>No</b>.
+2. Is it making a claim, or trying to convince you of something? Then <b>Yes</b>. That includes selling a product, a side, or their own way of doing things.
+<b>No</b> for common-sense advice nearly everyone agrees with, chat, stories, personal taste, and posts that already disclose they are promotions.
 You do not need to know whether it is true.</p></details></section>
 <section id="words"><h2 id="creator"></h2><small id="about"></small><p id="caption"></p><p id="speech"></p><button id="copy">Copy transcript</button> <a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
 </div></main>
@@ -55,7 +56,7 @@ function read(data,keep){
   const r=byId.get(id);
   if(!r||!d||d.version!==r.version||(keep&&labels[id]))continue;
   let label=null;
-  if(Object.hasOwn(ANSWERS,d.answer))label={version:r.version,answer:d.answer,reason:Object.hasOwn(REASONS,d.reason)?d.reason:'',note:String(d.note||'')};
+  if(Object.hasOwn(ANSWERS,d.answer))label={version:r.version,answer:d.answer,reason:Object.hasOwn(REASONS,d.reason)?d.reason:'',why:String(d.why||''),note:String(d.note||'')};
   else if(d.decision==='approve'||d.decision==='flag'){
    // The older page asked Skip, Silent or Show badge. Approving accepted the drafted label; flagging rejected it.
    const answer=d.decision==='approve'?(r.drafted?'yes':'no'):{skip:'no',silent:'yes',show:'yes'}[d.initial];
@@ -113,8 +114,9 @@ function choices(box,options,current,pick){
   const b=document.createElement('button'),h=document.createElement('kbd');h.textContent=hint;h.setAttribute('aria-hidden','true');
   b.append(text,h);b.setAttribute('aria-pressed',current===k);b.onclick=()=>pick(k);return b}))
 }
-function setAnswer(k){const r=rows[i];labels[r.id]={version:r.version,answer:k,reason:labels[r.id]?.reason||'',note:labels[r.id]?.note||''};store();draw();if(!r.guess)move(i+1)}
-function setReason(k){const l=labels[rows[i].id];if(!l||!rows[i].guess)return;l.reason=k;store();if(k==='right')move(i+1);else{draw();$('note').focus()}}
+function setAnswer(k){const r=rows[i];labels[r.id]={version:r.version,answer:k,reason:labels[r.id]?.reason||'',why:labels[r.id]?.why||'',note:labels[r.id]?.note||''};store();draw();if(!r.guess||r.guess.old)move(i+1)}
+function setReason(k){const l=labels[rows[i].id];const g=rows[i].guess;if(!l||!g||g.old)return;l.reason=k;l.why=g.why; // Which reason was graded, because the model's answer can change.
+ store();if(k==='right')move(i+1);else{draw();$('note').focus()}}
 function move(j){i=Math.max(0,Math.min(rows.length-1,j));$('status').textContent='';draw()}
 function nextTodo(){for(let n=1;n<=rows.length;n++){const j=(i+n)%rows.length;if(!labels[rows[j].id])return move(j)}$('status').textContent=HOSTED?'Every clip has a label. You are done.':'Every clip has a label. Export them and send me the file.'}
 let shown=null;
@@ -126,9 +128,9 @@ function draw(){
  const g=r.guess;
  $('who').textContent=g?g.by:'Reframe';
  $('guess').textContent=g?(g.should_investigate?'Yes, look it up':'No, skip it'):'No answer yet';
- $('reason').textContent=g?'Reason: '+g.why:'';$('claim').textContent=g?.claim_query?'Claim: '+g.claim_query:'';
+ $('reason').textContent=!g?'':g.old?'Reason: not ready. This answer is from the old questions and is being redone.':'Reason: '+g.why;$('claim').textContent=g?.claim_query?'Claim: '+g.claim_query:'';
  choices('answer',ANSWERS,l?.answer,setAnswer);
- $('why').hidden=!l||!g;$('whyText').textContent=g?`It said “${g.why}”.`:'';choices('whyAnswer',REASONS,l?.reason,setReason);
+ $('why').hidden=!l||!g||!!g.old;$('whyText').textContent=g?`It said “${g.why}”.`:'';choices('whyAnswer',REASONS,l?.why===g?.why?l?.reason:'',setReason);
  $('note').hidden=!l;$('note').value=l?.note||'';$('note').placeholder=l?.reason==='wrong'?'What should the reason be?':'Note (optional)';
  $('creator').textContent='@'+r.handle;$('about').textContent=[r.platform,r.date].filter(Boolean).join(' · ');
  $('caption').textContent=r.caption;$('copy').hidden=!r.speech;$('copy').textContent='Copy transcript';

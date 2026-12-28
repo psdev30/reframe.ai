@@ -1,7 +1,7 @@
 """Stage 1 on the server: is anything in this Reel worth looking up?
 
-Three plain questions, in order: is it a joke, what kind of statement is it, and what could go
-wrong for someone who believes it. Fixed code turns the answers into yes or no, so the reason is
+Two plain questions, in order: is it unserious, and is it making a claim or trying to convince the
+viewer of something. Common-sense advice is skipped. Fixed code turns the answers into yes or no, so the reason is
 always visible. The caption and speech go to the model only, and are never logged or stored.
 
 Placeholder models: tried on 87 dev clips with unconfirmed labels, not properly compared yet (PRA-81).
@@ -23,38 +23,35 @@ MODELS: tuple[tuple[llm.LLMProvider, str], ...] = (
 )
 DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 
-PROMPT = f"""You classify Instagram Reels for Reframe. Return JSON only.
+PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
 Rules:
-- joke: "yes" if this is comedy, a skit, parody or satire, including made-up news told with a straight face and accounts known for it. "no" if the speaker means what they say, even in a funny or casual video.
-- claim_query: at most 10 words, the main thing the speaker claims, argues or recommends (abstract, no copied sentences).
-- kind: what claim_query is. "fact" (says how something is, works or happened), "advice" (tells people what to do), "product" (recommends a product, brand or treatment), "stance" (takes a side on politics, law, a company or a public issue), "taste" (personal preference, ranking or prediction) or "everyday" (personal life, chat, music, sports talk). Do not judge whether it is true.
-- could_affect: for a fact or advice, what a viewer who believes it could get wrong: "health", "money", "safety", "voting" (politics, laws or public issues) or "reputation" (what people think of a real person, company or event). "nothing" if believing it does no real harm.
+- unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
+- claim_query: at most 10 words, the main thing the speaker claims or wants the viewer to believe or do (abstract, no copied sentences).
+- pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
+  "claim": says something is true that a reasonable person might doubt or want to check.
+  "convince": tries to win the viewer over to a belief, a side, a product, or the speaker's own method or business.
+  "common_sense": ordinary advice that nearly everyone already agrees with, and nothing is being sold. A topic such as money or health does not make ordinary advice a claim.
+  "neither": chat, stories, entertainment, personal taste or everyday life.
 - transcript_summary: up to 60 words summarizing the speaker's reasoning, stance, and context from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
-Answer with one JSON object with keys in this order: joke, claim_query, kind, could_affect, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include joke, claim_query and kind."""
+Answer with one JSON object with keys in this order: unserious, claim_query, pushing, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, claim_query and pushing."""
 
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
-_AFFECTS = ("health", "money", "safety", "voting", "reputation")
-_ALWAYS = {"product": "recommends a product", "stance": "takes a side"}
-_NEVER = {"taste": "personal taste", "everyday": "everyday life"}
-_IF_IT_MATTERS = {"fact": "a fact", "advice": "advice"}
+_LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
+_SKIP = {"common_sense": "common-sense advice", "neither": "no claim"}
 
 
 def _decide(answer: dict[str, Any]) -> tuple[bool, str]:
     """Yes or no, and why. Raises ValueError on an answer outside the choices we gave."""
-    if answer.get("joke") == "yes":
-        return False, "a joke"
-    kind, affects = answer.get("kind"), answer.get("could_affect")
-    if answer.get("joke") != "no" or not isinstance(kind, str):
+    if answer.get("unserious") == "yes":
+        return False, "not serious"
+    pushing = answer.get("pushing")
+    if answer.get("unserious") != "no" or not isinstance(pushing, str):
         raise ValueError("unusable answer")
-    if kind in _NEVER:
-        return False, _NEVER[kind]
-    if kind in _ALWAYS:
-        return True, _ALWAYS[kind]
-    if kind in _IF_IT_MATTERS and affects == "nothing":
-        return False, f"{_IF_IT_MATTERS[kind]} that does no harm if wrong"
-    if kind in _IF_IT_MATTERS and affects in _AFFECTS:
-        return True, f"{_IF_IT_MATTERS[kind]} that could affect {affects}"
+    if pushing in _LOOK_UP:
+        return True, _LOOK_UP[pushing]
+    if pushing in _SKIP:
+        return False, _SKIP[pushing]
     raise ValueError("unusable answer")
 
 
