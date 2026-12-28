@@ -991,3 +991,20 @@ Always answering "yes" is right 55% of the time.
 **Correction to D76.** CheckThat! 2024 was listed as a separate source. All of its 23,533 training and dev sentences are in ClaimBuster, so it adds nothing.
 
 **Next:** try newer models the same way, first [gte-modernbert-base](https://huggingface.co/Alibaba-NLP/gte-modernbert-base) and [tasksource-decider-nano](https://huggingface.co/tasksource/tasksource-decider-nano), which takes a written rule. No model is chosen. Cost $0.
+
+### D79. Newer models do not beat MiniLM (PRA-90)
+
+Same test as D78, on the caption and speech cut to the length the app sends.
+
+| Model | Right | AUC | Seconds per clip, one CPU core |
+|---|---|---|---|
+| MiniLM | 81% | 0.87 | 0.1 |
+| tasksource-decider-nano | 75% | 0.84 | 1.0 (three questions) |
+| gte-modernbert-base | 75% | 0.84 | 0.5 |
+| ModernBERT zero-shot | 69% | 0.73 | 0.6 |
+
+Given only our rule in words, with no training, Decider Nano got 62% and 65% (two ways of asking) and ModernBERT zero-shot 52%. Always answering "yes" is right 55% of the time.
+
+**Reading it.** Writing the rule down is not enough for models this small; they need our examples. Several quite different models end up at 75-81%, so more examples look more useful than more model shopping. MiniLM is the one to carry forward, because it is also the smallest and fastest.
+
+**Limits.** As in D78: mostly the AI's labels, only the last layer trained, and gaps of a few points on 141 clips are weak evidence. The best result on the owner's own 21 clips is still 15. No model is chosen. Cost $0.
