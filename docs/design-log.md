@@ -896,3 +896,13 @@ The news list (D72) covers four accounts. The owner pointed out that the questio
 - **Debatable:** Reuters showing Trump speaking is still flagged.
 
 **Limits.** The wording was written after seeing some of these clips, so this is not a fair test. That is PRA-83. We did not reword it again for the two misses, to avoid fitting it to single clips. Cost $0.
+
+### D74. Ask the model about one clip at a time (PRA-83)
+
+To fit the free limits, most answers on the labelling page came from GPT-OSS 20B judging 8 clips per request. After redoing the flagged ones, 21 flipped to "No", some clearly wrong: Tucker Carlson calling the official 9/11 story a lie was "not serious".
+
+**Cause.** The new wording (D73) looked guilty, so we ran the same model on the same group of 8 with the old and new wording. Both made the same five mistakes. The same clips had been judged correctly in other groups, so an answer depends on the clips around it. Asked alone, GPT-OSS Safeguard 20B flags the two it was tried on. This is one group, so it shows the wording was not to blame there, not how often grouping goes wrong.
+
+**Warning we missed:** the first check of groups against single clips matched on yes or no 8 of 8, but on the reason only 5 of 8 (D69).
+
+**Decision:** one clip per request, for the page and for the model comparison. The app always worked that way. All 181 grouped answers were redone by whichever free model had room, mostly Gemini 3.5 Flash-Lite, GPT-OSS 120B and Qwen 3.8 27B. Between the earlier answers and these, 35 clips changed between yes and no, with 124 now worth looking up. Because clips were shared out this way, the answers do not compare the models. Cost $0.
