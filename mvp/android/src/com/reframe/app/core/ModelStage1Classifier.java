@@ -62,13 +62,27 @@ public final class ModelStage1Classifier implements Stage1Classifier {
     private static final int MAX_ENTITY_WORDS = 4;
     private static final int LEAK_WORDS = 5;
 
-    private final LocalModel model;
+    private final ClaimModel model;
 
-    public ModelStage1Classifier(LocalModel model) {
+    public ModelStage1Classifier(ClaimModel model) {
         if (model == null) {
-            throw new IllegalArgumentException("LocalModel must be non-null");
+            throw new IllegalArgumentException("ClaimModel must be non-null");
         }
         this.model = model;
+    }
+
+    /** Asks a model running on this device. */
+    public ModelStage1Classifier(LocalModel model) {
+        this(new ClaimModel() {
+            @Override public String name() { return model.name(); }
+            @Override public boolean isReady() { return model.isReady(); }
+            @Override public String judge(String handle, String displayName, String caption, String speech) {
+                return model.generate(SYSTEM_PROMPT,
+                        "Handle: @" + handle + "\nName: " + displayName
+                                + "\nCaption: " + caption + "\nSpeech: " + speech,
+                        ANSWER_PATTERN);
+            }
+        });
     }
 
     @Override
@@ -103,13 +117,11 @@ public final class ModelStage1Classifier implements Stage1Classifier {
             return Stage0Rules.noClaim(snapshot, manualTap, "silent_no_cc", triggerTime, t0);
         }
 
-        Map<String, Object> answer = parse(model.generate(
-                SYSTEM_PROMPT,
-                "Handle: @" + Stage0Rules.normalizeHandle(snapshot.handle)
-                        + "\nName: " + snapshot.displayName
-                        + "\nCaption: " + truncate(caption, MAX_CAPTION_CHARS)
-                        + "\nSpeech: " + truncate(speech, MAX_SPEECH_CHARS),
-                ANSWER_PATTERN));
+        Map<String, Object> answer = parse(model.judge(
+                Stage0Rules.normalizeHandle(snapshot.handle),
+                snapshot.displayName,
+                truncate(caption, MAX_CAPTION_CHARS),
+                truncate(speech, MAX_SPEECH_CHARS)));
         Object decision = answer.get("should_investigate");
         if (!Boolean.TRUE.equals(decision)) {
             String reason = decision == null ? "silent_bad_answer" : "silent_banter";

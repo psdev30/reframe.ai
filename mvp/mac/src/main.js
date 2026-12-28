@@ -9,7 +9,7 @@
 
 const { BaseWindow, WebContentsView, app, clipboard, ipcMain, net, session, shell, utilityProcess } = require("electron");
 const { join } = require("node:path");
-const { FILES, downloadAll, missing } = require("./downloads");
+const { downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
 const { failureReason, problemWith } = require("./lookups");
@@ -27,14 +27,12 @@ let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
 let source = ""; // How the page delivers its video.
 let playbackSeconds = 0;
-let unchecked = false; // The engine wanted to check this Reel before the claim model was loaded.
 const heard = new Heard();
 let log = new ResultsLog(null);
 let badge = { mode: "hidden", width: 0, height: 0 };
 
 const status = {
   download: null, // null, or { state: "needed" | "running" | "failed", ... }
-  model: "off",
   speech: "off",
   server: "starting",
   lookupProblem: null, // or { text, detail }
@@ -131,10 +129,9 @@ const REASONS = {
   ig_ad: "Already labelled as an ad",
   in_post_disclosure: "Already discloses a sponsor",
   silent_no_cc: "Nothing to read or hear yet",
-  silent_no_model: "The claim model is not loaded",
   silent_banter: "No claim found",
-  silent_bad_answer: "The claim model gave an unreadable answer",
-  silent_model_error: "The claim model failed",
+  silent_bad_answer: "The claim check gave an unreadable answer",
+  silent_model_error: "The claim check failed",
   claim_detected: "Claim found",
   manual_tap: "Checking because you asked",
 };
@@ -144,16 +141,19 @@ function foundStep({ level, claim }) {
   return level > 0 ? "Found a documented tie" : "Nothing documented found";
 }
 
+/** Adds why: the server's own fixed words, such as "a joke", or what went wrong. */
+function checkedStep({ reason, why, error }) {
+  const more = why || (error && failureReason(error));
+  return REASONS[reason] + (more ? `: ${more}` : "");
+}
+
 function onEngine(message) {
   // A check can finish after a swipe. Its result belongs to the last Reel, so don't show it here.
   if (/^check/.test(message.type) && message.handle !== reel?.handle) return;
   const seconds = message.ms === undefined ? "" : ` (${(message.ms / 1000).toFixed(1)} s)`;
   switch (message.type) {
-    case "model":
-      if (message.state === "ready" && unchecked) startReel(); // Now it can be checked.
-      return setStatus({ model: message.state === "ready" ? `on ${message.chip.toUpperCase()}` : "failed" });
     case "engine_stopped":
-      return setStatus({ model: "failed", step: "The engine stopped. Restart Reframe." });
+      return setStatus({ step: "The engine stopped. Restart Reframe." });
     case "cleared":
       setStatus({ step: "" });
       return show({ mode: "hidden" });
@@ -167,8 +167,7 @@ function onEngine(message) {
     case "checking":
       return setStatus({ step: "Checking for a claim…" });
     case "checked":
-      unchecked = message.reason === "silent_no_model";
-      return setStatus({ step: REASONS[message.reason] + seconds });
+      return setStatus({ step: checkedStep(message) + seconds });
     case "loading":
       return show({ mode: "loading", handle: message.handle });
     case "lookup":
@@ -191,7 +190,6 @@ async function onLookupFailed(reason, seconds) {
 
 /** Tells the engine about the Reel on screen. It starts from nothing, even if it saw this one before. */
 function startReel() {
-  unchecked = false;
   engine.showReel(reel && { ...reel, displayName: "" });
 }
 
@@ -284,8 +282,7 @@ function startModels() {
     const gigabytes = (needed.reduce((sum, file) => sum + file.size, 0) / 1e9).toFixed(1);
     return setStatus({ download: { state: "needed", gigabytes } });
   }
-  setStatus({ download: null, model: "loading", speech: "loading" });
-  engine.loadModel({ path: join(modelFolder(), FILES[0].name), cacheDir: app.getPath("userData") });
+  setStatus({ download: null, speech: "loading" });
   speech = utilityProcess.fork(join(__dirname, "speech.js"), [], { serviceName: "Reframe speech" });
   speech.postMessage({ type: "load", folder: modelFolder() });
   speech.postMessage({ type: "reel", id: reel?.id ?? null });

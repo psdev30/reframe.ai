@@ -818,3 +818,22 @@ D65 compared only the two tools in the owner's student pack. The owner then aske
 **Lesson.** The first comparison took the options as given instead of asking what kind of tool the job needed. Because all of the vendor's code sat in one file, changing it was cheap.
 
 **Tested:** a full pretend lookup through Langfuse's real package, checking everything it would send for private words. **Not tested:** a real Langfuse account. **Sources:** [Langfuse pricing](https://langfuse.com/pricing), [LangSmith pricing](https://www.langchain.com/pricing), [Datadog pricing](https://www.datadoghq.com/pricing/).
+
+### D68. Move the Mac app's claim check to the server (PRA-81)
+
+The owner decided to move Stage 1 off the device: the models small enough for a phone are not good enough, and a bigger one would need hardware most people lack. The Mac app now sends the caption and speech to `/v1/claim`, where [`stage1.py`](../spikes/claim-first-pipeline/stage1.py) asks the three questions from D66. Fixed code turns the answers into yes or no, so the strip can say why ("a joke", "advice that could affect health"). Gemma is gone from the Mac app, which saves a 2.5 GB download.
+
+**The model is a placeholder, not a choice.** GPT-OSS Safeguard 20B was picked because it was free and better than the one other hosted model tried. On the 87 dev clips both answered (D66 had 55; the runs finished later):
+
+| | Drafted claims flagged | Drafted "Skip" flagged |
+|---|---|---|
+| Gemma, D63 wording | 41 of 44 | 19 of 43 |
+| Gemma, new questions | 33 of 44 | 11 of 43 |
+| Qwen 3.8 27B | 36 of 44 | 13 of 43 |
+| GPT-OSS Safeguard 20B | 39 of 44 | 9 of 43 |
+
+The real choice needs the owner's labels, more candidates on the dev clips, and the held-out clips once for the finalists. Swapping is one line in `MODELS`.
+
+**Cost of the choice.** Captions and speech leave the Mac, to our server and the model's company, and are never logged or stored. The check needs the internet. Groq's free plan allows 100 checks a day per model, and a Reel can use up to three, so a long session can run out. Two backup models follow, and a failed check says so rather than "no claim". **Android still uses Gemma**, so for now the two apps judge differently.
+
+**Tested:** all four offline test suites, and the real engine with the live server on four dev clips, each judged in under a second. **Not tested:** the app window on a Mac, the Gemini backup, and a full lookup after this check, because Groq's daily allowance was used up. Cost $0.

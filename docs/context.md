@@ -10,6 +10,8 @@
 
 Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
+**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks three plain questions and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
+
 **Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
 
 **Libraries instead of hand-written web code (Dec 27, PRA-77).** The server now needs `python3 -m pip install -r mvp/server/requirements.txt` once, with Python 3.10 or newer. Both launchers stop with that command if a package is missing. Still to do: run it on the owner's Mac, and with Gemini. See D64 in [`design-log.md`](design-log.md).
@@ -24,7 +26,8 @@ Read this first. Where older historical sections below disagree with it, this is
 |---|---|---|---|
 | Stage 0 | Fixed rules (ads, disclosed promos, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
-| Stage 1 (claim check) | Gemma 4 E2B | On phone or Mac | Free |
+| Stage 1 (claim check, Mac app) | GPT-OSS Safeguard 20B on Groq, a placeholder | Server (`stage1.py`) | Free plans |
+| Stage 1 (claim check, Android) | Gemma 4 E2B | On phone | Free |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
 

@@ -1,6 +1,7 @@
 package com.reframe.app;
 
 import com.reframe.app.core.ContractJson;
+import com.reframe.app.core.MiniJson;
 import com.reframe.app.core.ReelDwellController;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
@@ -12,6 +13,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
@@ -27,6 +30,7 @@ public final class PipelineClient {
     public static final int CONNECT_TIMEOUT_MS = 3000;
     // The server checks registries, then researches on the web. Swiping away cancels sooner.
     public static final int READ_TIMEOUT_MS = 20000;
+    public static final int CLAIM_TIMEOUT_MS = 8000;
 
     private static final int MAX_RESPONSE_BYTES = 256 * 1024;
 
@@ -63,6 +67,44 @@ public final class PipelineClient {
                 closeQuietly(conn);
             }
         });
+    }
+
+    /**
+     * Asks the server whether a Reel says something worth looking up. Blocks. This is the only
+     * request that carries a caption or speech.
+     *
+     * @throws IOException with only the kind of problem as its message, never what was said
+     */
+    public String checkClaim(String baseUrl, String handle, String displayName, String caption, String speech)
+            throws IOException {
+        Map<String, Object> reel = new LinkedHashMap<>();
+        reel.put("handle", handle);
+        reel.put("name", displayName);
+        reel.put("caption", caption);
+        reel.put("speech", speech);
+        HttpURLConnection conn = openConnection(normalizeUrl(baseUrl) + "/v1/claim", "POST");
+        try {
+            conn.setReadTimeout(CLAIM_TIMEOUT_MS); // The check for the next Reel waits behind this one.
+            writeJsonBody(conn, MiniJson.stringify(reel));
+            int code = conn.getResponseCode();
+            String body = readBody(conn, code);
+            if (code != 200) {
+                throw new IOException(errorKind(body));
+            }
+            return body;
+        } catch (java.net.SocketTimeoutException e) {
+            throw new IOException("TimeoutError");
+        } finally {
+            closeQuietly(conn);
+        }
+    }
+
+    private static String errorKind(String body) {
+        try {
+            return String.valueOf(MiniJson.parseObject(body).get("error"));
+        } catch (RuntimeException e) {
+            return "unknown";
+        }
     }
 
     public ReelDwellController.Cancellable investigate(

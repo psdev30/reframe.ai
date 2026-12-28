@@ -5,7 +5,7 @@ const { join } = require("node:path");
 const { afterEach, beforeEach, test } = require("node:test");
 const { ResultsLog } = require("../src/results-log.js");
 
-const STATUS = { reel: "maker", words: 0, step: "", detail: "", model: "on GPU", speech: "on", server: "live" };
+const STATUS = { reel: "maker", words: 0, step: "", detail: "", speech: "on", server: "live" };
 let folder, path, log;
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), "reframe-log-"));
@@ -21,7 +21,7 @@ test("saves each step once, with the creator and the number of words heard", () 
   log.record({ ...STATUS, step: "Claim found (1.3 s)", words: 12 });
   log.record({ ...STATUS, step: "Claim found (1.3 s)", words: 20 });
   assert.deepEqual(lines(), [
-    "- Speech: on, Claims: on GPU, Lookups: live",
+    "- Speech: on, Lookups: live",
     "@maker Listening",
     "@maker Claim found (1.3 s), 12 words heard",
   ]);
@@ -36,7 +36,7 @@ test("never saves what the claim was about", () => {
 
 test("says when lookups cannot work", () => {
   log.record({ ...STATUS, lookupProblem: { text: "may fail", detail: "Groq refuses this network." } });
-  assert.deepEqual(lines(), ["- Speech: on, Claims: on GPU, Lookups: live (may fail: Groq refuses this network.)"]);
+  assert.deepEqual(lines(), ["- Speech: on, Lookups: live (may fail: Groq refuses this network.)"]);
 });
 
 test("saves a step again for the next Reel", () => {

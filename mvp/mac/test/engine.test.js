@@ -1,4 +1,4 @@
-// Runs the real Java engine without a model, against a stand-in lookup server.
+// Runs the real Java engine against a stand-in server.
 // Build it first: bash mvp/mac/build_engine.sh
 
 const assert = require("node:assert/strict");
@@ -11,12 +11,21 @@ const VERDICT = {
   level: 2, badge: "Owns a supplement brand", takeaway: "Founder of Example Co.", tie_category: "ownership",
   receipts: [{ title: "About", source_type: "company", url: "https://example.com/", date: "2026", detail: "Founder" }],
 };
-let server, engine, seen, requests, status, answer;
+const NO_CLAIM = { should_investigate: false, why: "a joke" };
+const CLAIM = {
+  should_investigate: true, why: "a fact that could affect health", domain: "health_pharma",
+  claim_query: "Seed oils cause heart disease", transcript_summary: "", mentioned_entities: [],
+};
+let server, engine, seen, requests, checks, status, answer, claim;
 
 before(async () => {
   server = createServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
+    if (request.url === "/v1/claim") {
+      checks.push(JSON.parse(body));
+      return response.writeHead(claim.error ? 503 : 200, { "content-type": "application/json" }).end(JSON.stringify(claim));
+    }
     requests.push(JSON.parse(body));
     response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(answer));
   });
@@ -27,6 +36,8 @@ after(() => server.close());
 beforeEach(async () => {
   seen = [];
   requests = [];
+  checks = [];
+  claim = NO_CLAIM;
   status = 200;
   answer = VERDICT;
   engine = new Engine(`http://127.0.0.1:${server.address().port}`);
@@ -56,7 +67,7 @@ test("a tap looks the creator up and shows the finding", async () => {
   assert.equal(report.badge, VERDICT.badge);
   assert.deepEqual(report.receipts, VERDICT.receipts);
   assert.equal(requests[0].trigger_reason, "manual_tap");
-  // Neither the caption nor the speech may leave the computer.
+  // Only the claim check may carry the caption and speech. A lookup never does.
   assert.doesNotMatch(JSON.stringify(requests), /secret|seed oils/i);
   assert.doesNotMatch(JSON.stringify(seen), /secret|seed oils/i);
 });
@@ -81,9 +92,33 @@ test("shows context on the claim, with or without a tie", async () => {
   }
 });
 
-test("stays silent without a model, and says why", async () => {
+test("sends what was said to the claim check, and looks up only the claim", async () => {
+  claim = CLAIM;
   engine.showReel(REEL);
-  assert.equal((await until("checked")).reason, "silent_no_model");
+  await until("settled");
+  engine.send({ type: "speech", text: "the secret words nobody else should see" });
+  await until("verdict");
+  const { reason, why } = await until("checked");
+  assert.deepEqual([reason, why], ["claim_detected", CLAIM.why]);
+  assert.deepEqual(checks[0], {
+    handle: "maker", name: "", caption: REEL.caption, speech: "the secret words nobody else should see",
+  });
+  assert.equal(requests[0].claim_query, CLAIM.claim_query);
+  assert.doesNotMatch(JSON.stringify([requests, seen]), /secret|ruining/i);
+});
+
+test("stays silent when there is no claim, and says why", async () => {
+  engine.showReel(REEL);
+  const { reason, why } = await until("checked");
+  assert.deepEqual([reason, why], ["silent_banter", "a joke"]);
+  assert.equal(requests.length, 0);
+});
+
+test("a failed claim check says what went wrong, and is not taken for no claim", async () => {
+  claim = { error: "QuotaError" };
+  engine.showReel(REEL);
+  const { reason, why, error } = await until("checked");
+  assert.deepEqual([reason, why, error], ["silent_model_error", "", "QuotaError"]);
   assert.equal(requests.length, 0);
 });
 
@@ -91,6 +126,7 @@ test("never checks a Reel that is already labelled as an ad", async () => {
   engine.showReel({ ...REEL, isAd: true });
   await until("settled");
   await pause(5000); // Past the 4.5 second check.
+  assert.equal(checks.length, 0);
   assert.deepEqual(seen.map((message) => message.type), ["ready", "cleared", "settled"]);
 });
 
@@ -152,5 +188,4 @@ test("restarts after a crash and picks up the same Reel", async () => {
   seen.length = 0;
   engine.process.kill("SIGKILL");
   assert.equal((await until("settled")).handle, "maker");
-  assert.equal(engine.useGpu, false);
 });

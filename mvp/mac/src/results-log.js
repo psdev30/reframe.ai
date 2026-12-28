@@ -18,8 +18,8 @@ class ResultsLog {
   }
 
   /** Saves what is new in the strip. `status.detail` can say what a claim was about, so it is left out. */
-  record({ reel, words, step, model, speech, server, lookupProblem }) {
-    const parts = `Speech: ${speech}, Claims: ${model}, Lookups: ${server}${lookupProblem ? ` (${lookupProblem.text}: ${lookupProblem.detail})` : ""}`;
+  record({ reel, words, step, speech, server, lookupProblem }) {
+    const parts = `Speech: ${speech}, Lookups: ${server}${lookupProblem ? ` (${lookupProblem.text}: ${lookupProblem.detail})` : ""}`;
     if (parts !== this.parts) this.note(parts);
     this.parts = parts;
     const key = `${reel} ${step}`;

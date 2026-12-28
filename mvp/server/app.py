@@ -5,6 +5,8 @@ running the Option C researcher and accuracy-only Verifier Agent from
 `spikes/claim-first-pipeline/`.
 
 Privacy boundary:
+- `/v1/claim` receives a Reel's caption and speech, passes them to the claim model and
+  forgets them. They are never logged, stored or sent to monitoring.
 - Rejects `/v1/investigate` requests carrying raw transcript keys (`cc_chunks`,
   `raw_cc`, `transcript`, `caption_line_1`) with HTTP 400.
 - Performs zero watch-history persistence and logs only method, path, status,
@@ -28,7 +30,7 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, StrictStr, ValidationError
 
 _SERVER_DIR = Path(__file__).resolve().parent
 _PIPELINE_DIR = _SERVER_DIR.parents[1] / "spikes" / "claim-first-pipeline"
@@ -37,6 +39,7 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 import llm  # noqa: E402
 import monitoring  # noqa: E402
+import stage1  # noqa: E402
 from llm import LLMProvider  # noqa: E402
 from combined import run_stage2_combined  # noqa: E402
 from option_c import add_claim_role_arguments, add_role_arguments, parse_role_args, run_stage2_verdict  # noqa: E402
@@ -53,6 +56,21 @@ MAX_BODY_BYTES = 65536
 FORBIDDEN_PRIVACY_KEYS: frozenset[str] = frozenset(
     {"cc_chunks", "raw_cc", "transcript", "caption_line_1"}
 )
+
+
+class Reel(BaseModel):
+    """What the claim check may read."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    handle: StrictStr
+    name: StrictStr
+    caption: StrictStr
+    speech: StrictStr
+
+
+SAMPLE_CLAIM = {"should_investigate": True, "why": "sample", "domain": "general_claim",
+                "claim_query": "sample claim", "transcript_summary": "", "mentioned_entities": []}
 
 
 @dataclass(frozen=True)
@@ -170,11 +188,24 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
         return safe
 
 
+def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]:
+    if config.mode == "mock":
+        return 200, SAMPLE_CLAIM
+    if config.mode == "offline":
+        return 503, {"error": "offline"}
+    try:
+        return 200, stage1.judge(**reel.model_dump(), allow_backup=config.allow_backup)
+    except Exception as exc:
+        # The type only: the message could contain what was said.
+        print(f"claim check failed: {type(exc).__name__}", flush=True)
+        return 503, {"error": type(exc).__name__}
+
+
 def _check_services(config: ServerConfig) -> dict[str, str]:
     """Whether each model service we have a key for can be reached from this network."""
     if config.mode != "live":
         return {}
-    selected = [config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider]
+    selected = [stage1.MODELS[0][0], config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider]
     if config.claim_context:
         options = config.claim_options()
         selected += [options["research_provider"], options["verifier_provider"]]
@@ -253,7 +284,7 @@ class _BridgeHandler(BaseHTTPRequestHandler):
             elif path == "/v1/services":
                 status = 200
                 self._send_json(200, _check_services(self.server.config))
-            elif path == "/v1/investigate":
+            elif path in {"/v1/claim", "/v1/investigate"}:
                 status = 405
                 self._send_json(405, {"error": "method_not_allowed"})
             else:
@@ -269,6 +300,8 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         try:
             if path == "/v1/investigate":
                 status = self._handle_investigate()
+            elif path == "/v1/claim":
+                status = self._handle_claim()
             elif path == "/health":
                 status = 405
                 self._send_json(405, {"error": "method_not_allowed"})
@@ -277,6 +310,17 @@ class _BridgeHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"error": "not_found"})
         finally:
             self._log_line("POST", path, status, start)
+
+    def _handle_claim(self) -> int:
+        data, answer = self._read_json_object()
+        if answer is None:
+            try:
+                answer = _check_claim(Reel.model_validate(data), self.server.config)
+            except ValidationError as exc:
+                answer = 400, {"error": "invalid_payload", "detail": _format_validation_error(exc)}
+        status, payload = answer
+        self._send_json(status, payload, close=payload.get("error") == "payload_too_large")
+        return status
 
     def _handle_investigate(self) -> int:
         data, err = self._read_json_object()

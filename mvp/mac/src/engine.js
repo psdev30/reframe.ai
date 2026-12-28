@@ -13,15 +13,13 @@ class Engine extends EventEmitter {
     super();
     this.serverUrl = serverUrl;
     this.crashes = 0;
-    this.useGpu = true;
-    this.model = null;
     this.reel = null;
     this.start();
   }
 
   start() {
     const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, "bin", "java") : "java";
-    const classpath = [join(ROOT, "build", "classes"), join(ROOT, "build", "libs", "*")].join(":");
+    const classpath = join(ROOT, "build", "classes");
     this.process = spawn(java, ["-cp", classpath, "com.reframe.mac.EngineMain", this.serverUrl], {
       stdio: ["pipe", "pipe", "inherit"],
     });
@@ -33,7 +31,6 @@ class Engine extends EventEmitter {
     });
   }
 
-  /** A graphics driver can take the whole engine down, so try again without the graphics chip. */
   restart() {
     if (this.stopped) return;
     this.emit("message", { type: "cleared" });
@@ -41,15 +38,8 @@ class Engine extends EventEmitter {
       this.emit("message", { type: "engine_stopped" });
       return;
     }
-    this.useGpu = false;
     this.start();
-    if (this.model) this.loadModel(this.model);
     if (this.reel) this.showReel(this.reel);
-  }
-
-  loadModel(model) {
-    this.model = model;
-    this.send({ type: "load_model", ...model, useGpu: this.useGpu });
   }
 
   showReel(reel) {

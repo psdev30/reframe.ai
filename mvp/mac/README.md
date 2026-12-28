@@ -11,7 +11,7 @@ bash mvp/mac/run.sh
 ```
 
 1. The first run downloads what it needs to build, then a window opens on Instagram Reels.
-2. Click **Download models (3.1 GB)** at the bottom. This happens once.
+2. Click **Download models (0.7 GB)** at the bottom. This happens once.
 3. Log in to Instagram if you want your own feed. The login stays on this Mac.
 
 | Option | What it does |
@@ -35,7 +35,7 @@ Instagram's page
   ▼
 src/speech.js         turns the audio into text, on this Mac
   ▼
-engine/               the Android app's own Java: timing, Stage 0 rules, Gemma, server client
+engine/               the Android app's own Java: timing, Stage 0 rules, server client
   ▼
 mvp/server/           the same lookup server
   ▼
@@ -44,7 +44,9 @@ src/overlay/          the badge and the evidence panel
 
 | Same code as Android | Only on the Mac |
 |---|---|
-| Everything in `mvp/android/src/com/reframe/app/core/`, `LiteRtModel.java`, `PipelineClient.java`, the server and the claim model file | Reading the web page, speech to text, the window and the badge's looks |
+| Everything in `mvp/android/src/com/reframe/app/core/`, `PipelineClient.java` and the server | Reading the web page, speech to text, the window and the badge's looks |
+
+**What leaves the Mac?** The caption and the words heard go to the server's claim check and the model behind it. They are not logged or stored. A lookup gets only a short claim summary. If a Mac still has `gemma-4-E2B-it.litertlm` (2.5 GB) in `~/Library/Application Support/Reframe/models`, the app no longer uses it.
 
 **Why speech to text?** Instagram's website has no closed captions. The app takes the audio Instagram has already sent to the page and turns it into text with NVIDIA's [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) model (CC-BY-4.0, English only). It does not use the microphone or record the screen.
 
@@ -66,7 +68,7 @@ The tests need no key, no model and no Instagram.
 
 ## Limits
 
-- **Run on one Mac so far**, an M1 Pro. The claim model runs on the graphics chip there (the strip says `Claims: on GPU`). If it cannot, it uses the processor.
+- **Run on one Mac so far**, an M1 Pro. That was before the claim check moved to the server, which has not been run on a Mac yet.
 - **Logged-in pages have had four short tests**, of 9 to 23 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
 - **Reels only.** Videos on the home feed or a profile are ignored.
