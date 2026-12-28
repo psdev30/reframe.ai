@@ -78,8 +78,9 @@ def render(records, added=(), *, evidence=None, heldout_evidence=None, reframe=N
     return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
 
 
-def render_stage1(records, guesses):
-    """The page that asks only whether a clip is worth looking up. `guesses` holds a model's answers by clip ID."""
+def render_stage1(records, guesses, hosted=False):
+    """The page that asks only whether a clip is worth looking up. `guesses` holds a model's answers by clip ID.
+    `hosted` makes the version for a private Claude page, which saves labels online but cannot embed videos."""
     data = [{
         "id": item["id"], "version": item["version"], "handle": item["clip"]["platform_handle"],
         "platform": item["clip"]["platform"], "date": item["clip"]["upload_date"],
@@ -90,7 +91,11 @@ def render_stage1(records, guesses):
         "guess": guesses.get(item["id"]),
     } for item in entries(records)]
     payload = json.dumps(data).replace("<", r"\u003c")
-    return (HERE / "stage1_review.html").read_text(encoding="utf-8").replace("/*DATA*/", payload)
+    html = (HERE / "stage1_review.html").read_text(encoding="utf-8")
+    if hosted:
+        html = "".join(line for line in html.splitlines(True) if "Content-Security-Policy" not in line)
+        html = html.replace("const HOSTED=false", "const HOSTED=true")
+    return html.replace("/*DATA*/", payload)
 
 
 def reviewed(records, decisions):
@@ -161,6 +166,7 @@ def main():
     parser.add_argument("--reframe", type=Path, help="Show Reframe's real answers, saved by grade_clips.py")
     parser.add_argument("--stage1", type=Path, help="Make the page that asks only whether each clip is worth "
                         "looking up, beside a model's answers in this file")
+    parser.add_argument("--hosted", action="store_true", help="With --stage1: make the version for a private Claude page")
     args = parser.parse_args()
     if args.heldout_evidence and not args.evidence:
         parser.error("--heldout-evidence requires --evidence")
@@ -170,8 +176,8 @@ def main():
     original = {r.id for split in ("dev", "heldout") for r in load_split(split)}
     CACHE.mkdir(exist_ok=True)
     if args.stage1:
-        path = CACHE / "stage1_review.html"
-        path.write_text(render_stage1(dev + heldout, json.loads(args.stage1.read_text())), encoding="utf-8")
+        path = CACHE / ("stage1_hosted.html" if args.hosted else "stage1_review.html")
+        path.write_text(render_stage1(dev + heldout, json.loads(args.stage1.read_text()), args.hosted), encoding="utf-8")
         print(path.resolve())
         return
     prefix = "v2_" if args.shofo or args.public_dir else ""

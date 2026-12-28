@@ -843,3 +843,9 @@ The real choice needs the owner's labels, more candidates on the dev clips, and 
 Choosing the Stage 1 model needs an answer key, and the drafted labels were never confirmed. The older review page asked about creator ties, which is slower and answers a different question. [`stage1_review.html`](../spikes/claim-first-pipeline/stage1_review.html) asks two things per clip: is it worth looking up, and is the model's reason right. The second one checks the category, which no score so far has. Reviews finished on the older page import as yes or no.
 
 **Risk.** A model's answer sits beside each clip because the owner wants a starting point. That can pull the labels toward that model, so GPT-OSS Safeguard 20B and GPT-OSS 20B may look a little better than they are in the comparison (PRA-83). Of 242 clips, 90 were answered by the first, one at a time; 16 by the fixed disclosure rule; the other 136 go to the second, eight at a time, to fit the free limits. On eight clips checked both ways, yes or no matched on all eight and the reason on five. Cost $0.
+
+### D70. The labelling page is a private Claude page, not a downloaded file (PRA-85)
+
+The owner wanted a link to open, not a file. `review_clips.py --stage1 ANSWERS.json --hosted` makes the version for a private Claude page. Only the owner can open it, and each label is saved online, so clearing the browser or changing computer loses nothing and no export is needed.
+
+**Cost.** Those pages cannot embed Instagram or TikTok, so each clip has a link to watch it in a new tab. The downloaded version still embeds the players. The clip text is now stored on claude.ai in the owner's account, private to them.
