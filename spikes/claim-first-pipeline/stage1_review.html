@@ -22,7 +22,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-ra
 @media(max-width:760px){body{padding:12px}main{display:block}#player{position:static;margin-bottom:12px}}
 </style>
 <header><h1>Worth looking up?</h1><div class="row"><label class="button">Import<input id="file" type="file" accept=".json" hidden></label><button id="save">Export labels</button></div></header>
-<progress id="progress"></progress>
+<progress id="progress"></progress><small id="saved" role="status"></small>
 <nav><button id="back">← Back</button><select id="jump" aria-label="Jump to clip"></select><button id="next">Next →</button><button id="todo">Next unlabelled</button></nav>
 <div id="status" role="status"></div>
 <main>
@@ -62,8 +62,16 @@ function read(data,keep){
  }
  return used;
 }
-function store(){try{localStorage.setItem(KEY,JSON.stringify(labels))}catch{$('status').textContent='This browser cannot save. Export before you close the page.'}}
-try{read(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{$('status').textContent='This browser cannot save. Export before you close the page.'}
+const BROKEN='NOT SAVED. This browser cannot save. Click Export labels before you close the page.';
+function store(){
+ let saved=false;
+ try{const text=JSON.stringify(labels);localStorage.setItem(KEY,text);saved=localStorage.getItem(KEY)===text}catch{}
+ $('saved').textContent=saved?`Saved in this browser at ${new Date().toLocaleTimeString()}`:BROKEN;
+}
+// The page may be open in two tabs. Take the other tab's labels, so that neither overwrites the other.
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{read(JSON.parse(e.newValue));draw()}catch{}});
+try{read(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+store();if(!Object.keys(labels).length&&$('saved').textContent!==BROKEN)$('saved').textContent='Your labels will save here as you go.';
 function choices(box,options,current,pick){
  $(box).replaceChildren(...Object.entries(options).map(([k,[text,hint]])=>{
   const b=document.createElement('button'),h=document.createElement('kbd');h.textContent=hint;h.setAttribute('aria-hidden','true');
