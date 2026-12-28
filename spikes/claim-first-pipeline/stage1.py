@@ -1,8 +1,8 @@
 """Stage 1 on the server: is anything in this Reel worth looking up?
 
 Two plain questions, in order: is it unserious, and is it making a claim or trying to convince the
-viewer of something. Common-sense advice is skipped. Fixed code turns the answers into yes or no, so the reason is
-always visible. The caption and speech go to the model only, and are never logged or stored.
+viewer of something. Common-sense advice and plain news reports are skipped. Fixed code turns the
+answers into yes or no, so the reason is always visible. The caption and speech go to the model only, and are never logged or stored.
 
 Placeholder models: tried on 87 dev clips with unconfirmed labels, not properly compared yet (PRA-81).
 """
@@ -31,6 +31,7 @@ Rules:
   "claim": says something is true that a reasonable person might doubt or want to check.
   "convince": tries to win the viewer over to a belief, a side, a product, or the speaker's own method or business.
   "common_sense": ordinary advice that nearly everyone already agrees with, and nothing is being sold. A topic such as money or health does not make ordinary advice a claim.
+  "report": simply tells viewers that something happened, such as a launch, a vote, a match result or a survey, the way a news bulletin would, whoever posts it. Use "claim" or "convince" instead if the speaker draws their own conclusion from it, takes a side, blames someone, gives viewers information to act on, on any topic, or tells a story a reasonable person would doubt.
   "neither": chat, stories, entertainment, personal taste or everyday life.
 - transcript_summary: up to 60 words summarizing the speaker's reasoning, stance, and context from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
@@ -38,7 +39,7 @@ Answer with one JSON object with keys in this order: unserious, claim_query, pus
 
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
-_SKIP = {"common_sense": "common-sense advice", "neither": "no claim"}
+_SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
 
 
 def _decide(answer: dict[str, Any]) -> tuple[bool, str]:

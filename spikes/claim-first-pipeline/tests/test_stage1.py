@@ -37,6 +37,7 @@ class Stage1Tests(unittest.TestCase):
             ({"pushing": "convince"}, True, "trying to convince you"),
             ({"unserious": "yes"}, False, "not serious"),
             ({"pushing": "common_sense"}, False, "common-sense advice"),
+            ({"pushing": "report"}, False, "just reporting news"),
             ({"pushing": "neither"}, False, "no claim"),
         ):
             result, _ = self.judge(answer(**changes))
