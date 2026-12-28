@@ -38,7 +38,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-ra
 <details><summary>How to decide</summary><p><b>Yes</b> if someone means what they say and it is a fact or advice that could hurt someone's health, money, safety, vote or a real person's reputation if it were wrong, or they recommend a product, or take a side on a public issue.
 <b>No</b> for jokes and satire, personal taste, everyday life, harmless facts, and posts that already disclose they are promotions.
 You do not need to know whether it is true.</p></details></section>
-<section id="words"><h2 id="creator"></h2><small id="about"></small><p id="caption"></p><p id="speech"></p><a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
+<section id="words"><h2 id="creator"></h2><small id="about"></small><p id="caption"></p><p id="speech"></p><button id="copy">Copy transcript</button> <a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
 </div></main>
 <small>Keys: Y yes · N no · U not sure · 1 reason right · 2 reason wrong · ← → move. <span id="where">Labels are saved in this browser. Export them when you stop.</span></small>
 <script>
@@ -131,10 +131,16 @@ function draw(){
  $('why').hidden=!l||!g;$('whyText').textContent=g?`It said “${g.why}”.`:'';choices('whyAnswer',REASONS,l?.reason,setReason);
  $('note').hidden=!l;$('note').value=l?.note||'';$('note').placeholder=l?.reason==='wrong'?'What should the reason be?':'Note (optional)';
  $('creator').textContent='@'+r.handle;$('about').textContent=[r.platform,r.date].filter(Boolean).join(' · ');
- $('caption').textContent=r.caption;$('speech').textContent=r.speech?'“'+r.speech+'”':'No speech.';
+ $('caption').textContent=r.caption;$('copy').hidden=!r.speech;$('copy').textContent='Copy transcript';
+ $('speech').textContent=r.speech?'“'+r.speech+'”':'No speech.';
  if($('original')){$('original').hidden=!r.player_url;if(r.player_url)$('original').href=r.post_url}
  if(shown!==r.id){shown=r.id;$('player').replaceChildren();if(r.player_url&&HOSTED){const a=document.createElement('a');a.href=r.post_url;a.target='_blank';a.rel='noreferrer';a.textContent=`▶ Watch on ${r.platform==='tiktok'?'TikTok':'Instagram'}`;$('player').append(a)}else if(r.player_url){const f=document.createElement('iframe');f.src=r.player_url;f.title='Video by @'+r.handle;f.referrerPolicy='no-referrer';f.allow='fullscreen';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');$('player').append(f)}}
 }
+$('copy').onclick=async()=>{
+ const id=rows[i].id;let text='Copied';
+ try{await navigator.clipboard.writeText(rows[i].speech)}catch{getSelection().selectAllChildren($('speech'));text='Selected. Press Ctrl or ⌘ and C'}
+ if(rows[i].id===id){$('copy').textContent=text;setTimeout(()=>{if(rows[i].id===id)$('copy').textContent='Copy transcript'},2500)}
+};
 $('note').oninput=e=>{labels[rows[i].id].note=e.target.value;store()};
 $('jump').onchange=e=>move(Number(e.target.value));$('back').onclick=()=>move(i-1);$('next').onclick=()=>move(i+1);$('todo').onclick=nextTodo;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(labels,null,1)],{type:'application/json'}));a.download='stage1-labels.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
