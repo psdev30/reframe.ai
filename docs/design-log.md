@@ -1008,3 +1008,23 @@ Given only our rule in words, with no training, Decider Nano got 62% and 65% (tw
 **Reading it.** Writing the rule down is not enough for models this small; they need our examples. Several quite different models end up at 75-81%, so more examples look more useful than more model shopping. MiniLM is the one to carry forward, because it is also the smallest and fastest.
 
 **Limits.** As in D78: mostly the AI's labels, only the last layer trained, and gaps of a few points on 141 clips are weak evidence. The best result on the owner's own 21 clips is still 15. No model is chosen. Cost $0.
+
+### D80. Stage 1 stays an LLM, and these five are tested first (PRA-83, PRA-90)
+
+**Decision (owner):** use an LLM for Stage 1 and park the small classifier. An LLM handles jokes and intent better, follows a rule we can edit in words, and also returns the claim and topic that Stage 2 needs. This is our expectation and has not been measured side by side. The cost is a paid call per clip, and captions leave the device. Come back to the classifier if cost or privacy forces it.
+
+**First-round models**, all open weights, through OpenRouter. The owner agreed to spend a few dollars. Prices are per million tokens, in / out, on Dec 28.
+
+| Model | Price | Why |
+|---|---|---|
+| deepseek/deepseek-v4.1-flash-1214 | $0.02 / $0.10 | 88.5% F1 at applying a written policy (an earlier V4.1 Flash was tested) |
+| z-ai/glm-5.3-flash | $0.075 / $0.25 | 87.7%, same test |
+| qwen/qwen3.8-27b | $0.06 / $1.96 | 86.1%, same test |
+| google/gemma-4-31b-it | $0.20 / $0.40 | Best open model in a satire test (70% macro-F1); 76% on IFBench |
+| openai/gpt-oss-safeguard-20b | $0.17 / $0.36 | Today's stand-in, 76.5% in the policy test. The one to beat |
+
+Dropped: Qwen4 35B (user tests put it near 46% on IFBench, against about 70% for Qwen 3.8) and GPT-OSS 120B (69% on IFBench).
+
+**How far to trust it.** The [policy test](https://arxiv.org/abs/2611.36611) is about harmful requests, not claims. The [satire test](https://arxiv.org/abs/2610.29907) uses Romanian news and has no DeepSeek, GLM or Qwen. The figures only choose who enters.
+
+**Test plan.** First round: 50 usable clips from 1-62, one clip per request. Then the best two or three on clips 162-242, starting with 40. The rule was tuned while looking at clips 1-161, so only the second set is a fair test. If the first round is close, the owner labels more from 63-161.
