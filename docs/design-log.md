@@ -927,7 +927,7 @@ The owner asked whether public data could save them the labelling. We looked on 
 |---|---|---|
 | [ViClaim](https://arxiv.org/abs/2504.12882) | 1,798 YouTube Shorts, each sentence labelled by people | Mostly politics. Releases video IDs, not transcripts, so the text has to be rebuilt |
 | [ClaimBuster](https://hf.co/datasets/Nithiwat/claimbuster) | Sentences from US presidential debates | One kind of speech |
-| [CheckThat! 2024](https://hf.co/datasets/iai-group/clef2024_checkthat_task1_en) | Sentences labelled worth checking or not | Not Reels |
+| [CheckThat! 2024](https://hf.co/datasets/iai-group/clef2024_checkthat_task1_en) | 23,533 training sentences, all of them also in ClaimBuster | No extra data (corrected, see D78) |
 
 **Result** on the owner's first 26 labels, minus four that Stage 0 settles (22 left: 10 yes, 12 no). A clip scores as its highest sentence.
 
@@ -936,7 +936,7 @@ The owner asked whether public data could save them the labelling. We looked on 
 | [ClaimBuster DeBERTa](https://hf.co/whispAI/ClaimBuster-DeBERTaV2) | 17 of 22 | 0.90 |
 | [ViClaim XLM-R](https://hf.co/pgied/viclaim_classifier) | 14 of 22 | 0.78 |
 
-**Reading it.** They ask whether a sentence states a checkable fact. Reframe also asks whether the clip is a joke, common sense or a sales pitch. ClaimBuster is promising as a starting point. With only 22 clips from five accounts this is a hint, not a ranking. Neither the training data nor the held-out clips were used here.
+**Reading it.** They ask whether a sentence states a checkable fact. Reframe also asks whether the clip is a joke, common sense or a sales pitch. With only 22 clips from five accounts this is a hint, not a ranking. Neither the training data nor the held-out clips were used here.
 
 **What it changes (proposed).** Public data and model answers can do the training. The owner's labels are then needed mainly for testing. Cost $0.
 
@@ -967,3 +967,27 @@ The owner asked whether Stage 2's researcher would do better with the caption an
 **Limits.** One small model. Too few claim notes were shown to compare that half. Claude graded, using a shuffled sheet, but was not truly blind: the run log had shown which side found something, and claims are worded differently on each side. No second grader. Clips came from drafted labels the owner has not confirmed. Google was reporting high demand, so times are rough. The planned repeats were cut short by Gemini's limit of 500 requests a day.
 
 **Decision so far:** no change to the app, the server or the privacy rule. The owner decides what to try next. The obvious candidates are the transcript together with Stage 1's claim, or one researcher that picks the claim once for both lookups, which is what a yes/no classifier (PRA-90) would need. Cost $0.
+
+### D78. ClaimBuster is not the starting point for the classifier (PRA-90)
+
+The owner asked whether a fine-tuned ClaimBuster is the right kind of model, and doubted it. We compared five free models on 141 dev clips (77 yes, 64 no, 65 accounts), leaving out ads and approved news. Each was trained on most clips and tested on accounts it had not seen, five folds, repeated five times. Held-out clips were not used.
+
+| Model | Right | AUC |
+|---|---|---|
+| ClaimBuster, not trained on our clips | 66% | 0.71 |
+| Word counts only, trained on our clips | 77% | 0.84 |
+| ClaimBuster, trained on our clips | 76% | 0.84 |
+| MiniLM (22M parameters) | 81% | 0.87 |
+| MPNet | 78% | 0.86 |
+| E5 | 76% | 0.84 |
+| BGE | 75% | 0.83 |
+
+Always answering "yes" is right 55% of the time.
+
+**Reading it.** A small classifier can partly learn the rule. ClaimBuster's debate training gave no clear edge, and counting words does about as well as it. The gaps between trained models are too small to name a winner. Our own clips matter more: MiniLM went from 68% with 27 training clips to 77% with 56 and 81% with 112.
+
+**Limits.** "Right" mostly means matching the AI's labels. On the 21 clips here that the owner labelled, the best models got 15. Only the last layer was trained, so full fine-tuning may change the order.
+
+**Correction to D76.** CheckThat! 2024 was listed as a separate source. All of its 23,533 training and dev sentences are in ClaimBuster, so it adds nothing.
+
+**Next:** try newer models the same way, first [gte-modernbert-base](https://huggingface.co/Alibaba-NLP/gte-modernbert-base) and [tasksource-decider-nano](https://huggingface.co/tasksource/tasksource-decider-nano), which takes a written rule. No model is chosen. Cost $0.
