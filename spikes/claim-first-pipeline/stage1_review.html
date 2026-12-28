@@ -26,6 +26,7 @@ textarea{width:100%;font:inherit;background:var(--card);color:inherit;border:1px
 kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;opacity:.7}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){body{padding:12px}main{display:block}#player{position:static;margin-bottom:12px}}
+#stage2{border-left:4px solid var(--accent)}#stage2 ul{margin:6px 0;padding-left:20px}#badge button{font-size:18px;flex:1;min-height:52px}
 </style>
 <header><h1>Worth looking up?</h1><div class="row"><button id="mode">Dark mode</button><label class="button">Import<input id="file" type="file" accept=".json" hidden></label><button id="save">Export labels</button></div></header>
 <progress id="progress"></progress><small id="saved" role="status"></small>
@@ -43,14 +44,23 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-ra
 2. Is it making a claim, or trying to convince you of something? Then <b>Yes</b>. That includes selling a product, a side, or their own way of doing things.
 <b>No</b> for common-sense advice nearly everyone agrees with, simply reporting that something happened, chat, stories, personal taste, and posts that already disclose they are promotions.
 You do not need to know whether it is true.</p></details></section>
+<section id="stage2" hidden><h2>Should a badge show?</h2><small id="draftBy"></small><p id="tie"></p><p id="draftWhy"></p><ul id="sources"></ul>
+<div class="row" id="badge"></div>
+<textarea id="badgeNote" rows="2" aria-label="Badge note" hidden></textarea>
+<details><summary>How to decide</summary><p><b>Yes</b> if a viewer should know this before they trust the claim, and the source backs it up.
+<b>No</b> if it has nothing to do with the claim, looks wrong, or there is nothing worth showing.
+The draft covers only ties to people, companies and money. If the claim itself needs a note, pick <b>Yes</b> and say so.</p></details></section>
 <section id="words"><h2 id="creator"></h2><small id="about"></small><p id="caption"></p><p id="speech"></p><button id="copy">Copy transcript</button> <a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
 </div></main>
-<small>Keys: Y yes · N no · U not sure · 1 reason right · 2 reason wrong · ← → move. <span id="where">Labels are saved in this browser. Export them when you stop.</span></small>
+<small>Keys: Y yes · N no · U not sure · 1 reason right · 2 reason wrong · 3 badge · 4 no badge · 5 not sure · ← → move. <span id="where">Labels are saved in this browser. Export them when you stop.</span></small>
 <script>
 const rows=/*DATA*/;
+let drafts=/*DRAFTS*/{}; // Drafted Stage 2 answers. On a Claude page they come from the owner-only database.
 const HOSTED=false; // True on a private Claude page, which saves online but cannot embed videos.
 const KEY='reframe-stage1-labels',$=id=>document.getElementById(id);
-const ANSWERS={yes:['Yes','Y'],no:['No','N'],unsure:['Not sure','U']},REASONS={right:['Right','1'],wrong:['Wrong','2']};
+const ANSWERS={yes:['Yes','Y'],no:['No','N'],unsure:['Not sure','U']},REASONS={right:['Right','1'],wrong:['Wrong','2']},BADGES={yes:['Yes','3'],no:['No','4'],unsure:['Not sure','5']};
+/** Both stages are done. A clip that is not worth looking up has no Stage 2. */
+const done=l=>Boolean(l&&(l.answer!=='yes'||l.badge));
 let i=0,labels=Object.create(null);
 const byId=new Map(rows.map(r=>[r.id,r]));
 /** Reads this page's own export, or decisions.json from the older review page. Returns how many clips it used. */
@@ -60,11 +70,12 @@ function read(data,keep){
   const r=byId.get(id);
   if(!r||!d||d.version!==r.version||(keep&&labels[id]))continue;
   let label=null;
-  if(Object.hasOwn(ANSWERS,d.answer))label={version:r.version,answer:d.answer,reason:Object.hasOwn(REASONS,d.reason)?d.reason:'',why:String(d.why||''),note:String(d.note||'')};
+  if(Object.hasOwn(ANSWERS,d.answer))label={version:r.version,answer:d.answer,reason:Object.hasOwn(REASONS,d.reason)?d.reason:'',why:String(d.why||''),note:String(d.note||''),...(d.answer==='yes'&&Object.hasOwn(BADGES,d.badge)?{badge:d.badge,badgeNote:String(d.badgeNote||'')}:{})};
   else if(d.decision==='approve'||d.decision==='flag'){
    // The older page asked Skip, Silent or Show badge. Approving accepted the drafted label; flagging rejected it.
    const answer=d.decision==='approve'?(r.drafted?'yes':'no'):{skip:'no',silent:'yes',show:'yes'}[d.initial];
-   if(answer)label={version:r.version,answer,reason:'',note:[d.explanation,d.note].filter(x=>typeof x==='string'&&x.trim()).join(' · '),old:true};
+   const badge=d.decision==='approve'?(r.draftedBadge?'yes':'no'):{silent:'no',show:'yes'}[d.initial];
+   if(answer)label={version:r.version,answer,reason:'',note:[d.explanation,d.note].filter(x=>typeof x==='string'&&x.trim()).join(' · '),...(answer==='yes'&&badge?{badge,badgeNote:''}:{}),old:true};
   }
   if(label){labels[id]=label;used++}
  }
@@ -94,6 +105,7 @@ async function connect(){
  const slow=setTimeout(()=>{$('saved').textContent='NOT SAVED ONLINE. Cannot connect yet. Reload the page before you carry on.'},10000);
  try{
   const db=await window.claude?.use('db');if(!db)throw 0;
+  db.collection('drafts').limit(10).onSnapshot(snap=>{for(const d of snap.docs)if(d.id==='all')drafts=d.data();if(!/^TEXTAREA$/.test(document.activeElement.tagName))draw()},()=>{$('status').textContent='The drafted badges did not load. Reload the page.'});
   const start=i;let first=true;
   db.collection('labels').limit(1000).onSnapshot(snap=>{
    if(snap.metadata.fromCache)return;
@@ -104,8 +116,8 @@ async function connect(){
     if(read({[d.id]:d.data()}))sent[d.id]=JSON.stringify(labels[d.id]);
    }
    online=db;
-   if(first){first=false;if(i===start&&labels[rows[i].id])nextTodo();sync(0)}
-   if(document.activeElement!==$('note'))draw();
+   if(first){first=false;if(i===start&&done(labels[rows[i].id]))nextTodo();sync(0)}
+   if(document.activeElement.tagName!=='TEXTAREA')draw();
   },()=>{online=null;$('saved').textContent='NOT SAVED ONLINE. Reload the page.'});
  }catch{clearTimeout(slow);$('saved').textContent='NOT SAVED ONLINE. Reload the page.'}
 }
@@ -118,17 +130,20 @@ function choices(box,options,current,pick){
   const b=document.createElement('button'),h=document.createElement('kbd');h.textContent=hint;h.setAttribute('aria-hidden','true');
   b.append(text,h);b.setAttribute('aria-pressed',current===k);b.onclick=()=>pick(k);return b}))
 }
-function setAnswer(k){const r=rows[i];labels[r.id]={version:r.version,answer:k,reason:labels[r.id]?.reason||'',why:labels[r.id]?.why||'',note:labels[r.id]?.note||''};store();draw();if(!r.guess||r.guess.old)move(i+1)}
+function setAnswer(k){const r=rows[i],l=labels[r.id];labels[r.id]={version:r.version,answer:k,reason:l?.reason||'',why:l?.why||'',note:l?.note||'',...(k==='yes'&&l?.badge?{badge:l.badge,badgeNote:l.badgeNote||''}:{})};store();draw();if(!r.guess||r.guess.old)onward()}
+function setBadge(k){const l=labels[rows[i].id];if(l?.answer!=='yes')return;l.badge=k;l.badgeNote??='';store();const d=drafts[rows[i].id];if(k==='yes'&&!d?.show){draw();$('badgeNote').focus()}else move(i+1)}
+/** Next clip, or the badge question if this clip still needs it. */
+function onward(){if(done(labels[rows[i].id]))return move(i+1);draw();$('stage2').scrollIntoView({block:'nearest'})}
 function setReason(k){const l=labels[rows[i].id];const g=rows[i].guess;if(!l||!g||g.old)return;l.reason=k;l.why=g.why; // Which reason was graded, because the model's answer can change.
- store();if(k==='right')move(i+1);else{draw();$('note').focus()}}
+ store();if(k==='right')onward();else{draw();$('note').focus()}}
 function move(j){i=Math.max(0,Math.min(rows.length-1,j));$('status').textContent='';draw()}
-function nextTodo(){for(let n=1;n<=rows.length;n++){const j=(i+n)%rows.length;if(!labels[rows[j].id])return move(j)}$('status').textContent=HOSTED?'Every clip has a label. You are done.':'Every clip has a label. Export them and send me the file.'}
+function nextTodo(){for(let n=1;n<=rows.length;n++){const j=(i+n)%rows.length;if(!done(labels[rows[j].id]))return move(j)}$('status').textContent=HOSTED?'Every clip has a label. You are done.':'Every clip has a label. Export them and send me the file.'}
 let shown=null;
 function draw(){
- const r=rows[i],l=labels[r.id],done=rows.filter(x=>labels[x.id]).length;
- $('progress').max=rows.length;$('progress').value=done;
- $('jump').replaceChildren(...rows.map((x,j)=>new Option(`${j+1} · @${x.handle} · ${labels[x.id]?ANSWERS[labels[x.id].answer][0]:'to do'}`,j)));$('jump').value=i;
- $('back').disabled=!i;$('next').disabled=i===rows.length-1;$('todo').textContent=`Next unlabelled (${rows.length-done} left)`;
+ const r=rows[i],l=labels[r.id],count=rows.filter(x=>done(labels[x.id])).length;
+ $('progress').max=rows.length;$('progress').value=count;
+ $('jump').replaceChildren(...rows.map((x,j)=>new Option(`${j+1} · @${x.handle} · ${!labels[x.id]?'to do':ANSWERS[labels[x.id].answer][0]+(done(labels[x.id])?'':', badge to do')}`,j)));$('jump').value=i;
+ $('back').disabled=!i;$('next').disabled=i===rows.length-1;$('todo').textContent=`Next unlabelled (${rows.length-count} left)`;
  const g=r.guess;
  $('who').textContent=g?g.by:'Reframe';
  $('guess').textContent=g?(g.should_investigate?'Yes, look it up':'No, skip it'):'No answer yet';
@@ -136,17 +151,28 @@ function draw(){
  choices('answer',ANSWERS,l?.answer,setAnswer);
  $('why').hidden=!l||!g||!!g.old;$('whyText').textContent=g?`It said “${g.why}”.`:'';choices('whyAnswer',REASONS,l?.why===g?.why?l?.reason:'',setReason);
  $('note').hidden=!l;$('note').value=l?.note||'';$('note').placeholder=l?.reason==='wrong'?'What should the reason be?':'Note (optional)';
+ drawStage2(r,l);
  $('creator').textContent='@'+r.handle;$('about').textContent=[r.platform,r.date].filter(Boolean).join(' · ');
  $('caption').textContent=r.caption;$('copy').hidden=!r.speech;$('copy').textContent='Copy transcript';
  $('speech').textContent=r.speech?'“'+r.speech+'”':'No speech.';
  if($('original')){$('original').hidden=!r.player_url;if(r.player_url)$('original').href=r.post_url}
  if(shown!==r.id){shown=r.id;$('player').replaceChildren();if(r.player_url&&HOSTED){const a=document.createElement('a');a.href=r.post_url;a.target='_blank';a.rel='noreferrer';a.textContent=`▶ Watch on ${r.platform==='tiktok'?'TikTok':'Instagram'}`;$('player').append(a)}else if(r.player_url){const f=document.createElement('iframe');f.src=r.player_url;f.title='Video by @'+r.handle;f.referrerPolicy='no-referrer';f.allow='fullscreen';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');$('player').append(f)}}
 }
+function drawStage2(r,l){
+ $('stage2').hidden=l?.answer!=='yes';
+ const d=drafts[r.id]?.version===r.version?drafts[r.id]:null;
+ $('draftBy').textContent=!d?'No draft for this clip':d.show?'Drafted badge, not checked by a person':'The draft shows no badge';
+ $('tie').textContent=d?.tie||'';$('tie').hidden=!d?.tie;$('draftWhy').textContent=d?d.why:'Pick Yes only if you think something should show, and say what.';
+ $('sources').replaceChildren(...(d?.sources||[]).filter(s=>s.url.startsWith('https://')).map(s=>{const li=document.createElement('li'),a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noreferrer';a.textContent=s.title+' ↗';li.append(a);return li}));
+ choices('badge',BADGES,l?.badge,setBadge);
+ $('badgeNote').hidden=!l?.badge;$('badgeNote').value=l?.badgeNote||'';$('badgeNote').placeholder=l?.badge==='yes'&&!d?.show?'What should it say?':'Note (optional)';
+}
 $('copy').onclick=async()=>{
  const id=rows[i].id;let text='Copied';
  try{await navigator.clipboard.writeText(rows[i].speech)}catch{getSelection().selectAllChildren($('speech'));text='Selected. Press Ctrl or ⌘ and C'}
  if(rows[i].id===id){$('copy').textContent=text;setTimeout(()=>{if(rows[i].id===id)$('copy').textContent='Copy transcript'},2500)}
 };
+$('badgeNote').oninput=e=>{labels[rows[i].id].badgeNote=e.target.value;store()};
 $('note').oninput=e=>{labels[rows[i].id].note=e.target.value;store()};
 $('jump').onchange=e=>move(Number(e.target.value));$('back').onclick=()=>move(i-1);$('next').onclick=()=>move(i+1);$('todo').onclick=nextTodo;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(labels,null,1)],{type:'application/json'}));a.download='stage1-labels.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
@@ -154,7 +180,7 @@ $('file').onchange=async e=>{try{const n=read(JSON.parse(await e.target.files[0]
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName)){if(e.key==='Escape')e.target.blur();return}
- const k=e.key.toLowerCase(),act={y:()=>setAnswer('yes'),n:()=>setAnswer('no'),u:()=>setAnswer('unsure'),1:()=>setReason('right'),2:()=>setReason('wrong'),arrowleft:()=>move(i-1),arrowright:()=>move(i+1)}[k];
+ const k=e.key.toLowerCase(),act={y:()=>setAnswer('yes'),n:()=>setAnswer('no'),u:()=>setAnswer('unsure'),1:()=>setReason('right'),2:()=>setReason('wrong'),3:()=>setBadge('yes'),4:()=>setBadge('no'),5:()=>setBadge('unsure'),arrowleft:()=>move(i-1),arrowright:()=>move(i+1)}[k];
  if(act){e.preventDefault();act()}
 });
 const root=document.documentElement,isDark=()=>getComputedStyle(root).colorScheme==='light dark'?matchMedia('(prefers-color-scheme:dark)').matches:getComputedStyle(root).colorScheme==='dark';
@@ -162,6 +188,6 @@ function nameMode(){$('mode').textContent=isDark()?'Light mode':'Dark mode'}
 try{const m=localStorage.getItem('reframe-mode');if(m==='dark'||m==='light')root.dataset.mode=m}catch{}
 $('mode').onclick=()=>{root.dataset.mode=isDark()?'light':'dark';try{localStorage.setItem('reframe-mode',root.dataset.mode)}catch{}nameMode()};
 new MutationObserver(nameMode).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',nameMode);nameMode();
-const first=rows.findIndex(r=>!labels[r.id]);i=first<0?0:first;draw();
+const first=rows.findIndex(r=>!done(labels[r.id]));i=first<0?0:first;draw();
 if(HOSTED){$('save').hidden=true;$('original').remove();$('where').textContent='Labels save online as you go.';sync();connect()}
 </script></html>
