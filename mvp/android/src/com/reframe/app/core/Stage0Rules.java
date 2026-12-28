@@ -12,12 +12,18 @@ import java.util.regex.Pattern;
 
 /**
  * Fixed checks that need no language understanding: Instagram's own ad label, explicit in-post
- * disclosures such as "#ad", and Reels with nothing to read. Deciding whether a Reel makes a claim
+ * disclosures such as "#ad", approved news outlets, and Reels with nothing to read. Deciding whether a Reel makes a claim
  * is the model's job, so never add topic keywords here.
  */
 public final class Stage0Rules {
     public static final String MANUAL_TAP_EMPTY_TAKEAWAY =
             "Nothing documented found in public records. This does not mean no ties exist.";
+
+    /**
+     * Official accounts of news outlets the owner approved, skipped to save model calls. Add one only
+     * after checking that it labels paid posts and makes them outside its newsroom (design log, D72).
+     */
+    private static final Set<String> NEWS_OUTLETS = Set.of("reuters", "npr", "cbsnews", "cnbc");
 
     private static final Set<String> BRAND_STOP_WORDS = new HashSet<String>(Arrays.asList(
             "for", "to", "in", "on", "at", "and", "or", "use", "link",
@@ -69,7 +75,8 @@ public final class Stage0Rules {
     }
 
     /**
-     * Stays silent on native ads and in-post disclosures, which viewers can already see.
+     * Stays silent on native ads and in-post disclosures, which viewers can already see, and on
+     * approved news outlets.
      *
      * @return the decision, or null when the model has to look at the Reel
      */
@@ -133,7 +140,18 @@ public final class Stage0Rules {
             }
         }
 
+        // Stage 0e: an approved news outlet, posting alone. A tap still checks it.
+        if (!manualTap && isApprovedNews(snapshot)) {
+            return noClaim(snapshot, false, "news_outlet", 0.0, t0);
+        }
+
         return null;
+    }
+
+    /** Matches the exact account. A post shared with another account could be a paid one, so it is checked. */
+    public static boolean isApprovedNews(ReelSnapshot snapshot) {
+        String account = snapshot.handle.replace("@", "").toLowerCase(Locale.ROOT);
+        return snapshot.coHandles.isEmpty() && NEWS_OUTLETS.contains(account);
     }
 
     /** Silence, or a plain creator lookup when the user tapped for one. */

@@ -130,6 +130,13 @@ test("never checks a Reel that is already labelled as an ad", async () => {
   assert.deepEqual(seen.map((message) => message.type), ["ready", "cleared", "settled"]);
 });
 
+test("never checks an approved news outlet, and says so", async () => {
+  engine.showReel({ ...REEL, handle: "reuters" });
+  assert.equal((await until("settled")).news, true);
+  await pause(5000); // Past the 4.5 second check.
+  assert.equal(checks.length, 0);
+});
+
 test("a swipe drops the lookup for the last Reel", async () => {
   engine.showReel(REEL);
   await until("settled");

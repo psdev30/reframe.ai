@@ -24,7 +24,7 @@ Read this first. Where older historical sections below disagree with it, this is
 
 | Step | Model / Code | Where | Cost |
 |---|---|---|---|
-| Stage 0 | Fixed rules (ads, disclosed promos, no words) | On phone or Mac | Free |
+| Stage 0 | Fixed rules (ads, disclosed promos, approved news outlets, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
 | Stage 1 (claim check, Mac app) | GPT-OSS Safeguard 20B on Groq, a placeholder | Server (`stage1.py`) | Free plans |
 | Stage 1 (claim check, Android) | Gemma 4 E2B | On phone | Free |
