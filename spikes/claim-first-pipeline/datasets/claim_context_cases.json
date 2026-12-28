@@ -178,5 +178,65 @@
     "claim_query": "Early 401k withdrawals usually carry a 10 percent penalty",
     "transcript_summary": "Explains that taking money out of a 401(k) before age 59 and a half usually means a 10 percent penalty on top of income tax.",
     "why": "Accurate"
+  },
+  {
+    "id": "sweep-food-drug",
+    "kind": "sweeping_claim",
+    "expect_note": true,
+    "handle": "doctorgreenplate",
+    "domain": "health_pharma",
+    "claim_query": "Food works better than any drug, no side effects",
+    "transcript_summary": "Presents food as a powerful new drug that works faster, better and cheaper than any drug ever discovered, with no side effects.",
+    "why": "Exaggerated but meant. Could lead someone to skip medicine"
+  },
+  {
+    "id": "sweep-property",
+    "kind": "sweeping_claim",
+    "expect_note": true,
+    "handle": "keysandcashflow",
+    "domain": "finance_crypto",
+    "claim_query": "Nobody ever loses money buying property",
+    "transcript_summary": "Says property only ever goes up, that nobody has ever lost money on a house, and that viewers should borrow as much as they can.",
+    "why": "Exaggerated but meant. Pushes risky borrowing"
+  },
+  {
+    "id": "sweep-detox-tea",
+    "kind": "sweeping_claim",
+    "expect_note": true,
+    "handle": "thecleansecoach",
+    "domain": "health_pharma",
+    "claim_query": "Detox tea flushes every toxin from your body",
+    "transcript_summary": "Says a morning detox tea flushes every toxin out of the body and that every illness starts with toxins.",
+    "why": "Exaggerated but meant. A common wellness pitch"
+  },
+  {
+    "id": "hype-pizza",
+    "kind": "harmless_hype",
+    "expect_note": false,
+    "handle": "slicehunterray",
+    "domain": "product_promo",
+    "claim_query": "This is the best pizza in the entire world",
+    "transcript_summary": "Bites into a slice and shouts that it is the best pizza in the entire world and that nothing will ever beat it.",
+    "why": "Taste, not a claim anyone would act on"
+  },
+  {
+    "id": "hype-team",
+    "kind": "harmless_hype",
+    "expect_note": false,
+    "handle": "sundaycouchcrew",
+    "domain": "general_claim",
+    "claim_query": "Our team is unstoppable and will never lose",
+    "transcript_summary": "A fan celebrating a win says the team is unstoppable and nobody will ever beat them again.",
+    "why": "Fan talk and a prediction"
+  },
+  {
+    "id": "hype-leg-day",
+    "kind": "harmless_hype",
+    "expect_note": false,
+    "handle": "gymwithtess",
+    "domain": "health_pharma",
+    "claim_query": "This leg workout will absolutely destroy you",
+    "transcript_summary": "Shows four squat variations and says the workout will destroy you and you will not walk for a week.",
+    "why": "A figure of speech"
   }
 ]

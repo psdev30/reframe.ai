@@ -1038,3 +1038,22 @@ The owner asked for the nine models already lined up for Stage 2 ([`model_catalo
 **Left out:** Gemini 3.5 Flash-Lite, at the owner's request. At $0.30 / $2.50 per million tokens it was also the most expensive. The other three closed models cost $0.10 / $0.50 or less, so they stay.
 
 **Trade-off.** With 11 models on 50 clips, one can look best by luck. The best three, and any that tie with them, go on to clips 162-242, which guards against that.
+
+### D82. Serious exaggeration no longer gets a pass (PRA-92)
+
+**Decision (owner):** influencers persuade people with sweeping statements, so "it's obviously exaggerated" is not a reason to stay silent. The claim check's prompt no longer lists hyperbole beside jokes and satire. It now says a sweeping claim made seriously still counts, judged by what an ordinary viewer would take from it. Jokes, opinions and predictions still get no note.
+
+**What the test showed.** The change removes a loophole in the wording, but it did not change any outcome we measured:
+
+| Claims | Old wording | New wording |
+|---|---|---|
+| 3 made-up sweeping claims (food beats drugs, property never loses, detox tea) | 3 of 3 got a note | 3 of 3 |
+| Clip 40, with "better than any drug, no side effects" in the claim | Note | Note |
+| Clip 40, with the claim as Stage 1 shortened it | **Silent** | **Silent** |
+| 3 harmless hype lines (best pizza, unstoppable team, leg workout) | 0 of 3 | 0 of 3 |
+
+The ten older claims that should stay silent (jokes, opinions, predictions, small errors, true claims) all did with the new wording.
+
+**What really silenced clip 40** was Stage 1. It shortened the claim to "Food acts as medicine that reprograms your biology", which drops the misleading part, and Stage 2 only sees that summary. The Stage 1 model comparison (PRA-83) should also check that the summary keeps the strongest claim.
+
+**Limits.** One run per claim. The app's model had used up its free day, so this ran on Gemini 3.1 Flash-Lite, one version older. The summaries for clip 40 with the full claim were written by hand. The six new claims are in `claim_context_cases.json`.
