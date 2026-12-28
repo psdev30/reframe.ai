@@ -424,7 +424,7 @@ def _empty_result(
     return out
 
 
-@monitoring.traced("workflow", "creator ties", outcome=lambda result: result["outcome"])
+@monitoring.traced("chain", "creator ties", outcome=lambda result: result["outcome"])
 def run_option_c(
     triage: Stage1TriageOutput,
     *,

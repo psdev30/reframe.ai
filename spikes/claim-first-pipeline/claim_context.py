@@ -222,7 +222,7 @@ def verify_claim(
     )
 
 
-@monitoring.traced("workflow", "claim context", outcome=lambda result: result["outcome"])
+@monitoring.traced("chain", "claim context", outcome=lambda result: result["outcome"])
 def run_claim_context(
     triage: Stage1TriageOutput,
     *,
