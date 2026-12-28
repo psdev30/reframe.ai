@@ -756,7 +756,26 @@ Model calls, searches and page fetches were written by hand on Python's `urllib`
 
 **Tested:** 200 pipeline, 25 server, and 30 + 13 Android tests. Live from a cloud session: Groq with tools, Exa, page fetches, one registry and one full Groq lookup. **Not tested:** Gemini live (this cloud session refuses it with the old code too), the direct connection to a checked address outside tests (the cloud uses a proxy), the Mac app and its tests, and a phone.
 
-### D65. Three plain questions for Stage 1, and a hosted model instead of Gemma (PRA-81)
+### D65. Monitor the server with Datadog, and send no private text (PRA-79)
+
+The server printed only a status and a total time, so a slow or failed lookup gave no clue which step was to blame. The owner has both Datadog and New Relic free through the GitHub Student Developer Pack, and chose Datadog after both vendors' docs were read and both packages were run on our model calls with pretend replies.
+
+| | Datadog | New Relic |
+|---|---|---|
+| Work done in parallel threads | Kept with its lookup | Lost (0 of 2 calls) until each thread is wrapped |
+| Testing prompt or model changes on saved cases | Finished feature | Preview, and its judges do not support Gemini or Groq directly |
+| Prompt text | Sent by default | Left out by default |
+| Free after student access | 40,000 model calls a month | 100 GB a month, the better free plan |
+
+**We do not use Datadog's automatic tracing.** It copied prompts and answers, and it labelled Gemini and Groq calls "openai", which would make its cost figures wrong. Instead `monitoring.py` uses Datadog's package to record named steps, with a short list of facts and the words each may hold. Anything else becomes "other". Listing what may be sent is safer than removing what may not, because a new field is then left out by default.
+
+**Two leaks this avoids.** Datadog's normal way of timing a step copies the error message and nearby code when it fails, and our error messages can contain what was looked up, so only the error's type is sent. Its automatic web tracing would send page addresses.
+
+**Cost of the choice:** one more package (large, but only loaded when a key is set). New steps have to be marked by hand. Without prompt text, Datadog's built-in quality judges have nothing to read, so quality tests need our own scores or public test Reels. Datadog still sees when lookups happen. The student plan forbids commercial use, so this must be revisited before Reframe makes money.
+
+**Tested:** a full pretend lookup through Datadog's real package, checking everything it would send for private words. **Not tested:** a real Datadog account, so nothing has been seen in its dashboard yet.
+
+### D66. Three plain questions for Stage 1, and a hosted model instead of Gemma (PRA-81)
 
 "Would mislead viewers if it were untrue" (D63) left Gemma to guess. The owner asked how it decides, and wanted jokes checked first. The replacement asks, in order: is it a joke, comedy or satire; what kind of statement is it (fact, advice, product, stance, taste, everyday); and, for a fact or advice, what it could affect if wrong (health, money, safety, voting, reputation, nothing). Each answer is a visible reason.
 

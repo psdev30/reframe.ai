@@ -83,6 +83,17 @@ export REFRAME_VERIFIER_MODEL="vendor/verification-model"
 
 Restart the lookup server after any change. OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
+## Monitoring with Datadog
+
+Off by default. It shows how long each step of a lookup took, how it ended, and how many tokens each model used. It needs a free account from the [GitHub Student Developer Pack](https://studentpack.datadoghq.com/), which cannot be used for commercial projects.
+
+1. In Datadog, open Organization Settings, then API Keys, and copy a key.
+2. Add `export DD_API_KEY=...` to `~/.reframe.env`. Student accounts live on `us5.datadoghq.com`, the default here. For another account, also set `DD_SITE`.
+3. Install the packages again with the command at the top of this page, then restart the server in live mode. The Mac app loads the file itself; for the emulator, run `source ~/.reframe.env` first. The startup line should say `datadog=True`.
+4. Do a lookup, then look in Datadog under Agent Observability, in the app called `reframe`.
+
+Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Datadog does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not start the server with `ddtrace-run`: that turns on Datadog's own tracing, which records page addresses.
+
 ## Tests
 
 ```bash

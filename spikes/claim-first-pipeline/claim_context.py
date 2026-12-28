@@ -16,6 +16,7 @@ from collections.abc import Callable
 from typing import Any, get_args
 
 import llm
+import monitoring
 import research
 import verifier
 import web_search
@@ -221,6 +222,7 @@ def verify_claim(
     )
 
 
+@monitoring.traced("workflow", "claim context", outcome=lambda result: result["outcome"])
 def run_claim_context(
     triage: Stage1TriageOutput,
     *,

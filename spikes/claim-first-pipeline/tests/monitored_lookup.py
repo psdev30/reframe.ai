@@ -1,0 +1,97 @@
+"""Runs one pretend lookup with Datadog's real package and prints everything it would send.
+
+A separate program, because the package changes the whole process. test_monitoring.py runs it.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+from unittest.mock import patch
+
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
+os.environ.update(DD_API_KEY="0" * 32, GEMINI_API_KEY="g", GROQ_API_KEY="q", EXA_API_KEY="e", DD_TRACE_STARTUP_LOGS="false")
+os.environ.pop("GEMINI_LIVE_API_KEY", None)
+
+import httpx2  # noqa: E402
+from fake_http import answering  # noqa: E402
+
+import app  # noqa: E402
+import monitoring  # noqa: E402
+import verifier  # noqa: E402
+import web_search  # noqa: E402
+from schemas import Stage1TriageOutput  # noqa: E402
+
+PAGE = "https://example.org/SECRET-page?q=SECRET"
+
+
+def model_turn(request: httpx2.Request) -> httpx2.Response:
+    body = json.loads(request.content)
+    tools = [t["function"]["name"] for t in body["tools"]]
+    used_a_tool = any(m["role"] == "tool" for m in body["messages"])
+    if "submit_claim_context" in tools and request.url.host != "api.groq.com":
+        return httpx2.Response(429, json={"error": {"message": "SECRET error"}})
+    if "submit_verification" in tools:
+        name, arguments = ("submit_verification", {"supported": True, "reason": "SECRET", "verified_urls": [PAGE]})
+        if not used_a_tool:
+            name, arguments = "fetch_url", {"url": PAGE}
+    elif not used_a_tool:
+        name, arguments = "web_search", {"query": "SECRET query"}
+    elif "submit_claim_context" in tools:
+        name, arguments = "submit_claim_context", {"decision": "no_note_needed"}
+    else:
+        name, arguments = "submit_finding", {
+            "level": 2, "badge": "SECRET badge", "takeaway": "SECRET takeaway", "identity_resolved": True,
+            "gate2_relevant": True, "tie_category": "paid_sponsorship", "receipts": [{"url": PAGE, "title": "SECRET"}],
+        }
+    message = {"role": "assistant", "content": "SECRET reply", "tool_calls": [
+        {"id": "1", "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}]}
+    return httpx2.Response(200, json={
+        "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
+        "choices": [{"index": 0, "finish_reason": "tool_calls", "message": message}],
+        "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}})
+
+
+def web(request: httpx2.Request) -> httpx2.Response:
+    if not request.url.path.endswith("/chat/completions"):
+        return httpx2.Response(200, headers={"Content-Type": "text/html"}, content=b"<p>SECRET page text</p>")
+    return model_turn(request)
+
+
+def main() -> None:
+    assert monitoring.start(), "Datadog did not start"
+    from ddtrace.trace import TraceFilter, tracer
+
+    sent: list[dict[str, Any]] = []
+
+    class Record(TraceFilter):
+        def process_trace(self, trace: list[Any]) -> None:
+            for span in trace:
+                sent.append({
+                    "id": str(span.span_id), "parent": str(span.parent_id), "name": span.name, "resource": span.resource,
+                    "error": span.error, "tags": dict(span.get_tags()), "metrics": dict(span.get_metrics()),
+                    "data": span._get_struct_tag("_llmobs"),
+                })
+            return None  # Nothing leaves this program.
+
+    tracer.configure(trace_processors=[Record()])
+    triage = Stage1TriageOutput(
+        should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
+        display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
+        claim_query="SECRET claim", mentioned_entities=["SECRET entity"], latency_ms=1)
+    address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+    found = SimpleNamespace(results=[SimpleNamespace(url=PAGE, title="SECRET", highlights=["SECRET text"])])
+    with (answering(web), patch.object(web_search.Exa, "search", return_value=found),
+          patch.object(verifier.socket, "getaddrinfo", return_value=address),
+          patch.object(verifier, "getproxies", return_value={})):
+        verdict = app._investigate(triage, app.ServerConfig(no_cache=True, log_requests=False))
+    print(json.dumps({"level": verdict.level, "errors": verdict.validation_errors, "sent": sent}, default=str), flush=True)
+    os._exit(0)  # Skips Datadog's attempt to send on the way out.
+
+
+main()

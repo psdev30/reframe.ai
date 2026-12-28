@@ -1,5 +1,6 @@
 # What the lookup server needs: python3 -m pip install -r mvp/server/requirements.txt
 beautifulsoup4>=4.13,<5   # Turns a cited page into text
+ddtrace>=4.18,<5        # Datadog monitoring, off without DD_API_KEY
 exa-py>=2.31,<3           # Web search
 httpx2>=2.13,<3           # All other HTTP requests (the OpenAI SDK uses it too)
 openai>=3.76,<4           # Calls Gemini, Groq and OpenRouter
