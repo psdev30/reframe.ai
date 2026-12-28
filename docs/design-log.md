@@ -837,3 +837,9 @@ The real choice needs the owner's labels, more candidates on the dev clips, and 
 **Cost of the choice.** Captions and speech leave the Mac, to our server and the model's company, and are never logged or stored. The check needs the internet. Groq's free plan allows 100 checks a day per model, and a Reel can use up to three, so a long session can run out. Two backup models follow, and a failed check says so rather than "no claim". **Android still uses Gemma**, so for now the two apps judge differently.
 
 **Tested:** all four offline test suites, and the real engine with the live server on four dev clips, each judged in under a second. **Not tested:** the app window on a Mac, the Gemini backup, and a full lookup after this check, because Groq's daily allowance was used up. Cost $0.
+
+### D69. A one-question page for labelling Stage 1 (PRA-85)
+
+Choosing the Stage 1 model needs an answer key, and the drafted labels were never confirmed. The older review page asked about creator ties, which is slower and answers a different question. [`stage1_review.html`](../spikes/claim-first-pipeline/stage1_review.html) asks two things per clip: is it worth looking up, and is the model's reason right. The second one checks the category, which no score so far has. Reviews finished on the older page import as yes or no.
+
+**Risk.** A model's answer sits beside each clip because the owner wants a starting point. That can pull the labels toward that model, so GPT-OSS Safeguard 20B and GPT-OSS 20B may look a little better than they are in the comparison (PRA-83). Of 242 clips, 90 were answered by the first, one at a time; 16 by the fixed disclosure rule; the other 136 go to the second, eight at a time, to fit the free limits. On eight clips checked both ways, yes or no matched on all eight and the reason on five. Cost $0.

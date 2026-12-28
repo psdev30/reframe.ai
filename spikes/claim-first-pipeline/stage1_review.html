@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://www.instagram.com https://www.tiktok.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Reframe · Worth looking up?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:20px;background:#f6f6f0;color:#172d2c;font:16px/1.5 system-ui}
+header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,nav{justify-content:space-between}
+h1{font-size:22px;margin:0}h2{font-size:19px;margin:0 0 4px}small{color:#496561}
+progress{width:100%;accent-color:#10715a;margin:10px 0}
+button,select,label.button{font:inherit;border:1px solid #bfd1ca;border-radius:8px;background:white;color:inherit;padding:8px 13px;cursor:pointer}
+button:hover,label.button:hover{border-color:#10715a}button[aria-pressed=true]{background:#14634f;border-color:#14634f;color:white}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:minmax(300px,38%) minmax(0,1fr);gap:20px;align-items:start;margin:14px 0}
+#player{background:#10221f;border-radius:14px;overflow:hidden;position:sticky;top:12px}#player iframe{display:block;width:100%;height:clamp(420px,72vh,660px);border:0}
+section{border:1px solid #d4ded9;border-radius:14px;background:white;padding:18px;margin-bottom:14px;overflow-wrap:anywhere}
+#says{background:#eef7f2;border-left:4px solid #10715a}#says strong{display:block;font-size:19px}
+#answer button{font-size:18px;flex:1;min-height:52px}p{white-space:pre-wrap;margin:8px 0}a{color:#07604e}
+textarea{width:100%;font:inherit;border:1px solid #bfd1ca;border-radius:8px;padding:8px;margin-top:10px}
+#words p{max-height:280px;overflow:auto}#status{color:#974523;min-height:1.5em}select{max-width:100%}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;opacity:.7}
+:focus-visible{outline:3px solid #10715a;outline-offset:2px}
+@media(max-width:760px){body{padding:12px}main{display:block}#player{position:static;margin-bottom:12px}}
+</style>
+<header><h1>Worth looking up?</h1><div class="row"><label class="button">Import<input id="file" type="file" accept=".json" hidden></label><button id="save">Export labels</button></div></header>
+<progress id="progress"></progress>
+<nav><button id="back">← Back</button><select id="jump" aria-label="Jump to clip"></select><button id="next">Next →</button><button id="todo">Next unlabelled</button></nav>
+<div id="status" role="status"></div>
+<main>
+<div id="player"></div>
+<div>
+<section id="says"><small id="who"></small><strong id="guess"></strong><div id="reason"></div><div id="claim"></div></section>
+<section><h2>Your call: is this worth looking up?</h2>
+<div class="row" id="answer"></div>
+<div id="why" hidden><p><b>Is its reason right?</b> <span id="whyText"></span></p><div class="row" id="whyAnswer"></div></div>
+<textarea id="note" rows="2" aria-label="Note" placeholder="Note (optional)" hidden></textarea>
+<details><summary>How to decide</summary><p><b>Yes</b> if someone means what they say and it is a fact or advice that could hurt someone's health, money, safety, vote or a real person's reputation if it were wrong, or they recommend a product, or take a side on a public issue.
+<b>No</b> for jokes and satire, personal taste, everyday life, harmless facts, and posts that already disclose they are promotions.
+You do not need to know whether it is true.</p></details></section>
+<section id="words"><h2 id="creator"></h2><small id="about"></small><p id="caption"></p><p id="speech"></p><a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
+</div></main>
+<small>Keys: Y yes · N no · U not sure · 1 reason right · 2 reason wrong · ← → move. Labels are saved in this browser. Export them when you stop.</small>
+<script>
+const rows=/*DATA*/;
+const KEY='reframe-stage1-labels',$=id=>document.getElementById(id);
+const ANSWERS={yes:['Yes','Y'],no:['No','N'],unsure:['Not sure','U']},REASONS={right:['Right','1'],wrong:['Wrong','2']};
+let i=0,labels=Object.create(null);
+const byId=new Map(rows.map(r=>[r.id,r]));
+/** Reads this page's own export, or decisions.json from the older review page. Returns how many clips it used. */
+function read(data,keep){
+ let used=0;
+ for(const [id,d] of Object.entries(data||{})){
+  const r=byId.get(id);
+  if(!r||!d||d.version!==r.version||(keep&&labels[id]))continue;
+  let label=null;
+  if(Object.hasOwn(ANSWERS,d.answer))label={version:r.version,answer:d.answer,reason:Object.hasOwn(REASONS,d.reason)?d.reason:'',note:String(d.note||'')};
+  else if(d.decision==='approve'||d.decision==='flag'){
+   // The older page asked Skip, Silent or Show badge. Approving accepted the drafted label; flagging rejected it.
+   const answer=d.decision==='approve'?(r.drafted?'yes':'no'):{skip:'no',silent:'yes',show:'yes'}[d.initial];
+   if(answer)label={version:r.version,answer,reason:'',note:[d.explanation,d.note].filter(x=>typeof x==='string'&&x.trim()).join(' · '),old:true};
+  }
+  if(label){labels[id]=label;used++}
+ }
+ return used;
+}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(labels))}catch{$('status').textContent='This browser cannot save. Export before you close the page.'}}
+try{read(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{$('status').textContent='This browser cannot save. Export before you close the page.'}
+function choices(box,options,current,pick){
+ $(box).replaceChildren(...Object.entries(options).map(([k,[text,hint]])=>{
+  const b=document.createElement('button'),h=document.createElement('kbd');h.textContent=hint;h.setAttribute('aria-hidden','true');
+  b.append(text,h);b.setAttribute('aria-pressed',current===k);b.onclick=()=>pick(k);return b}))
+}
+function setAnswer(k){const r=rows[i];labels[r.id]={version:r.version,answer:k,reason:labels[r.id]?.reason||'',note:labels[r.id]?.note||''};store();draw();if(!r.guess)move(i+1)}
+function setReason(k){const l=labels[rows[i].id];if(!l||!rows[i].guess)return;l.reason=k;store();if(k==='right')move(i+1);else{draw();$('note').focus()}}
+function move(j){i=Math.max(0,Math.min(rows.length-1,j));$('status').textContent='';draw()}
+function nextTodo(){for(let n=1;n<=rows.length;n++){const j=(i+n)%rows.length;if(!labels[rows[j].id])return move(j)}$('status').textContent='Every clip has a label. Export them and send me the file.'}
+let shown=null;
+function draw(){
+ const r=rows[i],l=labels[r.id],done=rows.filter(x=>labels[x.id]).length;
+ $('progress').max=rows.length;$('progress').value=done;
+ $('jump').replaceChildren(...rows.map((x,j)=>new Option(`${j+1} · @${x.handle} · ${labels[x.id]?ANSWERS[labels[x.id].answer][0]:'to do'}`,j)));$('jump').value=i;
+ $('back').disabled=!i;$('next').disabled=i===rows.length-1;$('todo').textContent=`Next unlabelled (${rows.length-done} left)`;
+ const g=r.guess;
+ $('who').textContent=g?g.by:'Reframe';
+ $('guess').textContent=g?(g.should_investigate?'Yes, look it up':'No, skip it'):'No answer yet';
+ $('reason').textContent=g?'Reason: '+g.why:'';$('claim').textContent=g?.claim_query?'Claim: '+g.claim_query:'';
+ choices('answer',ANSWERS,l?.answer,setAnswer);
+ $('why').hidden=!l||!g;$('whyText').textContent=g?`It said “${g.why}”.`:'';choices('whyAnswer',REASONS,l?.reason,setReason);
+ $('note').hidden=!l;$('note').value=l?.note||'';$('note').placeholder=l?.reason==='wrong'?'What should the reason be?':'Note (optional)';
+ $('creator').textContent='@'+r.handle;$('about').textContent=[r.platform,r.date].filter(Boolean).join(' · ');
+ $('caption').textContent=r.caption;$('speech').textContent=r.speech?'“'+r.speech+'”':'No speech.';
+ $('original').hidden=!r.player_url;if(r.player_url)$('original').href=r.post_url;
+ if(shown!==r.id){shown=r.id;$('player').replaceChildren();if(r.player_url){const f=document.createElement('iframe');f.src=r.player_url;f.title='Video by @'+r.handle;f.referrerPolicy='no-referrer';f.allow='fullscreen';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');$('player').append(f)}}
+}
+$('note').oninput=e=>{labels[rows[i].id].note=e.target.value;store()};
+$('jump').onchange=e=>move(Number(e.target.value));$('back').onclick=()=>move(i-1);$('next').onclick=()=>move(i+1);$('todo').onclick=nextTodo;
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(labels,null,1)],{type:'application/json'}));a.download='stage1-labels.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('file').onchange=async e=>{try{const n=read(JSON.parse(await e.target.files[0].text()),true);store();draw();$('status').textContent=`Imported ${n} labels. Labels you already made here were kept.`}catch{$('status').textContent='Could not read that file.'}e.target.value=''};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName)){if(e.key==='Escape')e.target.blur();return}
+ const k=e.key.toLowerCase(),act={y:()=>setAnswer('yes'),n:()=>setAnswer('no'),u:()=>setAnswer('unsure'),1:()=>setReason('right'),2:()=>setReason('wrong'),arrowleft:()=>move(i-1),arrowright:()=>move(i+1)}[k];
+ if(act){e.preventDefault();act()}
+});
+const first=rows.findIndex(r=>!labels[r.id]);i=first<0?0:first;draw();
+</script></html>
