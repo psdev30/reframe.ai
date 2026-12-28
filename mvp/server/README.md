@@ -83,16 +83,16 @@ export REFRAME_VERIFIER_MODEL="vendor/verification-model"
 
 Restart the lookup server after any change. OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
-## Monitoring with Datadog
+## Monitoring with Langfuse
 
-Off by default. It shows how long each step of a lookup took, how it ended, and how many tokens each model used. It needs a free account from the [GitHub Student Developer Pack](https://studentpack.datadoghq.com/), which cannot be used for commercial projects.
+Off by default. It shows how long each step of a lookup took, how it ended, and how many tokens each model used. The free plan needs no card and covers 50,000 units a month. A lookup uses about 15, so that is roughly 3,300 lookups.
 
-1. In Datadog, open Organization Settings, then API Keys, and copy a key.
-2. Add `export DD_API_KEY=...` to `~/.reframe.env`. Student accounts live on `us5.datadoghq.com`, the default here. For another account, also set `DD_SITE`.
-3. Install the packages again with the command at the top of this page, then restart the server in live mode. The Mac app loads the file itself; for the emulator, run `source ~/.reframe.env` first. The startup line should say `datadog=True`.
-4. Do a lookup, then look in Datadog under Agent Observability, in the app called `reframe`.
+1. Sign up at [langfuse.com](https://langfuse.com) on the Hobby plan and create a project.
+2. In the project's settings, create an API key. Add the three lines it gives you to `~/.reframe.env`, each starting with `export`: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. The last one says which region your account is in, and Europe is assumed without it.
+3. Install the packages again with the command at the top of this page, then restart the server in live mode. The Mac app loads the file itself; for the emulator, run `source ~/.reframe.env` first. The startup line should say `monitoring=True`.
+4. Do a lookup, then open Tracing in Langfuse.
 
-Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Datadog does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not start the server with `ddtrace-run`: that turns on Datadog's own tracing, which records page addresses.
+Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Langfuse does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not import `langfuse.openai`: it copies prompts and answers.
 
 ## Tests
 

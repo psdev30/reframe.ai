@@ -155,7 +155,7 @@ def _complete(
         if usage is not None:
             usage.append({})
         try:
-            with monitoring.step("llm", "model call", model_name=request["model"], model_provider=provider) as step:
+            with monitoring.step("generation", "model call", model=request["model"], provider=provider) as step:
                 reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
                 step.tokens(getattr(reply, "usage", None))
         except openai.APIStatusError as exc:
