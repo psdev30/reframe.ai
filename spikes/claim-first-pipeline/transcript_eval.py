@@ -60,7 +60,20 @@ TIE_PROMPT = _READ_IT + option_c.OPTION_C_SYSTEM_PROMPT
 CLAIM_PROMPT = _READ_IT + claim_context.RESEARCHER_PROMPT
 CLAIM_FIELD = {"type": "string", "description": "The main claim you researched, in at most 20 of your own words."}
 
+SECONDS_BETWEEN_CALLS = 4.6  # The free plan allows 15 a minute, shared with the app.
+
 _local = threading.local()
+_turn = threading.Lock()
+_next_call = 0.0
+
+
+def _wait_for_turn() -> None:
+    global _next_call
+    with _turn:
+        now = time.perf_counter()
+        at = max(now, _next_call)
+        _next_call = at + SECONDS_BETWEEN_CALLS
+    time.sleep(at - now)
 
 
 def with_claim(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -78,15 +91,18 @@ def _complete(**request: Any) -> dict[str, Any]:
     """One Gemini call. Time spent waiting for allowance is kept out of the clip's time."""
     import litellm
 
-    for attempt in range(7):
+    for attempt in range(12):
+        start = time.perf_counter()
+        _wait_for_turn()
+        _local.waited = getattr(_local, "waited", 0.0) + time.perf_counter() - start
         start = time.perf_counter()
         try:
             reply = litellm.completion(model="gemini/" + MODEL, reasoning_effort="low", timeout=30, num_retries=0, **request)
         except (litellm.RateLimitError, litellm.ServiceUnavailableError, litellm.InternalServerError,
                 litellm.Timeout, litellm.APIConnectionError) as exc:
-            if attempt == 6 or "PerDay" in str(exc):
+            if attempt == 11 or "PerDay" in str(exc):
                 raise llm.QuotaError(f"{type(exc).__name__}: {str(exc)[:300]}") from exc
-            time.sleep(min(60, 8 * 2**attempt))
+            time.sleep(5)
             _local.waited = getattr(_local, "waited", 0.0) + time.perf_counter() - start
             continue
         _local.calls = getattr(_local, "calls", 0) + 1
@@ -106,8 +122,8 @@ def chat_with_tools(provider: str, model: str | None, messages: list[dict[str, A
 
 
 def chat_json(provider: str, model: str, messages: list[dict[str, Any]]) -> str:
-    return _complete(messages=messages, temperature=0, max_tokens=900,
-                     response_format={"type": "json_object"}).get("content") or ""
+    # This model takes no temperature setting, unlike the app's first choices.
+    return _complete(messages=messages, max_tokens=900, response_format={"type": "json_object"}).get("content") or ""
 
 
 def guarded_search(source: str, log: list[dict[str, Any]], real: Any) -> Any:
@@ -151,6 +167,18 @@ def triage_for(record: Any, answer: dict[str, Any] | None) -> Stage1TriageOutput
         "domain": "general_claim", "claim_query": ""}
     return Stage1TriageOutput(should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=3.0,
                               handle=record.stage1_input.handle, display_name=record.stage1_input.display_name, **given)
+
+
+def judge_again(record: Any, tries: int = 4) -> dict[str, Any]:
+    """Stage 1's answer. The app would ask a backup model when an answer is unusable; here the same one is asked again."""
+    s = record.stage1_input
+    for attempt in range(1, tries + 1):
+        try:
+            return {**stage1.judge(s.handle, s.display_name, record.clip.caption, record.clip.transcript), "asked": attempt}
+        except ValueError:
+            if attempt == tries:
+                raise
+    raise AssertionError("unreachable")
 
 
 def _timed(run: Any) -> dict[str, Any]:
@@ -240,9 +268,7 @@ def run(clips: int, repeat: int, workers: int) -> None:
             return
         try:
             if not stage1_file.exists():
-                s = record.stage1_input
-                answer = _timed(lambda: stage1.judge(s.handle, s.display_name, record.clip.caption, record.clip.transcript))
-                stage1_file.write_text(json.dumps(answer))
+                stage1_file.write_text(json.dumps(_timed(lambda: judge_again(record))))
             answer = json.loads(stage1_file.read_text())
             if not answer["should_investigate"]:
                 print(f"{record.id}: Stage 1 skips it ({answer['why']})", flush=True)
