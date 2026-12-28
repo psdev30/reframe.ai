@@ -41,6 +41,16 @@ class ReviewTests(unittest.TestCase):
         self.assertIn(self.decisions[clip]["version"], html)  # Same version, so the saved review still counts.
         self.assertNotIn("No proof it cures", review.render(self.records))
 
+    def test_stage1_page_shows_the_models_reason_and_keeps_clip_versions(self):
+        clip = self.records[0].id
+        html = review.render_stage1(self.records, {clip: {
+            "should_investigate": False, "why": "a joke", "claim_query": None, "by": "Stand-in"}})
+        rows = json.loads(html.split("const rows=", 1)[1].split(";\n", 1)[0])
+        self.assertEqual([r["version"] for r in rows], [e["version"] for e in self.entries])
+        self.assertEqual((rows[0]["guess"]["why"], rows[1]["guess"]), ("a joke", None))
+        self.records[0].clip.caption = "</script><script>alert(1)</script>"
+        self.assertNotIn("</script><script>alert", review.render_stage1(self.records, {}))
+
     def test_changes_invalidate_prior_approval(self):
         self.records[0].ground_truth.rationale += " New evidence."
         with self.assertRaises(ValueError):

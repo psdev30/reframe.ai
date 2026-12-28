@@ -78,6 +78,21 @@ def render(records, added=(), *, evidence=None, heldout_evidence=None, reframe=N
     return (HERE / "review_clips.html").read_text().replace("/*DATA*/", payload)
 
 
+def render_stage1(records, guesses):
+    """The page that asks only whether a clip is worth looking up. `guesses` holds a model's answers by clip ID."""
+    data = [{
+        "id": item["id"], "version": item["version"], "handle": item["clip"]["platform_handle"],
+        "platform": item["clip"]["platform"], "date": item["clip"]["upload_date"],
+        "caption": item["clip"]["caption"], "speech": item["clip"]["transcript"],
+        "post_url": item["clip"]["post_url"],
+        "player_url": player_url(item["clip"]["platform"], item["clip"]["post_url"]),
+        "drafted": item["ground_truth"]["expected_stage1"],  # Only to read decisions from the older page.
+        "guess": guesses.get(item["id"]),
+    } for item in entries(records)]
+    payload = json.dumps(data).replace("<", r"\u003c")
+    return (HERE / "stage1_review.html").read_text(encoding="utf-8").replace("/*DATA*/", payload)
+
+
 def reviewed(records, decisions):
     if not isinstance(decisions, dict) or set(decisions) != {r.id for r in records}:
         raise ValueError("Review file must cover exactly the current clips.")
@@ -144,6 +159,8 @@ def main():
     parser.add_argument("--evidence", type=Path, help="Include the expanded development excerpts with each proposal")
     parser.add_argument("--heldout-evidence", type=Path, help="Include the separate held-out excerpts")
     parser.add_argument("--reframe", type=Path, help="Show Reframe's real answers, saved by grade_clips.py")
+    parser.add_argument("--stage1", type=Path, help="Make the page that asks only whether each clip is worth "
+                        "looking up, beside a model's answers in this file")
     args = parser.parse_args()
     if args.heldout_evidence and not args.evidence:
         parser.error("--heldout-evidence requires --evidence")
@@ -152,6 +169,11 @@ def main():
     dev, heldout = review_pool(args.shofo, args.public_dir)
     original = {r.id for split in ("dev", "heldout") for r in load_split(split)}
     CACHE.mkdir(exist_ok=True)
+    if args.stage1:
+        path = CACHE / "stage1_review.html"
+        path.write_text(render_stage1(dev + heldout, json.loads(args.stage1.read_text())), encoding="utf-8")
+        print(path.resolve())
+        return
     prefix = "v2_" if args.shofo or args.public_dir else ""
     if args.decisions:
         approved = reviewed(dev + heldout, json.loads(args.decisions.read_text()))
