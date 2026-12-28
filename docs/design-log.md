@@ -861,3 +861,23 @@ After labelling a few clips, the owner found D66's reasons too literal. "Advice 
 **Limits.** The wording was written after seeing those clips, so they are not a fair test. The fair one is PRA-83, on the owner's labels. "Common sense" is also a judgement: a wrong tip that sounds ordinary would now be skipped. Cost $0.
 
 **The labelling page** shows the new answers as they arrive, within the free limits. A clip still waiting shows its old yes or no, marked as such, with no reason to grade. Each grade now records which reason was graded.
+
+### D72. Skip a short list of approved news outlets (PRA-87)
+
+The owner's point: Reuters filming a Starship launch is a claim by our wording, but it is plain reporting, so checking it wastes model calls.
+
+**Decision:** a fixed Stage 0 rule skips `reuters`, `npr`, `cbsnews` and `cnbc`, before any model runs, in both apps. A tap still checks them. It matches the exact account, so lookalikes and people quoting the outlet are still checked. So are posts shared with another account, which could be paid.
+
+**Bar for the list:** the owner approves the outlet, and we found it labels paid posts and makes them outside its newsroom.
+
+- **Reuters:** [separate team](https://nativeadvertisinginstitute.com/blog/reuters-branded-content-studio), [labelled campaigns](https://digiday.com/publishers/reuters-distributed-approach-native-advertising/). Older articles, not a current policy.
+- **NPR:** [sponsor rules](https://www.nationalpublicmedia.com/uploads/2020/09/NPR_News_and_Information_Digital_Sponsor_Recognition_Guidelines.pdf) say it does "not blur the line between promotional and editorial content".
+- **CBS News:** its [Brand Studio page](https://www.cbsnews.com/brandstudio/) says the newsroom "is not involved with the creation of this content".
+- **CNBC:** a [2022 paid page](https://www.cnbc.com/advertorial/2022/02/17/understanding-the-value-of-branded-content.html) says its editorial staff had no role.
+- **NBC News: left out.** We found no such statement.
+
+None of these sources is about Instagram posts.
+
+**What it saves.** On the 242 test clips, 10 are from these four and 7 of those were flagged, out of 120 flagged overall: about 6% fewer lookups. The set is hand-picked, so a real feed will differ.
+
+**Cost.** We miss their mistakes and any unlabelled paid post. We also miss guests: clip 30 is Reuters showing Trump speaking, and a skipped outlet can carry a politician or a guest with a stake in the topic. That works against what Reframe is for, so if it turns out to be common, narrow the rule.

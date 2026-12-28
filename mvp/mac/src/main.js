@@ -128,6 +128,7 @@ function show(message) {
 const REASONS = {
   ig_ad: "Already labelled as an ad",
   in_post_disclosure: "Already discloses a sponsor",
+  news_outlet: "Skipped: a trusted news outlet",
   silent_no_cc: "Nothing to read or hear yet",
   silent_banter: "No claim found",
   silent_bad_answer: "The claim check gave an unreadable answer",
@@ -162,7 +163,7 @@ function onEngine(message) {
         heard.settle();
         flushSpeech();
       }
-      setStatus({ words: 0, step: reel?.isAd ? REASONS.ig_ad : "Listening" });
+      setStatus({ words: 0, step: reel?.isAd ? REASONS.ig_ad : message.news ? REASONS.news_outlet : "Listening" });
       return show({ mode: "mark", handle: message.handle });
     case "checking":
       return setStatus({ step: "Checking for a claim…" });

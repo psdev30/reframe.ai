@@ -17,7 +17,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 
 | Step | Where | What it does |
 |---|---|---|
-| Stage 0 | Phone/Mac, fixed rules | Skips ads, disclosed promos and Reels with no words |
+| Stage 0 | Phone/Mac, fixed rules | Skips ads, disclosed promos, approved news outlets and Reels with no words |
 | Stage 1 (Mac app) | Server, `stage1.py`, hosted model | Asks two questions: is it unserious, and is it making a claim or trying to convince the viewer. Skips common-sense advice. Gives yes or no and the reason. The model is a placeholder |
 | Stage 1 (Android) | Phone, Gemma 4 E2B | Older single question. To be moved to the server too |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |

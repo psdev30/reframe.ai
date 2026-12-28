@@ -8,6 +8,7 @@ import com.reframe.app.core.MiniJson;
 import com.reframe.app.core.ModelStage1Classifier;
 import com.reframe.app.core.ReelDwellController;
 import com.reframe.app.core.ReelSnapshot;
+import com.reframe.app.core.Stage0Rules;
 import com.reframe.app.core.Stage1Classifier;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
@@ -142,7 +143,7 @@ public final class EngineMain {
 
         @Override
         public void onReelSettled(ReelSnapshot snapshot) {
-            send(message("settled", "handle", snapshot.handle));
+            send(message("settled", "handle", snapshot.handle, "news", Stage0Rules.isApprovedNews(snapshot)));
         }
 
         @Override

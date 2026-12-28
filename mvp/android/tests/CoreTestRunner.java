@@ -65,6 +65,7 @@ public final class CoreTestRunner {
         testNormalizeHandle();
         testStage0DisclosuresAndVerdict();
         testStage0dNoCcAndManualTap();
+        testStage0eApprovedNews();
 
         // ReelDwellController
         testDwellDebounceCancelsOnQuickSwipe();
@@ -621,6 +622,48 @@ public final class CoreTestRunner {
 
                 Stage2Verdict l0Manual = Stage2Verdict.emptyLevel0(true);
                 assertEquals(Stage0Rules.MANUAL_TAP_EMPTY_TAKEAWAY, l0Manual.takeaway, "exact disclaimer");
+            }
+        });
+    }
+
+    private static void testStage0eApprovedNews() {
+        runTest("Stage 0e approved news outlets stay silent, exact account only", new Runnable() {
+            @Override
+            public void run() {
+                String claim = "Congress passed a tax bill"; // The stand-in model says yes to this.
+                for (String outlet : new String[] {"reuters", "npr", "cbsnews", "cnbc", "@Reuters"}) {
+                    Stage1TriageOutput out = stubModel().classify(
+                            new ReelSnapshot(outlet, null, "News", false, claim), null, false, 5.0);
+                    assertFalse(out.shouldInvestigate, outlet + " stays silent");
+                    assertEquals("news_outlet", out.triggerReason, outlet + " reason");
+                }
+
+                // Lookalikes, people naming the outlet, and posts shared with someone else are still checked.
+                for (ReelSnapshot other : new ReelSnapshot[] {
+                        new ReelSnapshot("reuters_fan", null, "Reuters", false, claim),
+                        new ReelSnapshot("someone", null, "Reuters", false, claim + ", says @reuters"),
+                        new ReelSnapshot("reuters", Collections.singletonList("abrand"), "Reuters", false, claim),
+                        new ReelSnapshot("reuters and 2 others", null, "Reuters", false, claim)}) {
+                    assertEquals("claim_detected",
+                            stubModel().classify(other, null, false, 5.0).triggerReason, other.handle);
+                }
+
+                // A tap still works, and a labelled ad keeps its own reason.
+                assertTrue(stubModel().classify(
+                        new ReelSnapshot("reuters", null, "Reuters", false, claim), null, true, 5.0)
+                        .shouldInvestigate, "tap works");
+                assertEquals("ig_ad", stubModel().classify(
+                        new ReelSnapshot("reuters", null, "Reuters", true, claim), null, false, 5.0)
+                        .triggerReason, "ad reason");
+
+                FakeScheduler fs = new FakeScheduler();
+                RecordingListener l = new RecordingListener();
+                ReelDwellController ctrl = new ReelDwellController(fs, fs, l, stubModel());
+                ctrl.onTreeObserved(new ReelSnapshot("reuters", null, "Reuters", false, claim));
+                fs.advanceBy(400);
+                ctrl.onCaptionText(claim);
+                fs.advanceBy(30000);
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "no lookup");
             }
         });
     }
