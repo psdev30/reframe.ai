@@ -881,3 +881,18 @@ None of these sources is about Instagram posts.
 **What it saves.** On the 242 test clips, 10 are from these four and 7 of those were flagged, out of 120 flagged overall: about 6% fewer lookups. The set is hand-picked, so a real feed will differ.
 
 **Cost.** We miss their mistakes and any unlabelled paid post. We also miss guests: clip 30 is Reuters showing Trump speaking, and a skipped outlet can carry a politician or a guest with a stake in the topic. That works against what Reframe is for, so if it turns out to be common, narrow the rule.
+
+### D73. Plain news reports are not claims (PRA-88)
+
+The news list (D72) covers four accounts. The owner pointed out that the question itself was the problem: it counted any stated fact as a claim.
+
+**Decision:** add an answer, "just reporting news", which is skipped, whoever posts it. It stays a claim if the speaker draws their own conclusion, takes a side, blames someone, gives viewers information to act on, or tells a story a reasonable person would doubt. The first draft said "health or money facts to act on". The owner found that too narrow, so it now covers any topic.
+
+**What we saw** on 14 dev clips, GPT-OSS Safeguard 20B, one at a time, news list ignored:
+
+- **Now skipped:** Reuters on the Starship catch, and NPR on an AI toys survey.
+- **Still flagged:** all nine clips where someone makes a case, including a legal and a business one.
+- **Still wrong:** Allen Iverson's top five NBA players is flagged, though it is personal taste. A Senate hearing clip, skipped before, is now flagged.
+- **Debatable:** Reuters showing Trump speaking is still flagged.
+
+**Limits.** The wording was written after seeing some of these clips, so this is not a fair test. That is PRA-83. We did not reword it again for the two misses, to avoid fitting it to single clips. Cost $0.
