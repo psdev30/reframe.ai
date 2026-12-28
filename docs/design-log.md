@@ -939,3 +939,31 @@ The owner asked whether public data could save them the labelling. We looked on 
 **Reading it.** They ask whether a sentence states a checkable fact. Reframe also asks whether the clip is a joke, common sense or a sales pitch. ClaimBuster is promising as a starting point. With only 22 clips from five accounts this is a hint, not a ranking. Neither the training data nor the held-out clips were used here.
 
 **What it changes (proposed).** Public data and model answers can do the training. The owner's labels are then needed mainly for testing. Cost $0.
+
+### D77. The raw transcript is promising for the researcher, but not proven better (PRA-89)
+
+The owner asked whether Stage 2's researcher would do better with the caption and speech than with Stage 1's claim and summary. [`transcript_eval.py`](../spikes/claim-first-pipeline/transcript_eval.py) ran both ways on the same dev clips: Gemini 3.5 Flash-Lite in every role, no backup, one clip per request. On the transcript side each researcher had to state the claim it was checking. The verifier never saw the transcript.
+
+**Set-up.** 27 dev clips drafted as holding a claim, in a fixed random order, at most two per creator. Stage 1 skipped 8, leaving 19 clips run once on each side. The grading rules were committed before the first run.
+
+| First pass, 19 clips | Claim and summary | Raw transcript |
+|---|---|---|
+| Correct creator ties shown | 4 | 7 |
+| Ties shown that do not matter to the Reel | 2 | 2 |
+| Ties shown with a fact that is out of date or not on the cited page | 2 | 2 |
+| Correct notes on the claim itself (only one shown on each side) | 1 | 1 |
+| Picked the Reel's main claim (two lookups per clip) | 36 of 38 | 29 of 38 |
+| Typical wait | 10.8 s | 11.1 s |
+| Waits over 18 s, where the server gives up | 3 | 5 |
+
+**Reading it.** The ties lean towards the transcript, but it is not proof: four clips were correct only with the transcript and one only with the summary, which chance alone could easily give (sign test, p = 0.38). Two of those four are weak: one found a book the caption already names, and the other stated a claim nobody made in the Reel.
+
+**The clear weakness is choosing the claim.** With the transcript, the researcher more often took a side point, an opponent's view, or described the video instead of its claim. The two lookups also read the transcript separately, and on about six clips they checked clearly different things. In one, speech recognition turned "inadequate" into "an adequate", and the researcher reversed the claim.
+
+**Repeats.** Three clips were run again on the summary side and five on the transcript side. Three transcript findings, from two clips, disappeared: one of the four above, one tie that did not matter, and the only claim note (a failed check, not silence). The three summary repeats came out the same, which is too few to say it is steadier.
+
+**Privacy check.** Three searches that copied five or more words from a video were blocked, all on the transcript side. One of them was in the first pass.
+
+**Limits.** One small model. Too few claim notes were shown to compare that half. Claude graded, using a shuffled sheet, but was not truly blind: the run log had shown which side found something, and claims are worded differently on each side. No second grader. Clips came from drafted labels the owner has not confirmed. Google was reporting high demand, so times are rough. The planned repeats were cut short by Gemini's limit of 500 requests a day.
+
+**Decision so far:** no change to the app, the server or the privacy rule. The owner decides what to try next. The obvious candidates are the transcript together with Stage 1's claim, or one researcher that picks the claim once for both lookups, which is what a yes/no classifier (PRA-90) would need. Cost $0.
