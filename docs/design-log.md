@@ -1028,3 +1028,13 @@ Dropped: Qwen4 35B (user tests put it near 46% on IFBench, against about 70% for
 **How far to trust it.** The [policy test](https://arxiv.org/abs/2611.36611) is about harmful requests, not claims. The [satire test](https://arxiv.org/abs/2610.29907) uses Romanian news and has no DeepSeek, GLM or Qwen. The figures only choose who enters.
 
 **Test plan.** First round: 50 usable clips from 1-62, one clip per request. Then the best two or three on clips 162-242, starting with 40. The rule was tuned while looking at clips 1-161, so only the second set is a fair test. If the first round is close, the owner labels more from 63-161.
+
+### D81. The first round has 11 models, not five (PRA-83)
+
+The owner asked for the nine models already lined up for Stage 2 ([`model_catalog.py`](../spikes/claim-first-pipeline/model_catalog.py)) to be tried on Stage 1 too. One model might then do both jobs. The rest of the plan in D80 stands.
+
+**The 11:** GLM 5.3 Flash, DeepSeek V4.1 Flash 1214, Mistral Small 4, GPT-OSS 120B, GPT-OSS 20B, Qwen 3.5 Flash, GPT-6 Luna, Claude Haiku 5.5, Qwen 3.8 27B, Gemma 4 31B and GPT-OSS Safeguard 20B.
+
+**Left out:** Gemini 3.5 Flash-Lite, at the owner's request. At $0.30 / $2.50 per million tokens it was also the most expensive. The other three closed models cost $0.10 / $0.50 or less, so they stay.
+
+**Trade-off.** With 11 models on 50 clips, one can look best by luck. The best three, and any that tie with them, go on to clips 162-242, which guards against that.
