@@ -31,7 +31,7 @@ Rules:
   "claim": says something is true that a reasonable person might doubt or want to check.
   "convince": tries to win the viewer over to a belief, a side, a product, or the speaker's own method or business.
   "common_sense": ordinary advice that nearly everyone already agrees with, and nothing is being sold. A topic such as money or health does not make ordinary advice a claim.
-  "report": simply tells viewers that something happened, such as a launch, a vote, a match result or a survey, the way a news bulletin would, whoever posts it. Use "claim" or "convince" instead if the speaker draws their own conclusion from it, takes a side, blames someone, gives health or money facts to act on, or tells a story a reasonable person would doubt.
+  "report": simply tells viewers that something happened, such as a launch, a vote, a match result or a survey, the way a news bulletin would, whoever posts it. Use "claim" or "convince" instead if the speaker draws their own conclusion from it, takes a side, blames someone, gives viewers information to act on, on any topic, or tells a story a reasonable person would doubt.
   "neither": chat, stories, entertainment, personal taste or everyday life.
 - transcript_summary: up to 60 words summarizing the speaker's reasoning, stance, and context from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
