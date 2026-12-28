@@ -3,7 +3,7 @@
 const LOOKUPS = {
   starting: "starting",
   live: "on",
-  offline: "registries only",
+  offline: "off, keys needed",
   mock: "sample findings",
   failed: "off",
 };
@@ -16,7 +16,7 @@ function part(name, value, good, detail = "") {
   return made;
 }
 
-reframe.on("status", ({ download, model, speech, server, reel, words, step, detail, lookupProblem }) => {
+reframe.on("status", ({ download, speech, server, reel, words, step, detail, lookupProblem }) => {
   document.getElementById("now").textContent = reel
     ? [`@${reel}`, words ? `${words} words heard` : "", [step, detail].filter(Boolean).join(": ")].filter(Boolean).join(" · ")
     : step || "Open a Reel to begin";
@@ -34,8 +34,7 @@ reframe.on("status", ({ download, model, speech, server, reel, words, step, deta
   }
   document.getElementById("parts").replaceChildren(
     part("Speech", speech, speech === "on"),
-    part("Claims", model, model.startsWith("on")),
-    part("Lookups", lookupProblem?.text || LOOKUPS[server], server !== "failed" && !lookupProblem, lookupProblem?.detail),
+    part("Lookups", lookupProblem?.text || LOOKUPS[server], ["live", "mock"].includes(server) && !lookupProblem, lookupProblem?.detail),
   );
 });
 document.getElementById("download").addEventListener("click", () => reframe.send("download"));

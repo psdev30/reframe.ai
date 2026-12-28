@@ -1,4 +1,4 @@
-// The two models the app runs on this Mac. Each is downloaded once and checked before use.
+// The speech models the app runs on this Mac. Each is downloaded once and checked before use.
 // Addresses are pinned to one revision and one checksum, so a changed upload is refused.
 
 const { createHash } = require("node:crypto");
@@ -11,13 +11,6 @@ const HUGGING_FACE = "https://huggingface.co";
 const PARAKEET = `${HUGGING_FACE}/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/84b478d541cdbf0c296a7ab5f1e20a6f8f998114`;
 
 const FILES = [
-  // Decides whether a Reel makes a claim. The same file as on Android (see ModelStore.java).
-  {
-    name: "gemma-4-E2B-it.litertlm",
-    url: `${HUGGING_FACE}/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm`,
-    size: 2481831936,
-    sha256: "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
-  },
   // Turns speech into text. NVIDIA Parakeet, CC-BY-4.0, English only.
   { name: "speech-encoder.onnx", url: `${PARAKEET}/encoder.int8.onnx`, size: 652282309, sha256: "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b" },
   { name: "speech-decoder.onnx", url: `${PARAKEET}/decoder.int8.onnx`, size: 7257753, sha256: "4d097bae3bac5c96018d5293ba39f1b657296102b142affda40378f38b020f41" },

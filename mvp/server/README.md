@@ -29,6 +29,7 @@ python3 mvp/server/app.py --mode live
 
 - `GET /health` — returns `{"ok": true, "mode", "llm_provider"}`.
 - `GET /v1/services` — checks whether each model service with a key is reachable (no allowance used; empty unless `--mode live`).
+- `POST /v1/claim` — accepts `{"handle", "name", "caption", "speech"}` and says whether the Reel is worth looking up, and why. The caption and speech are never logged or stored. The questions and the models tried are in [`stage1.py`](../../spikes/claim-first-pipeline/stage1.py). If no model answers, returns HTTP `503 {"error": "<Type>"}`, never "no claim".
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
   - Rejects HTTP `400 {"error": "raw_transcript_forbidden"}` if the payload contains `cc_chunks`, `raw_cc`, `transcript`, or `caption_line_1`.
   - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research → accuracy-only Verifier Agent with `fetch_url` (Exa fallback only on bot-blocks/timeouts/PDFs, never on 404/410).

@@ -1,8 +1,8 @@
 package com.reframe.mac;
 
-import com.reframe.app.LiteRtModel;
 import com.reframe.app.PipelineClient;
 import com.reframe.app.core.CCChunk;
+import com.reframe.app.core.ClaimModel;
 import com.reframe.app.core.ContractJson;
 import com.reframe.app.core.MiniJson;
 import com.reframe.app.core.ModelStage1Classifier;
@@ -18,6 +18,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,20 +33,20 @@ import java.util.concurrent.TimeUnit;
 /**
  * The Android app's engine, run by the Mac app as a separate process.
  *
- * It takes the place of ReframeAccessibilityService: same dwell timer, same rules, same model code,
- * same server client. The Mac app writes one JSON message per line to standard input (what is on
+ * It takes the place of ReframeAccessibilityService: same dwell timer, same rules,
+ * same server client. The claim check runs on our server instead of on this computer. The Mac app writes one JSON message per line to standard input (what is on
  * screen, what was said) and reads one per line from standard output (what to show).
  *
- * No message to the outside, and no log line, ever holds what was said in a Reel.
+ * Only the claim check request holds what was said in a Reel. No other message or log line does.
  */
 public final class EngineMain {
     private final PrintStream out;
     /** The one thread that touches the controller, like Android's main thread. */
     private final ScheduledExecutorService main = Executors.newSingleThreadScheduledExecutor();
-    /** Loads and runs the model, one job at a time. */
+    /** Runs the claim checks, one at a time. */
     private final ExecutorService modelWorker = Executors.newSingleThreadExecutor();
-    private final LiteRtModel model = new LiteRtModel();
     private final PipelineClient client = new PipelineClient();
+    private final ServerModel model = new ServerModel();
     private final String serverUrl;
     private final ReelDwellController controller;
     private ReelDwellController.Cancellable lookup;
@@ -74,7 +75,7 @@ public final class EngineMain {
             final String request = line;
             engine.main.execute(guarded(() -> engine.handle(MiniJson.parseObject(request))));
         }
-        // The Mac app has quit. Leave at once, even if the model is busy.
+        // The Mac app has quit. Leave at once, even if a check is running.
         Runtime.getRuntime().halt(0);
     }
 
@@ -96,33 +97,37 @@ public final class EngineMain {
             case "tap":
                 controller.onManualTap();
                 break;
-            case "load_model":
-                modelWorker.execute(() -> loadModel(
-                        text(request, "path"), text(request, "cacheDir"),
-                        Boolean.TRUE.equals(request.get("useGpu"))));
-                break;
             default:
                 send(message("error", "reason", "unknown message"));
         }
     }
 
-    /**
-     * Asks one question after loading, because a graphics chip can load the model and then fail on
-     * every question. If it fails, the processor is used instead.
-     */
-    private void loadModel(String path, String cacheDir, boolean useGpu) {
-        long t0 = System.nanoTime();
-        try {
-            model.load(path, cacheDir, useGpu);
-            model.generate("Answer yes or no.", "Is the sky blue?", "(yes|no)");
-            send(message("model", "state", "ready", "chip", useGpu ? "gpu" : "cpu", "ms", msSince(t0)));
-        } catch (RuntimeException | LinkageError e) {
-            model.close();
-            System.err.println("model failed on " + (useGpu ? "gpu: " : "cpu: ") + e.getClass().getSimpleName());
-            if (useGpu) {
-                loadModel(path, cacheDir, false);
-            } else {
-                send(message("model", "state", "failed"));
+    /** Asks our server, and keeps its reason so the strip can show it. Used by one worker thread only. */
+    private final class ServerModel implements ClaimModel {
+        /** Why it said yes or no, in the server's fixed words, such as "a joke". */
+        private String why = "";
+        /** What went wrong, such as "QuotaError". */
+        private String error = "";
+
+        @Override
+        public String name() {
+            return "server";
+        }
+
+        @Override
+        public boolean isReady() {
+            return true;
+        }
+
+        @Override
+        public String judge(String handle, String displayName, String caption, String speech) {
+            try {
+                String answer = client.checkClaim(serverUrl, handle, displayName, caption, speech);
+                why = text(MiniJson.parseObject(answer), "why");
+                return answer;
+            } catch (IOException e) {
+                error = String.valueOf(e.getMessage());
+                throw new UncheckedIOException(e);
             }
         }
     }
@@ -218,12 +223,15 @@ public final class EngineMain {
             long t0 = System.nanoTime();
             send(message("checking", "handle", snapshot.handle));
             String reason = "silent_model_error";
+            model.why = "";
+            model.error = "";
             try {
                 Stage1TriageOutput result = inner.classify(snapshot, ccChunks, manualTap, ccWindowSec);
                 reason = result.triggerReason;
                 return result;
             } finally {
-                send(message("checked", "handle", snapshot.handle, "reason", reason, "ms", msSince(t0)));
+                send(message("checked", "handle", snapshot.handle, "reason", reason,
+                        "why", model.why, "error", model.error, "ms", msSince(t0)));
             }
         }
     }

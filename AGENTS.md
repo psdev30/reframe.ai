@@ -18,7 +18,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Step | Where | What it does |
 |---|---|---|
 | Stage 0 | Phone/Mac, fixed rules | Skips ads, disclosed promos and Reels with no words |
-| Stage 1 | Phone/Mac, Gemma 4 E2B | Decides whether the Reel makes a claim worth looking into |
+| Stage 1 (Mac app) | Server, `stage1.py`, hosted model | Asks three questions: is it a joke, what kind of statement, what could it affect if wrong. Gives yes or no and the reason. The model is a placeholder |
+| Stage 1 (Android) | Phone, Gemma 4 E2B | Older single question. To be moved to the server too |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Datadog timings, outcomes and token counts. Only facts on its list, never what was looked up |
@@ -27,12 +28,12 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
 - `mvp/server/`: a small local server calling `combined.run_stage2_combined`.
-- `spikes/claim-first-pipeline/`: the active Stage 2 modules (`schemas.py`, `llm.py`, `registries.py`, `web_search.py`, `research.py`, `verifier.py`, `option_c.py`, `claim_context.py`, `combined.py`) plus `pra55-reels.json` and offline unit tests.
+- `spikes/claim-first-pipeline/`: the active Stage 2 modules (`schemas.py`, `llm.py`, `stage1.py`, `registries.py`, `web_search.py`, `research.py`, `verifier.py`, `option_c.py`, `claim_context.py`, `combined.py`) plus `pra55-reels.json` and offline unit tests.
 
 ## Rules
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
-- **Captions and speech never leave the phone or Mac and are never logged.** Only the handle, name, a short claim summary, topic and names mentioned are sent.
+- **Captions and speech go only to the claim check (`/v1/claim`) and the model behind it.** Never log, store or monitor them, and never put them in a lookup. A lookup gets only the handle, name, a short claim summary, topic and names mentioned. On Android they still never leave the phone.
 - **No CPU fallback** for the phone model. The emulator and the Mac app are the only exceptions.
 - **Zero spend.** Ask before anything that costs money.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.

@@ -183,7 +183,7 @@ See the current review checkpoint above. Keep PRA-58 in progress and reference i
 - **Verifier is strictly accuracy-only.** Never pass the Reel topic or Researcher quotes to the Verifier (`test_verifier_prompt_omits_topic_and_researcher_quote` enforces omitting `"topic"` and `"quote"` from the initial Verifier messages and tool/system prompt).
 - **No per-case prompt hardcoding.** Keep model instructions general.
 - **No multi-model voting council for live Reels.** Adds scroll delay and burns 2–3× free quota; reserve multi-model voting for offline eval batches. Prefer lightweight cross-model checking (different provider for Researcher vs. Verifier) instead.
-- **Privacy & zero spend.** Captions and speech stay local and unlogged. Never print/log/commit API keys. Free tiers only; ask before anything paid.
+- **Privacy & zero spend.** Captions and speech go only to the claim check (`/v1/claim`), unlogged. On Android they stay on the phone. Never print/log/commit API keys. Free tiers only; ask before anything paid.
 - **No Instagram automation.** The owner scrolls by hand during test runs.
 - **Communication style.** Reply to the owner in short, plain sentences (avoid long paragraphs and internal variable names).
 

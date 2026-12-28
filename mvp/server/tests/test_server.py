@@ -103,6 +103,46 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
             self.assertEqual(status, 400)
 
 
+class TestClaimCheckOverHttp(_LiveServerMixin, unittest.TestCase):
+    REEL = {"handle": "maker", "name": "Maker", "caption": "secret caption", "speech": "secret speech"}
+
+    def test_live_mode_asks_the_model_and_prints_nothing_private(self) -> None:
+        _, port = self.start_server(mode="live", log_requests=True)
+        answer = {"should_investigate": False, "why": "a joke"}
+        with patch.object(server_app.stage1, "judge", return_value=answer) as judge, \
+                patch("builtins.print") as printed:
+            result = self.request_json(port, "POST", "/v1/claim", self.REEL)
+        self.assertEqual(result, (200, answer))
+        judge.assert_called_once_with(**self.REEL, allow_backup=True)
+        self.assertNotIn("secret", str(printed.call_args_list))
+        self.assertNotIn("maker", str(printed.call_args_list))
+
+    def test_a_failure_names_only_its_kind(self) -> None:
+        _, port = self.start_server(mode="live")
+        with patch.object(server_app.stage1, "judge", side_effect=server_app.llm.QuotaError("secret speech")), \
+                patch("builtins.print") as printed:
+            result = self.request_json(port, "POST", "/v1/claim", self.REEL)
+        self.assertEqual(result, (503, {"error": "QuotaError"}))
+        self.assertNotIn("secret", str(printed.call_args_list))
+
+    def test_other_modes_never_call_a_model(self) -> None:
+        with patch.object(server_app.stage1, "judge") as judge:
+            _, port = self.start_server(mode="offline")
+            self.assertEqual(self.request_json(port, "POST", "/v1/claim", self.REEL), (503, {"error": "offline"}))
+            _, port = self.start_server(mode="mock")
+            status, body = self.request_json(port, "POST", "/v1/claim", self.REEL)
+        self.assertEqual((status, body["should_investigate"]), (200, True))
+        judge.assert_not_called()
+
+    def test_bad_requests_are_refused_without_repeating_them(self) -> None:
+        _, port = self.start_server(mode="live")
+        for body in ({"handle": "maker"}, {**self.REEL, "speech": 5}, {**self.REEL, "secret": "x"}):
+            status, reply = self.request_json(port, "POST", "/v1/claim", body)
+            self.assertEqual((status, reply["error"]), (400, "invalid_payload"))
+            self.assertNotIn("secret speech", str(reply))
+        self.assertEqual(self.request_json(port, "GET", "/v1/claim")[0], 405)
+
+
 class TestMockFixtures(unittest.TestCase):
     def test_all_mock_fixtures_have_valid_shape(self) -> None:
         expected_handles = {

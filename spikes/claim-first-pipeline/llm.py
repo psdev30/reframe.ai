@@ -262,3 +262,13 @@ def chat_with_tools(
     if not result.get("choices"):
         raise ValueError(f"{provider} ({chosen_model}) sent no answer")
     return result["choices"][0]["message"]
+
+
+def chat_json(provider: LLMProvider, model: str, messages: list[dict[str, Any]]) -> str:
+    """One short answer as JSON text. Never waits for allowance: someone is watching."""
+    request = {"model": model, "messages": messages, "temperature": 0, "reasoning_effort": "low",
+               "max_completion_tokens": 900, "response_format": {"type": "json_object"}}
+    result = _complete(provider, request, f"{provider} ({model})", wait_for_quota=False)
+    if not result.get("choices"):
+        raise ValueError(f"{provider} ({model}) sent no answer")
+    return result["choices"][0]["message"].get("content") or ""
