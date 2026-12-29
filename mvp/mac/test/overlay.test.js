@@ -25,7 +25,7 @@ function makeElement(id) {
 
 function loadBadge() {
   const ids = ["mark", "loading", "pill", "scrim", "handle", "level", "takeaway", "receipts", "recheck", "note", "close", "dispute",
-    "dot", "label", "plus", "context", "context-takeaway", "context-receipts", "tie", "tie-heading", "sources"];
+    "body", "dot", "label", "plus", "context", "context-takeaway", "context-receipts", "tie", "tie-heading", "sources"];
   const elements = Object.fromEntries(ids.map((id) => [id, makeElement(id)]));
   let onShow = null;
   const sent = [];
@@ -83,17 +83,18 @@ test("loading pill transitions cleanly to mark on empty automatic verdict and to
 
 const CONTEXT = { badge: "No thyroid trials", takeaway: "No trials show it.", receipts: [{ title: "NIH", url: "https://nih.gov/a" }] };
 
-test("claim context leads the pill, and a tie adds a tag in its own colour", () => {
+test("a strong tie is the badge, with the claim's sources underneath", () => {
   const { elements, show } = loadBadge();
-  const report = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], claim_context: CONTEXT };
+  const report = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], tie_leads: true, claim_context: CONTEXT };
 
   show({ mode: "verdict", handle: "creator", failed: false, report });
-  assert.equal(elements.label.textContent, "No thyroid trials");
-  assert.match(elements.pill.className, /context/);
+  assert.equal(elements.label.textContent, "Celery Co founder");
+  assert.equal(elements.pill.className, "pill level-3");
   assert.equal(elements.plus.hidden, false);
-  assert.match(elements.plus.className, /level-3/);
-  assert.match(elements.pill.attrs["aria-label"], /No thyroid trials.*Celery Co founder/);
+  assert.equal(elements.plus.textContent, "+Claim");
+  assert.match(elements.pill.attrs["aria-label"], /Celery Co founder.*No thyroid trials/);
   elements.pill.listeners.click[0]();
+  assert.deepEqual(elements.body.children.map((e) => e.id), ["tie", "context"]);
   assert.equal(elements.context.hidden, false);
   assert.equal(elements["context-takeaway"].textContent, "No trials show it.");
   assert.equal(elements["context-receipts"].children.length, 1);
@@ -101,6 +102,21 @@ test("claim context leads the pill, and a tie adds a tag in its own colour", () 
   assert.equal(elements.tie.hidden, false);
   assert.equal(elements["tie-heading"].hidden, false);
   assert.equal(elements.takeaway.textContent, "Founded it.");
+});
+
+test("a loose tie leaves the badge to the claim and only shows in the panel", () => {
+  const { elements, show } = loadBadge();
+  const report = { level: 3, badge: "Clinic founder", takeaway: "Founded it.", receipts: [], tie_leads: false, claim_context: CONTEXT };
+
+  show({ mode: "verdict", handle: "creator", failed: false, report });
+  assert.equal(elements.label.textContent, "No thyroid trials");
+  assert.match(elements.pill.className, /context/);
+  assert.equal(elements.plus.hidden, true);
+  assert.doesNotMatch(elements.pill.attrs["aria-label"], /Clinic founder/);
+  elements.pill.listeners.click[0]();
+  assert.deepEqual(elements.body.children.map((e) => e.id), ["context", "tie"]);
+  assert.equal(elements.level.hidden, true); // "L3 Explicit" would make a loose tie look strong.
+  assert.equal(elements.tie.hidden, false);
 });
 
 test("claim context alone says nothing about ties, and a tie alone looks as before", () => {

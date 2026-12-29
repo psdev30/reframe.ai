@@ -1087,3 +1087,11 @@ The apps already led with the claim note when there were both. The gap was a loo
 **Stage 1 check.** On the 30 labelled clips from 1-40 that reach the model, the new wording agreed with the owner on 29, the old on 27. Clip 40 now keeps "zero side effects", though not "better than any drug".
 
 **Limits.** All on Gemini 3.1 Flash-Lite, one version older than the app's model, once per clip. The rule was tuned on these clips, so a fair test still needs clips 162-242. The Reel's own disclosure of a tie is only caught by Stage 0, not by this rating.
+
+### D84. A strong tie is the badge (PRA-94, changes D83)
+
+**Decision (owner):** check the claim first, then ask why they might be saying it. If the answer is a strong tie, such as owning the company that sells the food they praise, the tie is the badge. The viewer should take it with a grain of salt even if nothing said is provably wrong. With no strong tie, the badge says what is misleading. Opening either one shows the rest, with sources.
+
+**Before:** the claim note took the badge whenever there was one. **Now**, in both apps, the badge and the first section of the panel follow the same rule. A `+Claim` tag shows when a strong tie also has a claim note. A loose tie gets no tag and no "L3 Explicit" label, which would make it look strong.
+
+**Limits.** This leans on the strong-or-loose rating from D83, which got clip 40 wrong once in four. We state the tie as a fact and leave the why to the viewer. Mac badge checked in Chromium with example data. The Android screen code compiles but has not been seen on a phone.

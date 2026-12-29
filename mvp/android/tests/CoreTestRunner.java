@@ -979,6 +979,16 @@ public final class CoreTestRunner {
 
             Stage2Verdict both = ContractJson.parseStage2Verdict("{\"level\":3,\"badge\":\"Founder\"," + claim + "}");
             assertTrue(both.hasTie() && both.hasClaimContext(), "both");
+            assertFalse(both.tieLeads(), "a loose tie leaves the badge to the claim");
+            Stage2Verdict strong = ContractJson.parseStage2Verdict(
+                    "{\"level\":3,\"badge\":\"Founder\",\"gate2_relevant\":true," + claim + "}");
+            assertTrue(strong.tieLeads(), "a strong tie is the badge");
+            assertTrue(ContractJson.parseStage2Verdict("{\"level\":2,\"badge\":\"Founder\"}").tieLeads(), "a tie alone");
+            assertFalse(only.tieLeads(), "no tie");
+            for (Stage2Verdict v : new Stage2Verdict[]{both, strong}) {
+                assertEquals(Boolean.valueOf(v.tieLeads()), MiniJson.parseObject(
+                        ContractJson.serializeDisputeReport("maker", v)).get("tie_leads"), "report says which leads");
+            }
 
             for (String none : new String[]{"{\"level\":0}", "{\"level\":0,\"claim_context\":null}",
                     "{\"level\":0,\"claim_context\":{\"badge\":\" \",\"takeaway\":\"x\"}}"}) {

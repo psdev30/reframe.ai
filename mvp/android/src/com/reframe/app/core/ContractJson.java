@@ -126,6 +126,7 @@ public final class ContractJson {
         obj.put("takeaway", verdict.takeaway);
         obj.put("tie_category", verdict.tieCategory);
         obj.put("receipts", reportReceipts(verdict.receipts));
+        obj.put("tie_leads", Boolean.valueOf(verdict.tieLeads()));
         if (verdict.hasClaimContext()) {
             Map<String, Object> context = new LinkedHashMap<String, Object>();
             context.put("badge", verdict.claimContext.badge);

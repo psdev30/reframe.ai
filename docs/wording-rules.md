@@ -29,10 +29,10 @@
    - On manual tap only: *"Nothing documented found in public records. This does not mean no ties exist."*
    - Never call a creator *"clean,"* *"unbiased,"* or *"no conflicts."*
 
-6. **The claim comes first.**
-   - If there is a note about the claim, it leads. The tie goes in the explanation.
-   - A tie shows on its own only if it is direct: the claim is about the very thing they own, sell, are paid by or campaign for.
-   - Sharing a field is not enough. A clinic founder saying food is healthy is a loose tie.
+6. **What goes on the badge.**
+   - A strong tie is the badge, even if nothing in the claim is wrong. Strong means the claim is about the very thing they own, sell, are paid by or campaign for. The panel gives the tie first, then what is misleading.
+   - With no strong tie, the badge says what is misleading. The panel gives the specifics and better sources.
+   - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 
 ## Claim Context
 
