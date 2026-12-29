@@ -155,25 +155,6 @@ public final class ReelDwellController {
             return;
         }
 
-        // Stage 0c: spoken disclosure is already disclosed — stay silent, 0 badge, 0 Stage 2 calls.
-        ReelSnapshot ccOnlySnap = new ReelSnapshot(
-                activeSnapshot.handle,
-                activeSnapshot.coHandles,
-                activeSnapshot.displayName,
-                false,
-                "");
-        Stage1TriageOutput stage0c = Stage0Rules.check(
-                ccOnlySnap,
-                Collections.singletonList(chunk),
-                false,
-                tSec + 1.0);
-        if (stage0c != null) {
-            investigated = true;
-            invalidateStage1();
-            cancelGateTimers();
-            return;
-        }
-
         if (elapsedMs < HOLD_STAGE2_MS) {
             return;
         }
@@ -243,9 +224,8 @@ public final class ReelDwellController {
 
         listener.onReelSettled(snapshot);
 
-        // Stage 0a (ig_ad) & Stage 0b (caption line-1 disclosure): already disclosed — stay silent, 0 Stage 2 calls.
-        Stage1TriageOutput stage0 = Stage0Rules.check(
-                snapshot, Collections.<CCChunk>emptyList(), false, 0.0);
+        // Ads and approved news stay silent, with no lookup.
+        Stage1TriageOutput stage0 = Stage0Rules.check(snapshot, false);
         if (stage0 != null) {
             investigated = true;
             return;

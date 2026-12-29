@@ -14,7 +14,7 @@ const caption = (html) => `<div dir="auto"><span>${html}</span><span aria-hidden
 const CASES = {
   "a plain Reel": {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Seed oils are bad for you"),
-    want: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you", isAd: false },
+    want: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you", isAd: false, sponsorLabel: "" },
   },
   "a Reel by two people": {
     path: "/reels/abc/", byline: byline("maker", "second.maker"), caption: "",
@@ -28,13 +28,17 @@ const CASES = {
     path: "/reels/abc/", byline: byline("brand") + "<span>Sponsored</span>", caption: caption("Buy it now"),
     want: { handle: "brand", coHandles: [], caption: "Buy it now", isAd: true },
   },
-  "a paid partnership": {
+  "a paid partnership is not an ad": {
     path: "/reels/abc/", byline: byline("maker") + "<div>Paid partnership with <a href='/brand/'>brand</a></div>", caption: caption("My routine"),
-    want: { handle: "maker", isAd: true },
+    want: { handle: "maker", caption: "My routine", isAd: false, sponsorLabel: "Paid partnership with brand" },
   },
   "a caption that only mentions sponsors is not an ad label": {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Sponsored"),
     want: { handle: "maker", caption: "Sponsored", isAd: false },
+  },
+  "a caption that starts with the words is not Instagram's label": {
+    path: "/reels/abc/", byline: byline("maker"), caption: caption("Paid partnership with nobody"),
+    want: { caption: "Paid partnership with nobody", sponsorLabel: "" },
   },
   "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "not on the Reels page" },
   "a Reel without a readable name": { path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name on the video" },

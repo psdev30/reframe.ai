@@ -63,7 +63,7 @@ public final class CoreTestRunner {
 
         // Stage0Rules
         testNormalizeHandle();
-        testStage0DisclosuresAndVerdict();
+        testStage0AdsAndSponsors();
         testStage0dNoCcAndManualTap();
         testStage0eApprovedNews();
 
@@ -71,7 +71,7 @@ public final class CoreTestRunner {
         testDwellDebounceCancelsOnQuickSwipe();
         testDwellRepeatedSameReelNoReset();
         testDwellStage0InstantAndCaptionClaimWaits();
-        testDwellStage0cSpokenDisclosureBefore3s();
+        testDwellSpokenSponsorIsStillChecked();
         testDwellHoldUntil3sAndPrimaryGate();
         testDwellLateHookAndWorkerStage1Recheck();
         testDwellIgnoresStaleCallbacksAfterSwipe();
@@ -544,8 +544,8 @@ public final class CoreTestRunner {
         });
     }
 
-    private static void testStage0DisclosuresAndVerdict() {
-        runTest("Stage 0a/0b/0c disclosed-promo silence", new Runnable() {
+    private static void testStage0AdsAndSponsors() {
+        runTest("Instagram ads stay silent, sponsored posts go to the model", new Runnable() {
             @Override
             public void run() {
                 // 0a: ig_ad stays silent (already disclosed by IG), manual tap still allowed.
@@ -565,43 +565,21 @@ public final class CoreTestRunner {
                 assertTrue(tAdManual.shouldInvestigate, "ig_ad manual tap investigates");
                 assertEquals("manual_tap", tAdManual.triggerReason, "ig_ad manual_tap reason");
 
-                // 0b: caption disclosures stay silent (already disclosed in-post).
-                Stage1TriageOutput tHashAd = stubModel().classify(
-                        new ReelSnapshot("creator1", null, "C1", false, "Love this #ad"),
-                        Collections.<CCChunk>emptyList(), false, 5.0);
-                assertFalse(tHashAd.shouldInvestigate, "#ad stays silent");
-                assertEquals("in_post_disclosure", tHashAd.triggerReason, "#ad");
-
-                Stage1TriageOutput tPartner = stubModel().classify(
-                        new ReelSnapshot("wellness_maya", null, "Maya", false, "Paid partnership with AG1 — morning routine"),
-                        Collections.<CCChunk>emptyList(), false, 5.0);
-                assertFalse(tPartner.shouldInvestigate, "paid partnership stays silent");
-                assertEquals("in_post_disclosure", tPartner.triggerReason, "paid partnership");
-                assertEquals("AG1", tPartner.inPostBrand, "extracted AG1");
-
-                Stage1TriageOutput tCode = stubModel().classify(
-                        new ReelSnapshot("fitwithalex", null, "Alex", false, "Use code SAVE20 at checkout for 20% off"),
-                        Collections.<CCChunk>emptyList(), false, 5.0);
-                assertFalse(tCode.shouldInvestigate, "promo code stays silent");
-                assertEquals("in_post_disclosure", tCode.triggerReason, "promo code");
-                assertEquals(Collections.<String>emptyList(), tCode.mentionedEntities, "code empty entities");
-
-                // 0c: spoken CC disclosure stays silent (already disclosed), manual tap still allowed.
-                Stage1TriageOutput tSpoken = stubModel().classify(
+                // A sponsor says nothing about what the video claims, so the model decides.
+                String claim = "Congress passed a tax bill"; // The stand-in model says yes to this.
+                for (String sponsor : new String[] {
+                        " #ad", " Paid partnership with AG1", " Use code SAVE20 at checkout", " @raisingcanes"}) {
+                    assertEquals("claim_detected", stubModel().classify(
+                            new ReelSnapshot("creator1", null, "C1", false, claim + sponsor),
+                            Collections.<CCChunk>emptyList(), false, 5.0).triggerReason, sponsor);
+                    assertEquals("silent_banter", stubModel().classify(
+                            new ReelSnapshot("creator1", null, "C1", false, "Good morning everyone" + sponsor),
+                            Collections.<CCChunk>emptyList(), false, 5.0).triggerReason, "no claim," + sponsor);
+                }
+                assertEquals("claim_detected", stubModel().classify(
                         new ReelSnapshot("podcaster", null, "Pod", false, "New episode out"),
-                        Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp for everyone")),
-                        false, 5.0);
-                assertFalse(tSpoken.shouldInvestigate, "spoken disclosure stays silent");
-                assertEquals("in_post_disclosure", tSpoken.triggerReason, "spoken disclosure");
-                assertEquals("BetterHelp", tSpoken.inPostBrand, "spoken brand");
-                assertEquals(Double.valueOf(1.4), Double.valueOf(tSpoken.triggerTimeSec), "trigger time");
-
-                Stage1TriageOutput tSpokenManual = stubModel().classify(
-                        new ReelSnapshot("podcaster", null, "Pod", false, "New episode out"),
-                        Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp for everyone")),
-                        true, 5.0);
-                assertTrue(tSpokenManual.shouldInvestigate, "spoken disclosure manual tap investigates");
-                assertEquals("manual_tap", tSpokenManual.triggerReason, "spoken manual_tap reason");
+                        Collections.singletonList(new CCChunk(1.4, "Today's show is sponsored by BetterHelp. " + claim)),
+                        false, 5.0).triggerReason, "spoken sponsor");
             }
         });
     }
@@ -850,8 +828,8 @@ public final class CoreTestRunner {
         });
     }
 
-    private static void testDwellStage0cSpokenDisclosureBefore3s() {
-        runTest("ReelDwellController Stage 0c spoken disclosure stays silent and cancels timers", new Runnable() {
+    private static void testDwellSpokenSponsorIsStillChecked() {
+        runTest("ReelDwellController still checks a Reel after a spoken sponsor", new Runnable() {
             @Override
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
@@ -862,9 +840,9 @@ public final class CoreTestRunner {
                 fs.advanceBy(400);
                 fs.advanceBy(1100);
                 ctrl.onCaptionText("This clip is sponsored by BetterHelp.");
-                assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "spoken disclosure stays silent");
-                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "0 Stage 2 calls");
-                assertEquals(Integer.valueOf(0), Integer.valueOf(fs.pendingActiveCount()), "remaining timers cancelled");
+                ctrl.onCaptionText("Congress passed a tax bill");
+                fs.advanceBy(3400); // Past the 4.5 second check.
+                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "looked up");
             }
         });
     }
@@ -1163,12 +1141,14 @@ public final class CoreTestRunner {
                 assertEquals("manual_tap", c.classify(reel, cc, true, 5.0).triggerReason, "tap still works");
             }
 
-            // Ads, disclosures and empty Reels never reach the model.
+            // Ads and empty Reels never reach the model. A sponsored post does.
             calls[0] = 0;
             c.classify(new ReelSnapshot("a", null, "A", true, "Buy now"), cc, false, 5.0);
-            c.classify(new ReelSnapshot("a", null, "A", false, "#ad so good"), cc, false, 5.0);
             c.classify(new ReelSnapshot("a", null, "A", false, "#fyp"), null, false, 5.0);
             assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "no model calls");
+            c.classify(new ReelSnapshot("a", null, "A", false, "#ad so good"), cc, false, 5.0);
+            assertEquals(Integer.valueOf(1), Integer.valueOf(calls[0]), "a sponsored post is checked");
+            calls[0] = 0;
 
             // No model loaded: silent, even for wording the old keyword rules matched. Taps still work.
             ready[0] = false;

@@ -87,7 +87,8 @@ public final class EngineMain {
                 controller.onTreeObserved(null);
                 controller.onTreeObserved(new ReelSnapshot(
                         text(request, "handle"), texts(request, "coHandles"), text(request, "displayName"),
-                        Boolean.TRUE.equals(request.get("isAd")), text(request, "caption")));
+                        Boolean.TRUE.equals(request.get("isAd")), text(request, "caption"),
+                        text(request, "sponsorLabel")));
                 break;
             case "no_reel":
                 controller.onTreeObserved(null);

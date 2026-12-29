@@ -92,6 +92,14 @@ test("shows context on the claim, with or without a tie", async () => {
   }
 });
 
+test("tells the claim check about Instagram's sponsor label, and nothing else", async () => {
+  claim = CLAIM;
+  engine.showReel({ ...REEL, sponsorLabel: "Paid partnership with brand" });
+  await until("verdict");
+  assert.equal(checks[0].caption, `Paid partnership with brand\n${REEL.caption}`);
+  assert.doesNotMatch(JSON.stringify(requests), /paid partnership/i);
+});
+
 test("sends what was said to the claim check, and looks up only the claim", async () => {
   claim = CLAIM;
   engine.showReel(REEL);

@@ -1095,3 +1095,72 @@ The apps already led with the claim note when there were both. The gap was a loo
 **Before:** the claim note took the badge whenever there was one. **Now**, in both apps, the badge and the first section of the panel follow the same rule. A `+Claim` tag shows when a strong tie also has a claim note. A loose tie gets no tag and no "L3 Explicit" label, which would make it look strong.
 
 **Limits.** This leans on the strong-or-loose rating from D83, which got clip 40 wrong once in four. We state the tie as a fact and leave the why to the viewer. Mac badge checked in Chromium with example data. The Android screen code compiles but has not been seen on a phone.
+
+### D85. A sponsor or a strong opinion no longer decides Stage 1 (PRA-95, changes D9)
+
+**Decision (owner), from notes on clips 35, 38, 41 and 42**
+
+1. **An opinion is not persuasion.** Saying what you think is not trying to convince anyone. A checkable fact still counts, even after "I think".
+2. **A sponsor is not the point of the video.** Posts with "#ad", a paid partnership label, "sponsored by" or a discount code used to be skipped. They now go to the model, which judges what the video says. Instagram's own "Ad" and "Sponsored" labels still skip. On the Mac, Instagram's "Paid partnership" label is passed to the claim check above the caption, since it is often the only sign of a sponsor. It never goes into a lookup. Android does not read that label yet (PRA-84). The page layout for it is assumed from a stand-in page, not yet seen on a real sponsored Reel.
+
+**What the model does with a sponsor (owner).** The test is whether the video is about its sponsor.
+- It is basically an ad for the sponsor (clip 51, Gametime): skip it, viewers can already tell.
+- The sponsor has little to do with it (clip 42, Raising Cane's): ignore the sponsor and judge the rest.
+- It also makes a serious claim (clip 38, ACLU): check the claim as usual.
+
+**Result: merged.** `gpt-oss-safeguard-20b`, 50 labelled clips, three runs each:
+
+| | Matches owner | Claims missed | False alarms | Clips that changed between runs |
+|---|---|---|---|---|
+| Old wording | 81% | 10% | 24% | 8 |
+| New wording | 85% | 3% | 23% | 3 |
+
+Clip 35 is now right every time, and the Onion clips stay silent. Clips 42 and 51, two of the clips behind the change, are still wrongly looked up on this model. The sponsor line cannot take the credit for the gain.
+
+The first check below used an earlier version of the sponsor line.
+
+**Tried and dropped (owner):** a line saying a real point made with humor is serious. It made the model take Onion satire seriously. Its one gain was skipping clip 41 (a comedic take with a serious point about Flock), and the owner has since changed that label to "Yes": looking it up is right.
+
+**Rejected (owner):** telling the tie search to ignore a sponsor the post already names. A disclosed sponsorship can still show as a tie.
+
+**Our test data was wrong.** Twelve clips up to 161 were marked as disclosed promotions because the caption tagged a brand. The app would not have skipped most of them. Clips 38 and 42 now count. Clips 1, 5, 7, 22 and 33 were labelled "No" for that reason, so they need a second look.
+
+**First check, with the joke line still in.** One pass over 33 labelled clips on `gpt-oss-safeguard-20b`: 29 matched the owner's labels at the time (clip 41 was still "No"). All 16 "Yes" clips were caught. Four of the 17 "No" clips were false alarms: 6 and 8 (Onion satire), 19 (common-sense advice) and 42 (an opinion on NFL ties).
+
+- The joke wording broke clip 6: the old prompt gets it right on the same model. The free limit ran out before clips 8 and 19 could be compared.
+- On `gpt-oss-20b`, the joke wording fixes clip 41 and breaks clip 6. Without it, the reverse. Two rewordings that exempt satire fixed 6 but lost 41.
+- Two extra wordings for clip 42 did not fix it. One also broke clip 35.
+
+**Cost.** More sponsored posts use a model call and maybe a lookup. The Android on-device prompt does not have the new wording yet (PRA-84).
+
+### D86. Round 1 of the Stage 1 comparison: three finalists (PRA-83)
+
+**What ran.** 11 models through OpenRouter on the owner's first 50 usable clips (20 "Yes", 30 "No"), one clip per request, three runs each. Total cost: $0.60. Script: `spikes/claim-first-pipeline/stage1_compare.py`.
+
+| Model | Matches owner | Claims missed | False alarms | Changed | Typical / slow | Per 1,000 |
+|---|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash | 87% | 3% | 18% | 5 | 4.0s / 10.2s | $0.33 |
+| **DeepSeek V4.1 Flash, no thinking, one host** | 85% | 5% | 22% | 1 | 0.6s / 0.8s | $0.05 |
+| GLM 5.3 Flash | 85% | 8% | 16% | 11 | 0.9s / 2.1s | $0.12 |
+| **GLM 5.3 Flash, one host** | 84% | 18% | 14% | 3 | 0.9s / 1.7s | $0.05 |
+| **GPT-OSS Safeguard 20B (current)** | 85% | 3% | 23% | 3 | 1.3s / 1.9s | $0.45 |
+| Claude Haiku 5.5 | 82% | 12% | 22% | 2 | 1.6s / 5.1s | $0.36 |
+| GPT-6 Luna | 81% | 10% | 24% | 3 | 2.4s / 3.3s | $0.21 |
+| GPT-OSS 20B | 81% | 2% | 31% | 4 | 2.4s / 4.7s | $0.06 |
+| Qwen 3.8 27B | 81% | 15% | 22% | 5 | 2.1s / 4.0s | $1.06 |
+| Gemma 4 31B | 79% | 0% | 32% | 3 | 0.9s / 1.7s | $0.14 |
+| Mistral Small | 76% | 20% | 27% | 0 | 1.7s / 3.1s | $0.16 |
+| GPT-OSS 120B | 73% | 7% | 34% | 6 | 1.1s / 2.1s | $0.17 |
+| Qwen 3.5 Flash | 72% | 12% | 39% | 2 | 2.5s / 3.0s | $0.10 |
+
+"Slow" means 1 call in 20 takes longer. Finalists are in bold.
+
+**What we learned**
+- **Stage 1 needs about 2 seconds at most, even on slow calls (owner).** It runs on almost every Reel. That rules out DeepSeek with thinking on, the top scorer.
+- **Use one hosting company per model.** OpenRouter spreads calls over many. That caused most of GLM's changed answers and most of the blank ones: Gemma returned `{}` on a "Yes" clip only on Bedrock.
+- **No model meets the 10% false alarm target.** Nearly every model looks up clips 7, 22 and 33 (Dave Ramsey) and 50. Without 7, 22 and 33, DeepSeek without thinking scores 90%. The rule may be unclear there, not the models.
+- The strongest claim survived in nearly every claim line on the four clips read by hand (18, 21, 27, 40).
+
+**Limits.** One clip is worth 2 points, so the top few are too close to rank. The wording was tuned on some of these clips. Only DeepSeek and GLM were tried on one host, and only DeepSeek had its thinking turned off as an extra run. Speeds were measured through OpenRouter, not in the app.
+
+**Next.** The owner labels 40 of clips 162-242, and the three finalists run on those.
