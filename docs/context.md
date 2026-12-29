@@ -21,7 +21,7 @@ Rating a tie takes one more small model call for each tie found. Still to do: se
 
 **Tried, and the app is unchanged:** giving the researcher the raw transcript instead of a summary (PRA-89, D77). Promising, but not proven better.
 
-**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks three plain questions (D71, D87) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
+**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks three plain questions (D71, D88) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
 
 **Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
 

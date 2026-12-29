@@ -1165,7 +1165,19 @@ The first check below used an earlier version of the sponsor line.
 
 **Next.** The owner labels 40 of clips 162-242, and the three finalists run on those.
 
-### D87. An open ad is its own question, and the final round has five models (PRA-100, PRA-83, changes D85 and D86)
+### D87. Model comparisons are recorded in Langfuse (PRA-83)
+
+**Decision (owner):** every run and evaluation in this comparison should show up in Langfuse.
+
+**How.** `stage1_compare.py` now runs each model as a Langfuse experiment, using Langfuse's own experiment runner instead of our own loop. Runs can be compared side by side there. The local file stays, because it is what lets a stopped run carry on.
+
+**What is sent.** The clip's number on the labelling page, the owner's label, the model's yes or no with its fixed reason, the model and host, timings, tokens, cost and scores. **Never sent:** the prompt, the clip's words, handle or link, the model's claim summary, or an error's message. This keeps the rule from D67.
+
+**Cost.** Clip numbers mean nothing without the labelling page, so a wrong answer has to be looked up there. Models now run one after another, not all at once, so a run takes a little longer. The script stops if Langfuse refuses the key.
+
+**Tested:** a check with pretend private words, and a real run of the three finalists on clips 1 and 2 (under one cent), read back from Langfuse. **Not done:** round 1 is not in Langfuse. The owner has its timings file.
+
+### D88. An open ad is its own question, and the final round has five models (PRA-100, PRA-83, changes D85 and D86)
 
 **Decision (owner), from clip 33.** If a video openly plugs a sponsor or the speaker's own product, and everything it says ties back to that, skip it. That includes health claims about what the product is supposed to do. Only look further if it also makes a claim that is not about what it is plugging.
 
@@ -1190,3 +1202,5 @@ The first check below used an earlier version of the sponsor line.
 The other models scored 87% or less with the new question, or were too slow to rerun. Finalists are in bold. GLM drops out.
 
 **Limits.** The question was shaped on some of these same clips, so the scores flatter it. Only the final round, on clips 162-242, is a fair test. No model gets clip 50 right ("hopefully" it heals better).
+
+**Not in Langfuse.** These runs started before D87 was merged, so they are only in local files.
