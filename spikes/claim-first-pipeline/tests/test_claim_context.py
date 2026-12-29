@@ -75,6 +75,11 @@ def _run(*replies: dict[str, Any], verify_fn: Any = _approve, triage: Any = None
 
 
 class ResearcherTests(unittest.TestCase):
+    def test_a_wrong_detail_counts_only_if_the_right_one_changes_the_point(self) -> None:
+        for prompt in (claim_context.RESEARCHER_PROMPT, claim_context.VERIFIER_PROMPT):
+            self.assertIn("put the correct fact in place of the wrong one", prompt)
+            self.assertIn("however far off", prompt)
+
     def test_serious_exaggeration_is_not_excused(self) -> None:
         prompt = claim_context.RESEARCHER_PROMPT
         self.assertNotIn("hyperbole", prompt)
