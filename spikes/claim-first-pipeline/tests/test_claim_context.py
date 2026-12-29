@@ -308,6 +308,27 @@ class MergeTests(unittest.TestCase):
                              trigger_reason="manual_tap", domain="none", transcript_summary=None)
         self.assertEqual(verdict.level, 3)
 
+    def test_a_dangerous_claim_goes_ahead_of_a_strong_tie(self) -> None:
+        for dangerous, tie_leads in ((True, False), (False, True)):
+            with self.subTest(dangerous):
+                verdict = self.merge(TIE, {**_note(), "dangerous": dangerous})
+                self.assertEqual((verdict.level, verdict.gate2_relevant), (3, tie_leads))
+                self.assertIsNotNone(verdict.claim_context)
+
+    def test_only_a_plain_yes_marks_a_claim_as_dangerous(self) -> None:
+        for said, dangerous in (("yes", True), ("no", False), (None, False)):
+            with self.subTest(said):
+                result = _run(_call("web_search", query="q"),
+                              _call("submit_claim_context", **_draft(dangerous=said)))
+                self.assertIs(result["dangerous"], dangerous)
+
+    def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
+        prompt = combined.STRENGTH_PROMPT
+        # What a convinced viewer does next is settled before the business is named, so it cannot leak in.
+        order = [prompt.index(f"- {key}:") for key in ("belief", "next_step", "gain", "strength")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("does not have to mention or sell anything", prompt)
+
     def test_an_unclear_tie_rating_counts_as_loose(self) -> None:
         cases = (({"strength": "direct"}, True), ({"strength": "background"}, False), ({}, False), ([], False))
         for answer, direct in cases:
