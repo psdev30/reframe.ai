@@ -1072,8 +1072,18 @@ The ten older claims that should stay silent (jokes, opinions, predictions, smal
 
 The apps already led with the claim note when there were both. The gap was a loose tie showing when there was no claim note. The server now drops it, and keeps waiting for the claim check instead of answering early.
 
-**A separate question rates the tie.** The model that found a tie rated its own find too generously: it called 4 of 6 loose ties direct. Asked afresh, with only the claim and the tie, the same model got 11 of 12 made-up pairs right. The miss was Dave Ramsey on paying off debt, which is arguable. **Not solved yet:** on real lookups it still called both loose ties tried (Hyman on food and on sleep) direct, so this is not merged. **Cost:** one more small call for each tie found. If that call fails, the tie counts as loose.
+**A separate question rates the tie.** The model that found a tie rated its own find too generously: 4 of 6 loose ties came out direct. Asking afresh fixed our made-up examples (11 of 12) but not real lookups, because the search writes the connection into its own sentence ("centered on his food as medicine philosophy"). The question now ignores that wording and compares what is recommended with what is sold. **Cost:** one more small call for each tie found. If it fails, the tie counts as loose.
+
+**Result on real lookups**
+
+| Check | Result |
+|---|---|
+| Rating 10 real tie sentences (the prompt was tuned on these) | 10 of 10 |
+| Clip 40, claim note written | 7 of 8 runs, with badges such as "Food is not risk-free" and "Not a medicine replacement" |
+| Clip 40, business rated loose when a tie was found | 3 of 4 |
+| Not tuned on: Dave Asprey on cold showers | Loose, and the claim note leads |
+| Mark Hyman on lab tests, which his company sells | Direct |
 
 **Stage 1 check.** On the 30 labelled clips from 1-40 that reach the model, the new wording agreed with the owner on 29, the old on 27. Clip 40 now keeps "zero side effects", though not "better than any drug".
 
-**Limits.** All on Gemini 3.1 Flash-Lite, one version older than the app's model, once per clip. The rule was tuned on these clips, so a fair test still needs clips 162-242. The pairs were written by us. The Reel's own disclosure of a tie is only caught by Stage 0, not by this rating.
+**Limits.** All on Gemini 3.1 Flash-Lite, one version older than the app's model, once per clip. The rule was tuned on these clips, so a fair test still needs clips 162-242. The Reel's own disclosure of a tie is only caught by Stage 0, not by this rating.
