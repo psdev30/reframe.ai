@@ -1273,3 +1273,30 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Not built yet.** The wording changes once the owner has finished labelling, and is tried on clips 1-54 first. Clips 162-242 are the final test, so the wording must not be tuned on them. Clip 180 is one of them, so its own score will be slightly flattering.
 
 **Risk.** Read too narrowly, "impact" would drop clip 44, a Titanic conspiracy theory the owner wants looked up.
+
+### D94. A wrong detail counts only if the right one changes the point (PRA-107)
+
+**Decision (owner), from clip 189.** The guest compares a lack of connection to smoking a pack and a half a day. The report he credits says up to 15 cigarettes. Half the number, but the point is the same, so no badge: "differentiate between 'Okay, we get this number is wrong,' but 'Does it matter that it's wrong?'"
+
+**How.** Before deciding, the researcher states the speaker's main point, restates the claim with the correct fact, and says whether the point still stands. If it does, the code stays silent. The verifier has the same rule in words.
+
+**What we tried** (made-up claims and sources, decision only, `gemini-3.5-flash-lite`)
+
+| Version | Harmless wrong numbers left alone | Ones that matter still noted | Clip 189 |
+|---|---|---|---|
+| Old prompt | 0 of 8 | 5 of 7 | Note, 2 of 2 |
+| Rule added as a sentence | 3 of 8 | 4 of 6 | Note, 2 of 2 |
+| Its own question, after the decision | 10 of 12 | 12 of 12 | Note, 6 of 6 |
+| **Its own question, before the decision** | 6 of 6 | 7 of 7 | Silent, 3 of 3 |
+
+**Lesson.** Asked after the decision, the model only defended what it had already chosen.
+
+**Limits.** Small, one model, and the sources were handed to it. Not tested with live searches or in the app. The free limit blocked some of the first two rows' calls, and those are left out.
+
+### D95. A tie leads when the speaker gains from the viewer agreeing (PRA-106, changes D83 and D84)
+
+**Decision (owner), from clip 186.** It does not have to be a pitch: "in any way, if they benefit from you thinking a certain way or believing a certain thing or acting a certain way that they recommended." D83 counted a tie as strong only when the thing praised is the thing sold.
+
+**Test that came out of it, from clip 187:** if you believed this, what would you do next, and does the speaker gain from it? Kiyosaki on being the landlord: you buy his book. A guest saying connection is healthy: you call a friend.
+
+**Not built yet.** Open: whether a dangerous health claim should go ahead of a strong tie (clip 188, "the cure for addiction is intimacy").

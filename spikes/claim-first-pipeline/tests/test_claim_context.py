@@ -75,6 +75,18 @@ def _run(*replies: dict[str, Any], verify_fn: Any = _approve, triage: Any = None
 
 
 class ResearcherTests(unittest.TestCase):
+    def test_a_wrong_detail_is_ignored_when_the_point_still_stands(self) -> None:
+        drafts = {"yes": "no_note_needed", "no": "shown", None: "shown"}
+        for still_stands, outcome in drafts.items():
+            with self.subTest(still_stands):
+                result = _run(_call("web_search", query="q"),
+                              _call("submit_claim_context", **_draft(still_stands=still_stands)))
+                self.assertEqual(result["outcome"], outcome)
+        self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
+        # Asked after the decision, the model only defends what it already chose.
+        fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
+        self.assertEqual(fields[:4], ["main_point", "corrected", "still_stands", "decision"])
+
     def test_serious_exaggeration_is_not_excused(self) -> None:
         prompt = claim_context.RESEARCHER_PROMPT
         self.assertNotIn("hyperbole", prompt)
