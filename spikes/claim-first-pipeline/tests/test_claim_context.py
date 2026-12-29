@@ -275,6 +275,27 @@ class MergeTests(unittest.TestCase):
         with patch("llm.has_key", return_value=True), patch("llm.chat_json", side_effect=llm.QuotaError("x")):
             self.assertFalse(combined.is_direct_tie(_triage(), "Founder", "Founded Celery Co."))
 
+    def test_monitoring_learns_where_a_tie_was_shown(self) -> None:
+        cases = ((_note(), "direct", "badge"), (_note(), "background", "in_note"),
+                 (_note("no_note_needed"), "background", "held_back"), (llm.QuotaError("x"), "background", "held_back"))
+        for note, strength, where in cases:
+            with self.subTest(where), patch.object(combined.monitoring, "note") as told:
+                self.merge(TIE, note, strength=strength)
+                told.assert_called_once_with(tie=where)
+        with patch.object(combined.monitoring, "note") as told:
+            self.merge(NO_TIE, _note())
+            told.assert_not_called()
+
+    def test_monitoring_tells_a_loose_tie_from_a_failed_rating(self) -> None:
+        cases = ((['{"strength": "background"}'], "background"), (['{"strength": ["SECRET"]}'], "invalid"),
+                 (["[]"], "invalid"), ([llm.QuotaError("x"), '{"strength": "direct"}'], "direct"),
+                 ([llm.QuotaError("x"), "not JSON"], "failed"))
+        for answers, outcome in cases:
+            with self.subTest(outcome), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", side_effect=answers), patch.object(combined.monitoring, "step") as step:
+                combined.is_direct_tie(_triage(), "Founder", "Founded Celery Co.")
+                step.return_value.__enter__.return_value.note.assert_called_once_with(outcome=outcome)
+
     def test_a_failure_never_hides_the_other_finding(self) -> None:
         verdict = self.merge(TIE, llm.QuotaError("secret"))
         self.assertEqual((verdict.level, verdict.validation_errors), (3, ["claim_context_error:QuotaError"]))

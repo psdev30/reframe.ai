@@ -1204,3 +1204,17 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Limits.** The question was shaped on some of these same clips, so the scores flatter it. Only the final round, on clips 162-242, is a fair test. No model gets clip 50 right ("hopefully" it heals better).
 
 **Not in Langfuse.** These runs started before D87 was merged, so they are only in local files.
+
+### D89. Langfuse names the claim check and the tie rating, and shows held-back ties (PRA-96)
+
+**Before.** Both were lone "model call" lines, and "creator ties" ended as "shown" even when the viewer never saw the tie. The claim check moved to the server, and the tie rating was added, after monitoring was designed.
+
+**Now.** `claim check` ends in yes, no or an error. `tie rating` ends in `direct`, `background`, `invalid` or `failed`. "Creator ties" ends in `found`, because only the end of the lookup knows what the viewer saw. The lookup says that: `badge`, `in_note` or `held_back`.
+
+**A failed rating is not a loose tie.** Both hide the tie, on purpose (D83). Langfuse now tells them apart, so a broken rating cannot pass as many loose ties.
+
+**What is sent.** Only those fixed words, as in D67. The claim check reads the caption and speech, so the privacy test now covers it too.
+
+**Cost.** Langfuse counts about 3 units for every claim check, and 2 or 3 more for a lookup that finds a tie. The old estimate of 3,300 lookups a month in D67 left out claim checks. About 6,000 Reels fit if one in four needs a lookup, which is a guess.
+
+**Tested:** pretend claim checks and lookups through Langfuse's real package. Also from the cloud to the real account: two claim checks (0.9 and 0.5 seconds), and one real tie rating of a pretend tie, which took 0.7 seconds, 0.3 of it on a refused Gemini call ([PRA-99](https://linear.app/prateekjukalkar/issue/PRA-99)). One rating is not a measurement of the delay. **Not tested:** the Mac app or a real Reel.

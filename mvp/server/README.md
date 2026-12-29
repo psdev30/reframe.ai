@@ -86,7 +86,7 @@ Restart the lookup server after any change. OpenRouter requires explicit model I
 
 ## Monitoring with Langfuse
 
-Off by default. It shows how long each step of a lookup took, how it ended, and how many tokens each model used. The free plan needs no card and covers 50,000 units a month. A lookup uses about 15, so that is roughly 3,300 lookups.
+Off by default. It shows how long each step of a lookup took, how it ended, and how many tokens each model used. The free plan needs no card and covers 50,000 units a month. A claim check uses about 3 and happens on almost every Reel. A lookup uses about 20. If one Reel in four needs a lookup, that is roughly 6,000 Reels a month.
 
 1. Sign up at [langfuse.com](https://langfuse.com) on the Hobby plan and create a project.
 2. In the project's settings, create an API key. Add the three lines it gives you to `~/.reframe.env`, each starting with `export`: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. The last one says which region your account is in, and Europe is assumed without it.
@@ -94,6 +94,14 @@ Off by default. It shows how long each step of a lookup took, how it ended, and 
 4. Do a lookup, then open Tracing in Langfuse.
 
 Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Langfuse does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not import `langfuse.openai`: it copies prompts and answers.
+
+Three steps to know when reading it:
+
+| Step | What it says |
+|---|---|
+| `claim check` | Ends in `yes` (worth looking up) or `no`. An error means no model gave a usable answer. It is separate from the lookup that may follow |
+| `tie rating` | `direct` is a strong tie and `background` a loose one. `invalid` and `failed` count as loose |
+| `lookup` | `tie` says where a tie we found went: `badge`, `in_note` or `held_back`. It is missing if no tie was found in time |
 
 ## Tests
 

@@ -15,6 +15,7 @@ from typing import Any
 
 import claim_context
 import llm
+import monitoring
 import option_c
 from schemas import Stage1TriageOutput, Stage2Verdict
 
@@ -44,15 +45,19 @@ def is_direct_tie(
             {"claim": triage.claim_query, "role": f"{badge}. {takeaway}"}, ensure_ascii=False)},
     ]
     # OpenRouter needs a model named by hand, so this small question goes to the usual provider instead.
-    for current in llm.provider_order("gemini" if provider == "openrouter" else provider, allow_backup):
-        if not llm.has_key(current):
-            continue
-        try:
-            answer = json.loads(llm.chat_json(current, llm.default_model_for(current, "stage1"), messages))
-            return isinstance(answer, dict) and answer.get("strength") == "direct"
-        except (RuntimeError, OSError, ValueError, KeyError):
-            continue
-    return False
+    with monitoring.step("chain", "tie rating") as step:
+        for current in llm.provider_order("gemini" if provider == "openrouter" else provider, allow_backup):
+            if not llm.has_key(current):
+                continue
+            try:
+                answer = json.loads(llm.chat_json(current, llm.default_model_for(current, "stage1"), messages))
+            except (RuntimeError, OSError, ValueError, KeyError):
+                continue
+            strength = answer.get("strength") if isinstance(answer, dict) else None
+            step.note(outcome=strength if strength in ("direct", "background") else "invalid")
+            return strength == "direct"
+        step.note(outcome="failed")
+        return False
 
 
 def run_stage2_combined(
@@ -129,6 +134,9 @@ def run_stage2_combined(
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = values.get("tie") or Stage2Verdict(level=0)
+    if verdict.level > 0:
+        loose = "held_back" if values.get("claim_context") is None else "in_note"
+        monitoring.note(tie=loose if background else "badge")
     if background and values.get("claim_context") is None:
         verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
     elif background:

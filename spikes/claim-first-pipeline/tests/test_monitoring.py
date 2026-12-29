@@ -17,7 +17,7 @@ from option_c import VALID_REGISTRY_SOURCES  # noqa: E402
 
 
 class RealPackageTests(unittest.TestCase):
-    """One pretend lookup in which everything private contains the word SECRET."""
+    """Pretend claim checks and lookups in which everything private contains the word SECRET."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -27,30 +27,34 @@ class RealPackageTests(unittest.TestCase):
             raise AssertionError(run.stderr[-2000:])
         cls.output = run.stdout
         cls.result = json.loads(run.stdout.splitlines()[-1])
-        cls.steps = cls.result["sent"]
+        cls.sent = cls.result["sent"]
 
-    def named(self, name: str) -> list[dict[str, Any]]:
-        return [s for s in self.steps if s["name"] == name]
+    def named(self, name: str, run: str = "lookup") -> list[dict[str, Any]]:
+        return [s for s in self.sent[run] if s["name"] == name]
+
+    def fact(self, name: str, key: str, run: str = "lookup") -> str | None:
+        found = self.named(name, run)[0]["attributes"].get(f"langfuse.observation.metadata.{key}")
+        return None if found is None else json.loads(found)
 
     def test_nothing_looked_up_is_sent(self) -> None:
-        self.assertEqual(self.result["level"], 2)  # The lookup really used the private values.
+        self.assertEqual(self.result["levels"], {"lookup": 2, "loose": 0})  # They really used the private values.
+        self.assertEqual(self.result["statuses"], {"yes": 200, "no": 200, "failed": 503})
         self.assertNotIn("secret", self.output.lower())
         self.assertNotIn("example.org", self.output)
 
     def test_every_step_is_recorded_under_one_lookup(self) -> None:
-        self.assertEqual({s["name"] for s in self.steps},
-                         {"lookup", "creator ties", "claim context", "model call", "web search", "read page", "verify"})
-        self.assertEqual(len({s["context"]["trace_id"] for s in self.steps}), 1)
+        steps = self.sent["lookup"]
+        self.assertEqual({s["name"] for s in steps}, {"lookup", "creator ties", "tie rating", "claim context",
+                                                      "model call", "web search", "read page", "verify"})
+        self.assertEqual(len({s["context"]["trace_id"] for s in steps}), 1)
         [lookup] = self.named("lookup")
-        for track in ("creator ties", "claim context"):  # These run in their own threads.
+        for track in ("creator ties", "tie rating", "claim context"):  # These run in their own threads.
             self.assertEqual(self.named(track)[0]["parent_id"], lookup["context"]["span_id"])
 
     def test_outcomes_tokens_and_providers(self) -> None:
-        def fact(name: str, key: str) -> str:
-            return json.loads(self.named(name)[0]["attributes"][f"langfuse.observation.metadata.{key}"])
-
+        fact = self.fact
         self.assertEqual(fact("lookup", "outcome"), "shown")
-        self.assertEqual(fact("creator ties", "outcome"), "shown")
+        self.assertEqual(fact("creator ties", "outcome"), "found")
         self.assertEqual(fact("claim context", "outcome"), "no_note_needed")
         self.assertEqual(fact("verify", "outcome"), "approved")
         self.assertEqual(fact("read page", "page_from"), "live_fetch")
@@ -63,6 +67,24 @@ class RealPackageTests(unittest.TestCase):
                 self.assertEqual(json.loads(call["langfuse.observation.usage_details"]),
                                  {"input": 11, "output": 7, "total": 18})
 
+    def test_a_tie_that_was_held_back_says_so(self) -> None:
+        for run, rating, tie, outcome in (("lookup", "direct", "badge", "shown"),
+                                          ("loose", "background", "held_back", "nothing")):
+            with self.subTest(run):
+                self.assertEqual(self.fact("tie rating", "outcome", run), rating)
+                self.assertEqual(self.fact("lookup", "tie", run), tie)
+                self.assertEqual(self.fact("lookup", "outcome", run), outcome)
+
+    def test_the_claim_check_is_named_and_says_how_it_ended(self) -> None:
+        for run, outcome, calls in (("yes", "yes", 1), ("no", "no", 1), ("failed", None, 3)):
+            with self.subTest(run):
+                [check] = self.named("claim check", run)
+                self.assertEqual(self.fact("claim check", "outcome", run), outcome)
+                self.assertEqual([s["parent_id"] for s in self.named("model call", run)],
+                                 [check["context"]["span_id"]] * calls)
+                self.assertEqual(len(self.sent[run]), calls + 1)
+        self.assertEqual(self.named("claim check", "failed")[0]["attributes"]["langfuse.observation.level"], "ERROR")
+
 
 KEYS = {"LANGFUSE_PUBLIC_KEY": "p", "LANGFUSE_SECRET_KEY": "s"}
 
@@ -74,6 +96,7 @@ class SafetyTests(unittest.TestCase):
                 self.assertFalse(monitoring.start())
         with monitoring.step("tool", "x") as step:
             step.note(outcome="shown")
+            monitoring.note(tie="badge")
 
     def test_a_missing_package_only_turns_monitoring_off(self) -> None:
         with patch.dict("os.environ", KEYS), patch.dict(sys.modules, {"langfuse": None}), patch("builtins.print"):
@@ -95,14 +118,16 @@ class SafetyTests(unittest.TestCase):
             langfuse = MagicMock()
             recording = langfuse.start_as_current_observation
             {"start": recording, "enter": recording.return_value.__enter__, "exit": recording.return_value.__exit__,
-             "update": recording.return_value.__enter__.return_value.update}[call].side_effect = RuntimeError
+             "update": recording.return_value.__enter__.return_value.update,
+             "note": langfuse.update_current_span}[call].side_effect = RuntimeError
             return langfuse
 
         @monitoring.traced("tool", "x", outcome=lambda result: result["missing"], page_read=lambda result: "yes")
         def work() -> dict[str, str]:
+            monitoring.note(tie="badge")
             return {"answer": "kept"}
 
-        for call in ("start", "enter", "update", "exit"):
+        for call in ("start", "enter", "update", "note", "exit"):
             with self.subTest(call), patch.object(monitoring, "_langfuse", broken(call)):
                 self.assertEqual(work(), {"answer": "kept"})
 
