@@ -1286,7 +1286,7 @@ The other models scored 87% or less with the new question, or were too slow to r
 |---|---|---|---|
 | Old prompt | 0 of 8 | 5 of 7 | Note, 2 of 2 |
 | Rule added as a sentence | 3 of 8 | 4 of 6 | Note, 2 of 2 |
-| Its own question, after the decision | 10 of 12 | 12 of 12 | Note, 6 of 6 |
+| Its own question, after the decision | 10 of 12 | 14 of 14 | Note, 6 of 6 |
 | **Its own question, before the decision** | 6 of 6 | 7 of 7 | Silent, 3 of 3 |
 
 **Lesson.** Asked after the decision, the model only defended what it had already chosen.
