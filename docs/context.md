@@ -1,14 +1,25 @@
 # Reframe — Working Context
 
-**As of:** 2026-12-24  
+**As of:** 2026-12-29  
 **Phase:** Exploration / De-risking (zero spend)  
 **Purpose:** Living anchor document for the Main Architecture Thread and all feature subthreads. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
 
 ---
 
-## Current state (2026-12-24, branch `pra-56/verifier-fetch-url`)
+## Current state (2026-12-29, `main`)
 
 Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
+
+**What the badge says (Dec 29, PRA-93, PRA-94).** The claim is checked first. Then Reframe asks why they might be saying it.
+
+- **Strong tie** (they own, sell, are paid by or campaign for the very thing the claim promotes): the badge is the tie, even when nothing is wrong with the claim. Opening it also shows what is wrong with the claim, if anything.
+- **No strong tie:** the badge says what is misleading. A loose tie can only be part of that explanation. It never shows alone.
+
+Rating a tie takes one more small model call for each tie found. Still to do: see it in the Mac app with live lookups, and measure the added wait. See D82 to D84 in [`design-log.md`](design-log.md).
+
+**Being decided now: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). Eleven models are being compared on the owner's 50 labelled clips. The best go on to clips 162 to 242, which the owner has to label first. The comparison is paid, through OpenRouter: the owner agreed to a few dollars for it.
+
+**Tried, and the app is unchanged:** giving the researcher the raw transcript instead of a summary (PRA-89, D77). Promising, but not proven better.
 
 **The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks two plain questions (D71) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
 
@@ -16,9 +27,9 @@ Read this first. Where older historical sections below disagree with it, this is
 
 **Libraries instead of hand-written web code (Dec 27, PRA-77).** The server now needs `python3 -m pip install -r mvp/server/requirements.txt` once, with Python 3.10 or newer. Both launchers stop with that command if a package is missing. Still to do: run it on the owner's Mac, and with Gemini. See D64 in [`design-log.md`](design-log.md).
 
-**Langfuse monitoring is built but not switched on (Dec 28, PRA-82).** It replaced Datadog before that was ever used. It needs the owner's free Langfuse account and keys; the steps are in [`mvp/server/README.md`](../mvp/server/README.md). See D65 and its reversal in [`design-log.md`](design-log.md).
+**Langfuse monitoring works on the owner's Mac (Dec 28, PRA-80, PRA-82).** The account and keys exist, and one made-up lookup arrived with nothing private in it. Still to do: see a lookup from a real Reel there. It cannot yet tell the claim check or the tie rating apart from other model calls (PRA-96). Setup is in [`mvp/server/README.md`](../mvp/server/README.md). See D65 and its reversal in [`design-log.md`](design-log.md).
 
-**Clean-slate refactor complete (offline).** On branch `pra-56/verifier-fetch-url`, the repo now runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
+**Clean-slate refactor complete.** The repo runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 
 **What each step does now**
 
@@ -30,11 +41,13 @@ Read this first. Where older historical sections below disagree with it, this is
 | Stage 1 (claim check, Android) | Gemma 4 E2B | On phone | Free |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
+| Claim Context | Checks the claim itself, at the same time as ties | Server (`claim_context.py`) | Free plans |
+| Tie rating | One small model question: strong or loose tie | Server (`combined.py`) | Free plans |
 
 **Next step**
 
-1. Run a small live test of `option_c.py` + `verifier.py` on real Reels (using saved links / full transcripts) and hand-check the badges before merging to `main` (PRA-41, PRA-56).
-2. Follow more varied public accounts on `@reframe_ai_test` (bold-claim creators + harmless/comedy accounts).
+1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist, including the new badge rule and Langfuse.
+2. Finish the Stage 1 model comparison ([PRA-83](https://linear.app/prateekjukalkar/issue/PRA-83)).
 
 **How to do a test run on the Mac**
 
@@ -42,7 +55,7 @@ Read this first. Where older historical sections below disagree with it, this is
 2. Run `bash mvp/mac/run.sh --log`. The Instagram login and the models are already on that Mac.
 3. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
 4. Read `~/Library/Application Support/Reframe/results.log` before opening the app again, because each launch starts it over. Look for `Finding L2: ...` and `Source: ...`.
-5. Open the source and check that it proves the finding. Then update PRA-41 and [PRA-49](https://linear.app/prateekjukalkar/issue/PRA-49).
+5. Open the source and check that it proves the finding. Then update [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41).
 
 **All signed-in runs so far**
 
@@ -55,7 +68,7 @@ Read this first. Where older historical sections below disagree with it, this is
 
 **Not tested**
 
-- 3.5 Flash-Lite on a real lookup.
+- 3.5 Flash-Lite on a claim from a real Reel in the app.
 - The strip's "blocked" warning on a Mac whose network is really blocked. It was seen only on Linux, with a stand-in server.
 - A real finding saved in the log. Only sample findings have been.
 - Anything on a real phone.
