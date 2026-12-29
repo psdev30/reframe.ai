@@ -1231,7 +1231,7 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Why it matters.** In the first real Reel (38 seconds), the check on part of the speech said "no claim". The check on all of it, one second later, found one.
 
-**Android** sends the captions so far. The phone shows each one only when it is spoken, so the rest cannot be known in time.
+**Android** sends the captions so far. The phone shows each one only when it is spoken, so the rest cannot be known in time. **The owner chose this over waiting for the Reel to end (Dec 29):** many people leave as soon as it ends, so the badge would come too late. The timing is unchanged: nothing for the first 3 seconds, then checks as captions arrive and at 4.5, 9 and 15 seconds. The cost is that a claim said later in the Reel can be missed.
 
 **Privacy cost.** Speech now goes to the lookup models as well, and on Android it leaves the phone for the first time, but only with a lookup. The app's own texts say so. It is still never logged, stored or monitored, the cache keeps only a fingerprint, and a search that copies five words in a row is not sent.
 
