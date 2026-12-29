@@ -1164,3 +1164,15 @@ The first check below used an earlier version of the sponsor line.
 **Limits.** One clip is worth 2 points, so the top few are too close to rank. The wording was tuned on some of these clips. Only DeepSeek and GLM were tried on one host, and only DeepSeek had its thinking turned off as an extra run. Speeds were measured through OpenRouter, not in the app.
 
 **Next.** The owner labels 40 of clips 162-242, and the three finalists run on those.
+
+### D87. Model comparisons are recorded in Langfuse (PRA-83)
+
+**Decision (owner):** every run and evaluation in this comparison should show up in Langfuse.
+
+**How.** `stage1_compare.py` now runs each model as a Langfuse experiment, using Langfuse's own experiment runner instead of our own loop. Runs can be compared side by side there. The local file stays, because it is what lets a stopped run carry on.
+
+**What is sent.** The clip's number on the labelling page, the owner's label, the model's yes or no with its fixed reason, the model and host, timings, tokens, cost and scores. **Never sent:** the prompt, the clip's words, handle or link, the model's claim summary, or an error's message. This keeps the rule from D67.
+
+**Cost.** Clip numbers mean nothing without the labelling page, so a wrong answer has to be looked up there. Models now run one after another, not all at once, so a run takes a little longer. The script stops if Langfuse refuses the key.
+
+**Tested:** a check with pretend private words, and a real run of the three finalists on clips 1 and 2 (under one cent), read back from Langfuse. **Not done:** round 1 is not in Langfuse. The owner has its timings file.
