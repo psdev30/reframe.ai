@@ -85,7 +85,7 @@ class ResearcherTests(unittest.TestCase):
         self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
         # Asked after the decision, the model only defends what it already chose.
         fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
-        self.assertEqual(fields[:4], ["main_point", "corrected", "still_stands", "decision"])
+        self.assertEqual(fields[:5], ["main_point", "corrected", "still_stands", "correction", "decision"])
 
     def test_serious_exaggeration_is_not_excused(self) -> None:
         prompt = claim_context.RESEARCHER_PROMPT
@@ -312,6 +312,19 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((both.level, both.gate2_relevant, both.claim_context), (3, False, NOTE))
         alone = self.merge(TIE, _note("no_note_needed"))
         self.assertEqual((alone.level, alone.gate2_relevant), (3, True))
+
+    def test_strong_language_with_no_clear_correction_leaves_a_strong_tie_on_the_badge(self) -> None:
+        note = {**_note(), "arguable": True}
+        verdict = self.merge(TIE, note)
+        self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context), (3, True, NOTE))
+        self.assertFalse(self.merge(TIE, note, strength="background").gate2_relevant)
+
+    def test_only_a_plain_arguable_moves_the_claim_off_the_badge(self) -> None:
+        for said, arguable in (("arguable", True), ("clear", False), (None, False)):
+            with self.subTest(said):
+                result = _run(_call("web_search", query="q"),
+                              _call("submit_claim_context", **_draft(correction=said)))
+                self.assertIs(result["arguable"], arguable)
 
     def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
         prompt = combined.STRENGTH_PROMPT
