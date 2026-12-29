@@ -192,6 +192,12 @@ public final class ReelDwellController {
         listener.onVerdictReady(reelKey, activeSnapshot, safe, isManualTap);
     }
 
+    /** Adds the caption and everything heard so far. For the lookup request only. */
+    public Stage1TriageOutput withWords(Stage1TriageOutput triage) {
+        return activeSnapshot == null ? triage
+                : triage.withWords(activeSnapshot.captionLine1, Stage0Rules.joinText(ccChunks));
+    }
+
     public void onLeaveInstagram() {
         clearState(true);
     }

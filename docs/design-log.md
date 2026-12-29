@@ -1218,3 +1218,33 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Cost.** Langfuse counts about 3 units for every claim check, and 2 or 3 more for a lookup that finds a tie. The old estimate of 3,300 lookups a month in D67 left out claim checks. About 6,000 Reels fit if one in four needs a lookup, which is a guess.
 
 **Tested:** pretend claim checks and lookups through Langfuse's real package. Also from the cloud to the real account: two claim checks (0.9 and 0.5 seconds), and one real tie rating of a pretend tie, which took 0.7 seconds, 0.3 of it on a refused Gemini call ([PRA-99](https://linear.app/prateekjukalkar/issue/PRA-99)). One rating is not a measurement of the delay. **Not tested:** the Mac app or a real Reel.
+
+### D90. Stage 2 gets the whole transcript, not a summary (PRA-102, changes D7, D56 and D77)
+
+**Decision (owner).** "There's no reason we should be sending a summary to stage two. It should be getting the whole transcript." And: "The entire transcript of the entire reel, even if it's over a minute, should be sent, both the app and Mac case."
+
+**Before.** Stage 1 wrote 60 words about the speech, and Stage 2 saw only those. D77 tried the transcript instead: more correct ties (7 against 4), but each lookup picked its own claim, and picked the main one less often (29 of 38 against 36).
+
+**Now.** Stage 2 gets the caption, every word heard **and** Stage 1's claim, so both lookups check the same thing. The claim verifier reads the words too. The ties verifier still sees only the finding, on purpose.
+
+**Getting the whole Reel on the Mac.** The app kept 20 seconds of audio, and Instagram's player itself stays only about 30 seconds ahead. So when a Reel appears, the app now asks for its whole audio file once, from the address the page already uses. It accepts the file only if it matches what the player already has. In a test page, four Reels of 9 to 162 seconds each took under 0.2 seconds. The lookup waits until all of it is text, and gives up only after 8 seconds without a new word.
+
+**Why it matters.** In the first real Reel (38 seconds), the check on part of the speech said "no claim". The check on all of it, one second later, found one.
+
+**Android** sends the captions so far. The phone shows each one only when it is spoken, so the rest cannot be known in time.
+
+**Privacy cost.** Speech now goes to the lookup models as well, and on Android it leaves the phone for the first time, but only with a lookup. The app's own texts say so. It is still never logged, stored or monitored, the cache keeps only a fingerprint, and a search that copies five words in a row is not sent.
+
+**Other costs.** One extra download per Reel (0.1 to 1.2 MB), which is the first thing the app itself asks Instagram's servers for. Longer prompts, so the free allowances run out sooner.
+
+**Tested:** all suites. The Mac app on Linux with two real Reels, logged out: a 38-second one was all text 4.6 seconds after it appeared, loading the speech model included, and all 110 seconds of another, music only, were heard in 1.9. Three public clips with full transcripts through Stage 2 on free Gemini: no errors, no copied searches, one weak tie. **Not tested:** whether findings get better, a long talking Reel, the owner's Mac or login, and Android on a device.
+
+### D91. There is no ready-made dataset for Stage 1's question, but one comes close (PRA-83)
+
+**Question (owner).** Surely someone has labelled Instagram, TikTok or YouTube videos for this?
+
+**Closest.** [ShortCheck](https://aclanthology.org/2025.ijcnlp-demo.9/) (2025): people labelled 491 TikToks as worth checking or not, 254 of them mostly English. It asks about possible harm in politics, health or society, and counts ads, gossip and sports as no. The paper's code link is dead and no download was found, so it means asking the authors.
+
+**Others.** [ViClaim](https://arxiv.org/abs/2504.12882): 1,798 YouTube Shorts, by sentence (D76). [TwistedHumor](https://arxiv.org/abs/2606.00046): 1,211 Shorts labelled for jokes, no download found. [FakeTT](https://github.com/ICTMCG/FakingRecipe): 1,991 TikToks, true or fake, by application. [RELIANCE](https://github.com/realize-lab/RELIANCE): 336 TikToks on pregnancy, open, accurate or harmful. Huge TikTok collections exist, but with views and captions, not judgments. The "TikTok claims" set in many GitHub projects is made up for a course.
+
+**So:** each covers one of our questions (joke, ad, claim). None covers all three, or "is this just common sense".

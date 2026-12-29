@@ -86,6 +86,10 @@ async function write() {
     await new Promise(setImmediate); // Lets a swipe to the next Reel in.
   }
   working = false;
+  if (reel?.done && !reel.told) {
+    reel.told = true;
+    process.parentPort.postMessage({ type: "end", id: reel.id });
+  }
 }
 
 process.parentPort.on("message", ({ data }) => {

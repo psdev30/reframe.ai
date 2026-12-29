@@ -5,6 +5,7 @@
     python3 transcript_eval.py sheet                # findings in random order, side hidden, for grading
     python3 transcript_eval.py score GRADES.json
 
+Finished (D77). The app has since moved to the transcript plus Stage 1's claim (D90), which neither side here tests.
 A test only: nothing here is used by the app. Both sides use the same models and code, one clip per
 request, with no backup. Only dev clips are read. The verifier never gets the transcript. Output goes to
 .cache, which Git ignores, and holds no transcripts. Free Gemini may keep what it is sent.
@@ -40,7 +41,7 @@ import research
 import stage1
 import verifier
 import web_search
-from real_clips_dataset import has_verbatim_overlap, load_split
+from real_clips_dataset import load_split
 from schemas import Stage1TriageOutput
 
 OUT = Path(__file__).resolve().parent / ".cache" / "transcript_eval"
@@ -129,7 +130,7 @@ def chat_json(provider: str, model: str, messages: list[dict[str, Any]]) -> str:
 def guarded_search(source: str, log: list[dict[str, Any]], real: Any) -> Any:
     """Search, but never send five or more words in a row from the caption or speech."""
     def search(query: str) -> list[dict[str, str]]:
-        copied = has_verbatim_overlap(query, source, min_words=5)
+        copied = research.has_verbatim_overlap(query, source, min_words=5)
         log.append({"copied": True} if copied else {"query": query})
         if copied:
             return [{"title": "Not searched", "url": "", "text": "The query copied the video. Use your own words."}]

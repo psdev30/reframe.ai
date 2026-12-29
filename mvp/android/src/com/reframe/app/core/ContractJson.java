@@ -13,8 +13,8 @@ public final class ContractJson {
     }
 
     /**
-     * Emits ONLY the 11 locked snake_case fields of Stage1TriageOutput.
-     * NEVER emits raw CC transcripts or caption_line_1.
+     * Emits only the locked snake_case fields of Stage1TriageOutput. The caption and speech are left
+     * out until {@link Stage1TriageOutput#withWords} adds them.
      */
     public static String serializeStage1(Stage1TriageOutput t) {
         if (t == null) {
@@ -34,6 +34,10 @@ public final class ContractJson {
         obj.put("latency_ms", Double.valueOf(finiteNonNegative(t.latencyMs)));
         if (t.transcriptSummary != null) {
             obj.put("transcript_summary", t.transcriptSummary);
+        }
+        if (t.speech != null) {
+            obj.put("caption", t.caption);
+            obj.put("speech", t.speech);
         }
         return MiniJson.stringify(obj);
     }

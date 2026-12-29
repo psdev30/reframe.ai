@@ -55,7 +55,7 @@ Inside Instagram:
 
 Native IG closed captions cover roughly **~65%–74% of spoken English organic Reels** at zero audio cost. Reels without native captions stay silent unless the line-1 caption/Ad label contains a disclosure or you tap the passive right-edge mark.
 
-By default, raw caption text stays on-device; the optional **Dev: Use local server Groq Stage 1** switch is **OFF** by default.
+The model decides on the phone whether to look a Reel up. Only then are the post caption and the closed captions so far sent to your lookup server. The optional **Dev: Use local server Groq Stage 1** switch is **OFF** by default.
 
 ## 5. Install the Claim Detection Model
 

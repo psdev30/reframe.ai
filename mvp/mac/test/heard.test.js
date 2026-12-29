@@ -9,43 +9,46 @@ beforeEach(() => {
   heard = new Heard();
   heard.startReel(1);
 });
-const texts = (seconds) => heard.due(1, seconds).map((phrase) => phrase.text);
+const texts = () => heard.due(1).map((phrase) => phrase.text);
 
-test("gives each phrase once, when playback reaches it when lookahead is 0", () => {
-  const strict = new Heard({ lookaheadSeconds: 0 });
-  strict.startReel(1);
-  strict.settle();
-  strict.addPhrase(FIRST);
-  strict.addPhrase(SECOND);
-  assert.deepEqual(strict.due(1, 1).map((p) => p.text), [FIRST.text]);
-  assert.deepEqual(strict.due(1, 2).map((p) => p.text), []);
-  assert.deepEqual(strict.due(1, 5.1).map((p) => p.text), [SECOND.text]);
-});
-
-test("releases pre-buffered phrases up to 20s ahead once settled by default", () => {
+test("gives each phrase once, as soon as it is known, however late in the Reel it is said", () => {
   heard.settle();
   heard.addPhrase(FIRST);
-  heard.addPhrase(SECOND);
-  heard.addPhrase({ id: 1, start: 14, text: "buffered ahead" });
-  heard.addPhrase({ id: 1, start: 25, text: "beyond lookahead" });
-  assert.deepEqual(texts(0.5), [FIRST.text, SECOND.text, "buffered ahead"]);
-  assert.deepEqual(texts(0.5), []);
-  assert.deepEqual(texts(6), ["beyond lookahead"]);
+  heard.addPhrase({ id: 1, start: 170, text: "said near the end" });
+  assert.deepEqual(texts(), [FIRST.text, "said near the end"]);
+  assert.deepEqual(texts(), []);
+});
+
+test("says once that everything has been heard, after the last phrase", () => {
+  heard.addPhrase(FIRST);
+  heard.end(1);
+  assert.equal(heard.finished(), false); // The engine is not listening yet.
+  heard.settle();
+  assert.equal(heard.finished(), false); // A phrase is still waiting.
+  texts();
+  assert.deepEqual([heard.finished(), heard.finished()], [true, false]);
+  heard.settle(); // The engine started over.
+  texts();
+  assert.equal(heard.finished(), true);
+  heard.startReel(2);
+  heard.end(1); // Late, from Reel 1.
+  heard.settle();
+  assert.equal(heard.finished(), false);
 });
 
 test("waits until the engine is ready for this Reel", () => {
   heard.addPhrase(FIRST);
-  assert.deepEqual(texts(3), []);
+  assert.deepEqual(texts(), []);
   heard.settle();
-  assert.deepEqual(texts(3), [FIRST.text]);
+  assert.deepEqual(texts(), [FIRST.text]);
 });
 
 test("gives everything again when the engine starts the Reel over", () => {
   heard.settle();
   heard.addPhrase(FIRST);
-  assert.deepEqual(texts(3), [FIRST.text]);
+  assert.deepEqual(texts(), [FIRST.text]);
   heard.settle();
-  assert.deepEqual(texts(3), [FIRST.text]);
+  assert.deepEqual(texts(), [FIRST.text]);
 });
 
 test("keeps the audio of the current Reel for a speech model that loads later", () => {
@@ -72,6 +75,6 @@ test("forgets the last Reel", () => {
   heard.settle();
   heard.addPhrase(SECOND); // Late, from Reel 1.
   assert.equal(heard.audio, null);
-  assert.deepEqual(heard.due(2, 60), []);
-  assert.deepEqual(heard.due(1, 60), []);
+  assert.deepEqual(heard.due(2), []);
+  assert.deepEqual(heard.due(1), []);
 });

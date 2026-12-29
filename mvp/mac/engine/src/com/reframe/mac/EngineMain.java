@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
  * same server client. The claim check runs on our server instead of on this computer. The Mac app writes one JSON message per line to standard input (what is on
  * screen, what was said) and reads one per line from standard output (what to show).
  *
- * Only the claim check request holds what was said in a Reel. No other message or log line does.
+ * Only the requests to our server hold what was said in a Reel. No message or log line does.
  */
 public final class EngineMain {
     private final PrintStream out;
@@ -51,6 +51,13 @@ public final class EngineMain {
     private final String serverUrl;
     private final ReelDwellController controller;
     private ReelDwellController.Cancellable lookup;
+    /** The transcript of this Reel is still on its way. A lookup waits for all of it, however long it is. */
+    private boolean hearing;
+    private long lastWordNanos;
+    private Runnable waitingLookup;
+
+    /** How long to go without a new word before a lookup stops waiting. A Reel without readable audio never ends. */
+    private static final long QUIET_LIMIT_MS = 8_000L;
 
     private EngineMain(PrintStream out, String serverUrl) {
         this.out = out;
@@ -85,6 +92,8 @@ public final class EngineMain {
             case "reel":
                 // Always a new video, even if the creator and caption are the same as the last one's.
                 controller.onTreeObserved(null);
+                hearing = Boolean.TRUE.equals(request.get("hearing"));
+                lastWordNanos = System.nanoTime();
                 controller.onTreeObserved(new ReelSnapshot(
                         text(request, "handle"), texts(request, "coHandles"), text(request, "displayName"),
                         Boolean.TRUE.equals(request.get("isAd")), text(request, "caption"),
@@ -94,7 +103,12 @@ public final class EngineMain {
                 controller.onTreeObserved(null);
                 break;
             case "speech":
+                lastWordNanos = System.nanoTime();
                 controller.onCaptionText(text(request, "text"));
+                break;
+            case "speech_end":
+                hearing = false;
+                startWaitingLookup();
                 break;
             case "tap":
                 controller.onManualTap();
@@ -172,11 +186,17 @@ public final class EngineMain {
         @Override
         public void onRequestStage2(String reelKey, Stage1TriageOutput triage, boolean isManualTap) {
             cancelLookup();
-            long t0 = System.nanoTime();
             // Shown to the user on their own screen, so they can see what leaves the computer.
             send(message("lookup", "manual", triage.triggerReason.equals("manual_tap"),
                     "claim", triage.claimQuery, "names", triage.mentionedEntities));
-            lookup = client.investigate(serverUrl, triage, new PipelineClient.VerdictCallback() {
+            waitingLookup = () -> lookUp(reelKey, triage, isManualTap);
+            waitForTranscript();
+        }
+
+        /** By now the whole transcript is in, or as much of it as we could wait for. */
+        private void lookUp(String reelKey, Stage1TriageOutput triage, boolean isManualTap) {
+            long t0 = System.nanoTime();
+            lookup = client.investigate(serverUrl, controller.withWords(triage), new PipelineClient.VerdictCallback() {
                 @Override
                 public void onSuccess(Stage2Verdict verdict) {
                     finish(verdict, verdict.lookupFailed()
@@ -238,7 +258,26 @@ public final class EngineMain {
         }
     }
 
+    private void waitForTranscript() {
+        long left = lastWordNanos + TimeUnit.MILLISECONDS.toNanos(QUIET_LIMIT_MS) - System.nanoTime();
+        if (!hearing || left <= 0) {
+            startWaitingLookup();
+            return;
+        }
+        Future<?> check = main.schedule(guarded(this::waitForTranscript), left, TimeUnit.NANOSECONDS);
+        lookup = () -> check.cancel(false);
+    }
+
+    private void startWaitingLookup() {
+        Runnable next = waitingLookup;
+        if (next != null) {
+            cancelLookup(); // The time limit, if there is one.
+            next.run();
+        }
+    }
+
     private void cancelLookup() {
+        waitingLookup = null;
         if (lookup != null) {
             lookup.cancel();
             lookup = null;

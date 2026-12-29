@@ -33,7 +33,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 ## Rules
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
-- **Captions and speech go only to the claim check (`/v1/claim`) and the model behind it.** Never log, store or monitor them, and never put them in a lookup. A lookup gets only the handle, name, a short claim summary, topic and names mentioned. On Android they still never leave the phone.
+- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search. Android sends them only with a lookup.
 - **No CPU fallback** for the phone model. The emulator and the Mac app are the only exceptions.
 - **Zero spend.** Ask before anything that costs money.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.

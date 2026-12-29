@@ -68,10 +68,37 @@ test("drops a half-received fragment when the player gives up on it", () => {
   assert.deepEqual(sounds(track), { start: 1, sound: ["b2"] });
 });
 
-test("ignores audio past the first 20 seconds", () => {
+test("keeps all the audio of a long Reel", () => {
   const track = new AudioTrack();
-  for (const bytes of [header(), fragment(0, "a1"), fragment(20000, "b2")]) track.append(bytes);
+  for (const bytes of [header(), fragment(0, "a1"), fragment(170000, "b2")]) track.append(bytes);
+  assert.deepEqual(sounds(track).sound, ["a1", "b2"]);
+});
+
+test("takes the whole file once it is downloaded, and nothing more from the player", () => {
+  const track = new AudioTrack();
+  for (const bytes of [header(), fragment(0, "a1")]) track.append(bytes);
+  assert.equal(track.complete(Buffer.concat([header(), fragment(0, "a1"), fragment(5000, "b2")])), true);
+  assert.deepEqual(sounds(track).sound, ["a1", "b2"]);
+  const { version } = track;
+  track.append(fragment(9000, "c3"));
+  assert.equal(track.version, version);
+});
+
+test("refuses a file that belongs to another Reel", () => {
+  const track = new AudioTrack();
+  for (const bytes of [header(), fragment(0, "a1")]) track.append(bytes);
+  assert.equal(track.complete(Buffer.concat([header(), fragment(0, "zz"), fragment(5000, "b2")])), false);
+  assert.equal(new AudioTrack().complete(Buffer.concat([header(), fragment(0, "a1")])), false); // Nothing to compare with.
   assert.deepEqual(sounds(track).sound, ["a1"]);
+});
+
+test("finds the addresses a Reel's audio could be at by how the file starts", () => {
+  const library = new globalThis.ReframeAudio.AudioLibrary();
+  library.append("blob:1", Buffer.concat([header(), fragment(0, "a1")]));
+  library.addFile("https://cdn.example/a.mp4", Buffer.concat([header(), Buffer.from("index")]));
+  library.addFile("https://cdn.example/b.mp4", Buffer.from("something else entirely"));
+  assert.deepEqual(library.filesFor("blob:1"), ["https://cdn.example/a.mp4"]);
+  assert.deepEqual(library.filesFor("blob:unknown"), []);
 });
 
 test("says how a video is delivered, without its address", () => {

@@ -14,9 +14,9 @@ const VERDICT = {
 const NO_CLAIM = { should_investigate: false, why: "a joke" };
 const CLAIM = {
   should_investigate: true, why: "makes a claim", domain: "health_pharma",
-  claim_query: "Seed oils cause heart disease", transcript_summary: "", mentioned_entities: [],
+  claim_query: "Seed oils cause heart disease", transcript_summary: "Says seed oils harm hearts.", mentioned_entities: [],
 };
-let server, engine, seen, requests, checks, status, answer, claim;
+let server, engine, seen, requests, checks, status, answer, claim, claimDelay;
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -24,6 +24,7 @@ before(async () => {
     for await (const chunk of request) body += chunk;
     if (request.url === "/v1/claim") {
       checks.push(JSON.parse(body));
+      await pause(claimDelay);
       return response.writeHead(claim.error ? 503 : 200, { "content-type": "application/json" }).end(JSON.stringify(claim));
     }
     requests.push(JSON.parse(body));
@@ -38,6 +39,7 @@ beforeEach(async () => {
   requests = [];
   checks = [];
   claim = NO_CLAIM;
+  claimDelay = 0;
   status = 200;
   answer = VERDICT;
   engine = new Engine(`http://127.0.0.1:${server.address().port}`);
@@ -67,8 +69,8 @@ test("a tap looks the creator up and shows the finding", async () => {
   assert.equal(report.badge, VERDICT.badge);
   assert.deepEqual(report.receipts, VERDICT.receipts);
   assert.equal(requests[0].trigger_reason, "manual_tap");
-  // Only the claim check may carry the caption and speech. A lookup never does.
-  assert.doesNotMatch(JSON.stringify(requests), /secret|seed oils/i);
+  // The server gets the whole transcript. What the strip shows and the log keeps never has it.
+  assert.deepEqual([requests[0].caption, requests[0].speech], [REEL.caption, "the secret words nobody else should see"]);
   assert.doesNotMatch(JSON.stringify(seen), /secret|seed oils/i);
 });
 
@@ -100,7 +102,7 @@ test("tells the claim check about Instagram's sponsor label, and nothing else", 
   assert.doesNotMatch(JSON.stringify(requests), /paid partnership/i);
 });
 
-test("sends what was said to the claim check, and looks up only the claim", async () => {
+test("sends what was said to the claim check, then to the lookup with the claim", async () => {
   claim = CLAIM;
   engine.showReel(REEL);
   await until("settled");
@@ -112,7 +114,64 @@ test("sends what was said to the claim check, and looks up only the claim", asyn
     handle: "maker", name: "", caption: REEL.caption, speech: "the secret words nobody else should see",
   });
   assert.equal(requests[0].claim_query, CLAIM.claim_query);
-  assert.doesNotMatch(JSON.stringify([requests, seen]), /secret|ruining/i);
+  assert.deepEqual([requests[0].caption, requests[0].speech], [REEL.caption, checks[0].speech]);
+  assert.equal("transcript_summary" in requests[0], false);
+  assert.doesNotMatch(JSON.stringify(seen), /secret|ruining/i);
+});
+
+test("a lookup also gets what was said while the claim check ran", async () => {
+  claim = CLAIM;
+  claimDelay = 1500;
+  engine.showReel(REEL);
+  await until("settled");
+  engine.send({ type: "speech", text: "first words" });
+  await until("checking");
+  engine.send({ type: "speech", text: "later words" });
+  await until("verdict");
+  assert.equal(checks[0].speech, "first words");
+  assert.equal(requests[0].speech, "first words later words");
+});
+
+test("a lookup waits for the whole transcript when it is on its way", async () => {
+  claim = CLAIM;
+  engine.showReel({ ...REEL, hearing: true });
+  await until("settled");
+  engine.send({ type: "speech", text: "the start" });
+  await until("lookup");
+  await pause(500);
+  assert.equal(requests.length, 0);
+  engine.send({ type: "speech", text: "and the very end" });
+  engine.send({ type: "speech_end" });
+  await until("verdict");
+  assert.equal(requests[0].speech, "the start and the very end");
+});
+
+test("a lookup keeps waiting while words keep coming", async () => {
+  claim = CLAIM;
+  engine.showReel({ ...REEL, hearing: true });
+  await until("settled");
+  for (let i = 0; i < 6; i++) {
+    engine.send({ type: "speech", text: `part ${i}` });
+    await pause(2000);
+  }
+  assert.equal(requests.length, 0); // 12 seconds in, and still not all heard.
+  engine.send({ type: "speech_end" });
+  await until("verdict");
+  assert.equal(requests[0].speech, "part 0 part 1 part 2 part 3 part 4 part 5");
+});
+
+test("a lookup does not wait forever for the transcript, or run after a swipe", async () => {
+  engine.showReel({ ...REEL, hearing: true });
+  await until("settled");
+  engine.send({ type: "tap" });
+  await until("lookup");
+  engine.showReel({ ...REEL, handle: "next_maker", hearing: true });
+  await pause(1500);
+  assert.equal(requests.length, 0);
+  engine.send({ type: "speech", text: "all we got" });
+  engine.send({ type: "tap" });
+  await until("verdict", 15000);
+  assert.deepEqual(requests.map((r) => [r.handle, r.speech]), [["next_maker", "all we got"]]);
 });
 
 test("stays silent when there is no claim, and says why", async () => {

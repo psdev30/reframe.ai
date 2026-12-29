@@ -1,8 +1,9 @@
-// Runs beside Instagram's page, out of its reach. It only reads: it never clicks, types or sends
-// anything to Instagram.
+// Runs beside Instagram's page, out of its reach. It never clicks, types or sends anything to
+// Instagram. It asks for one thing: the audio file of the Reel on screen, all of it at once, where the
+// page asks for it bit by bit.
 
 const { contextBridge, ipcRenderer } = require("electron");
-const { AudioLibrary, MAX_SECONDS, describeSource } = globalThis.ReframeAudio;
+const { AudioLibrary, describeSource } = globalThis.ReframeAudio;
 const { problem, readReel } = globalThis.ReframeReader;
 
 const TICK_MS = 250;
@@ -20,8 +21,12 @@ function onPlayerBuffer(address, type) {
   if (address) library.addType(address, type);
 }
 
+function onPageFile(address, start) {
+  library.addFile(address, start);
+}
+
 /** Runs inside the page: copies the audio Instagram hands to its own player. */
-function copyPlayerAudio(onAudio, onBuffer) {
+function copyPlayerAudio(onAudio, onBuffer, onFile) {
   const addressOf = new WeakMap();
   const wrap = (object, name, after) => {
     const original = object[name];
@@ -35,6 +40,16 @@ function copyPlayerAudio(onAudio, onBuffer) {
       return result;
     };
   };
+  wrap(window, "fetch", (_args, answer) => {
+    answer.then((response) => {
+      const address = new URL(response.url);
+      if (!address.pathname.endsWith(".mp4") || address.searchParams.get("bytestart") !== "0") return null;
+      const start = response.clone().arrayBuffer();
+      address.searchParams.delete("bytestart");
+      address.searchParams.delete("byteend");
+      return start.then((bytes) => onFile(address.href, new Uint8Array(bytes)));
+    }).catch(() => {}); // The page deals with its own failed downloads.
+  });
   wrap(URL, "createObjectURL", ([source], address) => {
     if (source instanceof MediaSource) addressOf.set(source, address);
   });
@@ -56,7 +71,7 @@ function copyPlayerAudio(onAudio, onBuffer) {
   });
 }
 
-contextBridge.executeInMainWorld({ func: copyPlayerAudio, args: [onPlayerAudio, onPlayerBuffer] });
+contextBridge.executeInMainWorld({ func: copyPlayerAudio, args: [onPlayerAudio, onPlayerBuffer, onPageFile] });
 
 let current = null; // The Reel on screen: { id, video, address, handle, sentVersion, sentDone }
 let nextId = 1;
@@ -64,6 +79,7 @@ let lastArea = "";
 let lastSource = "";
 let decoding = false;
 let unreadTicks = 0;
+let download = null; // Stops the download when the Reel goes off screen.
 
 function tick() {
   const reel = readReel();
@@ -74,6 +90,8 @@ function tick() {
   if (!same) {
     if (!reel && !current) return;
     current = reel && { id: nextId++, video: reel.video, address: reel.video.src, handle: reel.handle, sentVersion: 0, unreadable: 0 };
+    download?.abort();
+    download = null;
     library.onScreen = current && current.address;
     lastArea = lastSource = "";
     ipcRenderer.send("reel", current && {
@@ -88,7 +106,7 @@ function tick() {
     lastArea = area.join();
     ipcRenderer.send("area", area);
   }
-  ipcRenderer.send("time", { id: current.id, seconds: current.video.currentTime });
+  if (!download) downloadAudio(current);
   sendAudio(current);
   sendSource(current);
 }
@@ -100,6 +118,24 @@ function sendSource({ video, address, unreadable }) {
   if (source === lastSource) return;
   lastSource = source;
   ipcRenderer.send("source", source);
+}
+
+/** Gets all of the Reel's audio now. The player only stays about 30 seconds ahead. */
+async function downloadAudio(reel) {
+  const track = library.get(reel.address);
+  if (!track || track.whole || track.fragments.size === 0) return;
+  const files = library.filesFor(reel.address);
+  if (!files.length) return;
+  download = new AbortController();
+  const { signal } = download;
+  for (const file of files) {
+    try {
+      const response = await fetch(file, { signal });
+      if (response.ok && track.complete(new Uint8Array(await response.arrayBuffer()))) return;
+    } catch {
+      if (signal.aborted) return; // Otherwise the player's own audio still arrives, only later.
+    }
+  }
 }
 
 /** Sends the Reel's audio so far as plain samples, whenever there is more of it. */
@@ -115,10 +151,9 @@ async function sendAudio(reel) {
     const audio = await decoder.decodeAudioData(file.bytes.buffer);
     const samples = mono(audio);
     const end = file.start + audio.duration;
-    const length = Math.min(reel.video.duration || Infinity, MAX_SECONDS);
     reel.sentVersion = version;
     if (reel === current) {
-      ipcRenderer.send("audio", { id: reel.id, start: file.start, samples, done: end >= length - 0.5 });
+      ipcRenderer.send("audio", { id: reel.id, start: file.start, samples, done: track.whole || end >= reel.video.duration - 0.5 });
     }
   } catch {
     reel.sentVersion = version; // Unreadable: wait for more.

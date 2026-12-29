@@ -306,7 +306,7 @@ public class MainActivity extends Activity {
         String button = "Download model (2.4 GB)";
         switch (state) {
             case READY:
-                modelStatusText.setText("Installed. Runs on this phone only; captions are not uploaded.");
+                modelStatusText.setText("Installed. Decides on this phone whether to look a Reel up. Only then are its captions sent to your lookup server.");
                 button = "Delete model";
                 break;
             case DOWNLOADING:

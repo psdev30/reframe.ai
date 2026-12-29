@@ -170,7 +170,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
             final ReelDwellController.Cancellable[] handleRef = new ReelDwellController.Cancellable[1];
             ReelDwellController.Cancellable handle = pipelineClient.investigate(
                     baseUrl,
-                    triage,
+                    dwellController == null ? triage : dwellController.withWords(triage),
                     new PipelineClient.VerdictCallback() {
                         @Override
                         public void onSuccess(Stage2Verdict verdict) {
