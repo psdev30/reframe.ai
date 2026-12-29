@@ -74,6 +74,7 @@ public final class CoreTestRunner {
         testDwellSpokenSponsorIsStillChecked();
         testDwellHoldUntil3sAndPrimaryGate();
         testDwellLateHookAndWorkerStage1Recheck();
+        testDwellKeepsCheckingForAsLongAsTheyWatch();
         testDwellIgnoresStaleCallbacksAfterSwipe();
         testFailedLookupIsNotAnEmptyResult();
         testClaimContextContract();
@@ -885,6 +886,63 @@ public final class CoreTestRunner {
                 fs2.advanceBy(3200);
                 ctrl2.onCaptionText("Prime Hydration has zero sugar electrolytes");
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l2.stage2Requests.size()), "fires immediately at 3.2s");
+            }
+        });
+    }
+
+    private static void testDwellKeepsCheckingForAsLongAsTheyWatch() {
+        runTest("ReelDwellController keeps checking a long Reel, but not its loops", new Runnable() {
+            @Override
+            public void run() {
+                final FakeScheduler fs = new FakeScheduler();
+                final RecordingListener rl = new RecordingListener();
+                final int[] checks = {0};
+                Stage1Classifier findsLateClaim = new Stage1Classifier() {
+                    @Override public String backendName() { return "stub"; }
+                    @Override public boolean isAvailable() { return true; }
+                    @Override public Stage1TriageOutput classify(
+                            ReelSnapshot snapshot, List<CCChunk> chunks, boolean tap, double windowSec) {
+                        checks[0]++;
+                        boolean claim = false;
+                        for (CCChunk c : chunks) {
+                            claim |= c.tSec <= windowSec && c.text.contains("cures");
+                        }
+                        return claim
+                                ? new Stage1TriageOutput(true, "claim_detected", 0, snapshot.handle, "", false, null,
+                                        "health_pharma", "a claim", Collections.<String>emptyList(), 0)
+                                : Stage0Rules.noClaim(snapshot, tap, "silent_banter", 0, System.nanoTime());
+                    }
+                };
+                java.util.concurrent.Executor inline = new java.util.concurrent.Executor() {
+                    @Override public void execute(Runnable task) { task.run(); }
+                };
+                ReelDwellController c = new ReelDwellController(fs, fs, rl, findsLateClaim, inline);
+                c.onTreeObserved(new ReelSnapshot("talker", null, "", false, "cap"));
+                fs.advanceBy(400);
+                for (int second = 0; second < 40; second += 5) {
+                    c.onCaptionText("line at " + second);
+                    fs.advanceBy(5000);
+                }
+                int whileTalking = checks[0];
+                assertTrue(whileTalking >= 6, "still checking after 15 seconds, checks: " + whileTalking);
+                fs.advanceBy(6000);
+                int settled = checks[0];
+
+                for (int second = 0; second < 40; second += 5) { // The Reel loops: the same captions again.
+                    c.onCaptionText("line at " + second);
+                    fs.advanceBy(5000);
+                }
+                assertEquals(Integer.valueOf(settled), Integer.valueOf(checks[0]), "a loop is not checked again");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(rl.stage2Requests.size()), "no claim so far");
+
+                c.onCaptionText("this cures everything");
+                fs.advanceBy(6000);
+                assertEquals(Integer.valueOf(1), Integer.valueOf(rl.stage2Requests.size()), "late claim looked up");
+                assertEquals(Integer.valueOf(0), Integer.valueOf(fs.pendingActiveCount()), "checks stop once found");
+
+                c.onManualTap(); // A tap late in the Reel reads the late words too.
+                fs.advanceBy(0);
+                assertEquals("claim_detected", rl.stage2Requests.get(1).triggerReason, "tap after 30 seconds");
             }
         });
     }

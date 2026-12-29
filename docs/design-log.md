@@ -82,6 +82,7 @@ The hard parts are deciding when to stay silent, finding ties using only free so
 - **Chose:** wait 400 ms for the Reel to settle, do nothing costly for the first 3 seconds, then check for a claim when the next caption arrives. Check again at 4.5, 9 and 15 seconds if there is new text, and drop everything on a swipe.
 - **Why:** 60.5–65.5% of views end within 3 seconds, so earlier lookups are mostly wasted.
 - **Cost:** with the model and lookup time added, a badge is unlikely before about 5 seconds, even for viewers who would have stayed.
+- **Changed Dec 29 (D92):** the checks no longer stop at 15 seconds.
 - **Source:** [`reel-dwell-time-research.md`](reel-dwell-time-research.md). The 3-second figure is measured. The later points on the curve are estimates.
 
 ### D7. Keep the transcript on the phone
@@ -1231,7 +1232,7 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Why it matters.** In the first real Reel (38 seconds), the check on part of the speech said "no claim". The check on all of it, one second later, found one.
 
-**Android** sends the captions so far. The phone shows each one only when it is spoken, so the rest cannot be known in time. **The owner chose this over waiting for the Reel to end (Dec 29):** many people leave as soon as it ends, so the badge would come too late. The timing is unchanged: nothing for the first 3 seconds, then checks as captions arrive and at 4.5, 9 and 15 seconds. The cost is that a claim said later in the Reel can be missed.
+**Android** sends the captions so far. The phone shows each one only when it is spoken, so the rest cannot be known in time. **The owner chose this over waiting for the Reel to end (Dec 29):** many people leave as soon as it ends, so the badge would come too late. The timing is unchanged: nothing for the first 3 seconds, then checks as captions arrive. The cost is that Stage 2 does not get what is said after the claim is found.
 
 **Privacy cost.** Speech now goes to the lookup models as well, and on Android it leaves the phone for the first time, but only with a lookup. The app's own texts say so. It is still never logged, stored or monitored, the cache keeps only a fingerprint, and a search that copies five words in a row is not sent.
 
@@ -1248,3 +1249,17 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Others.** [ViClaim](https://arxiv.org/abs/2504.12882): 1,798 YouTube Shorts, by sentence (D76). [TwistedHumor](https://arxiv.org/abs/2606.00046): 1,211 Shorts labelled for jokes, no download found. [FakeTT](https://github.com/ICTMCG/FakingRecipe): 1,991 TikToks, true or fake, by application. [RELIANCE](https://github.com/realize-lab/RELIANCE): 336 TikToks on pregnancy, open, accurate or harmful. Huge TikTok collections exist, but with views and captions, not judgments. The "TikTok claims" set in many GitHub projects is made up for a course.
 
 **So:** each covers one of our questions (joke, ad, claim). None covers all three, or "is this just common sense".
+
+### D92. Keep checking for as long as someone watches (PRA-104, changes D6)
+
+**Decision (owner).** "If someone's actually going to stay on it for a minute, you might as well keep checking, right?"
+
+**Before.** The last check came at 15 seconds, and a tap read only the first 30 seconds. The only reason on record was that few people stay that long. Our own research estimates that 30 to 45% of those who get past 3 seconds are still there at 30.
+
+**Now.** After 9 seconds it checks every 6 seconds, until it finds a claim or the viewer swipes. It checks only if something new was said, so a quiet Reel or one that loops costs nothing more. A tap reads everything so far.
+
+**Cost.** More model runs, on the phone, for long Reels without a claim. The Mac rarely runs more, because it has the whole transcript early.
+
+**Still limited:** Stage 1 reads only the first 1,500 characters of speech, about 100 seconds, so a claim after that is still missed (PRA-103).
+
+**Tested:** the shared engine with a pretend clock, and the Mac suite. **Not tested:** battery use, or a real phone.

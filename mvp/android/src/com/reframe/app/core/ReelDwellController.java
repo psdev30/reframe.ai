@@ -2,7 +2,9 @@ package com.reframe.app.core;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Executor;
 
 /**
@@ -13,10 +15,12 @@ public final class ReelDwellController {
     public static final long SETTLE_DEBOUNCE_MS = 400L;
     public static final long HOLD_STAGE2_MS = 3000L;
     public static final long PRIMARY_GATE_MS = 4500L;
-    public static final long LATE_RECHECK_1_MS = 9000L;
-    public static final long LATE_RECHECK_2_MS = 15000L;
+    /** Then every RECHECK_EVERY_MS until a claim is found or they swipe, if something new was said. */
+    public static final long FIRST_RECHECK_MS = 9000L;
+    public static final long RECHECK_EVERY_MS = 6000L;
 
     private static final int MAX_BUFFER_CHUNKS = 500;
+    private static final double EVERYTHING_SO_FAR = Double.MAX_VALUE;
 
     public interface Clock {
         long uptimeMillis();
@@ -63,13 +67,14 @@ public final class ReelDwellController {
     private ReelSnapshot activeSnapshot = null;
     private long settledAtMs = 0L;
     private boolean investigated = false;
-    private int lastCheckedChunkCount = 0;
+    private int lastCheckedLineCount = 0;
+    /** Every different line heard. A Reel that loops repeats its lines, and those need no new check. */
+    private final Set<String> lines = new HashSet<String>();
     private final List<CCChunk> ccChunks = new ArrayList<CCChunk>();
 
     private Cancellable settleTimer = null;
     private Cancellable primaryGateTimer = null;
-    private Cancellable lateRecheck1Timer = null;
-    private Cancellable lateRecheck2Timer = null;
+    private Cancellable recheckTimer = null;
 
     public ReelDwellController(
             Clock clock,
@@ -150,6 +155,7 @@ public final class ReelDwellController {
         double tSec = elapsedMs / 1000.0;
         CCChunk chunk = new CCChunk(tSec, trimmed);
         ccChunks.add(chunk);
+        lines.add(trimmed);
 
         if (investigated) {
             return;
@@ -161,10 +167,10 @@ public final class ReelDwellController {
 
         // Model-backed classifiers are costly: check once here, then at the timed gates.
         if (stage1Worker != null) {
-            if (lastCheckedChunkCount == 0) {
+            if (lastCheckedLineCount == 0) {
                 evaluateGate(Math.max(10.0, tSec + 1.0), false);
             }
-        } else if (ccChunks.size() > lastCheckedChunkCount) {
+        } else if (lines.size() > lastCheckedLineCount) {
             evaluateGate(Math.max(10.0, tSec + 1.0), false);
         }
     }
@@ -181,7 +187,7 @@ public final class ReelDwellController {
         listener.onManualTapLoading(snap.reelKey, snap);
 
         List<CCChunk> snapshotChunks = snapshotCcChunks();
-        runStage1(snap, snapshotChunks, true, 30.0);
+        runStage1(snap, snapshotChunks, true, EVERYTHING_SO_FAR);
     }
 
     public void onStage2Result(String reelKey, Stage2Verdict verdict, boolean isManualTap) {
@@ -225,8 +231,9 @@ public final class ReelDwellController {
         activeSnapshot = snapshot;
         settledAtMs = clock.uptimeMillis();
         investigated = false;
-        lastCheckedChunkCount = 0;
+        lastCheckedLineCount = 0;
         ccChunks.clear();
+        lines.clear();
 
         listener.onReelSettled(snapshot);
 
@@ -247,30 +254,23 @@ public final class ReelDwellController {
                 primaryGateTimer = null;
                 double elapsedSec = Math.max(0L, clock.uptimeMillis() - settledAtMs) / 1000.0;
                 double windowSec = Math.max(5.0, elapsedSec + 0.5);
-                boolean skipUnchanged = stage1Worker != null && lastCheckedChunkCount > 0;
+                boolean skipUnchanged = stage1Worker != null && lastCheckedLineCount > 0;
                 evaluateGate(windowSec, skipUnchanged);
             }
         });
 
-        lateRecheck1Timer = scheduler.postDelayed(LATE_RECHECK_1_MS, new Runnable() {
-            @Override
-            public void run() {
-                if (activeSnapshot == null || !activeSnapshot.reelKey.equals(expectedKey)) {
-                    return;
-                }
-                lateRecheck1Timer = null;
-                evaluateGate(20.0, true);
-            }
-        });
+        scheduleRecheck(expectedKey, FIRST_RECHECK_MS);
+    }
 
-        lateRecheck2Timer = scheduler.postDelayed(LATE_RECHECK_2_MS, new Runnable() {
+    private void scheduleRecheck(final String expectedKey, long delayMs) {
+        recheckTimer = scheduler.postDelayed(delayMs, new Runnable() {
             @Override
             public void run() {
                 if (activeSnapshot == null || !activeSnapshot.reelKey.equals(expectedKey)) {
                     return;
                 }
-                lateRecheck2Timer = null;
-                evaluateGate(20.0, true);
+                scheduleRecheck(expectedKey, RECHECK_EVERY_MS); // First, so that finding a claim cancels it.
+                evaluateGate(EVERYTHING_SO_FAR, true);
             }
         });
     }
@@ -279,10 +279,10 @@ public final class ReelDwellController {
         if (activeSnapshot == null || investigated || stage1InFlight) {
             return;
         }
-        if (requireNewChunks && ccChunks.size() <= lastCheckedChunkCount) {
+        if (requireNewChunks && lines.size() <= lastCheckedLineCount) {
             return;
         }
-        lastCheckedChunkCount = ccChunks.size();
+        lastCheckedLineCount = lines.size();
         List<CCChunk> snapshotChunks = snapshotCcChunks();
         runStage1(activeSnapshot, snapshotChunks, false, ccWindowSec);
     }
@@ -359,11 +359,12 @@ public final class ReelDwellController {
         cancelAllTimers();
         invalidateStage1();
         ccChunks.clear();
+        lines.clear();
         pendingSnapshot = null;
         activeSnapshot = null;
         settledAtMs = 0L;
         investigated = false;
-        lastCheckedChunkCount = 0;
+        lastCheckedLineCount = 0;
         if (notifyIfHadReel && hadReel) {
             listener.onReelCleared();
         }
@@ -382,13 +383,9 @@ public final class ReelDwellController {
             primaryGateTimer.cancel();
             primaryGateTimer = null;
         }
-        if (lateRecheck1Timer != null) {
-            lateRecheck1Timer.cancel();
-            lateRecheck1Timer = null;
-        }
-        if (lateRecheck2Timer != null) {
-            lateRecheck2Timer.cancel();
-            lateRecheck2Timer = null;
+        if (recheckTimer != null) {
+            recheckTimer.cancel();
+            recheckTimer = null;
         }
     }
 }
