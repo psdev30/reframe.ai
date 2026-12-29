@@ -219,57 +219,33 @@ public final class OverlayController {
                 ReframeTokens.dp(context, 7)
         );
         container.setElevation(ReframeTokens.dp(context, 4));
-        String claimText = verdict.hasClaimContext() ? "Claim context: " + verdict.claimContext.badge : "";
+        String claimText = !verdict.hasClaimContext() ? ""
+                : (verdict.claimContext.isDefensible() ? "Has some evidence: " : "Claim context: ") + verdict.claimContext.badge;
         String description = claimLeads ? claimText
                 : ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText
                         + (claimText.isEmpty() ? "" : ". " + claimText);
         container.setContentDescription(description + " for @" + cleanHandle);
 
-        int bgColor;
-        int textColor;
-        int strokeWidth = 0;
-        int strokeColor = 0;
-        int dotFillColor;
-        int dotStrokeColor = 0;
-        int dotStrokeWidth = 0;
-
-        if (claimLeads) {
-            bgColor = ReframeTokens.COLOR_CONTEXT_BG;
-            textColor = ReframeTokens.COLOR_CONTEXT_TEXT;
-            dotFillColor = 0x00000000;
-        } else if (verdict.level >= 3) {
-            bgColor = ReframeTokens.COLOR_L3_BG;
-            textColor = ReframeTokens.COLOR_L3_TEXT;
-            dotFillColor = ReframeTokens.COLOR_L3_TEXT;
-        } else if (verdict.level == 2) {
-            bgColor = ReframeTokens.COLOR_L2_BG;
-            textColor = ReframeTokens.COLOR_L2_TEXT;
-            dotFillColor = ReframeTokens.COLOR_L2_TEXT;
-        } else {
-            bgColor = ReframeTokens.COLOR_L1_BG;
-            textColor = ReframeTokens.COLOR_L1_TEXT;
-            strokeWidth = Math.max(1, ReframeTokens.dp(context, ReframeTokens.L1_STROKE_DP));
-            strokeColor = ReframeTokens.COLOR_L1_STROKE;
-            dotFillColor = 0x00000000;
-            dotStrokeColor = ReframeTokens.COLOR_L1_STROKE;
-            dotStrokeWidth = Math.max(1, ReframeTokens.dp(context, 1.5f));
+        // The color is how serious the finding is, not which kind it is.
+        String severity = verdict.severity();
+        int bgColor = ReframeTokens.COLOR_MEDIUM_BG;
+        int textColor = ReframeTokens.COLOR_MEDIUM_TEXT;
+        if ("high".equals(severity)) {
+            bgColor = ReframeTokens.COLOR_HIGH_BG;
+            textColor = ReframeTokens.COLOR_HIGH_TEXT;
+        } else if ("low".equals(severity)) {
+            bgColor = ReframeTokens.COLOR_LOW_BG;
+            textColor = ReframeTokens.COLOR_LOW_TEXT;
         }
-
         container.setBackground(createRoundedRect(
                 bgColor,
-                ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP),
-                strokeWidth,
-                strokeColor
-        ));
+                ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP), 0, 0));
 
         if (!claimLeads) { // Claim context has ⓘ in its label instead.
             View dot = new View(context);
             GradientDrawable dotBg = new GradientDrawable();
             dotBg.setShape(GradientDrawable.OVAL);
-            dotBg.setColor(dotFillColor);
-            if (dotStrokeWidth > 0) {
-                dotBg.setStroke(dotStrokeWidth, dotStrokeColor);
-            }
+            dotBg.setColor(textColor);
             dot.setBackground(dotBg);
             int dotSize = ReframeTokens.dp(context, 7);
             LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
@@ -287,7 +263,7 @@ public final class OverlayController {
         label.setMaxWidth(ReframeTokens.dp(context, 210));
         container.addView(label);
 
-        if (!claimLeads && verdict.hasClaimContext()) {
+        if (!claimLeads && verdict.hasClaimContext() && !verdict.claimContext.isDefensible()) {
             TextView plus = buildLevelChip(verdict.level);
             plus.setText("+Claim");
             plus.setTextColor(ReframeTokens.COLOR_CONTEXT_TEXT);
@@ -658,33 +634,14 @@ public final class OverlayController {
                 ReframeTokens.dp(context, 8),
                 ReframeTokens.dp(context, 3)
         );
-        if (level >= 3) {
-            chip.setTextColor(ReframeTokens.COLOR_L3_TEXT);
-            chip.setBackground(createRoundedRect(
-                    ReframeTokens.COLOR_L3_BG, ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP), 0, 0
-            ));
-        } else if (level == 2) {
-            chip.setTextColor(ReframeTokens.COLOR_L2_TEXT);
-            chip.setBackground(createRoundedRect(
-                    ReframeTokens.COLOR_L2_BG, ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP), 0, 0
-            ));
-        } else if (level == 1) {
-            chip.setTextColor(ReframeTokens.COLOR_L1_TEXT);
-            chip.setBackground(createRoundedRect(
-                    ReframeTokens.COLOR_L1_BG,
-                    ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP),
-                    Math.max(1, ReframeTokens.dp(context, ReframeTokens.L1_STROKE_DP)),
-                    ReframeTokens.COLOR_L1_STROKE
-            ));
-        } else {
-            chip.setTextColor(ReframeTokens.COLOR_L0_CHIP_TEXT);
-            chip.setBackground(createRoundedRect(
-                    ReframeTokens.COLOR_L0_CHIP_BG,
-                    ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP),
-                    Math.max(1, ReframeTokens.dp(context, 1)),
-                    ReframeTokens.COLOR_BORDER
-            ));
-        }
+        // Neutral on purpose: only the badge uses color, for how serious the finding is.
+        chip.setTextColor(ReframeTokens.COLOR_L0_CHIP_TEXT);
+        chip.setBackground(createRoundedRect(
+                ReframeTokens.COLOR_L0_CHIP_BG,
+                ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP),
+                Math.max(1, ReframeTokens.dp(context, 1)),
+                ReframeTokens.COLOR_BORDER
+        ));
         return chip;
     }
 

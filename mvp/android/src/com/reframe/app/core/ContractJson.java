@@ -91,6 +91,7 @@ public final class ContractJson {
                 asString(c.get("badge"), ""),
                 asString(c.get("takeaway"), ""),
                 asString(c.get("context_category"), "none"),
+                asString(c.get("finding"), "corrected"),
                 parseReceipts(c.get("receipts")));
         return context.badge.isEmpty() || context.takeaway.isEmpty() ? null : context;
     }
@@ -131,11 +132,13 @@ public final class ContractJson {
         obj.put("tie_category", verdict.tieCategory);
         obj.put("receipts", reportReceipts(verdict.receipts));
         obj.put("tie_leads", Boolean.valueOf(verdict.tieLeads()));
+        obj.put("severity", verdict.severity());
         if (verdict.hasClaimContext()) {
             Map<String, Object> context = new LinkedHashMap<String, Object>();
             context.put("badge", verdict.claimContext.badge);
             context.put("takeaway", verdict.claimContext.takeaway);
             context.put("context_category", verdict.claimContext.contextCategory);
+            context.put("finding", verdict.claimContext.finding);
             context.put("receipts", reportReceipts(verdict.claimContext.receipts));
             obj.put("claim_context", context);
         }

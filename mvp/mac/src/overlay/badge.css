@@ -17,14 +17,13 @@ body[data-mode="panel"] { width: auto; }
 #loading { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.4); color: var(--l1-text); }
 
 .pill em { flex: none; padding: 0 6px; border-radius: 99px; font-size: 10px; font-style: normal; }
-.pill.context, .pill em.context { background: var(--context); color: var(--context-text); }
-.pill.context i { width: auto; height: auto; background: none; }
+.pill em.context { background: var(--context); color: var(--context-text); }
+.pill i.icon { width: auto; height: auto; background: none; }
 
-.level-3 { background: var(--l3); color: var(--l3-text); }
-.level-2 { background: var(--l2); color: var(--l2-text); }
-.level-1 { background: var(--l1); color: var(--l1-text); border: 1.5px solid var(--muted); }
-.level-1 > i { background: none; border: 1.5px solid var(--muted); }
-.level-0 { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); }
+/* How serious the finding is, not which kind it is. */
+.severity-high { background: var(--high); color: var(--high-text); }
+.severity-low { background: var(--low); color: var(--low-text); }
+.severity-medium { background: var(--medium); color: var(--medium-text); }
 
 #scrim { height: 100vh; display: flex; align-items: flex-end; padding: 12px; background: rgba(0, 0, 0, 0.5); border-radius: 4px; }
 #card {
@@ -33,7 +32,7 @@ body[data-mode="panel"] { width: auto; }
 }
 header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 h1 { flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#level { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+#level { padding: 3px 8px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 700; }
 #close { width: 34px; height: 34px; margin-right: -8px; font-size: 22px; line-height: 1; color: var(--muted); }
 #body { overflow-y: auto; }
 #context { padding: 12px 12px 4px; margin-bottom: 14px; border: 1px solid var(--context-border); border-radius: 14px; background: var(--context-surface); }

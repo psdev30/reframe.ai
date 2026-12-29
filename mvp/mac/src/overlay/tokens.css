@@ -10,10 +10,12 @@
   --link: #38bdf8;
   --good: #34d399;
   --bad: #f87171;
-  --l3: #f59e0b;
-  --l3-text: #111827;
-  --l2: #0ea5e9;
-  --l2-text: #082f49;
+  --high: #f59e0b;
+  --high-text: #111827;
+  --medium: #0ea5e9;
+  --medium-text: #082f49;
+  --low: #94a3b8;
+  --low-text: #0f172a;
   --l1: rgba(17, 24, 39, 0.8);
   --l1-text: #e2e8f0;
   --context: #c4b5fd;

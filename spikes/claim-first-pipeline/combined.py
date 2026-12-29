@@ -4,13 +4,13 @@ No third model blends them: it would add delay and could invent a motive that li
 
 If a clear fact corrects the claim, such as an overstated cure, that is the badge and any tie goes in the
 description. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
-the badge when the creator gains from viewers agreeing. A tie only in the same field never shows on its own.
+the badge when the creator gains from viewers agreeing. That includes a defensible claim, which is only the badge
+when there is no strong tie. A tie only in the same field never shows on its own.
 """
 
 from __future__ import annotations
 
 import json
-import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from typing import Any
@@ -94,13 +94,9 @@ def run_stage2_combined(
             run_option_c_fn=run, **tie_options)
         return verdict, outcomes[-1] if outcomes else "silent", option_c._elapsed_ms(start)
 
-    arguable = threading.Event()
-
     def check_claim() -> tuple[Any, str, float]:
         result = claim_context.run_claim_context(
             triage, allow_backup=allow_backup, wait_for_quota=wait_for_quota, **(claim_options or {}))
-        if result.get("arguable"):
-            arguable.set()
         return result["claim_context"], result["outcome"], option_c._elapsed_ms(start)
 
     pool = ThreadPoolExecutor(max_workers=2)
@@ -136,21 +132,28 @@ def run_stage2_combined(
             background = background or outcome == "background"
             if outcome == "verify_error":
                 errors.append(f"{name}_error:verify_error")
+    note = values.get("claim_context")
+    if note is not None and note.finding == "defensible":
+        # A strong tie would outrank it, so without an answer about ties it is not shown.
+        if any(error.startswith("tie_error:") for error in errors):
+            note = None
+        else:
+            any_found = True
     if errors and not any_found:
         # Apps from before Claim Context only recognize this prefix as a failed lookup.
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = values.get("tie") or Stage2Verdict(level=0)
-    claim_leads = values.get("claim_context") is not None and (background or not arguable.is_set())
+    claim_leads = note is not None and (background or note.finding == "corrected")
     if verdict.level > 0:
-        loose = "held_back" if values.get("claim_context") is None else "in_note"
+        loose = "held_back" if note is None else "in_note"
         monitoring.note(tie=loose if background or claim_leads else "badge")
-    if background and values.get("claim_context") is None:
+    if background and note is None:
         verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
     elif claim_leads:
         verdict = verdict.model_copy(update={"gate2_relevant": False})  # The apps then lead with the claim.
     return verdict.model_copy(update={
-        "claim_context": values.get("claim_context"),
+        "claim_context": note,
         "timing_ms": {**verdict.timing_ms, **timing, "total_ms": option_c._elapsed_ms(start)},
         "validation_errors": [*verdict.validation_errors, *errors],
     })

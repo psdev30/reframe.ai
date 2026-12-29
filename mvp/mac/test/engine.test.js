@@ -75,7 +75,7 @@ test("a tap looks the creator up and shows the finding", async () => {
 });
 
 const CONTEXT = {
-  badge: "No thyroid trials", takeaway: "No trials show it.", context_category: "factual_error",
+  badge: "No thyroid trials", takeaway: "No trials show it.", context_category: "factual_error", finding: "corrected",
   receipts: [{ title: "NIH", source_type: "web", url: "https://nih.gov/a", date: "2026", detail: "d" }],
 };
 

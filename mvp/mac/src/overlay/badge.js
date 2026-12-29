@@ -52,7 +52,6 @@ function openPanel() {
   const hasTie = report.level > 0;
   $("handle").textContent = `@${handle}`;
   $("level").textContent = LEVELS[report.level];
-  $("level").className = `level-${report.level}`;
   $("level").hidden = failed || (Boolean(context) && !tieLeads(report)); // "No record", or a strong label on a loose tie, would confuse.
   $("body").replaceChildren(...(tieLeads(report) ? [$("tie"), $("context")] : [$("context"), $("tie")]));
   $("context").hidden = !context;
@@ -79,11 +78,13 @@ reframe.on("show", (message) => {
     const tie = level > 0 ? badge || LEVELS[level] : "";
     const about = tie && `${LEVELS[level]}: ${tie}`;
     const lead = tieLeads(message.report);
-    const claim = context && `Claim context: ${context.badge}`;
-    $("pill").className = lead ? `pill level-${level}` : "pill context";
+    const defensible = context?.finding === "defensible";
+    const claim = context && `${defensible ? "Has some evidence" : "Claim context"}: ${context.badge}`;
+    $("pill").className = `pill severity-${message.report.severity}`;
+    $("dot").className = lead ? "" : "icon";
     $("dot").textContent = lead ? "" : "ⓘ";
     $("label").textContent = lead ? tie : context.badge;
-    $("plus").hidden = !(lead && context);
+    $("plus").hidden = !(lead && context) || defensible; // "+Claim" would suggest a problem with the claim.
     $("plus").textContent = "+Claim";
     $("plus").className = "context";
     const label = lead ? [about, claim].filter(Boolean).join(". ") : claim;

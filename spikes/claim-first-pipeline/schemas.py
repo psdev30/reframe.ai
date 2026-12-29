@@ -133,6 +133,9 @@ class ClaimContext(BaseModel):
     badge: str
     takeaway: str
     context_category: ContextCategory = "none"
+    # Sets the badge color and whether a tie leads. "arguable": strong language that no single fact settles.
+    # "defensible": some real evidence, not conclusive, and the broader idea is sound.
+    finding: Literal["corrected", "arguable", "defensible"] = "corrected"
     receipts: list[Receipt] = Field(default_factory=list)
 
 

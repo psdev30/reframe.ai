@@ -163,6 +163,7 @@ class TestMockFixtures(unittest.TestCase):
             "small_bakery_mom",
             "demo_claim_only",
             "demo_tie_and_claim",
+            "demo_defensible",
         }
         self.assertEqual(set(MOCK_VERDICTS.keys()), expected_handles)
         for handle, verdict in MOCK_VERDICTS.items():
