@@ -1,4 +1,4 @@
-"""Runs one pretend lookup with Langfuse's real package and prints everything it would send.
+"""Runs pretend claim checks and lookups with Langfuse's real package and prints everything it would send.
 
 A separate program, because the package changes the whole process. test_monitoring.py runs it.
 """
@@ -12,6 +12,7 @@ import sys
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
@@ -26,20 +27,28 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 import app  # noqa: E402
 import monitoring  # noqa: E402
+import stage1  # noqa: E402
 import verifier  # noqa: E402
 import web_search  # noqa: E402
-from schemas import Stage1TriageOutput  # noqa: E402
+from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 PAGE = "https://example.org/SECRET-page?q=SECRET"
 
 
 def model_turn(request: httpx2.Request) -> httpx2.Response:
     body = json.loads(request.content)
-    if "tools" not in body:  # The question of how closely the tie fits the claim.
+    if "tools" not in body:
+        system, user = (m["content"] for m in body["messages"])
+        if system != stage1.PROMPT:  # The question of how closely the tie fits the claim.
+            answer = {"sold": "SECRET", "strength": "background" if "loose" in user else "direct"}
+        else:
+            answer = {"unserious": "SECRET" if "unusable" in user else "no", "only_an_ad": "no",
+                      "claim_query": "SECRET claim", "pushing": "neither" if "chat" in user else "claim",
+                      "transcript_summary": "SECRET summary", "mentioned_entities": ["SECRET entity"]}
         return httpx2.Response(200, json={
             "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop", "message": {
-                "role": "assistant", "content": json.dumps({"without_it": "SECRET", "strength": "direct"})}}],
+                "role": "assistant", "content": json.dumps(answer)}}],
             "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}})
     tools = [t["function"]["name"] for t in body["tools"]]
     used_a_tool = any(m["role"] == "tool" for m in body["messages"])
@@ -76,19 +85,34 @@ def main() -> None:
     outbox = InMemorySpanExporter()  # Nothing leaves this program.
     with patch.object(langfuse, "Langfuse", partial(langfuse.Langfuse, span_exporter=outbox)):
         assert monitoring.start(), "Langfuse did not start"
-    triage = Stage1TriageOutput(
-        should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
-        display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
-        claim_query="SECRET claim", mentioned_entities=["SECRET entity"], latency_ms=1)
+    sent: dict[str, list[dict[str, Any]]] = {}
+
+    def record(name: str) -> None:
+        monitoring._langfuse.flush()
+        sent[name] = [json.loads(span.to_json()) for span in outbox.get_finished_spans()]
+        outbox.clear()
+
+    def look_up(claim: str) -> Stage2Verdict:
+        return app._investigate(Stage1TriageOutput(
+            should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
+            display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
+            claim_query=claim, mentioned_entities=["SECRET entity"], latency_ms=1), config)
+
+    config = app.ServerConfig(no_cache=True, log_requests=False)
     address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
     found = SimpleNamespace(results=[SimpleNamespace(url=PAGE, title="SECRET", highlights=["SECRET text"])])
+    levels, statuses = {}, {}
     with (answering(web), patch.object(web_search.Exa, "search", return_value=found),
           patch.object(verifier.socket, "getaddrinfo", return_value=address),
           patch.object(verifier, "getproxies", return_value={})):
-        verdict = app._investigate(triage, app.ServerConfig(no_cache=True, log_requests=False))
-    monitoring._langfuse.flush()
-    sent = [json.loads(span.to_json()) for span in outbox.get_finished_spans()]
-    print(json.dumps({"level": verdict.level, "errors": verdict.validation_errors, "sent": sent}), flush=True)
+        for name, claim in {"lookup": "SECRET claim", "loose": "SECRET loose claim"}.items():
+            levels[name] = look_up(claim).level
+            record(name)
+        for name, speech in {"yes": "SECRET speech", "no": "SECRET chat", "failed": "SECRET unusable"}.items():
+            reel = app.Reel(handle="SECRET_handle", name="SECRET name", caption="SECRET caption", speech=speech)
+            statuses[name] = app._check_claim(reel, config)[0]
+            record(name)
+    print(json.dumps({"levels": levels, "statuses": statuses, "sent": sent}), flush=True)
     os._exit(0)  # Skips Langfuse's own work on the way out.
 
 

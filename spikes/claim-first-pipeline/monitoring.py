@@ -1,4 +1,4 @@
-"""Optional Langfuse monitoring of lookups: which step ran, how long it took and how it ended.
+"""Optional Langfuse monitoring of claim checks and lookups: which step ran, how long it took and how it ended.
 
 Nothing about WHAT was looked up is sent. Only the facts listed in `_FACTS`, error types, the
 model and provider names and token counts are recorded, never a handle, claim, prompt, answer,
@@ -26,7 +26,11 @@ _FACTS: dict[str, frozenset[str]] = {
     "outcome": frozenset({
         "shown", "nothing", "failed", "silent", "rejected", "incomplete_draft", "verify_error", "skipped",
         "no_note_needed", "not_enough_evidence", "approved", "unverified_source", "invalid", "error",
+        "yes", "no",  # The claim check: is it worth looking up?
+        "found",  # Creator ties: `tie` on the lookup says whether the viewer saw it.
+        "direct", "background",  # The tie rating: a strong or a loose tie.
     }),
+    "tie": frozenset({"badge", "in_note", "held_back"}),  # Where the viewer saw a tie that was found.
     "hit_deadline": frozenset({"yes", "no"}),
     "page_from": frozenset({"live_fetch", "exa_fallback", "blocked"}),
     "page_read": frozenset({"yes", "no"}),
@@ -56,6 +60,19 @@ def start() -> bool:
     return True
 
 
+def _listed(facts: dict[str, str]) -> dict[str, str]:
+    return {name: value if value in _FACTS[name] else "other" for name, value in facts.items() if name in _FACTS}
+
+
+def note(**facts: str) -> None:
+    """Add facts to the step that is running now, for code that did not start it."""
+    if _langfuse is not None:
+        try:
+            _langfuse.update_current_span(metadata=_listed(facts))
+        except Exception:
+            pass
+
+
 class Step:
     """One recorded step. Does nothing while monitoring is off."""
 
@@ -63,9 +80,7 @@ class Step:
         self._observation = observation
 
     def note(self, **facts: str) -> None:
-        self._update(metadata={
-            name: value if value in _FACTS[name] else "other" for name, value in facts.items() if name in _FACTS
-        })
+        self._update(metadata=_listed(facts))
 
     def tokens(self, usage: Any) -> None:
         """Record the counts from a provider's `usage`."""

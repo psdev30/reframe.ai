@@ -13,6 +13,7 @@ import json
 from typing import Any, get_args
 
 import llm
+import monitoring
 from schemas import DomainType
 
 # Tried in this order. The first is the main one; the others step in when it fails or is used up.
@@ -81,6 +82,7 @@ def _read(text: str) -> dict[str, Any]:
     }
 
 
+@monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no")
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
     messages = [

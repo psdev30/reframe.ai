@@ -424,7 +424,9 @@ def _empty_result(
     return out
 
 
-@monitoring.traced("chain", "creator ties", outcome=lambda result: result["outcome"])
+# "found", not "shown": combined.py may still hold the tie back.
+@monitoring.traced("chain", "creator ties",
+                   outcome=lambda result: "found" if result["outcome"] == "shown" else result["outcome"])
 def run_option_c(
     triage: Stage1TriageOutput,
     *,
