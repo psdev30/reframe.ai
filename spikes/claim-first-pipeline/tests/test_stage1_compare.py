@@ -38,5 +38,18 @@ class Stage1CompareTests(unittest.TestCase):
             self.assertEqual(len({json.loads(line)["clip"] for line in out.read_text().splitlines()}), 5)
 
 
+    def test_asks_again_when_the_service_was_busy_and_never_scores_it(self):
+        clips = [{"id": "1", "handle": "a", "caption": "c", "speech": "s"}]
+        busy = {"said": None, "why": "HTTP 429", "seconds": 1.0, "cost": 0.0}
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "calls.jsonl"
+            for reply in (busy, {**busy, "said": True, "why": "makes a claim"}):
+                with mock.patch.object(compare, "ask", return_value=reply) as ask:
+                    compare.run(clips, {"new": "p"}, ["m"], 1, out, budget=9.0, workers=1)
+                    self.assertEqual(ask.call_count, 1)
+            row = compare.score([json.loads(line) for line in out.read_text().splitlines()], {"1": True})[0]
+        self.assertEqual((row["calls"], row["right"], row["no_answer"]), (1, 1.0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

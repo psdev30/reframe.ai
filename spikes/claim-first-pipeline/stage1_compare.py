@@ -79,6 +79,11 @@ def ask(model: str, prompt: str, clip: dict[str, str]) -> dict[str, Any]:
     return result
 
 
+def _replied(call: dict[str, Any]) -> bool:
+    """False if the service was busy, out of credit or unreachable. That says nothing about the model, so ask again."""
+    return call["said"] is not None or call.get("why") in {None, "unusable answer"}
+
+
 def run(clips: list[dict[str, str]], prompts: dict[str, str], models: list[str], runs: int, out: Path,
         *, budget: float, workers: int) -> float:
     """Make the calls not already in `out`. Returns what has been spent in total."""
@@ -87,7 +92,7 @@ def run(clips: list[dict[str, str]], prompts: dict[str, str], models: list[str],
         for line in out.read_text().splitlines():
             old = json.loads(line)
             spent += old["cost"]
-            if not str(old.get("why")).startswith("HTTP 402"):  # Out of credit, so ask again.
+            if _replied(old):
                 done.add((old["model"], old["prompt"], old["clip"], old["run"]))
     todo = [(m, p, c, r) for r in range(runs) for c in clips for p in prompts for m in models
             if (m, p, c["id"], r) not in done]
@@ -110,10 +115,10 @@ def run(clips: list[dict[str, str]], prompts: dict[str, str], models: list[str],
 
 
 def score(calls: list[dict[str, Any]], labels: dict[str, bool]) -> list[dict[str, Any]]:
-    """One row per model and prompt, best first. No answer counts as wrong, but not as a miss or a false alarm's cause."""
+    """One row per model and prompt, best first. No usable answer counts as wrong."""
     groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for item in calls:
-        if item["clip"] in labels:
+        if item["clip"] in labels and _replied(item):
             groups[item["model"], item["prompt"]].append(item)
     rows = []
     for (model, prompt), items in groups.items():
