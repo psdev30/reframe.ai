@@ -51,6 +51,10 @@ RESEARCHER_PROMPT = (
     "- corrected: what they said, with the correct fact from your sources in it.\n"
     "- still_stands: \"yes\" if corrected still supports main_point and viewers would do the same thing. \"no\" if "
     "main_point no longer follows, or following it could now hurt or cost them.\n"
+    "- correction: \"clear\" if an established fact in your sources shows that what they said is wrong or goes too "
+    "far, such as calling something a cure when experts say it can only be managed. \"arguable\" if it is strong "
+    "language about a big political, economic or moral question on which informed people disagree, so no single fact "
+    "settles it.\n"
     "Then give exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
     "materially change what a viewer would take away from it. Accuracy is necessary, not sufficient.\n"
@@ -120,6 +124,11 @@ SUBMIT_TOOL: dict[str, Any] = {
                     "type": ["string", "null"],
                     "enum": ["yes", "no", None],
                     "description": "Does corrected still support main_point?",
+                },
+                "correction": {
+                    "type": ["string", "null"],
+                    "enum": ["clear", "arguable", None],
+                    "description": "Does an established fact correct them, or is it an open argument?",
                 },
                 "decision": {"type": "string", "enum": list(DECISIONS)},
                 "wrong_impression": {
@@ -268,7 +277,7 @@ def run_claim_context(
 
     Raises if no provider could finish the research, so that a failure is never mistaken for silence.
     """
-    result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None}
+    result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None, "arguable": False}
     if not has_claim(triage):
         return result
 
@@ -301,7 +310,7 @@ def run_claim_context(
             error = exc
     else:
         raise error
-    result.update(draft=draft, model_provider=provider, research_ms=verifier._elapsed_ms(start))
+    result.update(draft=draft, arguable=draft.get("correction") == "arguable", model_provider=provider, research_ms=verifier._elapsed_ms(start))
 
     if draft["decision"] != "write_note":
         return {**result, "outcome": draft["decision"]}

@@ -1301,9 +1301,11 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Test that came out of it, from clip 187:** if you believed this, what would you do next, and does the speaker gain from it? Kiyosaki on being the landlord: you buy his book. A guest saying connection is healthy: you call a friend.
 
-**What is wrong with the claim is the badge, and the tie goes in the description (owner, reverses D84).** "Overstating something should definitely be on the badge text." So clip 188, "the cure for addiction is intimacy", leads with the overstatement, and Terry Real's courses go underneath. A tie leads only when there is no note on the claim, as in clip 187. A "dangerous claims go first" rule was added and removed the same day, since every wrong claim now goes first.
+**What is wrong with the claim is the badge, and the tie goes in the description (owner, reverses D84).** "Overstating something should definitely be on the badge text." So clip 188, "the cure for addiction is intimacy", leads with the overstatement, and Terry Real's courses go underneath. With no note on the claim, the tie leads, as in clip 187. A "dangerous claims go first" rule was added and removed the same day, since every wrong claim now goes first.
 
-**Built.** The tie rating now asks what a believing viewer would do next before it looks at what the speaker gains. Whenever there is a claim note, it leads.
+**Except when no clear fact corrects the claim (owner, from clip 186).** "Capitalism pushes the bottom half into poverty" is strong language about a long-running argument, and what he sells explains it better. There the tie stays the badge and any note on the claim goes in the description. Putting the claim first would also have Reframe take a side. The claim check now says whether a correction is `clear` or `arguable` before it decides. **Not tested on a live model.**
+
+**Built.** The tie rating now asks what a believing viewer would do next before it looks at what the speaker gains. A claim note with a clear correction leads.
 
 **Cost.** Someone who only reads the badge sees what is wrong, not who gains.
 

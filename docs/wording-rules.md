@@ -30,8 +30,8 @@
    - Never call a creator *"clean,"* *"unbiased,"* or *"no conflicts."*
 
 6. **What goes on the badge.**
-   - If something is wrong with the claim, such as overstating it, that is the badge. The panel gives the specifics and better sources first, then any tie.
-   - If nothing is wrong with the claim, a strong tie is the badge. Strong means they gain, in any way, when viewers agree with the claim.
+   - If a clear fact corrects the claim, such as an overstated cure, that is the badge. The panel gives the specifics and better sources first, then any tie.
+   - If the claim is strong language that no single fact settles, or nothing is wrong with it, a strong tie is the badge. Strong means they gain, in any way, when viewers agree with the claim.
    - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 
 ## Claim Context

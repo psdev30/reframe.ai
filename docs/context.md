@@ -12,8 +12,8 @@ Read this first. Where older historical sections below disagree with it, this is
 
 **What the badge says (Dec 29, PRA-93, PRA-94).** The claim is checked first. Then Reframe asks why they might be saying it.
 
-- **Something is wrong with the claim**, such as overstating it: that is the badge. Any tie goes in the description.
-- **Nothing is wrong with the claim:** a tie is the badge if the creator gains, in any way, when viewers agree with it. A loose tie never shows alone.
+- **A clear fact corrects the claim**, such as an overstated cure: that is the badge. Any tie goes in the description.
+- **Strong language that no single fact settles, or nothing wrong with the claim:** a tie is the badge if the creator gains, in any way, when viewers agree with it. A loose tie never shows alone.
 
 Rating a tie takes one more small model call for each tie found. Still to do: see it in the Mac app with live lookups, and measure the added wait. See D82 to D84 and D95 in [`design-log.md`](design-log.md).
 
