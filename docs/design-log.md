@@ -1096,19 +1096,20 @@ The apps already led with the claim note when there were both. The gap was a loo
 
 **Limits.** This leans on the strong-or-loose rating from D83, which got clip 40 wrong once in four. We state the tie as a fact and leave the why to the viewer. Mac badge checked in Chromium with example data. The Android screen code compiles but has not been seen on a phone.
 
-### D85. A sponsor or a funny tone no longer decides Stage 1 (PRA-95, changes D9)
+### D85. A sponsor or a strong opinion no longer decides Stage 1 (PRA-95, changes D9)
 
 **Decision (owner), from notes on clips 35, 38, 41 and 42**
 
 1. **An opinion is not persuasion.** Saying what you think is not trying to convince anyone. A checkable fact still counts, even after "I think".
-2. **Funny is not the same as joking.** A real point made with humor is serious.
-3. **A sponsor is not the point of the video.** Posts with "#ad", a paid partnership label, "sponsored by" or a discount code used to be skipped. They now go to the model, which judges what the video says. Instagram's own "Ad" and "Sponsored" labels still skip.
+2. **A sponsor is not the point of the video.** Posts with "#ad", a paid partnership label, "sponsored by" or a discount code used to be skipped. They now go to the model, which judges what the video says. Instagram's own "Ad" and "Sponsored" labels still skip.
+
+**Tried and dropped (owner):** a line saying a real point made with humor is serious. It fixed clip 41 but made the model take Onion satire seriously, which is the worse mistake.
 
 **Rejected (owner):** telling the tie search to ignore a sponsor the post already names. A disclosed sponsorship can still show as a tie.
 
 **Our test data was wrong.** Twelve clips up to 161 were marked as disclosed promotions because the caption tagged a brand. The app would not have skipped most of them. Clips 38 and 42 now count. Clips 1, 5, 7, 22 and 33 were labelled "No" for that reason, so they need a second look.
 
-**Result: not merged.** One pass over 33 labelled clips on `gpt-oss-safeguard-20b`: 29 match the owner. All 16 "Yes" clips were caught. Four of the 17 "No" clips were false alarms: 6 and 8 (Onion satire), 19 (common-sense advice) and 42 (an opinion on NFL ties).
+**First check, with the joke line still in.** One pass over 33 labelled clips on `gpt-oss-safeguard-20b`: 29 match the owner. All 16 "Yes" clips were caught. Four of the 17 "No" clips were false alarms: 6 and 8 (Onion satire), 19 (common-sense advice) and 42 (an opinion on NFL ties).
 
 - The joke wording broke clip 6: the old prompt gets it right on the same model. The free limit ran out before clips 8 and 19 could be compared.
 - On `gpt-oss-20b`, the joke wording fixes clip 41 and breaks clip 6. Without it, the reverse. Two rewordings that exempt satire fixed 6 but lost 41.

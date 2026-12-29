@@ -25,7 +25,7 @@ DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 
 PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
 Rules:
-- unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it. Judge whether they mean what they say, not whether the tone is funny. A real point made with humor or sarcasm is serious.
+- unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
 - claim_query: at most 15 words, the strongest thing the speaker claims or wants the viewer to believe or do (abstract, no copied sentences). Only this and the summary get checked, so keep how far the claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger.
 - pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
   "claim": says something is true that a reasonable person might doubt or want to check.
