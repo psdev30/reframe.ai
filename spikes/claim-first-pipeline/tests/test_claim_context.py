@@ -83,6 +83,9 @@ class ResearcherTests(unittest.TestCase):
                               _call("submit_claim_context", **_draft(still_stands=still_stands)))
                 self.assertEqual(result["outcome"], outcome)
         self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
+        # Asked after the decision, the model only defends what it already chose.
+        fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
+        self.assertEqual(fields[:4], ["main_point", "corrected", "still_stands", "decision"])
 
     def test_serious_exaggeration_is_not_excused(self) -> None:
         prompt = claim_context.RESEARCHER_PROMPT
