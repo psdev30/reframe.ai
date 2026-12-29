@@ -17,7 +17,9 @@ Read this first. Where older historical sections below disagree with it, this is
 
 Rating a tie takes one more small model call for each tie found. Still to do: see it in the Mac app with live lookups, and measure the added wait. See D82 to D84 in [`design-log.md`](design-log.md).
 
-**Being decided now: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). Eleven models are being compared on the owner's 50 labelled clips. The best go on to clips 162 to 242, which the owner has to label first. The comparison is paid, through OpenRouter: the owner agreed to a few dollars for it.
+**Being decided now: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). Five finalists came out of the owner's 50 labelled clips (D88). The finals are planned for Dec 30, on 40 clips from 162 on that the owner has to label first. The runs are paid, through OpenRouter, with a $5 limit. The "stage 1 dataset" chat owns the runs, the wording and the finalist list.
+
+**Sponsored posts are judged on what they say (Dec 29, PRA-95, PRA-100).** Only Instagram's own ads are skipped before the claim check. The claim check then skips a Reel that is openly just an ad, for a sponsor or the speaker's own product, including health claims about that product. It still checks a claim about anything else. See D85 and D88 in [`design-log.md`](design-log.md). Not tested on a real sponsored Reel, and Android does not have it yet (PRA-84).
 
 **Tried, and the app is unchanged:** giving the researcher the raw transcript instead of a summary (PRA-89, D77). Promising, but not proven better.
 
@@ -27,7 +29,7 @@ Rating a tie takes one more small model call for each tie found. Still to do: se
 
 **Libraries instead of hand-written web code (Dec 27, PRA-77).** The server now needs `python3 -m pip install -r mvp/server/requirements.txt` once, with Python 3.10 or newer. Both launchers stop with that command if a package is missing. Still to do: run it on the owner's Mac, and with Gemini. See D64 in [`design-log.md`](design-log.md).
 
-**Langfuse monitoring works on the owner's Mac (Dec 28, PRA-80, PRA-82).** The account and keys exist, and one made-up lookup arrived with nothing private in it. Still to do: see a lookup from a real Reel there. It cannot yet tell the claim check or the tie rating apart from other model calls (PRA-96). Setup is in [`mvp/server/README.md`](../mvp/server/README.md). See D65 and its reversal in [`design-log.md`](design-log.md).
+**Langfuse monitoring works on the owner's Mac and in the cloud (Dec 29, PRA-80, PRA-82).** Made-up lookups arrived from both with nothing private in them. New model comparisons are recorded there too, by clip number only (D87). Still to do: see a lookup from a real Reel there. It cannot yet tell the app's claim check or the tie rating apart from other model calls (PRA-96). Setup is in [`mvp/server/README.md`](../mvp/server/README.md). See D65 and its reversal in [`design-log.md`](design-log.md).
 
 **Clean-slate refactor complete.** The repo runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 
@@ -162,6 +164,7 @@ Every sum of money or large number in the badge, the sentence or a filing's text
 ### Working from a cloud session
 
 - **Works:** editing, and all the test commands in `AGENTS.md`. They need no keys, but the Python ones need `python3 -m pip install -r mvp/server/requirements.txt` first. The Android tests need a JDK but not the Android SDK.
+- **Gemini fails here for now (PRA-99).** In the `reframe.ai` cloud environment its key is sent in a form that Reframe's Gemini address does not read, so Groq does the whole lookup. The owner's Mac is not affected.
 - **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings.
 - **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
 - **Only on the Mac:** the Android app on real Instagram, because the emulator there has the login and the 2.4 GB model.
