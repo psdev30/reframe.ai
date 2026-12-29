@@ -1270,7 +1270,9 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Before.** Stage 1 counted anything "a reasonable person might doubt or want to check". That can include harmless bragging.
 
-**Not built yet.** The wording changes once the owner has finished labelling, and is tried on clips 1-54 first. Clips 162-242 are the final test, so the wording must not be tuned on them. Clip 180 is one of them, so its own score will be slightly flattering.
+**The list (owner).** Matters: health, money, safety, politics, historical accuracy, a person's reputation (rumors count, celebrities included), or being misled about real people, companies or events. Doesn't: best recipe, favorite team and similar hype. These are examples. The question is whether it would matter if someone believed it and it was wrong, to the viewer or to the person it is about.
+
+**Built (PRA-105)** as its own Stage 1 question, `matters`, since rules added as a sentence worked poorly (D94). **Not tested on a live model:** the owner asked to push the settled rules first. Clips 162-242 are the final test, so the wording must not be tuned on them. Clip 180 is one of them, so its own score will be slightly flattering.
 
 **Risk.** Read too narrowly, "impact" would drop clip 44, a Titanic conspiracy theory the owner wants looked up.
 
@@ -1299,4 +1301,8 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Test that came out of it, from clip 187:** if you believed this, what would you do next, and does the speaker gain from it? Kiyosaki on being the landlord: you buy his book. A guest saying connection is healthy: you call a friend.
 
-**Not built yet.** Open: whether a dangerous health claim should go ahead of a strong tie (clip 188, "the cure for addiction is intimacy").
+**A dangerous claim goes ahead of a strong tie (owner).** Only when following it could physically hurt someone, such as a wrong dose. Overstating something is not dangerous: clip 188, "the cure for addiction is intimacy", keeps the tie.
+
+**Built.** The tie rating now asks what a believing viewer would do next before it looks at what the speaker gains. The claim check marks a dangerous claim, and the claim then leads.
+
+**Tested once, before the last rewording:** it caught 8 of 8 ties that should lead (the old wording caught 2), but also led with a clinic for "eating well is good for you", which should stay loose. The order of the questions was changed to fix that. **Not retested**, at the owner's request, and neither is the danger question.

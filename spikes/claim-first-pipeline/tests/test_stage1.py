@@ -41,6 +41,9 @@ class Stage1Tests(unittest.TestCase):
             ({"pushing": "common_sense"}, False, "common-sense advice"),
             ({"pushing": "report"}, False, "just reporting news"),
             ({"pushing": "neither"}, False, "no claim"),
+            ({"matters": "yes"}, True, "makes a claim"),
+            ({"matters": "no"}, False, "claim doesn't matter"),
+            ({"matters": "no", "pushing": "convince"}, False, "claim doesn't matter"),
         ):
             result, _ = self.judge(answer(**changes))
             self.assertEqual((result["should_investigate"], result["why"]), (flagged, why), changes)

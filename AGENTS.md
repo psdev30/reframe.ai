@@ -18,7 +18,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Step | Where | What it does |
 |---|---|---|
 | Stage 0 | Phone/Mac, fixed rules | Skips Instagram's own ads, approved news outlets and Reels with no words. Sponsored posts go to Stage 1 |
-| Stage 1 (Mac app) | Server, `stage1.py`, hosted model | Asks three questions: is it unserious, is it openly just an ad, and is it making a claim or trying to convince the viewer. Skips common-sense advice and plain news reports. Gives yes or no and the reason. The model is a placeholder |
+| Stage 1 (Mac app) | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. The model is a placeholder |
 | Stage 1 (Android) | Phone, Gemma 4 E2B | Older single question. To be moved to the server too |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
