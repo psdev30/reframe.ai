@@ -243,6 +243,26 @@ class MergeTests(unittest.TestCase):
                 self.assertEqual(verdict.validation_errors, [])
                 self.assertTrue({"tie_ms", "claim_context_ms", "total_ms"} <= set(verdict.timing_ms))
 
+    def test_a_loose_tie_only_supports_a_claim_note(self) -> None:
+        loose = {**TIE, "tie_strength": "background"}
+        self.assertEqual(self.merge(loose, _note()).level, 3)
+        for note in (_note("no_note_needed"), llm.QuotaError("x")):
+            verdict = self.merge(loose, note)
+            self.assertEqual((verdict.level, verdict.badge, verdict.receipts), (0, None, []))
+        # The failed claim check must still read as a failure, not as "nothing found".
+        self.assertIn("stage2_error:QuotaError", verdict.validation_errors)
+
+    def test_a_loose_tie_does_not_cut_the_claim_check_short(self) -> None:
+        verdict = self.merge({**TIE, "tie_strength": "background"},
+                             lambda: time.sleep(0.4) or _note(), soft=0.1, hard=3)
+        self.assertIsNotNone(verdict.claim_context)
+        self.assertEqual(verdict.level, 3)
+
+    def test_a_loose_tie_still_answers_a_tap_without_a_claim(self) -> None:
+        verdict = self.merge({**TIE, "tie_strength": "background"}, None,
+                             trigger_reason="manual_tap", domain="none", transcript_summary=None)
+        self.assertEqual(verdict.level, 3)
+
     def test_a_failure_never_hides_the_other_finding(self) -> None:
         verdict = self.merge(TIE, llm.QuotaError("secret"))
         self.assertEqual((verdict.level, verdict.validation_errors), (3, ["claim_context_error:QuotaError"]))

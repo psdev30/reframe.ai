@@ -225,6 +225,12 @@ OPTION_C_SYSTEM_PROMPT = (
     "- badge: The short badge (2 to 4 words) must be accurate on its own: identify the specific relationship and organization or public subject, "
     "make the direction of the tie clear, and mark past roles or deals as former or dated.\n"
     "- takeaway (1 short plain sentence stating only documented facts, dates, and amounts; no motive or effect claims)\n"
+    "- claim_promotes: what the claim itself tells viewers to use, buy, support or avoid\n"
+    "- organization_offers: the main thing the organization sells, funds or campaigns on\n"
+    "- tie_strength: compare those two. \"direct\" if they are the same thing, so following the claim means buying or "
+    "backing what the organization offers. \"background\" if a viewer could follow the claim without it: a fitness app "
+    "founder saying that walking is healthy promotes walking, not the app. Sharing a topic such as health or money is "
+    "background. So is a tie that the summary shows the creator already says in the video. When unsure, choose background.\n"
     "- tie_category, gate2_relevant, identity_resolved\n"
     "- receipts (cite real HTTPS URLs from your searches or registry results)"
 )
@@ -590,6 +596,7 @@ def run_option_c(
             "badge": badge,
             "takeaway": takeaway,
             "tie_category": _normalize_tie_category(draft.get("tie_category")),
+            "tie_strength": "background" if draft.get("tie_strength") == "background" else "direct",
             "identity_resolved": identity_resolved,
             "verified_urls": verification.verified_urls,
             "titles": titles,

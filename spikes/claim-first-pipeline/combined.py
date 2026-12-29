@@ -1,6 +1,9 @@
 """Look for creator ties and check the claim at the same time, then merge the two in plain code.
 
 No third model blends them: it would add delay and could invent a motive that links the two.
+
+The claim comes first. A tie that is only in the same general field shows as part of a claim note,
+never on its own.
 """
 
 from __future__ import annotations
@@ -36,7 +39,9 @@ def run_stage2_combined(
 
         def run(*args: Any, **kwargs: Any) -> dict[str, Any]:
             result = option_c.run_option_c(*args, **kwargs)
-            outcomes.append(str(result.get("outcome")))
+            loose = result.get("outcome") == "shown" and result.get("tie_strength") == "background"
+            # On a tap without a claim there is no note to support, and they asked about the creator.
+            outcomes.append("background" if loose and claim_context.has_claim(triage) else str(result.get("outcome")))
             return result
 
         verdict = option_c.run_stage2_verdict(
@@ -68,7 +73,7 @@ def run_stage2_combined(
     values: dict[str, Any] = {}
     timing: dict[str, float] = {}
     errors: list[str] = []
-    any_found = False
+    any_found = background = False
     for name, future in tracks.items():
         # Look once: a track can still finish while this runs.
         if not future.done():
@@ -79,6 +84,7 @@ def run_stage2_combined(
         else:
             values[name], outcome, timing[f"{name}_ms"] = future.result()
             any_found = any_found or outcome == "shown"
+            background = background or outcome == "background"
             if outcome == "verify_error":
                 errors.append(f"{name}_error:verify_error")
     if errors and not any_found:
@@ -86,6 +92,8 @@ def run_stage2_combined(
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = values.get("tie") or Stage2Verdict(level=0)
+    if background and values.get("claim_context") is None:
+        verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
     return verdict.model_copy(update={
         "claim_context": values.get("claim_context"),
         "timing_ms": {**verdict.timing_ms, **timing, "total_ms": option_c._elapsed_ms(start)},
