@@ -291,7 +291,6 @@ class MergeTests(unittest.TestCase):
     def test_a_loose_tie_only_supports_a_claim_note(self) -> None:
         both = self.merge(TIE, _note(), strength="background")
         self.assertEqual((both.level, both.gate2_relevant), (3, False))  # The apps then lead with the claim.
-        self.assertTrue(self.merge(TIE, _note()).gate2_relevant)
         for note in (_note("no_note_needed"), llm.QuotaError("x")):
             verdict = self.merge(TIE, note, strength="background")
             self.assertEqual((verdict.level, verdict.badge, verdict.receipts), (0, None, []))
@@ -308,19 +307,11 @@ class MergeTests(unittest.TestCase):
                              trigger_reason="manual_tap", domain="none", transcript_summary=None)
         self.assertEqual(verdict.level, 3)
 
-    def test_a_dangerous_claim_goes_ahead_of_a_strong_tie(self) -> None:
-        for dangerous, tie_leads in ((True, False), (False, True)):
-            with self.subTest(dangerous):
-                verdict = self.merge(TIE, {**_note(), "dangerous": dangerous})
-                self.assertEqual((verdict.level, verdict.gate2_relevant), (3, tie_leads))
-                self.assertIsNotNone(verdict.claim_context)
-
-    def test_only_a_plain_yes_marks_a_claim_as_dangerous(self) -> None:
-        for said, dangerous in (("yes", True), ("no", False), (None, False)):
-            with self.subTest(said):
-                result = _run(_call("web_search", query="q"),
-                              _call("submit_claim_context", **_draft(dangerous=said)))
-                self.assertIs(result["dangerous"], dangerous)
+    def test_a_wrong_claim_is_the_badge_and_a_strong_tie_is_in_the_description(self) -> None:
+        both = self.merge(TIE, _note())
+        self.assertEqual((both.level, both.gate2_relevant, both.claim_context), (3, False, NOTE))
+        alone = self.merge(TIE, _note("no_note_needed"))
+        self.assertEqual((alone.level, alone.gate2_relevant), (3, True))
 
     def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
         prompt = combined.STRENGTH_PROMPT
@@ -340,7 +331,7 @@ class MergeTests(unittest.TestCase):
             self.assertFalse(combined.is_direct_tie(_triage(), "Founder", "Founded Celery Co."))
 
     def test_monitoring_learns_where_a_tie_was_shown(self) -> None:
-        cases = ((_note(), "direct", "badge"), (_note(), "background", "in_note"),
+        cases = ((_note(), "direct", "in_note"), (_note("no_note_needed"), "direct", "badge"), (_note(), "background", "in_note"),
                  (_note("no_note_needed"), "background", "held_back"), (llm.QuotaError("x"), "background", "held_back"))
         for note, strength, where in cases:
             with self.subTest(where), patch.object(combined.monitoring, "note") as told:

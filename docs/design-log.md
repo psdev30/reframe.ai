@@ -1089,7 +1089,7 @@ The apps already led with the claim note when there were both. The gap was a loo
 
 **Limits.** All on Gemini 3.1 Flash-Lite, one version older than the app's model, once per clip. The rule was tuned on these clips, so a fair test still needs clips 162-242. The Reel's own disclosure of a tie is only caught by Stage 0, not by this rating.
 
-### D84. A strong tie is the badge (PRA-94, changes D83)
+### D84. A strong tie is the badge (PRA-94, changes D83; reversed in D95)
 
 **Decision (owner):** check the claim first, then ask why they might be saying it. If the answer is a strong tie, such as owning the company that sells the food they praise, the tie is the badge. The viewer should take it with a grain of salt even if nothing said is provably wrong. With no strong tie, the badge says what is misleading. Opening either one shows the rest, with sources.
 
@@ -1295,14 +1295,16 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Limits.** Small, one model, and the sources were handed to it. Not tested with live searches or in the app. The free limit blocked some of the first two rows' calls, and those are left out.
 
-### D95. A tie leads when the speaker gains from the viewer agreeing (PRA-106, changes D83 and D84)
+### D95. A wrong claim leads, and a tie counts when the speaker gains from the viewer agreeing (PRA-106, changes D83 and D84)
 
 **Decision (owner), from clip 186.** It does not have to be a pitch: "in any way, if they benefit from you thinking a certain way or believing a certain thing or acting a certain way that they recommended." D83 counted a tie as strong only when the thing praised is the thing sold.
 
 **Test that came out of it, from clip 187:** if you believed this, what would you do next, and does the speaker gain from it? Kiyosaki on being the landlord: you buy his book. A guest saying connection is healthy: you call a friend.
 
-**A dangerous claim goes ahead of a strong tie (owner).** Only when following it could physically hurt someone, such as a wrong dose. Overstating something is not dangerous: clip 188, "the cure for addiction is intimacy", keeps the tie.
+**What is wrong with the claim is the badge, and the tie goes in the description (owner, reverses D84).** "Overstating something should definitely be on the badge text." So clip 188, "the cure for addiction is intimacy", leads with the overstatement, and Terry Real's courses go underneath. A tie leads only when there is no note on the claim, as in clip 187. A "dangerous claims go first" rule was added and removed the same day, since every wrong claim now goes first.
 
-**Built.** The tie rating now asks what a believing viewer would do next before it looks at what the speaker gains. The claim check marks a dangerous claim, and the claim then leads.
+**Built.** The tie rating now asks what a believing viewer would do next before it looks at what the speaker gains. Whenever there is a claim note, it leads.
 
-**Tested once, before the last rewording:** it caught 8 of 8 ties that should lead (the old wording caught 2), but also led with a clinic for "eating well is good for you", which should stay loose. The order of the questions was changed to fix that. **Not retested**, at the owner's request, and neither is the danger question.
+**Cost.** Someone who only reads the badge sees what is wrong, not who gains.
+
+**Tested once, before the last rewording:** it caught 8 of 8 ties that should lead (the old wording caught 2), but also led with a clinic for "eating well is good for you", which should stay loose. The order of the questions was changed to fix that. **Not retested**, at the owner's request.
