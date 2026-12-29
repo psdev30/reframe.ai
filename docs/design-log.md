@@ -1108,6 +1108,10 @@ The apps already led with the claim note when there were both. The gap was a loo
 
 **Our test data was wrong.** Twelve clips up to 161 were marked as disclosed promotions because the caption tagged a brand. The app would not have skipped most of them. Clips 38 and 42 now count. Clips 1, 5, 7, 22 and 33 were labelled "No" for that reason, so they need a second look.
 
-**Result.** The check on all labelled clips is still running. Clip 42 is still wrongly looked up.
+**Result: not merged.** One pass over 33 labelled clips on `gpt-oss-safeguard-20b`: 29 match the owner. All 16 "Yes" clips were caught. Four of the 17 "No" clips were false alarms: 6 and 8 (Onion satire), 19 (common-sense advice) and 42 (an opinion on NFL ties).
+
+- The joke wording broke clip 6: the old prompt gets it right on the same model. The free limit ran out before clips 8 and 19 could be compared.
+- On `gpt-oss-20b`, the joke wording fixes clip 41 and breaks clip 6. Without it, the reverse. Two rewordings that exempt satire fixed 6 but lost 41.
+- Two extra wordings for clip 42 did not fix it. One also broke clip 35.
 
 **Cost.** More sponsored posts use a model call and maybe a lookup. The Android on-device prompt does not have the new wording yet (PRA-84).
