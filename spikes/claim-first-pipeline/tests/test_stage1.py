@@ -13,7 +13,7 @@ REEL = {"handle": "maker", "name": "Maker", "caption": "My morning", "speech": "
 
 
 def answer(**changes):
-    return {"unserious": "no", "claim_query": "Celery juice heals thyroid disease", "pushing": "claim",
+    return {"unserious": "no", "only_an_ad": "no", "claim_query": "Celery juice heals thyroid disease", "pushing": "claim",
             "domain": "health_pharma", "transcript_summary": "", "mentioned_entities": [], **changes}
 
 
@@ -31,11 +31,13 @@ class Stage1Tests(unittest.TestCase):
         with patch.object(llm, "has_key", return_value=True), patch.object(llm, "chat_json", ask):
             return stage1.judge(**REEL, **options), asked
 
-    def test_the_two_questions_decide(self):
+    def test_the_questions_decide(self):
         for changes, flagged, why in (
             ({}, True, "makes a claim"),
             ({"pushing": "convince"}, True, "trying to convince you"),
             ({"unserious": "yes"}, False, "not serious"),
+            ({"only_an_ad": "yes"}, False, "openly an ad"),
+            ({"only_an_ad": "yes", "pushing": "convince"}, False, "openly an ad"),
             ({"pushing": "common_sense"}, False, "common-sense advice"),
             ({"pushing": "report"}, False, "just reporting news"),
             ({"pushing": "neither"}, False, "no claim"),
@@ -46,10 +48,6 @@ class Stage1Tests(unittest.TestCase):
     def test_the_rule_separates_opinions_from_convincing(self):
         self.assertIn("Expressing an opinion is not the same as trying to convince", stage1.PROMPT)
         self.assertIn('even if it starts with "I think"', stage1.PROMPT)  # Not a free pass for facts.
-
-    def test_the_rule_judges_the_message_not_the_sponsor(self):
-        self.assertIn("If a sponsored video also makes a claim", stage1.PROMPT)
-        self.assertIn("If it is basically an ad for that sponsor, say \"neither\"", stage1.PROMPT)
 
     def test_a_skipped_clip_returns_nothing_about_it(self):
         result, _ = self.judge(answer(unserious="yes", claim_query="Megalodon is alive"))
@@ -62,7 +60,7 @@ class Stage1Tests(unittest.TestCase):
         self.assertIn("Celery juice healed my thyroid", asked[0][2][1]["content"])
 
     def test_an_unusable_answer_or_a_used_up_allowance_tries_the_next_model(self):
-        for bad in ("not json", "[]", answer(unserious="maybe"), answer(pushing="other"), answer(pushing=None),
+        for bad in ("not json", "[]", answer(unserious="maybe"), answer(only_an_ad=None), answer(pushing="other"), answer(pushing=None),
                     answer(claim_query=""), llm.QuotaError("full")):
             result, asked = self.judge(bad, answer())
             self.assertTrue(result["should_investigate"])

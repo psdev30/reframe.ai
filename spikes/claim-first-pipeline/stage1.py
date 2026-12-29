@@ -1,7 +1,7 @@
 """Stage 1 on the server: is anything in this Reel worth looking up?
 
-Two plain questions, in order: is it unserious, and is it making a claim or trying to convince the
-viewer of something. Common-sense advice and plain news reports are skipped. Fixed code turns the
+Three plain questions, in order: is it unserious, is it openly just an ad, and is it making a claim or
+trying to convince the viewer of something. Common-sense advice and plain news reports are skipped. Fixed code turns the
 answers into yes or no, so the reason is always visible. The caption and speech go to the model only, and are never logged or stored.
 
 Placeholder models: tried on 87 dev clips with unconfirmed labels, not properly compared yet (PRA-81).
@@ -26,6 +26,7 @@ DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
 Rules:
 - unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
+- only_an_ad: "yes" if the post openly plugs a sponsor, or the speaker's own product, app, class or program by name, and everything it says ties back to that, including advice that leads into it. Viewers can already tell. "no" if nothing is plugged, if the plug has little to do with the video, if it is asking viewers to support a cause, or if it also makes a claim about something else.
 - claim_query: at most 15 words, the strongest thing the speaker claims or wants the viewer to believe or do (abstract, no copied sentences). Only this and the summary get checked, so keep how far the claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger.
 - pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
   "claim": says something is true that a reasonable person might doubt or want to check.
@@ -34,10 +35,10 @@ Rules:
   "report": simply tells viewers that something happened, such as a launch, a vote, a match result or a survey, the way a news bulletin would, whoever posts it. Use "claim" or "convince" instead if the speaker draws their own conclusion from it, takes a side, blames someone, gives viewers information to act on, on any topic, or tells a story a reasonable person would doubt.
   "neither": chat, stories, entertainment, everyday life, or someone sharing an opinion.
   Expressing an opinion is not the same as trying to convince anyone of it. Ask what the speaker wants from the viewer. If they are only saying what they think, feel or prefer, it is "neither", however strongly they say it. A statement of fact that could be checked is still a "claim", even if it starts with "I think".
-  If the post makes a sponsor clear, ask what the video is about. If it is basically an ad for that sponsor, say "neither", because viewers can already tell. If the sponsor has little to do with the video, ignore it and judge what is being said. If a sponsored video also makes a claim about health, money, politics or another serious topic, judge that claim as usual.
+  A sponsor or plug that has little to do with the video does not matter here. Judge what is being said.
 - transcript_summary: up to 60 words summarizing the speaker's boldest claims first, then their reasoning, stance, and context, from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
-Answer with one JSON object with keys in this order: unserious, claim_query, pushing, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, claim_query and pushing."""
+Answer with one JSON object with keys in this order: unserious, only_an_ad, claim_query, pushing, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claim_query and pushing."""
 
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
@@ -49,8 +50,10 @@ def _decide(answer: dict[str, Any]) -> tuple[bool, str]:
     if answer.get("unserious") == "yes":
         return False, "not serious"
     pushing = answer.get("pushing")
-    if answer.get("unserious") != "no" or not isinstance(pushing, str):
+    if answer.get("unserious") != "no" or answer.get("only_an_ad") not in {"yes", "no"} or not isinstance(pushing, str):
         raise ValueError("unusable answer")
+    if answer["only_an_ad"] == "yes":
+        return False, "openly an ad"
     if pushing in _LOOK_UP:
         return True, _LOOK_UP[pushing]
     if pushing in _SKIP:
