@@ -46,11 +46,13 @@ src/overlay/          the badge and the evidence panel
 |---|---|
 | Everything in `mvp/android/src/com/reframe/app/core/`, `PipelineClient.java` and the server | Reading the web page, speech to text, the window and the badge's looks |
 
-**What leaves the Mac?** The caption and the words heard go to the server's claim check and the model behind it. They are not logged or stored. A lookup gets only a short claim summary. If a Mac still has `gemma-4-E2B-it.litertlm` (2.5 GB) in `~/Library/Application Support/Reframe/models`, the app no longer uses it.
+**What leaves the Mac?** The caption and the words heard go to the server's claim check and the model behind it. If there is a claim, or you tap, the lookup gets them too, with every word of the Reel. They are not logged or stored, and never go into a web search. If a Mac still has `gemma-4-E2B-it.litertlm` (2.5 GB) in `~/Library/Application Support/Reframe/models`, the app no longer uses it.
 
 **Why speech to text?** Instagram's website has no closed captions. The app takes the audio Instagram has already sent to the page and turns it into text with NVIDIA's [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) model (CC-BY-4.0, English only). It does not use the microphone or record the screen.
 
-**What stays on the Mac:** the audio, the text and the caption. Only the handle, topic, a short claim summary and names mentioned go to the lookup server, exactly as on Android.
+**How does it know what is said later?** The page downloads only about 30 seconds ahead. When a Reel appears, the app asks for its whole audio file from the same address, once. A lookup waits until all of it is text, however long the Reel is. It stops waiting only if no new words come for 8 seconds.
+
+**What stays on the Mac:** the audio.
 
 **It only reads.** It never clicks, types or sends anything to Instagram.
 

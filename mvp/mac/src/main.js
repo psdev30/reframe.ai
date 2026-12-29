@@ -26,7 +26,6 @@ let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
 let area = null; // Where its video is.
 let source = ""; // How the page delivers its video.
-let playbackSeconds = 0;
 const heard = new Heard();
 let log = new ResultsLog(null);
 let badge = { mode: "hidden", width: 0, height: 0 };
@@ -190,7 +189,7 @@ async function onLookupFailed(reason, seconds) {
 
 /** Tells the engine about the Reel on screen. It starts from nothing, even if it saw this one before. */
 function startReel() {
-  engine.showReel(reel && { ...reel, displayName: "" });
+  engine.showReel(reel && { ...reel, displayName: "", hearing: status.speech === "on" });
 }
 
 function noteSound() {
@@ -199,15 +198,11 @@ function noteSound() {
 
 function flushSpeech() {
   if (!reel) return;
-  for (const { text } of heard.due(reel.id, playbackSeconds)) {
+  for (const { text } of heard.due(reel.id)) {
     engine.send({ type: "speech", text });
     setStatus({ words: status.words + text.split(/\s+/).length });
   }
-}
-
-function sendSpeech({ id, seconds }) {
-  if (reel && id === reel.id) playbackSeconds = seconds;
-  flushSpeech();
+  if (heard.finished()) engine.send({ type: "speech_end" });
 }
 
 /** Only accepts messages from the view that is supposed to send them. */
@@ -223,7 +218,6 @@ function connect() {
     reel = next;
     source = "";
     area = null;
-    playbackSeconds = 0;
     heard.startReel(next?.id ?? null);
     setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
     startReel();
@@ -235,7 +229,6 @@ function connect() {
   });
   listen("unread", instagram, (problem) => log.note(`No Reel read: ${problem}`));
   listen("source", instagram, (next) => (source = next));
-  listen("time", instagram, sendSpeech);
   listen("audio", instagram, (audio) => {
     heard.addAudio(audio);
     speech?.postMessage({ type: "audio", ...audio });
@@ -290,7 +283,8 @@ function startModels() {
   speech.on("message", (message) => {
     if (message.type === "ready") setStatus({ speech: "on" });
     else {
-      heard.addPhrase(message);
+      if (message.type === "end") heard.end(message.id);
+      else heard.addPhrase(message);
       flushSpeech();
     }
   });

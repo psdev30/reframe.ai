@@ -248,6 +248,14 @@ public final class CoreTestRunner {
                 assertFalse(json.contains("caption_line_1"), "no caption_line_1 key");
                 assertFalse(json.contains(secretWord), "raw CC / caption secret leaked");
 
+                // A lookup carries the words themselves, and then no summary.
+                Map<String, Object> shared = MiniJson.parseObject(
+                        ContractJson.serializeStage1(triage.withWords("a caption", "some speech")));
+                assertEquals("a caption", shared.get("caption"), "caption shared on request");
+                assertEquals("some speech", shared.get("speech"), "speech shared on request");
+                assertFalse(shared.containsKey("transcript_summary"), "no summary next to the speech");
+                assertEquals(triage.claimQuery, shared.get("claim_query"), "claim kept");
+
                 Stage1TriageOutput reparsed = ContractJson.parseStage1(json);
                 assertEquals(Boolean.valueOf(triage.shouldInvestigate), Boolean.valueOf(reparsed.shouldInvestigate), "shouldInvestigate");
                 assertEquals(triage.triggerReason, reparsed.triggerReason, "triggerReason");

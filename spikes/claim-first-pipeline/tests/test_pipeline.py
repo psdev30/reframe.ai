@@ -240,6 +240,13 @@ class TestRefusals(unittest.TestCase):
 
 
 class TestStage1DualSummary(unittest.TestCase):
+    def test_a_very_long_transcript_is_cut_not_refused(self) -> None:
+        from schemas import Stage1TriageOutput
+
+        triage = Stage1TriageOutput(should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1.0,
+                                    handle="a", display_name="A", caption="c" * 9000, speech="s" * 90000)
+        self.assertEqual((len(triage.caption), len(triage.speech)), (5000, 20000))
+
     def test_optional_transcript_summary_omitted_when_none_and_capped(self) -> None:
         from pydantic import ValidationError
         from schemas import Stage1TriageOutput

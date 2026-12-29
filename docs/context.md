@@ -21,7 +21,7 @@ Rating a tie takes one more small model call for each tie found. Still to do: se
 
 **Sponsored posts are judged on what they say (Dec 29, PRA-95, PRA-100).** Only Instagram's own ads are skipped before the claim check. The claim check then skips a Reel that is openly just an ad, for a sponsor or the speaker's own product, including health claims about that product. It still checks a claim about anything else. See D85 and D88 in [`design-log.md`](design-log.md). Not tested on a real sponsored Reel, and Android does not have it yet (PRA-84).
 
-**Tried, and the app is unchanged:** giving the researcher the raw transcript instead of a summary (PRA-89, D77). Promising, but not proven better.
+**Stage 2 gets the whole transcript, not a summary (Dec 29, PRA-102).** On the Mac that is every word of the Reel, however long, because the app now gets the whole audio at once. Android sends the captions so far, since the phone shows each one only when it is spoken. See D90 in [`design-log.md`](design-log.md). Still to do: run it on the owner's Mac, and rebuild and check it on Android.
 
 **The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks three plain questions (D71, D88) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
 

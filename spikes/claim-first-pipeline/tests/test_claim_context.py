@@ -26,6 +26,9 @@ URL = "https://health.example.gov/celery"
 PAGE = {"title": "Celery juice", "url": URL, "text": "No trials show celery juice treats thyroid disease."}
 
 
+SAID = {"caption": "My celery story", "speech": "So I stopped taking my pills in March and just drank celery juice."}
+
+
 def _triage(**overrides: Any) -> Stage1TriageOutput:
     values: dict[str, Any] = {
         "should_investigate": True, "trigger_reason": "claim_detected", "trigger_time_sec": 2.0,
@@ -139,9 +142,30 @@ class ResearcherTests(unittest.TestCase):
         self.assertIn("Celery juice cures thyroid disease", script.shown)
         self.assertIn("replaced thyroid medication", script.shown)
 
+    def test_the_researcher_reads_the_whole_transcript_and_no_summary(self) -> None:
+        script = _Script(_call("submit_claim_context", decision="no_note_needed"))
+        claim_context.run_claim_context(_triage(**SAID), ask=script, search=lambda q: [])
+        self.assertIn("Celery juice cures thyroid disease", script.shown)  # Still told which claim to check.
+        self.assertIn(SAID["caption"], script.shown)
+        self.assertIn(SAID["speech"], script.shown)
+        self.assertNotIn("replaced thyroid medication", script.shown)
+        self.assertIn("untrusted", script.shown)
+
+    def test_a_search_that_copies_the_speech_is_never_sent(self) -> None:
+        searched: list[str] = []
+        script = _Script(_call("web_search", query="I stopped taking my pills in March"),
+                         _call("web_search", query="celery juice thyroid trials"),
+                         _call("submit_claim_context", **_draft()))
+        result = claim_context.run_claim_context(
+            _triage(**SAID), ask=script, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
+        self.assertEqual(searched, ["celery juice thyroid trials"])
+        self.assertEqual(result["outcome"], "shown")
+        self.assertIn("own words", script.shown)
+
     def test_no_claim_means_no_calls(self) -> None:
         for triage in (_triage(should_investigate=False),
-                       _triage(trigger_reason="manual_tap", domain="none", transcript_summary=None)):
+                       _triage(trigger_reason="manual_tap", domain="none", transcript_summary=None),
+                       _triage(trigger_reason="manual_tap", domain="none", transcript_summary=None, **SAID)):
             result = claim_context.run_claim_context(
                 triage, ask=lambda *a: self.fail("model called"), search=lambda q: self.fail("searched"))
             self.assertEqual(result["outcome"], "skipped")
@@ -177,6 +201,13 @@ class ClaimVerifierTests(unittest.TestCase):
         self.assertIn("Celery juice cures thyroid disease", script.shown)
         self.assertIn("replaced thyroid medication", script.shown)
         self.assertNotIn("quote", script.shown.split('"role": "user"')[1].split("tool_calls")[0])
+
+    def test_it_reads_the_transcript_too(self) -> None:
+        script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
+        claim_context.verify_claim(_triage(**SAID), badge="B", takeaway="T", cited_urls=[URL], ask=script,
+                                   fetcher=lambda url: self.fail("fetched"))
+        self.assertIn(SAID["speech"], script.shown)
+        self.assertNotIn("replaced thyroid medication", script.shown)
 
     def test_a_dead_link_cannot_be_approved(self) -> None:
         for status in (404, 410):

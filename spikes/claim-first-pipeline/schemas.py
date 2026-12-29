@@ -1,9 +1,10 @@
 """Locked JSON contract schemas for Reframe's Claim-First Two-Stage Pipeline.
 
 Privacy boundary:
-    `Stage1TriageOutput` represents the exact payload allowed to leave the
-    Android device for Stage 2 server-side retrieval. It MUST NEVER include
-    raw Instagram Closed Caption transcripts or watch-history fields.
+    `Stage1TriageOutput` is what a lookup is given. The Mac app includes the caption
+    and speech: they go to the models only, and are never logged, stored, monitored or
+    put into a web search. Android keeps speech on the phone and sends its own summary.
+    Never add watch-history fields.
 """
 
 from __future__ import annotations
@@ -11,7 +12,10 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_serializer
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_serializer
+
+# Far above any Reel: Instagram allows 2,200 characters in a caption, and three minutes of talk is about 3,500.
+MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 5000, 20000
 
 MANUAL_TAP_EMPTY_TAKEAWAY = (
     "Nothing documented found in public records. This does not mean no ties exist."
@@ -68,10 +72,7 @@ ContextCategory = Literal[
 
 
 class Stage1TriageOutput(BaseModel):
-    """Minimal off-device payload emitted by Stage 1 on-device triage.
-
-    NEVER contains raw CC transcripts.
-    """
+    """Stage 1's answer about one Reel, with the Reel's words when the app may share them."""
 
     should_investigate: bool
     trigger_reason: TriggerReason
@@ -84,7 +85,19 @@ class Stage1TriageOutput(BaseModel):
     claim_query: str = ""
     mentioned_entities: list[str] = Field(default_factory=list)
     latency_ms: float = Field(default=0.0, ge=0.0)
-    transcript_summary: str | None = Field(default=None, max_length=600)
+    caption: str = Field(default="", repr=False)
+    speech: str = Field(default="", repr=False)  # Everything heard by the time of the lookup.
+    transcript_summary: str | None = Field(default=None, max_length=600)  # Android only. Ignored next to speech.
+
+    @field_validator("caption", "speech")
+    @classmethod
+    def _cut(cls, value: str, info: ValidationInfo) -> str:
+        return value[:MAX_CAPTION_CHARS if info.field_name == "caption" else MAX_SPEECH_CHARS].strip()
+
+    @property
+    def said(self) -> str:
+        """The Reel's own words, or "" if the app did not share them."""
+        return f"{self.caption}\n{self.speech}".strip()
 
     @field_validator("transcript_summary", mode="before")
     @classmethod
@@ -95,10 +108,12 @@ class Stage1TriageOutput(BaseModel):
         return value
 
     @model_serializer(mode="wrap")
-    def _omit_null_transcript_summary(self, handler):
+    def _omit_words_not_shared(self, handler):
         data = handler(self)
-        if isinstance(data, dict) and data.get("transcript_summary") is None:
-            data.pop("transcript_summary", None)
+        if isinstance(data, dict):
+            for key in ("caption", "speech", "transcript_summary"):
+                if not data.get(key):
+                    data.pop(key, None)
         return data
 
 

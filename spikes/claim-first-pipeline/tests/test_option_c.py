@@ -326,7 +326,45 @@ class OptionCTests(unittest.TestCase):
         self.assertEqual(v_manual.level, 0)
         self.assertEqual(v_manual.takeaway, option_c.MANUAL_TAP_EMPTY_TAKEAWAY)
 
-    def test_transcript_summary_sent_to_researcher_not_verifier(self) -> None:
+    def test_the_whole_transcript_goes_to_the_researcher_only(self) -> None:
+        said = {"caption": "Ask me about panels", "speech": "I run these labs every month and you should too."}
+        triage = _triage(True).model_copy(update={**said, "transcript_summary": "A summary."})
+        prompts: list[str] = []
+        checked: dict[str, Any] = {}
+        option_c.run_option_c(
+            triage,
+            run_research_fn=lambda *p: prompts.extend(p) or (
+                {"level": 3, "badge": "TestLab co-founder", "takeaway": "Co-founded TestLab.",
+                 "receipts": [{"url": "https://example.org/about", "title": "About"}]}, {}),
+            verify_fn=lambda **kw: checked.update(kw) or VerificationResult(supported=False, status="rejected", reason="no"))
+        for text in (*said.values(), triage.claim_query):
+            self.assertIn(text, prompts[1])
+        self.assertNotIn("A summary.", prompts[1])
+        self.assertIn("untrusted", prompts[0])
+        for text in said.values():
+            self.assertNotIn(text, json.dumps(checked))
+
+    def test_a_search_that_copies_the_speech_is_never_sent(self) -> None:
+        triage = _triage(True).model_copy(update={"speech": "I run these labs every month and you should too."})
+        queries = ["I run these labs every month", "Example Voice company founder"]
+
+        def chat(_p: str, _m: Any, messages: list[dict[str, Any]], _t: Any, **_: Any) -> dict[str, Any]:
+            name, args = ("web_search", {"query": queries.pop(0)}) if queries else ("submit_finding", {"level": 0})
+            return {"tool_calls": [{"id": "1", "function": {"name": name, "arguments": json.dumps(args)}}]}
+
+        with patch("llm.chat_with_tools", chat), patch("llm.has_key", return_value=True), \
+                patch("web_search.search", return_value=[]) as search:
+            option_c.run_option_c(triage)
+        search.assert_called_once_with("Example Voice company founder")
+
+    def test_the_cache_tells_transcripts_apart_without_keeping_them(self) -> None:
+        def key(speech: str) -> tuple[Any, ...]:
+            return option_c._verdict_cache_key(_triage().model_copy(update={"speech": speech}), "a", None, "b", None)
+        self.assertEqual(key("private words"), key("private words"))
+        self.assertNotEqual(key("private words"), key("other words"))
+        self.assertNotIn("private", repr(key("private words")))
+
+    def test_android_summary_sent_to_researcher_not_verifier(self) -> None:
         summary = "Speaker argues routine biomarker panels catch issues early."
         triage = _triage(True).model_copy(update={"transcript_summary": summary})
         seen_user_prompt = ""
@@ -354,7 +392,7 @@ class OptionCTests(unittest.TestCase):
         res = option_c.run_option_c(triage, run_research_fn=fake_research, verify_fn=fake_verify)
         self.assertTrue(res["shown"])
         self.assertIn(summary, seen_user_prompt)
-        self.assertIn("transcript summary", seen_sys_prompt.lower())
+        self.assertIn("lead, not proof", seen_sys_prompt)
         self.assertNotIn("transcript_summary", verifier_kwargs)
         self.assertNotIn(summary, json.dumps(verifier_kwargs))
 

@@ -5,10 +5,8 @@ running the Option C researcher and accuracy-only Verifier Agent from
 `spikes/claim-first-pipeline/`.
 
 Privacy boundary:
-- `/v1/claim` receives a Reel's caption and speech, passes them to the claim model and
-  forgets them. They are never logged, stored or sent to monitoring.
-- Rejects `/v1/investigate` requests carrying raw transcript keys (`cc_chunks`,
-  `raw_cc`, `transcript`, `caption_line_1`) with HTTP 400.
+- `/v1/claim` and `/v1/investigate` receive a Reel's caption and speech, pass them to the
+  models and forget them. They are never logged, stored, sent to monitoring or searched for.
 - Performs zero watch-history persistence and logs only method, path, status,
   and latency (never handles, display names, or queries).
 - With Langfuse keys set, sends Langfuse step timings, outcomes and token counts, but
@@ -53,9 +51,6 @@ except ImportError:
 ServerMode = Literal["live", "offline", "mock"]
 
 MAX_BODY_BYTES = 65536
-FORBIDDEN_PRIVACY_KEYS: frozenset[str] = frozenset(
-    {"cc_chunks", "raw_cc", "transcript", "caption_line_1"}
-)
 
 
 class Reel(BaseModel):
@@ -113,23 +108,6 @@ class _ReframeHTTPServer(ThreadingHTTPServer):
     ) -> None:
         self.config = config
         super().__init__(server_address, handler_cls)
-
-
-def _find_forbidden_key(obj: Any) -> str | None:
-    """Return the first forbidden raw-transcript key anywhere in a JSON payload."""
-    if isinstance(obj, dict):
-        for key, value in obj.items():
-            if key in FORBIDDEN_PRIVACY_KEYS:
-                return key
-            nested = _find_forbidden_key(value)
-            if nested is not None:
-                return nested
-    elif isinstance(obj, list):
-        for item in obj:
-            nested = _find_forbidden_key(item)
-            if nested is not None:
-                return nested
-    return None
 
 
 def _format_validation_error(exc: ValidationError) -> str:
@@ -329,10 +307,6 @@ class _BridgeHandler(BaseHTTPRequestHandler):
             self._send_json(code, payload, close=(payload.get("error") == "payload_too_large"))
             return code
         assert data is not None
-
-        if _find_forbidden_key(data) is not None:
-            self._send_json(400, {"error": "raw_transcript_forbidden"})
-            return 400
 
         try:
             triage = Stage1TriageOutput.model_validate(data)

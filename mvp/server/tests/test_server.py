@@ -96,11 +96,18 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
         _, body = self.request_json(port, "POST", "/v1/investigate", _make_triage())
         self.assertIsNone(body["claim_context"])
 
-    def test_raw_speech_is_still_refused(self) -> None:
-        _, port = self.start_server(mode="mock")
-        for key in ("transcript", "cc_chunks", "raw_cc", "caption_line_1"):
-            status, _ = self.request_json(port, "POST", "/v1/investigate", _make_triage(**{key: "x"}))
-            self.assertEqual(status, 400)
+    def test_a_lookup_gets_the_transcript_and_prints_none_of_it(self) -> None:
+        _, port = self.start_server(mode="live", log_requests=True)
+        said = {"caption": "secret caption", "speech": "secret speech"}
+        for effect in (server_app.llm.QuotaError("secret speech"), None):
+            with patch.object(server_app, "run_stage2_combined", side_effect=effect,
+                              return_value=server_app.make_empty_verdict(manual_tap=False, identity_resolved=False)) as lookup, \
+                    patch("builtins.print") as printed:
+                status, body = self.request_json(port, "POST", "/v1/investigate", _make_triage(**said))
+            self.assertEqual(status, 200)
+            triage = lookup.call_args.args[0]
+            self.assertEqual((triage.caption, triage.speech), ("secret caption", "secret speech"))
+            self.assertNotIn("secret", str(printed.call_args_list) + json.dumps(body))
 
 
 class TestClaimCheckOverHttp(_LiveServerMixin, unittest.TestCase):
@@ -540,21 +547,8 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
             self.assertEqual(data["takeaway"], MANUAL_TAP_EMPTY_TAKEAWAY)
             self.assertEqual(data["validation_errors"], ["stage2_error:RuntimeError"])
 
-    def test_privacy_guard_rejects_forbidden_keys(self) -> None:
+    def test_android_may_still_send_a_summary(self) -> None:
         _, port = self.start_server(mode="mock")
-        for key in ("cc_chunks", "raw_cc", "transcript", "caption_line_1"):
-            with self.subTest(key=key):
-                payload = _make_triage()
-                payload[key] = [{"t_sec": 0.5, "text": "raw"}] if key == "cc_chunks" else "raw text"
-                status, data = self.request_json(port, "POST", "/v1/investigate", payload)
-                self.assertEqual(status, 400)
-                self.assertEqual(data.get("error"), "raw_transcript_forbidden")
-
-        nested_payload = _make_triage(extra={"transcript": "hidden"})
-        status, data = self.request_json(port, "POST", "/v1/investigate", nested_payload)
-        self.assertEqual(status, 400)
-        self.assertEqual(data.get("error"), "raw_transcript_forbidden")
-
         with_summary = _make_triage(transcript_summary="Speaker promotes routine blood tests.")
         status, data = self.request_json(port, "POST", "/v1/investigate", with_summary)
         self.assertEqual(status, 200)

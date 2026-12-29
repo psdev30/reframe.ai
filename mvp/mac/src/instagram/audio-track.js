@@ -5,8 +5,6 @@
 // each fragment once, in order, and ignores the video.
 
 (() => {
-  const MAX_SECONDS = 20; // The engine never uses anything said later than this.
-
   const text4 = (bytes, at) => String.fromCharCode(...bytes.subarray(at, at + 4));
 
   function concat(parts) {
@@ -38,6 +36,8 @@
     return { found, rest: at };
   }
 
+  const same = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+
   function findBox(bytes, ...path) {
     let body = bytes;
     for (const type of path) {
@@ -66,6 +66,7 @@
       this.partial = new Uint8Array(0);
       this.openFragment = null;
       this.version = 0; // Goes up whenever there is new audio.
+      this.whole = false;
     }
 
     /** The player dropped what it was half-way through receiving. */
@@ -75,6 +76,7 @@
     }
 
     append(chunk) {
+      if (this.whole) return;
       const bytes = concat([this.partial, chunk]);
       const { found, rest } = boxes(bytes);
       this.partial = bytes.slice(rest);
@@ -88,7 +90,7 @@
         } else if (box.type === "mdat" && this.openFragment && this.header) {
           const { start, moof } = this.openFragment;
           this.openFragment = null;
-          if (start < MAX_SECONDS && !this.fragments.has(start)) {
+          if (!this.fragments.has(start)) {
             this.fragments.set(start, concat([moof, whole]));
             this.version++;
           }
@@ -97,8 +99,7 @@
     }
 
     setHeader(whole, body) {
-      const same = this.header && this.header.length === whole.length && this.header.every((byte, i) => byte === whole[i]);
-      if (same) return;
+      if (this.header && same(this.header, whole)) return;
       const mdhd = findBox(body, "trak", "mdia", "mdhd");
       const partial = this.partial;
       const version = this.version;
@@ -107,6 +108,20 @@
       this.version = version;
       this.header = whole;
       this.timescale = (mdhd && new DataView(mdhd.buffer, mdhd.byteOffset).getUint32(mdhd[0] === 1 ? 20 : 12)) || 1;
+    }
+
+    /** Uses the whole downloaded file, if what the player already had proves it is the same audio. */
+    complete(bytes) {
+      const file = new AudioTrack();
+      file.append(bytes);
+      const agrees = this.fragments.size > 0 && file.header && same(file.header, this.header)
+        && [...this.fragments].every(([start, fragment]) => file.fragments.has(start) && same(file.fragments.get(start), fragment));
+      if (!agrees) return false;
+      this.abort();
+      this.fragments = file.fragments;
+      this.whole = true;
+      this.version++;
+      return true;
     }
 
     /** A playable MP4 of everything so far, and the time it starts at. Null if there is nothing. */
@@ -119,14 +134,15 @@
 
   /**
    * The audio of every Reel the page has loaded, by its video's blob: address. Logged in, Instagram
-   * loads more than a dozen Reels at once, long before they are watched. 20 seconds of audio is about
-   * 0.3 MB, so 100 of them stay small.
+   * loads more than a dozen Reels at once, long before they are watched. The player
+   * holds about 30 seconds of each, some 0.4 MB. Only Reels that were watched have the whole file.
    */
   class AudioLibrary {
     constructor(limit = 100) {
       this.limit = limit;
       this.entries = new Map(); // Oldest first.
       this.onScreen = null; // Never dropped.
+      this.files = new Map(); // Address of a file the page asked for -> how the file starts.
     }
 
     entry(address) {
@@ -142,6 +158,19 @@
 
     append(address, bytes) {
       this.entry(address).track.append(bytes);
+    }
+
+    addFile(address, start) {
+      this.files.set(address, start);
+      if (this.files.size > 4 * this.limit) this.files.delete(this.files.keys().next().value);
+    }
+
+    /** Where the video's audio could be. Files can start alike, so check with AudioTrack.complete. */
+    filesFor(address) {
+      const header = this.get(address)?.header;
+      if (!header) return [];
+      const starts = (bytes) => boxes(bytes).found.some((box) => box.type === "moov" && same(bytes.subarray(box.start, box.end), header));
+      return [...this.files].filter(([, bytes]) => starts(bytes)).map(([file]) => file);
     }
 
     abort(address) {
@@ -172,5 +201,5 @@
     return `${kind}, buffers: [${types.join(" | ")}], audio pieces: ${track ? track.fragments.size : 0}, unreadable: ${unreadable}`;
   }
 
-  globalThis.ReframeAudio = { AudioLibrary, AudioTrack, MAX_SECONDS, describeSource };
+  globalThis.ReframeAudio = { AudioLibrary, AudioTrack, describeSource };
 })();

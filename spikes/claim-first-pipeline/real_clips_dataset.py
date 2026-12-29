@@ -8,19 +8,18 @@ enter Stage 2 evaluation.
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from research import has_verbatim_overlap
 from schemas import Stage1TriageOutput, TieCategory, normalize_handle
 
 DATASETS_DIR = Path(__file__).resolve().parent / "datasets"
 DEV_PATH = DATASETS_DIR / "real_clips_dev.json"
 HELDOUT_PATH = DATASETS_DIR / "real_clips_heldout.json"
 
-_TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
 class VerifiedSource(BaseModel):
@@ -82,28 +81,6 @@ class RealClipRecord(BaseModel):
     clip: ClipProvenance
     stage1_input: Stage1TriageOutput
     ground_truth: ClipGroundTruth
-
-
-def _tokenize(text: str) -> list[str]:
-    return _TOKEN_RE.findall((text or "").lower())
-
-
-def has_verbatim_overlap(summary: str, source_text: str, min_words: int = 5) -> bool:
-    """Return True if any `min_words`-gram from `summary` appears in `source_text`."""
-    if min_words <= 0:
-        raise ValueError("min_words must be positive")
-    sum_tokens = _tokenize(summary)
-    src_tokens = _tokenize(source_text)
-    if len(sum_tokens) < min_words or len(src_tokens) < min_words:
-        return False
-    src_ngrams = {
-        tuple(src_tokens[i : i + min_words])
-        for i in range(len(src_tokens) - min_words + 1)
-    }
-    for i in range(len(sum_tokens) - min_words + 1):
-        if tuple(sum_tokens[i : i + min_words]) in src_ngrams:
-            return True
-    return False
 
 
 def _path_for_split(split: Literal["dev", "heldout"]) -> Path:
