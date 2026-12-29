@@ -222,7 +222,8 @@ def _note(outcome: str = "shown") -> dict[str, Any]:
 
 
 class MergeTests(unittest.TestCase):
-    def merge(self, tie: Any, note: Any, soft: float = 0.3, hard: float = 0.6, **triage: Any) -> Stage2Verdict:
+    def merge(self, tie: Any, note: Any, soft: float = 0.3, hard: float = 0.6,
+              strength: str = "direct", **triage: Any) -> Stage2Verdict:
         def play(value: Any) -> Any:
             def run(*_: Any, **__: Any) -> Any:
                 result = value() if callable(value) else value
@@ -231,6 +232,7 @@ class MergeTests(unittest.TestCase):
                 return result
             return run
         with patch("option_c.run_option_c", play(tie)), patch("claim_context.run_claim_context", play(note)), \
+                patch.object(combined, "is_direct_tie", return_value=strength == "direct"), \
                 patch.object(combined, "SOFT_DEADLINE_SEC", soft), patch.object(combined, "HARD_DEADLINE_SEC", hard):
             return combined.run_stage2_combined(_triage(**triage))
 
@@ -242,6 +244,34 @@ class MergeTests(unittest.TestCase):
                 self.assertEqual((verdict.level, verdict.claim_context is not None), (level, has_note))
                 self.assertEqual(verdict.validation_errors, [])
                 self.assertTrue({"tie_ms", "claim_context_ms", "total_ms"} <= set(verdict.timing_ms))
+
+    def test_a_loose_tie_only_supports_a_claim_note(self) -> None:
+        self.assertEqual(self.merge(TIE, _note(), strength="background").level, 3)
+        for note in (_note("no_note_needed"), llm.QuotaError("x")):
+            verdict = self.merge(TIE, note, strength="background")
+            self.assertEqual((verdict.level, verdict.badge, verdict.receipts), (0, None, []))
+        # The failed claim check must still read as a failure, not as "nothing found".
+        self.assertIn("stage2_error:QuotaError", verdict.validation_errors)
+
+    def test_a_loose_tie_does_not_cut_the_claim_check_short(self) -> None:
+        verdict = self.merge(TIE, lambda: time.sleep(0.4) or _note(), soft=0.1, hard=3, strength="background")
+        self.assertIsNotNone(verdict.claim_context)
+        self.assertEqual(verdict.level, 3)
+
+    def test_a_loose_tie_still_answers_a_tap_without_a_claim(self) -> None:
+        verdict = self.merge(TIE, None, strength="background",
+                             trigger_reason="manual_tap", domain="none", transcript_summary=None)
+        self.assertEqual(verdict.level, 3)
+
+    def test_an_unclear_tie_rating_counts_as_loose(self) -> None:
+        cases = (({"strength": "direct"}, True), ({"strength": "background"}, False), ({}, False), ([], False))
+        for answer, direct in cases:
+            with self.subTest(answer), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", return_value=json.dumps(answer)) as ask:
+                self.assertIs(combined.is_direct_tie(_triage(), "Founder", "Founded Celery Co."), direct)
+                self.assertNotIn(_triage().handle, ask.call_args.args[2][1]["content"])
+        with patch("llm.has_key", return_value=True), patch("llm.chat_json", side_effect=llm.QuotaError("x")):
+            self.assertFalse(combined.is_direct_tie(_triage(), "Founder", "Founded Celery Co."))
 
     def test_a_failure_never_hides_the_other_finding(self) -> None:
         verdict = self.merge(TIE, llm.QuotaError("secret"))

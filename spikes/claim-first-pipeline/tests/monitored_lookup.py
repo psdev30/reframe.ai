@@ -35,6 +35,12 @@ PAGE = "https://example.org/SECRET-page?q=SECRET"
 
 def model_turn(request: httpx2.Request) -> httpx2.Response:
     body = json.loads(request.content)
+    if "tools" not in body:  # The question of how closely the tie fits the claim.
+        return httpx2.Response(200, json={
+            "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {
+                "role": "assistant", "content": json.dumps({"without_it": "SECRET", "strength": "direct"})}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}})
     tools = [t["function"]["name"] for t in body["tools"]]
     used_a_tool = any(m["role"] == "tool" for m in body["messages"])
     if "submit_claim_context" in tools and request.url.host != "api.groq.com":
