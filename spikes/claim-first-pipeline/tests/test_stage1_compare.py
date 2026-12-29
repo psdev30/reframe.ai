@@ -5,8 +5,15 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from langfuse import Langfuse
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.trace import TracerProvider
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import stage1_compare as compare  # noqa: E402
+
+OFFLINE = Langfuse(public_key="pk-lf-test", secret_key="sk-lf-test", tracing_enabled=False)
 
 
 def call(clip, said, *, model="m", seconds=1.0, cost=0.001):
@@ -26,29 +33,52 @@ class Stage1CompareTests(unittest.TestCase):
         self.assertEqual(row["changed"], 1)
 
     def test_stops_before_the_budget_is_spent_and_resumes_where_it_stopped(self):
-        clips = [{"id": str(n), "handle": "a", "caption": "c", "speech": "s"} for n in range(5)]
+        clips = [{"id": str(n), "n": n, "handle": "a", "caption": "c", "speech": "s"} for n in range(5)]
+        labels = {clip["id"]: True for clip in clips}
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "calls.jsonl"
             reply = {"said": True, "seconds": 1.0, "cost": 1.0}
             with mock.patch.object(compare, "ask", return_value=reply) as ask:
-                compare.run(clips, {"new": "p"}, ["m"], 1, out, budget=2.0, workers=1)
+                compare.run(clips, labels, {"new": "p"}, ["m"], 1, out, budget=2.0, workers=1, client=OFFLINE)
                 self.assertEqual(ask.call_count, 2)
-                compare.run(clips, {"new": "p"}, ["m"], 1, out, budget=99.0, workers=1)
+                compare.run(clips, labels, {"new": "p"}, ["m"], 1, out, budget=99.0, workers=1, client=OFFLINE)
                 self.assertEqual(ask.call_count, 5)
             self.assertEqual(len({json.loads(line)["clip"] for line in out.read_text().splitlines()}), 5)
 
 
     def test_asks_again_when_the_service_was_busy_and_never_scores_it(self):
-        clips = [{"id": "1", "handle": "a", "caption": "c", "speech": "s"}]
+        clips = [{"id": "1", "n": 1, "handle": "a", "caption": "c", "speech": "s"}]
         busy = {"said": None, "why": "HTTP 429", "seconds": 1.0, "cost": 0.0}
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "calls.jsonl"
             for reply in (busy, {**busy, "said": True, "why": "makes a claim"}):
                 with mock.patch.object(compare, "ask", return_value=reply) as ask:
-                    compare.run(clips, {"new": "p"}, ["m"], 1, out, budget=9.0, workers=1)
+                    compare.run(clips, {"1": True}, {"new": "p"}, ["m"], 1, out, budget=9.0, workers=1, client=OFFLINE)
                     self.assertEqual(ask.call_count, 1)
             row = compare.score([json.loads(line) for line in out.read_text().splitlines()], {"1": True})[0]
         self.assertEqual((row["calls"], row["right"], row["no_answer"]), (1, 1.0, 0))
+
+    def test_langfuse_gets_the_answer_cost_and_score_but_nothing_from_the_clip(self):
+        clip = {"id": "ig:SECRETID", "n": 162, "handle": "SECRETHANDLE", "caption": "SECRETCAPTION", "speech": "SECRETSPEECH"}
+        reply = {"said": True, "why": "makes a claim", "seconds": 0.6, "cost": 0.002, "provider": "Together",
+                 "tokens_in": 900, "tokens_out": 40, "claim": "SECRETCLAIM", "summary": "SECRETSUMMARY"}
+        sent, scores = InMemorySpanExporter(), []
+        provider = TracerProvider()
+        client = Langfuse(public_key="pk-lf-sent", secret_key="sk-lf-sent", tracer_provider=provider,
+                          span_exporter=InMemorySpanExporter())
+        provider.add_span_processor(SimpleSpanProcessor(sent))
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(client, "create_score", side_effect=lambda **score: scores.append(score)), \
+                mock.patch.object(client, "_get_project_id", return_value="p"):
+            for number, side_effect in enumerate(([reply], TypeError("SECRETSPEECH"))):
+                with mock.patch.object(compare, "ask", side_effect=side_effect):
+                    compare.run([clip], {clip["id"]: False}, {"new": "SECRETPROMPT"}, ["maker/m:off@together"], 1,
+                                Path(folder) / f"{number}.jsonl", budget=9.0, workers=1, client=client)
+        everything = " ".join(span.to_json() for span in sent.get_finished_spans()) + repr(scores)
+        self.assertNotIn("SECRET", everything)
+        for expected in ("maker/m", "Together", "makes a claim", "0.002", "162"):
+            self.assertIn(expected, everything)
+        self.assertIn("false alarm", [score["value"] for score in scores])
 
 
 if __name__ == "__main__":
