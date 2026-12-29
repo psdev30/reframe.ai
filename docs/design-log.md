@@ -1164,3 +1164,29 @@ The first check below used an earlier version of the sponsor line.
 **Limits.** One clip is worth 2 points, so the top few are too close to rank. The wording was tuned on some of these clips. Only DeepSeek and GLM were tried on one host, and only DeepSeek had its thinking turned off as an extra run. Speeds were measured through OpenRouter, not in the app.
 
 **Next.** The owner labels 40 of clips 162-242, and the three finalists run on those.
+
+### D87. An open ad is its own question, and the final round has five models (PRA-100, PRA-83, changes D85 and D86)
+
+**Decision (owner), from clip 33.** If a video openly plugs a sponsor or the speaker's own product, and everything it says ties back to that, skip it. That includes health claims about what the product is supposed to do. Only look further if it also makes a claim that is not about what it is plugging.
+
+**Before.** D85 told the model to check any claim about health, money or politics, even inside an ad. That one line kept Ramsey's EveryDollar and the Gametime clip (7, 22, 33, 51) being looked up.
+
+**How.** A third yes or no question, `only_an_ad`, next to `unserious`. Two rewordings of the old line did not work: the finalists still looked up most of these clips. Asked on its own, most models follow it. A plea to support a cause is not an ad, so clip 38 (ACLU) is still checked.
+
+**Cost.** Reframe says nothing about an openly advertised product, even if the ad says it cures something. The owner chose this.
+
+**More models.** 25 more model setups were run with the D85 wording, many with thinking turned off. The fast ones were then run again with the new question. 50 labelled clips, three runs each:
+
+| Model | D85 wording | New question | Claims missed | False alarms | Typical / slow | Per 1,000 |
+|---|---|---|---|---|---|---|
+| **Claude Haiku 5.5, no thinking** | 84% | 95% | 7% | 4% | 1.3s / 1.7s | $0.25 |
+| **DeepSeek V4.1 Flash, no thinking, one host** | 85% | 93% | 5% | 8% | 0.8s / 1.1s | $0.05 |
+| **Qwen4 35B, no thinking** | 85% | 90% | 5% | 11% | 0.8s / 1.3s | $0.06 |
+| **GPT-OSS Safeguard 20B (current)** | 85% | 90% | 2% | 16% | 1.3s / 1.9s | $0.47 |
+| **GPT-6 Luna, no thinking** (100 calls) | 80% | 90% | 3% | 15% | 1.2s / 1.6s | $0.15 |
+| GLM 5.3 Flash, one host | 84% | 87% | 12% | 14% | 0.9s / 1.7s | $0.05 |
+| Kimi K3.2 Flash | 87% | 87% | 10% | 16% | 1.7s / 2.2s | $0.24 |
+
+The other models scored 87% or less with the new question, or were too slow to rerun. Finalists are in bold. GLM drops out.
+
+**Limits.** The question was shaped on some of these same clips, so the scores flatter it. Only the final round, on clips 162-242, is a fair test. No model gets clip 50 right ("hopefully" it heals better).
