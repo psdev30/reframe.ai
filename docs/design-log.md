@@ -1356,3 +1356,13 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Every badge is now a capsule** (owner: "in general the badges being in that capsule shape would be very cool"): the same height, centered words and a soft shine. The dot and the ⓘ are gone, since the color and the words already say it.
 
 **Cost.** All badges are a little taller, 42 pixels instead of about 30, so they cover more of the video. The two-color one is also wider, with more to read at a glance. **Not seen on a real phone.**
+
+### D98. Deep gel colors for the badge, for now (PRA-111, changes the look in D97)
+
+**Decision (owner).** The first capsule used the old bright colors with a white shine across the top: "the graphic kind of stinks", "I like the gel idea. I just think the colors are horrible." After several rounds of mockups they picked P2 "for now", and still called it lame. **Expect the look to change again.**
+
+**What it is.** Ember orange, midnight blue and graphite gray, each going from lighter to deeper, with white text, a thin bright edge and one soft light from above. The orange still stands for the "amber" in D96, and the colors mean the same things.
+
+**Rejected:** flat colors, a dark badge with a small pill icon, milky pastels, a brighter orange and teal, and a truer amber with a clearer blue (P1).
+
+**Cost.** The orange is close to red, so it can feel like an alarm on a claim that is only overstated. Blue and gray are both dark, so they are harder to tell apart at a glance. White text on the orange has a contrast of about 5 to 1 behind the words, above the usual 4.5 minimum. **Not seen on a real phone.**

@@ -10,12 +10,13 @@
   --link: #38bdf8;
   --good: #34d399;
   --bad: #f87171;
-  --high: #f59e0b;
-  --high-text: #111827;
-  --medium: #0ea5e9;
-  --medium-text: #082f49;
-  --low: #94a3b8;
-  --low-text: #0f172a;
+  /* Badge colors, top to bottom. The middle one is the plain color. */
+  --high: #be4403;
+  --high-gel: linear-gradient(#d55d0d, #be4403 50%, #a03410);
+  --medium: #293986;
+  --medium-gel: linear-gradient(#374f9d, #293986 50%, #1f2867);
+  --low-gel: linear-gradient(#5f636d, #494d56 50%, #343840);
+  --badge-text: #ffffff;
   --l1: rgba(17, 24, 39, 0.8);
   --l1-text: #e2e8f0;
   --context: #c4b5fd;
