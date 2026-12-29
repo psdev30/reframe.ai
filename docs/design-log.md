@@ -1108,7 +1108,16 @@ The apps already led with the claim note when there were both. The gap was a loo
 - The sponsor has little to do with it (clip 42, Raising Cane's): ignore the sponsor and judge the rest.
 - It also makes a serious claim (clip 38, ACLU): check the claim as usual.
 
-This wording has not been run on the clips yet. The first check below used an earlier version of the line.
+**Result: merged.** `gpt-oss-safeguard-20b`, 50 labelled clips, three runs each:
+
+| | Matches owner | Claims missed | False alarms | Clips that changed between runs |
+|---|---|---|---|---|
+| Old wording | 81% | 10% | 24% | 8 |
+| New wording | 85% | 3% | 23% | 3 |
+
+Clip 35 is now right every time, and the Onion clips stay silent. Clips 42 and 51, two of the clips behind the change, are still wrongly looked up on this model. The sponsor line cannot take the credit for the gain.
+
+The first check below used an earlier version of the sponsor line.
 
 **Tried and dropped (owner):** a line saying a real point made with humor is serious. It made the model take Onion satire seriously. Its one gain was skipping clip 41 (a comedic take with a serious point about Flock), and the owner has since changed that label to "Yes": looking it up is right.
 
@@ -1123,3 +1132,35 @@ This wording has not been run on the clips yet. The first check below used an ea
 - Two extra wordings for clip 42 did not fix it. One also broke clip 35.
 
 **Cost.** More sponsored posts use a model call and maybe a lookup. The Android on-device prompt does not have the new wording yet (PRA-84).
+
+### D86. Round 1 of the Stage 1 comparison: three finalists (PRA-83)
+
+**What ran.** 11 models through OpenRouter on the owner's first 50 usable clips (20 "Yes", 30 "No"), one clip per request, three runs each. Total cost: $0.60. Script: `spikes/claim-first-pipeline/stage1_compare.py`.
+
+| Model | Matches owner | Claims missed | False alarms | Changed | Typical / slow | Per 1,000 |
+|---|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash | 87% | 3% | 18% | 5 | 4.0s / 10.2s | $0.33 |
+| **DeepSeek V4.1 Flash, no thinking, one host** | 85% | 5% | 22% | 1 | 0.6s / 0.8s | $0.05 |
+| GLM 5.3 Flash | 85% | 8% | 16% | 11 | 0.9s / 2.1s | $0.12 |
+| **GLM 5.3 Flash, one host** | 84% | 18% | 14% | 3 | 0.9s / 1.7s | $0.05 |
+| **GPT-OSS Safeguard 20B (current)** | 85% | 3% | 23% | 3 | 1.3s / 1.9s | $0.45 |
+| Claude Haiku 5.5 | 82% | 12% | 22% | 2 | 1.6s / 5.1s | $0.36 |
+| GPT-6 Luna | 81% | 10% | 24% | 3 | 2.4s / 3.3s | $0.21 |
+| GPT-OSS 20B | 81% | 2% | 31% | 4 | 2.4s / 4.7s | $0.06 |
+| Qwen 3.8 27B | 81% | 15% | 22% | 5 | 2.1s / 4.0s | $1.06 |
+| Gemma 4 31B | 79% | 0% | 32% | 3 | 0.9s / 1.7s | $0.14 |
+| Mistral Small | 76% | 20% | 27% | 0 | 1.7s / 3.1s | $0.16 |
+| GPT-OSS 120B | 73% | 7% | 34% | 6 | 1.1s / 2.1s | $0.17 |
+| Qwen 3.5 Flash | 72% | 12% | 39% | 2 | 2.5s / 3.0s | $0.10 |
+
+"Slow" means 1 call in 20 takes longer. Finalists are in bold.
+
+**What we learned**
+- **Stage 1 needs about 2 seconds at most, even on slow calls (owner).** It runs on almost every Reel. That rules out DeepSeek with thinking on, the top scorer.
+- **Use one hosting company per model.** OpenRouter spreads calls over many. That caused most of GLM's changed answers and most of the blank ones: Gemma returned `{}` on a "Yes" clip only on Bedrock.
+- **No model meets the 10% false alarm target.** Nearly every model looks up clips 7, 22 and 33 (Dave Ramsey) and 50. Without 7, 22 and 33, DeepSeek without thinking scores 90%. The rule may be unclear there, not the models.
+- The strongest claim survived in nearly every claim line on the four clips read by hand (18, 21, 27, 40).
+
+**Limits.** One clip is worth 2 points, so the top few are too close to rank. The wording was tuned on some of these clips. Only DeepSeek and GLM were tried on one host, and only DeepSeek had its thinking turned off as an extra run. Speeds were measured through OpenRouter, not in the app.
+
+**Next.** The owner labels 40 of clips 162-242, and the three finalists run on those.
