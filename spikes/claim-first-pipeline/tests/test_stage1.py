@@ -47,6 +47,10 @@ class Stage1Tests(unittest.TestCase):
         self.assertIn("Expressing an opinion is not the same as trying to convince", stage1.PROMPT)
         self.assertIn('even if it starts with "I think"', stage1.PROMPT)  # Not a free pass for facts.
 
+    def test_the_rule_judges_the_message_not_the_tone_or_the_sponsor(self):
+        self.assertIn("A real point made with humor or sarcasm is serious.", stage1.PROMPT)
+        self.assertIn("A sponsor, brand tag or discount code is not a reason to say yes or no by itself.", stage1.PROMPT)
+
     def test_a_skipped_clip_returns_nothing_about_it(self):
         result, _ = self.judge(answer(unserious="yes", claim_query="Megalodon is alive"))
         self.assertEqual(result, {"should_investigate": False, "why": "not serious"})

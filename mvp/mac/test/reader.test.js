@@ -28,9 +28,9 @@ const CASES = {
     path: "/reels/abc/", byline: byline("brand") + "<span>Sponsored</span>", caption: caption("Buy it now"),
     want: { handle: "brand", coHandles: [], caption: "Buy it now", isAd: true },
   },
-  "a paid partnership": {
+  "a paid partnership is not an ad": {
     path: "/reels/abc/", byline: byline("maker") + "<div>Paid partnership with <a href='/brand/'>brand</a></div>", caption: caption("My routine"),
-    want: { handle: "maker", isAd: true },
+    want: { handle: "maker", isAd: false }, // A sponsor is not the point of the video, so it is still checked.
   },
   "a caption that only mentions sponsors is not an ad label": {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Sponsored"),

@@ -19,10 +19,10 @@ def row(clip_id="a", caption="My morning", answer=None):
 class GradeClipsTests(unittest.TestCase):
     def test_stage_1_uses_the_apps_rules_and_never_passes_on_what_was_said(self):
         copied = {**row()["answer"], "claim_query": SPEECH}
-        claim, disclosed, leaked = grade_clips.replay_stage1(
+        claim, sponsored, leaked = grade_clips.replay_stage1(
             [row(), row(caption="Morning juice #ad"), row(answer=copied)])
         self.assertEqual((claim.should_investigate, claim.handle), (True, "maker"))
-        self.assertEqual((disclosed.should_investigate, disclosed.trigger_reason), (False, "in_post_disclosure"))
+        self.assertTrue(sponsored.should_investigate)  # A sponsor alone does not skip a clip.
         self.assertNotIn("every single morning and it", leaked.model_dump_json())
 
     def run_grade(self, verdicts, rows, **options):

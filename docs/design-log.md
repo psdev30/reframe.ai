@@ -1095,3 +1095,19 @@ The apps already led with the claim note when there were both. The gap was a loo
 **Before:** the claim note took the badge whenever there was one. **Now**, in both apps, the badge and the first section of the panel follow the same rule. A `+Claim` tag shows when a strong tie also has a claim note. A loose tie gets no tag and no "L3 Explicit" label, which would make it look strong.
 
 **Limits.** This leans on the strong-or-loose rating from D83, which got clip 40 wrong once in four. We state the tie as a fact and leave the why to the viewer. Mac badge checked in Chromium with example data. The Android screen code compiles but has not been seen on a phone.
+
+### D85. A sponsor or a funny tone no longer decides Stage 1 (PRA-95, changes D9)
+
+**Decision (owner), from notes on clips 35, 38, 41 and 42**
+
+1. **An opinion is not persuasion.** Saying what you think is not trying to convince anyone. A checkable fact still counts, even after "I think".
+2. **Funny is not the same as joking.** A real point made with humor is serious.
+3. **A sponsor is not the point of the video.** Posts with "#ad", a paid partnership label, "sponsored by" or a discount code used to be skipped. They now go to the model, which judges what the video says. Instagram's own "Ad" and "Sponsored" labels still skip.
+
+**Rejected (owner):** telling the tie search to ignore a sponsor the post already names. A disclosed sponsorship can still show as a tie.
+
+**Our test data was wrong.** Twelve clips up to 161 were marked as disclosed promotions because the caption tagged a brand. The app would not have skipped most of them. Clips 38 and 42 now count. Clips 1, 5, 7, 22 and 33 were labelled "No" for that reason, so they need a second look.
+
+**Result.** The check on all labelled clips is still running. Clip 42 is still wrongly looked up.
+
+**Cost.** More sponsored posts use a model call and maybe a lookup. The Android on-device prompt does not have the new wording yet (PRA-84).

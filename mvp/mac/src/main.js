@@ -127,7 +127,6 @@ function show(message) {
 /** Why the engine stayed silent, in plain words. */
 const REASONS = {
   ig_ad: "Already labelled as an ad",
-  in_post_disclosure: "Already discloses a sponsor",
   news_outlet: "Skipped: a trusted news outlet",
   silent_no_cc: "Nothing to read or hear yet",
   silent_banter: "No claim found",

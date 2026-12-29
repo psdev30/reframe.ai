@@ -25,7 +25,7 @@ DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 
 PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
 Rules:
-- unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
+- unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it. Judge whether they mean what they say, not whether the tone is funny. A real point made with humor or sarcasm is serious.
 - claim_query: at most 15 words, the strongest thing the speaker claims or wants the viewer to believe or do (abstract, no copied sentences). Only this and the summary get checked, so keep how far the claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger.
 - pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
   "claim": says something is true that a reasonable person might doubt or want to check.
@@ -34,6 +34,7 @@ Rules:
   "report": simply tells viewers that something happened, such as a launch, a vote, a match result or a survey, the way a news bulletin would, whoever posts it. Use "claim" or "convince" instead if the speaker draws their own conclusion from it, takes a side, blames someone, gives viewers information to act on, on any topic, or tells a story a reasonable person would doubt.
   "neither": chat, stories, entertainment, everyday life, or someone sharing an opinion.
   Expressing an opinion is not the same as trying to convince anyone of it. Ask what the speaker wants from the viewer. If they are only saying what they think, feel or prefer, it is "neither", however strongly they say it. A statement of fact that could be checked is still a "claim", even if it starts with "I think".
+  A sponsor, brand tag or discount code is not a reason to say yes or no by itself. Judge what the rest of the video is saying. If the video itself is pitching the product, that is "convince".
 - transcript_summary: up to 60 words summarizing the speaker's boldest claims first, then their reasoning, stance, and context, from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
 Answer with one JSON object with keys in this order: unserious, claim_query, pushing, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, claim_query and pushing."""

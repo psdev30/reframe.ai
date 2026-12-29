@@ -99,8 +99,7 @@ public final class ModelStage1Classifier implements Stage1Classifier {
     public Stage1TriageOutput classify(
             ReelSnapshot snapshot, List<CCChunk> ccChunks, boolean manualTap, double ccWindowSec) {
         long t0 = System.nanoTime();
-        Stage1TriageOutput stage0 =
-                Stage0Rules.check(snapshot, ccChunks, manualTap, ccWindowSec);
+        Stage1TriageOutput stage0 = Stage0Rules.check(snapshot, manualTap);
         if (stage0 != null) {
             return stage0;
         }

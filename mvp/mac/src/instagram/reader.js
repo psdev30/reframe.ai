@@ -9,7 +9,7 @@
     "reels", "reel", "p", "tv", "explore", "accounts", "direct", "stories", "about", "legal", "web",
   ]);
   const PERSON_PATH = /^\/([A-Za-z0-9._]{1,30})\/?(?:reels\/?)?$/;
-  const AD_LABEL = /^(?:ad|sponsored|paid partnership\b.*)$/i;
+  const AD_LABEL = /^(?:ad|sponsored)$/i; // Not "Paid partnership": a sponsor is not the point of the video.
 
   /** True if the element's centre is on top of `area`. */
   function isOver(element, area) {
