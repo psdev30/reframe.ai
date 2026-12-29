@@ -25,7 +25,7 @@ function makeElement(id) {
 
 function loadBadge() {
   const ids = ["mark", "loading", "pill", "scrim", "handle", "level", "takeaway", "receipts", "recheck", "note", "close", "dispute",
-    "body", "dot", "label", "plus", "context", "context-takeaway", "context-receipts", "tie", "tie-heading", "sources"];
+    "body", "label", "plus", "context", "context-takeaway", "context-receipts", "tie", "tie-heading", "sources"];
   const elements = Object.fromEntries(ids.map((id) => [id, makeElement(id)]));
   let onShow = null;
   const sent = [];
@@ -134,6 +134,17 @@ test("claim context alone says nothing about ties, and a tie alone looks as befo
   assert.equal(elements.context.hidden, true);
   assert.equal(elements["tie-heading"].hidden, true);
   assert.equal(elements.level.hidden, false);
+});
+
+test("a wrong claim with a strong tie is half amber, half blue", () => {
+  const { elements, show } = loadBadge();
+  const report = { level: 3, badge: "Sells lectin blocker", takeaway: "x", receipts: [], tie_leads: false, shows_both: true, severity: "high", claim_context: CONTEXT };
+  show({ mode: "verdict", handle: "creator", failed: false, report });
+  assert.equal(elements.pill.className, "pill severity-high both");
+  assert.equal(elements.label.textContent, "No thyroid trials");
+  assert.equal(elements.plus.hidden, false);
+  assert.equal(elements.plus.textContent, "Sells lectin blocker");
+  assert.match(elements.pill.attrs["aria-label"], /^Claim context: No thyroid trials\. .*Sells lectin blocker/);
 });
 
 test("a defensible claim gets a gray badge, and does not interrupt a strong tie", () => {

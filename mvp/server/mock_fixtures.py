@@ -195,6 +195,18 @@ MOCK_VERDICTS: dict[str, Stage2Verdict] = {
         claim_context=_DETOX_CONTEXT,
         timing_ms=dict(_ZERO_TIMING),
     ),
+    "demo_half_and_half": Stage2Verdict(
+        level=3,
+        badge="Detox brand founder",
+        takeaway="Founded a company that sells detox kits (fictional demo).",
+        receipts=[Receipt(title="Fictional company page", source_type="web", url="https://example.com/about",
+                          date="2026", detail="Synthetic demo fixture.")],
+        tie_category="ownership_equity",
+        identity_resolved=True,
+        tie_is_strong=True,
+        claim_context=_DETOX_CONTEXT,
+        timing_ms=dict(_ZERO_TIMING),
+    ),
     "small_bakery_mom": Stage2Verdict(
         level=0,
         badge=None,

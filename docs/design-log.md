@@ -1344,3 +1344,15 @@ The other models scored 87% or less with the new question, or were too slow to r
 **How gray is decided.** The claim check has a `defensible` answer, allowed only if the main point still stands with the correct facts in it. Its verifier has its own rule: some real evidence for the whole point, not one part, and not only from animals or a lab. It must not make the evidence sound more certain than it is. If the tie lookup fails, gray is not shown.
 
 **Not tested on a live model** (PRA-108), and not seen on a real phone. We do not know yet how often gray appears or how often it is wrong.
+
+### D97. A wrong claim with a strong tie gets a two-color badge (PRA-110, adds to D95 and D96)
+
+**Decision (owner).** "If there is a factual thing and tie can we do a hybrid badge that is half amber and half blue to signify both." Example, clip 198: peas are low in lectins, and the speaker's company sells a lectin blocker.
+
+**Why.** D95 put the tie in the description when the claim is wrong, at the cost that someone who only reads the badge would not know who gains. This removes most of that cost.
+
+**How.** Two equal halves, like a two-color medicine capsule (owner: "like actual medical pills"). The claim's words are on the amber left half and the tie's words on the blue right half, on up to two lines each. A first version with a small blue end reading `+Tie` was dropped before release, because it did not say what the tie was. Only a strong tie gets it: a loose one, such as a clinic founder on healthy eating, stays in the panel.
+
+**Every badge is now a capsule** (owner: "in general the badges being in that capsule shape would be very cool"): the same height, centered words and a soft shine. The dot and the ⓘ are gone, since the color and the words already say it.
+
+**Cost.** All badges are a little taller, 42 pixels instead of about 30, so they cover more of the video. The two-color one is also wider, with more to read at a glance. **Not seen on a real phone.**
