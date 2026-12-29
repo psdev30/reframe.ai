@@ -63,7 +63,11 @@ RESEARCHER_PROMPT = (
     "to 3 searches. Do not rely on memory for facts, figures or dates.\n"
     "Prefer government and public-health agencies, official statistics, peer-reviewed studies, filings and "
     "reputable reporting with named sources. Never cite forums, gossip, rumors or partisan opinion pieces.\n"
-    "For write_note give:\n"
+    "For write_note give, in this order:\n"
+    "- main_point: what the speaker wants viewers to believe or do, in a few words, without figures.\n"
+    "- corrected: what they said, with the correct fact from your sources in it.\n"
+    "- still_stands: \"yes\" if corrected still supports main_point and viewers would do the same thing. \"no\" if "
+    "main_point no longer follows, or following it could now hurt or cost them.\n"
     "- wrong_impression: what a viewer would wrongly believe after this video. If there is nothing, the decision "
     "is no_note_needed.\n"
     "- badge: 2 to 4 plain, neutral words that point at the specific issue. People see it before the takeaway, so "
@@ -110,6 +114,13 @@ SUBMIT_TOOL: dict[str, Any] = {
             "type": "object",
             "properties": {
                 "decision": {"type": "string", "enum": list(DECISIONS)},
+                "main_point": {"type": ["string", "null"], "description": "What the speaker wants viewers to believe or do."},
+                "corrected": {"type": ["string", "null"], "description": "What they said, with the correct fact in it."},
+                "still_stands": {
+                    "type": ["string", "null"],
+                    "enum": ["yes", "no", None],
+                    "description": "Does corrected still support main_point?",
+                },
                 "wrong_impression": {
                     "type": ["string", "null"],
                     "description": "What a viewer would wrongly believe without the note. Empty if nothing.",
@@ -163,6 +174,8 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
 
     def objection(draft: dict[str, Any]) -> str | None:
         nonlocal sent_back
+        if draft["decision"] == "write_note" and draft.get("still_stands") == "yes":
+            draft["decision"] = "no_note_needed"  # A wrong detail that does not matter.
         if draft["decision"] not in DECISIONS:
             return f"decision must be one of {', '.join(DECISIONS)}."
         if draft["decision"] != "no_note_needed" and not searches:
