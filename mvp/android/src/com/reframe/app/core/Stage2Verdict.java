@@ -105,6 +105,17 @@ public final class Stage2Verdict {
         return hasTie() && (gate2Relevant || !hasClaimContext());
     }
 
+    /** Sets the badge color: "high" if a clear fact corrects the claim, "medium" for a tie or strong language, "low" if the claim is defensible. */
+    public String severity() {
+        if (!hasAnyFinding()) {
+            return "none";
+        }
+        if (tieLeads() || "arguable".equals(claimContext.finding)) {
+            return "medium";
+        }
+        return claimContext.isDefensible() ? "low" : "high";
+    }
+
     public boolean hasAnyFinding() {
         return hasTie() || hasClaimContext();
     }

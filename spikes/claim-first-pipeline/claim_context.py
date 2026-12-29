@@ -1,8 +1,8 @@
 """Claim Context: check the claim itself, whoever made it.
 
-A researcher searches the web and either drafts a short neutral note or stays silent. A separate
-verifier then opens the cited pages and approves the note only if they prove it and it changes
-what a viewer would take away. Anything else stays silent.
+A researcher searches the web and either drafts a short neutral note or stays silent. The note corrects the
+claim, or says what solid evidence is behind it. A separate verifier then opens the cited pages and approves
+the note only if they prove it. Anything else stays silent.
 
 The materiality rule and the three-way decision are adapted from X's Community Notes writers.
 """
@@ -25,7 +25,7 @@ from schemas import ClaimContext, ContextCategory, Receipt, Stage1TriageOutput
 MAX_SEARCHES = 3
 MAX_TURNS = 8
 MAX_RECEIPTS = verifier.MAX_FETCHES
-DECISIONS = ("write_note", "no_note_needed", "not_enough_evidence")
+DECISIONS = ("write_note", "defensible", "no_note_needed", "not_enough_evidence")
 
 _WHO_RULE = (
     "Use the handle and name only to understand first-person claims (\"our study\") and to recognize obvious "
@@ -58,11 +58,18 @@ RESEARCHER_PROMPT = (
     "Then give exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
     "materially change what a viewer would take away from it. Accuracy is necessary, not sufficient.\n"
-    "- no_note_needed: your sources support the claim, or it is an opinion, a joke, satire or a prediction. "
+    "- defensible: the video makes a concrete, checkable factual claim, and sources you found show some real "
+    "evidence for it, and the broader idea behind it is sound, so it is very reasonably defensible. The exact claim "
+    "does not have to be proven or universally accepted, and the speaker may oversell it a little. For example, "
+    "\"several short walks beat one long one\": that is not settled, but there is evidence for it, and walking more is "
+    "good advice either way. Use this only if still_stands is \"yes\". The evidence must be from people, official data "
+    "or expert guidance, not only animals or a lab, and must not cover just one part of the claim when the whole does "
+    "not follow from it.\n"
+    "- no_note_needed: it is an opinion, a joke, satire or a prediction. "
     "A sweeping or exaggerated claim made seriously still counts: judge it by what an ordinary viewer would take "
     "from it, not by whether an expert would see it as exaggeration. "
-    "Never write a note that confirms the claim or adds detail to it. Also use no_note_needed for "
-    "errors that leave the main point standing. A personal experience on its "
+    "Never use write_note to confirm the claim, to add detail to it, or for errors that leave the main point "
+    "standing. A personal experience on its "
     "own needs no note, but a general factual claim made through one does (\"this cured me, so stop your "
     "medication\").\n"
     "- not_enough_evidence: the claim may be wrong, but your searches did not turn up solid evidence.\n"
@@ -72,16 +79,18 @@ RESEARCHER_PROMPT = (
     "to 3 searches. Do not rely on memory for facts, figures or dates.\n"
     "Prefer government and public-health agencies, official statistics, peer-reviewed studies, filings and "
     "reputable reporting with named sources. Never cite forums, gossip, rumors or partisan opinion pieces.\n"
-    "For write_note give:\n"
-    "- wrong_impression: what a viewer would wrongly believe after this video. If there is nothing, the decision "
-    "is no_note_needed.\n"
+    "For write_note and defensible give:\n"
+    "- wrong_impression (write_note only): what a viewer would wrongly believe after this video. If there is "
+    "nothing, do not use write_note.\n"
     "- badge: 2 to 4 plain, neutral words that point at the specific issue. People see it before the takeaway, so "
     "it must be true and make sense on its own, next to the video (\"No proof it cures\", \"Law changed in 2019\"). "
-    "Never a verdict such as False, Misinformation or Debunked, and never a generic label such as Fact check.\n"
+    "Never a verdict such as False, Misinformation or Debunked, and never a generic label such as Fact check. For "
+    "defensible, say what the evidence shows (\"Short walks help too\"), never True, Verified or praise.\n"
     "- takeaway: 1 or 2 short sentences in everyday words, at most 280 characters, saying what the sources show. "
     "Give one figure or date if it is the point, and no more. Leave out study names, sample sizes and statistics "
     "such as odds ratios. Every detail must be in the passages of the pages you cite, never from memory. No "
     "evidence that something works is not evidence that it does not, so say which one the source says. "
+    "For defensible, also say if the evidence is not conclusive. "
     "People on any side should be able to accept the wording. Say nothing about motives or about the creator.\n"
     "- context_category, and receipts: the 1 or 2 HTTPS pages from your searches that prove the takeaway."
 )
@@ -110,11 +119,23 @@ VERIFIER_PROMPT = (
     "Finish by calling submit_verification with supported (boolean), reason (one short sentence) and verified_urls."
 )
 
+_CORRECTS, _REST = VERIFIER_PROMPT.index("2. It corrects"), VERIFIER_PROMPT.index("3. Neutrality")
+DEFENSIBLE_VERIFIER_PROMPT = (
+    VERIFIER_PROMPT[:_CORRECTS]
+    + "2. It is defensible: this note tells viewers that the claim is very reasonably defensible, so a mistake here backs "
+    "something wrong. The pages must show some real evidence for the main point the speaker makes, not only for one "
+    "part of it, and the broader idea must be sound. The exact claim does not have to be proven or universally "
+    "accepted, and the speaker may oversell it a little. The note must not make the evidence sound more certain than "
+    "the pages do. Reject if the only evidence is from animals or a lab, if a page says better evidence points the "
+    "other way, if a clear fact breaks the main point, or if following the claim could hurt someone.\n"
+    + VERIFIER_PROMPT[_REST:].replace("verdict labels,", "verdict labels such as True or Verified, no praise,")
+)
+
 SUBMIT_TOOL: dict[str, Any] = {
     "type": "function",
     "function": {
         "name": "submit_claim_context",
-        "description": "Submit the final decision. Only write_note needs the fields after it.",
+        "description": "Submit the final decision. Only write_note and defensible need the fields after it.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -186,11 +207,14 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
         nonlocal sent_back
         if draft["decision"] == "write_note" and draft.get("still_stands") == "yes":
             draft["decision"] = "no_note_needed"  # A wrong detail that does not matter.
+        if draft["decision"] == "defensible" and (
+                draft.get("still_stands") != "yes" or draft.get("correction") == "arguable"):
+            draft["decision"] = "not_enough_evidence"  # Any doubt means no badge.
         if draft["decision"] not in DECISIONS:
             return f"decision must be one of {', '.join(DECISIONS)}."
         if draft["decision"] != "no_note_needed" and not searches:
             return "Call web_search before submit_claim_context."
-        if draft["decision"] != "write_note" or sent_back:
+        if draft["decision"] not in ("write_note", "defensible") or sent_back:
             return None
         badge = research.clean_badge(draft.get("badge")) or ""
         if not 1 <= len(badge.split()) <= 4:
@@ -244,7 +268,7 @@ def _cited_urls(draft: dict[str, Any], pages: dict[str, str]) -> list[str]:
 
 
 def verify_claim(
-    triage: Stage1TriageOutput, *, badge: str, takeaway: str, cited_urls: list[str], **options: Any
+    triage: Stage1TriageOutput, *, badge: str, takeaway: str, cited_urls: list[str], defensible: bool = False, **options: Any
 ) -> verifier.VerificationResult:
     """The ties verifier's loop and safe fetch, with rules that also weigh the note against the claim."""
     return verifier.verify_finding(
@@ -253,7 +277,7 @@ def verify_claim(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
-        system_prompt=VERIFIER_PROMPT,
+        system_prompt=DEFENSIBLE_VERIFIER_PROMPT if defensible else VERIFIER_PROMPT,
         extra_fields=_claim_fields(triage),
         **options,
     )
@@ -273,11 +297,11 @@ def run_claim_context(
     search: research.Search | None = None,
     verify_fn: Callable[..., verifier.VerificationResult] = verify_claim,
 ) -> dict[str, Any]:
-    """Check one claim. `claim_context` is set only when the outcome is "shown".
+    """Check one claim. `claim_context` is set only when the outcome is "shown" or "defensible".
 
     Raises if no provider could finish the research, so that a failure is never mistaken for silence.
     """
-    result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None, "arguable": False}
+    result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None}
     if not has_claim(triage):
         return result
 
@@ -310,11 +334,12 @@ def run_claim_context(
             error = exc
     else:
         raise error
-    result.update(draft=draft, arguable=draft.get("correction") == "arguable", model_provider=provider, research_ms=verifier._elapsed_ms(start))
+    result.update(draft=draft, model_provider=provider, research_ms=verifier._elapsed_ms(start))
 
-    if draft["decision"] != "write_note":
+    defensible = draft["decision"] == "defensible"
+    if draft["decision"] != "write_note" and not defensible:
         return {**result, "outcome": draft["decision"]}
-    if not str(draft.get("wrong_impression") or "").strip():
+    if not defensible and not str(draft.get("wrong_impression") or "").strip():
         return {**result, "outcome": "no_note_needed"}
     badge = research.clean_badge(draft.get("badge"))
     takeaway = str(draft.get("takeaway") or "").strip()
@@ -327,6 +352,7 @@ def run_claim_context(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
+        defensible=defensible,
         cached_pages=pages,
         provider=verifier_provider,
         model=verifier_model,
@@ -348,10 +374,11 @@ def run_claim_context(
         badge=badge,
         takeaway=takeaway,
         context_category=category if category in get_args(ContextCategory) else "none",
+        finding="defensible" if defensible else "arguable" if draft.get("correction") == "arguable" else "corrected",
         receipts=[
             Receipt(title=titles.get(url) or "Source", source_type="web", url=url,
                     date="", detail="")
             for url in verification.verified_urls
         ],
     )
-    return {**result, "outcome": "shown", "claim_context": note}
+    return {**result, "outcome": "defensible" if defensible else "shown", "claim_context": note}

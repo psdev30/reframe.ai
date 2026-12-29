@@ -1029,6 +1029,20 @@ public final class CoreTestRunner {
             assertTrue(strong.tieLeads(), "a strong tie is the badge");
             assertTrue(ContractJson.parseStage2Verdict("{\"level\":2,\"badge\":\"Founder\"}").tieLeads(), "a tie alone");
             assertFalse(only.tieLeads(), "no tie");
+            String arguable = claim.replace("\"badge\":\"No", "\"finding\":\"arguable\",\"badge\":\"No");
+            String defensible = arguable.replace("arguable", "defensible");
+            String strongTie = "{\"level\":3,\"badge\":\"Founder\",\"gate2_relevant\":true,";
+            String[][] severities = {
+                    {"{\"level\":0," + claim + "}", "high"}, {"{\"level\":0," + arguable + "}", "medium"},
+                    {"{\"level\":0," + defensible + "}", "low"},
+                    {strongTie + claim + "}", "medium"}, {strongTie + defensible + "}", "medium"},
+                    {"{\"level\":3,\"badge\":\"Founder\"," + defensible + "}", "low"},
+                    {"{\"level\":1,\"badge\":\"Founder\"}", "medium"}, {"{\"level\":0}", "none"}};
+            for (String[] c : severities) {
+                Stage2Verdict v = ContractJson.parseStage2Verdict(c[0]);
+                assertEquals(c[1], v.severity(), c[0]);
+                assertEquals(c[1], MiniJson.parseObject(ContractJson.serializeDisputeReport("maker", v)).get("severity"), "report severity");
+            }
             for (Stage2Verdict v : new Stage2Verdict[]{both, strong}) {
                 assertEquals(Boolean.valueOf(v.tieLeads()), MiniJson.parseObject(
                         ContractJson.serializeDisputeReport("maker", v)).get("tie_leads"), "report says which leads");

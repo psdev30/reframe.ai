@@ -46,12 +46,15 @@ public final class ReframeTokens {
     public static final int COLOR_ERROR = 0xFFF87171;
     public static final int COLOR_WARNING = 0xFFFBBF24;
 
-    // Evidence strength palette.
-    public static final int COLOR_L3_BG = 0xFFF59E0B;
-    public static final int COLOR_L3_TEXT = 0xFF111827;
+    // Badge colors: how serious the finding is (D96).
+    public static final int COLOR_HIGH_BG = 0xFFF59E0B;
+    public static final int COLOR_HIGH_TEXT = 0xFF111827;
 
-    public static final int COLOR_L2_BG = 0xFF0EA5E9;
-    public static final int COLOR_L2_TEXT = 0xFF082F49;
+    public static final int COLOR_MEDIUM_BG = 0xFF0EA5E9;
+    public static final int COLOR_MEDIUM_TEXT = 0xFF082F49;
+
+    public static final int COLOR_LOW_BG = 0xFF94A3B8;
+    public static final int COLOR_LOW_TEXT = 0xFF0F172A;
 
     public static final int COLOR_L1_BG = 0xCC111827;
     public static final int COLOR_L1_STROKE = 0xFF94A3B8;

@@ -1319,16 +1319,19 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Why: the implied truth effect.** [Pennycook, Bear, Collins and Rand (2020)](https://dspace.mit.edu/handle/1721.1/130380) found that putting warnings on only some false headlines made people rate the unmarked false ones as more accurate, because no warning reads as "checked and fine". Study 1 had 5,271 people and Study 2 had 1,568. Marking some true headlines as verified removed the effect and slightly reversed it. Reframe has the same problem: it misses things, and its silence can be read as approval.
 
-**Proposed scale (not yet confirmed by the owner)**
+**Scale (settled by the owner)**
 
 | Color | Means |
 |---|---|
 | Amber | A clear fact corrects the claim |
 | Blue | They gain if you agree, or it is strong language nobody can settle |
-| Gray | We checked, and good sources broadly back it |
+| Gray | Very reasonably defensible: some real evidence, not conclusive, and the broader idea is sound |
 | No badge | Skipped, not enough evidence, or the check failed |
 
+**What gray means (owner).** The first wording, "good sources broadly back it", was wrong. The owner's: "there is real solid evidence backing it even if it's not universally recognized to be as great or accurate as the speaker says. It's very reasonably defensible." Then, with clip 196 as the example: "it's not conclusive that that's right but there's some evidence for it and the broader idea of it is definitely good." So the exact claim does not need proof, but if a clear fact breaks the main point it is still amber.
+
 **Cost and risk**
+- Every defensible claim now also goes through the verifier, so those lookups take longer and use more model calls. Gray also waits for the tie lookup, up to the 18-second limit, because a strong tie would take the badge.
 - More badges on screen, so people may start to ignore them all.
 - Backing a wrong claim is worse than missing one, above all for health. Gray needs sources that pass the verifier, and doubt still means no badge.
 - Gray must not look like approval of the person. The words say what the evidence shows, never "true" or "verified", and a strong tie still takes the badge.
@@ -1336,4 +1339,8 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 **Limits of the evidence.** The study was about news headlines read online, not short videos, and used plain "false" and "verified" style labels, not colors.
 
-**Not built yet.** `wording-rules.md` still says to stay silent when a claim is true, and changes when this is built.
+**Built.** The shared engine works out the severity once, so the two apps cannot disagree, and each app only picks the color. Every tie on the badge is now blue, where a strong one used to be amber. The L1 to L3 label in the panel lost its color, so amber always means the claim is wrong.
+
+**How gray is decided.** The claim check has a `defensible` answer, allowed only if the main point still stands with the correct facts in it. Its verifier has its own rule: some real evidence for the whole point, not one part, and not only from animals or a lab. It must not make the evidence sound more certain than it is. If the tie lookup fails, gray is not shown.
+
+**Not tested on a live model** (PRA-108), and not seen on a real phone. We do not know yet how often gray appears or how often it is wrong.

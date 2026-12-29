@@ -87,6 +87,30 @@ class ResearcherTests(unittest.TestCase):
         fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
         self.assertEqual(fields[:5], ["main_point", "corrected", "still_stands", "correction", "decision"])
 
+    def test_a_defensible_claim_gets_its_own_checked_note(self) -> None:
+        asked: dict[str, Any] = {}
+
+        def verify(*_: Any, **options: Any) -> VerificationResult:
+            asked.update(options)
+            return _approve()
+
+        good = _draft(decision="defensible", still_stands="yes", wrong_impression=None, badge="Short walks help too")
+        result = _run(_call("web_search", query="q"), _call("submit_claim_context", **good), verify_fn=verify)
+        self.assertEqual((result["outcome"], result["claim_context"].finding), ("defensible", "defensible"))
+        self.assertIs(asked["defensible"], True)
+        # Doubt means no badge: backing a wrong claim is worse than staying silent.
+        for change in ({"still_stands": "no"}, {"still_stands": None}, {"correction": "arguable"}):
+            with self.subTest(change):
+                result = _run(_call("web_search", query="q"), _call("submit_claim_context", **{**good, **change}),
+                              verify_fn=lambda *a, **kw: self.fail("verifier called"))
+                self.assertEqual((result["outcome"], result["claim_context"]), ("not_enough_evidence", None))
+        # A clear correction of a small detail is fine if the point still stands (clip 189).
+        slip = _run(_call("web_search", query="q"), _call("submit_claim_context", **{**good, "correction": "clear"}))
+        self.assertEqual(slip["outcome"], "defensible")
+        rejected = _run(_call("web_search", query="q"), _call("submit_claim_context", **good),
+                        verify_fn=lambda *a, **kw: VerificationResult(supported=False, status="rejected", reason="no", verified_urls=[]))
+        self.assertEqual((rejected["outcome"], rejected["claim_context"]), ("rejected", None))
+
     def test_serious_exaggeration_is_not_excused(self) -> None:
         prompt = claim_context.RESEARCHER_PROMPT
         self.assertNotIn("hyperbole", prompt)
@@ -214,6 +238,15 @@ class ClaimVerifierTests(unittest.TestCase):
         self.assertIn("replaced thyroid medication", script.shown)
         self.assertNotIn("quote", script.shown.split('"role": "user"')[1].split("tool_calls")[0])
 
+    def test_a_defensible_claim_is_checked_by_its_own_rules(self) -> None:
+        for defensible, wanted, unwanted in ((True, "It is defensible", "It corrects something"),
+                                             (False, "It corrects something", "It is defensible")):
+            script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
+            claim_context.verify_claim(_triage(), badge="B", takeaway="T", cited_urls=[URL], defensible=defensible,
+                                       ask=script, fetcher=lambda url: self.fail("fetched"))
+            self.assertIn(wanted, script.shown)
+            self.assertNotIn(unwanted, script.shown)
+
     def test_it_reads_the_transcript_too(self) -> None:
         script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
         claim_context.verify_claim(_triage(**SAID), badge="B", takeaway="T", cited_urls=[URL], ask=script,
@@ -260,8 +293,13 @@ TIE = {"outcome": "shown", "shown": True, "level": 3, "badge": "Celery Co founde
 NO_TIE = {"outcome": "silent", "shown": False}
 
 
-def _note(outcome: str = "shown") -> dict[str, Any]:
-    return {"outcome": outcome, "claim_context": NOTE if outcome == "shown" else None}
+def _note(outcome: str = "shown", finding: str = "corrected") -> dict[str, Any]:
+    note = NOTE.model_copy(update={"finding": finding}) if outcome in ("shown", "defensible") else None
+    return {"outcome": outcome, "claim_context": note}
+
+
+DEFENSIBLE = _note("defensible", "defensible")
+
 
 
 class MergeTests(unittest.TestCase):
@@ -314,17 +352,34 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((alone.level, alone.gate2_relevant), (3, True))
 
     def test_strong_language_with_no_clear_correction_leaves_a_strong_tie_on_the_badge(self) -> None:
-        note = {**_note(), "arguable": True}
+        note = _note(finding="arguable")
         verdict = self.merge(TIE, note)
-        self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context), (3, True, NOTE))
+        self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context), (3, True, note["claim_context"]))
         self.assertFalse(self.merge(TIE, note, strength="background").gate2_relevant)
 
+    def test_a_strong_tie_outranks_a_defensible_claim(self) -> None:
+        self.assertTrue(self.merge(TIE, DEFENSIBLE).gate2_relevant)
+        self.assertFalse(self.merge(TIE, DEFENSIBLE, strength="background").gate2_relevant)
+        alone = self.merge(NO_TIE, DEFENSIBLE)
+        self.assertEqual((alone.level, alone.claim_context.finding, alone.validation_errors), (0, "defensible", []))
+
+    def test_a_defensible_claim_waits_for_the_tie_lookup(self) -> None:
+        verdict = self.merge(lambda: time.sleep(0.4) or TIE, DEFENSIBLE, soft=0.1, hard=3)
+        self.assertEqual((verdict.level, verdict.gate2_relevant), (3, True))
+
+    def test_a_defensible_claim_is_not_shown_if_the_tie_lookup_broke(self) -> None:
+        # A strong tie would have taken the badge, and we would not know.
+        for tie in (RuntimeError("x"), {"outcome": "verify_error", "shown": False}):
+            verdict = self.merge(tie, DEFENSIBLE)
+            self.assertIsNone(verdict.claim_context)
+            self.assertTrue(any(e.startswith("stage2_error:") for e in verdict.validation_errors))
+
     def test_only_a_plain_arguable_moves_the_claim_off_the_badge(self) -> None:
-        for said, arguable in (("arguable", True), ("clear", False), (None, False)):
+        for said, finding in (("arguable", "arguable"), ("clear", "corrected"), (None, "corrected")):
             with self.subTest(said):
                 result = _run(_call("web_search", query="q"),
                               _call("submit_claim_context", **_draft(correction=said)))
-                self.assertIs(result["arguable"], arguable)
+                self.assertEqual(result["claim_context"].finding, finding)
 
     def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
         prompt = combined.STRENGTH_PROMPT

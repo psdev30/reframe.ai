@@ -34,12 +34,14 @@
    - If the claim is strong language that no single fact settles, or nothing is wrong with it, a strong tie is the badge. Strong means they gain, in any way, when viewers agree with the claim.
    - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 
+7. **Badge color shows how serious the finding is.** Amber: a clear fact corrects the claim. Blue: a tie, or strong language that no single fact settles. Gray: very reasonably defensible. There is some real evidence, though not conclusive, and the broader idea is sound. Never rely on color alone: the words must say it too.
+
 ## Claim Context
 
 A note about the claim itself, whoever made it. The prompts are in `claim_context.py`.
 
 1. **Say what the evidence shows, not a verdict.** `No proof it cures`, never `False`, `Misinformation` or `Debunked`. No generic labels such as `Fact check`.
-2. **Only when it corrects a wrong impression.** Say nothing if the claim is true, an opinion, a joke or a minor slip.
+2. **Only when it corrects a wrong impression.** Say nothing about an opinion, a joke or a minor slip. The exception is a gray badge, which says what evidence there is (`Short walks help too`) and that it is not conclusive, never `True`, `Verified` or praise.
 3. **Never overstate.** "Not proven" is different from "disproven".
 4. **About the claim, never the person.** Do not guess whether they meant to mislead.
 5. **Silence is not approval.** Never say a claim is true or checked because no note was found.

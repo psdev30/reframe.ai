@@ -85,11 +85,11 @@ const CONTEXT = { badge: "No thyroid trials", takeaway: "No trials show it.", re
 
 test("a strong tie is the badge, with the claim's sources underneath", () => {
   const { elements, show } = loadBadge();
-  const report = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], tie_leads: true, claim_context: CONTEXT };
+  const report = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], tie_leads: true, severity: "medium", claim_context: CONTEXT };
 
   show({ mode: "verdict", handle: "creator", failed: false, report });
   assert.equal(elements.label.textContent, "Celery Co founder");
-  assert.equal(elements.pill.className, "pill level-3");
+  assert.equal(elements.pill.className, "pill severity-medium");
   assert.equal(elements.plus.hidden, false);
   assert.equal(elements.plus.textContent, "+Claim");
   assert.match(elements.pill.attrs["aria-label"], /Celery Co founder.*No thyroid trials/);
@@ -106,11 +106,11 @@ test("a strong tie is the badge, with the claim's sources underneath", () => {
 
 test("a loose tie leaves the badge to the claim and only shows in the panel", () => {
   const { elements, show } = loadBadge();
-  const report = { level: 3, badge: "Clinic founder", takeaway: "Founded it.", receipts: [], tie_leads: false, claim_context: CONTEXT };
+  const report = { level: 3, badge: "Clinic founder", takeaway: "Founded it.", receipts: [], tie_leads: false, severity: "high", claim_context: CONTEXT };
 
   show({ mode: "verdict", handle: "creator", failed: false, report });
   assert.equal(elements.label.textContent, "No thyroid trials");
-  assert.match(elements.pill.className, /context/);
+  assert.equal(elements.pill.className, "pill severity-high");
   assert.equal(elements.plus.hidden, true);
   assert.doesNotMatch(elements.pill.attrs["aria-label"], /Clinic founder/);
   elements.pill.listeners.click[0]();
@@ -128,12 +128,24 @@ test("claim context alone says nothing about ties, and a tie alone looks as befo
   assert.equal(elements.tie.hidden, true);
   assert.equal(elements.level.hidden, true);
 
-  show({ mode: "verdict", handle: "creator", failed: false, report: { level: 2, badge: "Paid by Acme", takeaway: "Paid.", receipts: [] } });
-  assert.equal(elements.pill.className, "pill level-2");
+  show({ mode: "verdict", handle: "creator", failed: false, report: { level: 2, badge: "Paid by Acme", takeaway: "Paid.", receipts: [], severity: "medium" } });
+  assert.equal(elements.pill.className, "pill severity-medium");
   elements.pill.listeners.click[0]();
   assert.equal(elements.context.hidden, true);
   assert.equal(elements["tie-heading"].hidden, true);
   assert.equal(elements.level.hidden, false);
+});
+
+test("a defensible claim gets a gray badge, and does not interrupt a strong tie", () => {
+  const { elements, show } = loadBadge();
+  const claim_context = { ...CONTEXT, badge: "Short walks help too", finding: "defensible" };
+  show({ mode: "verdict", handle: "creator", failed: false, report: { level: 0, badge: null, takeaway: "", receipts: [], severity: "low", claim_context } });
+  assert.equal(elements.pill.className, "pill severity-low");
+  assert.match(elements.pill.attrs["aria-label"], /^Has some evidence: Short walks help too/); // Not by color alone.
+
+  show({ mode: "verdict", handle: "creator", failed: false, report: { level: 3, badge: "Founder", takeaway: "Founded it.", receipts: [], tie_leads: true, severity: "medium", claim_context } });
+  assert.equal(elements.label.textContent, "Founder");
+  assert.equal(elements.plus.hidden, true); // "+Claim" would suggest a problem with the claim.
 });
 
 test("badge.html marks loading pill as progressbar and main.js triggers it on automatic lookup", () => {

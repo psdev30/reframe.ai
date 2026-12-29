@@ -165,6 +165,17 @@ MOCK_VERDICTS: dict[str, Stage2Verdict] = {
         timing_ms=dict(_ZERO_TIMING),
     ),
     "demo_claim_only": Stage2Verdict(level=0, claim_context=_DETOX_CONTEXT, timing_ms=dict(_ZERO_TIMING)),
+    "demo_defensible": Stage2Verdict(
+        level=0,
+        claim_context=ClaimContext(
+            badge="Short walks help too",
+            takeaway="Studies link several short walks a day to similar benefits as one long one (fictional demo).",
+            finding="defensible",
+            receipts=[Receipt(title="Fictional review", source_type="web", url="https://example.com/walks",
+                              date="2026", detail="Synthetic demo fixture.")],
+        ),
+        timing_ms=dict(_ZERO_TIMING),
+    ),
     "demo_tie_and_claim": Stage2Verdict(
         level=3,
         badge="Detox brand founder",

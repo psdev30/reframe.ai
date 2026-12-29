@@ -11,9 +11,19 @@ public final class ClaimContext {
     public final String badge;
     public final String takeaway;
     public final String contextCategory;
+    /**
+     * "corrected": a clear fact corrects the claim. "arguable": strong language that no single fact settles.
+     * "defensible": some real evidence, not conclusive, and the broader idea is sound.
+     */
+    public final String finding;
     public final List<Receipt> receipts;
 
-    public ClaimContext(String badge, String takeaway, String contextCategory, List<Receipt> receipts) {
+    public boolean isDefensible() {
+        return "defensible".equals(finding);
+    }
+
+    public ClaimContext(String badge, String takeaway, String contextCategory, String finding, List<Receipt> receipts) {
+        this.finding = finding == null ? "corrected" : finding;
         this.badge = badge == null ? "" : badge.trim();
         this.takeaway = takeaway == null ? "" : takeaway.trim();
         this.contextCategory = contextCategory == null ? "none" : contextCategory;

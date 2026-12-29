@@ -112,9 +112,9 @@ public class MainActivity extends Activity {
 
         TextView openSettingsBtn = createButton(
                 "Open Accessibility Settings",
-                ReframeTokens.COLOR_L2_BG,
-                ReframeTokens.COLOR_L2_BG,
-                ReframeTokens.COLOR_L2_TEXT
+                ReframeTokens.COLOR_MEDIUM_BG,
+                ReframeTokens.COLOR_MEDIUM_BG,
+                ReframeTokens.COLOR_MEDIUM_TEXT
         );
         openSettingsBtn.setOnClickListener(v -> {
             Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
@@ -162,9 +162,9 @@ public class MainActivity extends Activity {
         modelCard.addView(modelStatusText);
         modelButton = createButton(
                 "",
-                ReframeTokens.COLOR_L2_BG,
-                ReframeTokens.COLOR_L2_BG,
-                ReframeTokens.COLOR_L2_TEXT
+                ReframeTokens.COLOR_MEDIUM_BG,
+                ReframeTokens.COLOR_MEDIUM_BG,
+                ReframeTokens.COLOR_MEDIUM_TEXT
         );
         modelButton.setOnClickListener(v -> onModelButton());
         modelCard.addView(modelButton, fullWidthMarginTop(12));
@@ -221,9 +221,9 @@ public class MainActivity extends Activity {
 
         TextView pingBtn = createButton(
                 "Save & Ping Server",
-                ReframeTokens.COLOR_L3_BG,
-                ReframeTokens.COLOR_L3_BG,
-                ReframeTokens.COLOR_L3_TEXT
+                ReframeTokens.COLOR_HIGH_BG,
+                ReframeTokens.COLOR_HIGH_BG,
+                ReframeTokens.COLOR_HIGH_TEXT
         );
         pingBtn.setOnClickListener(v -> saveAndPingServer());
         serverCard.addView(pingBtn, fullWidthMarginTop(10));
@@ -241,11 +241,11 @@ public class MainActivity extends Activity {
 
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
-        TextView btnL3 = createButton("Preview L3", ReframeTokens.COLOR_L3_BG, ReframeTokens.COLOR_L3_BG, ReframeTokens.COLOR_L3_TEXT);
+        TextView btnL3 = createButton("Preview L3", ReframeTokens.COLOR_MEDIUM_BG, ReframeTokens.COLOR_MEDIUM_BG, ReframeTokens.COLOR_MEDIUM_TEXT);
         btnL3.setOnClickListener(v -> broadcastPreset("l3"));
         row1.addView(btnL3, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
 
-        TextView btnL2 = createButton("Preview L2", ReframeTokens.COLOR_L2_BG, ReframeTokens.COLOR_L2_BG, ReframeTokens.COLOR_L2_TEXT);
+        TextView btnL2 = createButton("Preview L2", ReframeTokens.COLOR_MEDIUM_BG, ReframeTokens.COLOR_MEDIUM_BG, ReframeTokens.COLOR_MEDIUM_TEXT);
         btnL2.setOnClickListener(v -> broadcastPreset("l2"));
         LinearLayout.LayoutParams r1bLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
         r1bLp.setMarginStart(ReframeTokens.dp(this, 8));
@@ -254,7 +254,7 @@ public class MainActivity extends Activity {
 
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
-        TextView btnL1 = createButton("Preview L1", ReframeTokens.COLOR_L1_BG, ReframeTokens.COLOR_L1_STROKE, ReframeTokens.COLOR_L1_TEXT);
+        TextView btnL1 = createButton("Preview L1", ReframeTokens.COLOR_MEDIUM_BG, ReframeTokens.COLOR_MEDIUM_BG, ReframeTokens.COLOR_MEDIUM_TEXT);
         btnL1.setOnClickListener(v -> broadcastPreset("l1"));
         row2.addView(btnL1, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
 
@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
             previewHintText.setTextColor(ReframeTokens.COLOR_TEXT_MUTED);
         } else {
             serviceStatusText.setText("Not enabled");
-            serviceStatusText.setTextColor(ReframeTokens.COLOR_L3_TEXT);
+            serviceStatusText.setTextColor(ReframeTokens.COLOR_HIGH_TEXT);
             serviceStatusText.setBackground(createRoundedRect(
                     ReframeTokens.COLOR_WARNING,
                     ReframeTokens.dp(this, ReframeTokens.PILL_RADIUS_DP),
