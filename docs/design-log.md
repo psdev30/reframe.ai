@@ -1366,3 +1366,26 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Rejected:** flat colors, a dark badge with a small pill icon, milky pastels, a brighter orange and teal, and a truer amber with a clearer blue (P1).
 
 **Cost.** The orange is close to red, so it can feel like an alarm on a claim that is only overstated. Blue and gray are both dark, so they are harder to tell apart at a glance. White text on the orange has a contrast of about 5 to 1 behind the words, above the usual 4.5 minimum. **Not seen on a real phone.**
+
+### D99. Finding a tie is not enough: research the claim, and lead with what the evidence shows (PRA-112, changes D95 and D96)
+
+**Decision (owner), from clip 200,** where a Crooked Media host says lower courts have checked the president better than the Supreme Court has: "there's a tie, right? Sure, but you don't just report the tie [...] That's kind of lazy, right? If they're making a claim, investigate the claim itself."
+
+**If the claim seems reasonable on the available evidence:**
+1. The badge says what the evidence points to, in gray.
+2. The panel says it is not conclusive.
+3. The tie goes in the panel, as "a disclaimer, sort of".
+
+A question with no definitive answer still gets researched. "Nobody can settle it" is not a reason to stop at the tie or show nothing.
+
+**Before.** The drafted badge for this clip gave only the tie: Crooked Media was founded by former Obama staffers. Claude's first review said no badge, because the claim was debatable and the tie loose. The owner rejected that. In D96, a strong tie also took the badge from a claim that held up. **Now** the evidence keeps the badge there too.
+
+**Clip 200 as the example.** Badge: `Lower courts blocked more`. For it: district courts ruled against the administration [about 94% of the time](https://data4democracy.substack.com/p/the-supreme-court-is-at-war-with) from May to late June 2025, and the Supreme Court sided with it in [21 of 27 emergency rulings](https://news.bloomberglaw.com/before-the-bar/trump-reigns-supreme-in-high-court-emergency-docket-decisions) in the term's first year. Against: the Supreme Court [struck down the emergency tariffs](https://www.scotusblog.com/2026/02/supreme-court-strikes-down-tariffs/), and [critics dispute](https://www.aei.org/op-eds/nonsense-and-sense-about-supreme-court-interim-orders/) how the first set of numbers is read. These come from search summaries, not the full studies. The badge does not say whether anything was "overreach", which is a legal judgment.
+
+**Unchanged.** A claim that a clear fact corrects still leads in amber, with a strong tie on the blue half (D95, D97).
+
+**Cost.** Someone who only reads the badge will not see that the speaker gains, even when the tie is strong. On political claims, a gray badge can also look like Reframe taking a side, so the words must stick to what was measured.
+
+**Still open (owner).** When the evidence does not lean either way, as with "capitalism pushes the bottom half into poverty" (clip 186), D95 lets a strong tie be the badge. This decision does not clearly say whether that stays.
+
+**Not built.** In both apps a strong tie still takes the badge from a claim that holds up, and rules 6 and 7 in `wording-rules.md` still describe that.
