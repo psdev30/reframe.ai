@@ -43,6 +43,10 @@ class Stage1Tests(unittest.TestCase):
             result, _ = self.judge(answer(**changes))
             self.assertEqual((result["should_investigate"], result["why"]), (flagged, why), changes)
 
+    def test_the_rule_separates_opinions_from_convincing(self):
+        self.assertIn("Expressing an opinion is not the same as trying to convince", stage1.PROMPT)
+        self.assertIn('even if it starts with "I think"', stage1.PROMPT)  # Not a free pass for facts.
+
     def test_a_skipped_clip_returns_nothing_about_it(self):
         result, _ = self.judge(answer(unserious="yes", claim_query="Megalodon is alive"))
         self.assertEqual(result, {"should_investigate": False, "why": "not serious"})
