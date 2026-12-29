@@ -78,6 +78,7 @@ function tick() {
     lastArea = lastSource = "";
     ipcRenderer.send("reel", current && {
       id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: reel.caption, isAd: reel.isAd,
+      sponsorLabel: reel.sponsorLabel,
     });
     if (!current) return;
   }

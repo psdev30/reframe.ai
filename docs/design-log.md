@@ -1101,7 +1101,7 @@ The apps already led with the claim note when there were both. The gap was a loo
 **Decision (owner), from notes on clips 35, 38, 41 and 42**
 
 1. **An opinion is not persuasion.** Saying what you think is not trying to convince anyone. A checkable fact still counts, even after "I think".
-2. **A sponsor is not the point of the video.** Posts with "#ad", a paid partnership label, "sponsored by" or a discount code used to be skipped. They now go to the model, which judges what the video says. Instagram's own "Ad" and "Sponsored" labels still skip.
+2. **A sponsor is not the point of the video.** Posts with "#ad", a paid partnership label, "sponsored by" or a discount code used to be skipped. They now go to the model, which judges what the video says. Instagram's own "Ad" and "Sponsored" labels still skip. On the Mac, Instagram's "Paid partnership" label is passed to the claim check above the caption, since it is often the only sign of a sponsor. It never goes into a lookup. Android does not read that label yet (PRA-84). The page layout for it is assumed from a stand-in page, not yet seen on a real sponsored Reel.
 
 **Tried and dropped (owner):** a line saying a real point made with humor is serious. It made the model take Onion satire seriously. Its one gain was skipping clip 41 (a comedic take with a serious point about Flock), and the owner has since changed that label to "Yes": looking it up is right.
 

@@ -119,7 +119,8 @@ public final class ModelStage1Classifier implements Stage1Classifier {
         Map<String, Object> answer = parse(model.judge(
                 Stage0Rules.normalizeHandle(snapshot.handle),
                 snapshot.displayName,
-                truncate(caption, MAX_CAPTION_CHARS),
+                truncate(snapshot.sponsorLabel.isEmpty()
+                        ? caption : snapshot.sponsorLabel + "\n" + caption, MAX_CAPTION_CHARS),
                 truncate(speech, MAX_SPEECH_CHARS)));
         Object decision = answer.get("should_investigate");
         if (!Boolean.TRUE.equals(decision)) {

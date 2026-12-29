@@ -14,6 +14,8 @@ public final class ReelSnapshot {
     public final String displayName;
     public final boolean isAd;
     public final String captionLine1;
+    /** Instagram's own "Paid partnership" label, or "". For the claim check only. */
+    public final String sponsorLabel;
 
     public ReelSnapshot(
             String handle,
@@ -21,6 +23,16 @@ public final class ReelSnapshot {
             String displayName,
             boolean isAd,
             String captionLine1) {
+        this(handle, coHandles, displayName, isAd, captionLine1, "");
+    }
+
+    public ReelSnapshot(
+            String handle,
+            List<String> coHandles,
+            String displayName,
+            boolean isAd,
+            String captionLine1,
+            String sponsorLabel) {
         this.handle = handle == null ? "" : handle.trim();
         if (coHandles == null || coHandles.isEmpty()) {
             this.coHandles = Collections.emptyList();
@@ -41,6 +53,7 @@ public final class ReelSnapshot {
         this.displayName = displayName == null ? "" : displayName;
         this.isAd = isAd;
         this.captionLine1 = captionLine1 == null ? "" : captionLine1;
+        this.sponsorLabel = sponsorLabel == null ? "" : sponsorLabel.trim();
         this.reelKey = this.handle + "|" + this.captionLine1 + "|" + (isAd ? "1" : "0");
     }
 }

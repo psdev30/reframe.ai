@@ -1,4 +1,4 @@
-// Reads the Reel on screen: who posted it, the first caption line, and any ad label.
+// Reads the Reel on screen: who posted it, the first caption line, and any ad or sponsor label.
 //
 // Instagram's class names are generated and change often, so nothing here uses them. It relies on
 // layout instead: a Reel's name and caption are drawn on top of its video.
@@ -9,7 +9,9 @@
     "reels", "reel", "p", "tv", "explore", "accounts", "direct", "stories", "about", "legal", "web",
   ]);
   const PERSON_PATH = /^\/([A-Za-z0-9._]{1,30})\/?(?:reels\/?)?$/;
-  const AD_LABEL = /^(?:ad|sponsored)$/i; // Not "Paid partnership": a sponsor is not the point of the video.
+  const AD_LABEL = /^(?:ad|sponsored)$/i;
+  const SPONSOR_LABEL = /^paid partnership\b/i; // Not an ad by itself. The claim check decides.
+  const MAX_LABEL_CHARS = 80;
 
   /** True if the element's centre is on top of `area`. */
   function isOver(element, area) {
@@ -67,14 +69,15 @@
     return copy.textContent.trim();
   }
 
-  function hasAdLabel(root, area, caption) {
+  /** The element on top of the video, outside the caption, whose own text matches. */
+  function findLabel(pattern, root, area, caption) {
     const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
       const element = words.currentNode.parentElement;
       if (caption && caption.contains(element)) continue;
-      if (AD_LABEL.test(words.currentNode.data.trim()) && isOver(element, area)) return true;
+      if (pattern.test(words.currentNode.data.trim()) && isOver(element, area)) return element;
     }
-    return false;
+    return null;
   }
 
   /** The Reel in the middle of the window, or null when there is none or its creator is unreadable. */
@@ -87,7 +90,12 @@
     const [handle, ...coHandles] = handles(root, area);
     if (!handle) return null;
     const caption = captionElement(root, area);
-    return { video, handle, coHandles, caption: captionText(caption), isAd: hasAdLabel(root, area, caption) };
+    const sponsor = findLabel(SPONSOR_LABEL, root, area, caption);
+    return {
+      video, handle, coHandles, caption: captionText(caption),
+      isAd: Boolean(findLabel(AD_LABEL, root, area, caption)),
+      sponsorLabel: sponsor ? sponsor.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_LABEL_CHARS) : "",
+    };
   }
 
   /** Why readReel found nothing, in plain words. */
