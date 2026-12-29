@@ -1391,3 +1391,17 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 **Settled later the same day (owner):** it stays. When the evidence does not lean either way, a strong tie is still the badge. But say so plainly too: "the evidence doesn't lean either way, but this is the tie." The badge only fits a few words, so that line goes in the panel, above the tie. **Not built.**
 
 **Not built.** In both apps a strong tie still takes the badge from a claim that holds up, and rules 6 and 7 in `wording-rules.md` still describe that.
+
+### D100. Research each claim in the Reel, then bring up the ones that need context (adds to D99)
+
+**Decision (owner), from clip 201,** Bryan Johnson on rebuilding his gym after finding mold: "He says multiple claims throughout. You want to take each one, research each one, and then come up with whichever ones [...] that needs clarifying. Bring them up."
+
+**A company he owns is not enough for a tie.** Johnson founded Blueprint, but "there's no commercial interest in saying this, right?" No sign was found that it sells anything he recommends in the clip, so the tie carries no weight here.
+
+**Clip 201 as the example.** Most claims hold up: [EPA](https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home) says to keep humidity below 60%, ideally 30 to 50%. The one that needs context is the mold test that started it all. [CDC](https://www.cdc.gov/mold-health/about/index.html) does not recommend mold testing, and there is no set standard for an acceptable amount. Checking only the strongest claim would have missed that.
+
+**Today.** Stage 1 passes on one claim per Reel, "the strongest thing the speaker claims", and that is the only one the claim researcher is asked to judge.
+
+**Cost.** More searches and model calls per Reel, and probably a slower badge. The badge still fits only a few words, so something has to choose which claim leads.
+
+**Not built.** There is a Linear ticket for it.
