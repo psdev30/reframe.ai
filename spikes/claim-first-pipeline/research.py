@@ -78,19 +78,6 @@ FINDING_TOOL: dict[str, Any] = {
                 "takeaway": {"type": "string"},
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
                 "gate2_relevant": {"type": "boolean"},
-                "claim_promotes": {
-                    "type": "string",
-                    "description": "1 to 4 words: what the claim itself tells viewers to use, buy, support or avoid, such as food, sleep or a named supplement. Not what the creator sells.",
-                },
-                "organization_offers": {
-                    "type": "string",
-                    "description": "1 to 6 words: the main thing the organization sells, funds or campaigns on.",
-                },
-                "tie_strength": {
-                    "type": "string",
-                    "enum": ["direct", "background"],
-                    "description": "direct: following the claim means buying or backing organization_offers. background: a viewer could follow the claim without it, or the creator already says it in the video.",
-                },
                 "identity_resolved": {"type": "boolean"},
                 "receipts": {
                     "type": "array",
@@ -113,9 +100,6 @@ FINDING_TOOL: dict[str, Any] = {
                 "takeaway",
                 "tie_category",
                 "gate2_relevant",
-                "claim_promotes",
-                "organization_offers",
-                "tie_strength",
                 "identity_resolved",
                 "receipts",
             ],

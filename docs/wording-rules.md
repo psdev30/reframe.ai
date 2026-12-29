@@ -29,6 +29,11 @@
    - On manual tap only: *"Nothing documented found in public records. This does not mean no ties exist."*
    - Never call a creator *"clean,"* *"unbiased,"* or *"no conflicts."*
 
+6. **The claim comes first.**
+   - If there is a note about the claim, it leads. The tie goes in the explanation.
+   - A tie shows on its own only if it is direct: the claim is about the very thing they own, sell, are paid by or campaign for.
+   - Sharing a field is not enough. A clinic founder saying food is healthy is a loose tie.
+
 ## Claim Context
 
 A note about the claim itself, whoever made it. The prompts are in `claim_context.py`.

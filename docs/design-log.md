@@ -1057,3 +1057,23 @@ The ten older claims that should stay silent (jokes, opinions, predictions, smal
 **What really silenced clip 40** was Stage 1. It shortened the claim to "Food acts as medicine that reprograms your biology", which drops the misleading part, and Stage 2 only sees that summary. The Stage 1 model comparison (PRA-83) should also check that the summary keeps the strongest claim.
 
 **Limits.** One run per claim. The app's model had used up its free day, so this ran on Gemini 3.1 Flash-Lite, one version older. The summaries for clip 40 with the full claim were written by hand. The six new claims are in `claim_context_cases.json`.
+
+### D83. The claim comes first, and a loose tie never shows alone (PRA-93)
+
+**Decision (owner):** what the Reel says is priority one. A tie stands on its own only when it is strong: they own, sit on the board of, or speak for the business behind the thing they are praising. A doctor with a clinic saying food is healthy is a stretch, so that tie is at most part of the explanation.
+
+**Why clip 40 went wrong**
+
+| Cause | Fix |
+|---|---|
+| The labelling page's drafts only ever looked for ties, so it had to show one | None yet. The live app also checks the claim |
+| Stage 1 toned the claim down to "food acts as medicine", and Stage 2 only sees that | The prompt asks for the strongest claim, at most 15 words, and how far it goes |
+| Any tie in the same field counted as relevant | A tie is now rated direct or background |
+
+The apps already led with the claim note when there were both. The gap was a loose tie showing when there was no claim note. The server now drops it, and keeps waiting for the claim check instead of answering early.
+
+**A separate question rates the tie.** The model that found a tie rated its own find too generously: it called 4 of 6 loose ties direct. Asked afresh, with only the claim and the tie, the same model got 11 of 12 made-up pairs right. The miss was Dave Ramsey on paying off debt, which is arguable. **Not solved yet:** on real lookups it still called both loose ties tried (Hyman on food and on sleep) direct, so this is not merged. **Cost:** one more small call for each tie found. If that call fails, the tie counts as loose.
+
+**Stage 1 check.** On the 30 labelled clips from 1-40 that reach the model, the new wording agreed with the owner on 29, the old on 27. Clip 40 now keeps "zero side effects", though not "better than any drug".
+
+**Limits.** All on Gemini 3.1 Flash-Lite, one version older than the app's model, once per clip. The rule was tuned on these clips, so a fair test still needs clips 162-242. The pairs were written by us. The Reel's own disclosure of a tie is only caught by Stage 0, not by this rating.
