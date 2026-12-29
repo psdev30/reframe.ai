@@ -12,10 +12,10 @@ Read this first. Where older historical sections below disagree with it, this is
 
 **What the badge says (Dec 29, PRA-93, PRA-94).** The claim is checked first. Then Reframe asks why they might be saying it.
 
-- **Strong tie** (they own, sell, are paid by or campaign for the very thing the claim promotes): the badge is the tie, even when nothing is wrong with the claim. Opening it also shows what is wrong with the claim, if anything.
-- **No strong tie:** the badge says what is misleading. A loose tie can only be part of that explanation. It never shows alone.
+- **Something is wrong with the claim**, such as overstating it: that is the badge. Any tie goes in the description.
+- **Nothing is wrong with the claim:** a tie is the badge if the creator gains, in any way, when viewers agree with it. A loose tie never shows alone.
 
-Rating a tie takes one more small model call for each tie found. Still to do: see it in the Mac app with live lookups, and measure the added wait. See D82 to D84 in [`design-log.md`](design-log.md).
+Rating a tie takes one more small model call for each tie found. Still to do: see it in the Mac app with live lookups, and measure the added wait. See D82 to D84 and D95 in [`design-log.md`](design-log.md).
 
 **Being decided now: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). Five finalists came out of the owner's 50 labelled clips (D88). The finals are planned for Dec 30, on 40 clips from 162 on that the owner has to label first. The runs are paid, through OpenRouter, with a $5 limit. The "stage 1 dataset" chat owns the runs, the wording and the finalist list.
 

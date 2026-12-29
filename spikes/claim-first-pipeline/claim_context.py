@@ -79,8 +79,6 @@ RESEARCHER_PROMPT = (
     "such as odds ratios. Every detail must be in the passages of the pages you cite, never from memory. No "
     "evidence that something works is not evidence that it does not, so say which one the source says. "
     "People on any side should be able to accept the wording. Say nothing about motives or about the creator.\n"
-    "- dangerous: \"yes\" only if someone who does what the video says could be physically harmed, such as a wrong "
-    "dose, unsafe care or stopping their medication. Overstating something is \"no\", even about health.\n"
     "- context_category, and receipts: the 1 or 2 HTTPS pages from your searches that prove the takeaway."
 )
 
@@ -130,8 +128,6 @@ SUBMIT_TOOL: dict[str, Any] = {
                 },
                 "badge": {"type": ["string", "null"], "description": "2 to 4 neutral words, true on their own."},
                 "takeaway": {"type": ["string", "null"], "description": "1 or 2 sentences, at most 280 characters."},
-                "dangerous": {"type": ["string", "null"], "enum": ["yes", "no", None],
-                              "description": "Could following the video physically harm someone?"},
                 "context_category": {"type": "string", "enum": list(get_args(ContextCategory))},
                 "receipts": {
                     "type": "array",
@@ -272,7 +268,7 @@ def run_claim_context(
 
     Raises if no provider could finish the research, so that a failure is never mistaken for silence.
     """
-    result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None, "dangerous": False}
+    result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None}
     if not has_claim(triage):
         return result
 
@@ -305,7 +301,7 @@ def run_claim_context(
             error = exc
     else:
         raise error
-    result.update(draft=draft, dangerous=draft.get("dangerous") == "yes", model_provider=provider, research_ms=verifier._elapsed_ms(start))
+    result.update(draft=draft, model_provider=provider, research_ms=verifier._elapsed_ms(start))
 
     if draft["decision"] != "write_note":
         return {**result, "outcome": draft["decision"]}

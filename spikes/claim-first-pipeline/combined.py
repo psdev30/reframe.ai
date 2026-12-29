@@ -2,15 +2,14 @@
 
 No third model blends them: it would add delay and could invent a motive that links the two.
 
-A tie is the badge when the creator gains if viewers agree with the claim, unless following the claim could
-physically hurt someone: then the claim goes first. Otherwise the badge says what is misleading, and a
-tie that is only in the same general field shows inside that note, never on its own.
+If something is wrong with the claim, such as overstating it, that is the badge and any tie goes in the
+description. With no claim note, a tie is the badge if the creator gains when viewers agree with the claim. A
+tie that is only in the same general field never shows on its own.
 """
 
 from __future__ import annotations
 
 import json
-import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from typing import Any
@@ -94,13 +93,9 @@ def run_stage2_combined(
             run_option_c_fn=run, **tie_options)
         return verdict, outcomes[-1] if outcomes else "silent", option_c._elapsed_ms(start)
 
-    dangerous = threading.Event()
-
     def check_claim() -> tuple[Any, str, float]:
         result = claim_context.run_claim_context(
             triage, allow_backup=allow_backup, wait_for_quota=wait_for_quota, **(claim_options or {}))
-        if result.get("dangerous") and result["claim_context"] is not None:
-            dangerous.set()
         return result["claim_context"], result["outcome"], option_c._elapsed_ms(start)
 
     pool = ThreadPoolExecutor(max_workers=2)
@@ -143,10 +138,10 @@ def run_stage2_combined(
     verdict: Stage2Verdict = values.get("tie") or Stage2Verdict(level=0)
     if verdict.level > 0:
         loose = "held_back" if values.get("claim_context") is None else "in_note"
-        monitoring.note(tie=loose if background else "badge")
+        monitoring.note(tie=loose if background or values.get("claim_context") is not None else "badge")
     if background and values.get("claim_context") is None:
         verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
-    elif background or (dangerous.is_set() and values.get("claim_context") is not None):
+    elif values.get("claim_context") is not None:
         verdict = verdict.model_copy(update={"gate2_relevant": False})  # The apps then lead with the claim.
     return verdict.model_copy(update={
         "claim_context": values.get("claim_context"),
