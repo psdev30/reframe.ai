@@ -1310,3 +1310,30 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Cost.** Someone who only reads the badge sees what is wrong, not who gains.
 
 **Tested once, before the last rewording:** it caught 8 of 8 ties that should lead (the old wording caught 2), but also led with a clinic for "eating well is good for you", which should stay loose. The order of the questions was changed to fix that. **Not retested**, at the owner's request.
+
+### D96. The badge color shows how serious the finding is, and a claim that holds up gets a gray one (PRA-109)
+
+**Decision (owner), from clip 196,** a doctor saying several short walks may beat one long one. If a claim is reasonably backed by evidence, show a badge anyway, in a color that says "there is nothing flagrant here in terms of needing your attention". It shows like any other badge, without a tap, and "the color indicates the 'severity' of the flag".
+
+**Before.** Color mostly showed the kind of finding: amber for a strong tie, blue for a weaker one, purple for a note on the claim. A claim that held up showed nothing, which looks the same as a claim that was never checked or a check that failed.
+
+**Why: the implied truth effect.** [Pennycook, Bear, Collins and Rand (2020)](https://dspace.mit.edu/handle/1721.1/130380) found that putting warnings on only some false headlines made people rate the unmarked false ones as more accurate, because no warning reads as "checked and fine". Study 1 had 5,271 people and Study 2 had 1,568. Marking some true headlines as verified removed the effect and slightly reversed it. Reframe has the same problem: it misses things, and its silence can be read as approval.
+
+**Proposed scale (not yet confirmed by the owner)**
+
+| Color | Means |
+|---|---|
+| Amber | A clear fact corrects the claim |
+| Blue | They gain if you agree, or it is strong language nobody can settle |
+| Gray | We checked, and good sources broadly back it |
+| No badge | Skipped, not enough evidence, or the check failed |
+
+**Cost and risk**
+- More badges on screen, so people may start to ignore them all.
+- Backing a wrong claim is worse than missing one, above all for health. Gray needs sources that pass the verifier, and doubt still means no badge.
+- Gray must not look like approval of the person. The words say what the evidence shows, never "true" or "verified", and a strong tie still takes the badge.
+- "No badge" still covers three different things. Gray makes that gap smaller but does not close it.
+
+**Limits of the evidence.** The study was about news headlines read online, not short videos, and used plain "false" and "verified" style labels, not colors.
+
+**Not built yet.** `wording-rules.md` still says to stay silent when a claim is true, and changes when this is built.
