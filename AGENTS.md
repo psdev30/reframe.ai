@@ -2,7 +2,7 @@
 
 For any coding agent (Antigravity, Claude Code, Codex and others) picking up this project.
 
-1. Read [`docs/context.md`](docs/context.md), starting with **Where work stopped**. It has the product idea, decisions, known problems and next steps.
+1. Read [`docs/context.md`](docs/context.md), starting with **Current state**. It has the product idea, decisions, known problems and next steps.
 2. Read [`docs/wording-rules.md`](docs/wording-rules.md) before touching anything a user reads.
 3. **What needs doing, and what is done, is in Linear:** the [reframe.ai project](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If a list in this repo disagrees, Linear wins. [`docs/roadmap.md`](docs/roadmap.md) has the background for some of the later tickets.
 
