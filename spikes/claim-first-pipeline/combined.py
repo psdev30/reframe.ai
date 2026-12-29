@@ -3,7 +3,7 @@
 No third model blends them: it would add delay and could invent a motive that links the two.
 
 If a clear fact corrects the claim, such as an overstated cure, that is the badge and any tie goes in the
-description. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
+description. A strong tie also turns one end of the badge blue. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
 the badge when the creator gains from viewers agreeing. That includes a defensible claim, which is only the badge
 when there is no strong tie. A tie only in the same field never shows on its own.
 """
@@ -148,6 +148,7 @@ def run_stage2_combined(
     if verdict.level > 0:
         loose = "held_back" if note is None else "in_note"
         monitoring.note(tie=loose if background or claim_leads else "badge")
+    verdict = verdict.model_copy(update={"tie_is_strong": verdict.level > 0 and not background})
     if background and note is None:
         verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
     elif claim_leads:

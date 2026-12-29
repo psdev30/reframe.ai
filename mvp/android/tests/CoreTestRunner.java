@@ -1038,6 +1038,15 @@ public final class CoreTestRunner {
                     {strongTie + claim + "}", "medium"}, {strongTie + defensible + "}", "medium"},
                     {"{\"level\":3,\"badge\":\"Founder\"," + defensible + "}", "low"},
                     {"{\"level\":1,\"badge\":\"Founder\"}", "medium"}, {"{\"level\":0}", "none"}};
+            String strongUnder = "{\"level\":3,\"badge\":\"Founder\",\"tie_is_strong\":true,";
+            String[][] halves = {{strongUnder + claim + "}", "true"}, {strongUnder + defensible + "}", "false"},
+                    {"{\"level\":3,\"badge\":\"Founder\"," + claim + "}", "false"}, {strongTie + arguable + "}", "false"},
+                    {"{\"level\":0,\"tie_is_strong\":true," + claim + "}", "false"}};
+            for (String[] c : halves) {
+                Stage2Verdict v = ContractJson.parseStage2Verdict(c[0]);
+                assertEquals(Boolean.valueOf(c[1]), Boolean.valueOf(v.showsBoth()), c[0]);
+                assertEquals(Boolean.valueOf(c[1]), MiniJson.parseObject(ContractJson.serializeDisputeReport("maker", v)).get("shows_both"), "report both");
+            }
             for (String[] c : severities) {
                 Stage2Verdict v = ContractJson.parseStage2Verdict(c[0]);
                 assertEquals(c[1], v.severity(), c[0]);

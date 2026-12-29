@@ -78,16 +78,15 @@ reframe.on("show", (message) => {
     const tie = level > 0 ? badge || LEVELS[level] : "";
     const about = tie && `${LEVELS[level]}: ${tie}`;
     const lead = tieLeads(message.report);
+    const both = message.report.shows_both; // A wrong claim and a strong tie: half amber, half blue.
     const defensible = context?.finding === "defensible";
     const claim = context && `${defensible ? "Has some evidence" : "Claim context"}: ${context.badge}`;
-    $("pill").className = `pill severity-${message.report.severity}`;
-    $("dot").className = lead ? "" : "icon";
-    $("dot").textContent = lead ? "" : "ⓘ";
+    $("pill").className = `pill severity-${message.report.severity}${both ? " both" : ""}`;
     $("label").textContent = lead ? tie : context.badge;
-    $("plus").hidden = !(lead && context) || defensible; // "+Claim" would suggest a problem with the claim.
-    $("plus").textContent = "+Claim";
-    $("plus").className = "context";
-    const label = lead ? [about, claim].filter(Boolean).join(". ") : claim;
+    $("plus").hidden = !both && (!(lead && context) || defensible); // "+Claim" would suggest a problem with the claim.
+    $("plus").textContent = both ? tie : "+Claim";
+    $("plus").className = both ? "tie" : "context";
+    const label = lead ? [about, claim].filter(Boolean).join(". ") : both ? `${claim}. ${about}` : claim;
     $("pill").setAttribute("aria-label", `${label} for @${message.handle}`);
     rest("pill");
   } else {

@@ -22,6 +22,8 @@ public final class Stage2Verdict {
     public final String tieCategory;
     public final boolean gate2Relevant;
     public final boolean identityResolved;
+    /** True if the creator gains when viewers agree, even when a wrong claim takes the badge. */
+    public final boolean tieIsStrong;
     public final List<String> validationErrors;
     /** Null when there is nothing to add about the claim. */
     public final ClaimContext claimContext;
@@ -35,7 +37,7 @@ public final class Stage2Verdict {
             boolean gate2Relevant,
             boolean identityResolved,
             List<String> validationErrors) {
-        this(level, badge, takeaway, receipts, tieCategory, gate2Relevant, identityResolved, validationErrors, null);
+        this(level, badge, takeaway, receipts, tieCategory, gate2Relevant, identityResolved, validationErrors, null, false);
     }
 
     public Stage2Verdict(
@@ -47,7 +49,9 @@ public final class Stage2Verdict {
             boolean gate2Relevant,
             boolean identityResolved,
             List<String> validationErrors,
-            ClaimContext claimContext) {
+            ClaimContext claimContext,
+            boolean tieIsStrong) {
+        this.tieIsStrong = tieIsStrong;
         this.claimContext = claimContext;
         this.level = level;
         this.badge = badge;
@@ -103,6 +107,11 @@ public final class Stage2Verdict {
      */
     public boolean tieLeads() {
         return hasTie() && (gate2Relevant || !hasClaimContext());
+    }
+
+    /** True if the badge is half amber, half blue: a clear fact corrects the claim, and there is a strong tie. */
+    public boolean showsBoth() {
+        return hasTie() && tieIsStrong && "high".equals(severity());
     }
 
     /** Sets the badge color: "high" if a clear fact corrects the claim, "medium" for a tie or strong language, "low" if the claim is defensible. */

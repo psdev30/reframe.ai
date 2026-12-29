@@ -13,17 +13,32 @@ body[data-mode="panel"] { width: auto; }
   border-radius: 99px; font-weight: 700; font-size: 12px; line-height: 16px; white-space: nowrap;
 }
 .pill span { overflow: hidden; text-overflow: ellipsis; }
-.pill i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 #loading { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.4); color: var(--l1-text); }
 
 .pill em { flex: none; padding: 0 6px; border-radius: 99px; font-size: 10px; font-style: normal; }
 .pill em.context { background: var(--context); color: var(--context-text); }
-.pill i.icon { width: auto; height: auto; background: none; }
 
 /* How serious the finding is, not which kind it is. */
 .severity-high { background: var(--high); color: var(--high-text); }
 .severity-low { background: var(--low); color: var(--low-text); }
 .severity-medium { background: var(--medium); color: var(--medium-text); }
+
+/* Every badge is shaped like a medicine capsule, with a soft shine on top. */
+#pill {
+  --shine: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.12));
+  justify-content: center; min-width: 150px; min-height: 42px; padding: 6px 18px; line-height: 15px; text-align: center;
+  background-image: var(--shine);
+}
+/* A wrong claim and a strong tie: two equal halves, claim then tie. */
+#pill.both {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: none; padding: 0;
+  background-image: var(--shine), linear-gradient(90deg, var(--high) 50%, var(--medium) 50%);
+}
+.both span, .both em {
+  max-width: 124px; padding: 6px 12px; font-size: 12px; white-space: normal; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.pill em.tie { font-size: 12px; color: var(--medium-text); }
 
 #scrim { height: 100vh; display: flex; align-items: flex-end; padding: 12px; background: rgba(0, 0, 0, 0.5); border-radius: 4px; }
 #card {

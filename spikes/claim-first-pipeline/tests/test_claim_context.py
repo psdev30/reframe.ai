@@ -351,6 +351,12 @@ class MergeTests(unittest.TestCase):
         alone = self.merge(TIE, _note("no_note_needed"))
         self.assertEqual((alone.level, alone.gate2_relevant), (3, True))
 
+    def test_it_says_if_the_tie_under_a_wrong_claim_is_strong(self) -> None:
+        # The badge is then half amber, half blue. A loose tie stays in the panel.
+        self.assertTrue(self.merge(TIE, _note()).tie_is_strong)
+        self.assertFalse(self.merge(TIE, _note(), strength="background").tie_is_strong)
+        self.assertFalse(self.merge(NO_TIE, _note()).tie_is_strong)
+
     def test_strong_language_with_no_clear_correction_leaves_a_strong_tie_on_the_badge(self) -> None:
         note = _note(finding="arguable")
         verdict = self.merge(TIE, note)

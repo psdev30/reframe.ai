@@ -7,7 +7,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -205,25 +207,24 @@ public final class OverlayController {
                 : ReframeTokens.levelChipLabel(verdict.level);
         // A strong tie is the badge. Otherwise the badge says what is misleading. The panel uses the same order.
         boolean claimLeads = verdict.hasClaimContext() && !verdict.tieLeads();
-        String badgeText = claimLeads ? "ⓘ " + verdict.claimContext.badge : tieText;
+        String badgeText = claimLeads ? verdict.claimContext.badge : tieText;
 
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.HORIZONTAL);
-        container.setGravity(Gravity.CENTER_VERTICAL);
+        container.setGravity(Gravity.CENTER);
         container.setClickable(true);
         container.setFocusable(false);
-        container.setPadding(
-                ReframeTokens.dp(context, 10),
-                ReframeTokens.dp(context, 7),
-                ReframeTokens.dp(context, 12),
-                ReframeTokens.dp(context, 7)
-        );
+        container.setMinimumWidth(ReframeTokens.dp(context, 150));
+        container.setMinimumHeight(ReframeTokens.dp(context, 42));
+        container.setPadding(ReframeTokens.dp(context, 18), ReframeTokens.dp(context, 6),
+                ReframeTokens.dp(context, 18), ReframeTokens.dp(context, 6));
         container.setElevation(ReframeTokens.dp(context, 4));
         String claimText = !verdict.hasClaimContext() ? ""
                 : (verdict.claimContext.isDefensible() ? "Has some evidence: " : "Claim context: ") + verdict.claimContext.badge;
-        String description = claimLeads ? claimText
-                : ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText
-                        + (claimText.isEmpty() ? "" : ". " + claimText);
+        String tieDescription = ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText;
+        String description = claimLeads
+                ? claimText + (verdict.showsBoth() ? ". " + tieDescription : "")
+                : tieDescription + (claimText.isEmpty() ? "" : ". " + claimText);
         container.setContentDescription(description + " for @" + cleanHandle);
 
         // The color is how serious the finding is, not which kind it is.
@@ -237,21 +238,21 @@ public final class OverlayController {
             bgColor = ReframeTokens.COLOR_LOW_BG;
             textColor = ReframeTokens.COLOR_LOW_TEXT;
         }
-        container.setBackground(createRoundedRect(
-                bgColor,
-                ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP), 0, 0));
-
-        if (!claimLeads) { // Claim context has ⓘ in its label instead.
-            View dot = new View(context);
-            GradientDrawable dotBg = new GradientDrawable();
-            dotBg.setShape(GradientDrawable.OVAL);
-            dotBg.setColor(textColor);
-            dot.setBackground(dotBg);
-            int dotSize = ReframeTokens.dp(context, 7);
-            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
-            dotLp.setMarginEnd(ReframeTokens.dp(context, 6));
-            container.addView(dot, dotLp);
+        // Every badge is shaped like a medicine capsule, with a soft shine on top, behind the words.
+        float r = ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP);
+        int halfWidth = ReframeTokens.dp(context, 118);
+        GradientDrawable rightHalf = createRoundedRect(ReframeTokens.COLOR_MEDIUM_BG, 0, 0, 0);
+        rightHalf.setCornerRadii(new float[]{0, 0, r, r, r, r, 0, 0});
+        GradientDrawable shine = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x59FFFFFF, 0x00FFFFFF, 0x1F000000});
+        shine.setCornerRadius(r);
+        GradientDrawable base = createRoundedRect(bgColor, Math.round(r), 0, 0);
+        LayerDrawable capsule = new LayerDrawable(verdict.showsBoth()
+                ? new Drawable[]{base, rightHalf, shine} : new Drawable[]{base, shine});
+        if (verdict.showsBoth()) {
+            capsule.setLayerInset(1, halfWidth, 0, 0, 0);
         }
+        container.setBackground(capsule);
 
         TextView label = new TextView(context);
         label.setText(badgeText);
@@ -274,6 +275,27 @@ public final class OverlayController {
             );
             plusLp.setMarginStart(ReframeTokens.dp(context, 6));
             container.addView(plus, plusLp);
+        }
+
+        if (verdict.showsBoth()) { // Two equal halves: claim, then tie.
+            TextView tie = new TextView(context);
+            tie.setText(tieText);
+            tie.setTextColor(ReframeTokens.COLOR_MEDIUM_TEXT);
+            container.removeAllViews();
+            container.setPadding(0, 0, 0, 0);
+            container.setBaselineAligned(false);
+            for (TextView half : new TextView[]{label, tie}) {
+                half.setTextSize(ReframeTokens.TEXT_BADGE_SP);
+                half.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                half.setGravity(Gravity.CENTER);
+                half.setSingleLine(false);
+                half.setMaxLines(2);
+                half.setEllipsize(TextUtils.TruncateAt.END);
+                half.setPadding(ReframeTokens.dp(context, 10), ReframeTokens.dp(context, 6),
+                        ReframeTokens.dp(context, 10), ReframeTokens.dp(context, 6));
+                container.addView(half, new LinearLayout.LayoutParams(
+                        halfWidth, ViewGroup.LayoutParams.MATCH_PARENT));
+            }
         }
 
         return container;

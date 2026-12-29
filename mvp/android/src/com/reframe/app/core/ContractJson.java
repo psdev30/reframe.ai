@@ -78,7 +78,8 @@ public final class ContractJson {
                 gate2Relevant,
                 identityResolved,
                 validationErrors,
-                parseClaimContext(obj.get("claim_context")));
+                parseClaimContext(obj.get("claim_context")),
+                asBoolean(obj.get("tie_is_strong"), false));
     }
 
     /** Null unless there is both a badge and a takeaway to show. */
@@ -133,6 +134,7 @@ public final class ContractJson {
         obj.put("receipts", reportReceipts(verdict.receipts));
         obj.put("tie_leads", Boolean.valueOf(verdict.tieLeads()));
         obj.put("severity", verdict.severity());
+        obj.put("shows_both", Boolean.valueOf(verdict.showsBoth()));
         if (verdict.hasClaimContext()) {
             Map<String, Object> context = new LinkedHashMap<String, Object>();
             context.put("badge", verdict.claimContext.badge);
