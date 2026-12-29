@@ -1263,3 +1263,13 @@ The other models scored 87% or less with the new question, or were too slow to r
 **Still limited:** Stage 1 reads only the first 1,500 characters of speech, about 100 seconds, so a claim after that is still missed (PRA-103).
 
 **Tested:** the shared engine with a pretend clock, and the Mac suite. **Not tested:** battery use, or a real phone.
+
+### D93. A claim has to matter, not only be checkable (PRA-83)
+
+**Decision (owner), from clip 180,** a recipe called "the absolute best Mac and cheese you'll ever make": "There are claims that actually affect you. [...] The claim has to actually be determined to have some kind of impact."
+
+**Before.** Stage 1 counted anything "a reasonable person might doubt or want to check". That can include harmless bragging.
+
+**Not built yet.** The wording changes once the owner has finished labelling, and is tried on clips 1-54 first. Clips 162-242 are the final test, so the wording must not be tuned on them. Clip 180 is one of them, so its own score will be slightly flattering.
+
+**Risk.** Read too narrowly, "impact" would drop clip 44, a Titanic conspiracy theory the owner wants looked up.
