@@ -47,14 +47,13 @@ public final class ReframeTokens {
     public static final int COLOR_WARNING = 0xFFFBBF24;
 
     // Badge colors: how serious the finding is (D96).
-    public static final int COLOR_HIGH_BG = 0xFFF59E0B;
-    public static final int COLOR_HIGH_TEXT = 0xFF111827;
-
-    public static final int COLOR_MEDIUM_BG = 0xFF0EA5E9;
-    public static final int COLOR_MEDIUM_TEXT = 0xFF082F49;
-
-    public static final int COLOR_LOW_BG = 0xFF94A3B8;
-    public static final int COLOR_LOW_TEXT = 0xFF0F172A;
+    public static final int COLOR_HIGH_BG = 0xFFBE4403;
+    public static final int COLOR_MEDIUM_BG = 0xFF293986;
+    public static final int COLOR_BADGE_TEXT = 0xFFFFFFFF;
+    // The same colors as a gel, top to bottom.
+    static final int[] GEL_HIGH = {0xFFD55D0D, COLOR_HIGH_BG, 0xFFA03410};
+    static final int[] GEL_MEDIUM = {0xFF374F9D, COLOR_MEDIUM_BG, 0xFF1F2867};
+    static final int[] GEL_LOW = {0xFF5F636D, 0xFF494D56, 0xFF343840};
 
     public static final int COLOR_L1_BG = 0xCC111827;
     public static final int COLOR_L1_STROKE = 0xFF94A3B8;

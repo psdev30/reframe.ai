@@ -215,7 +215,7 @@ public final class OverlayController {
         container.setClickable(true);
         container.setFocusable(false);
         container.setMinimumWidth(ReframeTokens.dp(context, 150));
-        container.setMinimumHeight(ReframeTokens.dp(context, 42));
+        container.setMinimumHeight(ReframeTokens.dp(context, 40));
         container.setPadding(ReframeTokens.dp(context, 18), ReframeTokens.dp(context, 6),
                 ReframeTokens.dp(context, 18), ReframeTokens.dp(context, 6));
         container.setElevation(ReframeTokens.dp(context, 4));
@@ -229,34 +229,35 @@ public final class OverlayController {
 
         // The color is how serious the finding is, not which kind it is.
         String severity = verdict.severity();
-        int bgColor = ReframeTokens.COLOR_MEDIUM_BG;
-        int textColor = ReframeTokens.COLOR_MEDIUM_TEXT;
-        if ("high".equals(severity)) {
-            bgColor = ReframeTokens.COLOR_HIGH_BG;
-            textColor = ReframeTokens.COLOR_HIGH_TEXT;
-        } else if ("low".equals(severity)) {
-            bgColor = ReframeTokens.COLOR_LOW_BG;
-            textColor = ReframeTokens.COLOR_LOW_TEXT;
-        }
-        // Every badge is shaped like a medicine capsule, with a soft shine on top, behind the words.
+        int[] gel = "high".equals(severity) ? ReframeTokens.GEL_HIGH
+                : "low".equals(severity) ? ReframeTokens.GEL_LOW : ReframeTokens.GEL_MEDIUM;
+        // Every badge is shaped like a gel capsule: a thin bright edge, and a soft light from above behind the words.
         float r = ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP);
         int halfWidth = ReframeTokens.dp(context, 118);
-        GradientDrawable rightHalf = createRoundedRect(ReframeTokens.COLOR_MEDIUM_BG, 0, 0, 0);
-        rightHalf.setCornerRadii(new float[]{0, 0, r, r, r, r, 0, 0});
-        GradientDrawable shine = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x59FFFFFF, 0x00FFFFFF, 0x1F000000});
-        shine.setCornerRadius(r);
-        GradientDrawable base = createRoundedRect(bgColor, Math.round(r), 0, 0);
-        LayerDrawable capsule = new LayerDrawable(verdict.showsBoth()
-                ? new Drawable[]{base, rightHalf, shine} : new Drawable[]{base, shine});
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, gel);
+        base.setCornerRadius(r);
+        GradientDrawable light = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x26FFFFFF, 0x00FFFFFF, 0x00FFFFFF});
+        light.setCornerRadius(r);
+        light.setStroke(Math.max(1, ReframeTokens.dp(context, 0.75f)), 0x40FFFFFF);
         if (verdict.showsBoth()) {
+            GradientDrawable rightHalf = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM, ReframeTokens.GEL_MEDIUM);
+            rightHalf.setCornerRadii(new float[]{0, 0, r, r, r, r, 0, 0});
+            // The left half casts a small shadow on the right.
+            GradientDrawable seam = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x66000000, 0x00000000});
+            LayerDrawable capsule = new LayerDrawable(new Drawable[]{base, rightHalf, seam, light});
             capsule.setLayerInset(1, halfWidth, 0, 0, 0);
+            capsule.setLayerInset(2, halfWidth, 0, halfWidth - ReframeTokens.dp(context, 7), 0);
+            container.setBackground(capsule);
+        } else {
+            container.setBackground(new LayerDrawable(new Drawable[]{base, light}));
         }
-        container.setBackground(capsule);
 
         TextView label = new TextView(context);
         label.setText(badgeText);
-        label.setTextColor(textColor);
+        label.setTextColor(ReframeTokens.COLOR_BADGE_TEXT);
         label.setTextSize(ReframeTokens.TEXT_BADGE_SP);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         label.setSingleLine(true);
@@ -280,7 +281,7 @@ public final class OverlayController {
         if (verdict.showsBoth()) { // Two equal halves: claim, then tie.
             TextView tie = new TextView(context);
             tie.setText(tieText);
-            tie.setTextColor(ReframeTokens.COLOR_MEDIUM_TEXT);
+            tie.setTextColor(ReframeTokens.COLOR_BADGE_TEXT);
             container.removeAllViews();
             container.setPadding(0, 0, 0, 0);
             container.setBaselineAligned(false);

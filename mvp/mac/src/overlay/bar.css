@@ -4,5 +4,5 @@ body { display: flex; align-items: center; gap: 16px; height: 100vh; padding: 0 
 #parts span::before { content: "●"; margin-right: 5px; font-size: 9px; vertical-align: 1px; }
 #parts .good::before { color: var(--good); }
 #parts .bad::before { color: var(--bad); }
-#download { padding: 4px 12px; border-radius: 99px; background: var(--medium); color: var(--medium-text); font-weight: 700; white-space: nowrap; }
+#download { padding: 4px 12px; border-radius: 99px; background: var(--medium); color: var(--badge-text); font-weight: 700; white-space: nowrap; }
 #download:disabled { background: var(--surface); color: var(--text-2); cursor: default; }
