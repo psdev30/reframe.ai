@@ -203,8 +203,8 @@ public final class OverlayController {
         String tieText = (verdict.badge != null && !verdict.badge.trim().isEmpty())
                 ? verdict.badge.trim()
                 : ReframeTokens.levelChipLabel(verdict.level);
-        // The claim leads. To lead with the tie instead, swap this and the section order in the panel.
-        boolean claimLeads = verdict.hasClaimContext();
+        // A strong tie is the badge. Otherwise the badge says what is misleading. The panel uses the same order.
+        boolean claimLeads = verdict.hasClaimContext() && !verdict.tieLeads();
         String badgeText = claimLeads ? "ⓘ " + verdict.claimContext.badge : tieText;
 
         LinearLayout container = new LinearLayout(context);
@@ -219,10 +219,10 @@ public final class OverlayController {
                 ReframeTokens.dp(context, 7)
         );
         container.setElevation(ReframeTokens.dp(context, 4));
-        String description = claimLeads ? "Claim context: " + verdict.claimContext.badge : "";
-        if (verdict.hasTie()) {
-            description += (claimLeads ? ". " : "") + ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText;
-        }
+        String claimText = verdict.hasClaimContext() ? "Claim context: " + verdict.claimContext.badge : "";
+        String description = claimLeads ? claimText
+                : ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText
+                        + (claimText.isEmpty() ? "" : ". " + claimText);
         container.setContentDescription(description + " for @" + cleanHandle);
 
         int bgColor;
@@ -287,9 +287,12 @@ public final class OverlayController {
         label.setMaxWidth(ReframeTokens.dp(context, 210));
         container.addView(label);
 
-        if (claimLeads && verdict.hasTie()) {
+        if (!claimLeads && verdict.hasClaimContext()) {
             TextView plus = buildLevelChip(verdict.level);
-            plus.setText("+Tie");
+            plus.setText("+Claim");
+            plus.setTextColor(ReframeTokens.COLOR_CONTEXT_TEXT);
+            plus.setBackground(createRoundedRect(ReframeTokens.COLOR_CONTEXT_BG,
+                    ReframeTokens.dp(context, ReframeTokens.PILL_RADIUS_DP), 0, 0));
             LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             );
@@ -358,7 +361,8 @@ public final class OverlayController {
         header.addView(handleView, handleLp);
 
         // "No record" would be false when the lookup never finished, and confusing beside claim context.
-        if (!verdict.lookupFailed() && (verdict.hasTie() || !verdict.hasClaimContext())) {
+        // A strong label would also make a loose tie look strong.
+        if (!verdict.lookupFailed() && (verdict.tieLeads() || !verdict.hasClaimContext())) {
             TextView chip = buildLevelChip(verdict.level);
             LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -395,6 +399,14 @@ public final class OverlayController {
         statusView.setVisibility(View.GONE);
         statusView.setPadding(0, ReframeTokens.dp(context, 8), 0, ReframeTokens.dp(context, 4));
 
+        // What the badge says comes first.
+        LinearLayout claimSection = new LinearLayout(context);
+        claimSection.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tieSection = new LinearLayout(context);
+        tieSection.setOrientation(LinearLayout.VERTICAL);
+        scrollBody.addView(verdict.tieLeads() ? tieSection : claimSection);
+        scrollBody.addView(verdict.tieLeads() ? claimSection : tieSection);
+
         if (verdict.hasClaimContext()) {
             LinearLayout box = new LinearLayout(context);
             box.setOrientation(LinearLayout.VERTICAL);
@@ -413,20 +425,20 @@ public final class OverlayController {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             );
             boxLp.bottomMargin = ReframeTokens.dp(context, 14);
-            scrollBody.addView(box, boxLp);
+            claimSection.addView(box, boxLp);
         }
         // With claim context alone, say nothing about ties rather than clear someone.
         if (verdict.hasTie() || !verdict.hasClaimContext()) {
             if (verdict.hasClaimContext()) {
-                addSectionLabel(scrollBody, "WHO’S BEHIND THIS", ReframeTokens.COLOR_TEXT_MUTED);
+                addSectionLabel(tieSection, "WHO’S BEHIND THIS", ReframeTokens.COLOR_TEXT_MUTED);
             }
-            addTakeaway(scrollBody, verdict.takeaway != null && !verdict.takeaway.trim().isEmpty()
+            addTakeaway(tieSection, verdict.takeaway != null && !verdict.takeaway.trim().isEmpty()
                     ? verdict.takeaway.trim()
                     : verdict.emptyMessage());
             if (!verdict.receipts.isEmpty() && !verdict.hasClaimContext()) {
-                addSectionLabel(scrollBody, "SOURCES", ReframeTokens.COLOR_TEXT_MUTED);
+                addSectionLabel(tieSection, "SOURCES", ReframeTokens.COLOR_TEXT_MUTED);
             }
-            addReceipts(scrollBody, verdict.receipts, statusView, onOpenUrlDone);
+            addReceipts(tieSection, verdict.receipts, statusView, onOpenUrlDone);
         }
 
         scrollView.addView(scrollBody, new FrameLayout.LayoutParams(

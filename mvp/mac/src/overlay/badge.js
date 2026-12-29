@@ -43,6 +43,9 @@ function receiptRow(receipt) {
   return row;
 }
 
+/** A strong tie is the badge. Otherwise the badge says what is misleading. The panel uses the same order. */
+const tieLeads = ({ level, tie_leads: strong, claim_context: context }) => level > 0 && (strong || !context);
+
 function openPanel() {
   const { handle, failed, report } = verdict;
   const context = report.claim_context;
@@ -50,7 +53,8 @@ function openPanel() {
   $("handle").textContent = `@${handle}`;
   $("level").textContent = LEVELS[report.level];
   $("level").className = `level-${report.level}`;
-  $("level").hidden = failed || (Boolean(context) && !hasTie); // "No record" next to claim context would confuse.
+  $("level").hidden = failed || (Boolean(context) && !tieLeads(report)); // "No record", or a strong label on a loose tie, would confuse.
+  $("body").replaceChildren(...(tieLeads(report) ? [$("tie"), $("context")] : [$("context"), $("tie")]));
   $("context").hidden = !context;
   $("context-takeaway").textContent = context?.takeaway ?? "";
   $("context-receipts").replaceChildren(...(context?.receipts ?? []).map(receiptRow));
@@ -74,13 +78,15 @@ reframe.on("show", (message) => {
   if (level > 0 || context) {
     const tie = level > 0 ? badge || LEVELS[level] : "";
     const about = tie && `${LEVELS[level]}: ${tie}`;
-    // The claim leads. To lead with the tie instead, swap the two sides here and the sections in badge.html.
-    $("pill").className = context ? "pill context" : `pill level-${level}`;
-    $("dot").textContent = context ? "ⓘ" : "";
-    $("label").textContent = context ? context.badge : tie;
-    $("plus").hidden = !(context && tie);
-    $("plus").className = `level-${level}`;
-    const label = [context && `Claim context: ${context.badge}`, about].filter(Boolean).join(". ");
+    const lead = tieLeads(message.report);
+    const claim = context && `Claim context: ${context.badge}`;
+    $("pill").className = lead ? `pill level-${level}` : "pill context";
+    $("dot").textContent = lead ? "" : "ⓘ";
+    $("label").textContent = lead ? tie : context.badge;
+    $("plus").hidden = !(lead && context);
+    $("plus").textContent = "+Claim";
+    $("plus").className = "context";
+    const label = lead ? [about, claim].filter(Boolean).join(". ") : claim;
     $("pill").setAttribute("aria-label", `${label} for @${message.handle}`);
     rest("pill");
   } else {

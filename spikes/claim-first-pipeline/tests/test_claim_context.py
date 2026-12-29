@@ -246,7 +246,9 @@ class MergeTests(unittest.TestCase):
                 self.assertTrue({"tie_ms", "claim_context_ms", "total_ms"} <= set(verdict.timing_ms))
 
     def test_a_loose_tie_only_supports_a_claim_note(self) -> None:
-        self.assertEqual(self.merge(TIE, _note(), strength="background").level, 3)
+        both = self.merge(TIE, _note(), strength="background")
+        self.assertEqual((both.level, both.gate2_relevant), (3, False))  # The apps then lead with the claim.
+        self.assertTrue(self.merge(TIE, _note()).gate2_relevant)
         for note in (_note("no_note_needed"), llm.QuotaError("x")):
             verdict = self.merge(TIE, note, strength="background")
             self.assertEqual((verdict.level, verdict.badge, verdict.receipts), (0, None, []))

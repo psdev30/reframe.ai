@@ -97,6 +97,14 @@ public final class Stage2Verdict {
         return claimContext != null;
     }
 
+    /**
+     * True if the tie is the badge: it is to the very thing being promoted, or there is no note about
+     * the claim. A loose tie leaves the badge to the claim and only shows in the panel.
+     */
+    public boolean tieLeads() {
+        return hasTie() && (gate2Relevant || !hasClaimContext());
+    }
+
     public boolean hasAnyFinding() {
         return hasTie() || hasClaimContext();
     }

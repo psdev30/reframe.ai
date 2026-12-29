@@ -2,8 +2,8 @@
 
 No third model blends them: it would add delay and could invent a motive that links the two.
 
-The claim comes first. A tie that is only in the same general field shows as part of a claim note,
-never on its own.
+A tie to the very thing being promoted is the badge. Otherwise the badge says what is misleading, and a
+tie that is only in the same general field shows inside that note, never on its own.
 """
 
 from __future__ import annotations
@@ -131,6 +131,8 @@ def run_stage2_combined(
     verdict: Stage2Verdict = values.get("tie") or Stage2Verdict(level=0)
     if background and values.get("claim_context") is None:
         verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
+    elif background:
+        verdict = verdict.model_copy(update={"gate2_relevant": False})  # The apps then lead with the claim.
     return verdict.model_copy(update={
         "claim_context": values.get("claim_context"),
         "timing_ms": {**verdict.timing_ms, **timing, "total_ms": option_c._elapsed_ms(start)},
