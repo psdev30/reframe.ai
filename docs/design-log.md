@@ -1388,6 +1388,6 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 
 **Still open (owner).** When the evidence does not lean either way, as with "capitalism pushes the bottom half into poverty" (clip 186), D95 lets a strong tie be the badge. This decision does not clearly say whether that stays.
 
-**Settled later the same day (owner):** it stays. When the evidence does not lean either way, a strong tie is still the badge.
+**Settled later the same day (owner):** it stays. When the evidence does not lean either way, a strong tie is still the badge. But say so plainly too: "the evidence doesn't lean either way, but this is the tie." The badge only fits a few words, so that line goes in the panel, above the tie. **Not built.**
 
 **Not built.** In both apps a strong tie still takes the badge from a claim that holds up, and rules 6 and 7 in `wording-rules.md` still describe that.
