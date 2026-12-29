@@ -29,8 +29,9 @@ MODELS = (
     "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.5-flash-02-23", "openai/gpt-6-luna",
     "anthropic/claude-haiku-5.5", "qwen/qwen3.8-27b", "google/gemma-4-31b-it", "openai/gpt-oss-safeguard-20b",
 )
-# The app asks for low effort. These two have no low setting, so they answer without thinking first.
-NO_LOW_EFFORT = {"mistralai/mistral-small-2603", "google/gemma-4-31b-it"}
+# The app asks for low effort. These have no low setting, so they answer without thinking first. Asked for
+# low effort anyway, Qwen 3.5 Flash thought until it ran out of room and never answered.
+NO_LOW_EFFORT = {"mistralai/mistral-small-2603", "google/gemma-4-31b-it", "qwen/qwen3.5-flash-02-23"}
 NO_TEMPERATURE = {"openai/gpt-6-luna", "anthropic/claude-haiku-5.5"}
 TRIES, TIMEOUT_SEC = 4, 90
 
