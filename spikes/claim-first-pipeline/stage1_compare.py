@@ -37,10 +37,14 @@ TRIES, TIMEOUT_SEC = 4, 90
 
 
 def ask(model: str, prompt: str, clip: dict[str, str]) -> dict[str, Any]:
-    """One call. `said` is None when there was no usable answer, which the app would treat as a failure."""
+    """One call. `said` is None when there was no usable answer, which the app would treat as a failure.
+
+    Add ":off" to a model's name to turn thinking off, then "@host" to use only that hosting company."""
+    name, _, host = model.partition("@")
+    name, off = name.removesuffix(":off"), name.endswith(":off")
     body: dict[str, Any] = {
-        "model": model, "max_tokens": 3000, "response_format": {"type": "json_object"},
-        "reasoning": {"enabled": False} if model in NO_LOW_EFFORT else {"effort": "low"},
+        "model": name, "max_tokens": 3000, "response_format": {"type": "json_object"},
+        "reasoning": {"enabled": False} if off or name in NO_LOW_EFFORT else {"effort": "low"},
         "messages": [
             {"role": "system", "content": prompt},
             {"role": "user", "content": f"Handle: @{clip['handle']}\nName: \n"
@@ -48,8 +52,10 @@ def ask(model: str, prompt: str, clip: dict[str, str]) -> dict[str, Any]:
                                         f"Speech: {clip['speech'][:stage1.MAX_SPEECH_CHARS]}"},
         ],
     }
-    if model not in NO_TEMPERATURE:
+    if name not in NO_TEMPERATURE:
         body["temperature"] = 0
+    if host:
+        body["provider"] = {"only": [host]}
     headers = {"Authorization": f"Bearer {llm.provider_key('openrouter')}"}
     result: dict[str, Any] = {"said": None, "why": "no reply", "cost": 0.0}
     for attempt in range(TRIES):
