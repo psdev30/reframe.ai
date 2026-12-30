@@ -59,6 +59,48 @@ class PairTests(unittest.TestCase):
         self.assertEqual(len(listed), 4)
         self.assertEqual({k for n in listed for k in n}, {"key", "clip", "leads", "claim"})
 
+    def test_names_the_step_that_lost_or_let_through_each_badge(self):
+        def half(outcome, strength=None, **more):
+            return {"lead": "none", "halves": {"tie": {"outcome": outcome, "draft": {"badge": "Owns it"}, "verification_reason": "r"}},
+                    "tie_strength": strength, "trace": "t1", **more}
+        cases = (("silent", None, "yes", "search or research"), ("not_relevant", None, "yes", "research"),
+                 ("incomplete_draft", None, "yes", "writing"), ("rejected", None, "yes", "verifier"),
+                 ("verify_error", None, "yes", "service"), ("shown", "background", "yes", "tie decision"),
+                 ("shown", "direct", "yes", None), ("shown", "direct", "no", "tie decision"),
+                 ("shown", "background", "no", None), ("rejected", None, "no", None))
+        for outcome, strength, wanted, step in cases:
+            with self.subTest(outcome, strength=strength, wanted=wanted):
+                found = pairs.failures(row("a", None, **half(outcome, strength)), {"look_up": "yes", "badge": wanted, "tie": wanted, "claim": "no"})
+                self.assertEqual([f["step"] for f in found], [step] if step else [])
+        [lost] = pairs.failures(row("a", None, **half("rejected")), {"look_up": "yes", "badge": "yes", "tie": "yes", "claim": "no"})
+        self.assertEqual({k: lost[k] for k in ("about", "why", "reason", "trace")},
+                         {"about": "tie", "why": "rejected", "reason": "r", "trace": "t1"})
+
+    def test_steps_with_only_a_badge_label(self):
+        def about(label, **more):
+            return [(f["about"], f["step"]) for f in pairs.failures(row("a", None, **more), {"look_up": "yes", "badge": label})]
+        halves = {"tie": {"outcome": "silent"}, "claim": {"outcome": "rejected"}}
+        self.assertEqual(about("yes", halves=halves), [("tie", "search or research"), ("claim", "verifier")])
+        self.assertEqual(about("yes", halves=halves, lead="claim"), [])
+        self.assertEqual(about("no", halves={"claim": {"outcome": "shown"}}, lead="claim"), [("claim", "research")])
+        self.assertEqual(about("yes", stage1=False, halves={}), [("both", "stage 1")])
+        self.assertEqual(about("yes", halves={"claim": {"outcome": "silent"}}), [("tie", "service"), ("claim", "search or research")])
+
+    def test_counts_failures_by_step_for_each_setup(self):
+        self.runs = {("A", "none"): {"a": row("a", None, halves={"tie": {"outcome": "silent"}, "claim": {"outcome": "no_note_needed"}})}}
+        report = pairs.steps(self.runs, LABELS)
+        self.assertEqual(report["setups"], [{"researcher": "A", "verifier": "none", "tie: search or research": 1,
+                                             "claim: search or research": 1}])
+        self.assertEqual({(f["clip"], f["researcher"]) for f in report["failures"]}, {("a", "A")})
+
+    def test_setups_with_different_models_for_a_step_stay_apart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = []
+            for n, more in enumerate(({}, {"claims_model": "C"}, {"rater": "R"})):
+                paths.append(Path(folder) / f"{n}.jsonl")
+                paths[-1].write_text(json.dumps(row("a", "x", **more)))
+            self.assertEqual(set(pairs.load(paths)), {("A", "none"), ("A, claims: C", "none"), ("A, tie decision: R", "none")})
+
     def test_a_file_holds_one_pair(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "x.jsonl"

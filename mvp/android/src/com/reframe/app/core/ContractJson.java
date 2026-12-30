@@ -30,6 +30,7 @@ public final class ContractJson {
         obj.put("in_post_brand", t.inPostBrand);
         obj.put("domain", t.domain);
         obj.put("claim_query", t.claimQuery);
+        obj.put("claims", new ArrayList<String>(t.claims));
         obj.put("mentioned_entities", new ArrayList<String>(t.mentionedEntities));
         obj.put("latency_ms", Double.valueOf(finiteNonNegative(t.latencyMs)));
         if (t.speech != null) {
@@ -43,7 +44,7 @@ public final class ContractJson {
 
     public static Stage1TriageOutput parseStage1(String json) {
         Map<String, Object> obj = MiniJson.parseObject(json);
-        return new Stage1TriageOutput(
+        Stage1TriageOutput out = new Stage1TriageOutput(
                 asBoolean(obj.get("should_investigate"), false),
                 asString(obj.get("trigger_reason"), "silent_no_cc"),
                 asDouble(obj.get("trigger_time_sec"), 0.0),
@@ -55,6 +56,8 @@ public final class ContractJson {
                 asString(obj.get("claim_query"), ""),
                 asStringList(obj.get("mentioned_entities")),
                 asDouble(obj.get("latency_ms"), 0.0));
+        List<String> claims = asStringList(obj.get("claims"));
+        return claims.isEmpty() ? out : out.withClaims(claims);
     }
 
     public static Stage2Verdict parseStage2Verdict(String json) {

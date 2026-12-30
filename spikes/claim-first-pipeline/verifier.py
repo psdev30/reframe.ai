@@ -509,6 +509,8 @@ def _read_page(url: str, timeout: float) -> tuple[httpx2.Response, str]:
     "tool", "read page",
     page_from=lambda page: page["source"],
     page_read=lambda page: "yes" if page["ok"] else "no",
+    takes=lambda given: given["url"],
+    gives=lambda page: {key: page.get(key) for key in ("http_status", "text")},  # An error could quote anything.
 )
 def fetch_url(
     url: str,
@@ -795,7 +797,10 @@ def _run_verify_once(
     )
 
 
-@monitoring.traced("agent", "verify", outcome=lambda result: result.status)
+@monitoring.traced("agent", "verify", outcome=lambda result: result.status,
+                   takes=lambda given: {key: given[key] for key in ("badge", "takeaway", "cited_urls")},
+                   gives=lambda result: {"reason": result.reason, "verified_urls": result.verified_urls,
+                                         "answered_by": result.provider_used})
 def verify_finding(
     *,
     creator_name: str,

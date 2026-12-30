@@ -17,6 +17,8 @@ from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_se
 
 # Far above any Reel: Instagram allows 2,200 characters in a caption, and three minutes of talk is about 3,500.
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 5000, 20000
+MAX_CLAIMS = 8
+MAX_CLAIM_CHARS = 300
 
 MANUAL_TAP_EMPTY_TAKEAWAY = (
     "Nothing documented found in public records. This does not mean no ties exist."
@@ -83,7 +85,8 @@ class Stage1TriageOutput(BaseModel):
     is_ad: bool = False
     in_post_brand: str | None = None
     domain: DomainType = "none"
-    claim_query: str = ""
+    claim_query: str = ""  # The strongest claim.
+    claims: list[str] = Field(default_factory=list)  # All of them, strongest first. Empty from older apps.
     mentioned_entities: list[str] = Field(default_factory=list)
     latency_ms: float = Field(default=0.0, ge=0.0)
     caption: str = Field(default="", repr=False)
@@ -96,6 +99,16 @@ class Stage1TriageOutput(BaseModel):
     @classmethod
     def _cut(cls, value: str, info: ValidationInfo) -> str:
         return value[:MAX_CAPTION_CHARS if info.field_name == "caption" else MAX_SPEECH_CHARS].strip()
+
+    @field_validator("claims")
+    @classmethod
+    def _tidy_claims(cls, value: list[str]) -> list[str]:
+        return list(dict.fromkeys(c.strip()[:MAX_CLAIM_CHARS] for c in value if c.strip()))[:MAX_CLAIMS]
+
+    @property
+    def numbered_claims(self) -> dict[str, str]:
+        """Every claim by its number, strongest first. Older apps send only the strongest."""
+        return {str(n): claim for n, claim in enumerate(self.claims or [self.claim_query], 1)}
 
     @property
     def said(self) -> str:
@@ -114,7 +127,7 @@ class Stage1TriageOutput(BaseModel):
     def _omit_words_not_shared(self, handler):
         data = handler(self)
         if isinstance(data, dict):
-            for key in ("caption", "speech", "visit", "seconds_in", "transcript_summary"):
+            for key in ("claims", "caption", "speech", "visit", "seconds_in", "transcript_summary"):
                 if not data.get(key):
                     data.pop(key, None)
         return data

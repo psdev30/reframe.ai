@@ -78,7 +78,7 @@ def pair(triage, pages, researcher, judge, *, saved=None, save_draft=None):
                verify_ms=result["timing_ms"]["verify_ms"],
                verification_status=result["verification_status"],
                verified_urls=result["verified_urls"])
-    if result["outcome"] in ("silent", "incomplete_draft"):
+    if result["outcome"] in ("silent", "incomplete_draft", "not_relevant"):
         row["alone"] = row["verified"] = "silent" if result["outcome"] == "silent" else "invalid"
     else:
         row["verified"] = {"approved": "show", "rejected": "silent", "error": "error",

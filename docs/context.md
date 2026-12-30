@@ -43,7 +43,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 
 **The server needs its packages once (PRA-77, D64):** `python3 -m pip install -r mvp/server/requirements.txt`, with Python 3.10 or newer. Both launchers stop with that command if a package is missing.
 
-**Langfuse monitoring works on the owner's Mac and in the cloud (Dec 29, PRA-80, PRA-82).** Made-up lookups arrived from both with nothing private in them. New model comparisons are recorded there too, by clip number only (D87). Still to do: see a lookup from a real Reel there. It names the claim check and the tie rating, and says when a loose tie was held back (PRA-96, D89). Each claim check also says why, and all checks of one viewing are one session, with the seconds since the Reel appeared (PRA-122, PRA-125, D112, D115). Setup is in [`mvp/server/README.md`](../mvp/server/README.md). See D65 and its reversal in [`design-log.md`](design-log.md).
+**Langfuse monitoring works on the owner's Mac and in the cloud (Dec 29, PRA-80, PRA-82).** Made-up lookups arrived from both without the Reel's own words. New model comparisons are recorded there too, by clip number (D87). Since D127 each step also shows what it was given and found: creator, claims, searches, pages, drafts and reasons, never the caption or speech. Still to do: see a lookup from a real Reel there. It names the claim check and the tie rating, and says when a loose tie was held back (PRA-96, D89). Each claim check also says why, and all checks of one viewing are one session, with the seconds since the Reel appeared (PRA-122, PRA-125, D112, D115). Setup is in [`mvp/server/README.md`](../mvp/server/README.md). See D65 and its reversal in [`design-log.md`](design-log.md).
 
 **What was removed (Dec 24, D29).** The repo runs **Option C + accuracy-only Verifier Agent (`fetch_url` with Exa-only fallback)** directly inside `mvp/server/app.py`. Legacy Stage 1 keyword rules, old Stage 2 templates, regex word banlists, amount regexes, dead probes, and old eval logs have been removed (still in git history). `spikes/claim-first-pipeline/pra55-reels.json` (108 public Reel links) and `docs/design-log.md` were kept.
 
@@ -57,7 +57,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
 | Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
-| Tie rating | One small model question: strong or loose tie | Server (`combined.py`) | Free plans |
+| Tie rating | One small question: does the creator gain if viewers agree with any of the claims (D126)? DeepSeek V4.1 Flash on OpenRouter, then Gemini and Groq if it fails (D125) | Server (`combined.py`) | About $0.02 per 1,000 ties |
 
 **Next step**
 

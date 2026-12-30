@@ -596,7 +596,7 @@ class MergeTests(unittest.TestCase):
     def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
         prompt = combined.STRENGTH_PROMPT
         # What a convinced viewer does next is settled before the business is named, so it cannot leak in.
-        order = [prompt.index(f"- {key}:") for key in ("belief", "next_step", "gain", "strength")]
+        order = [prompt.index(f"- {key}:") for key in ("claim", "belief", "next_step", "gain", "strength")]
         self.assertEqual(order, sorted(order))
         self.assertIn("does not have to mention or sell anything", prompt)
 
@@ -611,6 +611,52 @@ class MergeTests(unittest.TestCase):
         with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask:
             combined.is_direct_tie(_triage(), "Founder", "x", provider="openrouter")
         self.assertEqual(ask.call_args.args[0], "gemini")  # No model named, so never a paid guess.
+
+    def test_the_live_app_rates_ties_with_deepseek_then_the_free_models(self) -> None:
+        direct, loose = '{"strength": "direct"}', '{"strength": "background"}'
+        slow = threading.Event()
+        self.addCleanup(slow.set)
+
+        def hangs(provider: str, *_: Any, **__: Any) -> str:
+            if provider == "openrouter":
+                slow.wait(5)
+            return direct
+
+        cases = (("answers", [loose], True, False, ["openrouter"]),
+                 ("fails", [llm.QuotaError("x"), direct], True, True, ["openrouter", "gemini"]),
+                 ("no use", ["{}", direct], True, True, ["openrouter", "gemini"]),
+                 ("no backup", [llm.QuotaError("x")], False, False, ["openrouter"]),
+                 ("too slow", hangs, True, True, ["openrouter", "gemini"]))
+        for name, answers, backup, expected, asked in cases:
+            with self.subTest(name), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", side_effect=answers) as ask, patch.object(combined, "RATER_SEC", 0.1):
+                self.assertIs(combined.is_direct_tie(
+                    _triage(), "Founder", "Founded Celery Co.", paid_rater=True, allow_backup=backup), expected)
+                self.assertEqual([call.args[0] for call in ask.call_args_list], asked)
+                self.assertEqual(ask.call_args_list[0].args[1], combined.RATER[1])
+                self.assertEqual(ask.call_args_list[0].kwargs["extra_body"]["reasoning"], {"enabled": False})
+
+    def test_a_tie_is_never_rated_by_a_paid_model_unless_asked(self) -> None:
+        with patch("llm.has_key", return_value=True), \
+                patch("llm.chat_json", return_value='{"strength": "direct"}') as ask, \
+                patch("option_c.run_option_c", lambda *_, **__: TIE), \
+                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
+            combined.run_stage2_combined(_triage())
+            self.assertEqual(ask.call_args.args[0], "gemini")
+            combined.run_stage2_combined(_triage(), paid_rater=True)
+            self.assertEqual(ask.call_args.args[0], "openrouter")
+
+    def test_a_tie_is_rated_against_every_claim(self) -> None:
+        two = _triage(claims=["Celery juice cures thyroid disease", "Doctors hide it"])
+        for picked, which in ((1, "first"), ("2", "later"), (9, None), (None, None)):
+            with self.subTest(picked), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", return_value=json.dumps({"claim": picked, "strength": "direct"})) as ask, \
+                    patch.object(combined.monitoring, "step") as step:
+                self.assertTrue(combined.is_direct_tie(two, "Founder", "Founded Celery Co."))
+                self.assertEqual(json.loads(ask.call_args.args[2][1]["content"])["claims"], {
+                    "1": "Celery juice cures thyroid disease", "2": "Doctors hide it"})
+                facts = {"outcome": "direct", **({"tie_claim": which} if which else {})}
+                step.return_value.__enter__.return_value.note.assert_called_once_with(**facts)
 
     def test_an_unclear_tie_rating_counts_as_loose(self) -> None:
         cases = (({"strength": "direct"}, True), ({"strength": "background"}, False), ({}, False), ([], False))

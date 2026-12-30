@@ -17,7 +17,10 @@ public final class Stage1TriageOutput {
     public final boolean isAd;
     public final String inPostBrand;
     public final String domain;
+    /** The strongest claim. */
     public final String claimQuery;
+    /** Every claim, strongest first. */
+    public final List<String> claims;
     public final List<String> mentionedEntities;
     public final double latencyMs;
     /** Null until a lookup is asked for. */
@@ -41,7 +44,9 @@ public final class Stage1TriageOutput {
             List<String> mentionedEntities,
             double latencyMs) {
         this(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName, isAd, inPostBrand,
-                domain, claimQuery, mentionedEntities, latencyMs, null, null, null, 0);
+                domain, claimQuery, claimQuery == null || claimQuery.isEmpty()
+                        ? Collections.<String>emptyList() : Collections.singletonList(claimQuery),
+                mentionedEntities, latencyMs, null, null, null, 0);
     }
 
     private Stage1TriageOutput(
@@ -54,6 +59,7 @@ public final class Stage1TriageOutput {
             String inPostBrand,
             String domain,
             String claimQuery,
+            List<String> claims,
             List<String> mentionedEntities,
             double latencyMs,
             String caption,
@@ -69,6 +75,7 @@ public final class Stage1TriageOutput {
         this.inPostBrand = (inPostBrand == null || inPostBrand.trim().isEmpty()) ? null : inPostBrand;
         this.domain = domain == null ? "none" : domain;
         this.claimQuery = claimQuery == null ? "" : claimQuery;
+        this.claims = Collections.unmodifiableList(new ArrayList<String>(claims));
         if (mentionedEntities == null || mentionedEntities.isEmpty()) {
             this.mentionedEntities = Collections.emptyList();
         } else {
@@ -95,8 +102,15 @@ public final class Stage1TriageOutput {
     /** The same decision with the Reel's own words added, and which viewing it belongs to, and how far in. */
     public Stage1TriageOutput withWords(String caption, String speech, String visitId, int secondsIn) {
         return new Stage1TriageOutput(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName,
-                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, caption, speech, visitId,
-                secondsIn);
+                isAd, inPostBrand, domain, claimQuery, claims, mentionedEntities, latencyMs, caption, speech,
+                visitId, secondsIn);
+    }
+
+    /** The same decision with every claim, strongest first. */
+    public Stage1TriageOutput withClaims(List<String> claims) {
+        return new Stage1TriageOutput(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName,
+                isAd, inPostBrand, domain, claimQuery, claims, mentionedEntities, latencyMs, caption, speech,
+                visitId, secondsIn);
     }
 
     private static double sanitizeNonNegative(double value) {
