@@ -239,20 +239,38 @@ class FetchUrlTests(unittest.TestCase):
         with _web(httpx2.Response(200, headers={"Content-Type": "text/plain"}, content=endless())):
             res = verifier.fetch_url("https://example.org/huge", max_chars=None)
         self.assertLessEqual(len(res["text"]), verifier.MAX_RESPONSE_BYTES)
-        self.assertLess(len(pulled), 30)  # 100 KB each, so far short of the 1,000 on offer.
+        self.assertLess(len(pulled), 150)  # 100 KB each, so far short of the 1,000 on offer.
 
     def test_html_text_keeps_words_whole_and_blocks_apart(self) -> None:
         html = "<nav>Menu<p>Hello, <b>co</b>-founder of <a>Acme</a></p></nav><p>Hello, <b>co</b>-founder of <a>Acme</a>.</p><table><tr><td>2021</td><td>CEO</td></tr></table>"
         self.assertEqual(verifier._html_to_text(html), "Hello, co-founder of Acme.\n2021\nCEO")
 
-    def test_a_page_wrapped_in_a_form_keeps_its_text(self) -> None:
-        """Some sites, such as NIH's, put the whole page in one form (D130)."""
-        html = "<form action='./'><nav>Menu</nav><h1>Multivitamins</h1><p>Most people do not need one.</p></form>"
-        self.assertEqual(verifier._html_to_text(html), "Multivitamins\nMost people do not need one.")
+    def test_cleanup_that_would_empty_a_page_is_undone(self) -> None:
+        """Whatever tag a site wraps its page in, the text must survive (D130)."""
+        text = "Most people do not need a multivitamin. " * 20
+        for tag in ("form", "header", "aside", "nav"):
+            with self.subTest(tag=tag):
+                html = f"<script>code()</script><{tag}><div>{text}</div></{tag}><p>Contact</p>"
+                got = verifier._html_to_text(html)
+                self.assertIn("Most people do not need a multivitamin.", got)
+                self.assertNotIn("code()", got)
 
-    def test_a_shop_page_of_one_megabyte_is_read_to_the_end(self) -> None:
-        """Shop pages put long scripts before their products (D130)."""
-        self.assertGreaterEqual(verifier.MAX_RESPONSE_BYTES, 1_500_000)
+    def test_a_long_page_is_read_to_the_end(self) -> None:
+        """Shop pages put megabytes of code before their products (D130)."""
+        html = "<script>" + "x" * 4_000_000 + "</script><p>PhytoMulti, $42.95</p>"
+        with _web(_page(html.encode())):
+            self.assertEqual(verifier.fetch_url("https://example.org/shop")["text"], "PhytoMulti, $42.95")
+
+    def test_a_page_with_less_text_than_the_search_saw_uses_the_search_text(self) -> None:
+        """PubMed Central answers a program with a short robot check and HTTP 200 (D130)."""
+        url, passage = "https://example.org/paper", "No human trial has measured this. " * 10
+        with _web(_page(b"<p>Checking your browser</p>")):
+            got = verifier.fetch_url(url, cached_pages={url: passage})
+        self.assertEqual((got["source"], got["text"]), ("exa_fallback", passage.strip()))
+        with _web(_page(f"<p>{passage} More.</p>".encode())):
+            self.assertEqual(verifier.fetch_url(url, cached_pages={url: passage})["source"], "live_fetch")
+        with _web(_page(b"<p>Checking your browser</p>")):
+            self.assertEqual(verifier.fetch_url(url)["source"], "live_fetch")
 
     def test_fetch_url_find_returns_intro_and_buried_match(self) -> None:
         filler = "".join(f"<p>Mark Hyman section {i}: general nutrition background and public lectures across many decades.</p>" for i in range(60))

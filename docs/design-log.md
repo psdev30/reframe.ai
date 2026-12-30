@@ -1910,16 +1910,34 @@ So 3 of 4 ties survived, against 0 of 2 before. That is four clips from two crea
 
 ### D130. The verifier was shown nearly empty pages, so it rejected notes that were true (PRA-138, follows D129)
 
-**Why clip 21's tie was lost.** Mark Hyman's supplement store was a good find, and most of it can be proven. The verifier rejected it because of three things on our side:
+**How it was found.** Clip 21's tie, Mark Hyman's supplement store, was rejected although its sources proved most of it. The verifier had been given an almost empty page.
 
-| Problem | Example | Now |
+**How common it was.** 166 web pages from that day's searches were read again and compared with the passages Exa had returned for them. Our reader lost nearly all of that text on 60.
+
+| Cause | Example | Now |
 |---|---|---|
-| Reading stopped at 0.5 MB | His store's page is 1.1 MB, and the products come after that point | Reads up to 2 MB |
-| Everything inside a web form was thrown away | NIH wraps its whole page in a form, so 12,000 characters became 65 | A form is dropped only if it has no heading or paragraph |
-| The verifier may load only two pages | It had six links and did not open the one that says he started the store | **Not changed** |
+| A robot check that looks like a normal page | PubMed Central: 165 characters, HTTP 200 | If a page has less text than the search saw, the search's text is used, as for blocked pages |
+| Reading stopped at 0.5 MB | The store page is 1.1 MB, with its products at the end | Reads to the end. 10 MB is only a safety stop. The longest page was 4 MB |
+| Everything inside a web form was thrown away | An NIH fact sheet: 12,000 characters became 65 | Menus, forms and the like are removed, but if under 30% of the text is left, that is undone |
 
-**The verifier was partly right.** The badge said "Owns". The store's pages prove that he started it, not who owns it now.
+**Result on the same pages:** 4 lost nearly all their text, not 60. Those are LinkedIn and eCFR, whose robot checks are longer than the search's passages.
 
-**Cost of the change:** large pages take a little longer to load and read. The three real pages took under a second each. The model still sees at most a few thousand characters.
+**Not chosen: a library that finds the main text** (the owner asked what others do). On the 116 pages whose live version held the text:
 
-**Not tested:** the lookup itself, which needs a paid run. NIH, a common source for health claims, was affected, so some earlier rejected claim notes may have had this cause. How many is unknown.
+| Method | Text found | Pages that lost nearly all |
+|---|---|---|
+| Our reader before | 87% | 10 |
+| trafilatura | 91% | 1 |
+| readability | 65% | 34 |
+| Cleanup that undoes itself | 96% | 0 |
+
+These libraries are made for articles, and our sources are often shops, company pages and fact sheets. Published comparisons say the same: [no extractor is best on every kind of page](https://webis.de/downloads/publications/slides/bevendorff_2023b.pdf), and scores [fall on pages that are not articles](https://arxiv.org/abs/2605.21097). Cutting a page down is left to the step that already picks the passages matching the note.
+
+**Clip 21 again (0.4 cents):** the old draft was still rejected, now for a fair reason: "Owns" is not proven. From scratch it wrote "Founder, DrHyman Supplement Store", which was approved and shown.
+
+**Limits**
+
+- The comparison favours pages where Exa's passage is right, and the 30% was set on these same pages.
+- The search's text can be older than the live page, and is only the passages that matched the search.
+- The verifier still loads at most two pages.
+- Other clips were not run again.
