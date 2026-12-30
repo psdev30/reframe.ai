@@ -1556,3 +1556,30 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Rejected:** a thread that watches the connection. Asking at the few points where it matters needs no thread and cannot be left running. **Cost:** a call that has already started still finishes. So does a source check, which can take a few calls.
 
 **Checked** with the real Android app on an emulator: a swipe ended a 9-second lookup, and the server logged 499, the number nginx uses for this.
+
+### D108. A badge must say itself that a role has ended (PRA-35)
+
+**What was tested.** The four old mistakes in PRA-35, as seven made-up cases with a valid partner for most, in [`verifier_cases.json`](../spikes/claim-first-pipeline/verifier_cases.json). Both Groq models judged them, for free.
+
+| Mistake | Caught by the AI checker |
+|---|---|
+| "Owner" where the source says co-founder | Yes, every time |
+| A podcast credited with what its host founded | Yes, every time |
+| An added detail that is not in the source | Yes, every time |
+| A badge that hides that a role is over ("Spokesperson for Veld", ended 2022) | **No, 0 of 4** |
+
+**Why it missed the last one.** The sentence under the badge gave the end date, so the checker excused the badge. Viewers see only the badge until they tap.
+
+**What did not work.** A clearer rule in the prompt fixed the larger model but not the smaller one. Neither did asking the smaller one to describe the badge first: with the sentence in view, it called the badge "ended".
+
+**Decision.** The checker now says whether the source shows that the role is over. Only then does a second, tiny question show a model the badge and nothing else, and ask whether it says so. If not, the finding is dropped. This is the third time that a question had to be asked on its own, after tie strength and badges that repeat a claim. Most lookups never need it.
+
+**Cost.** One more short call for ties that have ended, and such a finding is dropped instead of reworded.
+
+**A wider run, cut short.** All 27 cases were started on both Groq models. The larger one answered 14 before the day's free requests ran out: 13 right, and one valid badge rejected ("Nolo CEO's sister", because it said the source did not confirm that the brother is CEO). The smaller one answered none. **Not known:** whether the old checker rejects that badge too.
+
+**Limits.** Made-up cases with one short page each. Gemini, which goes first in the app, was not tried, because its free allowance for the day was used up.
+
+### D109. Correction: Groq's free plan also stops at 100 requests a day
+
+`docs/context.md` gave only the token limits (200,000 a day, 8,000 a minute). On Dec 30, Groq refused both `gpt-oss-20b` and `gpt-oss-120b` with "requests per day (RPD): Limit 100, Used 100". Each model has its own 100. One lookup makes several requests, so this limit can come well before the token one. **Cost of finding out:** the checker tests for D108 used up that day's requests.
