@@ -33,7 +33,8 @@
    - If a clear fact corrects the claim, such as an overstated cure, that is the badge. The panel gives the specifics and better sources first, then any tie.
    - If several claims are seriously misleading, the badge is `Several claims need context`. The panel corrects each one on its own line. If only one is, name it.
    - If nothing is misleading and there is real evidence for the claim, the evidence is the badge. Any tie, even a strong one, goes in the panel.
-   - If the evidence does not lean either way, or the claim is strong language that no single fact settles, a strong tie is the badge. The panel says so plainly, above the tie. Strong means they gain, in any way, when viewers agree with the claim.
+   - If data contradicts the part of a claim that can be measured, that is the badge, even when people argue about the cause. State only what was measured. The panel says that the cause is debated.
+   - If the evidence itself does not lean either way, a strong tie is the badge. The panel says so plainly, above the tie. Strong means they gain, in any way, when viewers agree with the claim.
    - The panel always explains the claim first, then the tie.
    - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 

@@ -1442,4 +1442,23 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 
 **A badge may not repeat the false claim (owner, PRA-115).** For "cold showers cure a cold" the model wrote the badge "Cold showers cure colds", and the verifier approved it because the text under it was right. It did the same with both of the bad badges made to test this. Asking the verifier to judge the badge as part of its answer made it reject all six test badges, including four good ones. A separate question that sees only the claim and the badge got 15 of 15 right (5 bad, 10 good, one run, Gemini 3.5 Flash-Lite). If the badge repeats the claim, or the question gets no answer, the note keeps its text and the badge becomes `This claim needs context`. Cost: one more short model call per note, at the same time as the verifier.
 
-**The split-evidence example is in doubt (PRA-115, open).** Four runs on "capitalism pushes the bottom half into poverty" gave one split note, one silence and two unfinished drafts. In three of them the model marked the claim misleading, two of those while also calling the evidence split. Taken literally, the evidence leans against it: [the World Bank](https://data360.worldbank.org/en/atlas/extreme-poverty/) puts extreme poverty at about 60% of people in 1950 and 10% today. What is argued over is the cause. [Our World in Data](https://ourworldindata.org/historical-poverty-reductions-more-than-a-story-about-free-market-capitalism) credits public spending as well as markets, and [Sullivan and Hickel](https://researchonline.lse.ac.uk/id/eprint/117731) argue that the rise of capitalism made people worse off for centuries. The owner has not yet decided how to treat this.
+**The split-evidence example is in doubt (PRA-115, open).** Four runs on "capitalism pushes the bottom half into poverty" gave one split note, one silence and two unfinished drafts. In three of them the model marked the claim misleading, two of those while also calling the evidence split. Taken literally, the evidence leans against it: [the World Bank](https://data360.worldbank.org/en/atlas/extreme-poverty/) puts extreme poverty at about 60% of people in 1950 and 10% today. What is argued over is the cause. [Our World in Data](https://ourworldindata.org/historical-poverty-reductions-more-than-a-story-about-free-market-capitalism) credits public spending as well as markets, and [Sullivan and Hickel](https://researchonline.lse.ac.uk/id/eprint/117731) argue that the rise of capitalism made people worse off for centuries. Decided in D102.
+
+### D102. If data contradicts the claim, correct it, even when the cause is debated (PRA-115, changes D95)
+
+**Decision (owner), from clip 186.** Robert Kiyosaki says that Marx was right that capitalism will turn the bottom half poor. In D95 the tie took the badge, so that Reframe would not take a side. Now the measured part is the badge, in amber, with a strong tie on the blue half. The description says that the cause is debated. "The evidence doesn't lean either way" is only for claims where the data itself is mixed.
+
+**Why.** Poverty has fallen by the usual measures, so saying that nobody knows would be wrong. The badge says only what was measured, never whether capitalism works.
+
+**Also changed, for every model:**
+
+- When someone says that one thing causes another, the researcher first checks if the second thing is happening at all.
+- It is asked once more when its answer contradicts itself: "misleading" but no note, or "split" when the evidence leans.
+- It is asked once more when a note is missing its badge, text or links.
+- A badge, text or search sent as a list is now read. A good badge was being thrown away for this.
+
+**Checked live** on made-up videos with Gemini 3.5 Flash-Lite, before the last three fixes. "Globalization is killing more children every year" got `Child mortality declining`. A video blaming immigration for record violent crime got `Several claims need context`.
+
+**The real clip 186 is not confirmed.** In three runs before the last fixes it showed nothing: once the badge came as a list, and once the model called the claim misleading but wanted no note. The third was not traced. The free Gemini allowance then ran out, so the finished version has only passed the offline tests. The fixes are about how answers are read, not wording fitted to this clip, which is in the final test set.
+
+**Cost.** On politics, a correction can look like taking the other side. The tie lookup also missed his company in most of these runs (PRA-116).

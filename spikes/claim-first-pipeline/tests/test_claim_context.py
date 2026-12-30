@@ -48,6 +48,10 @@ def _draft(**overrides: Any) -> dict[str, Any]:
     }
 
 
+SOUND = [{"number": 1, "found": "It works", "result": "holds_up"}]
+UNCLEAR = [{"number": 1, "found": "Mixed", "result": "unclear"}]
+
+
 def _call(name: str, **arguments: Any) -> dict[str, Any]:
     return {"tool_calls": [{"id": name, "function": {"name": name, "arguments": json.dumps(arguments)}}]}
 
@@ -88,7 +92,7 @@ class ResearcherTests(unittest.TestCase):
             self.assertEqual((note.badge, note.takeaway), (shown, _draft()["takeaway"]))
         self.repeats.reset_mock()  # These two are meant to be about the claim, not against it.
         for decision in ("defensible", "evidence_split"):
-            _run(search, _call("submit_claim_context", **_draft(decision=decision, still_stands="yes")))
+            _run(search, _call("submit_claim_context", **_draft(decision=decision, still_stands="yes", claims=UNCLEAR)))
         self.repeats.assert_not_called()
 
     def test_a_wrong_detail_is_ignored_when_the_point_still_stands(self) -> None:
@@ -176,7 +180,7 @@ class ResearcherTests(unittest.TestCase):
             asked.update(options)
             return _approve()
 
-        submit = _call("submit_claim_context", **_draft(decision="evidence_split", wrong_impression=None, takeaway="Studies differ."))
+        submit = _call("submit_claim_context", **_draft(decision="evidence_split", wrong_impression=None, takeaway="Studies differ.", claims=UNCLEAR))
         result = _run(_call("web_search", query="q"), submit, verify_fn=verify)
         self.assertEqual((result["outcome"], asked["split"], result["claim_context"].finding), ("evidence_split", True, "arguable"))
         self.assertEqual(result["claim_context"].takeaway, f"• {claim_context.SPLIT_LINE}\n• Studies differ.")
@@ -188,6 +192,34 @@ class ResearcherTests(unittest.TestCase):
         search = _call("web_search", query="q")
         self.assertEqual(_run(search, quiet, split)["outcome"], "evidence_split")
         self.assertEqual(_run(search, quiet, quiet)["outcome"], "no_note_needed")
+
+    def test_evidence_cannot_be_split_and_lean_at_once(self) -> None:
+        search = _call("web_search", query="q")
+        both = _call("submit_claim_context", **_draft(decision="evidence_split"))  # Its lead claim is marked misleading.
+        self.assertEqual(_run(search, both, _call("submit_claim_context", **_draft()))["claim_context"].finding, "corrected")
+        self.assertEqual(_run(search, both, both)["outcome"], "not_enough_evidence")
+
+    def test_a_misleading_claim_without_a_note_is_asked_about_once(self) -> None:
+        search, quiet = _call("web_search", query="q"), _call("submit_claim_context", **_draft(decision="no_note_needed"))
+        self.assertEqual(_run(search, quiet, _call("submit_claim_context", **_draft()))["outcome"], "shown")
+        self.assertEqual(_run(search, quiet, quiet)["outcome"], "no_note_needed")
+        slip = _call("submit_claim_context", **_draft(decision="no_note_needed", still_stands="yes"))
+        self.assertEqual(_run(search, slip)["outcome"], "no_note_needed")
+
+    def test_text_sent_in_a_list_is_still_read(self) -> None:
+        searched: list[str] = []
+        script = _Script(_call("web_search", queries=["celery trials", "x"]),
+                         _call("submit_claim_context", **_draft(badge=["No thyroid trials"], takeaway=["One.", "Two."])))
+        note = claim_context.run_claim_context(
+            _triage(), ask=script, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)["claim_context"]
+        self.assertEqual((searched, note.badge, note.takeaway), (["celery trials"], "No thyroid trials", "• One.\n• Two."))
+
+    def test_an_unfinished_note_is_sent_back_once(self) -> None:
+        search = _call("web_search", query="q")
+        for gap in ({"takeaway": None}, {"receipts": []}, {"badge": None}):
+            with self.subTest(gap):
+                half = _call("submit_claim_context", **_draft(**gap))
+                self.assertEqual(_run(search, half, _call("submit_claim_context", **_draft()))["outcome"], "shown")
 
     def test_a_long_badge_on_another_note_is_sent_back(self) -> None:
         def submit(badge: str) -> dict[str, Any]:
@@ -240,7 +272,7 @@ class ResearcherTests(unittest.TestCase):
         for decision in ("no_note_needed", "not_enough_evidence"):
             with self.subTest(decision):
                 result = _run(_call("web_search", query="q"),
-                              _call("submit_claim_context", **_draft(decision=decision)),
+                              _call("submit_claim_context", **_draft(decision=decision, claims=SOUND)),
                               verify_fn=lambda **kw: self.fail("verifier called"))
                 self.assertEqual(result["outcome"], decision)
                 self.assertIsNone(result["claim_context"])
