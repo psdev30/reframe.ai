@@ -1474,3 +1474,46 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 **Rejected:** rating each tie against every claim, and hiding the tie from the several-claims badge. Both were Claude's ideas for PRA-119.
 
 **Known limit.** Whether a tie counts as strong is still judged with only the first claim in view, so the blue half can be missing when the tie fits a later claim. It is in the description either way.
+
+### D104. Stage 1 finals: DeepSeek V4.1 Flash leads (PRA-83), and a first end-to-end run (PRA-58)
+
+**What ran.** The five finalists from D88 on the owner's 41 labelled final clips (162-202: 17 "Yes", 24 "No"), three runs each, with the current wording and one hosting company per model. Every clip counts equally.
+
+| Model | Matches owner | Likely range | Claims caught | False alarms | Typical / slow | Per 1,000 |
+|---|---|---|---|---|---|---|
+| **DeepSeek V4.1 Flash, no thinking** | 94% | 87-100% | 16 of 17 | 1 of 24 | 0.8s / 1.3s | $0.07 |
+| Qwen4 35B, no thinking | 93% | 85-99% | 16 of 17 | 2 of 24 | 0.9s / 1.4s | $0.14 |
+| GPT-OSS Safeguard 20B (current) | 88% | 78-96% | 16 of 17 | 4 of 24 | 1.5s / 2.1s | $0.55 |
+| Claude Haiku 5.5, no thinking | 83% | 72-93% | 12 of 17 | 3 of 24 | 1.8s / 2.2s | $0.30 |
+| GPT-6 Luna, no thinking | 78% | 66-89% | 17 of 17 | 9 of 24 | 1.4s / 2.2s | $0.14 |
+
+Claims caught and false alarms go by the majority of the three runs. "Slow" means 1 call in 20 takes longer.
+
+**Recommendation:** DeepSeek. It is the most accurate, fastest and cheapest here, and it meets the bar of 10% false alarms. Qwen4 is one clip behind, so accuracy alone does not separate them. **The app has not been switched:** that is the owner's decision.
+
+**Haiku fell from first (95% in D88) to fourth.** It now calls real claims unimportant, such as clips 171, 192 and 196. The `matters` question (D93) was added after D88, so that is the likely cause, but it was not tested on its own.
+
+**On the 50 round 1 clips with the current wording,** Qwen4 got 91%, DeepSeek and Safeguard 89%, Haiku 84%. DeepSeek still calls clip 44, the Titanic theory, a joke. Over all 91 clips, DeepSeek and Qwen4 are level.
+
+**End to end.** Each finalist also did every AI step of a whole lookup, once per clip, with `e2e_compare.py`. The owner wants a badge on 15 of the 41 clips.
+
+| Model | Badge on the 15 | Good | Partly | Off | Badge where none was wanted | Clips that broke | Typical lookup |
+|---|---|---|---|---|---|---|---|
+| DeepSeek | 7 | 5 | 2 | 0 | 0 of 26 | 0 | 8.5s |
+| Luna | 6 | 2 | 2 | 2 | 3 of 26 | 0 | not measurable |
+| Haiku | 5 | 1 | 3 | 1 | 1 of 26 | 0 | 17.5s |
+| Qwen4 | 3 | 1 | 2 | 0 | 1 of 26 | 0 | 13.3s |
+| Safeguard | 3 | 2 | 0 | 1 | 1 of 26 | 9, after one retry | 20.8s |
+
+**Stage 2 is the weak part.** The best model still shows nothing on 8 of 15 clips that need a badge, and Stage 1 passed all 8. Mostly the researcher finds something and decides no note is needed, or the checker rejects the draft. Stage 2 gets its own round of work before its models are compared (PRA-120).
+
+**Safeguard is a poor fit for research.** It sends malformed tool calls, which Groq refuses. On the first pass something broke on 15 of 41 clips.
+
+**Limits.**
+- **Not a clean test.** The owner could see a model's answer while labelling, and D93 to D102 were partly shaped on clips 180-201.
+- **The badges were graded by Claude, not the owner,** without seeing the model names, against the owner's notes. The cited pages were not all opened again.
+- **One end-to-end run per clip.** Lookups were allowed to wait, unlike in the app.
+- **Luna's lookup time means nothing here.** OpenRouter limits new accounts to 20 calls a minute on it.
+- **Some sites refuse cloud machines,** so the checker sometimes got search passages instead of the page.
+
+**Cost:** $1.00 on OpenRouter and about $3.50 of the free Exa credit. Every run and grade is in Langfuse, with clip numbers only.
