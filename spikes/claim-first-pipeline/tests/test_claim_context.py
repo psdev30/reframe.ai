@@ -118,6 +118,20 @@ class ResearcherTests(unittest.TestCase):
                               _call("submit_claim_context", **_draft(still_stands=still_stands)))
                 self.assertEqual(result["outcome"], outcome)
         self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
+
+    def test_an_overruled_decision_is_kept_with_the_draft(self) -> None:
+        # Otherwise a run cannot tell "the model wanted silence" from "our rule dropped its note".
+        search = _call("web_search", query="q")
+        for draft, overruled in (
+                (_draft(still_stands="yes"), "write_note"),
+                (_draft(decision="defensible", still_stands="no"), "defensible"),
+                (_draft(decision="no_note_needed", still_stands="yes"), None)):
+            with self.subTest(draft["decision"]):
+                result = _run(search, _call("submit_claim_context", **draft))
+                self.assertIsNone(result["claim_context"])
+                self.assertEqual(result["draft"].get("overruled"), overruled)
+
+    def test_the_field_order_makes_the_model_judge_before_it_decides(self) -> None:
         # Asked after the decision, the model only defends what it already chose.
         fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
         self.assertEqual(fields[:7], ["claims", "lead_claim", "main_point", "corrected", "still_stands", "correction", "decision"])

@@ -360,13 +360,17 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
     claims: list[dict[str, str]] = []
     sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_to_finish = False
 
+    def overrule(draft: dict[str, Any], decision: str) -> None:
+        """Change the model's decision, and keep the one it made so a run can count how often this costs a badge."""
+        draft.update(overruled=draft["decision"], decision=decision)
+
     def objection(draft: dict[str, Any]) -> str | None:
         nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_to_finish
         if draft["decision"] == "write_note" and draft.get("still_stands") == "yes":
-            draft["decision"] = "no_note_needed"  # A wrong detail that does not matter.
+            overrule(draft, "no_note_needed")  # A wrong detail that does not matter.
         if draft["decision"] == "defensible" and (
                 draft.get("still_stands") != "yes" or draft.get("correction") == "arguable"):
-            draft["decision"] = "not_enough_evidence"  # Any doubt means no badge.
+            overrule(draft, "not_enough_evidence")  # Any doubt means no badge.
         if draft["decision"] not in DECISIONS:
             return f"decision must be one of {', '.join(DECISIONS)}."
         if draft["decision"] != "no_note_needed" and not searches:
@@ -391,7 +395,7 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
                 asked_if_leaning = True
                 return ("You said the evidence is split, but also that the lead claim holds up or is misleading. Both cannot be "
                         "true. If your sources contradict it, use write_note. If they really are split, call it unclear.")
-            draft["decision"] = "not_enough_evidence"
+            overrule(draft, "not_enough_evidence")
         if draft["decision"] not in NOTES:
             return None
         if not asked_to_finish:
