@@ -98,7 +98,8 @@ def main() -> None:
         return app._investigate(Stage1TriageOutput(
             should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
             display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
-            claim_query=claim, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None), config)
+            claim_query=claim, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None,
+            seconds_in=16 if claim == "SECRET claim" else None), config)
 
     config = app.ServerConfig(no_cache=True, log_requests=False)
     address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
@@ -112,7 +113,7 @@ def main() -> None:
             record(name)
         for name, speech in {"yes": "SECRET speech", "no": "SECRET chat", "failed": "SECRET unusable"}.items():
             reel = app.Reel(handle="SECRET_handle", name="SECRET name", caption="SECRET caption", speech=speech,
-                            visit=VISIT if name != "failed" else None)
+                            visit=VISIT if name != "failed" else None, seconds_in={"yes": 15, "no": 4}.get(name))
             statuses[name] = app._check_claim(reel, config)[0]
             record(name)
     print(json.dumps({"levels": levels, "statuses": statuses, "sent": sent}), flush=True)

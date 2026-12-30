@@ -25,6 +25,8 @@ public final class Stage1TriageOutput {
     public final String speech;
     /** The random ID of this viewing, for monitoring only. */
     public final String visitId;
+    /** Seconds since the Reel appeared, when the lookup is asked for. For monitoring only. */
+    public final int secondsIn;
 
     public Stage1TriageOutput(
             boolean shouldInvestigate,
@@ -39,7 +41,7 @@ public final class Stage1TriageOutput {
             List<String> mentionedEntities,
             double latencyMs) {
         this(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName, isAd, inPostBrand,
-                domain, claimQuery, mentionedEntities, latencyMs, null, null, null);
+                domain, claimQuery, mentionedEntities, latencyMs, null, null, null, 0);
     }
 
     private Stage1TriageOutput(
@@ -56,7 +58,8 @@ public final class Stage1TriageOutput {
             double latencyMs,
             String caption,
             String speech,
-            String visitId) {
+            String visitId,
+            int secondsIn) {
         this.shouldInvestigate = shouldInvestigate;
         this.triggerReason = triggerReason == null ? "silent_no_cc" : triggerReason;
         this.triggerTimeSec = sanitizeNonNegative(triggerTimeSec);
@@ -86,12 +89,14 @@ public final class Stage1TriageOutput {
         this.caption = caption;
         this.speech = speech;
         this.visitId = visitId;
+        this.secondsIn = secondsIn;
     }
 
-    /** The same decision with the Reel's own words added, and which viewing it belongs to. */
-    public Stage1TriageOutput withWords(String caption, String speech, String visitId) {
+    /** The same decision with the Reel's own words added, and which viewing it belongs to, and how far in. */
+    public Stage1TriageOutput withWords(String caption, String speech, String visitId, int secondsIn) {
         return new Stage1TriageOutput(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName,
-                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, caption, speech, visitId);
+                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, caption, speech, visitId,
+                secondsIn);
     }
 
     private static double sanitizeNonNegative(double value) {

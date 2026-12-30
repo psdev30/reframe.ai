@@ -97,7 +97,7 @@ Off by default. It shows how long each step of a lookup took, how it ended, and 
 
 Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Langfuse does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not import `langfuse.openai`: it copies prompts and answers.
 
-**To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
+**To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. `seconds_in`, in the metadata, says how long the Reel had been on screen by then. Every check is recorded, even when the answer stays the same. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
 
 Three steps to know when reading it:
 

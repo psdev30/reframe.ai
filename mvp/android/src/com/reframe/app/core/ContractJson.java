@@ -36,6 +36,7 @@ public final class ContractJson {
             obj.put("caption", t.caption);
             obj.put("speech", t.speech);
             obj.put("visit", t.visitId);
+            obj.put("seconds_in", t.secondsIn);
         }
         return MiniJson.stringify(obj);
     }

@@ -110,7 +110,7 @@ test("sends what was said to the claim check, then to the lookup with the claim"
   await until("verdict");
   const { reason, why } = await until("checked");
   assert.deepEqual([reason, why], ["claim_detected", CLAIM.why]);
-  const { visit, ...said } = checks[0];
+  const { visit, seconds_in, ...said } = checks[0];
   assert.deepEqual(said, {
     handle: "maker", name: "", caption: REEL.caption, speech: "the secret words nobody else should see",
   });
@@ -133,6 +133,10 @@ test("every check and the lookup of one viewing share a random ID, and the next 
   assert.match(checks[0].visit, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
   assert.deepEqual([checks[1].visit, requests[0].visit], [checks[0].visit, checks[0].visit]);
   assert.notEqual(checks[2].visit, checks[0].visit);
+  // How long the Reel had been on screen each time. The next viewing starts from the beginning.
+  const [first, second, next] = checks.map((check) => check.seconds_in);
+  assert.ok(first >= 3 && first <= 6 && second >= 8 && second <= 11 && next <= 6, `${first}, ${second}, ${next}`);
+  assert.ok(requests[0].seconds_in >= second);
 });
 
 test("a lookup also gets what was said while the claim check ran", async () => {

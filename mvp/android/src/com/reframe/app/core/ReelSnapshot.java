@@ -12,6 +12,7 @@ public final class ReelSnapshot {
     public final String reelKey;
     /** A random ID for this viewing. It lets monitoring show the checks of one viewing together, and says nothing else. */
     public final String visitId = UUID.randomUUID().toString();
+    private final long seenAtNanos = System.nanoTime();
     public final String handle;
     public final List<String> coHandles;
     public final String displayName;
@@ -58,5 +59,10 @@ public final class ReelSnapshot {
         this.captionLine1 = captionLine1 == null ? "" : captionLine1;
         this.sponsorLabel = sponsorLabel == null ? "" : sponsorLabel.trim();
         this.reelKey = this.handle + "|" + this.captionLine1 + "|" + (isAd ? "1" : "0");
+    }
+
+    /** Whole seconds since this Reel appeared. Loops and pauses count, so it can be more than the video's length. */
+    public int secondsIn() {
+        return (int) ((System.nanoTime() - seenAtNanos) / 1_000_000_000L);
     }
 }
