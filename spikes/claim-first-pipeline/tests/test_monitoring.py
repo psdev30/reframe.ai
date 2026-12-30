@@ -60,7 +60,7 @@ class RealPackageTests(unittest.TestCase):
         self.assertEqual(fact("verify", "outcome"), "approved")
         self.assertEqual(fact("read page", "page_from"), "live_fetch")
         calls = [s["attributes"] for s in self.named("model call")]
-        self.assertEqual({c["langfuse.observation.metadata.provider"] for c in calls}, {'"gemini"', '"groq"'})
+        self.assertEqual({c["langfuse.observation.metadata.provider"] for c in calls}, {'"gemini"', '"groq"', '"openrouter"'})
         [refused] = [c for c in calls if c.get("langfuse.observation.level") == "ERROR"]
         self.assertEqual(refused["langfuse.observation.status_message"], "RateLimitError")
         for call in calls:

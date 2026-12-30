@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Callable
+from concurrent import futures
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from typing import Any
 
@@ -26,6 +27,12 @@ from schemas import Stage1TriageOutput, Stage2Verdict
 SOFT_DEADLINE_SEC = 12.0
 HARD_DEADLINE_SEC = 18.0
 
+# The live app asks this one first. It holds back loose ties better than the free models (D124). Paid, so only when the
+# caller says so. Set up as in the claim check: without thinking, at one hosting company.
+RATER: tuple[llm.LLMProvider, str, dict[str, Any]] = (
+    "openrouter", "deepseek/deepseek-v4.1-flash-1214", {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}})
+RATER_SEC = 2.5  # Then a free model is asked. It usually answers in half a second.
+
 STRENGTH_PROMPT = """Someone in a video makes a claim, and they have a business or role. Decide whether they gain if viewers agree with this claim. Return JSON only, keys in this order:
 - belief: at most 12 words, what the claim gets viewers to believe, want or do. Take it from the claim only.
 - next_step: at most 12 words, what most viewers who believe it would do next in everyday life, as if you did not know who is speaking. Never name the speaker's business here. If they can simply do it themselves, say so.
@@ -37,11 +44,13 @@ The role text was written to argue for a connection. Ignore that argument and ju
 def is_direct_tie(
     triage: Stage1TriageOutput, badge: str, takeaway: str,
     *, provider: llm.LLMProvider = "gemini", model: str | None = None, allow_backup: bool = True, wait_for_quota: bool = False,
+    paid_rater: bool = False,
 ) -> bool:
     """Does the creator gain if viewers agree, or is the tie only in the same field? Unclear counts as no.
 
     Asked on its own because the model that found a tie rates its own find too generously, and writes the
-    connection into its sentence, which the prompt says to ignore.
+    connection into its sentence, which the prompt says to ignore. `paid_rater` asks RATER first, and the free
+    models only if it fails.
     """
     messages = [
         {"role": "system", "content": STRENGTH_PROMPT},
@@ -51,6 +60,11 @@ def is_direct_tie(
     # OpenRouter needs a model named by hand. Without one, this small question goes to the usual provider.
     first: llm.LLMProvider = "gemini" if provider == "openrouter" and not model else provider
     with monitoring.step("chain", "tie rating") as step:
+        if paid_rater:
+            strength = _ask_rater(messages)
+            if strength or not allow_backup:
+                step.note(outcome=strength or "failed")
+                return strength == "direct"
         for current in llm.provider_order(first, allow_backup):
             if not llm.has_key(current):
                 continue
@@ -66,6 +80,23 @@ def is_direct_tie(
         return False
 
 
+def _ask_rater(messages: list[dict[str, Any]]) -> str | None:
+    """RATER's answer, or None if it failed, was unusable or took too long."""
+    provider, model, settings = RATER
+    if not llm.has_key(provider):
+        return None
+    # In a thread, because a call's own timeout starts again with every byte that a slow host sends.
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
+        answer = pool.submit(claim_context.small_answer, provider, model, messages, extra_body=settings).result(timeout=RATER_SEC)
+    except (RuntimeError, OSError, ValueError, KeyError, futures.TimeoutError):
+        return None
+    finally:
+        pool.shutdown(wait=False)
+    strength = answer.get("strength")
+    return strength if strength in ("direct", "background") else None
+
+
 def run_stage2_combined(
     triage: Stage1TriageOutput,
     *,
@@ -74,6 +105,7 @@ def run_stage2_combined(
     wait_for_quota: bool = False,
     llm_provider: llm.LLMProvider = "gemini",
     viewer_is_there: Callable[[], bool] = lambda: True,
+    paid_rater: bool = False,
     **tie_options: Any,
 ) -> Stage2Verdict:
     """Run both lookups. A failure in one never hides what the other found.
@@ -92,7 +124,7 @@ def run_stage2_combined(
             if outcome == "shown" and claim_context.has_claim(triage) and not is_direct_tie(
                     triage, str(result.get("badge") or ""), str(result.get("takeaway") or ""),
                     provider=tie_options.get("verifier_provider") or llm_provider, model=tie_options.get("verifier_model"),
-                    allow_backup=allow_backup, wait_for_quota=wait_for_quota):
+                    allow_backup=allow_backup, wait_for_quota=wait_for_quota, paid_rater=paid_rater):
                 outcome = "background"
             outcomes.append(outcome)
             return result

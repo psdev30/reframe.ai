@@ -1799,3 +1799,20 @@ So the wording was not the reason. The current prompt, which makes the model wor
 **Recommended, not decided and not built:** DeepSeek as the judge with the current wording, and no decisions API.
 
 **Limits.** Few clips, labels not checked by the owner, no source check. **Cost:** 0.4 cents, against a limit of 2.
+
+### D125. Built: the researcher knows the D95 rule, and DeepSeek decides whether a tie matters (PRA-116)
+
+**Decision (the owner, Dec 30):** use DeepSeek for this step. No decisions API, because it would add a second kind of API for little gain (D121, D124).
+
+**What changed**
+
+1. **The researcher's instructions.** They now say when a tie matters, to pick the business that gains most from this claim, and to always say what it sells (D121, D122).
+2. **The rating step.** The live server asks DeepSeek V4.1 Flash first, with the same prompt as before. If it fails, or takes over 2.5 seconds, Gemini or Groq decides, as they did until now.
+
+**Why a free backup here, when Stage 1 has none (D117)?** If this step fails, the tie is hidden. The free models let too many ties through, but they were good enough to run on until today.
+
+**Kept safe:** only the live server turns the paid model on. The test and comparison scripts do not, so they cannot spend money by accident.
+
+**Tradeoff:** a found tie now costs about $0.02 per 1,000. DeepSeek also held back some ties whose draft labels say show. The owner is deciding those (PRA-134).
+
+**Not tested:** the finished code against the real services, with the source check on. The prompts and the model were tested separately (D121 to D124).

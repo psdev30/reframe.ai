@@ -155,7 +155,8 @@ def _investigate(
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         lookup = run_stage2_verdict
         if config.claim_context:
-            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there)
+            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there,
+                             paid_rater=True)
         with monitoring.visit(triage.visit, triage.seconds_in), monitoring.step("chain", "lookup") as step:
             verdict = lookup(
                 triage,

@@ -29,6 +29,12 @@ def _triage(should_investigate: bool = True) -> Stage1TriageOutput:
 
 
 class OptionCTests(unittest.TestCase):
+    def test_the_researcher_knows_when_a_tie_matters(self) -> None:
+        prompt = option_c.OPTION_C_SYSTEM_PROMPT
+        self.assertIn("A tie matters when they gain if viewers agree", prompt)
+        self.assertIn("gains most from viewers agreeing with this claim", prompt)
+        self.assertIn("Always say what that business sells or does", prompt)
+
     def test_stage1_silent_skips_everything(self) -> None:
         calls: list[str] = []
         result = option_c.run_option_c(

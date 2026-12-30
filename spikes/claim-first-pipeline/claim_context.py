@@ -508,12 +508,13 @@ def verify_claim(
 
 def small_answer(
     provider: llm.LLMProvider, model: str, messages: list[dict[str, Any]], *, wait_for_quota: bool = False,
+    **settings: Any,
 ) -> dict[str, Any]:
     """A short JSON answer, also from models that wrap it in other text. Raises ValueError if it holds no JSON."""
     waits = [20, 40] if wait_for_quota else []  # A benchmark can wait. A viewer cannot.
     while True:
         try:
-            text = llm.chat_json(provider, model, messages)
+            text = llm.chat_json(provider, model, messages, **settings)
             break
         except llm.QuotaError:
             if not waits:
