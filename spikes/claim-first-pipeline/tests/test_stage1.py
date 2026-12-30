@@ -13,7 +13,7 @@ REEL = {"handle": "maker", "name": "Maker", "caption": "My morning", "speech": "
 
 
 def answer(**changes):
-    return {"unserious": "no", "only_an_ad": "no", "claim_query": "Celery juice heals thyroid disease", "pushing": "claim",
+    return {"unserious": "no", "only_an_ad": "no", "claims": ["Celery juice heals thyroid disease", "It works in a week"], "pushing": "claim",
             "domain": "health_pharma", "transcript_summary": "", "mentioned_entities": [], **changes}
 
 
@@ -48,12 +48,19 @@ class Stage1Tests(unittest.TestCase):
             result, _ = self.judge(answer(**changes))
             self.assertEqual((result["should_investigate"], result["why"]), (flagged, why), changes)
 
+    def test_it_returns_every_claim_with_the_strongest_first(self):
+        result, _ = self.judge(answer())
+        self.assertEqual(result["claims"], ["Celery juice heals thyroid disease", "It works in a week"])
+        self.assertEqual(result["claim_query"], "Celery juice heals thyroid disease")
+        old = {k: v for k, v in answer(claim_query="Celery heals").items() if k != "claims"}  # A saved answer.
+        self.assertEqual(self.judge(old)[0]["claims"], ["Celery heals"])
+
     def test_the_rule_separates_opinions_from_convincing(self):
         self.assertIn("Expressing an opinion is not the same as trying to convince", stage1.PROMPT)
         self.assertIn('even if it starts with "I think"', stage1.PROMPT)  # Not a free pass for facts.
 
     def test_a_skipped_clip_returns_nothing_about_it(self):
-        result, _ = self.judge(answer(unserious="yes", claim_query="Megalodon is alive"))
+        result, _ = self.judge(answer(unserious="yes", claims=["Megalodon is alive"]))
         self.assertEqual(result, {"should_investigate": False, "why": "not serious"})
 
     def test_the_unserious_question_comes_first(self):
@@ -64,7 +71,7 @@ class Stage1Tests(unittest.TestCase):
 
     def test_an_unusable_answer_or_a_used_up_allowance_tries_the_next_model(self):
         for bad in ("not json", "[]", answer(unserious="maybe"), answer(only_an_ad=None), answer(pushing="other"), answer(pushing=None),
-                    answer(claim_query=""), llm.QuotaError("full")):
+                    answer(claims=[]), answer(claims="x"), answer(claims=[3, " "]), llm.QuotaError("full")):
             result, asked = self.judge(bad, answer())
             self.assertTrue(result["should_investigate"])
             self.assertEqual([a[:2] for a in asked], list(stage1.MODELS[:2]))

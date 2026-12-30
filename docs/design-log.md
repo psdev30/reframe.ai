@@ -1400,8 +1400,18 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 
 **Clip 201 as the example.** Most claims hold up: [EPA](https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home) says to keep humidity below 60%, ideally 30 to 50%. The one that needs context is the mold test that started it all. [CDC](https://www.cdc.gov/mold-health/about/index.html) does not recommend mold testing, and there is no set standard for an acceptable amount. Checking only the strongest claim would have missed that.
 
-**Today.** Stage 1 passes on one claim per Reel, "the strongest thing the speaker claims", and that is the only one the claim researcher is asked to judge.
+**Before.** Stage 1 passed on one claim per Reel, "the strongest thing the speaker claims", and that was the only one the claim researcher was asked to judge.
 
 **Cost.** More searches and model calls per Reel, and probably a slower badge. The badge still fits only a few words, so something has to choose which claim leads.
 
-**Not built.** There is a Linear ticket for it.
+**Built (PRA-113).** The instructions are shared, so they are the same for every model in the app and in the benchmarks.
+
+- **Stage 1** returns a list of claims, strongest first. The first one is still what the labelling page and the tie lookup use.
+- **The claim researcher** must first call `list_claims`, the only tool it is given at that point. The server searches every listed claim at once. The model then answers for each by number (holds up, misleading or unclear), and is sent back once if it skips any.
+- **The badge** is about the claim that would mislead viewers most without context. The panel text can mention another. The verifier now judges the note against that claim, not the one Stage 1 picked.
+
+**What the experiment changed.** Asking for the list in the instructions was not enough. On made-up videos with four or five claims, Gemini 3.5 Flash-Lite returned only one or two. Making the list a required first step got all four in two of three videos, and two of three in the other. Searching them together kept it quick: 7 to 10 seconds, against 7 to 10 before, not counting waits for the free allowance. That is one run per video, so treat it as a rough check.
+
+**Stage 1 check.** On 18 labelled dev clips with Gemini 3.5 Flash-Lite, the old wording agreed with the owner's labels on 17 and the new one on 16. One clip failed with both. The other difference is a common-sense budgeting clip that the new wording now looks up. One clip is too few to tell a real change from chance.
+
+**Limits.** At most 6 claims and 8 searches per Reel (it was 3), so the free Exa allowance runs out sooner. The longer search results may not fit Groq's free limit of 8,000 tokens a minute, which matters when Groq is the backup. The phone's own Stage 1 prompt (Android) still picks one claim, but the server gets the whole transcript and lists them all again.

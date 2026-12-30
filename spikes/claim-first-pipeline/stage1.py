@@ -28,7 +28,7 @@ PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would.
 Rules:
 - unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
 - only_an_ad: "yes" if the post openly plugs a sponsor, or the speaker's own product, app, class or program by name, and everything it says ties back to that, including advice that leads into it. Viewers can already tell. "no" if nothing is plugged, if the plug has little to do with the video, if it is asking viewers to support a cause, or if it also makes a claim about something else.
-- claim_query: at most 15 words, the strongest thing the speaker claims or wants the viewer to believe or do (abstract, no copied sentences). Only this and the summary get checked, so keep how far the claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger.
+- claims: a list of every separate thing the speaker claims or wants the viewer to believe or do. Go through the whole caption and speech and leave none out, including claims made in passing. Strongest first, at most 15 words each, up to 8 (abstract, no copied sentences). Put claims that say the same thing together as one, and leave out small talk and what the speaker says about their own life, unless it is offered as proof. Keep how far each claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger. Use [] if there are none.
 - pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
   "claim": says something is true that a reasonable person might doubt or want to check.
   "convince": tries to win the viewer over to a belief, a side, a product, or the speaker's own method or business.
@@ -37,11 +37,12 @@ Rules:
   "neither": chat, stories, entertainment, everyday life, or someone sharing an opinion.
   Expressing an opinion is not the same as trying to convince anyone of it. Ask what the speaker wants from the viewer. If they are only saying what they think, feel or prefer, it is "neither", however strongly they say it. A statement of fact that could be checked is still a "claim", even if it starts with "I think".
   A sponsor or plug that has little to do with the video does not matter here. Judge what is being said.
-- matters: if someone believed this claim and it was wrong, would it matter, to the viewer or to the person it is about? "yes" if it could affect health, money, safety, politics or someone's reputation, or leave people misled about history, science, or real people, companies or events. Rumors about a real person matter, celebrities included, even with "allegedly". "no" if nobody is worse off, such as bragging or hype about a recipe, a favorite team or a nice place. These are examples, so judge anything else by the question itself.
+- matters: go through each claim in the list. If someone believed it and it was wrong, would it matter, to the viewer or to the person it is about? "yes" if at least one of them could affect health, money, safety, politics or someone's reputation, or leave people misled about history, science, or real people, companies or events. Rumors about a real person matter, celebrities included, even with "allegedly". "no" if nobody is worse off, such as bragging or hype about a recipe, a favorite team or a nice place. These are examples, so judge anything else by the question itself.
 - transcript_summary: up to 60 words summarizing the speaker's boldest claims first, then their reasoning, stance, and context, from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
-Answer with one JSON object with keys in this order: unserious, only_an_ad, claim_query, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claim_query, pushing and matters."""
+Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
+MAX_CLAIMS = 8
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
@@ -72,14 +73,18 @@ def _read(text: str) -> dict[str, Any]:
     flagged, why = _decide(answer)
     if not flagged:
         return {"should_investigate": False, "why": why}
-    claim, summary, names = (answer.get(k) for k in ("claim_query", "transcript_summary", "mentioned_entities"))
-    if not isinstance(claim, str) or not claim.strip():
+    claims, summary, names = (answer.get(k) for k in ("claims", "transcript_summary", "mentioned_entities"))
+    if claims is None:
+        claims = [answer.get("claim_query")]  # Older wordings asked for one, and saved answers still have it.
+    claims = [c.strip() for c in claims if isinstance(c, str) and c.strip()][:MAX_CLAIMS] if isinstance(claims, list) else []
+    if not claims:
         raise ValueError("unusable answer")
     return {
         "should_investigate": True,
         "why": why,
         "domain": answer.get("domain") if answer.get("domain") in DOMAINS else "general_claim",
-        "claim_query": claim,
+        "claim_query": claims[0],  # The strongest. Only a starting point: the researcher goes through all of them.
+        "claims": claims,
         "transcript_summary": summary if isinstance(summary, str) else "",
         "mentioned_entities": [n for n in names if isinstance(n, str)][:4] if isinstance(names, list) else [],
     }

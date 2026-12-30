@@ -217,6 +217,7 @@ OPTION_C_SYSTEM_PROMPT = (
     "A true connection unrelated to the specific claim, or an incomplete chain, requires level 0.\n"
     "You have web_search (up to 3 searches) and optional lookup_registry (up to 3 lookups). "
     "Skip registries when web search is enough. Do not rely on memory for company names or roles.\n"
+    + "Research the claim you are given.\n"
     + research.READ_IT
     + "What they say about themselves is a lead, not proof: verify every tie with independent public sources.\n"
     "Check that every source is about this creator, not a namesake or co-host.\n"

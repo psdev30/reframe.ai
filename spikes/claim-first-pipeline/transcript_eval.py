@@ -58,7 +58,8 @@ _READ_IT = (
     "words and never paste sentences from the speech.\n"
 )
 TIE_PROMPT = _READ_IT + option_c.OPTION_C_SYSTEM_PROMPT
-CLAIM_PROMPT = _READ_IT + claim_context.RESEARCHER_PROMPT
+CLAIM_PROMPT = claim_context.RESEARCHER_PROMPT + (  # Goes through every claim, as in the app.
+    "\nHere you are not given a claim to start from. Put the words of the lead claim in the claim field.")
 CLAIM_FIELD = {"type": "string", "description": "The main claim you researched, in at most 20 of your own words."}
 
 SECONDS_BETWEEN_CALLS = 4.6  # The free plan allows 15 a minute, shared with the app.
@@ -239,7 +240,7 @@ def look_up(record: Any, answer: dict[str, Any] | None, search: Any = web_search
 
         def verify(given: Stage1TriageOutput, **options: Any) -> Any:
             if answer is None:  # The verifier judges the note against the claim the researcher wrote down.
-                given = given.model_copy(update={"claim_query": stated.get("claim", "")})
+                given = given.model_copy(update={"claim_query": given.claim_query or stated.get("claim", "")})
             options["cached_pages"].pop("", None)
             return claim_context.verify_claim(given, **options)
 

@@ -43,7 +43,7 @@ Rating a tie takes one more small model call for each tie found. Still to do: se
 | Stage 1 (claim check, Android) | Gemma 4 E2B | On phone | Free |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
-| Claim Context | Checks the claim itself, at the same time as ties | Server (`claim_context.py`) | Free plans |
+| Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
 | Tie rating | One small model question: strong or loose tie | Server (`combined.py`) | Free plans |
 
 **Next step**
