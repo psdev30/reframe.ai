@@ -1464,3 +1464,13 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 **Cost.** On politics, a correction can look like taking the other side. The tie lookup also missed his company in most of these runs (PRA-116).
 
 **Tie rating in paid runs.** The step that rates how strong a tie is always used the free Gemini key, even when a run named an OpenRouter model. With the free allowance used up, every tie would have counted as loose. It now uses the verifier's model when one is named. Stage 1 benchmarks were never affected.
+
+### D103. With several claims, the tie is always in the description, and a strong one still turns half the badge blue (PRA-119, confirms D97 and D101)
+
+**Decision (owner).** "If there are multiple claims and there's something to show for them, then you just show the tie in the description, always." And: "strong tie should be turning half the badge blue."
+
+**So nothing changes on screen.** The code already does this. No test covers it for several claims yet, because the owner wants no code changes during the Stage 1 benchmark.
+
+**Rejected:** rating each tie against every claim, and hiding the tie from the several-claims badge. Both were Claude's ideas for PRA-119.
+
+**Known limit.** Whether a tie counts as strong is still judged with only the first claim in view, so the blue half can be missing when the tie fits a later claim. It is in the description either way.
