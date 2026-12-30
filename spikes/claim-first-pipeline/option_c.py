@@ -242,7 +242,8 @@ OPTION_C_SYSTEM_PROMPT = (
     "Leave out prices, funding, dates and any second business, unless the date is needed to show that a tie has ended "
     "or when a deal was made. If one detail cannot be proven, the whole finding is thrown away\n"
     "- tie_category, gate2_relevant, identity_resolved\n"
-    "- receipts (cite real HTTPS URLs from your searches or registry results)"
+    "- receipts: real HTTPS URLs from your searches or registry results. Cite only the pages needed to prove the badge "
+    "and takeaway, usually one to three. In detail, say in a few words what that page shows"
 )
 
 _VALID_TIE_CATEGORIES: set[str] = set(get_args(TieCategory))
@@ -579,7 +580,7 @@ def run_option_c(
     # intentionally never receives the claim and cannot repair that decision.
     gates = ("identity_resolved", "gate2_relevant")
     if any(draft.get(k) is not True for k in gates if relationship or k in draft) or (
-        relationship and (len(cited_urls) > verifier.MAX_FETCHES
+        relationship and (len(cited_urls) > verifier.MAX_PAGES
                           or any(not url.startswith("https://") for url in cited_urls))
     ):
         timing_ms["total_ms"] = _elapsed_ms(t_total)
@@ -595,6 +596,11 @@ def run_option_c(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
+        page_notes={
+            str(r["url"]).strip(): r["detail"].strip()
+            for r in draft["receipts"]
+            if isinstance(r, dict) and r.get("url") and isinstance(r.get("detail"), str) and r["detail"].strip()
+        },
         cached_pages=merged_pages,
         provider=verifier_provider,
         model=verifier_model,

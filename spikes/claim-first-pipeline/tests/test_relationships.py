@@ -52,18 +52,18 @@ class Relationships(unittest.TestCase):
 
     def test_no_uncited_page_can_supply_the_missing_link(self):
         url = "https://example.org/other"
-        ask = Mock(side_effect=[{"tool_calls":[{"id":"1","function":{"name":"fetch_url",
+        ask = Mock(side_effect=[{"tool_calls":[{"id":"1","function":{"name":"search_page",
             "arguments":json.dumps({"url":url})}}]}, {"content":'{"supported":true}'}])
         fetch = Mock(return_value={"ok":True,"url":url,"text":"irrelevant"})
         result = verifier.verify_finding(creator_name="Chris",handle="example",
             badge=self.draft["badge"],takeaway=self.draft["takeaway"],
             cited_urls=self.urls,ask=ask,fetcher=fetch)
-        self.assertFalse(result.supported)
-        fetch.assert_not_called()
+        self.assertNotIn(url, [call.args[0] for call in fetch.call_args_list])
+        self.assertNotIn(url, result.verified_urls)
 
     def test_two_distinct_records_on_one_site(self):
         urls = ["https://example.org/bio?id=11", "https://example.org/bio?id=12"]
-        ask = Mock(side_effect=[{"tool_calls":[dict(id=str(i),function=dict(name="fetch_url",
+        ask = Mock(side_effect=[{"tool_calls":[dict(id=str(i),function=dict(name="search_page",
             arguments=json.dumps(dict(url=url)))) for i,url in enumerate(urls)]},
             {"content":json.dumps(dict(supported=True,verified_urls=urls))}])
         fetch = Mock(side_effect=lambda u:dict(ok=True,url=u,text="Source " + u))

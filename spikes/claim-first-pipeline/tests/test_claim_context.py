@@ -412,7 +412,7 @@ class ClaimVerifierTests(unittest.TestCase):
             ask=script, fetcher=lambda url: {"url": url, **fetched})
 
     def test_it_sees_the_claim_but_no_researcher_quotes(self) -> None:
-        script = _Script(_call("fetch_url", url=URL),
+        script = _Script(_call("search_page", url=URL),
                          _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
         result = self.verify(script, {"ok": True, "text": "No trials.", "source": "live_fetch"})
         self.assertEqual(result.status, "approved")
@@ -425,20 +425,20 @@ class ClaimVerifierTests(unittest.TestCase):
                                              (False, "It corrects something", "It is defensible")):
             script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
             claim_context.verify_claim(_triage(), badge="B", takeaway="T", cited_urls=[URL], defensible=defensible,
-                                       ask=script, fetcher=lambda url: self.fail("fetched"))
+                                       ask=script, fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
             self.assertIn(wanted, script.shown)
             self.assertNotIn(unwanted, script.shown)
 
     def test_it_reads_the_transcript_too(self) -> None:
         script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
         claim_context.verify_claim(_triage(**SAID), badge="B", takeaway="T", cited_urls=[URL], ask=script,
-                                   fetcher=lambda url: self.fail("fetched"))
+                                   fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
         self.assertIn(SAID["speech"], script.shown)
         self.assertNotIn("replaced thyroid medication", script.shown)
 
     def test_a_dead_link_cannot_be_approved(self) -> None:
         for status in (404, 410):
-            script = _Script(_call("fetch_url", url=URL),
+            script = _Script(_call("search_page", url=URL),
                              _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
             result = self.verify(script, {"ok": False, "http_status": status, "source": "live_fetch"})
             self.assertFalse(result.supported)
@@ -454,13 +454,13 @@ class ClaimVerifierTests(unittest.TestCase):
             self.assertIn("No increase in risk.", result["text"])
 
     def test_a_mistyped_link_does_not_use_up_a_fetch(self) -> None:
-        script = _Script(_call("fetch_url", url=URL + "x"), _call("fetch_url", url=URL + "y"), _call("fetch_url", url=URL),
+        script = _Script(_call("search_page", url=URL + "x"), _call("search_page", url=URL + "y"), _call("search_page", url=URL),
                          _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
         result = self.verify(script, {"ok": True, "text": "No trials.", "source": "live_fetch"})
         self.assertEqual((result.status, [f["url"] for f in result.fetches]), ("approved", [URL]))
 
     def test_the_ties_verifier_still_never_sees_the_claim(self) -> None:
-        script = _Script(_call("fetch_url", url=URL),
+        script = _Script(_call("search_page", url=URL),
                          _call("submit_verification", supported=False, reason="no", verified_urls=[]))
         verifier.verify_finding(creator_name="A", handle="a", badge="B", takeaway="T", cited_urls=[URL],
                                 ask=script, fetcher=lambda url: {"ok": True, "url": url, "text": "x"})

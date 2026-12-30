@@ -29,7 +29,7 @@ class TranscriptEvalTest(unittest.TestCase):
             self.seen.append((model, json.dumps(messages), {t["function"]["name"] for t in tools}))
             names = self.seen[-1][2]
             if "submit_verification" in names and len(messages) == 2:
-                return call("fetch_url", url=PAGE["url"])
+                return call("search_page", url=PAGE["url"])
             if "submit_verification" in names:
                 return call("submit_verification", supported=True, reason="ok", verified_urls=[PAGE["url"]])
             if len(messages) == 2:
