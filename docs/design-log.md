@@ -1739,3 +1739,23 @@ If all three fail, the app says that the claim check failed. It never treats a f
 **Limits.** The clip labels were not checked by the owner. The same clips were used to compare the models, so the winner is partly luck. The step that checks sources was not run, so fewer ties would reach the viewer. Ties that pass are not always the best one: Cardone's was Cardone Ventures in two runs and Grant Cardone Enterprises in the third.
 
 **Cost:** 0.6 cents on OpenRouter, against a limit of 2. The rest used free allowances.
+
+### D122. Asking what the business sells makes tie notes clearer and steadier, but not yet for Grant Cardone (PRA-116, follows D121)
+
+**The problem.** With the rule from D95, the same clip got a tie every time, but not the same tie. The owner liked the Cardone note that said he sells mentoring, and it came up in one run of three. The others gave a company name, which means little to a viewer.
+
+**What we tried.** Two more instructions for the researcher: with several businesses, use the one that gains most from this claim, and always say what it sells. Five clips, five runs each, on Gemini 3.5 Flash-Lite, researcher only.
+
+| Clip | Same business | Which |
+|---|---|---|
+| Mark Hyman, thyroid | 5 of 5 | Function Health |
+| Paul Saladino, organ meat | 5 of 5 | Heart & Soil |
+| Gary Brecka, omega-3 and lab tests | 4 of 5 | 10X Health System, once The Ultimate Human |
+| Grant Cardone, pick one mentor | 3 of 5 | Cardone Training Technologies, once Cardone University, once Cardone Capital |
+
+- **Better:** all 25 descriptions say what the business sells or does.
+- **Badges did not change much:** 3 of the 20 on these clips say what is sold, such as "Co-founder Function Health lab tests". The rest are a role and a company name.
+- **Cardone Capital was the wrong pick.** It sells real estate funds, which has little to do with choosing a mentor.
+- **The researcher still offers ties that do not matter.** For Hyman's strength training clip it offered Function Health in 5 of 5 runs. So a strict judge after it is needed (D121). The judge was not run on these.
+
+**Limits.** Few clips, all well-known people, labels not checked by the owner, and no source check. The wording was tried once, on clips we had already looked at. **Cost:** nothing billed.
