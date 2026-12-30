@@ -1712,3 +1712,30 @@ If all three fail, the app says that the claim check failed. It never treats a f
 **Next test:** give the researcher the rule from D95, on the same clips, several runs each.
 
 **Limits.** One run each, on the backup model rather than Gemini. The labels saying these three clips deserve a tie were not checked by the owner. **Cost:** nothing billed. It used about 50 of Groq's 100 free requests for the day and about 50 Exa searches from the free credit.
+
+### D121. Giving the researcher the D95 rule finds more ties, and a decision model rates them better (PRA-116, follows D120)
+
+**The problem.** The researcher finds a tie and also judges whether it matters, but it was never given the owner's rule (D95: a tie counts when the speaker gains from the viewer agreeing). A tie that it marks "not relevant" is dropped before the rating step, which does have the rule.
+
+**How.** Fourteen development clips, three runs each, on Gemini 3.5 Flash-Lite, the app's first model. One version used the instructions as they are, the other had the rule from D95 added. Then every tie that was found went to the app's rating step, and also to models on OpenRouter's Decisions API. Those write no text. They return a choice with a probability.
+
+| Researcher | Rating step | Expected ties that pass (24 runs) | Ties that should stay silent but pass (18 runs) |
+|---|---|---|---|
+| As now | As now | 17 | 6 |
+| With the rule | As now | **22** | 5 |
+| With the rule | Jev 1.16 | 20 | 3 |
+| With the rule | Liquid D1.3 | 21 | 1 |
+| With the rule | Gemini Decision 2 | **21** | **0** |
+
+- **The rule fixed the misses.** Grant Cardone went from 0 of 3 runs to 3 of 3. Mark Hyman's thyroid clip, Vani Hari and Gary Brecka went from 1 or 2 of 3 to 3 of 3.
+- **The current rating step lets loose ties through.** With the rule, it passed Mark Hyman's lab company for "strength training is good for older people" in all three runs.
+- **Gemini Decision 2 missed one clip,** Alex Hormozi advising a firefighter with a building company. That label may be wrong, since all five decision models disagreed with it.
+- **On 24 clear-cut cases** that Claude wrote from the owner's rulings, four of the five decision models got all 24. The current step got 20 of the 21 it finished.
+
+**Tradeoffs of a decision model.** It answers in about a quarter of a second for about $0.03 per 1,000 ratings, and we can move the cutoff instead of rewording a prompt. But it is paid, it gives no reason, and it is one more part that can fail.
+
+**Recommended, not decided and not built:** add the rule to the researcher, and let Gemini Decision 2 rate the ties.
+
+**Limits.** The clip labels were not checked by the owner. The same clips were used to compare the models, so the winner is partly luck. The step that checks sources was not run, so fewer ties would reach the viewer. Ties that pass are not always the best one: Cardone's was Cardone Ventures in two runs and Grant Cardone Enterprises in the third.
+
+**Cost:** 0.6 cents on OpenRouter, against a limit of 2. The rest used free allowances.
