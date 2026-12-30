@@ -1556,3 +1556,13 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Rejected:** a thread that watches the connection. Asking at the few points where it matters needs no thread and cannot be left running. **Cost:** a call that has already started still finishes. So does a source check, which can take a few calls.
 
 **Checked** with the real Android app on an emulator: a swipe ended a 9-second lookup, and the server logged 499, the number nginx uses for this.
+
+### D111. The strip gives the real reason a Reel was skipped (PRA-121)
+
+**What was wrong.** The owner found a Reel of friends joking about whether animals born together are twins. No badge was right, but the Mac app gave "No claim found" as the reason. It put those words in front of every skip, so a joke read "No claim found: not serious".
+
+**Decision.** It now says "Skipped: not serious", "Skipped: openly an ad" and so on. "No claim found" is only for Reels without one.
+
+**Not changed: how fast it spots the joke.** Replayed with the words heard so far, the model mostly said "no claim" for the first 45 seconds and always "not serious" from about a minute, because it reads the words and does not hear the tone. Either answer keeps the badge off. Rewording the prompt for one clip could break others, and the current wording was only just compared (D104). If the owner wants jokes spotted sooner, use this clip as one of several examples.
+
+**Source:** 27 calls to DeepSeek V4.1 Flash on that Reel, at nine points, three times each.
