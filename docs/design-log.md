@@ -1668,3 +1668,26 @@ If all three fail, the app says that the claim check failed. It never treats a f
 "Slow" means 1 call in 20 takes longer. DeepSeek at Together last scored 89% on these clips, so neither backup is clearly worse. Both always miss clip 7 (Dave Ramsey) and always flag clip 50. Cost: 2.9 cents, against an estimate of 4. Together was not run again next to them, and these are practice clips that the wording was shaped on. Time limits and hosts that hang were only tested offline, with made-up answers.
 
 **Watch:** DeepInfra is twice as slow as Together. If its answers often get cut off, change the host, not the limit.
+
+### D119. Keep Exa for web search, after a small test against Parallel and Perplexity (PRA-132, confirms D16)
+
+**Why we looked (owner, Dec 30).** OpenRouter sells web search too, including Parallel at a quarter of Exa's price.
+
+**How.** Eight searches with answers we already knew: four about a creator's company, four about a factual claim. We used five results each and our blocked sites. Exa ran in its "lite" mode, as in the app, and Parallel in "turbo". Both rivals ran through OpenRouter, which has no search without a model, so DeepSeek passed each search on word for word. One person's reading of the passages, one run each.
+
+| | Exa | Parallel | Perplexity |
+|---|---|---|---|
+| Searches where the passages held the answer | 8 of 8 | 8 of 8 | 5 of 5 |
+| Price per 1,000 searches | $4, after $10 free a month | $1, plus about $0.70 for the model | $5, plus about $0.30 for the model |
+| Typical time | 0.4s | 1.7s, model included | 1.4s, model included |
+| Typical text returned | 5,900 characters | 13,100 | 5,300 |
+
+**Decision (recommended, not yet confirmed by the owner).** Stay with Exa. All three found the answers, so price and fit decide, and Exa is free up to about 2,500 searches a month.
+
+**What we would give up by switching to Parallel:** it ignored our limit of 1,200 characters a page, so each lookup would send the model about twice the text. In the creatine search, two of its five pages were repeats. For Dave Ramsey it returned an unrelated app called Dave. Its best result was that it found a second company, Lineage Provisions, that neither of the others showed.
+
+**Limits.** Eight easy searches cannot show which one is better, only that none is bad. Perplexity ran only five, because a mistake in our script threw away the first 16 paid results and we stopped at the limit we had set. Times are not a fair race. Obscure creators, where search is hardest, were not tested.
+
+**Cost:** 9.8 cents on OpenRouter, more than half of it lost to that mistake, and about 3 cents of the free Exa credit.
+
+**Look again if** the free Exa credit starts running out.
