@@ -12,7 +12,7 @@ const { join } = require("node:path");
 const { downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
-const { failureReason, problemWith } = require("./lookups");
+const { REASONS, checkedStep, failureReason, problemWith } = require("./lookups");
 const { ResultsLog } = require("./results-log");
 const { URL: SERVER_URL, checkServices, startServer } = require("./server");
 
@@ -123,27 +123,9 @@ function show(message) {
   overlay.webContents.send("show", message);
 }
 
-/** Why the engine stayed silent, in plain words. */
-const REASONS = {
-  ig_ad: "Already labelled as an ad",
-  news_outlet: "Skipped: a trusted news outlet",
-  silent_no_cc: "Nothing to read or hear yet",
-  silent_banter: "No claim found",
-  silent_bad_answer: "The claim check gave an unreadable answer",
-  silent_model_error: "The claim check failed",
-  claim_detected: "Claim found",
-  manual_tap: "Checking because you asked",
-};
-
 function foundStep({ level, claim }) {
   if (claim) return level > 0 ? "Found claim context and a documented tie" : "Found claim context";
   return level > 0 ? "Found a documented tie" : "Nothing documented found";
-}
-
-/** Adds why: the server's own fixed words, such as "a joke", or what went wrong. */
-function checkedStep({ reason, why, error }) {
-  const more = why || (error && failureReason(error));
-  return REASONS[reason] + (more ? `: ${more}` : "");
 }
 
 function onEngine(message) {

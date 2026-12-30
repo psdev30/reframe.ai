@@ -134,7 +134,9 @@ def run(clips: list[dict[str, Any]], labels: dict[str, bool], prompts: dict[str,
         client.create_dataset(name=dataset, description="Clips the owner labelled: is it worth looking up? Clip numbers only.")
         for item in items:
             client.create_dataset_item(dataset_name=dataset, id=f"{dataset}-{item['input']['clip']}", **item)
-        items = [item for item in client.get_dataset(dataset).items if item.input["clip"] in by_number]
+        # Langfuse can return a clip twice, under one ID, when it was uploaded again on a later day.
+        unique = {item.id: item for item in client.get_dataset(dataset).items}
+        items = [item for item in unique.values() if item.input["clip"] in by_number]
 
     def experiment(model: str, prompt: str, number: int) -> None:
         def clip_of(item: Any) -> dict[str, Any]:

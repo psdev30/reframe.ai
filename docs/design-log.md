@@ -1599,4 +1599,58 @@ Each clip got the same yes or no in the same number of runs. The same six clips 
 
 **Cost.** Less than 1 cent for the test ($0.0076). Now about $0.05 per 1,000 Reels on these clips. The $0.07 in D104 was measured on other clips, so the two do not compare exactly.
 
-**Limits.** The two sets of runs were hours apart, so some of the speed gain could be the service being less busy. The lists of claims were not compared, because the earlier ones were never saved. The free backup models were not tried with the new wording.
+**Limits.** The two sets of runs were hours apart, so some of the speed gain could be the service being less busy. The lists of claims were not compared, because the earlier ones were never saved. The free backup models were not tried with the new wording. This test still cut the caption at 400 characters and the speech at 1,500. D113 removed those limits and was tested with the summary still there, so the two changes have not been tested together.
+
+### D111. The strip gives the real reason a Reel was skipped (PRA-121)
+
+**What was wrong.** The owner found a Reel of friends joking about whether animals born together are twins. No badge was right, but the Mac app gave "No claim found" as the reason. It put those words in front of every skip, so a joke read "No claim found: not serious".
+
+**Decision.** It now says "Skipped: not serious", "Skipped: openly an ad" and so on. "No claim found" is only for Reels without one.
+
+**Not changed: how fast it spots the joke.** Replayed with the words heard so far, the model mostly said "no claim" for the first 45 seconds and always "not serious" from about a minute, because it reads the words and does not hear the tone. Either answer keeps the badge off. Rewording the prompt for one clip could break others, and the current wording was only just compared (D104). If the owner wants jokes spotted sooner, use this clip as one of several examples.
+
+**Source:** 27 calls to DeepSeek V4.1 Flash on that Reel, at nine points, three times each.
+
+### D112. Langfuse shows why each claim check ended as it did, and how that changed (PRA-122, follows D89)
+
+**What was wrong.** Langfuse got only `yes` or `no` from a claim check. The reason stayed on the Mac. A Reel is checked again every 6 seconds while new words are heard, but nothing linked those checks, so a change of mind could not be seen.
+
+**Decision (owner).** Record the whole evolution of each viewing, even when no badge shows. Each check now sends its reason and the model's answers to the four questions, all from fixed lists of words. The app makes a random ID for each viewing and sends it with every check and the lookup. The server uses it as the Langfuse session, which is Langfuse's own way to group entries.
+
+**Rejected:** an ID made from the handle or link, because it would say which Reel it was. Also our own timestamps, because Langfuse already times every entry.
+
+**What it costs.** Langfuse can now tell that several checks belong to one viewing, and so roughly how long it lasted. It still cannot tell which Reel or whose. That also means that finding the Reel behind an odd session is not possible from Langfuse alone.
+
+**Not covered.** Reels skipped on the device never reach the server. After a claim is found, or a swipe, there are no more checks.
+
+**Checked.** The real engine and server ran on the words of a real 16-second Reel telling people to change their passwords. Langfuse showed four checks in one session, all "common-sense advice". A changing reason has only been seen in tests. It has not run on the owner's Mac or on Android.
+
+**What that Reel shows.** The skip follows the owner's rule on common-sense advice (D71). But US and UK guidance now says not to force regular password changes, so advice can sound ordinary and be out of date. That risk was noted when the rule was made. One clip is not enough to change the prompt. In 17 calls to DeepSeek V4.1 Flash at five points, it said "makes a claim" once.
+
+### D113. The claim check reads the whole caption and speech (PRA-123, changes D92)
+
+**Before.** Stage 1 read the first 400 characters of the caption and the first 1,500 of the speech, about 100 seconds. No reason was ever written down. Both limits were there when a small model on the phone did this check, so they were probably meant for that. After 100 seconds the app kept checking every 6 seconds, but on the same words, so a later claim was missed and each call was wasted.
+
+**Decision (owner).** No limit. The app sends everything, and the server keeps only the safety limits that lookups already have: 5,000 characters of caption and 20,000 of speech. Instagram itself allows 2,200 in a caption.
+
+**What it changes.** Of the 121 development clips, 26 had a cut caption and 4 had cut speech.
+
+**What it costs.** Slightly more per check on those Reels. If the paid model is down, the first free backup (Safeguard on Groq) refuses the longest Reels, because it allows 2,000 tokens a minute. The server then tries the next backup.
+
+**Measured afterwards (Dec 30, with the owner's yes).** The 30 affected development clips, cut and whole, on DeepSeek V4.1 Flash. Three runs each, or two for the last six, when the budget ran out.
+
+| | Cut | Whole |
+|---|---|---|
+| Matches the owner (12 labelled clips, 36 answers) | 33 | 33 |
+| Typical answer | 1.1s | 1.1s |
+| Cost per 1,000 of these Reels | $0.081 | $0.089 |
+
+- **No labelled clip changed its yes or no.** Clip 7 was wrong both ways.
+- **Three unlabelled clips moved in some runs:** 84 (0 to 2 yes out of 3), 86 (3 to 2) and 94 (2 to 1). All three plug the creator's own book or quiz, and the model wavers between "openly an ad" and a claim. With three runs, this can be chance.
+- **The four clips with long speech were skipped both ways.** On a made-up Reel whose only claim comes at the end, the whole speech caught it in 1 of 2 runs, and the cut one in neither. So hearing a late claim is now possible, not certain.
+
+**Cost of the test:** 1.6 cents, against an estimate of about 1. Part of it was clips 2 and 10 being asked twice, because Langfuse held two copies of them. That is fixed (PRA-124), and each clip counts once above.
+
+### D114. Common-sense advice stays skipped, even if it may be out of date (confirms D71)
+
+**Decision (owner, Dec 30).** Keep skipping it. The question came from the password Reel in D112. **Cost:** outdated advice that sounds ordinary gets no badge.

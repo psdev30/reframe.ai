@@ -14,7 +14,8 @@ from typing import Any, get_args
 
 import llm
 import monitoring
-from schemas import DomainType
+# Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
+from schemas import MAX_CAPTION_CHARS, MAX_SPEECH_CHARS, DomainType
 
 # Tried in this order. The first is the main one, and paid. The others are free and step in when it fails, is out
 # of credit or has no key.
@@ -49,7 +50,6 @@ Rules:
 Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
 MAX_CLAIMS = 8
-MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
 
@@ -76,6 +76,8 @@ def _read(text: str) -> dict[str, Any]:
     answer = json.loads(text)
     if not isinstance(answer, dict):
         raise ValueError("unusable answer")
+    questions = ("unserious", "only_an_ad", "pushing", "matters")
+    monitoring.note(**{q: answer[q] for q in questions if isinstance(answer.get(q), str)})
     flagged, why = _decide(answer)
     if not flagged:
         return {"should_investigate": False, "why": why}
@@ -95,7 +97,8 @@ def _read(text: str) -> dict[str, Any]:
     }
 
 
-@monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no")
+@monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no",
+                   reason=lambda result: result["why"])
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
     messages = [

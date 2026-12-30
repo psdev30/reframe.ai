@@ -45,6 +45,15 @@ class Stage1CompareTests(unittest.TestCase):
                 self.assertEqual(ask.call_count, 5)
             self.assertEqual(len({json.loads(line)["clip"] for line in out.read_text().splitlines()}), 5)
 
+    def test_a_clip_that_langfuse_holds_twice_is_asked_once(self):
+        clip = {"id": "a", "n": 2, "handle": "a", "caption": "c", "speech": "s"}
+        copies = [mock.Mock(id="labels-2", input={"clip": 2}) for _ in range(2)]  # Uploaded on two different days.
+        client = mock.MagicMock()
+        client.get_dataset.return_value.items = copies
+        with tempfile.TemporaryDirectory() as folder:
+            compare.run([clip], {"a": True}, {"new": "p"}, ["m"], 1, Path(folder) / "calls.jsonl", budget=1.0, workers=1,
+                        client=client, dataset="labels")
+        self.assertEqual(len(client.run_experiment.call_args.kwargs["data"]), 1)
 
     def test_asks_again_when_the_service_was_busy_and_never_scores_it(self):
         clips = [{"id": "1", "n": 1, "handle": "a", "caption": "c", "speech": "s"}]

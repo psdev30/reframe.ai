@@ -1,7 +1,8 @@
 """Optional Langfuse monitoring of claim checks and lookups: which step ran, how long it took and how it ended.
 
 Nothing about WHAT was looked up is sent. Only the facts listed in `_FACTS`, error types, the
-model and provider names and token counts are recorded, never a handle, claim, prompt, answer,
+model and provider names, token counts and a random ID for each viewing of a Reel are recorded,
+never a handle, claim, prompt, answer,
 search, page address or error message. That is why Langfuse's OpenAI wrapper is not used: it
 copies prompts and answers.
 
@@ -15,6 +16,7 @@ import os
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any, Literal, ParamSpec, TypeVar
+from uuid import UUID
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -32,6 +34,15 @@ _FACTS: dict[str, frozenset[str]] = {
         "direct", "background",  # The tie rating: a strong or a loose tie.
         "repeats", "opposes", "other",  # The badge check: does it back the claim it should correct?
     }),
+    # The claim check: why it said yes or no, then the model's answers to its four questions.
+    "reason": frozenset({
+        "makes a claim", "trying to convince you",
+        "not serious", "openly an ad", "claim doesn't matter", "common-sense advice", "just reporting news", "no claim",
+    }),
+    "unserious": frozenset({"yes", "no"}),
+    "only_an_ad": frozenset({"yes", "no"}),
+    "pushing": frozenset({"claim", "convince", "common_sense", "report", "neither"}),
+    "matters": frozenset({"yes", "no"}),
     "tie": frozenset({"badge", "in_note", "held_back"}),  # Where the viewer saw a tie that was found.
     "hit_deadline": frozenset({"yes", "no"}),
     "page_from": frozenset({"live_fetch", "exa_fallback", "blocked"}),
@@ -73,6 +84,31 @@ def note(**facts: str) -> None:
             _langfuse.update_current_span(metadata=_listed(facts))
         except Exception:
             pass
+
+
+@contextmanager
+def visit(visit_id: UUID | None) -> Iterator[None]:
+    """Put everything recorded inside under one viewing of a Reel, which Langfuse calls a session.
+
+    The app makes the ID at random, so it says nothing about the Reel or the viewer.
+    """
+    grouping = None
+    if _langfuse is not None and visit_id is not None:
+        try:
+            from langfuse import propagate_attributes
+
+            grouping = propagate_attributes(session_id=str(visit_id))
+            grouping.__enter__()
+        except Exception:
+            grouping = None
+    try:
+        yield
+    finally:
+        if grouping is not None:
+            try:
+                grouping.__exit__(None, None, None)
+            except Exception:
+                pass
 
 
 class Step:

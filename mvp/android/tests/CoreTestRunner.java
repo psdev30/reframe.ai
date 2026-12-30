@@ -248,7 +248,8 @@ public final class CoreTestRunner {
 
                 // A lookup carries the words themselves.
                 Map<String, Object> shared = MiniJson.parseObject(
-                        ContractJson.serializeStage1(triage.withWords("a caption", "some speech")));
+                        ContractJson.serializeStage1(triage.withWords("a caption", "some speech", "an-id")));
+                assertEquals("an-id", shared.get("visit"), "the lookup says which viewing it belongs to");
                 assertEquals("a caption", shared.get("caption"), "caption shared on request");
                 assertEquals("some speech", shared.get("speech"), "speech shared on request");
                 assertEquals(triage.claimQuery, shared.get("claim_query"), "claim kept");
@@ -657,7 +658,7 @@ public final class CoreTestRunner {
 
     /** The real classifier around a stand-in model that says yes to the claims used in these tests. */
     private static ModelStage1Classifier stubModel() {
-        return new ModelStage1Classifier((handle, name, caption, speech) ->
+        return new ModelStage1Classifier((handle, name, caption, speech, visit) ->
                 (caption + speech).matches("(?s).*(GLP-1|JD Vance|Prime Hydration|Congress|Tariffs).*")
                         ? "{\"should_investigate\":true,\"domain\":\"politics_policy\","
                                 + "\"claim_query\":\"test topic\",\"mentioned_entities\":[]}"
@@ -1164,8 +1165,10 @@ public final class CoreTestRunner {
         runTest("ModelStage1Classifier follows the server, fails closed, and strips copied wording", () -> {
             final String[] answer = new String[]{""};
             final List<String> asked = new ArrayList<String>();
-            ModelStage1Classifier c = new ModelStage1Classifier((handle, name, caption, speech) -> {
+            final List<String> visits = new ArrayList<String>();
+            ModelStage1Classifier c = new ModelStage1Classifier((handle, name, caption, speech, visit) -> {
                 asked.add(handle + "|" + name + "|" + caption + "|" + speech);
+                visits.add(visit);
                 return answer[0];
             });
             ReelSnapshot reel = new ReelSnapshot("@maker", null, "Maker", false, "Look at this");
@@ -1179,11 +1182,28 @@ public final class CoreTestRunner {
             Stage1TriageOutput out = c.classify(reel, cc, false, 5.0);
             assertEquals("maker|Maker|Look at this|" + cc.get(0).text, asked.get(0), "the server gets the Reel's words");
             assertTrue(out.shouldInvestigate, "the server's claim wins");
+            c.classify(reel, cc, false, 5.0);
+            c.classify(new ReelSnapshot("@maker", null, "Maker", false, "Look at this"), cc, false, 5.0);
+            assertEquals(reel.visitId, visits.get(0), "the server can tell which viewing it is");
+            assertEquals(visits.get(0), visits.get(1), "a later check is the same viewing");
+            assertFalse(visits.get(0).equals(visits.get(2)), "coming back to a Reel is a new viewing");
             assertEquals("health_pharma", out.domain, "domain");
             assertEquals("light therapy benefits", out.claimQuery, "query");
             assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "entities");
             assertEquals("maker", out.handle, "normalized handle");
             assertFalse(ContractJson.serializeStage1(out).contains("Promotes a lamp"), "no summary");
+
+            // A long Reel is sent whole: a claim can come at the very end.
+            StringBuilder talk = new StringBuilder();
+            for (int i = 0; i < 150; i++) {
+                talk.append("We talk about our day. ");
+            }
+            String longSpeech = talk + "this lamp repairs your cells";
+            String longCaption = longSpeech.substring(2000).trim();
+            c.classify(new ReelSnapshot("@maker", null, "Maker", false, longCaption),
+                    Collections.singletonList(new CCChunk(2.0, longSpeech)), false, 5.0);
+            assertEquals("maker|Maker|" + longCaption + "|" + longSpeech, asked.get(asked.size() - 1),
+                    "all of the caption and speech");
 
             // Copied transcript wording never reaches a web search.
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","

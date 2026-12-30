@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { failureReason, problemWith } = require("../src/lookups.js");
+const { checkedStep, failureReason, problemWith } = require("../src/lookups.js");
 
 test("says when every service refuses this network", () => {
   assert.deepEqual(problemWith({ groq: "network_refused" }), {
@@ -47,4 +47,18 @@ test("names a failure from either lookup", () => {
   assert.equal(failureReason("claim_context_error:SearchError"), "web search failed");
   assert.equal(failureReason("tie_error:verify_error"), "could not check the sources");
   assert.equal(failureReason("tie_error:TimeoutError"), "took too long");
+});
+
+test("a skipped Reel gives the real reason, not always that there was no claim", () => {
+  const step = (why) => checkedStep({ reason: "silent_banter", why });
+  assert.equal(step("not serious"), "Skipped: not serious");
+  assert.equal(step("claim doesn't matter"), "Skipped: claim doesn't matter");
+  assert.equal(step("no claim"), "No claim found");
+  assert.equal(step(""), "No claim found");
+});
+
+test("a claim check that found a claim or failed still says so", () => {
+  assert.equal(checkedStep({ reason: "claim_detected", why: "makes a claim" }), "Claim found: makes a claim");
+  assert.equal(checkedStep({ reason: "silent_model_error", why: "", error: "TimeoutError" }), "The claim check failed: took too long");
+  assert.equal(checkedStep({ reason: "silent_model_error", error: "secret words" }), "The claim check failed");
 });
