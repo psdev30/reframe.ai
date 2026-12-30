@@ -26,9 +26,11 @@ public final class ServerClaimModel implements ClaimModel {
     }
 
     @Override
-    public String judge(String handle, String displayName, String caption, String speech, String visitId) {
+    public String judge(
+            String handle, String displayName, String caption, String speech, String visitId, int secondsIn) {
         try {
-            String answer = client.checkClaim(serverUrl.get(), handle, displayName, caption, speech, visitId);
+            String answer = client.checkClaim(
+                    serverUrl.get(), handle, displayName, caption, speech, visitId, secondsIn);
             Object reason = MiniJson.parseObject(answer).get("why");
             why = reason instanceof String ? (String) reason : "";
             return answer;

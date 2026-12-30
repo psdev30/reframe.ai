@@ -106,6 +106,12 @@ class RealPackageTests(unittest.TestCase):
         for run in ("failed", "loose"):  # An app that sends no ID still gets its answer.
             self.assertEqual(sessions(run), {None}, run)
 
+    def test_says_how_far_into_the_reel_each_check_and_lookup_was(self) -> None:
+        for run, name, seconds in (("no", "claim check", "4"), ("yes", "claim check", "15"), ("lookup", "lookup", "16"),
+                                   ("failed", "claim check", None), ("loose", "lookup", None)):
+            with self.subTest(run):
+                self.assertEqual(self.named(name, run)[0]["attributes"].get("langfuse.trace.metadata.seconds_in"), seconds)
+
 
 KEYS = {"LANGFUSE_PUBLIC_KEY": "p", "LANGFUSE_SECRET_KEY": "s"}
 
@@ -153,7 +159,7 @@ class SafetyTests(unittest.TestCase):
             return {"answer": "kept"}
 
         with patch("langfuse.propagate_attributes", side_effect=RuntimeError), \
-                patch.object(monitoring, "_langfuse", MagicMock()), monitoring.visit("an-id"):
+                patch.object(monitoring, "_langfuse", MagicMock()), monitoring.visit("an-id", 4):
             self.assertEqual(work(), {"answer": "kept"})
         for call in ("start", "enter", "update", "note", "exit"):
             with self.subTest(call), patch.object(monitoring, "_langfuse", broken(call)):

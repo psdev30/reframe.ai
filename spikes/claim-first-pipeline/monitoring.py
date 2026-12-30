@@ -1,10 +1,9 @@
 """Optional Langfuse monitoring of claim checks and lookups: which step ran, how long it took and how it ended.
 
 Nothing about WHAT was looked up is sent. Only the facts listed in `_FACTS`, error types, the
-model and provider names, token counts and a random ID for each viewing of a Reel are recorded,
-never a handle, claim, prompt, answer,
-search, page address or error message. That is why Langfuse's OpenAI wrapper is not used: it
-copies prompts and answers.
+model and provider names, token counts, a random ID for each viewing of a Reel and the seconds since it
+appeared are recorded, never a handle, claim, prompt, answer, search, page address or error message.
+That is why Langfuse's OpenAI wrapper is not used: it copies prompts and answers.
 
 Off unless LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set. A problem here must never break a lookup.
 """
@@ -87,17 +86,19 @@ def note(**facts: str) -> None:
 
 
 @contextmanager
-def visit(visit_id: UUID | None) -> Iterator[None]:
+def visit(visit_id: UUID | None, seconds_in: int | None = None) -> Iterator[None]:
     """Put everything recorded inside under one viewing of a Reel, which Langfuse calls a session.
 
-    The app makes the ID at random, so it says nothing about the Reel or the viewer.
+    The app makes the ID at random, so it says nothing about the Reel or the viewer. `seconds_in` is how long
+    the Reel had been on screen when the app asked.
     """
     grouping = None
     if _langfuse is not None and visit_id is not None:
         try:
             from langfuse import propagate_attributes
 
-            grouping = propagate_attributes(session_id=str(visit_id))
+            grouping = propagate_attributes(
+                session_id=str(visit_id), metadata=None if seconds_in is None else {"seconds_in": seconds_in})
             grouping.__enter__()
         except Exception:
             grouping = None

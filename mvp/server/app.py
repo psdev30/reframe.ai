@@ -32,7 +32,7 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, StrictStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
 _SERVER_DIR = Path(__file__).resolve().parent
 _PIPELINE_DIR = _SERVER_DIR.parents[1] / "spikes" / "claim-first-pipeline"
@@ -67,6 +67,7 @@ class Reel(BaseModel):
     caption: StrictStr
     speech: StrictStr
     visit: UUID | None = None  # A random ID for this viewing of the Reel. For monitoring only.
+    seconds_in: int | None = Field(default=None, ge=0)  # Since the Reel appeared. For monitoring only.
 
 
 SAMPLE_CLAIM = {"should_investigate": True, "why": "sample", "domain": "general_claim",
@@ -155,7 +156,7 @@ def _investigate(
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there)
-        with monitoring.visit(triage.visit), monitoring.step("chain", "lookup") as step:
+        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.step("chain", "lookup") as step:
             verdict = lookup(
                 triage,
                 llm_provider=config.llm_provider,
@@ -188,8 +189,9 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
     if config.mode == "offline":
         return 503, {"error": "offline"}
     try:
-        with monitoring.visit(reel.visit):
-            return 200, stage1.judge(**reel.model_dump(exclude={"visit"}), allow_backup=config.allow_backup)
+        with monitoring.visit(reel.visit, reel.seconds_in):
+            return 200, stage1.judge(
+                **reel.model_dump(exclude={"visit", "seconds_in"}), allow_backup=config.allow_backup)
     except Exception as exc:
         # The type only: the message could contain what was said.
         print(f"claim check failed: {type(exc).__name__}", flush=True)

@@ -59,7 +59,8 @@ public final class ModelStage1Classifier implements Stage1Classifier {
                 snapshot.displayName,
                 snapshot.sponsorLabel.isEmpty() ? caption : snapshot.sponsorLabel + "\n" + caption,
                 speech,
-                snapshot.visitId));
+                snapshot.visitId,
+                snapshot.secondsIn()));
         Object decision = answer.get("should_investigate");
         if (!Boolean.TRUE.equals(decision)) {
             String reason = decision == null ? "silent_bad_answer" : "silent_banter";
