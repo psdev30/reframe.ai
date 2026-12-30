@@ -1517,3 +1517,17 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 - **Some sites refuse cloud machines,** so the checker sometimes got search passages instead of the page.
 
 **Cost:** $1.00 on OpenRouter and about $3.50 of the free Exa credit. Every run and grade is in Langfuse, with clip numbers only.
+
+### D105. The app's Stage 1 model is now DeepSeek V4.1 Flash (PRA-83, follows D104)
+
+**Decision (owner).** Switch from GPT-OSS Safeguard 20B on Groq to DeepSeek V4.1 Flash on OpenRouter, for the reasons in D104.
+
+**It runs exactly as it was compared:** thinking off, and always at the same hosting company (Together). The app asks every other model for low-effort thinking, so changing only the name would have run a setup that nobody had tested.
+
+**What it costs.** Stage 1 was free and is now about $0.07 per 1,000 Reels. It is the first paid step in normal use. The free models stay as backups, in the old order, so a missing key or used-up credit does not stop the claim check.
+
+**Checked live.** The real server answered the 41 final clips once each and matched the owner on 39. The two misses, 171 and 181, are the ones DeepSeek always got wrong in D104. The typical answer took 0.7s from a cloud machine, and the slowest 1.4s.
+
+**Limits.**
+- It has not run on the owner's Mac yet, and the key must be there first.
+- Only one hosting company is used. If it hangs, the app gives up after 8 seconds, before the server moves to a backup at 12. That was already so for Groq.

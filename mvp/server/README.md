@@ -71,6 +71,8 @@ The legacy `/health` field `llm_provider` reports the shared default. The startu
 
 ## OpenRouter
 
+**The claim check (Stage 1) uses OpenRouter whenever `OPENROUTER_API_KEY` is set.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. Without the key, or when the credit runs out, it uses the free models on Groq and Gemini. To stay on the free models, leave the key unset. The rest of this section is about lookups (Stage 2).
+
 Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
 
 Choose a [tool-capable model](https://openrouter.ai/models) for each role using OpenRouter. Set the following in the same environment, replacing the placeholders with exact catalog IDs. Use only one pair to move a single role and keep the other role's existing provider and key.
@@ -82,7 +84,7 @@ export REFRAME_VERIFIER_PROVIDER=openrouter
 export REFRAME_VERIFIER_MODEL="vendor/verification-model"
 ```
 
-Restart the lookup server after any change. OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
+Restart the lookup server after any change. For lookups, OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
 ## Monitoring with Langfuse
 

@@ -66,6 +66,18 @@ class ModelClientTests(unittest.TestCase):
         self.chat(OK, provider="openrouter", isolate_route=True)
         self.assertEqual(self.body()["provider"], {"allow_fallbacks": False, "require_parameters": True})
 
+    def test_a_short_answer_can_turn_thinking_off(self):
+        def server(request):
+            self.sent = [request]
+            return httpx2.Response(200, json=OK)
+
+        for extra, effort in ((None, "low"), ({"reasoning": {"enabled": False}, "provider": {"only": ["x"]}}, None)):
+            with patch.dict("os.environ", KEYS, clear=True), answering(server):
+                self.assertEqual(llm.chat_json("openrouter", "vendor/model", [], extra_body=extra), "hi")
+            self.assertEqual(self.body().get("reasoning_effort"), effort)
+            for key, value in (extra or {}).items():
+                self.assertEqual(self.body()[key], value)
+
     def test_provider_extras_survive_the_round_trip(self):
         # Gemini needs its thought signature back on the next turn.
         message = {"role": "assistant", "content": None, "tool_calls": [{

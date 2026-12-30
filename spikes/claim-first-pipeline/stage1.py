@@ -4,7 +4,7 @@ Four plain questions, in order: is it unserious, is it openly just an ad, is it 
 trying to convince the viewer of something, and would it matter if it were wrong. Common-sense advice and plain news reports are skipped. Fixed code turns the
 answers into yes or no, so the reason is always visible. The caption and speech go to the model only, and are never logged or stored.
 
-Placeholder models: tried on 87 dev clips with unconfirmed labels, not properly compared yet (PRA-81).
+The main model won a comparison on the owner's labelled clips (PRA-83, D104 and D105).
 """
 
 from __future__ import annotations
@@ -16,12 +16,19 @@ import llm
 import monitoring
 from schemas import DomainType
 
-# Tried in this order. The first is the main one; the others step in when it fails or is used up.
+# Tried in this order. The first is the main one, and paid. The others are free and step in when it fails, is out
+# of credit or has no key.
 MODELS: tuple[tuple[llm.LLMProvider, str], ...] = (
+    ("openrouter", "deepseek/deepseek-v4.1-flash-1214"),
     ("groq", "openai/gpt-oss-safeguard-20b"),
     ("groq", "openai/gpt-oss-20b"),
     ("gemini", "gemini-3.5-flash-lite"),
 )
+# As it was compared: without thinking first, and always at the same hosting company.
+SETTINGS: dict[str, dict[str, Any]] = {
+    "deepseek/deepseek-v4.1-flash-1214": {
+        "extra_body": {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}}},
+}
 DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 
 PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
@@ -103,7 +110,7 @@ def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bo
         if not llm.has_key(provider):
             continue
         try:
-            return _read(llm.chat_json(provider, model, messages))
+            return _read(llm.chat_json(provider, model, messages, **SETTINGS.get(model, {})))
         except (RuntimeError, OSError, ValueError) as exc:
             error = exc
     raise error

@@ -21,8 +21,8 @@ class Stage1Tests(unittest.TestCase):
     def judge(self, *replies, **options):
         asked = []
 
-        def ask(provider, model, messages):
-            asked.append((provider, model, messages))
+        def ask(provider, model, messages, **settings):
+            asked.append((provider, model, messages, settings))
             reply = replies[len(asked) - 1]
             if isinstance(reply, Exception):
                 raise reply
@@ -75,6 +75,18 @@ class Stage1Tests(unittest.TestCase):
             result, asked = self.judge(bad, answer())
             self.assertTrue(result["should_investigate"])
             self.assertEqual([a[:2] for a in asked], list(stage1.MODELS[:2]))
+
+    def test_the_main_model_runs_as_benchmarked_and_the_free_backups_as_before(self):
+        _, asked = self.judge(llm.QuotaError("out of credit"), answer())
+        self.assertEqual(asked[0][:2], ("openrouter", "deepseek/deepseek-v4.1-flash-1214"))
+        self.assertEqual(asked[0][3], {"extra_body": {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}}})
+        self.assertEqual((asked[1][0], asked[1][3]), ("groq", {}))
+
+    def test_without_an_openrouter_key_the_free_models_still_work(self):
+        with patch.object(llm, "has_key", side_effect=lambda provider: provider == "groq"), \
+                patch.object(llm, "chat_json", return_value=json.dumps(answer())) as ask:
+            self.assertTrue(stage1.judge(**REEL)["should_investigate"])
+        self.assertEqual(ask.call_args.args[0], "groq")
 
     def test_a_failure_is_raised_and_never_mistaken_for_no_claim(self):
         with self.assertRaises(llm.QuotaError):

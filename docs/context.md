@@ -24,7 +24,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 Still to do: run the finished version live, since it has only passed the offline tests (PRA-115); retest the newer rules on a live model (PRA-108); and see it in both apps. The tie lookup often misses the speaker's own company when a guest is named (PRA-116).
 
-**Waiting on the owner: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). The finals are done (D104): DeepSeek V4.1 Flash matched the owner on 94% of 41 clips, against 88% for the current model, and was the fastest and cheapest. The app still uses the current model. The same models were also run end to end, and Stage 2 stayed silent on at least half of the clips that need a badge, so it gets its own round of work next (PRA-120). Do not tune it on clips 162-202.
+**Chosen: the Stage 1 model is DeepSeek V4.1 Flash (PRA-83, D104, D105).** It matched the owner on 94% of 41 clips, against 88% for the model before it, and was the fastest and cheapest. It is paid, at about $0.07 per 1,000 Reels through OpenRouter, and the free models on Groq and Gemini step in without a key or credit. Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). The finalists were also run end to end, and Stage 2 stayed silent on at least half of the clips that need a badge, so it gets its own round of work next (PRA-120). Do not tune it on clips 162-202.
 
 **Sponsored posts are judged on what they say (Dec 29, PRA-95, PRA-100).** Only Instagram's own ads are skipped before the claim check. The claim check then skips a Reel that is openly just an ad, for a sponsor or the speaker's own product, including health claims about that product. It still checks a claim about anything else. See D85 and D88 in [`design-log.md`](design-log.md). Not tested on a real sponsored Reel, and Android does not have it yet (PRA-84).
 
@@ -46,7 +46,7 @@ Still to do: run the finished version live, since it has only passed the offline
 |---|---|---|---|
 | Stage 0 | Fixed rules (Instagram's own ads, approved news outlets, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
-| Stage 1 (claim check, Mac app) | GPT-OSS Safeguard 20B on Groq, a placeholder | Server (`stage1.py`) | Free plans |
+| Stage 1 (claim check, Mac app) | DeepSeek V4.1 Flash on OpenRouter, no thinking (GPT-OSS Safeguard 20B on Groq as the first backup) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
 | Stage 1 (claim check, Android) | Gemma 4 E2B | On phone | Free |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
@@ -56,7 +56,7 @@ Still to do: run the finished version live, since it has only passed the offline
 **Next step**
 
 1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist, including the new badge rule and Langfuse.
-2. Finish the Stage 1 model comparison ([PRA-83](https://linear.app/prateekjukalkar/issue/PRA-83)).
+2. Get Stage 2 up to par ([PRA-120](https://linear.app/prateekjukalkar/issue/PRA-120)).
 
 **How to do a test run on the Mac**
 

@@ -264,10 +264,17 @@ def chat_with_tools(
     return result["choices"][0]["message"]
 
 
-def chat_json(provider: LLMProvider, model: str, messages: list[dict[str, Any]]) -> str:
-    """One short answer as JSON text. Never waits for allowance: someone is watching."""
-    request = {"model": model, "messages": messages, "temperature": 0, "reasoning_effort": "low",
+def chat_json(provider: LLMProvider, model: str, messages: list[dict[str, Any]],
+              extra_body: dict[str, Any] | None = None) -> str:
+    """One short answer as JSON text. Never waits for allowance: someone is watching.
+
+    `extra_body` carries settings that are not part of OpenAI's own API. Its `reasoning` replaces low effort."""
+    request: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0, "reasoning_effort": "low",
                "max_completion_tokens": 900, "response_format": {"type": "json_object"}}
+    if extra_body:
+        request["extra_body"] = extra_body
+        if "reasoning" in extra_body:
+            del request["reasoning_effort"]
     result = _complete(provider, request, f"{provider} ({model})", wait_for_quota=False)
     if not result.get("choices"):
         raise ValueError(f"{provider} ({model}) sent no answer")

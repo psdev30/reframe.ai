@@ -1,6 +1,6 @@
 // Says in plain words why lookups cannot work, or why one failed.
 
-const NAMES = { gemini: "Gemini", groq: "Groq" };
+const NAMES = { gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter" };
 const PROBLEMS = {
   network_refused: { text: "blocked on this network", detail: "refuses this network. A VPN can cause this." },
   key_refused: { text: "key refused", detail: "refuses the key." },

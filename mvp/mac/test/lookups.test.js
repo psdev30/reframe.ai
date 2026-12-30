@@ -23,6 +23,10 @@ test("names each problem when they differ", () => {
   });
 });
 
+test("names the service behind the claim check", () => {
+  assert.equal(problemWith({ openrouter: "key_refused", groq: "reachable" }).detail, "OpenRouter refuses the key.");
+});
+
 test("has nothing to say when all can be reached, or when it could not check", () => {
   assert.equal(problemWith({ gemini: "reachable", groq: "reachable" }), null);
   assert.equal(problemWith({}), null);
