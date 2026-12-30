@@ -11,5 +11,5 @@ JAVAC="${JAVA_HOME:+$JAVA_HOME/bin/}javac"
 
 rm -rf "$CLASSES" && mkdir -p "$CLASSES"
 "$JAVAC" -encoding UTF-8 -Xlint:all,-options -d "$CLASSES" \
-    "$ANDROID_SRC"/core/*.java "$ANDROID_SRC/PipelineClient.java" \
+    "$ANDROID_SRC"/core/*.java "$ANDROID_SRC/PipelineClient.java" "$ANDROID_SRC/ServerClaimModel.java" \
     "$SCRIPT_DIR/engine/src/com/reframe/mac/EngineMain.java"

@@ -28,7 +28,6 @@ import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
 import com.reframe.app.ui.OverlayController;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -46,7 +45,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
 
     public static final String ACTION_INJECT_VERDICT = "com.reframe.app.INJECT_VERDICT";
     public static final String ACTION_DUMP_STATE = "com.reframe.app.DUMP_STATE";
-    public static final String ACTION_SYNC_PREFS = "com.reframe.app.SYNC_PREFS";
 
     private static final String IG_PACKAGE = "com.instagram.android";
     private static final String SELF_PACKAGE = "com.reframe.app";
@@ -56,8 +54,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
     private static final int MAX_TREE_NODES = 1500;
     private static final int MAX_DIAG_VIEW_IDS = 25;
     private static final long IDLE_TREE_SCAN_THROTTLE_MS = 250L;
-    /** Frees the model's memory this long after Instagram is closed. */
-    private static final long MODEL_UNLOAD_DELAY_MS = 120_000L;
 
     private Handler mainHandler;
     private AppPrefs prefs;
@@ -66,16 +62,8 @@ public class ReframeAccessibilityService extends AccessibilityService {
     private ReelDwellController dwellController;
     private ReelDwellController.Cancellable inFlightRequest;
 
-    private ModelStore modelStore;
-    private final LiteRtModel claimModel = new LiteRtModel();
-    private final Stage1Classifier stage1Classifier = new LoggingClassifier(new ModelStage1Classifier(claimModel));
-    /** Loads, runs and unloads the model, always one at a time. */
-    private ExecutorService modelWorker;
-    private boolean modelWanted = false;
-    private final Runnable unloadModel = () -> {
-        modelWanted = false;
-        modelWorker.execute(claimModel::close);
-    };
+    /** Runs the claim checks, one at a time. */
+    private ExecutorService claimWorker;
 
     private long lastTreeScanMs = 0L;
     private boolean hasActiveOrPendingReel = false;
@@ -91,13 +79,9 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 return;
             }
             String action = intent.getAction();
-            if (ACTION_SYNC_PREFS.equals(action)) {
-                if (modelWanted) {
-                    modelWorker.execute(ReframeAccessibilityService.this::loadModel);
-                }
-            } else if (ACTION_DUMP_STATE.equals(action)) {
+            if (ACTION_DUMP_STATE.equals(action)) {
                 if (dwellController != null) {
-                    String extra = " stage1=" + stage1Classifier.backendName() + " scanNodes=" + lastScanNodes + " truncated=" + lastScanTruncated;
+                    String extra = " scanNodes=" + lastScanNodes + " truncated=" + lastScanTruncated;
                     if (!hasActiveOrPendingReel) {
                         extra += " visibleIds=" + lastVisibleViewIds;
                     }
@@ -236,14 +220,11 @@ public class ReframeAccessibilityService extends AccessibilityService {
                 hasActiveOrPendingReel = false;
                 dwellController.onLeaveInstagram();
                 cancelInFlight();
-                mainHandler.removeCallbacks(unloadModel);
-                mainHandler.postDelayed(unloadModel, MODEL_UNLOAD_DELAY_MS);
                 return;
             }
             if (!IG_PACKAGE.equals(pkg)) {
                 return;
             }
-            wantModel();
             scanActiveTree(SystemClock.uptimeMillis());
             return;
         }
@@ -251,7 +232,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
         if (!IG_PACKAGE.equals(pkg)) {
             return;
         }
-        wantModel();
 
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             scanActiveTree(SystemClock.uptimeMillis());
@@ -290,10 +270,8 @@ public class ReframeAccessibilityService extends AccessibilityService {
         if (pipelineClient != null) {
             pipelineClient.shutdown();
         }
-        if (modelWorker != null) {
-            mainHandler.removeCallbacks(unloadModel);
-            modelWorker.execute(claimModel::close);
-            modelWorker.shutdown();
+        if (claimWorker != null) {
+            claimWorker.shutdownNow();
         }
         super.onDestroy();
     }
@@ -311,83 +289,36 @@ public class ReframeAccessibilityService extends AccessibilityService {
             mainHandler.postDelayed(task, delayMs);
             return () -> mainHandler.removeCallbacks(task);
         };
-        modelStore = new ModelStore(this);
-        modelWorker = Executors.newSingleThreadExecutor();
+        claimWorker = Executors.newSingleThreadExecutor();
         dwellController = new ReelDwellController(
-                clock, scheduler, dwellListener, stage1Classifier, modelWorker);
+                clock, scheduler, dwellListener,
+                new LoggingClassifier(new ServerClaimModel(pipelineClient, prefs::getServerUrl)), claimWorker);
     }
 
-    /** Keeps the model in memory only while Instagram is in use. */
-    private void wantModel() {
-        mainHandler.removeCallbacks(unloadModel);
-        if (!modelWanted) {
-            modelWanted = true;
-            modelWorker.execute(this::loadModel);
-        }
-    }
-
-    /** Worker thread only. Until this succeeds, only taps trigger a lookup. */
-    private void loadModel() {
-        File file = modelStore.finishDownload();
-        if (file == null) {
-            claimModel.close(); // The user deleted the model.
-            return;
-        }
-        int badStarts = modelStore.badStarts();
-        if (claimModel.isReady() || badStarts >= 2) {
-            return;
-        }
-        modelStore.setBadStarts(badStarts + 1);
-        try {
-            long t0 = SystemClock.uptimeMillis();
-            // Phones use the GPU or nothing: on the CPU, badges would come too late to be useful.
-            claimModel.load(file.getPath(), getCacheDir().getPath(), !isEmulator());
-            modelStore.setBadStarts(0);
-            Log.i(TAG, "MODEL_LOADED " + claimModel.name() + " ms=" + (SystemClock.uptimeMillis() - t0));
-        } catch (RuntimeException | LinkageError e) {
-            Log.w(TAG, "MODEL_LOAD_FAILED " + e.getClass().getSimpleName());
-        }
-    }
-
-    /** The Android emulator's simulated GPU loads the model but fails on every question. */
-    private static boolean isEmulator() {
-        return Build.HARDWARE.equals("ranchu") || Build.HARDWARE.equals("goldfish");
-    }
-
-    /** Logs why each check ended as it did. Only the reason and time: never captions or messages. */
+    /** Logs why each check ended as it did, in fixed words, and how long it took. Never what a Reel said. */
     private static final class LoggingClassifier implements Stage1Classifier {
+        private final ServerClaimModel server;
         private final Stage1Classifier inner;
 
-        LoggingClassifier(Stage1Classifier inner) {
-            this.inner = inner;
-        }
-
-        @Override
-        public String backendName() {
-            return inner.backendName();
-        }
-
-        @Override
-        public boolean isAvailable() {
-            return inner.isAvailable();
+        LoggingClassifier(ServerClaimModel server) {
+            this.server = server;
+            this.inner = new ModelStage1Classifier(server);
         }
 
         @Override
         public Stage1TriageOutput classify(
                 ReelSnapshot snapshot, List<CCChunk> ccChunks, boolean manualTap, double ccWindowSec) {
             long t0 = SystemClock.uptimeMillis();
+            String reason = "silent_model_error"; // The controller stays silent, or still honours a tap.
+            server.reset();
             try {
                 Stage1TriageOutput out = inner.classify(snapshot, ccChunks, manualTap, ccWindowSec);
-                log(out.triggerReason, t0);
+                reason = out.triggerReason;
                 return out;
-            } catch (RuntimeException e) {
-                log("silent_model_error " + e.getClass().getSimpleName(), t0);
-                throw e; // The controller stays silent, or still honours a tap.
+            } finally {
+                Log.i(TAG, "STAGE1 reason=" + reason + " why=" + server.why() + " error=" + server.error()
+                        + " ms=" + (SystemClock.uptimeMillis() - t0));
             }
-        }
-
-        private static void log(String reason, long t0) {
-            Log.i(TAG, "STAGE1 reason=" + reason + " ms=" + (SystemClock.uptimeMillis() - t0));
         }
     }
 
@@ -398,7 +329,6 @@ public class ReframeAccessibilityService extends AccessibilityService {
         IntentFilter filter = new IntentFilter();
         filter.addAction(ACTION_INJECT_VERDICT);
         filter.addAction(ACTION_DUMP_STATE);
-        filter.addAction(ACTION_SYNC_PREFS);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(debugReceiver, filter, Context.RECEIVER_EXPORTED);
         } else {

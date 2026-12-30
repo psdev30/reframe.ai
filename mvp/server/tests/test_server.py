@@ -6,6 +6,7 @@ import http.client
 import json
 import sys
 import threading
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -108,6 +109,34 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
             triage = lookup.call_args.args[0]
             self.assertEqual((triage.caption, triage.speech), ("secret caption", "secret speech"))
             self.assertNotIn("secret", str(printed.call_args_list) + json.dumps(body))
+
+
+    def test_the_lookup_can_tell_when_the_viewer_has_left(self) -> None:
+        _, port = self.start_server(mode="live", log_requests=True)
+        seen: list[bool] = []
+        started, left, finished = threading.Event(), threading.Event(), threading.Event()
+
+        def lookup(*_: Any, viewer_is_there: Any, **__: Any) -> Any:
+            seen.append(viewer_is_there())
+            started.set()
+            left.wait(5)
+            for _ in range(100):
+                if not viewer_is_there():
+                    break
+                time.sleep(0.02)
+            seen.append(viewer_is_there())
+            return server_app.make_empty_verdict(manual_tap=False, identity_resolved=False)
+
+        with patch.object(server_app, "run_stage2_combined", side_effect=lookup), \
+                patch("builtins.print", side_effect=lambda *_, **__: finished.set()) as printed:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("POST", "/v1/investigate", json.dumps(_make_triage()), {"Content-Type": "application/json"})
+            self.assertTrue(started.wait(5))
+            conn.close()
+            left.set()
+            self.assertTrue(finished.wait(5))
+        self.assertEqual(seen, [True, False])
+        self.assertIn("/v1/investigate 499", str(printed.call_args_list))
 
 
 class TestClaimCheckOverHttp(_LiveServerMixin, unittest.TestCase):

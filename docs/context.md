@@ -22,17 +22,17 @@ Read this first. Where older historical sections below disagree with it, this is
 
 If data contradicts a claim, Reframe corrects it even when people argue about the cause (D102). A loose tie never shows alone. The colors and capsule shape are in D96 to D98, and the owner expects the look to change again.
 
-Still to do: run the finished version live, since it has only passed the offline tests (PRA-115); retest the newer rules on a live model (PRA-108); and see it in both apps. The tie lookup often misses the speaker's own company when a guest is named (PRA-116).
+The finished rules ran live in the model comparison (D104). What still fails there belongs to the Stage 2 work (PRA-120), including a tie lookup that is unreliable from run to run (PRA-116).
 
 **Chosen: the Stage 1 model is DeepSeek V4.1 Flash (PRA-83, D104, D105).** It matched the owner on 94% of 41 clips, against 88% for the model before it, and was the fastest and cheapest. It is paid, at about $0.07 per 1,000 Reels through OpenRouter, and the free models on Groq and Gemini step in without a key or credit. Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). The finalists were also run end to end, and Stage 2 stayed silent on at least half of the clips that need a badge, so it gets its own round of work next (PRA-120). Do not tune it on clips 162-202.
 
-**Sponsored posts are judged on what they say (Dec 29, PRA-95, PRA-100).** Only Instagram's own ads are skipped before the claim check. The claim check then skips a Reel that is openly just an ad, for a sponsor or the speaker's own product, including health claims about that product. It still checks a claim about anything else. See D85 and D88 in [`design-log.md`](design-log.md). Not tested on a real sponsored Reel, and Android does not have it yet (PRA-84).
+**Sponsored posts are judged on what they say (Dec 29, PRA-95, PRA-100).** Only Instagram's own ads are skipped before the claim check. The claim check then skips a Reel that is openly just an ad, for a sponsor or the speaker's own product, including health claims about that product. It still checks a claim about anything else. See D85 and D88 in [`design-log.md`](design-log.md). Not tested on a real sponsored Reel.
 
-**Stage 2 gets the whole transcript, not a summary (Dec 29, PRA-102).** On the Mac that is every word of the Reel, however long, because the app now gets the whole audio at once. Android sends the captions so far, since the phone shows each one only when it is spoken. See D90 in [`design-log.md`](design-log.md). Still to do: run it on the owner's Mac, and rebuild and check it on Android.
+**Stage 2 gets the whole transcript, not a summary (Dec 29, PRA-102).** On the Mac that is every word of the Reel, however long, because the app now gets the whole audio at once. Android sends the captions so far, since the phone shows each one only when it is spoken. See D90 in [`design-log.md`](design-log.md). Still to do: run it on the owner's Mac.
 
-**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks four plain questions (D71, D88, D93) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
+**Both apps' claim check runs on the server (PRA-81, PRA-84, D106).** It asks four plain questions (D71, D88, D93) and gives a reason. Android moved over on Dec 30, so neither app uses Gemma any more. On an emulator, a stand-in Reels app went through the whole path with a mock server, including a claim note, its panel and the two-color badge. Still to do: run it on the owner's Mac (PRA-41) and on real Instagram on Android (PRA-37).
 
-**Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
+**Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and both apps show both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini.
 
 **Libraries instead of hand-written web code (Dec 27, PRA-77).** The server now needs `python3 -m pip install -r mvp/server/requirements.txt` once, with Python 3.10 or newer. Both launchers stop with that command if a package is missing. Still to do: run it on the owner's Mac, and with Gemini. See D64 in [`design-log.md`](design-log.md).
 
@@ -46,8 +46,7 @@ Still to do: run the finished version live, since it has only passed the offline
 |---|---|---|---|
 | Stage 0 | Fixed rules (Instagram's own ads, approved news outlets, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
-| Stage 1 (claim check, Mac app) | DeepSeek V4.1 Flash on OpenRouter, no thinking (GPT-OSS Safeguard 20B on Groq as the first backup) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
-| Stage 1 (claim check, Android) | Gemma 4 E2B | On phone | Free |
+| Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (GPT-OSS Safeguard 20B on Groq as the first backup) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
 | Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
@@ -91,7 +90,7 @@ Still to do: run the finished version live, since it has only passed the offline
 
 Start from the latest `main`: `git fetch origin`, then make a new branch from `origin/main`. Do not build on what is checked out in `~/Projects/reframe.ai`.
 
-**Pull requests:** 1, 2 and 3 are old experiments that wait for the owner's decision ([PRA-31](https://linear.app/prateekjukalkar/issue/PRA-31)). Every `claude/` branch is fully in `main`, except `claude/wizardly-knuth-spom8f`, an earlier version of the product from November (a Chrome extension with a session summary). It is not part of the current design.
+**Pull requests:** the old experiments 1, 2, 3 and 21 were closed on Dec 30 without merging. Their branches are kept ([PRA-31](https://linear.app/prateekjukalkar/issue/PRA-31)). Every `claude/` branch is fully in `main`, except `claude/wizardly-knuth-spom8f`, an earlier version of the product from November (a Chrome extension with a session summary). It is not part of the current design.
 
 **If the Mac app misbehaves**
 
@@ -101,7 +100,6 @@ Start from the latest `main`: `git fetch origin`, then make a new branch from `o
 | `Lookup failed: out of free allowance` | Groq's limits, or Gemini without credits | Known problems, below |
 | No names in the strip | Instagram changed its page | `mvp/mac/src/instagram/reader.js` |
 | Names, but never any words | The Reel's audio was missed | `mvp/mac/src/instagram/audio-track.js`, `heard.js`, and the `Audio:` lines in the log |
-| `Claims: on CPU` | The graphics chip failed on the model | `loadModel` in `EngineMain.java` |
 
 ### What changed since `e972c85`
 
@@ -174,15 +172,14 @@ Every sum of money or large number in the badge, the sentence or a filing's text
 - **Gemini fails here for now (PRA-99).** In the `reframe.ai` cloud environment its key is sent in a form that Reframe's Gemini address does not read, so Groq does the whole lookup. The owner's Mac is not affected.
 - **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings.
 - **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
-- **Only on the Mac:** the Android app on real Instagram, because the emulator there has the login and the 2.4 GB model.
+- **Only on the Mac:** the Android app on real Instagram, because the emulator there has the login.
 
 ### Decided on 2026-12-22
 
-- **No keywords.** Gemma decides whether there is a claim. The Stage 2 model decides what to search for. `search.py`, its keyword lists and the Serper, Perplexity and Exa options are deleted (still in git history).
+- **No keywords.** A model decides whether there is a claim. The Stage 2 model decides what to search for. `search.py`, its keyword lists and the Serper, Perplexity and Exa options are deleted (still in git history).
 - **Our code runs the searches, through Exa.** Groq's built-in browser used 7,000–58,000 tokens a lookup, and one misnamed tool lost the whole request. Now a lookup with one search uses about 4,500 tokens, and a wrong tool name is corrected.
 - **Gemini goes first, Groq is the backup.** One free allowance was not enough.
 - **The model is not trusted.** In testing it made up links, quotes and years. The server keeps a web finding only if the quote is in a passage we showed the model and names the organization. Details: [pipeline README](../spikes/claim-first-pipeline/README.md).
-- **No CPU fallback on phones.** If the GPU cannot run Gemma, Reframe stays silent. Emulators are the exception, and since 2026-12-23 the Mac app.
 - **Test with new people**, not the ones in our datasets.
 
 ### What we saw
@@ -211,9 +208,8 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 - **Groq alone is still not enough.** Its free plan allows 200,000 tokens a day, about 40 lookups, but only 8,000 a minute. A lookup with two searches can go over that and fail. Reframe then shows nothing, and the server prints `lookup failed: QuotaError`.
 - **Groq sometimes cannot read the model's own reply** and returns an error (`output_parse_failed`). That request is now sent once more, at once. If the second try fails too, the lookup is lost.
 - **The first search leans on what the model remembers.** For `@drmarkhyman` and blood tests it searched for his clinic and missed Function Health, his lab testing company, which fits the claim better. With the revised instructions, Gemini still returned the clinic and Groq `gpt-oss-120b` found Function Health once. The clinic’s own pages disagree on the current medical director.
-- **A new checkout cannot update the installed Reframe until the signing key is shared.** Each checkout makes its own key, and Android refuses an update signed with another one. `run_emulator.sh` now stops and explains instead of uninstalling Reframe and its 2.4 GB model. To fix it for good, copy the key once from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. **The owner has not done this yet.**
-- **The role is not checked.** We check the organization and the quote, not whether "owner" should be "co-founder".
-- **Gemma misses some claims**, such as one about toilet posture, and has too many false alarms (2 of 11, against a bar of 10%).
+- **A new checkout cannot update the installed Reframe until the signing key is shared.** Each checkout makes its own key, and Android refuses an update signed with another one. `run_emulator.sh` now stops and explains instead of uninstalling Reframe. To fix it for good, copy the key once from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. **The owner has not done this yet.**
+- **A checker decides whether the role is right.** On made-up cases it caught a wrong role, a wrong holder and an added detail every time. A badge that hides that a role has ended now gets its own check (PRA-35, D108). Not tried with Gemini, whose free allowance had run out.
 - **Findings can come too late.** One claim was found 11 seconds in, and nothing on screen says Reframe is checking.
 - **The emulator's floating accessibility button turns Reframe off** if tapped.
 - **Nothing has been tried on a real phone.**

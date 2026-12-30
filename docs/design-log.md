@@ -1531,3 +1531,49 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Limits.**
 - It has not run on the owner's Mac yet, and the key must be there first.
 - Only one hosting company is used. If it hangs, the app gives up after 8 seconds, before the server moves to a backup at 12. That was already so for Groq.
+
+### D106. Android's claim check moves to the server, and the phone model is gone (PRA-84, follows D66)
+
+**Decision (owner, Dec 30).** Do it now, without waiting for the run on the owner's Mac. Until now the two apps judged differently: Android still asked Gemma the older single question.
+
+**What changed.** Both apps now use one class, `ServerClaimModel`, to ask the server. Gone are the 2.4 GB download, the code that loaded and unloaded the model, six libraries, the memory and storage checks, and the tools that only measured Gemma. The app is now 64 KB. The engine no longer carries a summary of the speech either, because a lookup gets the words themselves (part of PRA-103).
+
+**What it costs.**
+- **Privacy.** Captions of every Reel the viewer stays on now leave the phone, not only those with a claim. The app's own description, the main screen and the README say so. A Play Store release needs this in its disclosure too.
+- **No server, no badges.** Before, the phone could still tell that there was a claim. The lookup needed the server anyway, so little is lost.
+- **Money.** The check costs about $0.07 per 1,000 Reels (D105). Gemma was free.
+
+**Checked.** The real app ran on an emulator in the cloud, with a stand-in Reels app and a mock server: claim check, lookup, claim note, its panel, and the two-color badge. That is also the first time Claim Context was seen on Android (PRA-72). With the server off, the app stays silent and logs why.
+
+**Not checked.** Real Instagram, a real phone, and a live model answer on Android.
+
+### D107. A lookup's claim check stops when the viewer swipes away (PRA-73)
+
+**Problem.** The app closes its connection at once, but the server finished the lookup anyway and used up free allowance.
+
+**Decision.** Just before each model call or search, the claim check looks whether the connection is still open. The tie lookup goes on, because its answer is kept for 7 days and helps with the next Reel by the same creator. A claim check is not kept, so finishing it is pure waste.
+
+**Rejected:** a thread that watches the connection. Asking at the few points where it matters needs no thread and cannot be left running. **Cost:** a call that has already started still finishes. So does a source check, which can take a few calls.
+
+**Checked** with the real Android app on an emulator: a swipe ended a 9-second lookup, and the server logged 499, the number nginx uses for this.
+
+### D108. A badge must say itself that a role has ended (PRA-35)
+
+**What was tested.** The four old mistakes in PRA-35, as seven made-up cases with a valid partner for most, in [`verifier_cases.json`](../spikes/claim-first-pipeline/verifier_cases.json). Both Groq models judged them, for free.
+
+| Mistake | Caught by the AI checker |
+|---|---|
+| "Owner" where the source says co-founder | Yes, every time |
+| A podcast credited with what its host founded | Yes, every time |
+| An added detail that is not in the source | Yes, every time |
+| A badge that hides that a role is over ("Spokesperson for Veld", ended 2022) | **No, 0 of 4** |
+
+**Why it missed the last one.** The sentence under the badge gave the end date, so the checker excused the badge. Viewers see only the badge until they tap.
+
+**What did not work.** A clearer rule in the prompt fixed the larger model but not the smaller one. Neither did asking the smaller one to describe the badge first: with the sentence in view, it called the badge "ended".
+
+**Decision.** The checker now says whether the source shows that the role is over. Only then does a second, tiny question show a model the badge and nothing else, and ask whether it says so. If not, the finding is dropped. This is the third time that a question had to be asked on its own, after tie strength and badges that repeat a claim. Most lookups never need it.
+
+**Cost.** One more short call for ties that have ended, and such a finding is dropped instead of reworded.
+
+**Limits.** Made-up cases with one short page each. Gemini, which goes first in the app, was not tried, because its free allowance for the day was used up.

@@ -1,8 +1,8 @@
 package com.reframe.mac;
 
 import com.reframe.app.PipelineClient;
+import com.reframe.app.ServerClaimModel;
 import com.reframe.app.core.CCChunk;
-import com.reframe.app.core.ClaimModel;
 import com.reframe.app.core.ContractJson;
 import com.reframe.app.core.MiniJson;
 import com.reframe.app.core.ModelStage1Classifier;
@@ -19,7 +19,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -35,7 +34,7 @@ import java.util.concurrent.TimeUnit;
  * The Android app's engine, run by the Mac app as a separate process.
  *
  * It takes the place of ReframeAccessibilityService: same dwell timer, same rules,
- * same server client. The claim check runs on our server instead of on this computer. The Mac app writes one JSON message per line to standard input (what is on
+ * same server client. The Mac app writes one JSON message per line to standard input (what is on
  * screen, what was said) and reads one per line from standard output (what to show).
  *
  * Only the requests to our server hold what was said in a Reel. No message or log line does.
@@ -47,7 +46,7 @@ public final class EngineMain {
     /** Runs the claim checks, one at a time. */
     private final ExecutorService modelWorker = Executors.newSingleThreadExecutor();
     private final PipelineClient client = new PipelineClient();
-    private final ServerModel model = new ServerModel();
+    private final ServerClaimModel model;
     private final String serverUrl;
     private final ReelDwellController controller;
     private ReelDwellController.Cancellable lookup;
@@ -62,6 +61,7 @@ public final class EngineMain {
     private EngineMain(PrintStream out, String serverUrl) {
         this.out = out;
         this.serverUrl = serverUrl;
+        this.model = new ServerClaimModel(client, () -> serverUrl);
         this.controller = new ReelDwellController(
                 () -> System.nanoTime() / 1_000_000L,
                 (delayMs, task) -> {
@@ -115,36 +115,6 @@ public final class EngineMain {
                 break;
             default:
                 send(message("error", "reason", "unknown message"));
-        }
-    }
-
-    /** Asks our server, and keeps its reason so the strip can show it. Used by one worker thread only. */
-    private final class ServerModel implements ClaimModel {
-        /** Why it said yes or no, in the server's fixed words, such as "a joke". */
-        private String why = "";
-        /** What went wrong, such as "QuotaError". */
-        private String error = "";
-
-        @Override
-        public String name() {
-            return "server";
-        }
-
-        @Override
-        public boolean isReady() {
-            return true;
-        }
-
-        @Override
-        public String judge(String handle, String displayName, String caption, String speech) {
-            try {
-                String answer = client.checkClaim(serverUrl, handle, displayName, caption, speech);
-                why = text(MiniJson.parseObject(answer), "why");
-                return answer;
-            } catch (IOException e) {
-                error = String.valueOf(e.getMessage());
-                throw new UncheckedIOException(e);
-            }
         }
     }
 
@@ -230,30 +200,19 @@ public final class EngineMain {
         }
 
         @Override
-        public String backendName() {
-            return inner.backendName();
-        }
-
-        @Override
-        public boolean isAvailable() {
-            return inner.isAvailable();
-        }
-
-        @Override
         public Stage1TriageOutput classify(
                 ReelSnapshot snapshot, List<CCChunk> ccChunks, boolean manualTap, double ccWindowSec) {
             long t0 = System.nanoTime();
             send(message("checking", "handle", snapshot.handle));
             String reason = "silent_model_error";
-            model.why = "";
-            model.error = "";
+            model.reset();
             try {
                 Stage1TriageOutput result = inner.classify(snapshot, ccChunks, manualTap, ccWindowSec);
                 reason = result.triggerReason;
                 return result;
             } finally {
                 send(message("checked", "handle", snapshot.handle, "reason", reason,
-                        "why", model.why, "error", model.error, "ms", msSince(t0)));
+                        "why", model.why(), "error", model.error(), "ms", msSince(t0)));
             }
         }
     }

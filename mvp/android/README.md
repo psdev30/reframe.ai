@@ -10,19 +10,19 @@ Only `android.permission.INTERNET` is requested — no `SYSTEM_ALERT_WINDOW`, no
 bash mvp/android/run_emulator.sh
 ```
 
-Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Load the API keys first for full lookups. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md). The emulator's simulated GPU loads the model but fails on every question, so on emulators only, Reframe uses the CPU. Phones use the GPU, with no CPU fallback.
+Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Load the API keys first for full lookups. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md).
 
-If the installed Reframe was signed with another key, the script stops and says how to share the key. It uninstalls Reframe, which deletes the model, only if you pass `--delete-app-and-model`, and only from the emulator you named.
+If the installed Reframe was signed with another key, the script stops and says how to share the key. It uninstalls Reframe, which deletes its settings, only if you pass `--delete-app`, and only from the emulator you named.
 
 ## 1. Build APK
 
-Requires JDK 21, `curl`, `zip`, and Android SDK (`platforms;android-35` + `build-tools;35.0.0`):
+Requires JDK 21, `zip`, and Android SDK (`platforms;android-35` + `build-tools;35.0.0`):
 
 ```bash
 bash mvp/android/build.sh
 ```
 
-Output: `mvp/android/build/reframe-mvp-debug.apk` (aligned and debug-signed). Override `ANDROID_HOME` if your SDK is not under `/opt/android-sdk`. The first build downloads the on-device model runtime (LiteRT-LM), pinned by checksum. It is signed with `~/.reframe-debug.keystore` if that exists, else with a key made in `mvp/android/build/`.
+Output: `mvp/android/build/reframe-mvp-debug.apk` (aligned and debug-signed). Override `ANDROID_HOME` if your SDK is not under `/opt/android-sdk`. It is signed with `~/.reframe-debug.keystore` if that exists, else with a key made in `mvp/android/build/`.
 
 ## 2. Install & Connect to the Local Stage 2 Server
 
@@ -55,27 +55,31 @@ Inside Instagram:
 
 Native IG closed captions cover roughly **~65%–74% of spoken English organic Reels** at zero audio cost. Reels without native captions stay silent unless the line-1 caption/Ad label contains a disclosure or you tap the passive right-edge mark.
 
-The model decides on the phone whether to look a Reel up. Only then are the post caption and the closed captions so far sent to your lookup server. The optional **Dev: Use local server Groq Stage 1** switch is **OFF** by default.
+For each Reel you stay on, the post caption and the closed captions so far go to your server, which asks an AI model whether there is a claim. The server does not store or log them. Nothing is sent for Instagram's own ads, approved news outlets or Reels without words, unless you tap.
 
-## 5. Install the Claim Detection Model
+## 5. What the server does
 
-Open **Reframe** → **Claim Detection Model** → **Download model (2.4 GB)**. It downloads once, over Wi-Fi only, and is checked before use. It needs 6 GB of memory and about 3.5 GB of free storage.
+The server decides whether a Reel makes a claim worth looking up, and then looks it up. While it cannot be reached, Reframe stays silent unless you tap the edge mark, and a tap says that the lookup failed.
 
-The model (Gemma 4 E2B, Apache-2.0) runs only on the phone. It loads when you open Instagram and is unloaded two minutes after you leave. There is no keyword fallback: until the model is loaded, or if it cannot run, Reframe stays silent unless you tap the edge mark.
+`STAGE1` in the log shows why each check ended as it did and how long it took, never caption text. `why` is the server's reason in fixed words. `silent_banter` means no claim, `silent_model_error` means the check failed, with the kind of failure in `error`.
 
-To see which one is active, run `DUMP_STATE` below and look for `stage1=`: `litert_gpu` or `litert_cpu` is the model, `no_model` means it is not loaded. `MODEL_LOADED` in the log shows how long loading took. `STAGE1` shows why each check ended as it did and how long it took, never caption text: `silent_banter` means no claim, while `silent_model_error` and `silent_bad_answer` mean the model failed.
+Older versions ran a model on the phone. If one is still there, this deletes the unused file (2.4 GB):
 
-`bench_phone_model.sh MODEL.litertlm` scores the same code and model file on the test Reels on a computer.
+```bash
+adb shell rm -f /sdcard/Android/data/com.reframe.app/files/gemma-4-E2B-it.litertlm
+```
 
 ### Testing without an Instagram login
 
-`test_reels/` is a small stand-in for emulators. It shows two made-up Reels, a joke and a claim, with the screen structure recorded from real ones. It borrows Instagram's package name because Reframe reads no other app, so it cannot be installed beside Instagram. Never put it on a real phone or share it. Swipe up for the next Reel.
+`test_reels/` is a small stand-in for emulators. It shows four made-up Reels, with the screen structure recorded from real ones. It borrows Instagram's package name because Reframe reads no other app, so it cannot be installed beside Instagram. Never put it on a real phone or share it. Swipe up for the next Reel.
 
 ```bash
 bash mvp/android/test_reels/build.sh      # after build.sh
 adb install mvp/android/build/test_reels/test-reels.apk
-adb shell am start -n com.instagram.android/.TestReelsActivity
+adb shell am start -n com.instagram.android/.TestReelsActivity --ei reel 2   # which Reel to start with, from 0
 ```
+
+With `python3 mvp/server/app.py --mode mock`, Reel 2 shows a claim note and Reel 3 a claim note with a strong tie. This also runs in a cloud session without hardware acceleration, in about five minutes. Use an `aosp_atd` image, set `ANDROID_I_WANT_MY_TCG=yes`, start the emulator with `-accel off -no-window`, and turn drawing on with `adb root` and `adb shell setprop debug.hwui.drawing_enabled 1`.
 
 ## 6. Debug Broadcast Commands
 

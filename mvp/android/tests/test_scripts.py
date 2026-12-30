@@ -1,7 +1,6 @@
 """Tests for the shell scripts. Everything that could touch a device or the network is a stub."""
 
 import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -15,8 +14,6 @@ echo "$*" >> "$ADB_LOG"
 [[ "$1" == -e ]] && shift
 case "$*" in
     "shell getprop sys.boot_completed") echo 1 ;;
-    "shell cat /proc/meminfo") echo "MemTotal: 8000000 kB" ;;
-    "shell df -k /data") printf 'Filesystem 1K-blocks Used Available\\n/data 9000000 1 8000000\\n' ;;
     "emu avd name") printf '%s\\r\\nOK\\r\\n' "$RUNNING_AVD" ;;
     "uninstall com.reframe.app") touch "$ADB_LOG.uninstalled" ;;
     install*)
@@ -89,12 +86,12 @@ class RunEmulatorTest(ScriptTest):
         self.assertNotIn("uninstall", self.adb_calls())
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn("server started", result.stdout)
-        for text in ("different key", ".reframe-debug.keystore", "--delete-app-and-model", "2.4 GB"):
+        for text in ("different key", ".reframe-debug.keystore", "--delete-app"):
             self.assertIn(text, result.stdout)
 
     def test_flag_replaces_an_app_with_another_key(self):
-        for args in (["--delete-app-and-model"], ["--delete-app-and-model", "other"],
-                     ["other", "--delete-app-and-model"]):
+        for args in (["--delete-app"], ["--delete-app", "other"],
+                     ["other", "--delete-app"]):
             with self.subTest(args=args):
                 for leftover in self.root.glob("adb.log*"):
                     leftover.unlink()
@@ -105,20 +102,20 @@ class RunEmulatorTest(ScriptTest):
                 self.assertIn("server started", result.stdout)
 
     def test_flag_keeps_the_app_when_the_key_matches(self):
-        result = self.run_emulator("--delete-app-and-model")
+        result = self.run_emulator("--delete-app")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("uninstall", self.adb_calls())
 
     def test_flag_does_not_touch_an_emulator_that_was_not_named(self):
         for running in ("reframe_ig_test", ""):
             with self.subTest(running=running):
-                result = self.run_emulator("--delete-app-and-model", "scratch", error=WRONG_KEY, running=running)
+                result = self.run_emulator("--delete-app", "scratch", error=WRONG_KEY, running=running)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn("uninstall", self.adb_calls())
                 self.assertIn("scratch", result.stdout)
 
     def test_other_install_errors_never_uninstall(self):
-        result = self.run_emulator("--delete-app-and-model", error="INSTALL_FAILED_INSUFFICIENT_STORAGE")
+        result = self.run_emulator("--delete-app", error="INSTALL_FAILED_INSUFFICIENT_STORAGE")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("INSUFFICIENT_STORAGE", result.stdout)
         self.assertNotIn("uninstall", self.adb_calls())
@@ -140,14 +137,14 @@ class SigningKeyTest(ScriptTest):
             self.stub(tools / tool)
         self.stub(tools / "apksigner", '#!/usr/bin/env bash\n[[ "$1" != sign ]] || cat "$3" > "$SIGNED_WITH"\n')
         self.stub(self.sdk / "platforms/android-35/android.jar", "")
-        for tool in ("curl", "sha256sum", "shasum", "unzip", "zip", "du"):
+        for tool in ("zip", "du"):
             self.stub(self.root / "bin" / tool)
         self.stub(self.root / "bin/javac",
                   '#!/usr/bin/env bash\nwhile [[ "$1" != -d ]]; do shift; done\ntouch "$2/A.class"\n')
         self.stub(self.root / "bin/keytool",
                   '#!/usr/bin/env bash\nwhile [[ "$1" != -keystore ]]; do shift; done\necho new > "$2"\n')
         self.stub(self.android / "src/A.java", "")
-        (self.android / "build/libs/litertlm/jni").mkdir(parents=True)
+        (self.android / "build").mkdir()
         self.own = self.android / "build/debug.keystore"
         self.shared = self.home / ".reframe-debug.keystore"
         self.signed_with = self.root / "signed_with"
@@ -181,17 +178,6 @@ class SigningKeyTest(ScriptTest):
             result = self.run_script("test_reels/build.sh", SIGNED_WITH=str(self.signed_with))
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertEqual(self.signed_with.read_text(), key)
-
-
-class LiteRtModelBudgetTest(unittest.TestCase):
-    def test_token_budgets_fit_pra68_transcript_summary_response(self):
-        src = (ANDROID / "src/com/reframe/app/LiteRtModel.java").read_text(encoding="utf-8")
-        answer_match = re.search(r"MAX_ANSWER_TOKENS\s*=\s*(\d+)\s*;", src)
-        total_match = re.search(r"MAX_TOKENS\s*=\s*(\d+)\s*;", src)
-        self.assertIsNotNone(answer_match, "MAX_ANSWER_TOKENS constant missing")
-        self.assertIsNotNone(total_match, "MAX_TOKENS constant missing")
-        self.assertGreaterEqual(int(answer_match.group(1)), 256)
-        self.assertGreaterEqual(int(total_match.group(1)), 1536)
 
 
 if __name__ == "__main__":

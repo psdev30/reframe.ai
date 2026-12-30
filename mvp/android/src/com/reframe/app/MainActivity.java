@@ -33,11 +33,6 @@ public class MainActivity extends Activity {
     private EditText serverUrlInput;
     private TextView serverStatusText;
     private TextView previewHintText;
-    private ModelStore modelStore;
-    private TextView modelStatusText;
-    private TextView modelButton;
-    private boolean checkingModel = false;
-    private final Runnable modelTick = this::updateModelCard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -153,26 +148,16 @@ public class MainActivity extends Activity {
         ccCard.addView(ccNote);
         root.addView(ccCard, cardLayoutParams());
 
-        // Card: on-device claim detection model.
-        modelStore = new ModelStore(this);
-        LinearLayout modelCard = createCard();
-        modelCard.addView(createSectionTitle("Claim Detection Model"));
-        modelStatusText = createBodyText("");
-        modelStatusText.setPadding(0, ReframeTokens.dp(this, 8), 0, 0);
-        modelCard.addView(modelStatusText);
-        modelButton = createButton(
-                "",
-                ReframeTokens.COLOR_MEDIUM_BG,
-                ReframeTokens.COLOR_MEDIUM_BG,
-                ReframeTokens.COLOR_BADGE_TEXT
-        );
-        modelButton.setOnClickListener(v -> onModelButton());
-        modelCard.addView(modelButton, fullWidthMarginTop(12));
-        root.addView(modelCard, cardLayoutParams());
-
         // Card 3: Stage 2 Server URL.
         LinearLayout serverCard = createCard();
-        serverCard.addView(createSectionTitle("Stage 2 Lookup Server"));
+        serverCard.addView(createSectionTitle("Reframe Server"));
+        TextView serverNote = createBodyText(
+                "The post caption and closed captions of each Reel you stay on go to this server. It checks "
+                        + "for a claim and looks it up, using AI models. It does not store or log them. "
+                        + "Reframe can't spot claims while the server is unreachable."
+        );
+        serverNote.setPadding(0, ReframeTokens.dp(this, 8), 0, 0);
+        serverCard.addView(serverNote);
 
         serverUrlInput = new EditText(this);
         serverUrlInput.setText(prefs.getServerUrl());
@@ -290,92 +275,6 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateServiceStatus();
-        updateModelCard();
-    }
-
-    @Override
-    protected void onPause() {
-        modelStatusText.removeCallbacks(modelTick);
-        super.onPause();
-    }
-
-    private void updateModelCard() {
-        modelStatusText.removeCallbacks(modelTick);
-        ModelStore.State state = modelStore.state();
-        String unsupported = modelStore.unsupportedReason();
-        String button = "Download model (2.4 GB)";
-        switch (state) {
-            case READY:
-                modelStatusText.setText("Installed. Decides on this phone whether to look a Reel up. Only then are its captions sent to your lookup server.");
-                button = "Delete model";
-                break;
-            case DOWNLOADING:
-                modelStatusText.setText("Downloading: " + modelStore.percent() + "%");
-                button = "Cancel download";
-                break;
-            case WAITING:
-                modelStatusText.setText("Waiting for Wi-Fi…");
-                button = "Cancel download";
-                break;
-            case UNCHECKED:
-                modelStatusText.setText("Checking the download…");
-                button = null;
-                checkModel();
-                break;
-            case FAILED:
-                modelStatusText.setText("The download failed. Try again.");
-                break;
-            default:
-                modelStatusText.setText(unsupported != null
-                        ? unsupported + " You can still tap the edge mark to look up a creator."
-                        : "Not installed. Reframe can't spot claims until you download it. Tapping the edge mark still works.");
-                button = unsupported != null ? null : button;
-        }
-        modelButton.setText(button);
-        modelButton.setVisibility(button == null ? View.GONE : View.VISIBLE);
-        if (state == ModelStore.State.DOWNLOADING || state == ModelStore.State.WAITING) {
-            modelStatusText.postDelayed(modelTick, 1000L);
-        }
-    }
-
-    private void onModelButton() {
-        ModelStore.State state = modelStore.state();
-        String error = null;
-        if (state == ModelStore.State.ABSENT || state == ModelStore.State.FAILED) {
-            error = modelStore.startDownload();
-        } else {
-            modelStore.remove();
-            notifyService();
-        }
-        updateModelCard();
-        if (error != null) {
-            modelStatusText.setText(error);
-        }
-    }
-
-    private void checkModel() {
-        if (checkingModel) {
-            return;
-        }
-        checkingModel = true;
-        new Thread(() -> {
-            boolean ok = modelStore.finishDownload() != null;
-            runOnUiThread(() -> {
-                checkingModel = false;
-                updateModelCard();
-                if (ok) {
-                    notifyService();
-                } else {
-                    modelStatusText.setText("The download was damaged and has been deleted. Try again.");
-                }
-            });
-        }).start();
-    }
-
-    private void notifyService() {
-        Intent sync = new Intent(ReframeAccessibilityService.ACTION_SYNC_PREFS);
-        sync.setPackage(getPackageName());
-        sendBroadcast(sync);
     }
 
     @Override

@@ -24,7 +24,7 @@ Kind = Literal["chain", "agent", "tool", "generation"]  # Langfuse's own names. 
 # could supply some of these values, so any other word is recorded as "other".
 _FACTS: dict[str, frozenset[str]] = {
     "outcome": frozenset({
-        "shown", "nothing", "failed", "silent", "rejected", "incomplete_draft", "verify_error", "skipped",
+        "shown", "nothing", "failed", "left", "silent", "rejected", "incomplete_draft", "verify_error", "skipped",
         "no_note_needed", "not_enough_evidence", "approved", "unverified_source", "invalid", "error",
         "defensible", "evidence_split",  # Claim Context: some real evidence, and a sound broader idea.
         "yes", "no",  # The claim check: is it worth looking up?

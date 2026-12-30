@@ -20,7 +20,6 @@ public final class Stage1TriageOutput {
     public final String claimQuery;
     public final List<String> mentionedEntities;
     public final double latencyMs;
-    public final String transcriptSummary;
     /** Null until a lookup is asked for. */
     public final String caption;
     public final String speech;
@@ -37,25 +36,8 @@ public final class Stage1TriageOutput {
             String claimQuery,
             List<String> mentionedEntities,
             double latencyMs) {
-        this(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName, isAd,
-                inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, null);
-    }
-
-    public Stage1TriageOutput(
-            boolean shouldInvestigate,
-            String triggerReason,
-            double triggerTimeSec,
-            String handle,
-            String displayName,
-            boolean isAd,
-            String inPostBrand,
-            String domain,
-            String claimQuery,
-            List<String> mentionedEntities,
-            double latencyMs,
-            String transcriptSummary) {
         this(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName, isAd, inPostBrand,
-                domain, claimQuery, mentionedEntities, latencyMs, transcriptSummary, null, null);
+                domain, claimQuery, mentionedEntities, latencyMs, null, null);
     }
 
     private Stage1TriageOutput(
@@ -70,7 +52,6 @@ public final class Stage1TriageOutput {
             String claimQuery,
             List<String> mentionedEntities,
             double latencyMs,
-            String transcriptSummary,
             String caption,
             String speech) {
         this.shouldInvestigate = shouldInvestigate;
@@ -99,16 +80,14 @@ public final class Stage1TriageOutput {
                     : Collections.unmodifiableList(copy);
         }
         this.latencyMs = sanitizeNonNegative(latencyMs);
-        this.transcriptSummary = (transcriptSummary == null || transcriptSummary.trim().isEmpty())
-                ? null : transcriptSummary.trim();
         this.caption = caption;
         this.speech = speech;
     }
 
-    /** The same decision with the Reel's own words in place of the summary of them. */
+    /** The same decision with the Reel's own words added. */
     public Stage1TriageOutput withWords(String caption, String speech) {
         return new Stage1TriageOutput(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName,
-                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, null, caption, speech);
+                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, caption, speech);
     }
 
     private static double sanitizeNonNegative(double value) {

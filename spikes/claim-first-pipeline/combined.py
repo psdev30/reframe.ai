@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from typing import Any
 
@@ -72,9 +73,13 @@ def run_stage2_combined(
     allow_backup: bool = True,
     wait_for_quota: bool = False,
     llm_provider: llm.LLMProvider = "gemini",
+    viewer_is_there: Callable[[], bool] = lambda: True,
     **tie_options: Any,
 ) -> Stage2Verdict:
-    """Run both lookups. A failure in one never hides what the other found."""
+    """Run both lookups. A failure in one never hides what the other found.
+
+    Once `viewer_is_there` says no, the claim check stops. The tie lookup goes on, because its answer is kept
+    for the next Reel by the same creator."""
     start = time.perf_counter()
 
     def find_ties() -> tuple[Stage2Verdict, str, float]:
@@ -98,8 +103,12 @@ def run_stage2_combined(
         return verdict, outcomes[-1] if outcomes else "silent", option_c._elapsed_ms(start)
 
     def check_claim() -> tuple[Any, str, float]:
-        result = claim_context.run_claim_context(
-            triage, allow_backup=allow_backup, wait_for_quota=wait_for_quota, **(claim_options or {}))
+        try:
+            result = claim_context.run_claim_context(
+                triage, allow_backup=allow_backup, wait_for_quota=wait_for_quota, viewer_is_there=viewer_is_there,
+                **(claim_options or {}))
+        except claim_context.ViewerLeft:
+            return None, "left", option_c._elapsed_ms(start)
         return result["claim_context"], result["outcome"], option_c._elapsed_ms(start)
 
     pool = ThreadPoolExecutor(max_workers=2)
