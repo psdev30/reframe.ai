@@ -1,12 +1,48 @@
-# Reframe handoff · December 27, 2026
+# Reframe handoff · December 30, 2026
 
-> **Old: do not work from this.** Start with [`docs/context.md`](docs/context.md) and Linear. Kept because other files point to it for the clip data and sources.
+For an agent picking this up with nothing else to go on. The full picture is in [`docs/context.md`](docs/context.md), the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b), and rules and test commands are in [`AGENTS.md`](AGENTS.md). If this file disagrees with them, they win.
 
-**Newest first.** Everything from `pra-58/real-video-benchmark-dataset` is merged into `main`. Claim Context is approved, built and on by default (`PRA-70`, `PRA-72`, branch `claude/blissful-einstein-xpduem`): see D59 to D61 in [`docs/design-log.md`](docs/design-log.md). Next: test it with the default Gemini setup, then run it on Android. The merge and sign-off steps below are done and kept only for background. Leave `extension/` and draft PR #21 alone.
+## Where things stand
 
-Read [`AGENTS.md`](AGENTS.md), [`docs/context.md`](docs/context.md), [`docs/wording-rules.md`](docs/wording-rules.md), [`docs/design-log.md`](docs/design-log.md), and [`docs/superpowers/specs/2026-12-27-claim-context-design.md`](docs/superpowers/specs/2026-12-27-claim-context-design.md) before changing code.
+- **What works:** both apps (Mac and Android) run the whole path: read a Reel, check for a claim, look up the claim and the creator's ties, check the sources, show a badge.
+- **Not proven yet:** no badge from a real Reel has been confirmed. The last recorded lookup from a real Reel was on Dec 24.
+- **Stage 1 (is there a claim?) is settled.** DeepSeek V4.1 Flash on OpenRouter matched the owner on 94% of 41 clips (D104, D105). It reads the whole caption and all the speech (D113).
+- **Stage 2 (the lookup) is the weak part.** It showed a badge on 7 of the 15 clips that need one, and on none of the 26 that don't.
+- **Android's claim check moved to the server on Dec 30** (D106). It was tried on an emulator with made-up Reels, not on real Instagram.
 
-## Latest handoff (2026-12-27 · `pra-58/real-video-benchmark-dataset` — Synthesized & Ready for `main`)
+## Do next, in this order
+
+| Ticket | What | Who |
+|---|---|---|
+| [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) | One hand-scrolled run on the owner's Mac. Steps are in `docs/context.md` | Owner, with an agent |
+| [PRA-120](https://linear.app/prateekjukalkar/issue/PRA-120) | Make Stage 2 miss fewer badges. **Wait until the owner says to start** | Agent, own thread |
+| [PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37) | Android on real Instagram. Save the signing key first ([PRA-30](https://linear.app/prateekjukalkar/issue/PRA-30)) | Owner |
+
+**Half done:** draft [pull request 87](https://github.com/psdev30/reframe.ai/pull/87) drops badges that hide that a role has ended (PRA-35), and an unused part of the claim-check prompt (PRA-103). It rejected one valid made-up badge. Its own thread checks on Dec 31 whether the old checker does that too, then merges both parts or only PRA-103.
+
+**Waiting for the owner, not urgent:** the badge wording for clip 201, and what clip 187 should show. Both are in PRA-120.
+
+## Easy to get wrong
+
+- **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. With `OPENROUTER_API_KEY` set, the live server's claim check is paid.
+- **Do not tune on clips 162-202.** They are the final test. Use clips 1-54.
+- **Never automate scrolling, clicking or typing** on the owner's Instagram account.
+- **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
+- **Start from the latest `main`.** `~/Projects/reframe.ai` on the owner's Mac is old code. Leave its `extension/` folder alone.
+- **Free allowances run out.** Groq and Gemini were both used up on Dec 30. Check that lookups work before asking the owner to scroll.
+- **Gemini fails in cloud sessions** until its key is added a second way ([PRA-99](https://linear.app/prateekjukalkar/issue/PRA-99)).
+
+## Clip data
+
+The clip tools need one file that is not in Git. Download [the pinned Shofo metadata](https://huggingface.co/datasets/Shofo/shofo-tiktok-general-small/resolve/93625fe8042be012276b2d88fd27860c4ee68200/metadata.parquet) to `/tmp/shofo_metadata.parquet`. Its SHA-256 is `ffeaafb1a8e27181d1869eab09c5ff0d6f371b4c5e2b9aa9f14b9e9977b59809`. How to use it is in the [pipeline README](spikes/claim-first-pipeline/README.md). Keep clip text and exports out of Git.
+
+---
+
+# Older handoffs (history, do not work from these)
+
+Kept for background. Branches, next steps, ticket states and test counts below are out of date.
+
+## Handoff (2026-12-27 · `pra-58/real-video-benchmark-dataset` — Synthesized & Ready for `main`)
 
 ### Ready to merge into `main`
 - **Compare URL:** `https://github.com/psdev30/reframe.ai/compare/main...pra-58/real-video-benchmark-dataset`
