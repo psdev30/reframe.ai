@@ -25,7 +25,7 @@ Kind = Literal["chain", "agent", "tool", "generation"]  # Langfuse's own names. 
 # could supply some of these values, so any other word is recorded as "other".
 _FACTS: dict[str, frozenset[str]] = {
     "outcome": frozenset({
-        "shown", "nothing", "failed", "left", "silent", "rejected", "incomplete_draft", "verify_error", "skipped",
+        "shown", "nothing", "failed", "left", "silent", "rejected", "incomplete_draft", "not_relevant", "verify_error", "skipped",
         "no_note_needed", "not_enough_evidence", "approved", "unverified_source", "invalid", "error",
         "defensible", "evidence_split",  # Claim Context: some real evidence, and a sound broader idea.
         "yes", "no",  # The claim check: is it worth looking up?
@@ -43,6 +43,7 @@ _FACTS: dict[str, frozenset[str]] = {
     "pushing": frozenset({"claim", "convince", "common_sense", "report", "neither"}),
     "matters": frozenset({"yes", "no"}),
     "tie": frozenset({"badge", "in_note", "held_back"}),  # Where the viewer saw a tie that was found.
+    "tie_claim": frozenset({"first", "later"}),  # The tie rating: does the tie fit the strongest claim or another?
     "hit_deadline": frozenset({"yes", "no"}),
     "page_from": frozenset({"live_fetch", "exa_fallback", "blocked"}),
     "page_read": frozenset({"yes", "no"}),

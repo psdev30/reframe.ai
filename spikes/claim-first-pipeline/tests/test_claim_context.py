@@ -596,7 +596,7 @@ class MergeTests(unittest.TestCase):
     def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
         prompt = combined.STRENGTH_PROMPT
         # What a convinced viewer does next is settled before the business is named, so it cannot leak in.
-        order = [prompt.index(f"- {key}:") for key in ("belief", "next_step", "gain", "strength")]
+        order = [prompt.index(f"- {key}:") for key in ("claim", "belief", "next_step", "gain", "strength")]
         self.assertEqual(order, sorted(order))
         self.assertIn("does not have to mention or sell anything", prompt)
 
@@ -645,6 +645,18 @@ class MergeTests(unittest.TestCase):
             self.assertEqual(ask.call_args.args[0], "gemini")
             combined.run_stage2_combined(_triage(), paid_rater=True)
             self.assertEqual(ask.call_args.args[0], "openrouter")
+
+    def test_a_tie_is_rated_against_every_claim(self) -> None:
+        two = _triage(claims=["Celery juice cures thyroid disease", "Doctors hide it"])
+        for picked, which in ((1, "first"), ("2", "later"), (9, None), (None, None)):
+            with self.subTest(picked), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", return_value=json.dumps({"claim": picked, "strength": "direct"})) as ask, \
+                    patch.object(combined.monitoring, "step") as step:
+                self.assertTrue(combined.is_direct_tie(two, "Founder", "Founded Celery Co."))
+                self.assertEqual(json.loads(ask.call_args.args[2][1]["content"])["claims"], {
+                    "1": "Celery juice cures thyroid disease", "2": "Doctors hide it"})
+                facts = {"outcome": "direct", **({"tie_claim": which} if which else {})}
+                step.return_value.__enter__.return_value.note.assert_called_once_with(**facts)
 
     def test_an_unclear_tie_rating_counts_as_loose(self) -> None:
         cases = (({"strength": "direct"}, True), ({"strength": "background"}, False), ({}, False), ([], False))

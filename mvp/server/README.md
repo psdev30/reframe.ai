@@ -104,7 +104,7 @@ Three steps to know when reading it:
 | Step | What it says |
 |---|---|
 | `claim check` | Ends in `yes` (worth looking up) or `no`. `reason` says why, such as `common-sense advice`, and `unserious`, `only_an_ad`, `pushing` and `matters` are the answers behind it. An error means no model gave a usable answer |
-| `tie rating` | `direct` is a strong tie and `background` a loose one. `invalid` and `failed` count as loose |
+| `tie rating` | `direct` is a strong tie and `background` a loose one. `invalid` and `failed` count as loose. `tie_claim` says if it fits the `first` (strongest) claim or a `later` one |
 | `lookup` | `tie` says where a tie we found went: `badge`, `in_note` or `held_back`. It is missing if no tie was found in time |
 
 ## Tests

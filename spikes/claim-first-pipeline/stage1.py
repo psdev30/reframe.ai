@@ -18,7 +18,7 @@ from typing import Any, get_args
 import llm
 import monitoring
 # Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
-from schemas import MAX_CAPTION_CHARS, MAX_SPEECH_CHARS, DomainType
+from schemas import MAX_CAPTION_CHARS, MAX_CLAIMS, MAX_SPEECH_CHARS, DomainType
 
 # Without thinking first, and always at the same hosting company, as they were compared.
 def _at(host: str) -> dict[str, Any]:
@@ -54,7 +54,6 @@ Rules:
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
 Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
-MAX_CLAIMS = 8
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
 

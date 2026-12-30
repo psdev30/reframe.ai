@@ -1816,3 +1816,22 @@ So the wording was not the reason. The current prompt, which makes the model wor
 **Tradeoff:** a found tie now costs about $0.02 per 1,000. DeepSeek also held back some ties whose draft labels say show. The owner is deciding those (PRA-134).
 
 **Not tested:** the finished code against the real services, with the source check on. The prompts and the model were tested separately (D121 to D124).
+
+### D126. The tie side uses every claim in the Reel, not only the strongest (PRA-135)
+
+**Decision (the owner, Dec 30):** claims are plural everywhere. We are moving away from picking one.
+
+**Before.** Stage 1 listed up to 8 claims, and the claim check looked into several (D100). But the apps kept only the first claim, so the tie researcher was told about one, and the tie rating judged only that one. A tie to the second claim could be held back as unrelated.
+
+**Now**
+
+- Both apps send every claim, strongest first. One that copies five or more words in a row from the Reel is left out, as before, because it could end up in a web search.
+- The tie researcher gets the whole list. A tie to any one claim counts.
+- The rating picks the claim that the speaker gains most from, then judges that one, in a single call.
+- An older app that sends one claim still works.
+
+**Other option:** one rating call per claim, which would have kept the tested prompt. It could mean up to 8 calls, which would eat the free allowance whenever the paid model fails.
+
+**For tracing.** Monitoring now says if a tie fits the first claim or a later one. A tie that the researcher itself calls irrelevant ends as `not_relevant`. Before, it was mixed in with unfinished drafts.
+
+**Risk:** more claims give a loose tie more chances to pass. **Not tested on a live model:** the researcher and rating prompts both changed, so the numbers in D121 to D124 are for the older wording.

@@ -14,7 +14,7 @@ const VERDICT = {
 const NO_CLAIM = { should_investigate: false, why: "a joke" };
 const CLAIM = {
   should_investigate: true, why: "makes a claim", domain: "health_pharma",
-  claim_query: "Seed oils cause heart disease", transcript_summary: "Says seed oils harm hearts.", mentioned_entities: [],
+  claim_query: "Seed oils cause heart disease", claims: ["Seed oils cause heart disease", "Butter is safer"], transcript_summary: "Says seed oils harm hearts.", mentioned_entities: [],
 };
 let server, engine, seen, requests, checks, status, answer, claim, claimDelay;
 
@@ -115,6 +115,7 @@ test("sends what was said to the claim check, then to the lookup with the claim"
     handle: "maker", name: "", caption: REEL.caption, speech: "the secret words nobody else should see",
   });
   assert.equal(requests[0].claim_query, CLAIM.claim_query);
+  assert.deepEqual(requests[0].claims, CLAIM.claims);
   assert.deepEqual([requests[0].caption, requests[0].speech], [REEL.caption, checks[0].speech]);
   assert.equal("transcript_summary" in requests[0], false);
   assert.doesNotMatch(JSON.stringify(seen), /secret|ruining/i);

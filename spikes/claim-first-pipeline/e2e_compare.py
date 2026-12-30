@@ -194,6 +194,7 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
         triage = Stage1TriageOutput(
             should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=0.0, handle=clip["handle"],
             display_name="", domain=domain if domain in stage1.DOMAINS else "general_claim", claim_query=first["claim"],
+            claims=first.get("claims") or [],
             mentioned_entities=[n for n in names if isinstance(n, str)][:4] if isinstance(names, list) else [],
             caption=clip["caption"], speech=clip["speech"])
         options = {"research_provider": "openrouter", "research_model": model,

@@ -33,7 +33,8 @@ RATER: tuple[llm.LLMProvider, str, dict[str, Any]] = (
     "openrouter", "deepseek/deepseek-v4.1-flash-1214", {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}})
 RATER_SEC = 2.5  # Then a free model is asked. It usually answers in half a second.
 
-STRENGTH_PROMPT = """Someone in a video makes a claim, and they have a business or role. Decide whether they gain if viewers agree with this claim. Return JSON only, keys in this order:
+STRENGTH_PROMPT = """Someone in a video makes one or more claims, and they have a business or role. Decide whether they gain if viewers agree with any one of the claims. Return JSON only, keys in this order:
+- claim: the number of the claim that brings the most to the business or role when viewers agree. Judge that one below.
 - belief: at most 12 words, what the claim gets viewers to believe, want or do. Take it from the claim only.
 - next_step: at most 12 words, what most viewers who believe it would do next in everyday life, as if you did not know who is speaking. Never name the speaker's business here. If they can simply do it themselves, say so.
 - gain: at most 12 words, what the business or role brings in or campaigns for: its actual products, courses, services, investments, votes or policies. Leave out any philosophy, mission or topic it is said to be built on.
@@ -55,16 +56,16 @@ def is_direct_tie(
     messages = [
         {"role": "system", "content": STRENGTH_PROMPT},
         {"role": "user", "content": json.dumps(
-            {"claim": triage.claim_query, "role": f"{badge}. {takeaway}"}, ensure_ascii=False)},
+            {"claims": triage.numbered_claims, "role": f"{badge}. {takeaway}"}, ensure_ascii=False)},
     ]
     # OpenRouter needs a model named by hand. Without one, this small question goes to the usual provider.
     first: llm.LLMProvider = "gemini" if provider == "openrouter" and not model else provider
     with monitoring.step("chain", "tie rating") as step:
         if paid_rater:
-            strength = _ask_rater(messages)
-            if strength or not allow_backup:
-                step.note(outcome=strength or "failed")
-                return strength == "direct"
+            answer = _ask_rater(messages)
+            if answer or not allow_backup:
+                step.note(**_rated(answer, triage) if answer else {"outcome": "failed"})
+                return answer is not None and answer["strength"] == "direct"
         for current in llm.provider_order(first, allow_backup):
             if not llm.has_key(current):
                 continue
@@ -73,14 +74,22 @@ def is_direct_tie(
                 answer = claim_context.small_answer(current, chosen, messages, wait_for_quota=wait_for_quota)
             except (RuntimeError, OSError, ValueError, KeyError):
                 continue
-            strength = answer.get("strength")
-            step.note(outcome=strength if strength in ("direct", "background") else "invalid")
-            return strength == "direct"
+            step.note(**_rated(answer, triage))
+            return answer.get("strength") == "direct"
         step.note(outcome="failed")
         return False
 
 
-def _ask_rater(messages: list[dict[str, Any]]) -> str | None:
+def _rated(answer: dict[str, Any], triage: Stage1TriageOutput) -> dict[str, str]:
+    """The rating for monitoring, and if it is about the strongest claim or a later one."""
+    facts = {"outcome": answer["strength"] if answer.get("strength") in ("direct", "background") else "invalid"}
+    claim = str(answer.get("claim"))
+    if claim in triage.numbered_claims:
+        facts["tie_claim"] = "first" if claim == "1" else "later"
+    return facts
+
+
+def _ask_rater(messages: list[dict[str, Any]]) -> dict[str, Any] | None:
     """RATER's answer, or None if it failed, was unusable or took too long."""
     provider, model, settings = RATER
     if not llm.has_key(provider):
@@ -93,8 +102,7 @@ def _ask_rater(messages: list[dict[str, Any]]) -> str | None:
         return None
     finally:
         pool.shutdown(wait=False)
-    strength = answer.get("strength")
-    return strength if strength in ("direct", "background") else None
+    return answer if answer.get("strength") in ("direct", "background") else None
 
 
 def run_stage2_combined(

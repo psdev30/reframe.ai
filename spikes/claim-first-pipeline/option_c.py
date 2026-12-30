@@ -83,7 +83,7 @@ def _verdict_cache_key(
     return (
         normalize_handle(triage.handle).lower(),
         triage.domain,
-        " ".join((triage.claim_query or "").lower().split()),
+        tuple(" ".join(claim.lower().split()) for claim in triage.numbered_claims.values()),
         tuple(sorted(e.strip().lower() for e in triage.mentioned_entities if e.strip())),
         # A fingerprint only: what was said is never kept.
         hashlib.sha256((triage.said or triage.transcript_summary or "").encode()).hexdigest(),
@@ -200,8 +200,8 @@ def _store_cached_creator(handle: str, result: dict[str, Any], fresh_pages: dict
             _CREATOR_CACHE.popitem(last=False)
 
 OPTION_C_SYSTEM_PROMPT = (
-    "You are Reframe's researcher. A creator is making a claim in a short video.\n"
-    "Find any documented tie of theirs that genuinely matters to that claim: a company they "
+    "You are Reframe's researcher. A creator makes one or more claims in a short video.\n"
+    "Find any documented tie of theirs that genuinely matters to any of the claims: a company they "
     "founded, own, work for or are paid by, or a relevant political, donor, or lobbying role.\n"
     "A tie matters when they gain if viewers agree. Ask what a viewer who believed this would want or do next, "
     "and whether that leads fairly directly to something they own, sell, invest in, are paid by or campaign for. "
@@ -223,20 +223,20 @@ OPTION_C_SYSTEM_PROMPT = (
     "A connection they gain little from when viewers agree, or an incomplete chain, requires level 0.\n"
     "You have web_search (up to 3 searches) and optional lookup_registry (up to 3 lookups). "
     "Skip registries when web search is enough. Do not rely on memory for company names or roles.\n"
-    + "Research the claim you are given.\n"
+    + "Research ties to every claim you are given, not only the first. A tie to any one of them counts.\n"
     + research.READ_IT
     + "What they say about themselves is a lead, not proof: verify every tie with independent public sources.\n"
     "Check that every source is about this creator, not a namesake or co-host.\n"
-    "If there is no relevant, well-documented tie — or if they gain little from viewers agreeing with the claim — "
+    "If there is no relevant, well-documented tie — or if they gain little from viewers agreeing with any of the claims — "
     "call submit_finding with level=0, badge=null, receipts=[].\n"
     "Otherwise call submit_finding with:\n"
     "- level (1=single verified event, 2=personal/network/institutional/lobbying/donor/pharma tie, 3=explicit ownership/role)\n"
     "- organization (the entity tied to the creator). If they have several businesses or roles, search for what "
-    "each one sells or does, and use the one that gains most from viewers agreeing with this claim, not the best known one\n"
+    "each one sells or does, and use the one that gains most from viewers agreeing with these claims, not the best known one\n"
     "- badge: The short badge (2 to 4 words) must be accurate on its own: identify the specific relationship and organization or public subject, "
     "make the direction of the tie clear, and mark past roles or deals as former or dated.\n"
     "- takeaway (1 short plain sentence stating only documented facts, dates, and amounts; no motive or effect claims). "
-    "Always say what that business sells or does that relates to the claim. "
+    "Always say what that business sells or does that relates to the claims. "
     "Say it in the badge too if it fits, since a company name alone may mean nothing to a viewer\n"
     "- tie_category, gate2_relevant, identity_resolved\n"
     "- receipts (cite real HTTPS URLs from your searches or registry results)"
@@ -316,7 +316,9 @@ def dispatch_registry_tool(
 
 
 def _build_user_prompt(triage: Stage1TriageOutput) -> str:
-    claim = triage.claim_query if triage.domain != "none" else "none in particular; the user asked who this is"
+    claims = "\n".join(f"{n}. {claim}" for n, claim in triage.numbered_claims.items())
+    if triage.domain == "none":
+        claims = "none in particular; the user asked who this is"
     said_line = ""
     if triage.said:
         words = json.dumps({"caption": triage.caption, "speech_so_far": triage.speech}, ensure_ascii=False)
@@ -327,7 +329,7 @@ def _build_user_prompt(triage: Stage1TriageOutput) -> str:
         f"manual_tap={triage.trigger_reason == 'manual_tap'}\n"
         f"Creator: @{triage.handle} ({triage.display_name})\n"
         f"Domain: {triage.domain}\n"
-        f"Claim summary: {claim}\n"
+        f"Claims, strongest first:\n{claims}\n"
         f"{said_line}"
         f"Entities: {triage.mentioned_entities}\n\n"
         "Use web_search and (only if helpful) lookup_registry, then call submit_finding."
@@ -492,7 +494,7 @@ def run_option_c(
         ]
         user_prompt += (
             "\n\nPreviously verified public ties for this creator "
-            "(use only if relevant to THIS specific claim; call web_search if none fit):\n"
+            "(use only if relevant to THESE specific claims; call web_search if none fit):\n"
             + "\n".join(summary_lines)
         )
     t_research = time.perf_counter()
@@ -572,7 +574,8 @@ def run_option_c(
                           or any(not url.startswith("https://") for url in cited_urls))
     ):
         timing_ms["total_ms"] = _elapsed_ms(t_total)
-        return _empty_result(outcome="incomplete_draft", registries_used=registries_used,
+        irrelevant = draft.get("gate2_relevant") is False and identity_resolved
+        return _empty_result(outcome="not_relevant" if irrelevant else "incomplete_draft", registries_used=registries_used,
                              timing_ms=timing_ms, draft=draft, model_provider=model_provider)
 
     verifier_runner = verify_fn or verifier.verify_finding
