@@ -1907,3 +1907,19 @@ So 3 of 4 ties survived, against 0 of 2 before. That is four clips from two crea
 **Labels.** The owner had already labelled the benchmark clips, with notes on what each badge should say. That includes clip 47, which should show no badge, so DeepSeek was wrong to let that tie through in D124.
 
 **Cost:** 1.04 cents on OpenRouter against a limit of 1, because calls that had started were allowed to finish. A full lookup cost about 0.4 cents and 11 searches. Round 1 cost 0.2 cents for DeepSeek, without a verifier and on the older instructions.
+
+### D130. The verifier was shown nearly empty pages, so it rejected notes that were true (PRA-138, follows D129)
+
+**Why clip 21's tie was lost.** Mark Hyman's supplement store was a good find, and most of it can be proven. The verifier rejected it because of three things on our side:
+
+| Problem | Example | Now |
+|---|---|---|
+| Reading stopped at 0.5 MB | His store's page is 1.1 MB, and the products come after that point | Reads up to 2 MB |
+| Everything inside a web form was thrown away | NIH wraps its whole page in a form, so 12,000 characters became 65 | A form is dropped only if it has no heading or paragraph |
+| The verifier may load only two pages | It had six links and did not open the one that says he started the store | **Not changed** |
+
+**The verifier was partly right.** The badge said "Owns". The store's pages prove that he started it, not who owns it now.
+
+**Cost of the change:** large pages take a little longer to load and read. The three real pages took under a second each. The model still sees at most a few thousand characters.
+
+**Not tested:** the lookup itself, which needs a paid run. NIH, a common source for health claims, was affected, so some earlier rejected claim notes may have had this cause. How many is unknown.

@@ -35,7 +35,7 @@ MAX_FETCH_CHARS_BY_PROVIDER: dict[str, int] = {
     "gemini": 6000,
     "openrouter": 6000,
 }
-MAX_RESPONSE_BYTES = 512_000
+MAX_RESPONSE_BYTES = 2_000_000  # Shop pages put long scripts before their products.
 MAX_REDIRECTS = 10
 DEFAULT_TIMEOUT = 5.0
 
@@ -49,7 +49,7 @@ BOT_BLOCK_STATUSES: frozenset[int] = frozenset({203, 401, 402, 403, 429, 451, 50
 DEAD_LINK_STATUSES: frozenset[int] = frozenset({404, 410})
 
 _SKIP_TAGS: frozenset[str] = frozenset(
-    {"script", "style", "noscript", "svg", "template", "nav", "header", "footer", "aside", "form", "menu"}
+    {"script", "style", "noscript", "svg", "template", "nav", "header", "footer", "aside", "menu"}
 )
 _BLOCK_TAGS: frozenset[str] = frozenset(
     {"p", "div", "li", "tr", "br", "h1", "h2", "h3", "h4", "h5", "h6", "article", "section", "td", "th", "title"}
@@ -155,6 +155,9 @@ def _html_to_text(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(list(_SKIP_TAGS)):
         tag.decompose()
+    for form in soup("form"):
+        if not form.find(["h1", "h2", "p", "article"]):  # A search box, not a page that sits inside a form.
+            form.decompose()
     for tag in soup(list(_BLOCK_TAGS)):
         tag.insert_before("\n")
         tag.insert_after("\n")

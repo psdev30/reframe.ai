@@ -239,11 +239,20 @@ class FetchUrlTests(unittest.TestCase):
         with _web(httpx2.Response(200, headers={"Content-Type": "text/plain"}, content=endless())):
             res = verifier.fetch_url("https://example.org/huge", max_chars=None)
         self.assertLessEqual(len(res["text"]), verifier.MAX_RESPONSE_BYTES)
-        self.assertLess(len(pulled), 10)
+        self.assertLess(len(pulled), 30)  # 100 KB each, so far short of the 1,000 on offer.
 
     def test_html_text_keeps_words_whole_and_blocks_apart(self) -> None:
         html = "<nav>Menu<p>Hello, <b>co</b>-founder of <a>Acme</a></p></nav><p>Hello, <b>co</b>-founder of <a>Acme</a>.</p><table><tr><td>2021</td><td>CEO</td></tr></table>"
         self.assertEqual(verifier._html_to_text(html), "Hello, co-founder of Acme.\n2021\nCEO")
+
+    def test_a_page_wrapped_in_a_form_keeps_its_text(self) -> None:
+        """Some sites, such as NIH's, put the whole page in one form (D130)."""
+        html = "<form action='./'><nav>Menu</nav><h1>Multivitamins</h1><p>Most people do not need one.</p></form>"
+        self.assertEqual(verifier._html_to_text(html), "Multivitamins\nMost people do not need one.")
+
+    def test_a_shop_page_of_one_megabyte_is_read_to_the_end(self) -> None:
+        """Shop pages put long scripts before their products (D130)."""
+        self.assertGreaterEqual(verifier.MAX_RESPONSE_BYTES, 1_500_000)
 
     def test_fetch_url_find_returns_intro_and_buried_match(self) -> None:
         filler = "".join(f"<p>Mark Hyman section {i}: general nutrition background and public lectures across many decades.</p>" for i in range(60))
