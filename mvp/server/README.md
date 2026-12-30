@@ -71,7 +71,7 @@ The legacy `/health` field `llm_provider` reports the shared default. The startu
 
 ## OpenRouter
 
-**The claim check (Stage 1) uses OpenRouter whenever `OPENROUTER_API_KEY` is set.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. Without the key, or when the credit runs out, it uses the free models on Groq and Gemini. To stay on the free models, leave the key unset. The rest of this section is about lookups (Stage 2).
+**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). The rest of this section is about lookups (Stage 2).
 
 Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
 

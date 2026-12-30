@@ -22,7 +22,7 @@ section{border:1px solid var(--line);border-radius:14px;background:var(--card);p
 #says{background:var(--tint);border-left:4px solid var(--accent)}#says strong{display:block;font-size:19px}
 #answer button{font-size:18px;flex:1;min-height:52px}p{white-space:pre-wrap;margin:8px 0}a{color:var(--link)}
 textarea{width:100%;font:inherit;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px}
-#words p{max-height:280px;overflow:auto}#status{color:var(--warn);min-height:1.5em}select{max-width:100%}
+#words p{max-height:280px;overflow:auto;margin:0}.text{border:1px solid var(--line);border-radius:10px;margin-top:12px;overflow:hidden}.text h3{font-size:14px;margin:0;padding:8px 12px;background:var(--tint)}.text .row{justify-content:space-between;background:var(--tint);padding-right:8px}.text .row button{font-size:14px;padding:3px 10px}#words .text p{padding:10px 12px}#original{display:inline-block;margin-top:12px}#status{color:var(--warn);min-height:1.5em}select{max-width:100%}
 kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;opacity:.7}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){body{padding:12px}main{display:block}#player{position:static;margin-bottom:12px}}
@@ -50,7 +50,7 @@ You do not need to know whether it is true.</p></details></section>
 <details><summary>How to decide</summary><p><b>Yes</b> if a viewer should know this before they trust the claim, and the source backs it up.
 <b>No</b> if it has nothing to do with the claim, looks wrong, or there is nothing worth showing.
 The draft covers only ties to people, companies and money. If the claim itself needs a note, pick <b>Yes</b> and say so.</p></details></section>
-<section id="words"><h2 id="creator"></h2><small id="about"></small><p id="caption"></p><p id="speech"></p><button id="copy">Copy transcript</button> <a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
+<section id="words"><h2 id="creator"></h2><small id="about"></small><div class="text"><h3>Caption</h3><p id="caption"></p></div><div class="text"><div class="row"><h3>Transcript</h3><button id="copy">Copy transcript</button></div><p id="speech"></p></div><a id="original" target="_blank" rel="noreferrer">Open original ↗</a></section>
 </div></main>
 <small>Keys: Y yes · N no · U not sure · 1 reason right · 2 reason wrong · 3 badge · 4 no badge · 5 not sure · ← → move. <span id="where">Labels are saved in this browser. Export them when you stop.</span></small>
 <script>
@@ -153,7 +153,7 @@ function draw(){
  $('note').hidden=!l;$('note').value=l?.note||'';$('note').placeholder=l?.reason==='wrong'?'What should the reason be?':'Note (optional)';
  drawStage2(r,l);
  $('creator').textContent='@'+r.handle;$('about').textContent=[r.platform,r.date].filter(Boolean).join(' · ');
- $('caption').textContent=r.caption;$('copy').hidden=!r.speech;$('copy').textContent='Copy transcript';
+ $('caption').textContent=r.caption||'No caption.';$('copy').hidden=!r.speech;$('copy').textContent='Copy transcript';
  $('speech').textContent=r.speech?'“'+r.speech+'”':'No speech.';
  if($('original')){$('original').hidden=!r.player_url;if(r.player_url)$('original').href=r.post_url}
  if(shown!==r.id){shown=r.id;$('player').replaceChildren();if(r.player_url&&HOSTED){const a=document.createElement('a');a.href=r.post_url;a.target='_blank';a.rel='noreferrer';a.textContent=`▶ Watch on ${r.platform==='tiktok'?'TikTok':'Instagram'}`;$('player').append(a)}else if(r.player_url){const f=document.createElement('iframe');f.src=r.player_url;f.title='Video by @'+r.handle;f.referrerPolicy='no-referrer';f.allow='fullscreen';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');$('player').append(f)}}

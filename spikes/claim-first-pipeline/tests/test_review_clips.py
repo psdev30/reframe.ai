@@ -51,6 +51,11 @@ class ReviewTests(unittest.TestCase):
         self.records[0].clip.caption = "</script><script>alert(1)</script>"
         self.assertNotIn("</script><script>alert", review.render_stage1(self.records, {}))
 
+    def test_stage1_page_labels_the_caption_and_transcript_apart(self):
+        page = (Path(__file__).parents[1] / "stage1_review.html").read_text()
+        self.assertRegex(page, r'<div class="text"><h3>Caption</h3><p id="caption">')
+        self.assertRegex(page, r'<div class="text"><div class="row"><h3>Transcript</h3><button id="copy">')
+
     def test_hosted_stage1_page_loads_no_outside_player(self):
         local, hosted = review.render_stage1(self.records, {}), review.render_stage1(self.records, {}, hosted=True)
         self.assertIn("const HOSTED=false", local)
