@@ -1892,7 +1892,16 @@ Only steps 1 and 4 search the web, which is most of the cost. Testing every comb
 
 **Decision:** the description now holds the tie and what the business sells, with no prices, funding, dates or second business unless a date is needed to be accurate. **Not chosen:** a more lenient verifier, or letting it cut out the unproven part. Both would let the checker rewrite what it judges.
 
-**Not tested:** the new wording on a real model. Two clips show the problem but not how common it is.
+**Tested after the change (Dec 30, 1.4 cents).** The wording first read "the tie and nothing else", which clashed with asking what the business sells, so it was rewritten to ask for role, business and what it sells, with an example. DeepSeek in every role, one run each:
+
+| Clip | Tie shown? | Detail |
+|---|---|---|
+| 28, thyroid | Yes | Function Health, which sells thyroid tests |
+| 83, natural flavors | Yes | Truvani, which sells products without them |
+| 14, migraines | Yes | Function Health. It still added his clinic, against the new instruction. The verifier could prove both. The owner's note wanted the clinic on the badge |
+| 21, vitamins | No | His multivitamin store. The cited pages did not show that he owns it or what it sells |
+
+So 3 of 4 ties survived, against 0 of 2 before. That is four clips from two creators, one run each, so the rate is not known. On clip 83 the claim badge that led was "Not on most labels", a side point, because the main note was rejected. The verifier could not load one of its sources from the cloud.
 
 **Labels.** The owner had already labelled the benchmark clips, with notes on what each badge should say. That includes clip 47, which should show no badge, so DeepSeek was wrong to let that tie through in D124.
 
