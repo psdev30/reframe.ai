@@ -76,6 +76,21 @@ def _run(*replies: dict[str, Any], verify_fn: Any = _approve, triage: Any = None
 
 
 class ResearcherTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repeats = patch.object(claim_context, "badge_repeats_claim", return_value=False).start()
+        self.addCleanup(patch.stopall)
+
+    def test_a_badge_that_repeats_the_false_claim_is_replaced(self) -> None:
+        self.repeats.side_effect = lambda claim, badge, **_: badge == "Celery cures thyroid"
+        search = _call("web_search", query="q")
+        for badge, shown in (("Celery cures thyroid", claim_context.PLAIN_BADGE), ("No thyroid trials", "No thyroid trials")):
+            note = _run(search, _call("submit_claim_context", **_draft(badge=badge)))["claim_context"]
+            self.assertEqual((note.badge, note.takeaway), (shown, _draft()["takeaway"]))
+        self.repeats.reset_mock()  # These two are meant to be about the claim, not against it.
+        for decision in ("defensible", "evidence_split"):
+            _run(search, _call("submit_claim_context", **_draft(decision=decision, still_stands="yes")))
+        self.repeats.assert_not_called()
+
     def test_a_wrong_detail_is_ignored_when_the_point_still_stands(self) -> None:
         drafts = {"yes": "no_note_needed", "no": "shown", None: "shown"}
         for still_stands, outcome in drafts.items():
@@ -316,6 +331,17 @@ class ResearcherTests(unittest.TestCase):
             result = claim_context.run_claim_context(
                 _triage(), allow_backup=True, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
         self.assertEqual((result["outcome"], result["model_provider"], len(searched)), ("shown", "groq", 1))
+
+
+class BadgeCheckTests(unittest.TestCase):
+    def test_only_a_clear_answer_clears_a_badge(self) -> None:
+        cases = (('{"relation": "opposes"}', False), ('{"relation": "other"}', False), ('{"relation": "repeats"}', True),
+                 ("{}", True), ("[]", True), ("not JSON", True), (llm.QuotaError("x"), True))
+        for answer, repeats in cases:
+            with self.subTest(answer), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", side_effect=[answer]) as ask:
+                self.assertIs(claim_context.badge_repeats_claim("It cures", "No proof"), repeats)
+                self.assertEqual(json.loads(ask.call_args.args[2][1]["content"]), {"claim": "It cures", "label": "No proof"})
 
 
 class ClaimVerifierTests(unittest.TestCase):
