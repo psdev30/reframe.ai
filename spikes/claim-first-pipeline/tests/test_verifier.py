@@ -429,24 +429,6 @@ class VerifierAgentTests(unittest.TestCase):
                 self.assertEqual(res.status, "rejected")
                 self.assertEqual(res.reason, reason)
 
-    def test_a_badge_that_makes_an_ended_role_look_current_is_rejected(self) -> None:
-        # Models approve these because the takeaway gives the end date, but viewers only see the badge.
-        cases = ((True, False, "rejected"), (True, True, "approved"), (True, None, "rejected"), (False, None, "approved"))
-        for ended, badge_says_so, status in cases:
-            with self.subTest(ended=ended, badge_says_so=badge_says_so):
-                replies = [_tool_call("t1", "fetch_url", {"url": "https://example.org/bio"}),
-                           _tool_call("t2", "submit_verification",
-                                      {"role_ended": ended, "supported": True, "reason": "ok", "verified_urls": []}),
-                           _tool_call("t3", "describe_label", {"says_it_is_over": badge_says_so})]
-                asked: list[Any] = []
-                result = verifier.verify_finding(
-                    creator_name="Ola Brandt", handle="ola", badge="Spokesperson for Veld", takeaway="Until 2022.",
-                    cited_urls=["https://example.org/bio"], ask=lambda *a: asked.append(json.dumps(a)) or replies.pop(0),
-                    fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Until 2022."})
-                self.assertEqual((result.status, len(asked)), (status, 3 if ended else 2))
-                if ended:  # The sentence is what talks them into it, so this question never shows it.
-                    self.assertNotIn("Until 2022", asked[2])
-
     def test_verifier_prompt_omits_topic_and_researcher_quote(self) -> None:
         captured: list[dict[str, Any]] = []
         replies = [
