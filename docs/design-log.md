@@ -1654,3 +1654,11 @@ Each clip got the same yes or no in the same number of runs. The same six clips 
 ### D114. Common-sense advice stays skipped, even if it may be out of date (confirms D71)
 
 **Decision (owner, Dec 30).** Keep skipping it. The question came from the password Reel in D112. **Cost:** outdated advice that sounds ordinary gets no badge.
+
+### D115. Langfuse also shows seconds into the Reel, and keeps every check (PRA-125, follows D112)
+
+**Decision (owner).** Show how far into the Reel each check and lookup was, next to the clock time. The app sends whole seconds since the Reel appeared. Pauses and loops count, so this can be more than the video's length.
+
+**Considered (owner's idea):** recording a check only when its answer changes, to save storage. **Every check stays for now, as we recommended.** "Checked again, same answer" is worth knowing: without it, a steady answer looks the same as a check that never ran or failed. We would also lose the time and tokens of the calls we hide. Each check uses about 3 of the 50,000 free units a month, so there is room. Look again if a month gets near the limit.
+
+**Checked** in the real Langfuse with made-up answers and no model call: one session at 4, 9 and 15 seconds, going from "no claim" to "not serious" to "makes a claim". It is filed under the environment `test`. The engine's own seconds were only checked against a stand-in server. Not run on the owner's Mac or on Android.

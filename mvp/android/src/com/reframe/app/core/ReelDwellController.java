@@ -202,7 +202,8 @@ public final class ReelDwellController {
     public Stage1TriageOutput withWords(Stage1TriageOutput triage) {
         return activeSnapshot == null ? triage
                 : triage.withWords(
-                        activeSnapshot.captionLine1, Stage0Rules.joinText(ccChunks), activeSnapshot.visitId);
+                        activeSnapshot.captionLine1, Stage0Rules.joinText(ccChunks),
+                        activeSnapshot.visitId, activeSnapshot.secondsIn());
     }
 
     public void onLeaveInstagram() {

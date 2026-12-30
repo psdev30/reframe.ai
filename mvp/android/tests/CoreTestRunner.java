@@ -248,8 +248,9 @@ public final class CoreTestRunner {
 
                 // A lookup carries the words themselves.
                 Map<String, Object> shared = MiniJson.parseObject(
-                        ContractJson.serializeStage1(triage.withWords("a caption", "some speech", "an-id")));
+                        ContractJson.serializeStage1(triage.withWords("a caption", "some speech", "an-id", 16)));
                 assertEquals("an-id", shared.get("visit"), "the lookup says which viewing it belongs to");
+                assertEquals("16", String.valueOf(((Number) shared.get("seconds_in")).intValue()), "and how far into it");
                 assertEquals("a caption", shared.get("caption"), "caption shared on request");
                 assertEquals("some speech", shared.get("speech"), "speech shared on request");
                 assertEquals(triage.claimQuery, shared.get("claim_query"), "claim kept");
@@ -658,7 +659,7 @@ public final class CoreTestRunner {
 
     /** The real classifier around a stand-in model that says yes to the claims used in these tests. */
     private static ModelStage1Classifier stubModel() {
-        return new ModelStage1Classifier((handle, name, caption, speech, visit) ->
+        return new ModelStage1Classifier((handle, name, caption, speech, visit, secondsIn) ->
                 (caption + speech).matches("(?s).*(GLP-1|JD Vance|Prime Hydration|Congress|Tariffs).*")
                         ? "{\"should_investigate\":true,\"domain\":\"politics_policy\","
                                 + "\"claim_query\":\"test topic\",\"mentioned_entities\":[]}"
@@ -1166,7 +1167,7 @@ public final class CoreTestRunner {
             final String[] answer = new String[]{""};
             final List<String> asked = new ArrayList<String>();
             final List<String> visits = new ArrayList<String>();
-            ModelStage1Classifier c = new ModelStage1Classifier((handle, name, caption, speech, visit) -> {
+            ModelStage1Classifier c = new ModelStage1Classifier((handle, name, caption, speech, visit, secondsIn) -> {
                 asked.add(handle + "|" + name + "|" + caption + "|" + speech);
                 visits.add(visit);
                 return answer[0];
