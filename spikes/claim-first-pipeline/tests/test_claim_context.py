@@ -142,12 +142,17 @@ class ResearcherTests(unittest.TestCase):
         note = result["claim_context"]
         self.assertEqual(seen, ["It cures", "It is free", "It is new"])  # Each is checked on its own.
         self.assertEqual(note.badge, claim_context.SEVERAL_BADGE)
-        self.assertEqual(note.takeaway.split("\n"), [_draft()["takeaway"], "Fact 2.", "Fact 3."])
+        self.assertEqual(note.takeaway.split("\n"), ["• " + _draft()["takeaway"], "• Fact 2.", "• Fact 3."])
         self.assertEqual([r.url for r in note.receipts], [URL])
         # Only what was proven is shown, and one alone keeps its own badge.
         self.assertEqual(run(("It cures", "It is new"))[0]["claim_context"].badge, "Badge 2")
         self.assertEqual(run(("It is free", "It is new"))[0]["claim_context"].badge, "No thyroid trials")
         self.assertEqual(run(("It cures", "It is free", "It is new"))[0]["outcome"], "rejected")
+
+    def test_each_point_is_a_bullet_and_one_alone_is_not(self) -> None:
+        for said, shown in (("One.\n\n- Two.\n• Three.", "• One.\n• Two.\n• Three."), ("• Only.", "Only.")):
+            result = _run(_call("web_search", query="q"), _call("submit_claim_context", **_draft(takeaway=said)))
+            self.assertEqual(result["claim_context"].takeaway, shown)
 
     def test_split_evidence_is_said_plainly_and_checked(self) -> None:
         asked: dict[str, Any] = {}
@@ -159,7 +164,7 @@ class ResearcherTests(unittest.TestCase):
         submit = _call("submit_claim_context", **_draft(decision="evidence_split", wrong_impression=None, takeaway="Studies differ."))
         result = _run(_call("web_search", query="q"), submit, verify_fn=verify)
         self.assertEqual((result["outcome"], asked["split"], result["claim_context"].finding), ("evidence_split", True, "arguable"))
-        self.assertEqual(result["claim_context"].takeaway, claim_context.SPLIT_LINE + " Studies differ.")
+        self.assertEqual(result["claim_context"].takeaway, f"• {claim_context.SPLIT_LINE}\n• Studies differ.")
 
     def test_an_unclear_claim_is_asked_about_once(self) -> None:
         unclear = _draft(claims=[{"number": 1, "found": "Mixed", "result": "unclear"}])

@@ -1423,7 +1423,7 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 | What the research finds | Badge | Description |
 |---|---|---|
 | One misleading claim | That claim | The correction, then any tie |
-| Several | `Several claims need context` | One line for each, then any tie |
+| Several | `Several claims need context` | One bullet for each, then any tie |
 | Nothing misleading, real evidence for it | The evidence, in gray | The evidence, then any tie |
 | Evidence split, strong tie | The tie | "The evidence doesn't lean either way", then the tie |
 | Evidence split, no strong tie | None | None |
@@ -1433,7 +1433,9 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 **What the experiment changed.** On made-up videos with Gemini 3.5 Flash-Lite:
 
 - It gave second notes five-word badges, which were dropped, so it is now asked once for shorter ones.
-- It called a debated claim an opinion and stayed silent, so it is asked once more when it marks the lead claim unclear. After that, "capitalism pushes the bottom half into poverty" got a split-evidence note.
+- It called a debated claim an opinion and stayed silent, so it is asked once more when it marks the lead claim unclear. After that, "capitalism pushes the bottom half into poverty" got a split-evidence note, but a later run stayed silent again (PRA-115).
 - Lookups took about 5 to 7 seconds, not counting waits for the free allowance. That is one run per video.
 
 **Cost.** More verifier calls when several claims are misleading. The general badge says less than a specific one, so it is only for serious errors, not small slips. If the tie lookup fails, a gray badge is still held back, because the panel could not say whether they gain from the claim.
+
+**Added the same day (owner, PRA-114):** the claim part of the description is shown as bullets, one sentence each, "so that it's easier for people to follow and read". The content itself is not cut for now and can be tuned later. The server adds the bullets, so both apps show them without separate code. The cost is that a wrapped line starts under the bullet instead of under the text. The tie is still one sentence.

@@ -47,4 +47,5 @@ A note about the claim itself, whoever made it. The prompts are in `claim_contex
 2. **Only when it corrects a wrong impression.** Say nothing about an opinion, a joke or a minor slip. The exception is a gray badge, which says what evidence there is (`Short walks help too`) and that it is not conclusive, never `True`, `Verified` or praise.
 3. **Never overstate.** "Not proven" is different from "disproven".
 4. **About the claim, never the person.** Do not guess whether they meant to mislead.
-5. **Silence is not approval.** Never say a claim is true or checked because no note was found.
+5. **Bullets, not a paragraph.** One sentence per bullet. When several claims are corrected, one bullet each. A single sentence needs no bullet.
+6. **Silence is not approval.** Never say a claim is true or checked because no note was found.

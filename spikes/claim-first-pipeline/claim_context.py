@@ -119,6 +119,7 @@ RESEARCHER_PROMPT = (
     "Never a verdict such as False, Misinformation or Debunked, and never a generic label such as Fact check. For "
     "defensible, say what the evidence shows (\"Short walks help too\"), never True, Verified or praise.\n"
     "- takeaway: 1 or 2 short sentences in everyday words, at most 280 characters, saying what the sources show. "
+    "Put each sentence on its own line, without bullet marks. "
     "Give one figure or date if it is the point, and no more. Leave out study names, sample sizes and statistics "
     "such as odds ratios. Every detail must be in the passages of the pages you cite, never from memory. No "
     "evidence that something works is not evidence that it does not, so say which one the source says. "
@@ -238,7 +239,7 @@ SUBMIT_TOOL: dict[str, Any] = {
                     "description": "What a viewer would wrongly believe without the note. Empty if nothing.",
                 },
                 "badge": {"type": ["string", "null"], "description": "2 to 4 neutral words, true on their own."},
-                "takeaway": {"type": ["string", "null"], "description": "1 or 2 sentences, at most 280 characters."},
+                "takeaway": {"type": ["string", "null"], "description": "1 or 2 sentences, at most 280 characters, each on its own line."},
                 "context_category": {"type": "string", "enum": list(get_args(ContextCategory))},
                 "receipts": {
                     "type": "array",
@@ -317,6 +318,12 @@ def _is_unclear(draft: dict[str, Any]) -> bool:
     return any(
         isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim")) and a.get("result") == "unclear"
         for a in (answers if isinstance(answers, list) else []))
+
+
+def _bullets(points: list[str]) -> str:
+    """One bullet per point. The text carries them, so both apps show them the same way."""
+    points = [p for p in (point.strip().lstrip("•*- ").strip() for point in points) if p]
+    return points[0] if len(points) == 1 else "\n".join(f"• {p}" for p in points)
 
 
 def _other_notes(draft: dict[str, Any], pages: dict[str, str]) -> list[tuple[str | None, str, str, list[str]]]:
@@ -531,7 +538,7 @@ def run_claim_context(
         return {**result, "outcome": "incomplete_draft"}
 
     if split:
-        takeaway = f"{SPLIT_LINE} {takeaway.removeprefix(SPLIT_LINE).strip()}"
+        takeaway = f"{SPLIT_LINE}\n{takeaway.removeprefix(SPLIT_LINE).strip()}"
 
     # Each note is judged on its own claim, which may not be the one Stage 1 picked.
     drafts = [(draft["lead_claim"], badge, takeaway, cited_urls)]
@@ -573,7 +580,7 @@ def run_claim_context(
     category = draft.get("context_category")
     note = ClaimContext(
         badge=proven[0][0][1] if len(proven) == 1 else SEVERAL_BADGE,
-        takeaway="\n".join(one[2] for one, _ in proven),
+        takeaway=_bullets([" ".join(one[2].split()) for one, _ in proven] if len(proven) > 1 else proven[0][0][2].splitlines()),
         context_category=category if lead_proven and category in get_args(ContextCategory) else "none",
         # The other notes are only for facts that clearly correct a claim, so one of them settles it.
         finding="defensible" if defensible else
