@@ -18,8 +18,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Step | Where | What it does |
 |---|---|---|
 | Stage 0 | Phone/Mac, fixed rules | Skips Instagram's own ads, approved news outlets and Reels with no words. Sponsored posts go to Stage 1 |
-| Stage 1 (Mac app) | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), with free models as the backup (D105) |
-| Stage 1 (Android) | Phone, Gemma 4 E2B | Older single question. To be moved to the server too |
+| Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), with free models as the backup (D105) |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse timings, outcomes and token counts. Only facts on its list, never what was looked up |
@@ -33,8 +32,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 ## Rules
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
-- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search. Android sends them only with a lookup.
-- **No CPU fallback** for the phone model. The emulator and the Mac app are the only exceptions.
+- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search.
 - **Zero spend.** Ask before anything that costs money.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
 - Write a failing test before changing behavior.
@@ -59,9 +57,9 @@ bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe 
 
 For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)).
 
-The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in and the 2.4 GB model installed. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
+The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 
-Android only updates an app signed with the same key. Each checkout makes its own key unless `~/.reframe-debug.keystore` exists, so if an install fails with `UPDATE_INCOMPATIBLE`, copy the key from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. `run_emulator.sh` stops in that case. Never pass it `--delete-app-and-model` unless the owner asks.
+Android only updates an app signed with the same key. Each checkout makes its own key unless `~/.reframe-debug.keystore` exists, so if an install fails with `UPDATE_INCOMPATIBLE`, copy the key from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. `run_emulator.sh` stops in that case. Never pass it `--delete-app` unless the owner asks.
 
 ## Test
 

@@ -1,9 +1,10 @@
 """Run Reframe itself over the review clips and save exactly what it would show for each one.
 
-    python3 grade_clips.py --stage1 GEMMA.json [GEMMA.json ...]          # Stage 1 only, free and offline
+    python3 grade_clips.py --stage1 ANSWERS.json [ANSWERS.json ...]      # Stage 1 only, free and offline
     python3 grade_clips.py --stage1 ... --live --research-provider ...   # then the live lookups
 
-GEMMA.json files come from bench_stage1.py. Lookups use the same code as the app's server. Finished
+ANSWERS.json is a list of clips (id, split, handle, name, caption, speech), each with the Stage 1 `answer`.
+The first ones came from Gemma, the old phone model (D106). Lookups use the same code as the app's server. Finished
 clips are kept, so a stopped run can be continued. A lookup that failed is never saved as silence.
 Results are Reframe's opinion, not the correct answer. The output is private: keep it out of Git.
 """
@@ -30,7 +31,7 @@ CORE = HERE.parents[1] / "mvp/android/src/com/reframe/app/core"
 
 
 def replay_stage1(rows: list[dict[str, Any]]) -> list[Stage1TriageOutput]:
-    """The app's own Java turns Gemma's saved answers into what would leave the device."""
+    """The app's own Java turns saved Stage 1 answers into what would reach a lookup."""
     lines = "\n".join(json.dumps({**{k: r[k] for k in ("handle", "name", "caption", "speech")},
                                   "answer": json.dumps(r["answer"])}) for r in rows)
     with tempfile.TemporaryDirectory() as build:

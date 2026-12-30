@@ -550,6 +550,10 @@ def badge_repeats_claim(
         return True
 
 
+class ViewerLeft(Exception):
+    """They swiped away, so nobody will see the answer. It is not cached either, so there is no point going on."""
+
+
 @monitoring.traced("chain", "claim context", outcome=lambda result: result["outcome"])
 def run_claim_context(
     triage: Stage1TriageOutput,
@@ -563,21 +567,28 @@ def run_claim_context(
     ask: research.Ask | None = None,
     search: research.Search | None = None,
     verify_fn: Callable[..., verifier.VerificationResult] = verify_claim,
+    viewer_is_there: Callable[[], bool] = lambda: True,
 ) -> dict[str, Any]:
     """Check the claims in one Reel. `claim_context` is set only when the outcome is "shown", "defensible" or
     "evidence_split". The last only goes with a strong tie, so it is for the caller to leave out.
 
-    Raises if no provider could finish the research, so that a failure is never mistaken for silence.
+    Raises if no provider could finish the research, so that a failure is never mistaken for silence. Raises
+    ViewerLeft before the next model call or search once `viewer_is_there` says no.
     """
     result: dict[str, Any] = {"outcome": "skipped", "claim_context": None, "draft": None}
     if not has_claim(triage):
         return result
+
+    def stop_if_they_left() -> None:
+        if not viewer_is_there():
+            raise ViewerLeft
 
     searched: dict[str, list[dict[str, str]]] = {}
 
     def search_once(query: str) -> list[dict[str, str]]:
         key = query.strip().lower()
         if key not in searched:
+            stop_if_they_left()
             searched[key] = research.guarded(search or web_search.search, triage.said)(query)
         return searched[key]
 
@@ -593,10 +604,13 @@ def run_claim_context(
         model = research_model if provider == research_provider else None
 
         def chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            stop_if_they_left()
+            if ask:
+                return ask(messages, tools)
             return llm.chat_with_tools(provider, model, messages, tools, wait_for_quota=wait_for_quota)
 
         try:
-            draft, pages = _research(ask or chat, search_once, user_prompt)
+            draft, pages = _research(chat, search_once, user_prompt)
             break
         except (RuntimeError, OSError, ValueError, KeyError) as exc:
             error = exc
@@ -626,6 +640,7 @@ def run_claim_context(
 
     def check(one: tuple[str | None, str, str, list[str]]) -> verifier.VerificationResult:
         claim, its_badge, its_takeaway, urls = one
+        stop_if_they_left()
         return verify_fn(
             triage.model_copy(update={"claim_query": claim}) if claim else triage,
             badge=its_badge,
@@ -641,6 +656,7 @@ def run_claim_context(
         )
 
     def repeats(one: tuple[str | None, str, str, list[str]]) -> bool:
+        stop_if_they_left()
         return badge_repeats_claim(one[0] or triage.claim_query, one[1], provider=verifier_provider, model=verifier_model,
                                    allow_backup=allow_backup, wait_for_quota=wait_for_quota)
 

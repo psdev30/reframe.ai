@@ -28,6 +28,15 @@ public final class TestReelsActivity extends Activity {
                     "When the government sets the price of medicine,",
                     "companies stop developing new treatments,",
                     "and patients end up waiting longer for cures."},
+            // The mock server has a claim note for these two. The second also has a strong tie.
+            {"demo_claim_only", "Detox Demo (test)", "What foot pads really do",
+                    "These pads pull toxins out through your feet.",
+                    "By morning they turn brown.",
+                    "That color is everything leaving your body."},
+            {"demo_half_and_half", "Detox Founder (test)", "Why I started my company",
+                    "These pads pull toxins out through your feet.",
+                    "By morning they turn brown.",
+                    "That color is everything leaving your body."},
     };
     private static final int[][] COLORS = {{0xFF3B2F63, 0xFF101018}, {0xFF134E4A, 0xFF0B1220}};
     private static final long FIRST_LINE_MS = 700L;
@@ -93,7 +102,7 @@ public final class TestReelsActivity extends Activity {
     private void show() {
         handler.removeCallbacksAndMessages(null);
         String[] reel = REELS[index];
-        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, COLORS[index]));
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, COLORS[index % COLORS.length]));
         page.setContentDescription("Reel by " + reel[1] + ", Double tap to play or pause.");
         username.setValue(reel[0]);
         caption.setValue(reel[2]);

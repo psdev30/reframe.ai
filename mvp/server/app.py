@@ -19,8 +19,11 @@ import argparse
 import os
 from dataclasses import dataclass
 import json
+import select
+import socket
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -126,7 +129,18 @@ def _lookup_outcome(verdict: Stage2Verdict) -> str:
     return "failed" if any(e.startswith("stage2_error:") for e in verdict.validation_errors) else "nothing"
 
 
-def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verdict:
+def _still_connected(connection: socket.socket) -> bool:
+    """Whether the app is still waiting for the answer. It closes the connection when the viewer swipes away."""
+    try:
+        waiting, _, _ = select.select([connection], [], [], 0)
+        return not waiting or connection.recv(1, socket.MSG_PEEK) != b""
+    except (OSError, ValueError):  # Already closed on our side, so the answer has been sent.
+        return False
+
+
+def _investigate(
+    triage: Stage1TriageOutput, config: ServerConfig, viewer_is_there: Callable[[], bool] = lambda: True,
+) -> Stage2Verdict:
     if not triage.should_investigate:
         return make_empty_verdict(manual_tap=False, identity_resolved=False)
 
@@ -138,7 +152,7 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         lookup = run_stage2_verdict
         if config.claim_context:
-            lookup = partial(run_stage2_combined, claim_options=config.claim_options())
+            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there)
         with monitoring.step("chain", "lookup") as step:
             verdict = lookup(
                 triage,
@@ -152,7 +166,7 @@ def _investigate(triage: Stage1TriageOutput, config: ServerConfig) -> Stage2Verd
                 allow_backup=config.allow_backup,
             )
             step.note(
-                outcome=_lookup_outcome(verdict),
+                outcome=_lookup_outcome(verdict) if viewer_is_there() else "left",
                 hit_deadline="yes" if any(e.endswith("_error:TimeoutError") for e in verdict.validation_errors) else "no",
             )
         if verdict.validation_errors:  # The kind of error only, never what was looked up.
@@ -317,7 +331,11 @@ class _BridgeHandler(BaseHTTPRequestHandler):
             )
             return 400
 
-        verdict = _investigate(triage, self.server.config)
+        viewer_is_there = partial(_still_connected, self.connection)
+        verdict = _investigate(triage, self.server.config, viewer_is_there)
+        if not viewer_is_there():
+            self.close_connection = True
+            return 499  # Nobody is left to answer. The number nginx logs for this.
         self._send_json(200, verdict.model_dump(mode="json"))
         return 200
 

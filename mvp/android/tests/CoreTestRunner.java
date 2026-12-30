@@ -1,9 +1,7 @@
 import com.reframe.app.core.CCChunk;
 import com.reframe.app.core.ContractJson;
 import com.reframe.app.core.MiniJson;
-import com.reframe.app.core.LocalModel;
 import com.reframe.app.core.ModelStage1Classifier;
-import com.reframe.app.core.NativeText;
 import com.reframe.app.core.NodeView;
 import com.reframe.app.core.Receipt;
 import com.reframe.app.core.ReelDwellController;
@@ -83,7 +81,6 @@ public final class CoreTestRunner {
         testDwellCustomStage1Classifier();
         testDwellBackgroundStage1();
         testModelStage1Classifier();
-        testNativeTextDropsEmoji();
 
         finish();
     }
@@ -249,12 +246,11 @@ public final class CoreTestRunner {
                 assertFalse(json.contains("caption_line_1"), "no caption_line_1 key");
                 assertFalse(json.contains(secretWord), "raw CC / caption secret leaked");
 
-                // A lookup carries the words themselves, and then no summary.
+                // A lookup carries the words themselves.
                 Map<String, Object> shared = MiniJson.parseObject(
                         ContractJson.serializeStage1(triage.withWords("a caption", "some speech")));
                 assertEquals("a caption", shared.get("caption"), "caption shared on request");
                 assertEquals("some speech", shared.get("speech"), "speech shared on request");
-                assertFalse(shared.containsKey("transcript_summary"), "no summary next to the speech");
                 assertEquals(triage.claimQuery, shared.get("claim_query"), "claim kept");
 
                 Stage1TriageOutput reparsed = ContractJson.parseStage1(json);
@@ -661,16 +657,11 @@ public final class CoreTestRunner {
 
     /** The real classifier around a stand-in model that says yes to the claims used in these tests. */
     private static ModelStage1Classifier stubModel() {
-        return new ModelStage1Classifier(new LocalModel() {
-            @Override public String name() { return "stub"; }
-            @Override public boolean isReady() { return true; }
-            @Override public String generate(String system, String user, String pattern) {
-                return user.matches("(?s).*(GLP-1|JD Vance|Prime Hydration|Congress|Tariffs).*")
+        return new ModelStage1Classifier((handle, name, caption, speech) ->
+                (caption + speech).matches("(?s).*(GLP-1|JD Vance|Prime Hydration|Congress|Tariffs).*")
                         ? "{\"should_investigate\":true,\"domain\":\"politics_policy\","
                                 + "\"claim_query\":\"test topic\",\"mentioned_entities\":[]}"
-                        : "{\"should_investigate\":false}";
-            }
-        });
+                        : "{\"should_investigate\":false}");
     }
 
     private static final class FakeScheduler implements ReelDwellController.Clock, ReelDwellController.Scheduler {
@@ -898,8 +889,6 @@ public final class CoreTestRunner {
                 final RecordingListener rl = new RecordingListener();
                 final int[] checks = {0};
                 Stage1Classifier findsLateClaim = new Stage1Classifier() {
-                    @Override public String backendName() { return "stub"; }
-                    @Override public boolean isAvailable() { return true; }
                     @Override public Stage1TriageOutput classify(
                             ReelSnapshot snapshot, List<CCChunk> chunks, boolean tap, double windowSec) {
                         checks[0]++;
@@ -953,8 +942,6 @@ public final class CoreTestRunner {
             public void run() {
                 final int[] classifyCalls = new int[]{0};
                 Stage1Classifier counting = new Stage1Classifier() {
-                    @Override public String backendName() { return "counting-stub"; }
-                    @Override public boolean isAvailable() { return true; }
                     @Override public Stage1TriageOutput classify(
                             ReelSnapshot s, List<CCChunk> cc, boolean manualTap, double windowSec) {
                         classifyCalls[0]++;
@@ -1174,46 +1161,33 @@ public final class CoreTestRunner {
     }
 
     private static void testModelStage1Classifier() {
-        runTest("ModelStage1Classifier follows the model, fails closed, and strips copied wording", () -> {
+        runTest("ModelStage1Classifier follows the server, fails closed, and strips copied wording", () -> {
             final String[] answer = new String[]{""};
-            final int[] calls = new int[]{0};
-            final boolean[] ready = new boolean[]{true};
-            ModelStage1Classifier c = new ModelStage1Classifier(new LocalModel() {
-                @Override public String name() { return "fake"; }
-                @Override public boolean isReady() { return ready[0]; }
-                @Override public String generate(String system, String user, String pattern) {
-                    calls[0]++;
-                    if (!answer[0].isEmpty() && answer[0].startsWith("{\"should")) {
-                        assertTrue(answer[0].matches(pattern), "test answer is one the model can give");
-                    }
-                    return answer[0];
-                }
+            final List<String> asked = new ArrayList<String>();
+            ModelStage1Classifier c = new ModelStage1Classifier((handle, name, caption, speech) -> {
+                asked.add(handle + "|" + name + "|" + caption + "|" + speech);
+                return answer[0];
             });
             ReelSnapshot reel = new ReelSnapshot("@maker", null, "Maker", false, "Look at this");
             List<CCChunk> cc = Collections.singletonList(
                     new CCChunk(2.0, "this lamp repairs your cells in under ten minutes a day"));
 
+            // An older server may still send a summary of the speech. It goes no further.
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"light therapy benefits\",\"transcript_summary\":\"\","
+                    + "\"claim_query\":\"light therapy benefits\",\"transcript_summary\":\"Promotes a lamp.\","
                     + "\"mentioned_entities\":[\"Lumina\"]}";
             Stage1TriageOutput out = c.classify(reel, cc, false, 5.0);
-            assertTrue(out.shouldInvestigate, "model claim wins");
+            assertEquals("maker|Maker|Look at this|" + cc.get(0).text, asked.get(0), "the server gets the Reel's words");
+            assertTrue(out.shouldInvestigate, "the server's claim wins");
             assertEquals("health_pharma", out.domain, "domain");
             assertEquals("light therapy benefits", out.claimQuery, "query");
-            assertNull(out.transcriptSummary, "blank summary becomes null");
             assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "entities");
             assertEquals("maker", out.handle, "normalized handle");
+            assertFalse(ContractJson.serializeStage1(out).contains("Promotes a lamp"), "no summary");
 
-            // Legacy JSON without transcript_summary still parses cleanly.
-            assertNull(ContractJson.parseStage1(
-                    "{\"should_investigate\":true,\"trigger_reason\":\"claim_detected\",\"trigger_time_sec\":1.0,"
-                    + "\"handle\":\"maker\",\"display_name\":\"Maker\",\"is_ad\":false,\"in_post_brand\":null,"
-                    + "\"domain\":\"health_pharma\",\"claim_query\":\"light therapy\",\"mentioned_entities\":[],\"latency_ms\":1.0}"
-            ).transcriptSummary, "legacy JSON parses with null summary");
-
-            // Copied transcript wording never leaves the phone.
+            // Copied transcript wording never reaches a web search.
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\",\"transcript_summary\":\"\","
+                    + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\","
                     + "\"mentioned_entities\":[\"your cells in under ten minutes\",\"Lumina\"]}";
             out = c.classify(reel, cc, false, 5.0);
             assertTrue(out.shouldInvestigate, "still a claim");
@@ -1230,85 +1204,13 @@ public final class CoreTestRunner {
                 assertEquals("manual_tap", c.classify(reel, cc, true, 5.0).triggerReason, "tap still works");
             }
 
-            // Ads and empty Reels never reach the model. A sponsored post does.
-            calls[0] = 0;
+            // The words of ads and empty Reels never leave the phone. A sponsored post is checked.
+            asked.clear();
             c.classify(new ReelSnapshot("a", null, "A", true, "Buy now"), cc, false, 5.0);
             c.classify(new ReelSnapshot("a", null, "A", false, "#fyp"), null, false, 5.0);
-            assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "no model calls");
+            assertEquals(Integer.valueOf(0), Integer.valueOf(asked.size()), "server not asked");
             c.classify(new ReelSnapshot("a", null, "A", false, "#ad so good"), cc, false, 5.0);
-            assertEquals(Integer.valueOf(1), Integer.valueOf(calls[0]), "a sponsored post is checked");
-            calls[0] = 0;
-
-            // No model loaded: silent, even for wording the old keyword rules matched. Taps still work.
-            ready[0] = false;
-            assertEquals("no_model", c.backendName(), "backend name");
-            List<CCChunk> political = Collections.singletonList(
-                    new CCChunk(2.0, "Congress passed a tax bill and Trump signed the tariffs"));
-            assertEquals("silent_no_model", c.classify(reel, political, false, 5.0).triggerReason, "silent");
-            assertEquals("manual_tap", c.classify(reel, political, true, 5.0).triggerReason, "tap works");
-            assertEquals(Integer.valueOf(0), Integer.valueOf(calls[0]), "model not called when unloaded");
-
-            // Dual summary (PRA-68): parsed, capped at 60 words, dropped if copying 5+ transcript words,
-            // serialized only when present, and entity prompt forbids generic titles like physician.
-            ready[0] = true;
-            String[] capturedPrompt = new String[]{""};
-            ModelStage1Classifier promptSpy = new ModelStage1Classifier(new LocalModel() {
-                @Override public String name() { return "spy"; }
-                @Override public boolean isReady() { return true; }
-                @Override public String generate(String system, String user, String pattern) {
-                    capturedPrompt[0] = system;
-                    assertFalse(pattern.contains(": "), "no spaces after colons for LiteRT-LM");
-                    assertFalse(pattern.contains(", "), "no spaces after commas for LiteRT-LM");
-                    return answer[0];
-                }
-            });
-            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"light therapy benefits\","
-                    + "\"transcript_summary\":\"Speaker promotes a daily home lamp for cellular wellness.\","
-                    + "\"mentioned_entities\":[\"Lumina\"]}";
-            Stage1TriageOutput withSum = promptSpy.classify(reel, cc, false, 5.0);
-            assertEquals("Speaker promotes a daily home lamp for cellular wellness.", withSum.transcriptSummary, "summary preserved");
-            assertTrue(capturedPrompt[0].toLowerCase().contains("physician"), "prompt warns against generic titles like physician");
-            // PRA-78: a false fact told as a joke or in passing must reach the lookup too.
-            assertTrue(capturedPrompt[0].contains("takes a stance"), "prompt still asks for claims and stances");
-            assertTrue(capturedPrompt[0].contains("would mislead viewers if it were untrue"), "prompt asks for checkable facts");
-            String jsonWithSum = ContractJson.serializeStage1(withSum);
-            Map<String, Object> mapWithSum = MiniJson.parseObject(jsonWithSum);
-            assertEquals(Integer.valueOf(12), Integer.valueOf(mapWithSum.size()), "12 keys when summary present");
-            assertEquals("Speaker promotes a daily home lamp for cellular wellness.",
-                    ContractJson.parseStage1(jsonWithSum).transcriptSummary, "round-trip summary");
-
-            // Verbatim 5-word copy in summary is dropped while preserving the claim.
-            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"light therapy benefits\","
-                    + "\"transcript_summary\":\"Claims this lamp repairs your cells in under ten minutes daily.\","
-                    + "\"mentioned_entities\":[\"Lumina\"]}";
-            Stage1TriageOutput copiedSum = promptSpy.classify(reel, cc, false, 5.0);
-            assertTrue(copiedSum.shouldInvestigate, "claim kept when summary filtered");
-            assertNull(copiedSum.transcriptSummary, "copied summary dropped");
-            assertEquals(Integer.valueOf(11), Integer.valueOf(MiniJson.parseObject(ContractJson.serializeStage1(copiedSum)).size()),
-                    "11 keys when summary null");
-
-            // Summary is capped at 60 words.
-            StringBuilder eighty = new StringBuilder();
-            for (int w = 1; w <= 80; w++) {
-                eighty.append(w > 1 ? " " : "").append("word").append(w);
-            }
-            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
-                    + "\"claim_query\":\"light therapy benefits\","
-                    + "\"transcript_summary\":\"" + eighty + "\","
-                    + "\"mentioned_entities\":[\"Lumina\"]}";
-            Stage1TriageOutput cappedSum = promptSpy.classify(reel, cc, false, 5.0);
-            assertEquals(Integer.valueOf(60), Integer.valueOf(cappedSum.transcriptSummary.split("\\s+").length), "capped at 60 words");
-        });
-    }
-
-    private static void testNativeTextDropsEmoji() {
-        runTest("NativeText drops emoji and keeps styled names readable", () -> {
-            assertEquals("hair  day", NativeText.clean("hair \uD83D\uDE02 day"), "emoji");
-            assertEquals("Dr Bo", NativeText.clean("Dr \uD835\uDC01\uD835\uDC28"), "bold letters");
-            assertEquals("cut", NativeText.clean("cut\uD83D"), "half an emoji");
-            assertEquals("caf\u00e9 \u00f1", NativeText.clean("caf\u00e9 \u00f1"), "accents kept");
+            assertEquals(Integer.valueOf(1), Integer.valueOf(asked.size()), "a sponsored post is checked");
         });
     }
 
@@ -1319,8 +1221,6 @@ public final class CoreTestRunner {
                 final int[] calls = new int[]{0};
                 final boolean[] crash = new boolean[]{false};
                 Stage1Classifier model = new Stage1Classifier() {
-                    @Override public String backendName() { return "fake_slm"; }
-                    @Override public boolean isAvailable() { return true; }
                     @Override public Stage1TriageOutput classify(
                             ReelSnapshot s, List<CCChunk> cc, boolean manualTap, double windowSec) {
                         calls[0]++;
@@ -1406,16 +1306,6 @@ public final class CoreTestRunner {
             public void run() {
                 final int[] calls = new int[]{0};
                 Stage1Classifier custom = new Stage1Classifier() {
-                    @Override
-                    public String backendName() {
-                        return "fake_slm";
-                    }
-
-                    @Override
-                    public boolean isAvailable() {
-                        return true;
-                    }
-
                     @Override
                     public Stage1TriageOutput classify(
                             ReelSnapshot snapshot,

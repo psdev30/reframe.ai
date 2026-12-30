@@ -1,9 +1,9 @@
 """Locked JSON contract schemas for Reframe's Claim-First Two-Stage Pipeline.
 
 Privacy boundary:
-    `Stage1TriageOutput` is what a lookup is given. The Mac app includes the caption
+    `Stage1TriageOutput` is what a lookup is given. The apps include the caption
     and speech: they go to the models only, and are never logged, stored, monitored or
-    put into a web search. Android keeps speech on the phone and sends its own summary.
+    put into a web search.
     Never add watch-history fields.
 """
 
@@ -87,7 +87,7 @@ class Stage1TriageOutput(BaseModel):
     latency_ms: float = Field(default=0.0, ge=0.0)
     caption: str = Field(default="", repr=False)
     speech: str = Field(default="", repr=False)  # Everything heard by the time of the lookup.
-    transcript_summary: str | None = Field(default=None, max_length=600)  # Android only. Ignored next to speech.
+    transcript_summary: str | None = Field(default=None, max_length=600)  # From older Android apps. Ignored next to speech.
 
     @field_validator("caption", "speech")
     @classmethod

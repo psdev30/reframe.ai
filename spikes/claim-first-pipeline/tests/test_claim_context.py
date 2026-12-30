@@ -95,6 +95,21 @@ class ResearcherTests(unittest.TestCase):
             _run(search, _call("submit_claim_context", **_draft(decision=decision, still_stands="yes", claims=UNCLEAR)))
         self.repeats.assert_not_called()
 
+    def test_it_stops_before_the_next_call_once_the_viewer_has_left(self) -> None:
+        # Each number is how many model calls, searches and checks may run before they swipe away.
+        script = [_call("web_search", query="q"), _call("submit_claim_context", **_draft())]
+        for calls in range(4):
+            with self.subTest(calls=calls):
+                used: list[str] = []
+                replies = _Script(*script)
+                with self.assertRaises(claim_context.ViewerLeft):
+                    claim_context.run_claim_context(
+                        _triage(), viewer_is_there=lambda: len(used) < calls,
+                        ask=lambda *a: used.append("model") or replies(*a),
+                        search=lambda q: used.append("search") or [PAGE],
+                        verify_fn=lambda *a, **k: used.append("check") or _approve())
+                self.assertEqual(used, ["model", "search", "model", "check"][:calls])
+
     def test_a_wrong_detail_is_ignored_when_the_point_still_stands(self) -> None:
         drafts = {"yes": "no_note_needed", "no": "shown", None: "shown"}
         for still_stands, outcome in drafts.items():
@@ -509,6 +524,21 @@ class MergeTests(unittest.TestCase):
         self.assertTrue(self.merge(TIE, _note()).tie_is_strong)
         self.assertFalse(self.merge(TIE, _note(), strength="background").tie_is_strong)
         self.assertFalse(self.merge(NO_TIE, _note()).tie_is_strong)
+
+    def test_with_several_misleading_claims_the_tie_goes_under_them(self) -> None:
+        # The owner's rule (D103): the claims are the badge, and any tie is in the description after them.
+        note = {"outcome": "shown", "claim_context": NOTE.model_copy(
+            update={"badge": claim_context.SEVERAL_BADGE, "takeaway": "• No trials.\n• The study was withdrawn."})}
+        for strength in ("direct", "background"):
+            with self.subTest(strength):
+                verdict = self.merge(TIE, note, strength=strength)
+                self.assertEqual((verdict.claim_context, verdict.gate2_relevant), (note["claim_context"], False))
+                self.assertEqual((verdict.level, verdict.badge, verdict.takeaway), (3, TIE["badge"], TIE["takeaway"]))
+                self.assertIs(verdict.tie_is_strong, strength == "direct")  # Turns half of the badge blue.
+
+    def test_a_viewer_who_left_stops_the_claim_check_but_not_the_tie(self) -> None:
+        verdict = self.merge(TIE, claim_context.ViewerLeft())
+        self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (3, None, []))
 
     def test_strong_language_with_no_clear_correction_leaves_a_strong_tie_on_the_badge(self) -> None:
         note = _note(finding="arguable")

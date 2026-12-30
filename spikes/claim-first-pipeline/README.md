@@ -18,7 +18,7 @@ See [Choosing models](../../mvp/server/README.md#choosing-models) for independen
 - `research.py` — Tool-calling loop (`web_search` / `lookup_registry` / `submit_finding`), badge retry helper, and `_same_page_key`.
 - `verifier.py` — Accuracy-only LLM judge with safe SSRF-checked `fetch_url` tool, Exa-only fallback, and provider failover.
 - `claim_context.py`: checks the claim itself and drafts a neutral note. `combined.py` runs it alongside ties and joins the results.
-- `claim_context_eval.py`: runs Claim Context live on `datasets/claim_context_cases.json` (made-up cases, uses free allowances). `bench_stage1.py`: runs the app's real Stage 1 prompt on Gemma.
+- `claim_context_eval.py`: runs Claim Context live on `datasets/claim_context_cases.json` (made-up cases, uses free allowances).
 - `option_c.py` — Option C pipeline, direct registry tool dispatcher, backup failover, CLI, and `run_stage2_verdict` adapter for `mvp/server/app.py`.
 - `pra55-reels.json` — Saved list of 108 public Instagram Reel links collected from `@reframe_ai_test`.
 - `tests/` — Offline unit tests (no keys, no network).
@@ -72,7 +72,7 @@ Export after each session. For validation add `--decisions /path/to/decisions.js
 
 ### Show what Reframe says
 
-The page's drafted labels never came from Reframe. To add its real answers, run Stage 1 with `bench_stage1.py --output`, then `grade_clips.py` (see its header), then add `--reframe .cache/reframe_run.json` to the review command. Earlier reviews stay valid. **Export Reframe grades** saves your right or wrong marks separately.
+The page's drafted labels never came from Reframe. To add its real answers, run `grade_clips.py` on saved Stage 1 answers (see its header), then add `--reframe .cache/reframe_run.json` to the review command. Earlier reviews stay valid. **Export Reframe grades** saves your right or wrong marks separately.
 
 ### Fictional relationship checks
 
