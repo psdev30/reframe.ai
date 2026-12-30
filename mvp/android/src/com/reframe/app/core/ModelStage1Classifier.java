@@ -24,8 +24,6 @@ public final class ModelStage1Classifier implements Stage1Classifier {
             "sports_entertainment", "sports or entertainment commentary",
             "general_claim", "factual claim");
 
-    private static final int MAX_CAPTION_CHARS = 400;
-    private static final int MAX_SPEECH_CHARS = 1500;
     private static final int MAX_QUERY_WORDS = 15;
     private static final int MAX_ENTITY_WORDS = 4;
     private static final int LEAK_WORDS = 5;
@@ -59,9 +57,8 @@ public final class ModelStage1Classifier implements Stage1Classifier {
         Map<String, Object> answer = parse(model.judge(
                 Stage0Rules.normalizeHandle(snapshot.handle),
                 snapshot.displayName,
-                truncate(snapshot.sponsorLabel.isEmpty()
-                        ? caption : snapshot.sponsorLabel + "\n" + caption, MAX_CAPTION_CHARS),
-                truncate(speech, MAX_SPEECH_CHARS),
+                snapshot.sponsorLabel.isEmpty() ? caption : snapshot.sponsorLabel + "\n" + caption,
+                speech,
                 snapshot.visitId));
         Object decision = answer.get("should_investigate");
         if (!Boolean.TRUE.equals(decision)) {
@@ -152,9 +149,5 @@ public final class ModelStage1Classifier implements Stage1Classifier {
             }
         }
         return out;
-    }
-
-    private static String truncate(String text, int max) {
-        return text.length() <= max ? text : text.substring(0, max);
     }
 }

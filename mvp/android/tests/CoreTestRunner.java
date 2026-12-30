@@ -1193,6 +1193,18 @@ public final class CoreTestRunner {
             assertEquals("maker", out.handle, "normalized handle");
             assertFalse(ContractJson.serializeStage1(out).contains("Promotes a lamp"), "no summary");
 
+            // A long Reel is sent whole: a claim can come at the very end.
+            StringBuilder talk = new StringBuilder();
+            for (int i = 0; i < 150; i++) {
+                talk.append("We talk about our day. ");
+            }
+            String longSpeech = talk + "this lamp repairs your cells";
+            String longCaption = longSpeech.substring(2000).trim();
+            c.classify(new ReelSnapshot("@maker", null, "Maker", false, longCaption),
+                    Collections.singletonList(new CCChunk(2.0, longSpeech)), false, 5.0);
+            assertEquals("maker|Maker|" + longCaption + "|" + longSpeech, asked.get(asked.size() - 1),
+                    "all of the caption and speech");
+
             // Copied transcript wording never reaches a web search.
             answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\","
                     + "\"claim_query\":\"Lamp repairs your cells in under ten minutes\","

@@ -31,6 +31,13 @@ class Stage1Tests(unittest.TestCase):
         with patch.object(llm, "has_key", return_value=True), patch.object(llm, "chat_json", ask):
             return stage1.judge(**REEL, **options), asked
 
+    def test_reads_all_of_a_long_reel(self):
+        speech = "We talk about our day. " * 150 + "Celery juice healed my thyroid"  # About four minutes.
+        caption = "Our little garden. " * 110 + "Link in bio"  # Close to Instagram's own limit of 2,200 characters.
+        with patch.dict(REEL, caption=caption, speech=speech):
+            _, asked = self.judge(answer())
+        self.assertTrue(asked[0][2][1]["content"].endswith(f"\nCaption: {caption}\nSpeech: {speech}"))
+
     def test_the_questions_decide(self):
         for changes, flagged, why in (
             ({}, True, "makes a claim"),
