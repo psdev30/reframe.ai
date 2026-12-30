@@ -46,7 +46,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid currentColor;border-ra
 You do not need to know whether it is true.</p></details></section>
 <section id="stage2" hidden><h2>Should a badge show?</h2><small id="draftBy"></small><p id="tie"></p><p id="draftWhy"></p><ul id="sources"></ul>
 <div class="row" id="badge"></div>
-<textarea id="badgeNote" rows="2" aria-label="Badge note" hidden></textarea>
+<textarea id="badgeNote" rows="2" aria-label="Badge note" hidden></textarea><button id="badgeNext" hidden>Next clip → <kbd aria-hidden="true">Enter</kbd></button>
 <details><summary>How to decide</summary><p><b>Yes</b> if a viewer should know this before they trust the claim, and the source backs it up.
 <b>No</b> if it has nothing to do with the claim, looks wrong, or there is nothing worth showing.
 The draft covers only ties to people, companies and money. If the claim itself needs a note, pick <b>Yes</b> and say so.</p></details></section>
@@ -131,7 +131,7 @@ function choices(box,options,current,pick){
   b.append(text,h);b.setAttribute('aria-pressed',current===k);b.onclick=()=>pick(k);return b}))
 }
 function setAnswer(k){const r=rows[i],l=labels[r.id];labels[r.id]={version:r.version,answer:k,reason:l?.reason||'',why:l?.why||'',note:l?.note||'',...(k==='yes'&&l?.badge?{badge:l.badge,badgeNote:l.badgeNote||''}:{})};store();draw();if(!r.guess||r.guess.old)onward()}
-function setBadge(k){const l=labels[rows[i].id];if(l?.answer!=='yes')return;l.badge=k;l.badgeNote??='';store();const d=drafts[rows[i].id];if(k==='yes'&&!d?.show){draw();$('badgeNote').focus()}else move(i+1)}
+function setBadge(k){const l=labels[rows[i].id];if(l?.answer!=='yes')return;l.badge=k;l.badgeNote??='';store();if(k==='yes'){draw();$('badgeNote').focus()}else move(i+1)}
 /** Next clip, or the badge question if this clip still needs it. */
 function onward(){if(done(labels[rows[i].id]))return move(i+1);draw();$('stage2').scrollIntoView({block:'nearest'})}
 function setReason(k){const l=labels[rows[i].id];const g=rows[i].guess;if(!l||!g||g.old)return;l.reason=k;l.why=g.why; // Which reason was graded, because the model's answer can change.
@@ -165,13 +165,16 @@ function drawStage2(r,l){
  $('tie').textContent=d?.tie||'';$('tie').hidden=!d?.tie;$('draftWhy').textContent=d?d.why:'Pick Yes only if you think something should show, and say what.';
  $('sources').replaceChildren(...(d?.sources||[]).filter(s=>s.url.startsWith('https://')).map(s=>{const li=document.createElement('li'),a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noreferrer';a.textContent=s.title+' ↗';li.append(a);return li}));
  choices('badge',BADGES,l?.badge,setBadge);
- $('badgeNote').hidden=!l?.badge;$('badgeNote').value=l?.badgeNote||'';$('badgeNote').placeholder=l?.badge==='yes'&&!d?.show?'What should it say?':'Note (optional)';
+ $('badgeNote').hidden=!l?.badge;$('badgeNote').value=l?.badgeNote||'';$('badgeNote').placeholder=l?.badge!=='yes'?'Note (optional)':d?.show?'Why should it show?':'What should it say, and why?';$('badgeNext').hidden=l?.badge!=='yes';
 }
 $('copy').onclick=async()=>{
  const id=rows[i].id;let text='Copied';
  try{await navigator.clipboard.writeText(rows[i].speech)}catch{getSelection().selectAllChildren($('speech'));text='Selected. Press Ctrl or ⌘ and C'}
  if(rows[i].id===id){$('copy').textContent=text;setTimeout(()=>{if(rows[i].id===id)$('copy').textContent='Copy transcript'},2500)}
 };
+$('badgeNext').onclick=()=>move(i+1);
+// Enter moves on after a Yes. Shift+Enter starts a new line, and Enter that only confirms typed characters is left alone.
+$('badgeNote').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&labels[rows[i].id]?.badge==='yes'){e.preventDefault();e.target.blur();move(i+1)}};
 $('badgeNote').oninput=e=>{labels[rows[i].id].badgeNote=e.target.value;store()};
 $('note').oninput=e=>{labels[rows[i].id].note=e.target.value;store()};
 $('jump').onchange=e=>move(Number(e.target.value));$('back').onclick=()=>move(i-1);$('next').onclick=()=>move(i+1);$('todo').onclick=nextTodo;
