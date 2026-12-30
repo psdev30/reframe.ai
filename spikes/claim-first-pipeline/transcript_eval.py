@@ -258,7 +258,7 @@ def look_up(record: Any, answer: dict[str, Any] | None, search: Any = web_search
 
 def run(clips: int, repeat: int, workers: int) -> None:
     llm.chat_with_tools, llm.chat_json = chat_with_tools, chat_json
-    stage1.MODELS = (("gemini", MODEL),)
+    stage1.MODELS, stage1.TOTAL_SEC = (("gemini", MODEL, {}),), 600.0  # It waits for free allowance.
     OUT.mkdir(parents=True, exist_ok=True)
     chosen = pick_clips(load_split("dev"))
     stop = threading.Event()

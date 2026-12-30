@@ -24,7 +24,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 The finished rules ran live in the model comparison (D104). What still fails there belongs to the Stage 2 work (PRA-120), including a tie lookup that is unreliable from run to run (PRA-116).
 
-**Stage 1 is settled: DeepSeek V4.1 Flash (PRA-83, D104, D105).** It matched the owner on 94% of 41 clips, against 88% for the model before it, and was the fastest and cheapest. It is paid, at about $0.07 per 1,000 Reels through OpenRouter, and the free models on Groq and Gemini step in without a key or credit. Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80).
+**Stage 1 is settled: DeepSeek V4.1 Flash (PRA-83, D104, D105).** It matched the owner on 94% of 41 clips, against 88% for the model before it, and was the fastest and cheapest. It is paid, at about $0.07 per 1,000 Reels through OpenRouter, and its backups are DeepSeek at a second company and then Qwen4 35B, both paid too (D117). Without an OpenRouter key or credit, the claim check fails and says so. Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80).
 
 - **It reads the whole caption and all the speech** (PRA-123, D113). The old limits of 400 and 1,500 characters are gone. Only the server's safety limits are left: 5,000 for the caption and 20,000 for the speech.
 - **It runs again every 6 seconds** while new words are heard, until it finds a claim or the viewer swipes.
@@ -53,7 +53,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 |---|---|---|---|
 | Stage 0 | Fixed rules (Instagram's own ads, approved news outlets, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
-| Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (GPT-OSS Safeguard 20B on Groq as the first backup) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
+| Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (backups: DeepSeek at a second company, then Qwen4 35B) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
 | Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
@@ -69,7 +69,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 
 **How to do a test run on the Mac**
 
-1. Update `~/Projects/reframe-mac` to the latest `main`, and install the server's packages once (see above). `~/.reframe.env` needs `OPENROUTER_API_KEY`, or the claim check uses the free models. With the key, a run costs money, likely under a cent: **the owner has to say yes first.**
+1. Update `~/Projects/reframe-mac` to the latest `main`, and install the server's packages once (see above). `~/.reframe.env` needs `OPENROUTER_API_KEY`, or the claim check fails (D117). A run costs money, likely under a cent: **the owner has to say yes first.**
 2. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: live`. "Blocked on this network" or "may fail" usually means a VPN is on.
 3. Run `bash mvp/mac/run.sh --log`. The Instagram login and the speech model are already on that Mac.
 4. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
@@ -160,7 +160,7 @@ The fixed checks for these (`amounts.py`, the word lists and the quote matching)
 
 - **Works:** editing, and all the test commands in `AGENTS.md`. They need no keys, but the Python ones need `python3 -m pip install -r mvp/server/requirements.txt` first. The Android tests need a JDK but not the Android SDK.
 - **Gemini fails here for now (PRA-99).** In the `reframe.ai` cloud environment its key is sent in a form that Reframe's Gemini address does not read, so Groq does the whole lookup. The key itself works on Google's own address. The owner's Mac is not affected.
-- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings. **If `OPENROUTER_API_KEY` is set to anything, even a dummy, the live server's claim check is paid,** because the cloud's proxy fills in the real key. Leave it unset to use the free models. Also paid are `stage1_compare.py` and `e2e_compare.py` on paid models. Ask the owner first, with the cost, even for a fraction of a cent.
+- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings. **If `OPENROUTER_API_KEY` is set to anything, even a dummy, the live server's claim check is paid,** because the cloud's proxy fills in the real key. Without it, the claim check fails, because there are no free backups (D117). Also paid are `stage1_compare.py` and `e2e_compare.py` on paid models. Ask the owner first, with the cost, even for a fraction of a cent.
 - **Mark test data in Langfuse:** set `LANGFUSE_TRACING_ENVIRONMENT=test` before a made-up run.
 - **Start from `main`.** Older threads started from `claude/cool-hypatia-vknlyu`, which was moved up to `main` on Dec 30 and will fall behind again.
 - **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. Its tests need the same two settings. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
@@ -203,7 +203,8 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 - **A new checkout cannot update the installed Reframe until the signing key is shared.** Each checkout makes its own key, and Android refuses an update signed with another one. `run_emulator.sh` now stops and explains instead of uninstalling Reframe. To fix it for good, copy the key once from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. **The owner has not done this yet.**
 - **A badge can hide that a role has ended.** On made-up cases the checker caught a wrong role, a wrong holder and an added detail every time, but approved "Spokesperson for Veld" for a role that ended in 2022 (PRA-35).
 - **Stage 2 stays silent on about half of the clips that need a badge** (PRA-120), and the tie lookup can find a tie in one run and miss it in the next (PRA-116).
-- **The claim check's first free backup refuses the longest Reels.** Safeguard on Groq allows 2,000 tokens a minute. The server then tries the next one (D113). Gemini 3.5 Flash-Lite stops at 500 free requests a day.
+- **The claim check depends on OpenRouter.** If OpenRouter is down, out of credit or refuses the key, the claim check fails, because all three of its models run there (D117). Look at this again before other people use Reframe.
+- **Gemini 3.5 Flash-Lite, which does the lookups, stops at 500 free requests a day.**
 - **Findings can come too late.** One claim was found 11 seconds in. A typical end-to-end lookup took 8.5 seconds with DeepSeek in every role (D104).
 - **The emulator's floating accessibility button turns Reframe off** if tapped.
 - **Nothing has been tried on a real phone.**
