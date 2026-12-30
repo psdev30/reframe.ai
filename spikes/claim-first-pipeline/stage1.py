@@ -10,6 +10,9 @@ The main model won a comparison on the owner's labelled clips (PRA-83, D104 and 
 from __future__ import annotations
 
 import json
+import time
+from concurrent import futures
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, get_args
 
 import llm
@@ -17,19 +20,20 @@ import monitoring
 # Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
 from schemas import MAX_CAPTION_CHARS, MAX_SPEECH_CHARS, DomainType
 
-# Tried in this order. The first is the main one, and paid. The others are free and step in when it fails, is out
-# of credit or has no key.
-MODELS: tuple[tuple[llm.LLMProvider, str], ...] = (
-    ("openrouter", "deepseek/deepseek-v4.1-flash-1214"),
-    ("groq", "openai/gpt-oss-safeguard-20b"),
-    ("groq", "openai/gpt-oss-20b"),
-    ("gemini", "gemini-3.5-flash-lite"),
+# Without thinking first, and always at the same hosting company, as they were compared.
+def _at(host: str) -> dict[str, Any]:
+    return {"reasoning": {"enabled": False}, "provider": {"only": [host]}}
+
+
+# Tried in this order: the main one, the same model at another company, then the runner-up. All are paid. There is no
+# free model at the end (the owner's choice, D117): a failed check is better than a weaker answer.
+MODELS: tuple[tuple[llm.LLMProvider, str, dict[str, Any]], ...] = (
+    ("openrouter", "deepseek/deepseek-v4.1-flash-1214", _at("together")),
+    ("openrouter", "deepseek/deepseek-v4.1-flash-1214", _at("deepinfra")),
+    ("openrouter", "qwen/qwen4-35b-a3b", _at("primeintellect/fp8")),
 )
-# As it was compared: without thinking first, and always at the same hosting company.
-SETTINGS: dict[str, dict[str, Any]] = {
-    "deepseek/deepseek-v4.1-flash-1214": {
-        "extra_body": {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}}},
-}
+TRY_SEC = 2.5  # Then the next one is asked. The last gets whatever is left of TOTAL_SEC.
+TOTAL_SEC = 7.5  # The apps stop waiting after 8 (CLAIM_TIMEOUT_MS).
 DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 
 PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
@@ -109,11 +113,22 @@ def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bo
                                     f"\nSpeech: {speech[:MAX_SPEECH_CHARS]}"},
     ]
     error: Exception = llm.KeyRefusedError("No key for the claim check.")
-    for provider, model in MODELS if allow_backup else MODELS[:1]:
-        if not llm.has_key(provider):
-            continue
-        try:
-            return _read(llm.chat_json(provider, model, messages, **SETTINGS.get(model, {})))
-        except (RuntimeError, OSError, ValueError) as exc:
-            error = exc
-    raise error
+    tries = MODELS if allow_backup else MODELS[:1]
+    give_up = time.monotonic() + TOTAL_SEC
+    # In threads, because a call's own timeout starts again with every byte that a slow host sends.
+    pool = ThreadPoolExecutor(max_workers=len(tries))
+    try:
+        for number, (provider, model, extra_body) in enumerate(tries, 1):
+            if not llm.has_key(provider):
+                continue
+            left = give_up - time.monotonic()
+            call = pool.submit(llm.chat_json, provider, model, messages, **({"extra_body": extra_body} if extra_body else {}))
+            try:
+                return _read(call.result(timeout=left if number == len(tries) else min(TRY_SEC, left)))
+            except futures.TimeoutError:  # Python 3.10 does not count this one as an OSError.
+                error = TimeoutError(f"{provider} ({model}) took too long")
+            except (RuntimeError, OSError, ValueError) as exc:
+                error = exc
+        raise error
+    finally:
+        pool.shutdown(wait=False)

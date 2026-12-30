@@ -1,5 +1,8 @@
 import json
+import re
 import sys
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -81,19 +84,59 @@ class Stage1Tests(unittest.TestCase):
                     answer(claims=[]), answer(claims="x"), answer(claims=[3, " "]), llm.QuotaError("full")):
             result, asked = self.judge(bad, answer())
             self.assertTrue(result["should_investigate"])
-            self.assertEqual([a[:2] for a in asked], list(stage1.MODELS[:2]))
+            self.assertEqual([a[:2] for a in asked], [m[:2] for m in stage1.MODELS[:2]])
 
-    def test_the_main_model_runs_as_benchmarked_and_the_free_backups_as_before(self):
-        _, asked = self.judge(llm.QuotaError("out of credit"), answer())
-        self.assertEqual(asked[0][:2], ("openrouter", "deepseek/deepseek-v4.1-flash-1214"))
-        self.assertEqual(asked[0][3], {"extra_body": {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}}})
-        self.assertEqual((asked[1][0], asked[1][3]), ("groq", {}))
+    def test_the_backups_are_the_same_model_elsewhere_then_the_runner_up_and_never_a_free_model(self):
+        _, asked = self.judge(RuntimeError("down"), RuntimeError("down"), answer())
+        deepseek, off = "deepseek/deepseek-v4.1-flash-1214", {"enabled": False}
+        self.assertEqual([(a[0], a[1], a[3]["extra_body"]) for a in asked], [
+            ("openrouter", deepseek, {"reasoning": off, "provider": {"only": ["together"]}}),
+            ("openrouter", deepseek, {"reasoning": off, "provider": {"only": ["deepinfra"]}}),
+            ("openrouter", "qwen/qwen4-35b-a3b", {"reasoning": off, "provider": {"only": ["primeintellect/fp8"]}})])
+        self.assertEqual(len(stage1.MODELS), 3)
 
-    def test_without_an_openrouter_key_the_free_models_still_work(self):
-        with patch.object(llm, "has_key", side_effect=lambda provider: provider == "groq"), \
-                patch.object(llm, "chat_json", return_value=json.dumps(answer())) as ask:
-            self.assertTrue(stage1.judge(**REEL)["should_investigate"])
-        self.assertEqual(ask.call_args.args[0], "groq")
+    def test_without_an_openrouter_key_the_check_fails_instead_of_using_a_weaker_model(self):
+        with patch.object(llm, "has_key", side_effect=lambda provider: provider != "openrouter"), \
+                patch.object(llm, "chat_json") as ask, self.assertRaises(llm.KeyRefusedError):
+            stage1.judge(**REEL)
+        ask.assert_not_called()
+
+    def _hang(self, hanging, **options):
+        """The first `hanging` calls never answer in time. Returns the result, how many were asked and the seconds."""
+        asked, release = [], threading.Event()
+
+        def ask(*_, **__):
+            asked.append(1)
+            if len(asked) <= hanging:
+                release.wait(5)
+            return json.dumps(answer())
+
+        started = time.monotonic()
+        try:
+            with patch.object(llm, "has_key", return_value=True), patch.object(llm, "chat_json", ask), \
+                    patch.object(stage1, "TRY_SEC", 0.1), patch.object(stage1, "TOTAL_SEC", 0.4):
+                return stage1.judge(**REEL, **options), len(asked), time.monotonic() - started
+        finally:
+            release.set()
+
+    def test_a_host_that_hangs_leaves_time_for_the_backups(self):
+        result, asked, seconds = self._hang(2)
+        self.assertTrue(result["should_investigate"])
+        self.assertEqual(asked, 3)
+        self.assertLess(seconds, 0.4)
+
+    def test_when_every_host_hangs_it_fails_in_time(self):
+        for options in ({}, {"allow_backup": False}):
+            started = time.monotonic()
+            with self.assertRaises(TimeoutError):
+                self._hang(3, **options)
+            self.assertLess(time.monotonic() - started, 1.0)
+
+    def test_it_gives_up_before_the_apps_do(self):
+        java = Path(__file__).resolve().parents[3] / "mvp/android/src/com/reframe/app/PipelineClient.java"
+        limit = int(re.search(r"CLAIM_TIMEOUT_MS = (\d+)", java.read_text())[1]) / 1000
+        self.assertLess(stage1.TOTAL_SEC, limit)
+        self.assertLess(stage1.TRY_SEC * (len(stage1.MODELS) - 1), stage1.TOTAL_SEC)
 
     def test_a_failure_is_raised_and_never_mistaken_for_no_claim(self):
         with self.assertRaises(llm.QuotaError):

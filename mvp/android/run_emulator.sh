@@ -103,6 +103,7 @@ if [[ -n "${EXA_API_KEY:-}" && ( -n "${GEMINI_API_KEY:-}${GEMINI_LIVE_API_KEY:-}
       ( -n "${OPENROUTER_API_KEY:-}" && "${REFRAME_RESEARCH_PROVIDER:-}" == openrouter &&
         "${REFRAME_VERIFIER_PROVIDER:-}" == openrouter ) ) ]]; then
     MODE=live
+    [[ -n "${OPENROUTER_API_KEY:-}" ]] || echo "The claim check needs OPENROUTER_API_KEY. Without it, Reframe cannot spot claims."
 else
     echo "Live lookups need Exa and a model key for both roles. Check the provider settings and restart."
 fi

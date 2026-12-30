@@ -1635,3 +1635,36 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Why wide on verifiers and narrow on researchers.** In the D104 logs, checking used about a tenth of the tokens that research did, and research is what uses Exa searches.
 
 **Tested** only with made-up answers and no network. No model has been compared yet.
+
+### D117. The claim check's backups are paid models that did well, with no free models (PRA-130, changes D105)
+
+**Decision (owner, Dec 30).** We can't assume DeepSeek will always work at the one company we chose. The backups should be good ones, so the free models go, including as the last resort. A fourth step was offered: buying DeepSeek directly from a company, for when OpenRouter itself is down. The owner skipped it.
+
+**The order now**
+1. DeepSeek V4.1 Flash at Together, as before.
+2. The same model at DeepInfra.
+3. Qwen4 35B at PrimeIntellect. It got 93% in the finals (D104), against 88% for the old first backup, Safeguard.
+
+If all three fail, the app says that the claim check failed. It never treats a failure as "no claim".
+
+**A bug this fixes.** The apps stop waiting after 8 seconds, but the server waited 12 before trying a backup. So if a company hung, no backup could ever help. Each try now gets 2.5 seconds, and everything ends within 7.5. In D104 only 1 DeepSeek call in 20 took longer than 1.3 seconds.
+
+**Why these companies.** From OpenRouter's public listing on Dec 30: DeepInfra and PrimeIntellect were both up 100% of the last day for these models. CoreWeave, where Qwen4 was tested, was at 80% for the day and 57% for the last half hour. So a good model at a bad company is no backup.
+
+**Considered:** letting OpenRouter switch companies by itself. It moves on when a company returns an error, but we also need to move on when one hangs, so our own code has to do it anyway.
+
+**What it costs**
+- A backup is billed only when it runs. A try we give up on may still be billed.
+- **Without an OpenRouter key or credit, there is no claim check at all.** Before, the free models covered that.
+- If OpenRouter is down, Reframe finds no claims until it is back. That is fine with one user. Look again before others use it.
+
+**Tested on real clips (Dec 30, with the owner's yes).** The 50 labelled practice clips, three runs each, 150 answers per host. Every call got a usable answer.
+
+| | Matches the owner | Claims missed | False alarms | Typical / slow | Over 2.5s | Per 1,000 |
+|---|---|---|---|---|---|---|
+| DeepSeek at DeepInfra | 91% | 11% | 7% | 1.6s / 2.2s | 2 of 150 | $0.08 |
+| Qwen4 35B at PrimeIntellect | 89% | 13% | 10% | 0.7s / 1.1s | 1 of 150 | $0.11 |
+
+"Slow" means 1 call in 20 takes longer. DeepSeek at Together last scored 89% on these clips, so neither backup is clearly worse. Both always miss clip 7 (Dave Ramsey) and always flag clip 50. Cost: 2.9 cents, against an estimate of 4. Together was not run again next to them, and these are practice clips that the wording was shaped on. Time limits and hosts that hang were only tested offline, with made-up answers.
+
+**Watch:** DeepInfra is twice as slow as Together. If its answers often get cut off, change the host, not the limit.

@@ -18,7 +18,7 @@ from uuid import UUID
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
 os.environ.update(LANGFUSE_PUBLIC_KEY="pk-lf-0", LANGFUSE_SECRET_KEY="sk-lf-0", LANGFUSE_BASE_URL="http://127.0.0.1:9",
-                  GEMINI_API_KEY="g", GROQ_API_KEY="q", EXA_API_KEY="e")
+                  GEMINI_API_KEY="g", GROQ_API_KEY="q", OPENROUTER_API_KEY="o", EXA_API_KEY="e")
 os.environ.pop("GEMINI_LIVE_API_KEY", None)
 
 import httpx2  # noqa: E402
