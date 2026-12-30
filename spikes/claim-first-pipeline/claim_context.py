@@ -55,7 +55,9 @@ _EACH_CLAIM_RULE = (
     f"{MAX_CLAIMS}. Go through it sentence by sentence. The claim you are given is only where to start. Include claims "
     "said in passing, such as a number or how something works, and claims that sound right. Leave out opinions, jokes "
     "and small talk. If you only get a summary, use that. Your searches run at once and the results come back.\n"
-    "2. Read the results for each claim. Search again only where they do not answer it.\n"
+    "2. Read the results for each claim. Search again only where they do not answer it. If they say one thing causes "
+    "another, check first if the second thing is happening at all, then what causes it. Do not swap in a related "
+    "question, such as a gap between groups when they talk about how one group is doing.\n"
     "3. In submit_claim_context, answer for every claim by its number. result is about what they said, not about "
     "your sources: misleading if your sources contradict it or it leaves out something that matters.\n"
     "4. Choose lead_claim, the one claim the badge is about: the claim that would mislead viewers most without "
@@ -81,9 +83,9 @@ RESEARCHER_PROMPT = (
     "- still_stands: \"yes\" if corrected still supports main_point and viewers would do the same thing. \"no\" if "
     "main_point no longer follows, or following it could now hurt or cost them.\n"
     "- correction: \"clear\" if an established fact in your sources shows that what they said is wrong or goes too "
-    "far, such as calling something a cure when experts say it can only be managed. \"arguable\" if it is strong "
-    "language about a big political, economic or moral question on which informed people disagree, so no single fact "
-    "settles it.\n"
+    "far, such as calling something a cure when experts say it can only be managed. Also \"clear\" if data "
+    "contradicts the part that can be measured, even when people disagree about the causes. \"arguable\" only if it is "
+    "strong language about a big political, economic or moral question and no data settles any part of it.\n"
     "Then give exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
     "materially change what a viewer would take away from it. Accuracy is necessary, not sufficient.\n"
@@ -96,7 +98,8 @@ RESEARCHER_PROMPT = (
     "not follow from it.\n"
     "- evidence_split: they state as fact something on which good sources or informed people really disagree, such as "
     "a big economic or political question, and your sources do not clearly favor one side. Do not use it if the "
-    "evidence leans one way, or if you simply found little. The takeaway says in one sentence what each side points "
+    "evidence leans one way, if data contradicts what they said and only the cause is debated (that is a write_note), "
+    "or if you simply found little. The takeaway says in one sentence what each side points "
     "to. The app adds that the evidence does not lean either way.\n"
     "- no_note_needed: it is an opinion, a joke, satire or a prediction. "
     "A sweeping or exaggerated claim made seriously still counts: judge it by what an ordinary viewer would take "
@@ -122,7 +125,8 @@ RESEARCHER_PROMPT = (
     "- takeaway: 1 or 2 short sentences in everyday words, at most 280 characters, saying what the sources show. "
     "Put each sentence on its own line, without bullet marks. "
     "Give one figure or date if it is the point, and no more. Leave out study names, sample sizes and statistics "
-    "such as odds ratios. Every detail must be in the passages of the pages you cite, never from memory. No "
+    "such as odds ratios. If data contradicts them but the cause is debated, the badge says only what was measured, "
+    "and the takeaway adds that the cause is debated, with a page that shows it. Every detail must be in the passages of the pages you cite, never from memory. No "
     "evidence that something works is not evidence that it does not, so say which one the source says. "
     "For defensible, also say if the evidence is not conclusive. "
     "People on any side should be able to accept the wording. Say nothing about motives or about the creator.\n"
@@ -237,7 +241,7 @@ SUBMIT_TOOL: dict[str, Any] = {
                 "correction": {
                     "type": ["string", "null"],
                     "enum": ["clear", "arguable", None],
-                    "description": "Does an established fact correct them, or is it an open argument?",
+                    "description": "Does a fact or data correct any part of it, or is all of it an open argument?",
                 },
                 "decision": {"type": "string", "enum": list(DECISIONS)},
                 "wrong_impression": {
@@ -318,12 +322,12 @@ def _unanswered(draft: dict[str, Any], claims: list[dict[str, str]]) -> list[int
     return [n for n in range(1, len(claims) + 1) if str(n) not in done]
 
 
-def _is_unclear(draft: dict[str, Any]) -> bool:
-    """Did the model find the lead claim neither sound nor misleading?"""
+def _lead_result(draft: dict[str, Any]) -> str | None:
+    """What the model found about the lead claim: one of CLAIM_RESULTS."""
     answers = draft.get("claims")
-    return any(
-        isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim")) and a.get("result") == "unclear"
-        for a in (answers if isinstance(answers, list) else []))
+    return next(
+        (str(a.get("result")) for a in (answers if isinstance(answers, list) else [])
+         if isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim"))), None)
 
 
 def _bullets(points: list[str]) -> str:
@@ -354,10 +358,10 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
     pages: dict[str, str] = {}
     searches = 0
     claims: list[dict[str, str]] = []
-    sent_back = asked_again = asked_if_split = False
+    sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_to_finish = False
 
     def objection(draft: dict[str, Any]) -> str | None:
-        nonlocal sent_back, asked_again, asked_if_split
+        nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_to_finish
         if draft["decision"] == "write_note" and draft.get("still_stands") == "yes":
             draft["decision"] = "no_note_needed"  # A wrong detail that does not matter.
         if draft["decision"] == "defensible" and (
@@ -371,12 +375,33 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
         if missing and not asked_again:
             asked_again = True  # Only once: a missing answer should not cost the viewer a good note.
             return f"You have not answered for claims {missing}. Submit again with every claim in claims."
-        if draft["decision"] in ("no_note_needed", "not_enough_evidence") and _is_unclear(draft) and not asked_if_split:
+        if draft["decision"] in ("no_note_needed", "not_enough_evidence") and _lead_result(draft) == "unclear" and not asked_if_split:
             asked_if_split = True
             return ("You called the lead claim unclear. If good sources or informed people really disagree on it, submit "
                     "evidence_split with a badge, a takeaway and receipts. If it is only an opinion, or you found little, "
                     "submit the same decision again.")
-        if draft["decision"] not in NOTES or sent_back:
+        if draft["decision"] == "no_note_needed" and _lead_result(draft) == "misleading" and not (
+                asked_if_misleading or draft.get("still_stands") == "yes"):
+            asked_if_misleading = True
+            return ("You called the lead claim misleading, but decided that no note is needed. If your sources contradict what "
+                    "viewers would take from it, submit write_note with every field. If it is only an opinion, a joke or a "
+                    "small slip, submit the same decision again.")
+        if draft["decision"] == "evidence_split" and _lead_result(draft) != "unclear":
+            if not asked_if_leaning:
+                asked_if_leaning = True
+                return ("You said the evidence is split, but also that the lead claim holds up or is misleading. Both cannot be "
+                        "true. If your sources contradict it, use write_note. If they really are split, call it unclear.")
+            draft["decision"] = "not_enough_evidence"
+        if draft["decision"] not in NOTES:
+            return None
+        if not asked_to_finish:
+            unfinished = [
+                name for name, there in (("a badge", research.clean_badge(draft.get("badge"))), ("a takeaway", draft.get("takeaway")),
+                                         ("receipts with links from your searches", _cited_urls(draft, pages))) if not there]
+            if unfinished:
+                asked_to_finish = sent_back = True
+                return f"The note still needs {' and '.join(unfinished)}. Submit it again, complete."
+        if sent_back:
             return None
         badge = research.clean_badge(draft.get("badge")) or ""
         if not 1 <= len(badge.split()) <= 4:

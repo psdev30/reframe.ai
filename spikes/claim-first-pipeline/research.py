@@ -162,7 +162,16 @@ def _read_arguments(text: Any) -> dict[str, Any]:
         data = json.loads(text[text.find("{") : text.rfind("}") + 1])
     except json.JSONDecodeError:
         return {}
-    return data if isinstance(data, dict) else {}
+    if not isinstance(data, dict):
+        return {}
+    # Some models wrap one text in a list, or send "queries". The answer itself is fine, so read it.
+    if "query" not in data and data.get("queries"):
+        data["query"] = data["queries"]
+    for key in ("query", "badge", "takeaway"):
+        value = data.get(key)
+        if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
+            data[key] = "\n".join(value) if key == "takeaway" else value[0]
+    return data
 
 
 def clean_badge(badge: Any) -> str | None:
