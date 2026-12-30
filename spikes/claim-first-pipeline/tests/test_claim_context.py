@@ -122,6 +122,61 @@ class ResearcherTests(unittest.TestCase):
             _run(listing, _call("submit_claim_context", **_draft(lead_claim=lead, claims=answers)), verify_fn=verify)
         self.assertEqual(seen, ["A home test proved it"] + ["Celery juice cures thyroid disease"] * 2)
 
+    def test_several_misleading_claims_share_a_general_badge(self) -> None:
+        listing = _call("list_claims", claims=[{"claim": c, "query": c} for c in ("It cures", "It is free", "It is new")])
+        answers = [{"number": n, "found": "x", "result": "misleading"} for n in (1, 2, 3)]
+        others = [{"number": n, "badge": f"Badge {n}", "takeaway": f"Fact {n}.", "receipts": [{"url": URL}]} for n in (2, 3)]
+        submit = _call("submit_claim_context", **_draft(claims=answers, other_notes=[*others, others[0], "x", {"number": 9}]))
+
+        def run(rejected: tuple[str, ...]) -> tuple[Any, list[str]]:
+            seen: list[str] = []
+
+            def verify(triage: Stage1TriageOutput, **_: Any) -> VerificationResult:
+                seen.append(triage.claim_query)
+                if triage.claim_query in rejected:
+                    return VerificationResult(supported=False, status="rejected", reason="no", verified_urls=[])
+                return _approve()
+            return _run(listing, submit, verify_fn=verify), sorted(seen)
+
+        result, seen = run(())
+        note = result["claim_context"]
+        self.assertEqual(seen, ["It cures", "It is free", "It is new"])  # Each is checked on its own.
+        self.assertEqual(note.badge, claim_context.SEVERAL_BADGE)
+        self.assertEqual(note.takeaway.split("\n"), [_draft()["takeaway"], "Fact 2.", "Fact 3."])
+        self.assertEqual([r.url for r in note.receipts], [URL])
+        # Only what was proven is shown, and one alone keeps its own badge.
+        self.assertEqual(run(("It cures", "It is new"))[0]["claim_context"].badge, "Badge 2")
+        self.assertEqual(run(("It is free", "It is new"))[0]["claim_context"].badge, "No thyroid trials")
+        self.assertEqual(run(("It cures", "It is free", "It is new"))[0]["outcome"], "rejected")
+
+    def test_split_evidence_is_said_plainly_and_checked(self) -> None:
+        asked: dict[str, Any] = {}
+
+        def verify(*_: Any, **options: Any) -> VerificationResult:
+            asked.update(options)
+            return _approve()
+
+        submit = _call("submit_claim_context", **_draft(decision="evidence_split", wrong_impression=None, takeaway="Studies differ."))
+        result = _run(_call("web_search", query="q"), submit, verify_fn=verify)
+        self.assertEqual((result["outcome"], asked["split"], result["claim_context"].finding), ("evidence_split", True, "arguable"))
+        self.assertEqual(result["claim_context"].takeaway, claim_context.SPLIT_LINE + " Studies differ.")
+
+    def test_an_unclear_claim_is_asked_about_once(self) -> None:
+        unclear = _draft(claims=[{"number": 1, "found": "Mixed", "result": "unclear"}])
+        quiet = _call("submit_claim_context", **{**unclear, "decision": "no_note_needed"})
+        split = _call("submit_claim_context", **{**unclear, "decision": "evidence_split"})
+        search = _call("web_search", query="q")
+        self.assertEqual(_run(search, quiet, split)["outcome"], "evidence_split")
+        self.assertEqual(_run(search, quiet, quiet)["outcome"], "no_note_needed")
+
+    def test_a_long_badge_on_another_note_is_sent_back(self) -> None:
+        def submit(badge: str) -> dict[str, Any]:
+            return _call("submit_claim_context", **_draft(claims=[{"number": n, "found": "x", "result": "misleading"} for n in (1, 2)],
+                other_notes=[{"number": 2, "badge": badge, "takeaway": "Fact.", "receipts": [{"url": URL}]}]))
+        listing = _call("list_claims", claims=[{"claim": "It cures", "query": "a"}, {"claim": "It is free", "query": "b"}])
+        result = _run(listing, submit("Far too many words here"), submit("Not free"))
+        self.assertEqual(result["claim_context"].badge, claim_context.SEVERAL_BADGE)
+
     def test_a_defensible_claim_gets_its_own_checked_note(self) -> None:
         asked: dict[str, Any] = {}
 
@@ -398,18 +453,27 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context), (3, True, note["claim_context"]))
         self.assertFalse(self.merge(TIE, note, strength="background").gate2_relevant)
 
-    def test_a_strong_tie_outranks_a_defensible_claim(self) -> None:
-        self.assertTrue(self.merge(TIE, DEFENSIBLE).gate2_relevant)
-        self.assertFalse(self.merge(TIE, DEFENSIBLE, strength="background").gate2_relevant)
+    def test_split_evidence_only_explains_why_a_strong_tie_leads(self) -> None:
+        split = {**_note(finding="arguable"), "outcome": "evidence_split"}
+        both = self.merge(TIE, split)
+        self.assertEqual((both.level, both.gate2_relevant, both.claim_context), (3, True, split["claim_context"]))
+        for tie, strength in ((TIE, "background"), (NO_TIE, "direct")):
+            verdict = self.merge(tie, split, strength=strength)
+            self.assertEqual((verdict.level, verdict.claim_context), (0, None))
+
+    def test_a_defensible_claim_keeps_the_badge_over_any_tie(self) -> None:
+        for strength in ("direct", "background"):
+            verdict = self.merge(TIE, DEFENSIBLE, strength=strength)
+            self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context.finding), (3, False, "defensible"))
         alone = self.merge(NO_TIE, DEFENSIBLE)
         self.assertEqual((alone.level, alone.claim_context.finding, alone.validation_errors), (0, "defensible", []))
 
     def test_a_defensible_claim_waits_for_the_tie_lookup(self) -> None:
         verdict = self.merge(lambda: time.sleep(0.4) or TIE, DEFENSIBLE, soft=0.1, hard=3)
-        self.assertEqual((verdict.level, verdict.gate2_relevant), (3, True))
+        self.assertEqual((verdict.level, verdict.gate2_relevant), (3, False))
 
     def test_a_defensible_claim_is_not_shown_if_the_tie_lookup_broke(self) -> None:
-        # A strong tie would have taken the badge, and we would not know.
+        # The panel would back the claim without saying that they may gain from it.
         for tie in (RuntimeError("x"), {"outcome": "verify_error", "shown": False}):
             verdict = self.merge(tie, DEFENSIBLE)
             self.assertIsNone(verdict.claim_context)

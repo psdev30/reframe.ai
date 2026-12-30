@@ -205,7 +205,7 @@ public final class OverlayController {
         String tieText = (verdict.badge != null && !verdict.badge.trim().isEmpty())
                 ? verdict.badge.trim()
                 : ReframeTokens.levelChipLabel(verdict.level);
-        // A strong tie is the badge. Otherwise the badge says what is misleading. The panel uses the same order.
+        // A strong tie is the badge. Otherwise the badge is about the claim. The server decides which.
         boolean claimLeads = verdict.hasClaimContext() && !verdict.tieLeads();
         String badgeText = claimLeads ? verdict.claimContext.badge : tieText;
 
@@ -403,8 +403,8 @@ public final class OverlayController {
         claimSection.setOrientation(LinearLayout.VERTICAL);
         LinearLayout tieSection = new LinearLayout(context);
         tieSection.setOrientation(LinearLayout.VERTICAL);
-        scrollBody.addView(verdict.tieLeads() ? tieSection : claimSection);
-        scrollBody.addView(verdict.tieLeads() ? claimSection : tieSection);
+        scrollBody.addView(claimSection); // The claim first, then the tie, whichever is the badge.
+        scrollBody.addView(tieSection);
 
         if (verdict.hasClaimContext()) {
             LinearLayout box = new LinearLayout(context);

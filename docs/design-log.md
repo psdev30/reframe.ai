@@ -1390,7 +1390,7 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 
 **Settled later the same day (owner):** it stays. When the evidence does not lean either way, a strong tie is still the badge. But say so plainly too: "the evidence doesn't lean either way, but this is the tie." The badge only fits a few words, so that line goes in the panel, above the tie. **Not built.**
 
-**Not built.** In both apps a strong tie still takes the badge from a claim that holds up, and rules 6 and 7 in `wording-rules.md` still describe that.
+**Built the next day,** see D101.
 
 ### D100. Research each claim in the Reel, then bring up the ones that need context (adds to D99)
 
@@ -1415,3 +1415,25 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 **Stage 1 check.** On 18 labelled dev clips with Gemini 3.5 Flash-Lite, the old wording agreed with the owner's labels on 17 and the new one on 16. One clip failed with both. The other difference is a common-sense budgeting clip that the new wording now looks up. One clip is too few to tell a real change from chance.
 
 **Limits.** At most 6 claims and 8 searches per Reel (it was 3), so the free Exa allowance runs out sooner. The longer search results may not fit Groq's free limit of 8,000 tokens a minute, which matters when Groq is the backup. The phone's own Stage 1 prompt (Android) still picks one claim, but the server gets the whole transcript and lists them all again.
+
+### D101. One order for the badge, and a general badge for several inaccuracies (PRA-112, builds D99 and D100)
+
+**Decision (owner).** Find every claim and look into each one. List the inaccuracies if there are any. If there are several, the badge is a general one, the description has the specifics, and the creator tie is mentioned too. Asked what leads when nothing is inaccurate but the evidence backs the claim, the owner chose the evidence over the tie.
+
+| What the research finds | Badge | Description |
+|---|---|---|
+| One misleading claim | That claim | The correction, then any tie |
+| Several | `Several claims need context` | One line for each, then any tie |
+| Nothing misleading, real evidence for it | The evidence, in gray | The evidence, then any tie |
+| Evidence split, strong tie | The tie | "The evidence doesn't lean either way", then the tie |
+| Evidence split, no strong tie | None | None |
+
+**Each correction is checked on its own.** The verifier judges up to three notes at the same time. A rejected one is left out, and the others still show. If only one survives, it keeps its own badge. One shared note would have been simpler, but a single weak fact would then have sunk all of them.
+
+**What the experiment changed.** On made-up videos with Gemini 3.5 Flash-Lite:
+
+- It gave second notes five-word badges, which were dropped, so it is now asked once for shorter ones.
+- It called a debated claim an opinion and stayed silent, so it is asked once more when it marks the lead claim unclear. After that, "capitalism pushes the bottom half into poverty" got a split-evidence note.
+- Lookups took about 5 to 7 seconds, not counting waits for the free allowance. That is one run per video.
+
+**Cost.** More verifier calls when several claims are misleading. The general badge says less than a specific one, so it is only for serious errors, not small slips. If the tie lookup fails, a gray badge is still held back, because the panel could not say whether they gain from the claim.

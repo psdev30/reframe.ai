@@ -27,8 +27,13 @@ MAX_CLAIMS = 6
 MAX_SEARCHES = MAX_CLAIMS + 2  # One for each claim, and two to follow up.
 MAX_TURNS = 12
 MAX_RECEIPTS = verifier.MAX_FETCHES
+MAX_NOTES = 3  # Misleading claims shown for one Reel.
+SEVERAL_BADGE = "Several claims need context"
+SPLIT_LINE = "The evidence doesn't lean either way."
 CLAIM_RESULTS = ("holds_up", "misleading", "unclear")
-DECISIONS = ("write_note", "defensible", "no_note_needed", "not_enough_evidence")
+DECISIONS = ("write_note", "defensible", "evidence_split", "no_note_needed", "not_enough_evidence")
+
+NOTES = DECISIONS[:3]  # The ones that come with a badge and a takeaway.
 
 _WHO_RULE = (
     "Use the handle and name only to understand first-person claims (\"our study\") and to recognize obvious "
@@ -55,8 +60,11 @@ _EACH_CLAIM_RULE = (
     "4. Choose lead_claim, the one claim the badge is about: the claim that would mislead viewers most without "
     "context, even if it was said in passing. If none would mislead them, the main claim. Every answer after "
     "lead_claim is about that claim.\n"
-    "5. If another claim also needs context, say so briefly in the takeaway when your cited pages prove it. Do not "
-    "list claims that simply hold up.\n"
+    "5. For write_note only: if other claims would also seriously mislead viewers, and a clear fact in your sources "
+    f"corrects them, add up to {MAX_NOTES - 1} in other_notes, one note per claim. Follow the same rules as for the "
+    "lead note, but with a takeaway of one short sentence, at most 140 characters. Leave out small slips, anything "
+    "arguable and claims that hold up. Keep every badge and takeaway, the lead "
+    "one included, to its own claim: the app adds a shared badge when there are several.\n"
 )
 
 RESEARCHER_PROMPT = (
@@ -85,6 +93,10 @@ RESEARCHER_PROMPT = (
     "good advice either way. Use this only if still_stands is \"yes\". The evidence must be from people, official data "
     "or expert guidance, not only animals or a lab, and must not cover just one part of the claim when the whole does "
     "not follow from it.\n"
+    "- evidence_split: they state as fact something on which good sources or informed people really disagree, such as "
+    "a big economic or political question, and your sources do not clearly favor one side. Do not use it if the "
+    "evidence leans one way, or if you simply found little. The takeaway says in one sentence what each side points "
+    "to. The app adds that the evidence does not lean either way.\n"
     "- no_note_needed: it is an opinion, a joke, satire or a prediction. "
     "A sweeping or exaggerated claim made seriously still counts: judge it by what an ordinary viewer would take "
     "from it, not by whether an expert would see it as exaggeration. "
@@ -99,7 +111,7 @@ RESEARCHER_PROMPT = (
     f"to {MAX_SEARCHES} searches. Do not rely on memory for facts, figures or dates.\n"
     "Prefer government and public-health agencies, official statistics, peer-reviewed studies, filings and "
     "reputable reporting with named sources. Never cite forums, gossip, rumors or partisan opinion pieces.\n"
-    "For write_note and defensible give:\n"
+    "For write_note, defensible and evidence_split give:\n"
     "- wrong_impression (write_note only): what a viewer would wrongly believe after this video. If there is "
     "nothing, do not use write_note.\n"
     "- badge: 2 to 4 plain, neutral words that point at the specific issue. People see it before the takeaway, so "
@@ -135,7 +147,6 @@ VERIFIER_PROMPT = (
     + _POINT_RULE
     + "3. Neutrality: the wording is one that people on any side could accept, with no motives, insults or "
     "verdict labels, and the source is not gossip or partisan commentary.\n"
-    "The takeaway may also add context on another claim made in the same video, if it is proven just as well.\n"
     "Allow fair paraphrases. When in doubt, reject.\n"
     "Finish by calling submit_verification with supported (boolean), reason (one short sentence) and verified_urls."
 )
@@ -178,6 +189,14 @@ LIST_TOOL: dict[str, Any] = {
         },
     },
 }
+
+SPLIT_VERIFIER_PROMPT = (
+    VERIFIER_PROMPT[:_CORRECTS]
+    + "2. The evidence is split: this note tells viewers that the evidence on the claim does not lean either way. The pages "
+    "must show that good evidence or informed opinion really is divided on it. Reject if they clearly favor one side, "
+    "if a clear fact settles it, or if they only cover one side.\n"
+    + VERIFIER_PROMPT[_REST:]
+)
 
 SUBMIT_TOOL: dict[str, Any] = {
     "type": "function",
@@ -229,6 +248,23 @@ SUBMIT_TOOL: dict[str, Any] = {
                         "required": ["url"],
                     },
                 },
+                "other_notes": {
+                    "type": "array",
+                    "description": "Other claims in the video that would also seriously mislead viewers.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "number": {"type": "integer", "description": "The claim's number from list_claims."},
+                            "badge": {"type": "string", "description": "2 to 4 words."},
+                            "takeaway": {"type": "string", "description": "1 sentence, at most 140 characters."},
+                            "receipts": {
+                                "type": "array",
+                                "items": {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"]},
+                            },
+                        },
+                        "required": ["number", "badge", "takeaway", "receipts"],
+                    },
+                },
             },
             "required": ["claims", "lead_claim", "decision"],
         },
@@ -275,6 +311,27 @@ def _unanswered(draft: dict[str, Any], claims: list[dict[str, str]]) -> list[int
     return [n for n in range(1, len(claims) + 1) if str(n) not in done]
 
 
+def _is_unclear(draft: dict[str, Any]) -> bool:
+    """Did the model find the lead claim neither sound nor misleading?"""
+    answers = draft.get("claims")
+    return any(
+        isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim")) and a.get("result") == "unclear"
+        for a in (answers if isinstance(answers, list) else []))
+
+
+def _other_notes(draft: dict[str, Any], pages: dict[str, str]) -> list[tuple[str | None, str, str, list[str]]]:
+    """Complete notes on claims other than the lead: claim, badge, takeaway and links. One per claim."""
+    listed = draft.get("other_notes")
+    notes: dict[str, tuple[str | None, str, str, list[str]]] = {}
+    for n in listed if isinstance(listed, list) else []:
+        if not isinstance(n, dict) or not n.get("claim") or n["claim"] == draft["lead_claim"]:
+            continue
+        badge, takeaway, urls = research.clean_badge(n.get("badge")), str(n.get("takeaway") or "").strip(), _cited_urls(n, pages)
+        if badge and len(badge.split()) <= 4 and takeaway and urls:
+            notes.setdefault(n["claim"], (n["claim"], badge, takeaway, urls))
+    return list(notes.values())[: MAX_NOTES - 1]
+
+
 def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> tuple[dict[str, Any], dict[str, str]]:
     """Let the model search until it submits. Returns the draft and the passages it was shown, by URL."""
     messages: list[dict[str, Any]] = [
@@ -284,10 +341,10 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
     pages: dict[str, str] = {}
     searches = 0
     claims: list[dict[str, str]] = []
-    sent_back = asked_again = False
+    sent_back = asked_again = asked_if_split = False
 
     def objection(draft: dict[str, Any]) -> str | None:
-        nonlocal sent_back, asked_again
+        nonlocal sent_back, asked_again, asked_if_split
         if draft["decision"] == "write_note" and draft.get("still_stands") == "yes":
             draft["decision"] = "no_note_needed"  # A wrong detail that does not matter.
         if draft["decision"] == "defensible" and (
@@ -301,19 +358,37 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
         if missing and not asked_again:
             asked_again = True  # Only once: a missing answer should not cost the viewer a good note.
             return f"You have not answered for claims {missing}. Submit again with every claim in claims."
-        if draft["decision"] not in ("write_note", "defensible") or sent_back:
+        if draft["decision"] in ("no_note_needed", "not_enough_evidence") and _is_unclear(draft) and not asked_if_split:
+            asked_if_split = True
+            return ("You called the lead claim unclear. If good sources or informed people really disagree on it, submit "
+                    "evidence_split with a badge, a takeaway and receipts. If it is only an opinion, or you found little, "
+                    "submit the same decision again.")
+        if draft["decision"] not in NOTES or sent_back:
             return None
         badge = research.clean_badge(draft.get("badge")) or ""
         if not 1 <= len(badge.split()) <= 4:
             sent_back = True
             return "The badge must be 2 to 4 words and true on its own. Submit the same note with a new badge."
+        others = draft.get("other_notes")
+        long = [n["badge"] for n in (others if isinstance(others, list) else [])
+                if isinstance(n, dict) and isinstance(n.get("badge"), str) and len(n["badge"].split()) > 4]
+        if long:
+            sent_back = True
+            return f"Every badge must be 2 to 4 words. Submit the same notes with shorter ones for {json.dumps(long)}."
         return None
 
-    def with_lead(draft: dict[str, Any]) -> dict[str, Any]:
-        """The draft, with the lead claim's words in place of its number."""
-        number = str(draft.get("lead_claim"))
-        lead = next((c["claim"] for n, c in enumerate(claims, 1) if str(n) == number), None)
-        return {**draft, "lead_claim": lead}
+    def with_claims(draft: dict[str, Any]) -> dict[str, Any]:
+        """The draft, with the words of each claim in place of its number."""
+        words = {str(n): c["claim"] for n, c in enumerate(claims, 1)}
+        others = draft.get("other_notes")
+        return {
+            **draft,
+            "lead_claim": words.get(str(draft.get("lead_claim"))),
+            "other_notes": [
+                {**n, "claim": words.get(str(n.get("number")))}
+                for n in (others if isinstance(others, list) else []) if isinstance(n, dict)
+            ],
+        }
 
     def look_up(queries: list[str]) -> list[list[dict[str, str]]]:
         nonlocal searches
@@ -334,7 +409,7 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
             draft = research._read_arguments(message.get("content"))
             problem = objection(draft) if "decision" in draft else "Answer by calling submit_claim_context."
             if problem is None:
-                return with_lead(draft), pages
+                return with_claims(draft), pages
             messages.append({"role": "user", "content": problem})
             continue
         messages[-1]["tool_calls"] = calls
@@ -344,7 +419,7 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
             if "decision" in arguments:
                 problem = objection(arguments)
                 if problem is None:
-                    return with_lead(arguments), pages
+                    return with_claims(arguments), pages
                 answer = problem
             elif name.endswith("list_claims"):
                 claims = claims or _listed_claims(arguments)
@@ -373,7 +448,8 @@ def _cited_urls(draft: dict[str, Any], pages: dict[str, str]) -> list[str]:
 
 
 def verify_claim(
-    triage: Stage1TriageOutput, *, badge: str, takeaway: str, cited_urls: list[str], defensible: bool = False, **options: Any
+    triage: Stage1TriageOutput, *, badge: str, takeaway: str, cited_urls: list[str], defensible: bool = False, split: bool = False,
+    **options: Any
 ) -> verifier.VerificationResult:
     """The ties verifier's loop and safe fetch, with rules that also weigh the note against the claim."""
     return verifier.verify_finding(
@@ -382,7 +458,7 @@ def verify_claim(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
-        system_prompt=DEFENSIBLE_VERIFIER_PROMPT if defensible else VERIFIER_PROMPT,
+        system_prompt=DEFENSIBLE_VERIFIER_PROMPT if defensible else SPLIT_VERIFIER_PROMPT if split else VERIFIER_PROMPT,
         extra_fields=_claim_fields(triage),
         **options,
     )
@@ -402,7 +478,8 @@ def run_claim_context(
     search: research.Search | None = None,
     verify_fn: Callable[..., verifier.VerificationResult] = verify_claim,
 ) -> dict[str, Any]:
-    """Check the claims in one Reel. `claim_context` is set only when the outcome is "shown" or "defensible".
+    """Check the claims in one Reel. `claim_context` is set only when the outcome is "shown", "defensible" or
+    "evidence_split". The last only goes with a strong tie, so it is for the caller to leave out.
 
     Raises if no provider could finish the research, so that a failure is never mistaken for silence.
     """
@@ -442,9 +519,10 @@ def run_claim_context(
     result.update(draft=draft, model_provider=provider, research_ms=verifier._elapsed_ms(start))
 
     defensible = draft["decision"] == "defensible"
-    if draft["decision"] != "write_note" and not defensible:
+    split = draft["decision"] == "evidence_split"
+    if draft["decision"] not in NOTES:
         return {**result, "outcome": draft["decision"]}
-    if not defensible and not str(draft.get("wrong_impression") or "").strip():
+    if draft["decision"] == "write_note" and not str(draft.get("wrong_impression") or "").strip():
         return {**result, "outcome": "no_note_needed"}
     badge = research.clean_badge(draft.get("badge"))
     takeaway = str(draft.get("takeaway") or "").strip()
@@ -452,40 +530,58 @@ def run_claim_context(
     if not badge or not takeaway or not cited_urls:
         return {**result, "outcome": "incomplete_draft"}
 
-    # The note may be about another claim than the one Stage 1 picked, so the verifier judges it against that one.
-    lead = draft["lead_claim"]
-    verification = verify_fn(
-        triage.model_copy(update={"claim_query": lead}) if lead else triage,
-        badge=badge,
-        takeaway=takeaway,
-        cited_urls=cited_urls,
-        defensible=defensible,
-        cached_pages=pages,
-        provider=verifier_provider,
-        model=verifier_model,
-        wait_for_quota=wait_for_quota,
-        allow_backup=allow_backup,
-    )
+    if split:
+        takeaway = f"{SPLIT_LINE} {takeaway.removeprefix(SPLIT_LINE).strip()}"
+
+    # Each note is judged on its own claim, which may not be the one Stage 1 picked.
+    drafts = [(draft["lead_claim"], badge, takeaway, cited_urls)]
+    if draft["decision"] == "write_note":
+        drafts += _other_notes(draft, pages)
+
+    def check(one: tuple[str | None, str, str, list[str]]) -> verifier.VerificationResult:
+        claim, its_badge, its_takeaway, urls = one
+        return verify_fn(
+            triage.model_copy(update={"claim_query": claim}) if claim else triage,
+            badge=its_badge,
+            takeaway=its_takeaway,
+            cited_urls=urls,
+            defensible=defensible,
+            split=split,
+            cached_pages=pages,
+            provider=verifier_provider,
+            model=verifier_model,
+            wait_for_quota=wait_for_quota,
+            allow_backup=allow_backup,
+        )
+
+    with ThreadPoolExecutor(max_workers=MAX_NOTES) as pool:
+        futures = [pool.submit(check, one) for one in drafts]
+    verification = futures[0].result()
     result.update(
         verification_status=verification.status,
         verification_reason=verification.reason,
         fetches=verification.fetches,
         verify_ms=verification.verify_ms,
     )
-    if not verification.supported:
+    proven = [(one, checked.result()) for one, checked in zip(drafts, futures)
+              if checked.exception() is None and checked.result().supported]
+    if not proven:
         return {**result, "outcome": "verify_error" if verification.status in {"error", "invalid"} else "rejected"}
+    lead_proven = verification.supported
 
     titles = {r["url"]: r["title"] for results in searched.values() for r in results}
     category = draft.get("context_category")
     note = ClaimContext(
-        badge=badge,
-        takeaway=takeaway,
-        context_category=category if category in get_args(ContextCategory) else "none",
-        finding="defensible" if defensible else "arguable" if draft.get("correction") == "arguable" else "corrected",
+        badge=proven[0][0][1] if len(proven) == 1 else SEVERAL_BADGE,
+        takeaway="\n".join(one[2] for one, _ in proven),
+        context_category=category if lead_proven and category in get_args(ContextCategory) else "none",
+        # The other notes are only for facts that clearly correct a claim, so one of them settles it.
+        finding="defensible" if defensible else
+        "arguable" if split or draft.get("correction") == "arguable" and lead_proven and len(proven) == 1 else "corrected",
         receipts=[
             Receipt(title=titles.get(url) or "Source", source_type="web", url=url,
                     date="", detail="")
-            for url in verification.verified_urls
+            for url in dict.fromkeys(url for _, checked in proven for url in checked.verified_urls)
         ],
     )
-    return {**result, "outcome": "defensible" if defensible else "shown", "claim_context": note}
+    return {**result, "outcome": "shown" if draft["decision"] == "write_note" else draft["decision"], "claim_context": note}

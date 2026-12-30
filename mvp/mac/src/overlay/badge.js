@@ -43,7 +43,7 @@ function receiptRow(receipt) {
   return row;
 }
 
-/** A strong tie is the badge. Otherwise the badge says what is misleading. The panel uses the same order. */
+/** Which of the two is the badge. The panel always explains the claim first, then the tie. */
 const tieLeads = ({ level, tie_leads: strong, claim_context: context }) => level > 0 && (strong || !context);
 
 function openPanel() {
@@ -53,7 +53,7 @@ function openPanel() {
   $("handle").textContent = `@${handle}`;
   $("level").textContent = LEVELS[report.level];
   $("level").hidden = failed || (Boolean(context) && !tieLeads(report)); // "No record", or a strong label on a loose tie, would confuse.
-  $("body").replaceChildren(...(tieLeads(report) ? [$("tie"), $("context")] : [$("context"), $("tie")]));
+  $("body").replaceChildren($("context"), $("tie"));
   $("context").hidden = !context;
   $("context-takeaway").textContent = context?.takeaway ?? "";
   $("context-receipts").replaceChildren(...(context?.receipts ?? []).map(receiptRow));
