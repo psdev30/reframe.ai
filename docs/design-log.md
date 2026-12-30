@@ -1557,7 +1557,7 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 
 **Checked** with the real Android app on an emulator: a swipe ended a 9-second lookup, and the server logged 499, the number nginx uses for this.
 
-### D108. The strip gives the real reason a Reel was skipped (PRA-121)
+### D111. The strip gives the real reason a Reel was skipped (PRA-121)
 
 **What was wrong.** The owner found a Reel of friends joking about whether animals born together are twins. No badge was right, but the Mac app gave "No claim found" as the reason. It put those words in front of every skip, so a joke read "No claim found: not serious".
 
