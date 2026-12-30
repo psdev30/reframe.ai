@@ -556,6 +556,18 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         self.assertIn("does not have to mention or sell anything", prompt)
 
+    def test_a_paid_run_rates_ties_with_the_model_it_named(self) -> None:
+        reply = 'Here you go: ```json\n{"strength": "direct"}\n```'
+        with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask, \
+                patch("option_c.run_option_c", lambda *_, **__: TIE), \
+                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
+            verdict = combined.run_stage2_combined(
+                _triage(), allow_backup=False, verifier_provider="openrouter", verifier_model="maker/model")
+        self.assertEqual((verdict.level, ask.call_args.args[:2]), (3, ("openrouter", "maker/model")))
+        with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask:
+            combined.is_direct_tie(_triage(), "Founder", "x", provider="openrouter")
+        self.assertEqual(ask.call_args.args[0], "gemini")  # No model named, so never a paid guess.
+
     def test_an_unclear_tie_rating_counts_as_loose(self) -> None:
         cases = (({"strength": "direct"}, True), ({"strength": "background"}, False), ({}, False), ([], False))
         for answer, direct in cases:

@@ -1462,3 +1462,5 @@ A question with no definitive answer still gets researched. "Nobody can settle i
 **The real clip 186 is not confirmed.** In three runs before the last fixes it showed nothing: once the badge came as a list, and once the model called the claim misleading but wanted no note. The third was not traced. The free Gemini allowance then ran out, so the finished version has only passed the offline tests. The fixes are about how answers are read, not wording fitted to this clip, which is in the final test set.
 
 **Cost.** On politics, a correction can look like taking the other side. The tie lookup also missed his company in most of these runs (PRA-116).
+
+**Tie rating in paid runs.** The step that rates how strong a tie is always used the free Gemini key, even when a run named an OpenRouter model. With the free allowance used up, every tie would have counted as loose. It now uses the verifier's model when one is named. Stage 1 benchmarks were never affected.

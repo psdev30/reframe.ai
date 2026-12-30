@@ -35,7 +35,7 @@ The role text was written to argue for a connection. Ignore that argument and ju
 
 def is_direct_tie(
     triage: Stage1TriageOutput, badge: str, takeaway: str,
-    *, provider: llm.LLMProvider = "gemini", allow_backup: bool = True,
+    *, provider: llm.LLMProvider = "gemini", model: str | None = None, allow_backup: bool = True, wait_for_quota: bool = False,
 ) -> bool:
     """Does the creator gain if viewers agree, or is the tie only in the same field? Unclear counts as no.
 
@@ -47,16 +47,18 @@ def is_direct_tie(
         {"role": "user", "content": json.dumps(
             {"claim": triage.claim_query, "role": f"{badge}. {takeaway}"}, ensure_ascii=False)},
     ]
-    # OpenRouter needs a model named by hand, so this small question goes to the usual provider instead.
+    # OpenRouter needs a model named by hand. Without one, this small question goes to the usual provider.
+    first: llm.LLMProvider = "gemini" if provider == "openrouter" and not model else provider
     with monitoring.step("chain", "tie rating") as step:
-        for current in llm.provider_order("gemini" if provider == "openrouter" else provider, allow_backup):
+        for current in llm.provider_order(first, allow_backup):
             if not llm.has_key(current):
                 continue
             try:
-                answer = json.loads(llm.chat_json(current, llm.default_model_for(current, "stage1"), messages))
+                chosen = model if model and current == provider else llm.default_model_for(current, "stage1")
+                answer = claim_context.small_answer(current, chosen, messages, wait_for_quota=wait_for_quota)
             except (RuntimeError, OSError, ValueError, KeyError):
                 continue
-            strength = answer.get("strength") if isinstance(answer, dict) else None
+            strength = answer.get("strength")
             step.note(outcome=strength if strength in ("direct", "background") else "invalid")
             return strength == "direct"
         step.note(outcome="failed")
@@ -84,7 +86,8 @@ def run_stage2_combined(
             # On a tap without a claim there is no note to support, and they asked about the creator.
             if outcome == "shown" and claim_context.has_claim(triage) and not is_direct_tie(
                     triage, str(result.get("badge") or ""), str(result.get("takeaway") or ""),
-                    provider=llm_provider, allow_backup=allow_backup):
+                    provider=tie_options.get("verifier_provider") or llm_provider, model=tie_options.get("verifier_model"),
+                    allow_backup=allow_backup, wait_for_quota=wait_for_quota):
                 outcome = "background"
             outcomes.append(outcome)
             return result
