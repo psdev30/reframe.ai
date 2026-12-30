@@ -39,6 +39,10 @@ Run `python3 review_clips.py` from this directory on your own computer. Open the
 4. Correct flagged records in the source JSON and regenerate the page. Import your previous export. Changed records need fresh review.
 5. Run `python3 review_clips.py --decisions ~/Downloads/decisions.json` with the latest export. Only complete approvals produce reviewed copies in `.cache/reviewed_dev.json` and `.cache/reviewed_heldout.json`. The original records stay provisional. Regenerate the reviewed copies for the current data before scoring. Keep held-out cases separate from prompt tuning.
 
+## Researcher and verifier pairs (current)
+
+This is the Stage 2 comparison for PRA-58, on the owner's labelled clips, through the app's own code with real searches. `e2e_compare.py` runs the pairs and `stage2_pairs.py` grades and compares them. The steps are at the top of each file. **Every live step costs money, so ask the owner first.** The older evaluations below cover creator ties only.
+
 ## Paired development evaluation
 
 From this directory, run `python3 paired_eval.py --freeze` once to fetch the public pages in [the development manifest](datasets/dev_evidence_urls.json). This stores up to 3,000 characters per page in `.cache/paired/dev.json`. Preserve that private snapshot across runs. A fresh fetch can change the evidence. Run `python3 paired_eval.py` to check coverage and print its fingerprint offline.

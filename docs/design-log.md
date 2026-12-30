@@ -1618,3 +1618,20 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Considered (owner's idea):** recording a check only when its answer changes, to save storage. **Every check stays for now, as we recommended.** "Checked again, same answer" is worth knowing: without it, a steady answer looks the same as a check that never ran or failed. We would also lose the time and tokens of the calls we hide. Each check uses about 3 of the 50,000 free units a month, so there is room. Look again if a month gets near the limit.
 
 **Checked** in the real Langfuse with made-up answers and no model call: one session at 4, 9 and 15 seconds, going from "no claim" to "not serious" to "makes a claim". It is filed under the environment `test`. The engine's own seconds were only checked against a stand-in server. Not run on the owner's Mac or on Android.
+
+### D116. Stage 2 is tested as researcher and verifier pairs, including no verifier (PRA-58, PRA-120)
+
+**Decision (owner, Dec 30).** Don't assume DeepSeek is also best at Stage 2 because it won Stage 1. Try different models in the two roles, such as a DeepSeek researcher with a Qwen verifier, and each researcher with no verifier at all. Use a broader set of models than D104 did, without GPT-OSS Safeguard.
+
+**Why the old test could not answer this.** In D104 each model did every step itself, starting with its own Stage 1. So a bad result could come from the claim it picked, its research or its checking.
+
+**How.** `e2e_compare.py` now takes a separate `--verifier`, or `none`. Stage 1 answers are saved once, with the app's own model, and every pair starts from them. Research is saved too, so each verifier judges exactly the same drafts and needs no new searches. `stage2_pairs.py` makes a grading sheet that hides the models, then counts per pair: good, partly right and wrong badges, badges nobody wanted, misses, and what the verifier stopped or lost.
+
+**Tradeoffs.**
+- The verifier's model also answers two small questions: how strong a tie is, and whether a badge repeats the claim. The app does this too. With no verifier, the researcher's model answers them.
+- Only clips that every pair finished are compared, so one unreliable model shrinks the comparison for all. The report says how many clips were lost.
+- A pair's time is its research time plus its checking time, from two separate runs.
+
+**Why wide on verifiers and narrow on researchers.** In the D104 logs, checking used about a tenth of the tokens that research did, and research is what uses Exa searches.
+
+**Tested** only with made-up answers and no network. No model has been compared yet.
