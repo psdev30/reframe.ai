@@ -1684,10 +1684,12 @@ If all three fail, the app says that the claim check failed. It never treats a f
 
 **Decision (recommended, not yet confirmed by the owner).** Stay with Exa. All three found the answers, so price and fit decide, and Exa is free up to about 2,500 searches a month.
 
-**What we would give up by switching to Parallel:** it ignored our limit of 1,200 characters a page, so each lookup would send the model about twice the text. In the creatine search, two of its five pages were repeats. For Dave Ramsey it returned an unrelated app called Dave. Its best result was that it found a second company, Lineage Provisions, that neither of the others showed.
+**What we would give up by switching to Parallel:** it went over our limit of 1,200 characters a page far more than Exa did (Exa's longest page was 3,200, Parallel's 7,000), so each lookup would send the model about twice the text. In the creatine search, two of its five pages were repeats. For Dave Ramsey it returned an unrelated app called Dave. Its best result was a second company of Paul Saladino's, Lineage Provisions, that neither of the others showed for that search.
+
+**The search wording mattered more than the service (follow-up on Exa, for PRA-116).** The search was "Paul Saladino organ meat supplements company", and Exa answered it narrowly with five Heart & Soil pages. Raising the limit to 5,000 characters did not help. Asking for ten results did, and so did all four broader searches we tried, such as "Paul Saladino companies founded", still with five results. Two of those also found his own disclosure page, which says he has a financial interest in Lineage. One creator, one run each, so this is a lead and not proof.
 
 **Limits.** Eight easy searches cannot show which one is better, only that none is bad. Perplexity ran only five, because a mistake in our script threw away the first 16 paid results and we stopped at the limit we had set. Times are not a fair race. Obscure creators, where search is hardest, were not tested.
 
-**Cost:** 9.8 cents on OpenRouter, more than half of it lost to that mistake, and about 3 cents of the free Exa credit.
+**Cost:** 9.8 cents on OpenRouter, more than half of it lost to that mistake, and about 6 cents of the free Exa credit.
 
 **Look again if** the free Exa credit starts running out.
