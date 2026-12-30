@@ -1670,6 +1670,16 @@ If all three fail, the app says that the claim check failed. It never treats a f
 
 **Watch:** DeepInfra is twice as slow as Together. If its answers often get cut off, change the host, not the limit.
 
+### D118. GitHub runs the tests on every pull request (PRA-129)
+
+**Decision (owner, Dec 30).** Add CI with GitHub Actions. Until now the tests ran only when someone remembered to run them, and many separate threads merge into `main`. The setup is in [`.github/workflows/tests.yml`](../.github/workflows/tests.yml).
+
+**How.** Three jobs run at the same time: the server and pipeline, the Android engine, and the Mac app. They run the same commands as `AGENTS.md`, with no API keys, so they cannot call a paid model.
+
+**Why the Mac app is tested on a Mac.** Its first run on the owner's Mac found three bugs that Linux had hidden. **Cost:** Mac machines are slower to start. They are free only because this repository is public. If it becomes private, they use up the free minutes much faster than Linux ones, so look at this again then.
+
+**Not covered:** building the Android app itself, real Instagram, and live lookups. A red X does not block a merge yet, because no branch rule requires the tests. There is no automatic release (CD), because the server has nowhere to run except a laptop (PRA-40).
+
 ### D119. Keep Exa for web search, after a small test against Parallel and Perplexity (PRA-132, confirms D16)
 
 **Why we looked (owner, Dec 30).** OpenRouter sells web search too, including Parallel at a quarter of Exa's price.

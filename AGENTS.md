@@ -70,4 +70,6 @@ bash mvp/android/test.sh
 bash mvp/mac/build_engine.sh && (cd mvp/mac && npm ci && npm test)
 ```
 
+GitHub runs all of these on every pull request ([`tests.yml`](.github/workflows/tests.yml)). Do not merge while one is failing, and never add an API key there.
+
 The Python tests need the packages in `mvp/server/requirements.txt`, in a cloud session too. The tests need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).
