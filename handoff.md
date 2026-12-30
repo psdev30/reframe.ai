@@ -24,11 +24,12 @@ For an agent picking this up with nothing else to go on. The full picture is in 
 
 ## Easy to get wrong
 
-- **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. With `OPENROUTER_API_KEY` set, the live server's claim check is paid.
+- **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. With `OPENROUTER_API_KEY` set, the live server's claim check is paid. In a cloud session even a dummy value counts.
 - **Do not tune on clips 162-202.** They are the final test. Use clips 1-54.
 - **Never automate scrolling, clicking or typing** on the owner's Instagram account.
 - **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
 - **Start from the latest `main`.** `~/Projects/reframe.ai` on the owner's Mac is old code. Leave its `extension/` folder alone.
+- **Update the apps and the server together.** An older server answers 400 to a newer app's claim checks.
 - **Free allowances run out.** Groq and Gemini were both used up on Dec 30. Check that lookups work before asking the owner to scroll.
 - **Gemini fails in cloud sessions** until its key is added a second way ([PRA-99](https://linear.app/prateekjukalkar/issue/PRA-99)).
 
