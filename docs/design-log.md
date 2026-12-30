@@ -1853,3 +1853,24 @@ So the wording was not the reason. The current prompt, which makes the model wor
 - The free plan shows details for 30 days, so benchmark results also need a private copy.
 
 **Tested:** one made-up lookup was sent to the owner's Langfuse, marked `test`, and read back. All 17 steps arrived, with the copied words taken out. **Not tested:** a lookup from a real Reel.
+
+### D128. The Stage 2 benchmark picks a model for each step, and says which step failed (PRA-58)
+
+**Decision (the owner, Dec 30):** test the researcher with a verifier and alone, test models separately for ties, claims and the tie decision, and show at which step a badge went wrong. Stage 2 may end up with several models.
+
+**Before.** One model did both kinds of research and, with no verifier, the tie decision too. A bad badge did not say which part was to blame.
+
+**How it runs, one step at a time**
+
+1. **Research.** Each model runs once. Its ties and claim notes are judged apart.
+2. **Tie decision.** Each model judges the same saved ties.
+3. **Verifier.** Each one checks the same saved drafts, and is compared with none.
+4. **The winners together,** on clips not used before.
+
+Only steps 1 and 4 search the web, which is most of the cost. Testing every combination would cost far more for little extra.
+
+**The failure report** names the first step that lost a badge or let a wrong one through, for ties and claims apart, with the draft and the Langfuse trace.
+
+**Limits.** It cannot tell a search that found nothing from a model that missed the fact, so someone checks the saved pages for those. A badge that shows but says something wrong still needs a person to grade it. Clips labelled only "badge" or "no badge" give a rougher answer than clips with a label for the tie and the claim.
+
+**Tested** offline only. The benchmark has not been run this way.

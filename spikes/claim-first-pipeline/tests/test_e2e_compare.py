@@ -124,6 +124,34 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual((row["shown"], checked, researched, small), ("nothing", ["B"], 0, "B"))
         self.assertEqual(self._pair("B", drafts)[0]["shown"], "claim")
 
+    def test_each_step_can_have_its_own_model(self):
+        with mock.patch.object(e2e.combined, "is_direct_tie", return_value=False) as rated, \
+                mock.patch.object(e2e.option_c, "run_option_c", side_effect=self._shown_tie) as tie, \
+                mock.patch.object(e2e.claim_context, "run_claim_context",
+                                  return_value={"outcome": "no_note_needed", "claim_context": None}) as claims:
+            row = e2e.look_up("T", CLIP, checker="V", claims_model="C", rater="R", first={**YES, "cost": 0.0})
+        self.assertEqual((tie.call_args.kwargs["research_model"], tie.call_args.kwargs["verifier_model"]), ("T", "V"))
+        self.assertEqual((claims.call_args.kwargs["research_model"], claims.call_args.kwargs["verifier_model"]), ("C", "V"))
+        self.assertEqual((rated.call_args.kwargs["provider"], rated.call_args.kwargs["model"]), ("openrouter", "R"))
+        self.assertEqual((row["model"], row["claims_model"], row["rater"], row["verifier"]), ("T", "C", "R", "V"))
+
+    @staticmethod
+    def _shown_tie(*_, **__):
+        return {"outcome": "shown", "shown": True, "level": 3, "badge": "Owns it", "takeaway": "Owns it.", "tie_category": "ownership_equity",
+                "identity_resolved": True, "verified_urls": ["https://a.gov/x"], "titles": {}, "verification_status": "approved",
+                "verification_reason": "r", "fetches": [], "registries_used": [], "model_provider": "openrouter",
+                "verifier_provider": "openrouter", "timing_ms": {}}
+
+    def test_ties_and_claims_can_come_from_different_saved_runs(self):
+        saved = {"A": {"x": {"model": "A", "research": {"tie": 1, "claim": 2}}, "y": {"model": "A", "research": {"tie": 5, "claim": 6}}},
+                 "C": {"x": {"model": "Z", "claims_model": "C", "research": {"tie": 3, "claim": 4}}}}
+        self.assertEqual(e2e.join_drafts(saved["A"], saved["C"], "A", "C"), {"x": {"tie": 1, "claim": 4}})
+        self.assertEqual(e2e.join_drafts(saved["A"], None, "A", "A")["y"], {"tie": 5, "claim": 6})
+        half = {"x": {"model": "A", "research": {"tie": 1}}}
+        self.assertEqual(e2e.join_drafts(half, None, "A", "A"), {"x": {"tie": 1}})  # So look_up calls it a failure.
+        with self.assertRaisesRegex(ValueError, "claims"):
+            e2e.join_drafts(saved["A"], None, "A", "C")
+
     def test_missing_research_is_a_failure_not_silence(self):
         drafts = self._pair("none")[0]["research"]
         del drafts["claim"]
