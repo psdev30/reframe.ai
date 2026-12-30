@@ -1777,3 +1777,25 @@ So the wording was not the reason. The current prompt, which makes the model wor
 **Not finished.** The free daily allowance ran out after 13 of 107 answers. All nine ties above were judged, but only 4 of the ties that should show (all 4 passed). The nine come from three clips and two people, with labels the owner has not checked. **Cost:** nothing billed.
 
 **Next idea, not tested:** DeepSeek V4.1 Flash as the judge. The app already calls it for Stage 1, so it would need no new kind of API.
+
+### D124. DeepSeek is a better tie judge than Gemini Flash-Lite, and needs no new API (PRA-116, follows D121 and D123)
+
+**The question.** The step that decides whether a tie matters says yes too often. Would DeepSeek V4.1 Flash, which the app already uses for Stage 1, do better with the same prompt?
+
+**How.** The same ties as in D121 and D122, plus the 24 clear-cut cases. DeepSeek at Together, without thinking, as in Stage 1. Unwanted ties were judged three times each, and the count was the same every time.
+
+| Judge, current wording | Ties labelled "should not show", let through (D121) | Same, on D122's strength training ties |
+|---|---|---|
+| Gemini 3.5 Flash-Lite | 5 of 9 | not run |
+| DeepSeek V4.1 Flash | 3 of 9 | 0 of 5 |
+
+- **It stopped every clear mistake.** Mark Hyman's strength training and loneliness clips passed 4 of 5 times with Gemini and never with DeepSeek. It also got all 24 clear-cut cases.
+- **The three it let through may be right.** All are Dr. Muneeb Shah, who tells viewers to use an over-the-counter retinoid and salicylic acid, and founded a skincare brand. Under D95 that looks like a real tie, so the label may be wrong.
+- **It held back 7 of 24 ties labelled "should show":** all three for Alex Hormozi and the firefighter, all three for Eric Berg on eating fewer meals, and one of three for Vani Hari. The first two are judgment calls for the owner. On D122's four tie clips it passed 20 of 20.
+- **The simpler wording** passed more of both: 21 of 24, and 4 of 9. With it, DeepSeek let some of the Hyman ties back in. Keep the current wording.
+
+**Tradeoffs.** 0.4 seconds in the middle, and about $0.02 per 1,000 ratings. It is paid where Gemini was free. It uses the same API and key as Stage 1, unlike the decision models in D121.
+
+**Recommended, not decided and not built:** DeepSeek as the judge with the current wording, and no decisions API.
+
+**Limits.** Few clips, labels not checked by the owner, no source check. **Cost:** 0.4 cents, against a limit of 2.
