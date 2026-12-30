@@ -502,6 +502,25 @@ def verify_claim(
     )
 
 
+def small_answer(
+    provider: llm.LLMProvider, model: str, messages: list[dict[str, Any]], *, wait_for_quota: bool = False,
+) -> dict[str, Any]:
+    """A short JSON answer, also from models that wrap it in other text. Raises ValueError if it holds no JSON."""
+    waits = [20, 40] if wait_for_quota else []  # A benchmark can wait. A viewer cannot.
+    while True:
+        try:
+            text = llm.chat_json(provider, model, messages)
+            break
+        except llm.QuotaError:
+            if not waits:
+                raise
+            time.sleep(waits.pop(0))
+    answer = research._read_arguments(text)
+    if not answer:
+        json.loads(text)
+    return answer
+
+
 def badge_repeats_claim(
     claim: str, badge: str, *, provider: llm.LLMProvider = "gemini", model: str | None = None, allow_backup: bool = False,
     wait_for_quota: bool = False,
@@ -520,16 +539,10 @@ def badge_repeats_claim(
             if not llm.has_key(current):
                 continue
             chosen = model if model and current == provider else llm.default_model_for(current, "stage1")
-            answer = None
-            for wait in ((20, 40, 0) if wait_for_quota else (0,)):  # A benchmark can wait. A viewer cannot.
-                try:
-                    answer = json.loads(llm.chat_json(current, chosen, messages))
-                    break
-                except llm.QuotaError:
-                    time.sleep(wait)
-                except (RuntimeError, OSError, ValueError, KeyError):
-                    break
-            relation = answer.get("relation") if isinstance(answer, dict) else None
+            try:
+                relation = small_answer(current, chosen, messages, wait_for_quota=wait_for_quota).get("relation")
+            except (RuntimeError, OSError, ValueError, KeyError):
+                continue
             if relation in ("repeats", "opposes", "other"):
                 step.note(outcome=relation)
                 return relation == "repeats"
