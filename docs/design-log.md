@@ -1582,3 +1582,19 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Checked.** The real engine and server ran on the words of a real 16-second Reel telling people to change their passwords. Langfuse showed four checks in one session, all "common-sense advice". A changing reason has only been seen in tests. It has not run on the owner's Mac or on Android.
 
 **What that Reel shows.** The skip follows the owner's rule on common-sense advice (D71). But US and UK guidance now says not to force regular password changes, so advice can sound ordinary and be out of date. That risk was noted when the rule was made. One clip is not enough to change the prompt. In 17 calls to DeepSeek V4.1 Flash at five points, it said "makes a claim" once.
+
+### D113. The claim check reads the whole caption and speech (PRA-123, changes D92)
+
+**Before.** Stage 1 read the first 400 characters of the caption and the first 1,500 of the speech, about 100 seconds. No reason was ever written down. Both limits were there when a small model on the phone did this check, so they were probably meant for that. After 100 seconds the app kept checking every 6 seconds, but on the same words, so a later claim was missed and each call was wasted.
+
+**Decision (owner).** No limit. The app sends everything, and the server keeps only the safety limits that lookups already have: 5,000 characters of caption and 20,000 of speech. Instagram itself allows 2,200 in a caption.
+
+**What it changes.** Of the 121 development clips, 26 had a cut caption and 4 had cut speech.
+
+**What it costs.** Slightly more per check on those Reels. If the paid model is down, the first free backup (Safeguard on Groq) refuses the longest Reels, because it allows 2,000 tokens a minute. The server then tries the next backup.
+
+**Not measured.** Whether the extra words change the answers. The free allowances on Groq and Gemini were used up, and a run on the paid model needs the owner's yes.
+
+### D114. Common-sense advice stays skipped, even if it may be out of date (confirms D71)
+
+**Decision (owner, Dec 30).** Keep skipping it. The question came from the password Reel in D112. **Cost:** outdated advice that sounds ordinary gets no badge.

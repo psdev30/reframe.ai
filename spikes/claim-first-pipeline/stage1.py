@@ -14,7 +14,8 @@ from typing import Any, get_args
 
 import llm
 import monitoring
-from schemas import DomainType
+# Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
+from schemas import MAX_CAPTION_CHARS, MAX_SPEECH_CHARS, DomainType
 
 # Tried in this order. The first is the main one, and paid. The others are free and step in when it fails, is out
 # of credit or has no key.
@@ -50,7 +51,6 @@ Rules:
 Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
 MAX_CLAIMS = 8
-MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
 
