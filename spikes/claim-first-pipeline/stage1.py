@@ -77,6 +77,8 @@ def _read(text: str) -> dict[str, Any]:
     answer = json.loads(text)
     if not isinstance(answer, dict):
         raise ValueError("unusable answer")
+    questions = ("unserious", "only_an_ad", "pushing", "matters")
+    monitoring.note(**{q: answer[q] for q in questions if isinstance(answer.get(q), str)})
     flagged, why = _decide(answer)
     if not flagged:
         return {"should_investigate": False, "why": why}
@@ -97,7 +99,8 @@ def _read(text: str) -> dict[str, Any]:
     }
 
 
-@monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no")
+@monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no",
+                   reason=lambda result: result["why"])
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
     messages = [

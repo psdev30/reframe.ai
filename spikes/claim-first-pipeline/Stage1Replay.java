@@ -15,7 +15,7 @@ public final class Stage1Replay {
                     false, (String) row.get("caption"));
             List<CCChunk> speech = Collections.singletonList(new CCChunk(1.0, (String) row.get("speech")));
             System.out.println(ContractJson.serializeStage1(
-                    new ModelStage1Classifier((handle, name, caption, words) -> answer).classify(reel, speech, false, 60.0)));
+                    new ModelStage1Classifier((handle, name, caption, words, visit) -> answer).classify(reel, speech, false, 60.0)));
         }
     }
 }

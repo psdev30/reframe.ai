@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import monitoring  # noqa: E402
+import stage1  # noqa: E402
 from claim_context import DECISIONS  # noqa: E402
 from option_c import VALID_REGISTRY_SOURCES  # noqa: E402
 
@@ -86,6 +87,26 @@ class RealPackageTests(unittest.TestCase):
         self.assertEqual(self.named("claim check", "failed")[0]["attributes"]["langfuse.observation.level"], "ERROR")
 
 
+    def test_the_claim_check_records_its_reason_and_the_answers_behind_it(self) -> None:
+        for run, reason, pushing in (("yes", "makes a claim", "claim"), ("no", "no claim", "neither")):
+            with self.subTest(run):
+                facts = {key: self.fact("claim check", key, run)
+                         for key in ("reason", "unserious", "only_an_ad", "pushing", "matters")}
+                self.assertEqual(facts, {"reason": reason, "unserious": "no", "only_an_ad": "no", "pushing": pushing,
+                                         "matters": "other"})  # Not one of the words we gave, so never repeated.
+        self.assertIsNone(self.fact("claim check", "reason", "failed"))
+
+    def test_one_viewing_of_a_reel_is_one_session(self) -> None:
+        def sessions(run: str) -> set[str | None]:
+            return {s["attributes"].get("session.id") for s in self.sent[run]}
+
+        visit = "5f0c8a52-3f0e-4c0b-9b8e-0d5a4c1f7e21"
+        for run in ("yes", "no", "lookup"):  # Every step, so Langfuse can add up the tokens of a viewing.
+            self.assertEqual(sessions(run), {visit}, run)
+        for run in ("failed", "loose"):  # An app that sends no ID still gets its answer.
+            self.assertEqual(sessions(run), {None}, run)
+
+
 KEYS = {"LANGFUSE_PUBLIC_KEY": "p", "LANGFUSE_SECRET_KEY": "s"}
 
 
@@ -112,6 +133,10 @@ class SafetyTests(unittest.TestCase):
     def test_every_word_the_pipeline_uses_is_listed(self) -> None:
         self.assertLessEqual(set(DECISIONS) - {"write_note"}, monitoring._FACTS["outcome"])
         self.assertEqual(VALID_REGISTRY_SOURCES, monitoring._FACTS["registry"])
+        reasons = {stage1._decide({"unserious": unserious, "only_an_ad": ad, "pushing": pushing, "matters": matters})[1]
+                   for unserious in ("yes", "no") for ad in ("yes", "no") for matters in ("yes", "no")
+                   for pushing in monitoring._FACTS["pushing"]}
+        self.assertEqual(reasons, monitoring._FACTS["reason"])
 
     def test_langfuse_failing_never_breaks_a_step(self) -> None:
         def broken(call: str) -> MagicMock:
@@ -127,6 +152,9 @@ class SafetyTests(unittest.TestCase):
             monitoring.note(tie="badge")
             return {"answer": "kept"}
 
+        with patch("langfuse.propagate_attributes", side_effect=RuntimeError), \
+                patch.object(monitoring, "_langfuse", MagicMock()), monitoring.visit("an-id"):
+            self.assertEqual(work(), {"answer": "kept"})
         for call in ("start", "enter", "update", "note", "exit"):
             with self.subTest(call), patch.object(monitoring, "_langfuse", broken(call)):
                 self.assertEqual(work(), {"answer": "kept"})

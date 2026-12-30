@@ -201,7 +201,8 @@ public final class ReelDwellController {
     /** Adds the caption and everything heard so far. For the lookup request only. */
     public Stage1TriageOutput withWords(Stage1TriageOutput triage) {
         return activeSnapshot == null ? triage
-                : triage.withWords(activeSnapshot.captionLine1, Stage0Rules.joinText(ccChunks));
+                : triage.withWords(
+                        activeSnapshot.captionLine1, Stage0Rules.joinText(ccChunks), activeSnapshot.visitId);
     }
 
     public void onLeaveInstagram() {

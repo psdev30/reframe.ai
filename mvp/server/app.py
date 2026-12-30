@@ -30,6 +30,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, StrictStr, ValidationError
 
@@ -57,7 +58,7 @@ MAX_BODY_BYTES = 65536
 
 
 class Reel(BaseModel):
-    """What the claim check may read."""
+    """What the app sends for a claim check."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -65,6 +66,7 @@ class Reel(BaseModel):
     name: StrictStr
     caption: StrictStr
     speech: StrictStr
+    visit: UUID | None = None  # A random ID for this viewing of the Reel. For monitoring only.
 
 
 SAMPLE_CLAIM = {"should_investigate": True, "why": "sample", "domain": "general_claim",
@@ -153,7 +155,7 @@ def _investigate(
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there)
-        with monitoring.step("chain", "lookup") as step:
+        with monitoring.visit(triage.visit), monitoring.step("chain", "lookup") as step:
             verdict = lookup(
                 triage,
                 llm_provider=config.llm_provider,
@@ -186,7 +188,8 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
     if config.mode == "offline":
         return 503, {"error": "offline"}
     try:
-        return 200, stage1.judge(**reel.model_dump(), allow_backup=config.allow_backup)
+        with monitoring.visit(reel.visit):
+            return 200, stage1.judge(**reel.model_dump(exclude={"visit"}), allow_backup=config.allow_backup)
     except Exception as exc:
         # The type only: the message could contain what was said.
         print(f"claim check failed: {type(exc).__name__}", flush=True)

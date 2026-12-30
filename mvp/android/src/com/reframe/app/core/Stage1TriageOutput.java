@@ -23,6 +23,8 @@ public final class Stage1TriageOutput {
     /** Null until a lookup is asked for. */
     public final String caption;
     public final String speech;
+    /** The random ID of this viewing, for monitoring only. */
+    public final String visitId;
 
     public Stage1TriageOutput(
             boolean shouldInvestigate,
@@ -37,7 +39,7 @@ public final class Stage1TriageOutput {
             List<String> mentionedEntities,
             double latencyMs) {
         this(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName, isAd, inPostBrand,
-                domain, claimQuery, mentionedEntities, latencyMs, null, null);
+                domain, claimQuery, mentionedEntities, latencyMs, null, null, null);
     }
 
     private Stage1TriageOutput(
@@ -53,7 +55,8 @@ public final class Stage1TriageOutput {
             List<String> mentionedEntities,
             double latencyMs,
             String caption,
-            String speech) {
+            String speech,
+            String visitId) {
         this.shouldInvestigate = shouldInvestigate;
         this.triggerReason = triggerReason == null ? "silent_no_cc" : triggerReason;
         this.triggerTimeSec = sanitizeNonNegative(triggerTimeSec);
@@ -82,12 +85,13 @@ public final class Stage1TriageOutput {
         this.latencyMs = sanitizeNonNegative(latencyMs);
         this.caption = caption;
         this.speech = speech;
+        this.visitId = visitId;
     }
 
-    /** The same decision with the Reel's own words added. */
-    public Stage1TriageOutput withWords(String caption, String speech) {
+    /** The same decision with the Reel's own words added, and which viewing it belongs to. */
+    public Stage1TriageOutput withWords(String caption, String speech, String visitId) {
         return new Stage1TriageOutput(shouldInvestigate, triggerReason, triggerTimeSec, handle, displayName,
-                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, caption, speech);
+                isAd, inPostBrand, domain, claimQuery, mentionedEntities, latencyMs, caption, speech, visitId);
     }
 
     private static double sanitizeNonNegative(double value) {
