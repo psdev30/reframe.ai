@@ -81,7 +81,7 @@ def ask(model: str, prompt: str, clip: dict[str, str]) -> dict[str, Any]:
             except (ValueError, TypeError, KeyError, IndexError):
                 return {**result, "why": "unusable answer"}
             return {**result, "said": answer["should_investigate"], "why": answer["why"],
-                    "claim": answer.get("claim_query"), "claims": answer.get("claims"), "summary": answer.get("transcript_summary"),
+                    "claim": answer.get("claim_query"), "claims": answer.get("claims"),
                     "domain": answer.get("domain"), "names": answer.get("mentioned_entities")}
         result["why"] = f"HTTP {(error or {}).get('code', reply.status_code)}"
         if reply.status_code in {400, 401, 402, 403, 404}:

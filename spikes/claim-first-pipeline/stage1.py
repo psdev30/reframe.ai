@@ -45,9 +45,8 @@ Rules:
   Expressing an opinion is not the same as trying to convince anyone of it. Ask what the speaker wants from the viewer. If they are only saying what they think, feel or prefer, it is "neither", however strongly they say it. A statement of fact that could be checked is still a "claim", even if it starts with "I think".
   A sponsor or plug that has little to do with the video does not matter here. Judge what is being said.
 - matters: go through each claim in the list. If someone believed it and it was wrong, would it matter, to the viewer or to the person it is about? "yes" if at least one of them could affect health, money, safety, politics or someone's reputation, or leave people misled about history, science, or real people, companies or events. Rumors about a real person matter, celebrities included, even with "allegedly". "no" if nobody is worse off, such as bragging or hype about a recipe, a favorite team or a nice place. These are examples, so judge anything else by the question itself.
-- transcript_summary: up to 60 words summarizing the speaker's boldest claims first, then their reasoning, stance, and context, from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
-Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
+Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
 MAX_CLAIMS = 8
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 400, 1500
@@ -80,7 +79,7 @@ def _read(text: str) -> dict[str, Any]:
     flagged, why = _decide(answer)
     if not flagged:
         return {"should_investigate": False, "why": why}
-    claims, summary, names = (answer.get(k) for k in ("claims", "transcript_summary", "mentioned_entities"))
+    claims, names = answer.get("claims"), answer.get("mentioned_entities")
     if claims is None:
         claims = [answer.get("claim_query")]  # Older wordings asked for one, and saved answers still have it.
     claims = [c.strip() for c in claims if isinstance(c, str) and c.strip()][:MAX_CLAIMS] if isinstance(claims, list) else []
@@ -92,7 +91,6 @@ def _read(text: str) -> dict[str, Any]:
         "domain": answer.get("domain") if answer.get("domain") in DOMAINS else "general_claim",
         "claim_query": claims[0],  # The strongest. Only a starting point: the researcher goes through all of them.
         "claims": claims,
-        "transcript_summary": summary if isinstance(summary, str) else "",
         "mentioned_entities": [n for n in names if isinstance(n, str)][:4] if isinstance(names, list) else [],
     }
 

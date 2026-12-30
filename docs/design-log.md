@@ -1583,3 +1583,20 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 ### D109. Correction: Groq's free plan also stops at 100 requests a day
 
 `docs/context.md` gave only the token limits (200,000 a day, 8,000 a minute). On Dec 30, Groq refused both `gpt-oss-20b` and `gpt-oss-120b` with "requests per day (RPD): Limit 100, Used 100". Each model has its own 100. One lookup makes several requests, so this limit can come well before the token one. **Cost of finding out:** the checker tests for D108 used up that day's requests.
+
+### D110. The claim check no longer writes a summary nobody uses (PRA-103)
+
+**Why.** Stage 1 still wrote up to 60 words about the speech. Nothing has used them since D90, when Stage 2 started getting the whole transcript.
+
+**Test.** The owner's 50 labelled development clips (1-54), three runs each, with DeepSeek V4.1 Flash. The final test clips were not used.
+
+| | Before (D104) | Without the summary |
+|---|---|---|
+| Matches the owner | 89% | 89% |
+| Typical answer | 1.0s | 0.7s |
+
+Each clip got the same yes or no in the same number of runs. The same six clips are still wrong in most or all runs: 3, 7, 41, 44, 46 and 50. The stated reason changed in some runs on four clips.
+
+**Cost.** Less than 1 cent for the test ($0.0076). Now about $0.05 per 1,000 Reels on these clips. The $0.07 in D104 was measured on other clips, so the two do not compare exactly.
+
+**Limits.** The two sets of runs were hours apart, so some of the speed gain could be the service being less busy. The lists of claims were not compared, because the earlier ones were never saved. The free backup models were not tried with the new wording.
