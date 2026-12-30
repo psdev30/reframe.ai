@@ -90,6 +90,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 - A lookup from a real Reel on the owner's Mac since Dec 24: claim notes, the two-color badge, the whole transcript. The owner has seen the claim check skip a real Reel there (D111), but no badge or lookup is on record. Nothing merged on Dec 30 is known to have run there.
 - Android on real Instagram since its claim check moved to the server.
 - Gemini doing claim notes in the app.
+- The claim check's Langfuse reasons, sessions and seconds (PRA-122, PRA-125) on the owner's Mac or in the full Android app. No live session has shown a changing reason or a lookup yet.
 - How the longer badge and the bullets look on a real screen. Android was seen only on an emulator with made-up Reels (D106).
 - The strip's "blocked" warning on a Mac whose network is really blocked. It was seen only on Linux, with a stand-in server.
 - A real finding saved in the log. Only sample findings have been.
@@ -113,6 +114,7 @@ Start from the latest `main`: `git fetch origin`, then make a new branch from `o
 | `Lookup failed: this network is blocked` | Groq refuses the network, often a VPN | `mvp/mac/src/lookups.js`, `check_service` in `llm.py` |
 | `Lookup failed: out of free allowance` | Groq's limits, or Gemini without credits | Known problems, below |
 | No names in the strip | Instagram changed its page | `mvp/mac/src/instagram/reader.js` |
+| Every claim check fails, and the server answers 400 | The app is newer than the server. Update both together | `mvp/server/app.py` refuses fields it does not know |
 | Names, but never any words | The Reel's audio was missed | `mvp/mac/src/instagram/audio-track.js`, `heard.js`, and the `Audio:` lines in the log |
 
 ### The Mac app (added 2026-12-23)
@@ -158,9 +160,10 @@ The fixed checks for these (`amounts.py`, the word lists and the quote matching)
 
 - **Works:** editing, and all the test commands in `AGENTS.md`. They need no keys, but the Python ones need `python3 -m pip install -r mvp/server/requirements.txt` first. The Android tests need a JDK but not the Android SDK.
 - **Gemini fails here for now (PRA-99).** In the `reframe.ai` cloud environment its key is sent in a form that Reframe's Gemini address does not read, so Groq does the whole lookup. The key itself works on Google's own address. The owner's Mac is not affected.
-- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings. **If `OPENROUTER_API_KEY` is set, the live server's claim check is paid,** and so are `stage1_compare.py` and `e2e_compare.py` on paid models. Ask the owner first, with the cost, even for a fraction of a cent.
+- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings. **If `OPENROUTER_API_KEY` is set to anything, even a dummy, the live server's claim check is paid,** because the cloud's proxy fills in the real key. Leave it unset to use the free models. Also paid are `stage1_compare.py` and `e2e_compare.py` on paid models. Ask the owner first, with the cost, even for a fraction of a cent.
+- **Mark test data in Langfuse:** set `LANGFUSE_TRACING_ENVIRONMENT=test` before a made-up run.
 - **Start from `main`.** Older threads started from `claude/cool-hypatia-vknlyu`, which was moved up to `main` on Dec 30 and will fall behind again.
-- **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
+- **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. Its tests need the same two settings. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
 - **Only on the Mac:** the Android app on real Instagram, because the emulator there has the login.
 
 ### Decided on 2026-12-22
@@ -200,7 +203,7 @@ Live lookups on people outside the datasets, **before** the switch to Exa:
 - **A new checkout cannot update the installed Reframe until the signing key is shared.** Each checkout makes its own key, and Android refuses an update signed with another one. `run_emulator.sh` now stops and explains instead of uninstalling Reframe. To fix it for good, copy the key once from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. **The owner has not done this yet.**
 - **A badge can hide that a role has ended.** On made-up cases the checker caught a wrong role, a wrong holder and an added detail every time, but approved "Spokesperson for Veld" for a role that ended in 2022 (PRA-35).
 - **Stage 2 stays silent on about half of the clips that need a badge** (PRA-120), and the tie lookup can find a tie in one run and miss it in the next (PRA-116).
-- **The claim check's first free backup refuses the longest Reels.** Safeguard on Groq allows 2,000 tokens a minute. The server then tries the next one (D113).
+- **The claim check's first free backup refuses the longest Reels.** Safeguard on Groq allows 2,000 tokens a minute. The server then tries the next one (D113). Gemini 3.5 Flash-Lite stops at 500 free requests a day.
 - **Findings can come too late.** One claim was found 11 seconds in. A typical end-to-end lookup took 8.5 seconds with DeepSeek in every role (D104).
 - **The emulator's floating accessibility button turns Reframe off** if tapped.
 - **Nothing has been tried on a real phone.**
