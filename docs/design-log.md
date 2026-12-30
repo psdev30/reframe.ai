@@ -1693,3 +1693,22 @@ If all three fail, the app says that the claim check failed. It never treats a f
 **Cost:** 9.8 cents on OpenRouter, more than half of it lost to that mistake, and about 6 cents of the free Exa credit.
 
 **Look again if** the free Exa credit starts running out.
+
+### D120. A broad company search did not help the tie lookup (PRA-116, follows D119)
+
+**The idea.** D119 suggested that ties are missed because searches are worded too narrowly. So we tried giving the researcher the results of "[name] companies founded or owned" before it starts.
+
+**How.** Ten creators with known companies: seven development clips and three made-up claims for people outside our datasets. The app's own instructions, on Groq `gpt-oss-120b`, one run each. The free daily limit ran out before the broad search was tried on four of them.
+
+| | As now | With the broad search |
+|---|---|---|
+| Search results contained the known company | in 7 of 10 runs | 10 of 10 creators |
+| A tie was named, on the six creators run both ways | 4 of 6 | 4 of 6, the same four |
+
+**What we learned.** Finding the company was not the problem. For Vani Hari and Grant Cardone, the model had Truvani and Cardone Capital in front of it and still answered "no tie". For Mark Hyman the broad search made the answer worse: "Advisor to SuppCo" instead of his own supplement store. **Decision:** do not add the broad search.
+
+**The likely cause, not tested.** The owner's rule is that a tie counts when the speaker gains from the viewer agreeing (D95). Only the later rating step in `combined.py` was given that rule. The researcher is still told to answer "no tie" when a connection is "unrelated to the specific claim". So it can drop a tie before the step that knows the rule sees it. In all three silent runs it only looked for ties to the people, brands or trades named in the video.
+
+**Next test:** give the researcher the rule from D95, on the same clips, several runs each.
+
+**Limits.** One run each, on the backup model rather than Gemini. The labels saying these three clips deserve a tie were not checked by the owner. **Cost:** nothing billed. It used about 50 of Groq's 100 free requests for the day and about 50 Exa searches from the free credit.
