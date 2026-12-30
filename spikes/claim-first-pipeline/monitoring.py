@@ -30,6 +30,7 @@ _FACTS: dict[str, frozenset[str]] = {
         "yes", "no",  # The claim check: is it worth looking up?
         "found",  # Creator ties: `tie` on the lookup says whether the viewer saw it.
         "direct", "background",  # The tie rating: a strong or a loose tie.
+        "repeats", "opposes", "other",  # The badge check: does it back the claim it should correct?
     }),
     "tie": frozenset({"badge", "in_note", "held_back"}),  # Where the viewer saw a tie that was found.
     "hit_deadline": frozenset({"yes", "no"}),

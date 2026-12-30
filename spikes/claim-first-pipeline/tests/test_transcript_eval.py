@@ -40,7 +40,8 @@ class TranscriptEvalTest(unittest.TestCase):
                         badge="No proof yet", takeaway="A study found no effect.", receipts=[{"url": PAGE["url"]}])
 
         self.searched = []
-        with patch.object(llm, "chat_with_tools", chat), patch.object(llm, "has_key", lambda _: True), patch.object(
+        with patch.object(te.claim_context, "badge_repeats_claim", return_value=False), \
+                patch.object(llm, "chat_with_tools", chat), patch.object(llm, "has_key", lambda _: True), patch.object(
                 te.verifier, "fetch_url", lambda *a, **k: {"ok": True, "url": PAGE["url"], "text": PAGE["text"], "source": "live_fetch"}):
             return te.look_up(self.record, answer, search=lambda q: self.searched.append(q) or [PAGE])
 
