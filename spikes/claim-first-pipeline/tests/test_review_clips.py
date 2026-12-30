@@ -56,6 +56,11 @@ class ReviewTests(unittest.TestCase):
         self.assertRegex(page, r'<div class="text"><h3>Caption</h3><p id="caption">')
         self.assertRegex(page, r'<div class="text"><div class="row"><h3>Transcript</h3><button id="copy">')
 
+    def test_yes_to_a_badge_waits_for_the_reason(self):
+        page = (Path(__file__).parents[1] / "stage1_review.html").read_text()
+        self.assertIn("if(k==='yes'){draw();$('badgeNote').focus()}else move(i+1)", page)
+        self.assertIn('<button id="badgeNext" hidden>', page)
+
     def test_hosted_stage1_page_loads_no_outside_player(self):
         local, hosted = review.render_stage1(self.records, {}), review.render_stage1(self.records, {}, hosted=True)
         self.assertIn("const HOSTED=false", local)

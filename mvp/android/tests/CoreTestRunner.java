@@ -239,9 +239,10 @@ public final class CoreTestRunner {
                         "in_post_brand",
                         "domain",
                         "claim_query",
+                        "claims",
                         "mentioned_entities",
                         "latency_ms"));
-                assertEquals(expectedKeys, map.keySet(), "exact 11 keys");
+                assertEquals(expectedKeys, map.keySet(), "exact 12 keys");
                 assertFalse(json.contains("cc_chunks"), "no cc_chunks key");
                 assertFalse(json.contains("caption_line_1"), "no caption_line_1 key");
                 assertFalse(json.contains(secretWord), "raw CC / caption secret leaked");
@@ -254,6 +255,10 @@ public final class CoreTestRunner {
                 assertEquals("a caption", shared.get("caption"), "caption shared on request");
                 assertEquals("some speech", shared.get("speech"), "speech shared on request");
                 assertEquals(triage.claimQuery, shared.get("claim_query"), "claim kept");
+                Stage1TriageOutput several = triage.withClaims(Arrays.asList(triage.claimQuery, "a second claim"));
+                assertEquals(several.claims, MiniJson.parseObject(ContractJson.serializeStage1(
+                        several.withWords("a caption", "some speech", "an-id", 16))).get("claims"), "a lookup carries every claim");
+                assertEquals(several.claims, ContractJson.parseStage1(ContractJson.serializeStage1(several)).claims, "claims");
 
                 Stage1TriageOutput reparsed = ContractJson.parseStage1(json);
                 assertEquals(Boolean.valueOf(triage.shouldInvestigate), Boolean.valueOf(reparsed.shouldInvestigate), "shouldInvestigate");
@@ -1214,6 +1219,17 @@ public final class CoreTestRunner {
             assertTrue(out.shouldInvestigate, "still a claim");
             assertFalse(out.claimQuery.contains("repairs your cells"), "query rebuilt: " + out.claimQuery);
             assertEquals(Collections.singletonList("Lumina"), out.mentionedEntities, "long phrase dropped");
+
+            // Every claim goes along, strongest first. One that copies the Reel is left out.
+            answer[0] = "{\"should_investigate\":true,\"domain\":\"health_pharma\",\"claim_query\":\"Light therapy heals\","
+                    + "\"claims\":[\"Light therapy heals\",\"This lamp repairs your cells in under ten minutes\",7,"
+                    + "\"Doctors hide it\"],\"mentioned_entities\":[]}";
+            assertEquals(Arrays.asList("Light therapy heals", "Doctors hide it"),
+                    c.classify(reel, cc, false, 5.0).claims, "all claims");
+            // An older server sends one.
+            answer[0] = "{\"should_investigate\":true,\"claim_query\":\"Light therapy heals\"}";
+            assertEquals(Collections.singletonList("Light therapy heals"),
+                    c.classify(reel, cc, false, 5.0).claims, "one claim");
 
             // "No" and unreadable answers are silent, unless the user tapped.
             for (String quiet : new String[]{"{\"should_investigate\":false}", "not json", ""}) {

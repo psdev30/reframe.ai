@@ -9,8 +9,8 @@ Privacy boundary:
   models and forget them. They are never logged, stored, sent to monitoring or searched for.
 - Performs zero watch-history persistence and logs only method, path, status,
   and latency (never handles, display names, or queries).
-- With Langfuse keys set, sends Langfuse step timings, outcomes and token counts, but
-  nothing about what was looked up (see `monitoring.py`).
+- With Langfuse keys set, sends Langfuse every step of a lookup: the creator, claims, searches,
+  pages, drafts and reasons, but never the caption or speech (see `monitoring.py`, D127).
 """
 
 from __future__ import annotations
@@ -155,8 +155,12 @@ def _investigate(
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         lookup = run_stage2_verdict
         if config.claim_context:
-            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there)
-        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.step("chain", "lookup") as step:
+            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there,
+                             paid_rater=True)
+        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.reel(triage.caption, triage.speech), \
+                monitoring.step("chain", "lookup") as step:
+            step.show(input={"handle": triage.handle, "name": triage.display_name, "topic": triage.domain,
+                             "claims": list(triage.numbered_claims.values()), "names": triage.mentioned_entities})
             verdict = lookup(
                 triage,
                 llm_provider=config.llm_provider,
@@ -168,6 +172,7 @@ def _investigate(
                 verifier_model=config.verifier_model,
                 allow_backup=config.allow_backup,
             )
+            step.show(output=verdict.model_dump(mode="json"))
             step.note(
                 outcome=_lookup_outcome(verdict) if viewer_is_there() else "left",
                 hit_deadline="yes" if any(e.endswith("_error:TimeoutError") for e in verdict.validation_errors) else "no",
@@ -189,7 +194,7 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
     if config.mode == "offline":
         return 503, {"error": "offline"}
     try:
-        with monitoring.visit(reel.visit, reel.seconds_in):
+        with monitoring.visit(reel.visit, reel.seconds_in), monitoring.reel(reel.caption, reel.speech):
             return 200, stage1.judge(
                 **reel.model_dump(exclude={"visit", "seconds_in"}), allow_backup=config.allow_backup)
     except Exception as exc:

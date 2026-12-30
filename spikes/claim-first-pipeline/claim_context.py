@@ -508,12 +508,13 @@ def verify_claim(
 
 def small_answer(
     provider: llm.LLMProvider, model: str, messages: list[dict[str, Any]], *, wait_for_quota: bool = False,
+    **settings: Any,
 ) -> dict[str, Any]:
     """A short JSON answer, also from models that wrap it in other text. Raises ValueError if it holds no JSON."""
     waits = [20, 40] if wait_for_quota else []  # A benchmark can wait. A viewer cannot.
     while True:
         try:
-            text = llm.chat_json(provider, model, messages)
+            text = llm.chat_json(provider, model, messages, **settings)
             break
         except llm.QuotaError:
             if not waits:
@@ -539,6 +540,7 @@ def badge_repeats_claim(
         {"role": "user", "content": json.dumps({"claim": claim, "label": badge}, ensure_ascii=False)},
     ]
     with monitoring.step("chain", "badge check") as step:
+        step.show(input={"claim": claim, "badge": badge})
         for current in llm.provider_order(provider, allow_backup):
             if not llm.has_key(current):
                 continue
@@ -558,7 +560,10 @@ class ViewerLeft(Exception):
     """They swiped away, so nobody will see the answer. It is not cached either, so there is no point going on."""
 
 
-@monitoring.traced("chain", "claim context", outcome=lambda result: result["outcome"])
+@monitoring.traced("chain", "claim context", outcome=lambda result: result["outcome"],
+                   gives=lambda result: {
+                       "note": result["claim_context"] and result["claim_context"].model_dump(),
+                       **{key: result.get(key) for key in ("draft", "verification_status", "verification_reason")}})
 def run_claim_context(
     triage: Stage1TriageOutput,
     *,

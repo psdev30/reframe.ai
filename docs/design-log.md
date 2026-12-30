@@ -56,6 +56,7 @@ The hard parts are deciding when to stay silent, finding ties using only free so
 - **Why:** people watch Reels on phones, and iOS does not allow drawing over another app.
 - **Cost:** it depends on Instagram's screen structure, which can change without notice. Instagram could also block it with one setting (`accessibilityDataSensitive`), and Google Play review is stricter for accessibility apps.
 - **Fallbacks if blocked:** opt-in screen capture with text recognition, a summary after watching, or sharing a screenshot of a creator.
+- **Partly reopened (2026-12-30):** a Chrome extension is on the roadmap for later, next to the phone app and not instead of it. It would be easier for people to try than the Mac app. It waits because it would miss the same badges until the research step improves. The likely cost is a new way to turn speech into text, and moving or rewriting the shared Java engine. Source: the owner's request, [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136).
 
 ### D3. Read Instagram's closed captions instead of recording audio
 - **Tried first:** capturing audio and transcribing it on the device (Vosk). It worked against a stand-in app on an emulator, with first words about 2 seconds after speech began ([PR 2](https://github.com/psdev30/reframe.ai/pull/2)).
@@ -1678,3 +1679,241 @@ If all three fail, the app says that the claim check failed. It never treats a f
 **Why the Mac app is tested on a Mac.** Its first run on the owner's Mac found three bugs that Linux had hidden. **Cost:** Mac machines are slower to start. They are free only because this repository is public. If it becomes private, they use up the free minutes much faster than Linux ones, so look at this again then.
 
 **Not covered:** building the Android app itself, real Instagram, and live lookups. A red X does not block a merge yet, because no branch rule requires the tests. There is no automatic release (CD), because the server has nowhere to run except a laptop (PRA-40).
+
+### D119. Keep Exa for web search, after a small test against Parallel and Perplexity (PRA-132, confirms D16)
+
+**Why we looked (owner, Dec 30).** OpenRouter sells web search too, including Parallel at a quarter of Exa's price.
+
+**How.** Eight searches with answers we already knew: four about a creator's company, four about a factual claim. We used five results each and our blocked sites. Exa ran in its "lite" mode, as in the app, and Parallel in "turbo". Both rivals ran through OpenRouter, which has no search without a model, so DeepSeek passed each search on word for word. One person's reading of the passages, one run each.
+
+| | Exa | Parallel | Perplexity |
+|---|---|---|---|
+| Searches where the passages held the answer | 8 of 8 | 8 of 8 | 5 of 5 |
+| Price per 1,000 searches | $4, after $10 free a month | $1, plus about $0.70 for the model | $5, plus about $0.30 for the model |
+| Typical time | 0.4s | 1.7s, model included | 1.4s, model included |
+| Typical text returned | 5,900 characters | 13,100 | 5,300 |
+
+**Decision (recommended, not yet confirmed by the owner).** Stay with Exa. All three found the answers, so price and fit decide, and Exa is free up to about 2,500 searches a month.
+
+**What we would give up by switching to Parallel:** it went over our limit of 1,200 characters a page far more than Exa did (Exa's longest page was 3,200, Parallel's 7,000), so each lookup would send the model about twice the text. In the creatine search, two of its five pages were repeats. For Dave Ramsey it returned an unrelated app called Dave. Its best result was a second company of Paul Saladino's, Lineage Provisions, that neither of the others showed for that search.
+
+**The search wording mattered more than the service (follow-up on Exa, for PRA-116).** The search was "Paul Saladino organ meat supplements company", and Exa answered it narrowly with five Heart & Soil pages. Raising the limit to 5,000 characters did not help. Asking for ten results did, and so did all four broader searches we tried, such as "Paul Saladino companies founded", still with five results. Two of those also found his own disclosure page, which says he has a financial interest in Lineage. One creator, one run each, so this is a lead and not proof.
+
+**Limits.** Eight easy searches cannot show which one is better, only that none is bad. Perplexity ran only five, because a mistake in our script threw away the first 16 paid results and we stopped at the limit we had set. Times are not a fair race. Obscure creators, where search is hardest, were not tested.
+
+**Cost:** 9.8 cents on OpenRouter, more than half of it lost to that mistake, and about 6 cents of the free Exa credit.
+
+**Look again if** the free Exa credit starts running out.
+
+### D120. A broad company search did not help the tie lookup (PRA-116, follows D119)
+
+**The idea.** D119 suggested that ties are missed because searches are worded too narrowly. So we tried giving the researcher the results of "[name] companies founded or owned" before it starts.
+
+**How.** Ten creators with known companies: seven development clips and three made-up claims for people outside our datasets. The app's own instructions, on Groq `gpt-oss-120b`, one run each. The free daily limit ran out before the broad search was tried on four of them.
+
+| | As now | With the broad search |
+|---|---|---|
+| Search results contained the known company | in 7 of 10 runs | 10 of 10 creators |
+| A tie was named, on the six creators run both ways | 4 of 6 | 4 of 6, the same four |
+
+**What we learned.** Finding the company was not the problem. For Vani Hari and Grant Cardone, the model had Truvani and Cardone Capital in front of it and still answered "no tie". For Mark Hyman the broad search made the answer worse: "Advisor to SuppCo" instead of his own supplement store. **Decision:** do not add the broad search.
+
+**The likely cause, not tested.** The owner's rule is that a tie counts when the speaker gains from the viewer agreeing (D95). Only the later rating step in `combined.py` was given that rule. The researcher is still told to answer "no tie" when a connection is "unrelated to the specific claim". So it can drop a tie before the step that knows the rule sees it. In all three silent runs it only looked for ties to the people, brands or trades named in the video.
+
+**Next test:** give the researcher the rule from D95, on the same clips, several runs each.
+
+**Limits.** One run each, on the backup model rather than Gemini. The labels saying these three clips deserve a tie were not checked by the owner. **Cost:** nothing billed. It used about 50 of Groq's 100 free requests for the day and about 50 Exa searches from the free credit.
+
+### D121. Giving the researcher the D95 rule finds more ties, and a decision model rates them better (PRA-116, follows D120)
+
+**The problem.** The researcher finds a tie and also judges whether it matters, but it was never given the owner's rule (D95: a tie counts when the speaker gains from the viewer agreeing). A tie that it marks "not relevant" is dropped before the rating step, which does have the rule.
+
+**How.** Fourteen development clips, three runs each, on Gemini 3.5 Flash-Lite, the app's first model. One version used the instructions as they are, the other had the rule from D95 added. Then every tie that was found went to the app's rating step, and also to models on OpenRouter's Decisions API. Those write no text. They return a choice with a probability.
+
+| Researcher | Rating step | Expected ties that pass (24 runs) | Ties that should stay silent but pass (18 runs) |
+|---|---|---|---|
+| As now | As now | 17 | 6 |
+| With the rule | As now | **22** | 5 |
+| With the rule | Jev 1.16 | 20 | 3 |
+| With the rule | Liquid D1.3 | 21 | 1 |
+| With the rule | Gemini Decision 2 | **21** | **0** |
+
+- **The rule fixed the misses.** Grant Cardone went from 0 of 3 runs to 3 of 3. Mark Hyman's thyroid clip, Vani Hari and Gary Brecka went from 1 or 2 of 3 to 3 of 3.
+- **The current rating step lets loose ties through.** With the rule, it passed Mark Hyman's lab company for "strength training is good for older people" in all three runs.
+- **Gemini Decision 2 missed one clip,** Alex Hormozi advising a firefighter with a building company. That label may be wrong, since all five decision models disagreed with it.
+- **On 24 clear-cut cases** that Claude wrote from the owner's rulings, four of the five decision models got all 24. The current step got 20 of the 21 it finished.
+
+**Tradeoffs of a decision model.** It answers in about a quarter of a second for about $0.03 per 1,000 ratings, and we can move the cutoff instead of rewording a prompt. But it is paid, it gives no reason, and it is one more part that can fail.
+
+**Recommended, not decided and not built:** add the rule to the researcher, and let Gemini Decision 2 rate the ties.
+
+**Limits.** The clip labels were not checked by the owner. The same clips were used to compare the models, so the winner is partly luck. The step that checks sources was not run, so fewer ties would reach the viewer. Ties that pass are not always the best one: Cardone's was Cardone Ventures in two runs and Grant Cardone Enterprises in the third.
+
+**Cost:** 0.6 cents on OpenRouter, against a limit of 2. The rest used free allowances.
+
+### D122. Asking what the business sells makes tie notes clearer and steadier, but not yet for Grant Cardone (PRA-116, follows D121)
+
+**The problem.** With the rule from D95, the same clip got a tie every time, but not the same tie. The owner liked the Cardone note that said he sells mentoring, and it came up in one run of three. The others gave a company name, which means little to a viewer.
+
+**What we tried.** Two more instructions for the researcher: with several businesses, use the one that gains most from this claim, and always say what it sells. Five clips, five runs each, on Gemini 3.5 Flash-Lite, researcher only.
+
+| Clip | Same business | Which |
+|---|---|---|
+| Mark Hyman, thyroid | 5 of 5 | Function Health |
+| Paul Saladino, organ meat | 5 of 5 | Heart & Soil |
+| Gary Brecka, omega-3 and lab tests | 4 of 5 | 10X Health System, once The Ultimate Human |
+| Grant Cardone, pick one mentor | 3 of 5 | Cardone Training Technologies, once Cardone University, once Cardone Capital |
+
+- **Better:** all 25 descriptions say what the business sells or does.
+- **Badges did not change much:** 3 of the 20 on these clips say what is sold, such as "Co-founder Function Health lab tests". The rest are a role and a company name.
+- **Cardone Capital was the wrong pick.** It sells real estate funds, which has little to do with choosing a mentor.
+- **The researcher still offers ties that do not matter.** For Hyman's strength training clip it offered Function Health in 5 of 5 runs. So a strict judge after it is needed (D121). The judge was not run on these.
+
+**Limits.** Few clips, all well-known people, labels not checked by the owner, and no source check. The wording was tried once, on clips we had already looked at. **Cost:** nothing billed.
+
+### D123. Simpler wording makes the current judge worse (PRA-116, corrects a doubt about D121)
+
+**The question.** In D121 the decision models got a shorter question than the app's rating step, so the wording could have been the reason they did better. We gave the app's judge, Gemini 3.5 Flash-Lite, the same short wording and the same ties.
+
+**Nine ties that should not show** (D121, found with the D95 rule):
+
+| Judge | Let through |
+|---|---|
+| Gemini 3.5 Flash-Lite, current wording | 5 of 9 |
+| Gemini 3.5 Flash-Lite, simpler wording | **8 of 9** |
+| Gemini Decision 2, simpler wording | 0 of 9 |
+
+So the wording was not the reason. The current prompt, which makes the model work out what a viewer would do next, does help, and the model is the weak part. **Decision:** keep the current wording.
+
+**Not finished.** The free daily allowance ran out after 13 of 107 answers. All nine ties above were judged, but only 4 of the ties that should show (all 4 passed). The nine come from three clips and two people, with labels the owner has not checked. **Cost:** nothing billed.
+
+**Next idea, not tested:** DeepSeek V4.1 Flash as the judge. The app already calls it for Stage 1, so it would need no new kind of API.
+
+### D124. DeepSeek is a better tie judge than Gemini Flash-Lite, and needs no new API (PRA-116, follows D121 and D123)
+
+**The question.** The step that decides whether a tie matters says yes too often. Would DeepSeek V4.1 Flash, which the app already uses for Stage 1, do better with the same prompt?
+
+**How.** The same ties as in D121 and D122, plus the 24 clear-cut cases. DeepSeek at Together, without thinking, as in Stage 1. Unwanted ties were judged three times each, and the count was the same every time.
+
+| Judge, current wording | Ties labelled "should not show", let through (D121) | Same, on D122's strength training ties |
+|---|---|---|
+| Gemini 3.5 Flash-Lite | 5 of 9 | not run |
+| DeepSeek V4.1 Flash | 3 of 9 | 0 of 5 |
+
+- **It stopped every clear mistake.** Mark Hyman's strength training and loneliness clips passed 4 of 5 times with Gemini and never with DeepSeek. It also got all 24 clear-cut cases.
+- **The three it let through may be right.** All are Dr. Muneeb Shah, who tells viewers to use an over-the-counter retinoid and salicylic acid, and founded a skincare brand. Under D95 that looks like a real tie, so the label may be wrong.
+- **It held back 7 of 24 ties labelled "should show":** all three for Alex Hormozi and the firefighter, all three for Eric Berg on eating fewer meals, and one of three for Vani Hari. The first two are judgment calls for the owner. On D122's four tie clips it passed 20 of 20.
+- **The simpler wording** passed more of both: 21 of 24, and 4 of 9. With it, DeepSeek let some of the Hyman ties back in. Keep the current wording.
+
+**Tradeoffs.** 0.4 seconds in the middle, and about $0.02 per 1,000 ratings. It is paid where Gemini was free. It uses the same API and key as Stage 1, unlike the decision models in D121.
+
+**Recommended, not decided and not built:** DeepSeek as the judge with the current wording, and no decisions API.
+
+**Limits.** Few clips, labels not checked by the owner, no source check. **Cost:** 0.4 cents, against a limit of 2.
+
+### D125. Built: the researcher knows the D95 rule, and DeepSeek decides whether a tie matters (PRA-116)
+
+**Decision (the owner, Dec 30):** use DeepSeek for this step. No decisions API, because it would add a second kind of API for little gain (D121, D124).
+
+**What changed**
+
+1. **The researcher's instructions.** They now say when a tie matters, to pick the business that gains most from this claim, and to always say what it sells (D121, D122).
+2. **The rating step.** The live server asks DeepSeek V4.1 Flash first, with the same prompt as before. If it fails, or takes over 2.5 seconds, Gemini or Groq decides, as they did until now.
+
+**Why a free backup here, when Stage 1 has none (D117)?** If this step fails, the tie is hidden. The free models let too many ties through, but they were good enough to run on until today.
+
+**Kept safe:** only the live server turns the paid model on. The test and comparison scripts do not, so they cannot spend money by accident.
+
+**Tradeoff:** a found tie now costs about $0.02 per 1,000. DeepSeek also held back some ties whose draft labels say show. The owner is deciding those (PRA-134).
+
+**Not tested:** the finished code against the real services, with the source check on. The prompts and the model were tested separately (D121 to D124).
+
+### D126. The tie side uses every claim in the Reel, not only the strongest (PRA-135)
+
+**Decision (the owner, Dec 30):** claims are plural everywhere. We are moving away from picking one.
+
+**Before.** Stage 1 listed up to 8 claims, and the claim check looked into several (D100). But the apps kept only the first claim, so the tie researcher was told about one, and the tie rating judged only that one. A tie to the second claim could be held back as unrelated.
+
+**Now**
+
+- Both apps send every claim, strongest first. One that copies five or more words in a row from the Reel is left out, as before, because it could end up in a web search.
+- The tie researcher gets the whole list. A tie to any one claim counts.
+- The rating picks the claim that the speaker gains most from, then judges that one, in a single call.
+- An older app that sends one claim still works.
+
+**Other option:** one rating call per claim, which would have kept the tested prompt. It could mean up to 8 calls, which would eat the free allowance whenever the paid model fails.
+
+**For tracing.** Monitoring now says if a tie fits the first claim or a later one. A tie that the researcher itself calls irrelevant ends as `not_relevant`. Before, it was mixed in with unfinished drafts.
+
+**Risk:** more claims give a loose tie more chances to pass. **Not tested on a live model:** the researcher and rating prompts both changed, so the numbers in D121 to D124 are for the older wording.
+
+### D127. Langfuse records what each step found, so a bad badge can be traced (PRA-137, changes D67 and D87)
+
+**Decision (the owner, Dec 30):** Langfuse should be "as granular as possible so we can always look back and trace". That goes for benchmark clips and real viewing.
+
+**Before.** It held outcomes from a fixed list. It could say a tie was rejected, but not which tie or why.
+
+**Now** each step shows its input and output: the creator, claims, searches and results, pages read, the full draft, the tie decision with its reasoning, and the verifier's reason. Every trace has the code version. Every model call has a short code for its instructions, so runs with old and new wording can be told apart.
+
+**Still never sent:** the caption and speech, prompts (they hold both), Stage 1's summary of the speech, and error messages. A model can repeat the speaker's words in a claim or draft, so five or more in a row are replaced before sending. If the code does not know the Reel's words, it sends no text at all.
+
+**Costs**
+
+- The owner's Langfuse project now holds a record of the creators and claims they looked up. This must be settled before anyone else uses the app (PRA-128).
+- Shorter repeats and close rewordings of the speech still get through.
+- The free plan shows details for 30 days, so benchmark results also need a private copy.
+
+**Tested:** one made-up lookup was sent to the owner's Langfuse, marked `test`, and read back. All 17 steps arrived, with the copied words taken out. **Not tested:** a lookup from a real Reel.
+
+### D128. The Stage 2 benchmark picks a model for each step, and says which step failed (PRA-58)
+
+**Decision (the owner, Dec 30):** test the researcher with a verifier and alone, test models separately for ties, claims and the tie decision, and show at which step a badge went wrong. Stage 2 may end up with several models.
+
+**Before.** One model did both kinds of research and, with no verifier, the tie decision too. A bad badge did not say which part was to blame.
+
+**How it runs, one step at a time**
+
+1. **Research.** Each model runs once. Its ties and claim notes are judged apart.
+2. **Tie decision.** Each model judges the same saved ties.
+3. **Verifier.** Each one checks the same saved drafts, and is compared with none.
+4. **The winners together,** on clips not used before.
+
+Only steps 1 and 4 search the web, which is most of the cost. Testing every combination would cost far more for little extra.
+
+**The failure report** names the first step that lost a badge or let a wrong one through, for ties and claims apart, with the draft and the Langfuse trace.
+
+**Limits.** It cannot tell a search that found nothing from a model that missed the fact, so someone checks the saved pages for those. A badge that shows but says something wrong still needs a person to grade it. Clips labelled only "badge" or "no badge" give a rougher answer than clips with a label for the tie and the claim.
+
+**Tested** offline only. The benchmark has not been run this way.
+
+### D129. First run of the finished Stage 2: good ties were thrown out over extra details (PRA-58, PRA-120)
+
+**What ran (Dec 30).** `e2e_compare.py` with DeepSeek V4.1 Flash in every role and the verifier on. The plan was 10 development clips on free Gemini, but its daily allowance was used up. The owner did not want to wait, so DeepSeek ran on as many clips as 1 cent allowed: two complete lookups (28 and 83). Clip 105 was skipped by Stage 1 as openly an ad. Clip 10 hit the spending limit halfway and says nothing.
+
+**What works:** the benchmark script, all claims going into the tie search, and Langfuse, which showed every step. No run of eight or more words from the caption or speech was found in either trace.
+
+**What does not.** The right tie was found both times and rejected both times, over a detail that was not part of the tie:
+
+| Clip | Tie | Proven | What sank it |
+|---|---|---|---|
+| 28, Mark Hyman | Co-founder of Function Health | Yes | A thyroid kit in his other store. The verifier had no page loads left to check it |
+| 83, Vani Hari | Co-founder of Truvani | Yes | A 2025 investment, cited to a page that does not exist |
+
+**Cause.** The instructions asked for "documented facts, dates, and amounts", and D122 added what the business sells.
+
+**Decision:** the description now holds the tie and what the business sells, with no prices, funding, dates or second business unless a date is needed to be accurate. **Not chosen:** a more lenient verifier, or letting it cut out the unproven part. Both would let the checker rewrite what it judges.
+
+**Tested after the change (Dec 30, 1.4 cents).** The wording first read "the tie and nothing else", which clashed with asking what the business sells, so it was rewritten to ask for role, business and what it sells, with an example. DeepSeek in every role, one run each:
+
+| Clip | Tie shown? | Detail |
+|---|---|---|
+| 28, thyroid | Yes | Function Health, which sells thyroid tests |
+| 83, natural flavors | Yes | Truvani, which sells products without them |
+| 14, migraines | Yes | Function Health. It still added his clinic, against the new instruction. The verifier could prove both. The owner's note wanted the clinic on the badge |
+| 21, vitamins | No | His multivitamin store. The cited pages did not show that he owns it or what it sells |
+
+So 3 of 4 ties survived, against 0 of 2 before. That is four clips from two creators, one run each, so the rate is not known. On clip 83 the claim badge that led was "Not on most labels", a side point, because the main note was rejected. The verifier could not load one of its sources from the cloud.
+
+**Labels.** The owner had already labelled the benchmark clips, with notes on what each badge should say. That includes clip 47, which should show no badge, so DeepSeek was wrong to let that tie through in D124.
+
+**Cost:** 1.04 cents on OpenRouter against a limit of 1, because calls that had started were allowed to finish. A full lookup cost about 0.4 cents and 11 searches. Round 1 cost 0.2 cents for DeepSeek, without a verifier and on the older instructions.

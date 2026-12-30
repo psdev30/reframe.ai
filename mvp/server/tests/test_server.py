@@ -108,6 +108,7 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
             self.assertEqual(status, 200)
             triage = lookup.call_args.args[0]
             self.assertEqual((triage.caption, triage.speech), ("secret caption", "secret speech"))
+            self.assertTrue(lookup.call_args.kwargs["paid_rater"])
             self.assertNotIn("secret", str(printed.call_args_list) + json.dumps(body))
 
 

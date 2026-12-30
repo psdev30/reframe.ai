@@ -26,10 +26,12 @@ function finder(home) {
 }
 function choose(javaHome, tool) {
   // An old Java comes first on the path, so the machine's own Java can't decide the result.
-  const env = { PATH: `${join(jdk(11), "bin")}:/usr/bin:/bin`, JAVA_HOME_TOOL: tool };
+  // Nor can a .bashrc that sets JAVA_HOME, as GitHub's Macs have. Bash may read it when Node starts it.
+  writeFileSync(join(folder, ".bashrc"), "export JAVA_HOME=/set/by/bashrc\n");
+  const env = { HOME: folder, PATH: `${join(jdk(11), "bin")}:/usr/bin:/bin`, JAVA_HOME_TOOL: tool };
   if (javaHome) env.JAVA_HOME = javaHome;
   const command = `set -euo pipefail; source "${join(__dirname, "..", "java.sh")}"; echo "$JAVA_HOME"`;
-  const { status, stdout, stderr } = spawnSync("/bin/bash", ["-c", command], { env, encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync("/bin/bash", ["--norc", "-c", command], { env, encoding: "utf8" });
   return { status, home: stdout.trim(), stderr };
 }
 

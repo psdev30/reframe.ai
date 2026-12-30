@@ -18,7 +18,7 @@ from typing import Any, get_args
 import llm
 import monitoring
 # Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
-from schemas import MAX_CAPTION_CHARS, MAX_SPEECH_CHARS, DomainType
+from schemas import MAX_CAPTION_CHARS, MAX_CLAIMS, MAX_SPEECH_CHARS, DomainType
 
 # Without thinking first, and always at the same hosting company, as they were compared.
 def _at(host: str) -> dict[str, Any]:
@@ -54,7 +54,6 @@ Rules:
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
 Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
-MAX_CLAIMS = 8
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
 
@@ -104,7 +103,10 @@ def _read(text: str) -> dict[str, Any]:
 
 
 @monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no",
-                   reason=lambda result: result["why"])
+                   reason=lambda result: result["why"],
+                   takes=lambda given: {"handle": given["handle"], "name": given["name"]},
+                   # Not the summary, which retells the speech.
+                   gives=lambda result: {key: result.get(key) for key in ("claims", "domain", "mentioned_entities")})
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
     messages = [

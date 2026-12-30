@@ -44,7 +44,7 @@ def is_banned_domain(url: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS)
 
 
-@monitoring.traced("tool", "web search")
+@monitoring.traced("tool", "web search", takes=lambda given: given["query"], gives=lambda results: results)
 def search(query: str) -> list[dict[str, str]]:
     """Return `{title, url, text}` for the best pages, leaving out gossip and social sites."""
     api_key = os.environ.get("EXA_API_KEY", "").strip()
