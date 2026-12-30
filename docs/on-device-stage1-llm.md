@@ -1,5 +1,7 @@
 # Subthread #8 — On-Device Stage 1 Small LLM Design
 
+> **No longer used (Dec 30, D106).** The claim check runs on the server for both apps, and the phone model is gone. Kept for the reasoning. Some files it links to are only in git history.
+
 **Status:** Design + `Stage1Classifier` interface ready (zero Gradle/APK bloat yet; `$0` cost)  
 **Goal:** Replace hardcoded topic/entity regexes in [`LocalStage1Triage.java`](../mvp/android/src/com/reframe/app/core/LocalStage1Triage.java) with real on-device language understanding so raw Instagram Closed Caption transcripts **never leave the phone**, API cost stays **$0**, and new topics require zero code patches.
 

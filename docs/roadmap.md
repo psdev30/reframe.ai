@@ -22,7 +22,7 @@ Background for work we have deliberately put off. The status of each item is in 
 
 **Pick this up when** more than one person uses Reframe, or a free allowance gets in the way of testing.
 
-**Problem:** Every claim starts a new web search, even for a creator we looked up a minute ago. One lookup uses about 4,500 tokens or more and at least one paid-for search, and the free allowances are limited.
+**Problem:** A new claim starts new web searches, even for a creator we looked up a minute ago. Today the server keeps tie answers for 7 days, or until it restarts, and shows the tie lookup what it already found for that creator. Claim notes are never kept, and the free allowances are limited.
 
 **Idea:** save what we find about a creator for a week or so, then only decide whether it matters to the new claim.
 
