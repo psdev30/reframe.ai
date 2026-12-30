@@ -1874,3 +1874,26 @@ Only steps 1 and 4 search the web, which is most of the cost. Testing every comb
 **Limits.** It cannot tell a search that found nothing from a model that missed the fact, so someone checks the saved pages for those. A badge that shows but says something wrong still needs a person to grade it. Clips labelled only "badge" or "no badge" give a rougher answer than clips with a label for the tie and the claim.
 
 **Tested** offline only. The benchmark has not been run this way.
+
+### D129. First run of the finished Stage 2: good ties were thrown out over extra details (PRA-58, PRA-120)
+
+**What ran (Dec 30).** `e2e_compare.py` with DeepSeek V4.1 Flash in every role and the verifier on. The plan was 10 development clips on free Gemini, but its daily allowance was used up. The owner did not want to wait, so DeepSeek ran on as many clips as 1 cent allowed: two complete lookups (28 and 83). Clip 105 was skipped by Stage 1 as openly an ad. Clip 10 hit the spending limit halfway and says nothing.
+
+**What works:** the benchmark script, all claims going into the tie search, and Langfuse, which showed every step. No run of eight or more words from the caption or speech was found in either trace.
+
+**What does not.** The right tie was found both times and rejected both times, over a detail that was not part of the tie:
+
+| Clip | Tie | Proven | What sank it |
+|---|---|---|---|
+| 28, Mark Hyman | Co-founder of Function Health | Yes | A thyroid kit in his other store. The verifier had no page loads left to check it |
+| 83, Vani Hari | Co-founder of Truvani | Yes | A 2025 investment, cited to a page that does not exist |
+
+**Cause.** The instructions asked for "documented facts, dates, and amounts", and D122 added what the business sells.
+
+**Decision:** the description now holds the tie and what the business sells, with no prices, funding, dates or second business unless a date is needed to be accurate. **Not chosen:** a more lenient verifier, or letting it cut out the unproven part. Both would let the checker rewrite what it judges.
+
+**Not tested:** the new wording on a real model. Two clips show the problem but not how common it is.
+
+**Labels.** The owner had already labelled the benchmark clips, with notes on what each badge should say. That includes clip 47, which should show no badge, so DeepSeek was wrong to let that tie through in D124.
+
+**Cost:** 1.04 cents on OpenRouter against a limit of 1, because calls that had started were allowed to finish. A full lookup cost about 0.4 cents and 11 searches. Round 1 cost 0.2 cents for DeepSeek, without a verifier and on the older instructions.

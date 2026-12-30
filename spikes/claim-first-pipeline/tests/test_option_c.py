@@ -51,6 +51,12 @@ class OptionCTests(unittest.TestCase):
                     verify_fn=lambda **_: self.fail("not checked"))
                 self.assertEqual(result["outcome"], outcome)
 
+    def test_the_takeaway_asks_for_the_tie_alone(self):
+        """One unproven extra, such as a price or a second business, loses the whole tie (D129)."""
+        prompt = option_c.OPTION_C_SYSTEM_PROMPT
+        self.assertNotIn("dates, and amounts", prompt)
+        self.assertIn("Leave out prices, funding, dates and any second business", prompt)
+
     def test_the_researcher_knows_when_a_tie_matters(self) -> None:
         prompt = option_c.OPTION_C_SYSTEM_PROMPT
         self.assertIn("A tie matters when they gain if viewers agree", prompt)
