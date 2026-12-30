@@ -4,8 +4,8 @@ No third model blends them: it would add delay and could invent a motive that li
 
 If a clear fact corrects the claim, such as an overstated cure, that is the badge and any tie goes in the
 description. A strong tie also turns one end of the badge blue. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
-the badge when the creator gains from viewers agreeing. That includes a defensible claim, which is only the badge
-when there is no strong tie. A tie only in the same field never shows on its own.
+the badge when the creator gains from viewers agreeing. A defensible claim keeps the badge, and even a strong tie
+then goes in the description. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def run_stage2_combined(
     values: dict[str, Any] = {}
     timing: dict[str, float] = {}
     errors: list[str] = []
-    any_found = background = False
+    any_found = background = split = False
     for name, future in tracks.items():
         # Look once: a track can still finish while this runs.
         if not future.done():
@@ -130,21 +130,25 @@ def run_stage2_combined(
             values[name], outcome, timing[f"{name}_ms"] = future.result()
             any_found = any_found or outcome == "shown"
             background = background or outcome == "background"
+            split = split or outcome == "evidence_split"
             if outcome == "verify_error":
                 errors.append(f"{name}_error:verify_error")
     note = values.get("claim_context")
     if note is not None and note.finding == "defensible":
-        # A strong tie would outrank it, so without an answer about ties it is not shown.
+        # It backs what they say, so it is not shown without knowing if they gain from it.
         if any(error.startswith("tie_error:") for error in errors):
             note = None
         else:
             any_found = True
+    tie = values.get("tie")
+    if split and (background or not tie or not tie.level):
+        note = None  # "Nobody knows" is not worth a badge. It only explains why the tie leads.
     if errors and not any_found:
         # Apps from before Claim Context only recognize this prefix as a failed lookup.
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
-    verdict: Stage2Verdict = values.get("tie") or Stage2Verdict(level=0)
-    claim_leads = note is not None and (background or note.finding == "corrected")
+    verdict: Stage2Verdict = tie or Stage2Verdict(level=0)
+    claim_leads = note is not None and (background or note.finding != "arguable")
     if verdict.level > 0:
         loose = "held_back" if note is None else "in_note"
         monitoring.note(tie=loose if background or claim_leads else "badge")

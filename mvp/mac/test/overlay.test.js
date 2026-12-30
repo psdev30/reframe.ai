@@ -83,7 +83,7 @@ test("loading pill transitions cleanly to mark on empty automatic verdict and to
 
 const CONTEXT = { badge: "No thyroid trials", takeaway: "No trials show it.", receipts: [{ title: "NIH", url: "https://nih.gov/a" }] };
 
-test("a strong tie is the badge, with the claim's sources underneath", () => {
+test("a strong tie is the badge, and the panel explains the claim first", () => {
   const { elements, show } = loadBadge();
   const report = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], tie_leads: true, severity: "medium", claim_context: CONTEXT };
 
@@ -94,7 +94,7 @@ test("a strong tie is the badge, with the claim's sources underneath", () => {
   assert.equal(elements.plus.textContent, "+Claim");
   assert.match(elements.pill.attrs["aria-label"], /Celery Co founder.*No thyroid trials/);
   elements.pill.listeners.click[0]();
-  assert.deepEqual(elements.body.children.map((e) => e.id), ["tie", "context"]);
+  assert.deepEqual(elements.body.children.map((e) => e.id), ["context", "tie"]);
   assert.equal(elements.context.hidden, false);
   assert.equal(elements["context-takeaway"].textContent, "No trials show it.");
   assert.equal(elements["context-receipts"].children.length, 1);

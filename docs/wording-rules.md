@@ -31,7 +31,10 @@
 
 6. **What goes on the badge.**
    - If a clear fact corrects the claim, such as an overstated cure, that is the badge. The panel gives the specifics and better sources first, then any tie.
-   - If the claim is strong language that no single fact settles, or nothing is wrong with it, a strong tie is the badge. Strong means they gain, in any way, when viewers agree with the claim.
+   - If several claims are seriously misleading, the badge is `Several claims need context`. The panel corrects each one on its own line. If only one is, name it.
+   - If nothing is misleading and there is real evidence for the claim, the evidence is the badge. Any tie, even a strong one, goes in the panel.
+   - If the evidence does not lean either way, or the claim is strong language that no single fact settles, a strong tie is the badge. The panel says so plainly, above the tie. Strong means they gain, in any way, when viewers agree with the claim.
+   - The panel always explains the claim first, then the tie.
    - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 
 7. **Badge color shows how serious the finding is.** Amber: a clear fact corrects the claim. Blue: a tie, or strong language that no single fact settles. Gray: very reasonably defensible. There is some real evidence, though not conclusive, and the broader idea is sound. A wrong claim with a strong tie is a two-color capsule: the claim on the amber left half, the tie on the blue right half. Never rely on color alone: the words must say it too.
@@ -40,7 +43,7 @@
 
 A note about the claim itself, whoever made it. The prompts are in `claim_context.py`.
 
-1. **Say what the evidence shows, not a verdict.** `No proof it cures`, never `False`, `Misinformation` or `Debunked`. No generic labels such as `Fact check`.
+1. **Say what the evidence shows, not a verdict.** `No proof it cures`, never `False`, `Misinformation` or `Debunked`. No generic labels such as `Fact check`, except `Several claims need context` when two or more are corrected.
 2. **Only when it corrects a wrong impression.** Say nothing about an opinion, a joke or a minor slip. The exception is a gray badge, which says what evidence there is (`Short walks help too`) and that it is not conclusive, never `True`, `Verified` or praise.
 3. **Never overstate.** "Not proven" is different from "disproven".
 4. **About the claim, never the person.** Do not guess whether they meant to mislead.
