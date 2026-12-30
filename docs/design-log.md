@@ -1759,3 +1759,21 @@ If all three fail, the app says that the claim check failed. It never treats a f
 - **The researcher still offers ties that do not matter.** For Hyman's strength training clip it offered Function Health in 5 of 5 runs. So a strict judge after it is needed (D121). The judge was not run on these.
 
 **Limits.** Few clips, all well-known people, labels not checked by the owner, and no source check. The wording was tried once, on clips we had already looked at. **Cost:** nothing billed.
+
+### D123. Simpler wording makes the current judge worse (PRA-116, corrects a doubt about D121)
+
+**The question.** In D121 the decision models got a shorter question than the app's rating step, so the wording could have been the reason they did better. We gave the app's judge, Gemini 3.5 Flash-Lite, the same short wording and the same ties.
+
+**Nine ties that should not show** (D121, found with the D95 rule):
+
+| Judge | Let through |
+|---|---|
+| Gemini 3.5 Flash-Lite, current wording | 5 of 9 |
+| Gemini 3.5 Flash-Lite, simpler wording | **8 of 9** |
+| Gemini Decision 2, simpler wording | 0 of 9 |
+
+So the wording was not the reason. The current prompt, which makes the model work out what a viewer would do next, does help, and the model is the weak part. **Decision:** keep the current wording.
+
+**Not finished.** The free daily allowance ran out after 13 of 107 answers. All nine ties above were judged, but only 4 of the ties that should show (all 4 passed). The nine come from three clips and two people, with labels the owner has not checked. **Cost:** nothing billed.
+
+**Next idea, not tested:** DeepSeek V4.1 Flash as the judge. The app already calls it for Stage 1, so it would need no new kind of API.
