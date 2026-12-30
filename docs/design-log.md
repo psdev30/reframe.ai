@@ -1635,3 +1635,13 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Why wide on verifiers and narrow on researchers.** In the D104 logs, checking used about a tenth of the tokens that research did, and research is what uses Exa searches.
 
 **Tested** only with made-up answers and no network. No model has been compared yet.
+
+### D117. GitHub runs the tests on every pull request (PRA-129)
+
+**Decision (owner, Dec 30).** Add CI with GitHub Actions. Until now the tests ran only when someone remembered to run them, and many separate threads merge into `main`. The setup is in [`.github/workflows/tests.yml`](../.github/workflows/tests.yml).
+
+**How.** Three jobs run at the same time: the server and pipeline, the Android engine, and the Mac app. They run the same commands as `AGENTS.md`, with no API keys, so they cannot call a paid model.
+
+**Why the Mac app is tested on a Mac.** Its first run on the owner's Mac found three bugs that Linux had hidden. **Cost:** Mac machines are slower to start. They are free only because this repository is public. If it becomes private, they use up the free minutes much faster than Linux ones, so look at this again then.
+
+**Not covered:** building the Android app itself, real Instagram, and live lookups. A red X does not block a merge yet, because no branch rule requires the tests. There is no automatic release (CD), because the server has nowhere to run except a laptop (PRA-40).
