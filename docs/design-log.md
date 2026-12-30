@@ -1658,4 +1658,13 @@ If all three fail, the app says that the claim check failed. It never treats a f
 - **Without an OpenRouter key or credit, there is no claim check at all.** Before, the free models covered that.
 - If OpenRouter is down, Reframe finds no claims until it is back. That is fine with one user. Look again before others use it.
 
-**Tested** only offline, with made-up answers and hosts that hang. Neither new company has answered a real clip through Reframe yet. Answers can change between companies (D86).
+**Tested on real clips (Dec 30, with the owner's yes).** The 50 labelled practice clips, three runs each, 150 answers per host. Every call got a usable answer.
+
+| | Matches the owner | Claims missed | False alarms | Typical / slow | Over 2.5s | Per 1,000 |
+|---|---|---|---|---|---|---|
+| DeepSeek at DeepInfra | 91% | 11% | 7% | 1.6s / 2.2s | 2 of 150 | $0.08 |
+| Qwen4 35B at PrimeIntellect | 89% | 13% | 10% | 0.7s / 1.1s | 1 of 150 | $0.11 |
+
+"Slow" means 1 call in 20 takes longer. DeepSeek at Together last scored 89% on these clips, so neither backup is clearly worse. Both always miss clip 7 (Dave Ramsey) and always flag clip 50. Cost: 2.9 cents, against an estimate of 4. Together was not run again next to them, and these are practice clips that the wording was shaped on. Time limits and hosts that hang were only tested offline, with made-up answers.
+
+**Watch:** DeepInfra is twice as slow as Together. If its answers often get cut off, change the host, not the limit.
