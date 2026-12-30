@@ -280,6 +280,8 @@ def _compact_registry_result(source: str, result: dict[str, Any]) -> dict[str, A
     "tool", "registry",
     registry=lambda result: result["source"],
     registry_status=lambda result: result["status"],
+    takes=lambda given: given["args"],
+    gives=lambda result: result,
 )
 def dispatch_registry_tool(
     triage: Stage1TriageOutput,
@@ -442,7 +444,11 @@ def _empty_result(
 
 # "found", not "shown": combined.py may still hold the tie back.
 @monitoring.traced("chain", "creator ties",
-                   outcome=lambda result: "found" if result["outcome"] == "shown" else result["outcome"])
+                   outcome=lambda result: "found" if result["outcome"] == "shown" else result["outcome"],
+                   gives=lambda result: {**{key: result.get(key) for key in (
+                       "badge", "takeaway", "draft", "verification_status", "verification_reason", "verified_urls",
+                       "registries_used", "model_provider", "verifier_provider")},
+                       "from_cache": "cache_hit" in result["timing_ms"]})
 def run_option_c(
     triage: Stage1TriageOutput,
     *,
@@ -608,6 +614,7 @@ def run_option_c(
             "level": max(1, min(3, level)),
             "badge": badge,
             "takeaway": takeaway,
+            "draft": draft,
             "tie_category": _normalize_tie_category(draft.get("tie_category")),
             "identity_resolved": identity_resolved,
             "verified_urls": verification.verified_urls,

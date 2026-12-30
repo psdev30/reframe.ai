@@ -23,7 +23,8 @@ the same drafts, so nothing else differs. Only step 2 uses searches.
 two small questions, how strong a tie is and if a badge repeats the claim. With "none", the researcher's model does.
 
 The --out file holds what would be shown and the drafts, so keep it in .cache and never commit it. Langfuse gets
-clip numbers, labels, fixed outcomes, timings, tokens and cost, never what was said, searched or written (D67, D87).
+clip numbers, labels, outcomes, timings, tokens and cost, and what each step searched, found and wrote, never the
+clip's caption or speech (D127).
 """
 
 from __future__ import annotations
@@ -199,7 +200,8 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
             caption=clip["caption"], speech=clip["speech"])
         options = {"research_provider": "openrouter", "research_model": model,
                    "verifier_provider": "openrouter", "verifier_model": small_model}
-        with mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
+        with monitoring.reel(clip["caption"], clip["speech"]), \
+                mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
                 mock.patch.object(option_c, "_research_with_backup", researched("tie")), \
                 mock.patch.object(claim_context, "_research", researched("claim")), \
                 mock.patch.object(verifier, "verify_finding", approve if checker == NO_VERIFIER else verifier.verify_finding), \

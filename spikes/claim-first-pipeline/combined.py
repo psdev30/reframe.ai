@@ -61,9 +61,11 @@ def is_direct_tie(
     # OpenRouter needs a model named by hand. Without one, this small question goes to the usual provider.
     first: llm.LLMProvider = "gemini" if provider == "openrouter" and not model else provider
     with monitoring.step("chain", "tie rating") as step:
+        step.show(input={"claims": triage.numbered_claims, "role": f"{badge}. {takeaway}"})
         if paid_rater:
             answer = _ask_rater(messages)
             if answer or not allow_backup:
+                step.show(output=answer)
                 step.note(**_rated(answer, triage) if answer else {"outcome": "failed"})
                 return answer is not None and answer["strength"] == "direct"
         for current in llm.provider_order(first, allow_backup):
@@ -74,6 +76,7 @@ def is_direct_tie(
                 answer = claim_context.small_answer(current, chosen, messages, wait_for_quota=wait_for_quota)
             except (RuntimeError, OSError, ValueError, KeyError):
                 continue
+            step.show(output=answer)
             step.note(**_rated(answer, triage))
             return answer.get("strength") == "direct"
         step.note(outcome="failed")

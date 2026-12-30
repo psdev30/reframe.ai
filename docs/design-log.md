@@ -1835,3 +1835,21 @@ So the wording was not the reason. The current prompt, which makes the model wor
 **For tracing.** Monitoring now says if a tie fits the first claim or a later one. A tie that the researcher itself calls irrelevant ends as `not_relevant`. Before, it was mixed in with unfinished drafts.
 
 **Risk:** more claims give a loose tie more chances to pass. **Not tested on a live model:** the researcher and rating prompts both changed, so the numbers in D121 to D124 are for the older wording.
+
+### D127. Langfuse records what each step found, so a bad badge can be traced (PRA-137, changes D67 and D87)
+
+**Decision (the owner, Dec 30):** Langfuse should be "as granular as possible so we can always look back and trace". That goes for benchmark clips and real viewing.
+
+**Before.** It held outcomes from a fixed list. It could say a tie was rejected, but not which tie or why.
+
+**Now** each step shows its input and output: the creator, claims, searches and results, pages read, the full draft, the tie decision with its reasoning, and the verifier's reason. Every trace has the code version. Every model call has a short code for its instructions, so runs with old and new wording can be told apart.
+
+**Still never sent:** the caption and speech, prompts (they hold both), Stage 1's summary of the speech, and error messages. A model can repeat the speaker's words in a claim or draft, so five or more in a row are replaced before sending. If the code does not know the Reel's words, it sends no text at all.
+
+**Costs**
+
+- The owner's Langfuse project now holds a record of the creators and claims they looked up. This must be settled before anyone else uses the app (PRA-128).
+- Shorter repeats and close rewordings of the speech still get through.
+- The free plan shows details for 30 days, so benchmark results also need a private copy.
+
+**Tested:** one made-up lookup was sent to the owner's Langfuse, marked `test`, and read back. All 17 steps arrived, with the copied words taken out. **Not tested:** a lookup from a real Reel.

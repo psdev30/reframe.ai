@@ -103,7 +103,10 @@ def _read(text: str) -> dict[str, Any]:
 
 
 @monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no",
-                   reason=lambda result: result["why"])
+                   reason=lambda result: result["why"],
+                   takes=lambda given: {"handle": given["handle"], "name": given["name"]},
+                   # Not the summary, which retells the speech.
+                   gives=lambda result: {key: result.get(key) for key in ("claims", "domain", "mentioned_entities")})
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
     messages = [
