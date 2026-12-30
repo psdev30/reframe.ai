@@ -61,7 +61,7 @@ class OptionCTests(unittest.TestCase):
         prompt = option_c.OPTION_C_SYSTEM_PROMPT
         self.assertIn("A tie matters when they gain if viewers agree", prompt)
         self.assertIn("gains most from viewers agreeing with these claims", prompt)
-        self.assertIn("Always say what that business sells or does", prompt)
+        self.assertIn("what it sells or does that relates to the claims", prompt)
 
     def test_stage1_silent_skips_everything(self) -> None:
         calls: list[str] = []
