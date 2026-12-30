@@ -153,6 +153,16 @@ class TestClaimCheckOverHttp(_LiveServerMixin, unittest.TestCase):
         self.assertNotIn("secret", str(printed.call_args_list))
         self.assertNotIn("maker", str(printed.call_args_list))
 
+    def test_the_viewing_id_goes_to_monitoring_and_not_to_the_model(self) -> None:
+        _, port = self.start_server(mode="live")
+        visit = "5f0c8a52-3f0e-4c0b-9b8e-0d5a4c1f7e21"
+        with patch.object(server_app.stage1, "judge", return_value={"should_investigate": False}) as judge, \
+                patch.object(server_app.monitoring, "visit") as grouped:
+            self.assertEqual(self.request_json(port, "POST", "/v1/claim", {**self.REEL, "visit": visit})[0], 200)
+            self.assertEqual(self.request_json(port, "POST", "/v1/claim", {**self.REEL, "visit": "@maker"})[0], 400)
+        judge.assert_called_once_with(**self.REEL, allow_backup=True)
+        self.assertEqual(str(grouped.call_args.args[0]), visit)
+
     def test_a_failure_names_only_its_kind(self) -> None:
         _, port = self.start_server(mode="live")
         with patch.object(server_app.stage1, "judge", side_effect=server_app.llm.QuotaError("secret speech")), \

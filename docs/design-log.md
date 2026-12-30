@@ -1566,3 +1566,19 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 **Not changed: how fast it spots the joke.** Replayed with the words heard so far, the model mostly said "no claim" for the first 45 seconds and always "not serious" from about a minute, because it reads the words and does not hear the tone. Either answer keeps the badge off. Rewording the prompt for one clip could break others, and the current wording was only just compared (D104). If the owner wants jokes spotted sooner, use this clip as one of several examples.
 
 **Source:** 27 calls to DeepSeek V4.1 Flash on that Reel, at nine points, three times each.
+
+### D112. Langfuse shows why each claim check ended as it did, and how that changed (PRA-122, follows D89)
+
+**What was wrong.** Langfuse got only `yes` or `no` from a claim check. The reason stayed on the Mac. A Reel is checked again every 6 seconds while new words are heard, but nothing linked those checks, so a change of mind could not be seen.
+
+**Decision (owner).** Record the whole evolution of each viewing, even when no badge shows. Each check now sends its reason and the model's answers to the four questions, all from fixed lists of words. The app makes a random ID for each viewing and sends it with every check and the lookup. The server uses it as the Langfuse session, which is Langfuse's own way to group entries.
+
+**Rejected:** an ID made from the handle or link, because it would say which Reel it was. Also our own timestamps, because Langfuse already times every entry.
+
+**What it costs.** Langfuse can now tell that several checks belong to one viewing, and so roughly how long it lasted. It still cannot tell which Reel or whose. That also means that finding the Reel behind an odd session is not possible from Langfuse alone.
+
+**Not covered.** Reels skipped on the device never reach the server. After a claim is found, or a swipe, there are no more checks.
+
+**Checked.** The real engine and server ran on the words of a real 16-second Reel telling people to change their passwords. Langfuse showed four checks in one session, all "common-sense advice". A changing reason has only been seen in tests. It has not run on the owner's Mac or on Android.
+
+**What that Reel shows.** The skip follows the owner's rule on common-sense advice (D71). But US and UK guidance now says not to force regular password changes, so advice can sound ordinary and be out of date. That risk was noted when the rule was made. One clip is not enough to change the prompt. In 17 calls to DeepSeek V4.1 Flash at five points, it said "makes a claim" once.

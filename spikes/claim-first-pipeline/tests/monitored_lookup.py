@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
+from uuid import UUID
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
 os.environ.update(LANGFUSE_PUBLIC_KEY="pk-lf-0", LANGFUSE_SECRET_KEY="sk-lf-0", LANGFUSE_BASE_URL="http://127.0.0.1:9",
@@ -33,6 +34,7 @@ import web_search  # noqa: E402
 from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 PAGE = "https://example.org/SECRET-page?q=SECRET"
+VISIT = UUID("5f0c8a52-3f0e-4c0b-9b8e-0d5a4c1f7e21")  # One viewing of a Reel, from the first check to the lookup.
 
 
 def model_turn(request: httpx2.Request) -> httpx2.Response:
@@ -43,7 +45,7 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
             answer = {"sold": "SECRET", "strength": "background" if "loose" in user else "direct"}
         else:
             answer = {"unserious": "SECRET" if "unusable" in user else "no", "only_an_ad": "no",
-                      "claim_query": "SECRET claim", "pushing": "neither" if "chat" in user else "claim",
+                      "claim_query": "SECRET claim", "pushing": "neither" if "chat" in user else "claim", "matters": "SECRET",
                       "transcript_summary": "SECRET summary", "mentioned_entities": ["SECRET entity"]}
         return httpx2.Response(200, json={
             "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
@@ -96,7 +98,7 @@ def main() -> None:
         return app._investigate(Stage1TriageOutput(
             should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
             display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
-            claim_query=claim, mentioned_entities=["SECRET entity"], latency_ms=1), config)
+            claim_query=claim, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None), config)
 
     config = app.ServerConfig(no_cache=True, log_requests=False)
     address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
@@ -109,7 +111,8 @@ def main() -> None:
             levels[name] = look_up(claim).level
             record(name)
         for name, speech in {"yes": "SECRET speech", "no": "SECRET chat", "failed": "SECRET unusable"}.items():
-            reel = app.Reel(handle="SECRET_handle", name="SECRET name", caption="SECRET caption", speech=speech)
+            reel = app.Reel(handle="SECRET_handle", name="SECRET name", caption="SECRET caption", speech=speech,
+                            visit=VISIT if name != "failed" else None)
             statuses[name] = app._check_claim(reel, config)[0]
             record(name)
     print(json.dumps({"levels": levels, "statuses": statuses, "sent": sent}), flush=True)

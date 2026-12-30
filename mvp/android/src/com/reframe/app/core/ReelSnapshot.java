@@ -3,12 +3,15 @@ package com.reframe.app.core;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Minimal Reel metadata extracted from the active Instagram Accessibility tree.
  */
 public final class ReelSnapshot {
     public final String reelKey;
+    /** A random ID for this viewing. It lets monitoring show the checks of one viewing together, and says nothing else. */
+    public final String visitId = UUID.randomUUID().toString();
     public final String handle;
     public final List<String> coHandles;
     public final String displayName;

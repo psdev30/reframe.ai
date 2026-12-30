@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_serializer
 
@@ -87,6 +88,7 @@ class Stage1TriageOutput(BaseModel):
     latency_ms: float = Field(default=0.0, ge=0.0)
     caption: str = Field(default="", repr=False)
     speech: str = Field(default="", repr=False)  # Everything heard by the time of the lookup.
+    visit: UUID | None = None  # A random ID for this viewing of the Reel. For monitoring only.
     transcript_summary: str | None = Field(default=None, max_length=600)  # From older Android apps. Ignored next to speech.
 
     @field_validator("caption", "speech")
@@ -111,7 +113,7 @@ class Stage1TriageOutput(BaseModel):
     def _omit_words_not_shared(self, handler):
         data = handler(self)
         if isinstance(data, dict):
-            for key in ("caption", "speech", "transcript_summary"):
+            for key in ("caption", "speech", "visit", "transcript_summary"):
                 if not data.get(key):
                     data.pop(key, None)
         return data

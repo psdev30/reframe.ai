@@ -110,13 +110,29 @@ test("sends what was said to the claim check, then to the lookup with the claim"
   await until("verdict");
   const { reason, why } = await until("checked");
   assert.deepEqual([reason, why], ["claim_detected", CLAIM.why]);
-  assert.deepEqual(checks[0], {
+  const { visit, ...said } = checks[0];
+  assert.deepEqual(said, {
     handle: "maker", name: "", caption: REEL.caption, speech: "the secret words nobody else should see",
   });
   assert.equal(requests[0].claim_query, CLAIM.claim_query);
   assert.deepEqual([requests[0].caption, requests[0].speech], [REEL.caption, checks[0].speech]);
   assert.equal("transcript_summary" in requests[0], false);
   assert.doesNotMatch(JSON.stringify(seen), /secret|ruining/i);
+});
+
+test("every check and the lookup of one viewing share a random ID, and the next viewing gets a new one", async () => {
+  engine.showReel(REEL);
+  await until("settled");
+  engine.send({ type: "speech", text: "first words" });
+  await until("checked");
+  claim = CLAIM;
+  engine.send({ type: "speech", text: "later words" });
+  await until("verdict", 12000);
+  engine.showReel(REEL);
+  for (const end = Date.now() + 8000; checks.length < 3 && Date.now() < end; ) await pause(20);
+  assert.match(checks[0].visit, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  assert.deepEqual([checks[1].visit, requests[0].visit], [checks[0].visit, checks[0].visit]);
+  assert.notEqual(checks[2].visit, checks[0].visit);
 });
 
 test("a lookup also gets what was said while the claim check ran", async () => {

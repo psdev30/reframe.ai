@@ -75,13 +75,15 @@ public final class PipelineClient {
      *
      * @throws IOException with only the kind of problem as its message, never what was said
      */
-    public String checkClaim(String baseUrl, String handle, String displayName, String caption, String speech)
+    public String checkClaim(
+            String baseUrl, String handle, String displayName, String caption, String speech, String visitId)
             throws IOException {
         Map<String, Object> reel = new LinkedHashMap<>();
         reel.put("handle", handle);
         reel.put("name", displayName);
         reel.put("caption", caption);
         reel.put("speech", speech);
+        reel.put("visit", visitId);
         HttpURLConnection conn = openConnection(normalizeUrl(baseUrl) + "/v1/claim", "POST");
         try {
             conn.setReadTimeout(CLAIM_TIMEOUT_MS); // The check for the next Reel waits behind this one.

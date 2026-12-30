@@ -97,11 +97,13 @@ Off by default. It shows how long each step of a lookup took, how it ended, and 
 
 Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Langfuse does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not import `langfuse.openai`: it copies prompts and answers.
 
+**To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
+
 Three steps to know when reading it:
 
 | Step | What it says |
 |---|---|
-| `claim check` | Ends in `yes` (worth looking up) or `no`. An error means no model gave a usable answer. It is separate from the lookup that may follow |
+| `claim check` | Ends in `yes` (worth looking up) or `no`. `reason` says why, such as `common-sense advice`, and `unserious`, `only_an_ad`, `pushing` and `matters` are the answers behind it. An error means no model gave a usable answer |
 | `tie rating` | `direct` is a strong tie and `background` a loose one. `invalid` and `failed` count as loose |
 | `lookup` | `tie` says where a tie we found went: `badge`, `in_note` or `held_back`. It is missing if no tie was found in time |
 
