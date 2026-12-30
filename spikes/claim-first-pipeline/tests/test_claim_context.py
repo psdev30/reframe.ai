@@ -41,7 +41,8 @@ def _triage(**overrides: Any) -> Stage1TriageOutput:
 
 def _draft(**overrides: Any) -> dict[str, Any]:
     return {
-        "decision": "write_note", "wrong_impression": "That celery juice can replace medication", "badge": "No thyroid trials",
+        "claims": [{"number": 1, "found": "No trials", "result": "misleading"}],
+        "lead_claim": 1, "decision": "write_note", "wrong_impression": "That celery juice can replace medication", "badge": "No thyroid trials",
         "takeaway": "No clinical trials show celery juice treats thyroid disease.",
         "context_category": "factual_error", "receipts": [{"title": "Celery", "url": URL}], **overrides,
     }
@@ -85,7 +86,41 @@ class ResearcherTests(unittest.TestCase):
         self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
         # Asked after the decision, the model only defends what it already chose.
         fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
-        self.assertEqual(fields[:5], ["main_point", "corrected", "still_stands", "correction", "decision"])
+        self.assertEqual(fields[:7], ["claims", "lead_claim", "main_point", "corrected", "still_stands", "correction", "decision"])
+
+    def test_every_claim_is_listed_searched_and_answered(self) -> None:
+        listing = _call("list_claims", claims=[{"claim": "It cures", "query": "a"}, {"claim": "A home test proved it", "query": "b"}])
+        one = [{"number": 1, "found": "No trials", "result": "misleading"}]
+        both = [*one, {"number": 2, "found": "Works", "result": "holds_up"}]
+        searched: list[str] = []
+        script = _Script(listing, _call("submit_claim_context", **_draft(claims=one)), _call("submit_claim_context", **_draft(claims=both)))
+        offered: list[list[str]] = []
+
+        def ask(messages: Any, tools: Any) -> dict[str, Any]:
+            offered.append([t["function"]["name"] for t in tools])
+            return script(messages, tools)
+
+        result = claim_context.run_claim_context(
+            _triage(), ask=ask, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
+        self.assertEqual((result["outcome"], sorted(searched), script.replies), ("shown", ["a", "b"], []))
+        self.assertEqual(offered[:2], [["list_claims"], ["web_search", "submit_claim_context"]])
+        self.assertIn("not answered for claims [2]", script.shown)
+        # Asked only once, so a model that keeps skipping one still gets its answer through.
+        stubborn = _call("submit_claim_context", **_draft(claims=one))
+        self.assertEqual(_run(listing, stubborn, stubborn)["outcome"], "shown")
+
+    def test_the_verifier_judges_the_claim_the_note_is_about(self) -> None:
+        seen: list[str] = []
+
+        def verify(triage: Stage1TriageOutput, **_: Any) -> VerificationResult:
+            seen.append(triage.claim_query)
+            return _approve()
+
+        listing = _call("list_claims", claims=[{"claim": "It cures", "query": "a"}, {"claim": "A home test proved it", "query": "b"}])
+        for lead in (2, None, 9):
+            answers = [{"number": n, "found": "x", "result": "unclear"} for n in (1, 2)]
+            _run(listing, _call("submit_claim_context", **_draft(lead_claim=lead, claims=answers)), verify_fn=verify)
+        self.assertEqual(seen, ["A home test proved it"] + ["Celery juice cures thyroid disease"] * 2)
 
     def test_a_defensible_claim_gets_its_own_checked_note(self) -> None:
         asked: dict[str, Any] = {}
@@ -166,8 +201,8 @@ class ResearcherTests(unittest.TestCase):
 
     def test_searches_are_limited_and_registries_are_not_offered(self) -> None:
         searched: list[str] = []
-        script = _Script(*[_call("web_search", query=f"q{i}") for i in range(5)],
-                         _call("submit_claim_context", decision="not_enough_evidence"))
+        script = _Script(*[_call("web_search", query=f"q{i}") for i in range(claim_context.MAX_SEARCHES + 2)],
+                         _call("submit_claim_context", **_draft(decision="not_enough_evidence")))
         claim_context.run_claim_context(_triage(), ask=script, search=lambda q: searched.append(q) or [PAGE])
         self.assertEqual(len(searched), claim_context.MAX_SEARCHES)
         self.assertEqual(script.tools, ["web_search", "submit_claim_context"])
