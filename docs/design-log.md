@@ -1593,7 +1593,19 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 
 **What it costs.** Slightly more per check on those Reels. If the paid model is down, the first free backup (Safeguard on Groq) refuses the longest Reels, because it allows 2,000 tokens a minute. The server then tries the next backup.
 
-**Not measured.** Whether the extra words change the answers. The free allowances on Groq and Gemini were used up, and a run on the paid model needs the owner's yes.
+**Measured afterwards (Dec 30, with the owner's yes).** The 30 affected development clips, cut and whole, on DeepSeek V4.1 Flash. Three runs each, or two for the last six, when the budget ran out.
+
+| | Cut | Whole |
+|---|---|---|
+| Matches the owner (12 labelled clips, 36 answers) | 33 | 33 |
+| Typical answer | 1.1s | 1.1s |
+| Cost per 1,000 of these Reels | $0.081 | $0.089 |
+
+- **No labelled clip changed its yes or no.** Clip 7 was wrong both ways.
+- **Three unlabelled clips moved in some runs:** 84 (0 to 2 yes out of 3), 86 (3 to 2) and 94 (2 to 1). All three plug the creator's own book or quiz, and the model wavers between "openly an ad" and a claim. With three runs, this can be chance.
+- **The four clips with long speech were skipped both ways.** On a made-up Reel whose only claim comes at the end, the whole speech caught it in 1 of 2 runs, and the cut one in neither. So hearing a late claim is now possible, not certain.
+
+**Cost of the test:** 1.6 cents, against an estimate of about 1. Part of it was clips 2 and 10 being asked twice, because Langfuse held two copies of them. That is fixed (PRA-124), and each clip counts once above.
 
 ### D114. Common-sense advice stays skipped, even if it may be out of date (confirms D71)
 
