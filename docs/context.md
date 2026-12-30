@@ -1,29 +1,36 @@
 # Reframe — Working Context
 
-**As of:** 2026-12-29  
+**As of:** 2026-12-30  
 **Phase:** Exploration / De-risking (zero spend)  
 **Purpose:** Living anchor document for the Main Architecture Thread and all feature subthreads. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
 
 ---
 
-## Current state (2026-12-29, `main`)
+## Current state (2026-12-30, `main`)
 
 Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**What the badge says (Dec 29, PRA-93, PRA-94).** The claim is checked first. Then Reframe asks why they might be saying it.
+**What the badge says (Dec 30, D99 to D102).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
-- **A clear fact corrects the claim**, such as an overstated cure: that is the badge. Any tie goes in the description.
-- **Strong language that no single fact settles, or nothing wrong with the claim:** a tie is the badge if the creator gains, in any way, when viewers agree with it. A loose tie never shows alone.
+| What it finds | Badge | Color |
+|---|---|---|
+| One misleading claim | What is wrong with it. A strong tie goes on the other half | Amber, or amber and blue |
+| Several misleading claims | `Several claims need context`, with one bullet each in the description | The same |
+| Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
+| The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
+| Anything else | None | |
 
-Rating a tie takes one more small model call for each tie found. Still to do: see it in the Mac app with live lookups, and measure the added wait. The badge color shows how serious the finding is: amber, blue or gray. See D82 to D84, D95 and D96 in [`design-log.md`](design-log.md).
+If data contradicts a claim, Reframe corrects it even when people argue about the cause (D102). A loose tie never shows alone. The colors and capsule shape are in D96 to D98, and the owner expects the look to change again.
 
-**Being decided now: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). Five finalists came out of the owner's 50 labelled clips (D88). The finals are planned for Dec 30, on 40 clips from 162 on that the owner has to label first. The runs are paid, through OpenRouter, with a $5 limit. The "stage 1 dataset" chat owns the runs, the wording and the finalist list.
+Still to do: run the finished version live, since it has only passed the offline tests (PRA-115); retest the newer rules on a live model (PRA-108); and see it in both apps. The tie lookup often misses the speaker's own company when a guest is named (PRA-116).
+
+**Being decided now: the Stage 1 model (PRA-83).** Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80). Five finalists came out of the owner's first 50 usable labels (D88). The owner has now labelled the clips for the finals, from 162 on. The "Stage 1 benchmark" chat runs the finals, with the current prompt, which also asks if the claim matters (D93). The runs are paid, through OpenRouter, with a $5 limit. Results go on PRA-83.
 
 **Sponsored posts are judged on what they say (Dec 29, PRA-95, PRA-100).** Only Instagram's own ads are skipped before the claim check. The claim check then skips a Reel that is openly just an ad, for a sponsor or the speaker's own product, including health claims about that product. It still checks a claim about anything else. See D85 and D88 in [`design-log.md`](design-log.md). Not tested on a real sponsored Reel, and Android does not have it yet (PRA-84).
 
 **Stage 2 gets the whole transcript, not a summary (Dec 29, PRA-102).** On the Mac that is every word of the Reel, however long, because the app now gets the whole audio at once. Android sends the captions so far, since the phone shows each one only when it is spoken. See D90 in [`design-log.md`](design-log.md). Still to do: run it on the owner's Mac, and rebuild and check it on Android.
 
-**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks three plain questions (D71, D88) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
+**The Mac app's claim check runs on the server (Dec 28, PRA-81).** It asks four plain questions (D71, D88, D93) and shows why. Gemma is no longer used or downloaded there. Still to do: choose the model properly, move Android over, and run it on the owner's Mac. See D66 and D68 in [`design-log.md`](design-log.md).
 
 **Claim Context is on (Dec 27).** The server now checks the claim itself at the same time as creator ties, and the Mac app shows both. See D59 to D61 in [`design-log.md`](design-log.md). Still to do: test it with Gemini, and run it on Android.
 
