@@ -10,12 +10,12 @@
 
 Read this first. Where older historical sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**What the badge says (Dec 30, D99 to D102).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
+**What the badge says (Dec 30, D99 to D103).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
 | What it finds | Badge | Color |
 |---|---|---|
 | One misleading claim | What is wrong with it. A strong tie goes on the other half | Amber, or amber and blue |
-| Several misleading claims | `Several claims need context`, with one bullet each in the description | The same |
+| Several misleading claims | `Several claims need context`. The description has one bullet for each, then any tie. A strong tie goes on the other half (D103) | Amber, or amber and blue |
 | Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
 | Anything else | None | |
