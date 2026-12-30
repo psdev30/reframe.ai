@@ -56,6 +56,7 @@ The hard parts are deciding when to stay silent, finding ties using only free so
 - **Why:** people watch Reels on phones, and iOS does not allow drawing over another app.
 - **Cost:** it depends on Instagram's screen structure, which can change without notice. Instagram could also block it with one setting (`accessibilityDataSensitive`), and Google Play review is stricter for accessibility apps.
 - **Fallbacks if blocked:** opt-in screen capture with text recognition, a summary after watching, or sharing a screenshot of a creator.
+- **Partly reopened (2026-12-30):** a Chrome extension is on the roadmap for later, next to the phone app and not instead of it. It would be easier for people to try than the Mac app. It waits because it would miss the same badges until the research step improves. The likely cost is a new way to turn speech into text, and moving or rewriting the shared Java engine. Source: the owner's request, [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136).
 
 ### D3. Read Instagram's closed captions instead of recording audio
 - **Tried first:** capturing audio and transcribing it on the device (Vosk). It worked against a stand-in app on an emulator, with first words about 2 seconds after speech began ([PR 2](https://github.com/psdev30/reframe.ai/pull/2)).

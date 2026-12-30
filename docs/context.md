@@ -251,7 +251,7 @@ Reframe covers documented context behind a voice across multiple categories:
 - **Android first:** The only platform where a true overlay over another app is possible, where the live experience can be proven, and where development is faster.
 - **Mac app alongside it (2026-12-23):** Not because people watch Reels on a computer, but because it is simpler to build on, so work can go into the engine. Android continues in parallel.
 - **iOS later:** Apple doesn't allow overlays. Closest equivalent is screen broadcast with findings surfaced in the Dynamic Island, plus a share-sheet fallback.
-- **No browser extension:** Old plan, dropped. Scrolling happens on the phone.
+- **Browser extension later:** The old one was dropped, because scrolling happens on the phone. A new one with live badges is on the [roadmap](roadmap.md) for later, as an easier way to use Reframe on a computer than the Mac app (owner, 2026-12-30, [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136)).
 
 ---
 
