@@ -22,7 +22,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
-| Verifier | Server, `verifier.py` (LLM judge + `fetch_url`) | Checks cited links load (Exa fallback only on bot-block/timeout/PDF, never 404/410) and confirm every fact; fails closed to silence |
+| Verifier | Server, `verifier.py` (LLM judge + `fetch_url`) | Checks cited links load (Exa fallback on bot-block, timeout, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.

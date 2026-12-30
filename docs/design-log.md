@@ -1917,3 +1917,37 @@ So 3 of 4 ties survived, against 0 of 2 before. That is four clips from two crea
 **Labels.** The owner had already labelled the benchmark clips, with notes on what each badge should say. That includes clip 47, which should show no badge, so DeepSeek was wrong to let that tie through in D124.
 
 **Cost:** 1.04 cents on OpenRouter against a limit of 1, because calls that had started were allowed to finish. A full lookup cost about 0.4 cents and 11 searches. Round 1 cost 0.2 cents for DeepSeek, without a verifier and on the older instructions.
+
+### D130. The verifier was shown nearly empty pages, so it rejected notes that were true (PRA-138, follows D129)
+
+**How it was found.** Clip 21's tie, Mark Hyman's supplement store, was rejected although its sources proved most of it. The verifier had been given an almost empty page.
+
+**How common it was.** 166 web pages from that day's searches were read again and compared with the passages Exa had returned for them. Our reader lost nearly all of that text on 60.
+
+| Cause | Example | Now |
+|---|---|---|
+| A robot check that looks like a normal page | PubMed Central: 165 characters, HTTP 200 | If a page has less text than the search saw, the search's text is used, as for blocked pages |
+| Reading stopped at 0.5 MB | The store page is 1.1 MB, with its products at the end | Reads to the end. 10 MB is only a safety stop. The longest page was 4 MB |
+| Everything inside a web form was thrown away | An NIH fact sheet: 12,000 characters became 65 | Menus, forms and the like are removed, but if under 30% of the text is left, that is undone |
+
+**Result on the same pages:** 4 lost nearly all their text, not 60. Those are LinkedIn and eCFR, whose robot checks are longer than the search's passages.
+
+**Not chosen: a library that finds the main text** (the owner asked what others do). On the 116 pages whose live version held the text:
+
+| Method | Text found | Pages that lost nearly all |
+|---|---|---|
+| Our reader before | 87% | 10 |
+| trafilatura | 91% | 1 |
+| readability | 65% | 34 |
+| Cleanup that undoes itself | 96% | 0 |
+
+These libraries are made for articles, and our sources are often shops, company pages and fact sheets. Published comparisons say the same: [no extractor is best on every kind of page](https://webis.de/downloads/publications/slides/bevendorff_2023b.pdf), and scores [fall on pages that are not articles](https://arxiv.org/abs/2605.21097). Cutting a page down is left to the step that already picks the passages matching the note.
+
+**Clip 21 again (0.4 cents):** the old draft was still rejected, now for a fair reason: "Owns" is not proven. From scratch it wrote "Founder, DrHyman Supplement Store", which was approved and shown.
+
+**Limits**
+
+- The comparison favours pages where Exa's passage is right, and the 30% was set on these same pages.
+- The search's text can be older than the live page, and is only the passages that matched the search.
+- The verifier still loads at most two pages.
+- Other clips were not run again.

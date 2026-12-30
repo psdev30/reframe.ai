@@ -35,7 +35,7 @@ MAX_FETCH_CHARS_BY_PROVIDER: dict[str, int] = {
     "gemini": 6000,
     "openrouter": 6000,
 }
-MAX_RESPONSE_BYTES = 512_000
+MAX_RESPONSE_BYTES = 10_000_000  # Only to stop an endless page. Of 167 real ones, the longest was 4 MB (D130).
 MAX_REDIRECTS = 10
 DEFAULT_TIMEOUT = 5.0
 
@@ -48,9 +48,9 @@ def max_fetch_chars_for(provider: llm.LLMProvider | str) -> int:
 BOT_BLOCK_STATUSES: frozenset[int] = frozenset({203, 401, 402, 403, 429, 451, 503})
 DEAD_LINK_STATUSES: frozenset[int] = frozenset({404, 410})
 
-_SKIP_TAGS: frozenset[str] = frozenset(
-    {"script", "style", "noscript", "svg", "template", "nav", "header", "footer", "aside", "form", "menu"}
-)
+_CODE_TAGS: frozenset[str] = frozenset({"script", "style", "noscript", "svg", "template"})
+_FURNITURE_TAGS: frozenset[str] = frozenset({"nav", "header", "footer", "aside", "form", "menu"})
+_LEAST_LEFT = 0.3  # If removing the furniture leaves less of the text than this, the page itself was inside it.
 _BLOCK_TAGS: frozenset[str] = frozenset(
     {"p", "div", "li", "tr", "br", "h1", "h2", "h3", "h4", "h5", "h6", "article", "section", "td", "th", "title"}
 )
@@ -151,15 +151,24 @@ class VerificationResult(BaseModel):
 
 
 def _html_to_text(html: str) -> str:
-    """The page's text, one block a line, without menus, scripts and other page furniture."""
+    """The page's text, one block a line, without code. Menus, forms and other furniture go too, unless that
+    would take most of the page with them, because some sites wrap everything in one (D130)."""
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(list(_SKIP_TAGS)):
+    for tag in soup(list(_CODE_TAGS)):
         tag.decompose()
     for tag in soup(list(_BLOCK_TAGS)):
         tag.insert_before("\n")
         tag.insert_after("\n")
-    lines = (_SPACE_RE.sub(" ", line).strip() for line in soup.get_text().splitlines())
-    return "\n".join(line for line in lines if line)
+
+    def text() -> str:
+        lines = (_SPACE_RE.sub(" ", line).strip() for line in soup.get_text().splitlines())
+        return "\n".join(line for line in lines if line)
+
+    everything = text()
+    for tag in soup(list(_FURNITURE_TAGS)):
+        tag.decompose()
+    cleaned = text()
+    return cleaned if len(cleaned) >= _LEAST_LEFT * len(everything) else everything
 
 
 def _split_long_line(line: str, target_chars: int = 360) -> list[str]:
@@ -520,7 +529,7 @@ def fetch_url(
     timeout: float = DEFAULT_TIMEOUT,
     max_chars: int | None = MAX_FETCH_CHARS,
 ) -> dict[str, Any]:
-    """Fetch a public HTTPS URL and return clean text, falling back to Exa only when blocked or non-text."""
+    """Fetch a public HTTPS URL and return clean text, falling back to Exa when blocked, non-text or missing its text."""
 
     def failed(error: str, status: int | None = None, source: str = "live_fetch") -> dict[str, Any]:
         return {"ok": False, "url": url, "source": source, "http_status": status, "error": error}
@@ -551,6 +560,9 @@ def fetch_url(
     text = _html_to_text(body) if "html" in content_type.split(";", 1)[0].lower() else body.strip()
     if not text:
         return search_passage("Page returned empty text.", status)
+    # The search saw part of this page. Less text than that means a robot check or a page that needs a browser.
+    if len(text) < len(_lookup_fallback(url, cached_pages) or ""):
+        return search_passage("Page returned less text than the search did.", status)
     return _format_page_result(
         {
             "ok": True,
