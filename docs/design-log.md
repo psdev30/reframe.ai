@@ -2145,4 +2145,6 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 
 **How low this can go.** A claim note needs four model calls in a row: write the queries, decide, write the note, check it. Each takes about 1 to 2 seconds with this model, so 5 to 6 seconds is close to the floor. Going lower needs a faster model, fewer steps, or starting before the claim is heard.
 
+**To try again:** [`decide_first.py`](../spikes/claim-first-pipeline/decide_first.py) has the same prompts, and [`handoff.md`](../handoff.md) says how to run it.
+
 **Limits:** the same four clips as D136, two runs each. That is enough to reject an idea, not to approve one.

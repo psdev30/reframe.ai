@@ -1,31 +1,95 @@
-# Reframe handoff · December 30, 2026
+# Reframe handoff · December 31, 2026
 
-For an agent picking this up with nothing else to go on. The full picture is in [`docs/context.md`](docs/context.md), the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b), and rules and test commands are in [`AGENTS.md`](AGENTS.md). If this file disagrees with them, they win.
+For an agent picking this up with nothing else to go on. **The problem to pick up is speed ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).** Rules and test commands are in [`AGENTS.md`](AGENTS.md), the whole picture is in [`docs/context.md`](docs/context.md), and the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If this file disagrees with them, they win.
 
-## Where things stand
+## The problem
 
-- **What works:** both apps (Mac and Android) run the whole path: read a Reel, check for a claim, look up the claim and the creator's ties, check the sources, show a badge.
-- **Not proven yet:** no badge from a real Reel has been confirmed. The last recorded lookup from a real Reel was on Dec 24.
-- **Stage 1 (is there a claim?) is settled.** DeepSeek V4.1 Flash on OpenRouter matched the owner on 94% of 41 clips (D104, D105). It reads the whole caption and all the speech (D113).
-- **Stage 2 (the lookup) is the weak part.** It showed a badge on 7 of the 15 clips that need one, and on none of the 26 that don't.
-- **Android's claim check moved to the server on Dec 30** (D106). It was tried on an emulator with made-up Reels, not on real Instagram.
+When a Reel makes a claim, Reframe looks into it and shows a badge. In tests that took **6 to 12 seconds**. The owner: people can scroll two or three Reels in that time.
 
-## Do next, in this order
+Two checks run at the same time:
+
+| Check | Question | Ready after |
+|---|---|---|
+| Creator ties (`option_c.py`) | Does the creator gain if you believe this? | 4 to 7 seconds |
+| Claim check (`claim_context.py`) | Is the claim misleading? | 6 to 12 seconds. **This is the slow one** |
+
+**Why it is slow.** Searches and page loads take about half a second each and run at the same time. Nearly all the rest is waiting for a model to write. The claim check has four steps in a row:
+
+| Step | Seconds |
+|---|---|
+| 1. List the claims and write a search for each | About 1 |
+| 2. Search for all of them at once | About 0.5 |
+| 3. **Write what was found on every claim, and all the notes, in one reply** | **3 to 4** |
+| 4. Open the cited pages and check each note | 1 to 4 |
+
+Nothing is checked until step 3 has written everything. Sometimes the model also searches again, which adds a second or more.
+
+These times are from tests with DeepSeek V4.1 Flash in every role. The app uses Gemini's free plan for most steps, and **has not been timed since these changes.**
+
+## What has been done
+
+| What | Result | State | Details |
+|---|---|---|---|
+| Show the first finding at once, instead of waiting for both checks | A tie can show about 3.6 seconds sooner. Worked out from saved times, not timed live | In the app | D133 |
+| Let that first finding keep the badge | **The owner said no.** A misleading claim always takes the badge, even if the tie was first | Reversed | D135 |
+| Ask the verifier for shorter proofs | Tie check went from 3.4 to 3.2 seconds. It was 1.7 before it had to prove each part (D132) | In the app | D132 |
+| One model call per claim, all at once | 3 to 6.5 seconds, but it missed notes. A call that sees one claim cannot tell which matters most | Not built | D136 |
+| Search for Stage 1's claims word for word, to skip step 1 | Saves a second, but lost notes on two clips. The model has to write the searches | Dropped | D137 |
+| **Decide first:** one call decides which claims need a note, then the notes are written and checked at the same time | First note after 5 to 7 seconds. Right on three clips, twice each. **Missed clip 14 both times**, and the app's version caught it both times | **Not built. The best lead** | D137 |
+
+All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 5.3 cents in all.
+
+## Do next
+
+1. **Find out why decide-first misses clip 14 (migraines).** It differs from the app's version in two ways. Try one at a time:
+   - it gets at most 12 words for each finding, and the app's version gets a sentence
+   - it cannot search again
+2. Run all four clips (14, 21, 28 and 83) twice, and the app's version beside it. Compare the notes, not only the times.
+3. **Only build it if it shows a good note wherever the app's version does.** The owner would rather wait than miss a misleading claim.
+4. To build it, change `run_claim_context` in `claim_context.py`, and let `combined.py` show the first proven note through `on_first`. The apps already take more than one finding. If a second misleading claim is proven later, the badge becomes "Several claims need context" (D103). Write failing tests first.
+
+**How low it can go:** decide-first needs four model calls in a row, at 1 to 2 seconds each. So 5 to 6 seconds is about the floor with this model. To go lower:
+
+- **A faster model.** That is for the Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)), which another thread owns. Do not start it.
+- **Looking up the creator when the Reel appears,** before a claim is heard. It would pay for searches on Reels without a claim, so work out the cost first.
+
+## Where to look
+
+| For | Look at |
+|---|---|
+| The slow step | `_research` and `RESEARCHER_PROMPT` in `spikes/claim-first-pipeline/claim_context.py` |
+| How both checks are joined, and what leads | `run_stage2_combined` in `combined.py`, same folder |
+| Checking a note | `verify_finding` in `verifier.py`, same folder |
+| The decide-first trial, with its prompts | `decide_first.py`, same folder. The app does not use it |
+| Sending the first finding to the apps | `_handle_investigate` in `mvp/server/app.py`, `mvp/android/src/com/reframe/app/PipelineClient.java` |
+| Time taken by each step | Langfuse, or `timing_ms` in a verdict |
+
+## Run the trial
+
+From `spikes/claim-first-pipeline/`. **Only the first command is free. Ask the owner before the others, with the cost.** They need `OPENROUTER_API_KEY` and `EXA_API_KEY`.
+
+```bash
+python3 decide_first.py --make-clips .cache/clips.json
+python3 e2e_compare.py --freeze-stage1 --stage1 .cache/s1.json --clips .cache/clips.json --only 14 21 28 83
+python3 decide_first.py --clips .cache/clips.json --stage1 .cache/s1.json --only 14 21 28 83 --out .cache/trial.jsonl --budget 0.01
+python3 decide_first.py --clips .cache/clips.json --stage1 .cache/s1.json --only 14 21 28 83 --out .cache/now.jsonl --budget 0.015 --now
+```
+
+Expect about 0.2 cents a clip for the trial, 0.25 for the app's version, and well under 0.1 for all of Stage 1. Each clip also uses 5 to 8 searches of the Exa allowance. The script in the repo is a tidied copy of the one tested: the prompts are the same, but it has only run offline.
+
+## Other open work
 
 | Ticket | What | Who |
 |---|---|---|
-| [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) | One hand-scrolled run on the owner's Mac. Steps are in `docs/context.md` | Owner, with an agent |
-| [PRA-120](https://linear.app/prateekjukalkar/issue/PRA-120) | Make Stage 2 miss fewer badges. **Wait until the owner says to start** | Agent, own thread |
+| [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) | One hand-scrolled run on the owner's Mac. **No badge from a real Reel has been confirmed yet** | Owner, with an agent |
+| [PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58) | The Stage 2 benchmark. Waits for the owner's yes, in its own thread | Another thread |
 | [PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37) | Android on real Instagram. Save the signing key first ([PRA-30](https://linear.app/prateekjukalkar/issue/PRA-30)) | Owner |
-
-**Half done:** draft [pull request 87](https://github.com/psdev30/reframe.ai/pull/87) drops badges that hide that a role has ended (PRA-35), and an unused part of the claim-check prompt (PRA-103). It rejected one valid made-up badge. Its own thread checks on Dec 31 whether the old checker does that too, then merges both parts or only PRA-103.
-
-**Waiting for the owner, not urgent:** the badge wording for clip 201, and what clip 187 should show. Both are in PRA-120.
+| [PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35), [PRA-103](https://linear.app/prateekjukalkar/issue/PRA-103) | Draft [pull request 87](https://github.com/psdev30/reframe.ai/pull/87), about roles that have ended. Its own thread has it | Another thread |
 
 ## Easy to get wrong
 
 - **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. With `OPENROUTER_API_KEY` set, the live server's claim check is paid. In a cloud session even a dummy value counts.
-- **Do not tune on clips 162-202.** They are the final test. Use clips 1-54.
+- **Do not tune on clips 162-242.** They are the final test.
 - **Never automate scrolling, clicking or typing** on the owner's Instagram account.
 - **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
 - **Start from the latest `main`.** `~/Projects/reframe.ai` on the owner's Mac is old code. Leave its `extension/` folder alone.
