@@ -1,28 +1,28 @@
 # Reframe handoff · December 31, 2026
 
-For an agent picking this up with nothing else to go on. **The problem to pick up is speed ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).** Rules and test commands are in [`AGENTS.md`](AGENTS.md), the whole picture is in [`docs/context.md`](docs/context.md), and the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If this file disagrees with them, they win.
+For an agent picking this up with nothing else to go on. **Antigravity built the first speed round for [PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143) on branch `pra-143-speed` ([PR #109](https://github.com/psdev30/reframe.ai/pull/109), D138), and is handing it back to Claude.** Rules and test commands are in [`AGENTS.md`](AGENTS.md), the whole picture is in [`docs/context.md`](docs/context.md), and the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If this file disagrees with them, they win.
 
 ## The problem
 
-When a Reel makes a claim, Reframe looks into it and shows a badge. In tests that took **6 to 12 seconds**. The owner: people can scroll two or three Reels in that time.
+When a Reel makes a claim, Reframe looks into it and shows a badge. In earlier tests that took **6 to 12 seconds**. The owner: people can scroll two or three Reels in that time.
 
 Two checks run at the same time:
 
 | Check | Question | Ready after |
 |---|---|---|
 | Creator ties (`option_c.py`) | Does the creator gain if you believe this? | 4 to 7 seconds |
-| Claim check (`claim_context.py`) | Is the claim misleading? | 6 to 12 seconds. **This is the slow one** |
+| Claim check (`claim_context.py`) | Is the claim misleading? | 5.4 to 11.8 seconds (8.5 s avg on cold cache in D138, down from 9.6 s). **Still the slow one** |
 
-**Why it is slow.** Searches and page loads take about half a second each and run at the same time. Nearly all the rest is waiting for a model to write. The claim check has four steps in a row:
+**Why it is slow.** Searches and page loads take about half a second each and run at the same time. Nearly all the rest is waiting for a model to write. The claim check still has three model calls in a row:
 
 | Step | Seconds |
 |---|---|
-| 1. List the claims and write a search for each | About 1 |
+| 1. List the claims and write a search for each (`list_claims`, up to 4 claims) | About 1 |
 | 2. Search for all of them at once | About 0.5 |
-| 3. **Write what was found on every claim, and all the notes, in one reply** | **3 to 4** |
-| 4. Open the cited pages and check each note | 1 to 4 |
+| 3. **Write what was found on every claim and the notes** (now streamed: the lead note starts checking while `other_notes` finishes writing) | **3 to 4** |
+| 4. Open the cited pages (now cached and deduplicated) and check each note | 1 to 3 |
 
-Nothing is checked until step 3 has written everything. Sometimes the model also searches again, which adds a second or more.
+Sometimes the model also searches again, which adds a second or more.
 
 These times are from tests with DeepSeek V4.1 Flash in every role. The app uses Gemini's free plan for most steps, and **has not been timed since these changes.**
 
@@ -35,29 +35,36 @@ These times are from tests with DeepSeek V4.1 Flash in every role. The app uses 
 | Ask the verifier for shorter proofs | Tie check went from 3.4 to 3.2 seconds. It was 1.7 before it had to prove each part (D132) | In the app | D132 |
 | One model call per claim, all at once | 3 to 6.5 seconds, but it missed notes. A call that sees one claim cannot tell which matters most | Not built | D136 |
 | Search for Stage 1's claims word for word, to skip step 1 | Saves a second, but lost notes on two clips. The model has to write the searches | Dropped | D137 |
-| **Decide first:** one call decides which claims need a note, then the notes are written and checked at the same time | First note after 5 to 7 seconds. Right on three clips, twice each. **Missed clip 14 both times**, and the app's version caught it both times | **Not built. The best lead** | D137 |
+| Decide first: one call decides which claims need a note, then the notes are written and checked at the same time | First note after 5 to 7 seconds. Right on three clips, twice each. **Missed clip 14 both times**, and the app's version caught it both times | Not built (script kept) | D137 |
+| Have Stage 1 write the search queries too, to skip `list_claims` | 4.8 to 5.7 s avg (~4s faster), but missed clip 14 in 4 of 4 runs and clip 83 in 3 of 4, even after tightening Stage 1's prompt | Dropped | D138 |
+| **Cap claims at 4, stream lead-note verification, and cache live pages** | 8.5 s avg vs 9.6 s baseline on cold cache (clip 14: 2/2, clip 28: 2/2 at 5.4–6.6 s, clip 83: 2/2, clip 21: 1/2). One final non-flipping badge, zero uncited page fetches | **Built ([PR #109](https://github.com/psdev30/reframe.ai/pull/109))** | D138 |
 
-All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 5.3 cents in all.
+All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 5.3 cents in D136–D137 and 4.9 cents in D138 (**10.2 cents in all**).
+
+## Owner guardrails settled in D138
+
+- **Keep `MAX_CLAIMS = 4` (`MAX_SEARCHES = 6`).**
+- **Do not speculatively pre-fetch uncited Exa search URLs** (wastes ~90% of HTTP fetches when no note is needed).
+- **Prefer one final, non-flipping claim badge** over live-updating a claim badge after it appears.
+- **Keep `list_claims` in Stage 2** (skipping it via Stage 1 wording or Stage 1 queries lost clips 14 and/or 83 across three separate trials).
 
 ## Do next
 
-1. **Find out why decide-first misses clip 14 (migraines).** It differs from the app's version in two ways. Try one at a time:
-   - it gets at most 12 words for each finding, and the app's version gets a sentence
-   - it cannot search again
-2. Run all four clips (14, 21, 28 and 83) twice, and the app's version beside it. Compare the notes, not only the times.
-3. **Only build it if it shows a good note wherever the app's version does.** The owner would rather wait than miss a misleading claim.
-4. To build it, change `run_claim_context` in `claim_context.py`, and let `combined.py` show the first proven note through `on_first`. The apps already take more than one finding. If a second misleading claim is proven later, the badge becomes "Several claims need context" (D103). Write failing tests first.
-
-**How low it can go:** decide-first needs four model calls in a row, at 1 to 2 seconds each. So 5 to 6 seconds is about the floor with this model. To go lower:
-
-- **A faster model.** That is for the Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)), which another thread owns. Do not start it.
-- **Looking up the creator when the Reel appears,** before a claim is heard. It would pay for searches on Reels without a claim, so work out the cost first.
+1. **Review and merge [PR #109](https://github.com/psdev30/reframe.ai/pull/109) (`pra-143-speed`)** once CI passes. Optionally clean up the 4 small deferred code-review minors noted on the PR and on [PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143).
+2. **Time the live app** (Gemini/Groq or the real Mac run in [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)) — it still has not been timed live since D133, D135 or D138.
+3. **To go much lower than ~6–8s without losing recall:**
+   - Pick a faster Stage 2 model once the Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58), another thread) runs. Do not start it.
+   - Start earlier on the viewer's clock (e.g., Mac pre-buffered audio, or creator-tie lookup when the Reel appears after working out the Exa search cost).
+   - `decide_first.py` (D137) remains in the repo as a fallback if the owner ever decides a live-updating claim badge is worth it.
 
 ## Where to look
 
 | For | Look at |
 |---|---|
 | The slow step | `_research` and `RESEARCHER_PROMPT` in `spikes/claim-first-pipeline/claim_context.py` |
+| Streaming tool calls | `_consume_stream` and `chat_with_tools(..., on_tool_args=...)` in `spikes/claim-first-pipeline/llm.py` |
+| Early lead verification | `_extract_ready_lead` and `on_tool_args` in `spikes/claim-first-pipeline/claim_context.py` |
+| Live-page fetch cache | `fetch_url`, `_PAGE_CACHE`, `_IN_FLIGHT`, `clear_page_cache` in `spikes/claim-first-pipeline/verifier.py` |
 | How both checks are joined, and what leads | `run_stage2_combined` in `combined.py`, same folder |
 | Checking a note | `verify_finding` in `verifier.py`, same folder |
 | The decide-first trial, with its prompts | `decide_first.py`, same folder. The app does not use it |
@@ -75,7 +82,7 @@ python3 decide_first.py --clips .cache/clips.json --stage1 .cache/s1.json --only
 python3 decide_first.py --clips .cache/clips.json --stage1 .cache/s1.json --only 14 21 28 83 --out .cache/now.jsonl --budget 0.015 --now
 ```
 
-Expect about 0.2 cents a clip for the trial, 0.25 for the app's version, and well under 0.1 for all of Stage 1. Each clip also uses 5 to 8 searches of the Exa allowance. The script in the repo is a tidied copy of the one tested: the prompts are the same, but it has only run offline.
+Expect about 0.2 cents a clip for the trial, 0.25 for the app's version, and well under 0.1 for all of Stage 1. Each clip also uses 4 to 6 searches of the Exa allowance. The script in the repo is a tidied copy of the one tested: the prompts are the same, but it has only run offline.
 
 ## Other open work
 

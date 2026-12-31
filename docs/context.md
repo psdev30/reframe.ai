@@ -10,7 +10,7 @@
 
 Read this first. Where older sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Two faster versions were tried and not built, because they missed notes (D136, D137). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
+**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Two faster prototypes were not built because they missed notes (D136, D137). In D138 ([PR #109](https://github.com/psdev30/reframe.ai/pull/109)), claims are capped at 4, lead-note verification starts while `other_notes` finishes streaming, and successful live page fetches are cached and deduplicated (8.5 s avg vs 9.6 s baseline on cold cache); moving search queries into Stage 1 was tried and dropped after missing clips 14 and 83. [`handoff.md`](../handoff.md) has the whole story and pickup steps.
 
 **What the badge says (Dec 30, D99 to D103).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
@@ -59,14 +59,14 @@ The finished rules ran live in the model comparison (D104). What still fails the
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
 | Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (backups: DeepSeek at a second company, then Qwen4 35B) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
-| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) that is handed every cited page, opened together before it starts (D131). Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty (D130) | Server (`verifier.py`) | Free plans |
-| Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
+| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) that is handed every cited page, opened together before it starts (D131). Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty (D130), and caches successful live fetches in memory (128 pages, 1h TTL) with in-flight deduplication (D138) | Server (`verifier.py`) | Free plans |
+| Claim Context | Lists up to 4 claims (`MAX_CLAIMS = 4`) in the Reel, researches each one, leads with the one that most needs context (D100), and streams lead-note verification while `other_notes` finishes writing (D138). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
 | Tie rating | One small question: does the creator gain if viewers agree with any of the claims (D126)? DeepSeek V4.1 Flash on OpenRouter, then Gemini and Groq if it fails (D125) | Server (`combined.py`) | About $0.02 per 1,000 ties |
 
 **Next step**
 
 1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **No badge from a real Reel has been confirmed yet.**
-2. Make lookups faster without missing notes ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)). Start from [`handoff.md`](../handoff.md). The Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)) has its own thread and waits for the owner's yes.
+2. Review and merge [PR #109](https://github.com/psdev30/reframe.ai/pull/109) for [PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143) (D138 speedups), then time live lookups and see [`handoff.md`](../handoff.md) for the next levers. The Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)) has its own thread and waits for the owner's yes.
 3. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
 
 **Before anyone else uses the app:** privacy, consent and terms ([PRA-128](https://linear.app/prateekjukalkar/issue/PRA-128)).

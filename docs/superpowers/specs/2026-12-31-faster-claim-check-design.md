@@ -2,7 +2,9 @@
 
 **Date:** 2026-12-31  
 **Branch:** `pra-143-speed`  
-**Status:** Approved by owner (2026-12-31)
+**Status:** Implemented (Option B — D138, [PR #109](https://github.com/psdev30/reframe.ai/pull/109); Stage 1 `claim_queries` dropped after A/B miss)
+
+> **D138 Outcome:** Section 2 (*Stage 1 writes one search query per claim*) and Phase 2 Java `claim_queries` wiring were tested in Phase 1 A/B (v2 & v3, 3.2 cents, DeepSeek V4.1 Flash) and dropped after missing clip 14 in 4/4 runs and clip 83 in 3/4 runs. Sections 1 (`MAX_CLAIMS = 4`), 3 (streamed lead-first verification), and 4 (live-page fetch cache + in-flight deduplication) shipped in [PR #109](https://github.com/psdev30/reframe.ai/pull/109).
 
 ## Intent & Why
 
