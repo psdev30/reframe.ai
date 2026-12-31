@@ -1577,19 +1577,22 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 
 **Cost.** One more short call for ties that have ended, and such a finding is dropped instead of reworded.
 
-**Second round, Dec 31.** The verifier had been rewritten in the meantime (D131, D132), so the fix was fitted into the new version and compared with it. Free Groq models, made-up cases:
+**Second round, Dec 31.** The verifier had been rewritten in the meantime (D131, D132), so the fix was fitted into the new version and compared with it. Free Groq and Gemini models, made-up cases:
 
 | | `main` | With this fix |
 |---|---|---|
 | Badge hides an ended role, larger model | Approved 6 of 6 | Rejected 4 of 4 |
 | The other cases, larger model | Not run | All 24 right |
 | The nine role cases, smaller model (the app's backup) | Not run | 9 of 9 right |
+| All 26 cases, Gemini 3.5 Flash-Lite (first in the app) | Not run | All right, and ended roles rejected 6 of 6 |
 
 The first round had wrongly rejected one valid badge ("Nolo CEO's sister"). It now passes 3 of 3, with and without the fix.
 
 **One case was dropped.** It expected a rejection for an added detail. Since D132 the right answer is to cut the detail, which a yes or no cannot score.
 
-**Limits.** Made-up cases with one short page each, mostly one run per case. Gemini, which goes first in the app, had no free requests left on either day.
+**Limits.** Made-up cases with one short page each, mostly one run per case.
+
+**Also seen.** The shortening from D132 sometimes cuts words it should keep. Gemini left "Ola Brandt spokesperson for Veld until 2022", without "was". The smaller Groq model cut an end date, leaving "Aya Mora advised Brill". Not fixed here.
 
 ### D109. Correction: Groq's free plan also stops at 100 requests a day
 
