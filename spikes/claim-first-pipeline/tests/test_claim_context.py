@@ -265,6 +265,17 @@ class ResearcherTests(unittest.TestCase):
                     _call("submit_claim_context", **_draft(takeaway="One.\\nTwo.")))["claim_context"]
         self.assertEqual(note.takeaway, "• One.\n• Two.")
 
+    def test_it_says_when_everything_checks_out(self) -> None:
+        search = _call("web_search", query="q")
+        mixed = [*SOUND, {"number": 2, "found": "Mixed", "result": "unclear"}]
+        for claims, outcome in ((SOUND, "checks_out"), (mixed, "no_note_needed"), ([], "no_note_needed")):
+            with self.subTest(outcome=outcome, claims=len(claims)):
+                quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=claims))
+                self.assertEqual(_run(search, quiet)["outcome"], outcome)
+        listing = _call("list_claims", claims=[{"claim": "It cures", "query": "a"}, {"claim": "It is free", "query": "b"}])
+        half = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=SOUND))
+        self.assertEqual(_run(listing, half, half)["outcome"], "no_note_needed")  # It never answered for the second claim.
+
     def test_text_sent_in_a_list_is_still_read(self) -> None:
         searched: list[str] = []
         script = _Script(_call("web_search", queries=["celery trials", "x"]),
@@ -329,12 +340,12 @@ class ResearcherTests(unittest.TestCase):
         self.assertEqual([(r.date, r.detail) for r in note.receipts], [("", "")])
 
     def test_both_silent_decisions_skip_the_verifier(self) -> None:
-        for decision in ("no_note_needed", "not_enough_evidence"):
+        for decision, outcome in (("no_note_needed", "checks_out"), ("not_enough_evidence", "not_enough_evidence")):
             with self.subTest(decision):
                 result = _run(_call("web_search", query="q"),
                               _call("submit_claim_context", **_draft(decision=decision, claims=SOUND)),
                               verify_fn=lambda **kw: self.fail("verifier called"))
-                self.assertEqual(result["outcome"], decision)
+                self.assertEqual(result["outcome"], outcome)
                 self.assertIsNone(result["claim_context"])
 
     def test_incomplete_or_invented_drafts_stay_silent(self) -> None:
@@ -540,17 +551,17 @@ class MergeTests(unittest.TestCase):
 
     def test_the_first_finding_is_sent_without_waiting_for_the_other(self) -> None:
         slow = lambda value: lambda: time.sleep(0.25) or value  # noqa: E731
-        for tie, note, first_is_tie in ((TIE, slow(_note()), True), (slow(TIE), _note(), False)):
-            with self.subTest(first_is_tie=first_is_tie):
+        for tie, note, early in ((TIE, slow(_note()), 0), (slow(TIE), _note(), 1)):
+            with self.subTest(early=early):
                 sent: list[Stage2Verdict] = []
                 final = self.merge(tie, note, soft=2, hard=3, on_first=sent.append)
-                self.assertEqual(len(sent), 1)
-                self.assertEqual((sent[0].level > 0, sent[0].claim_context is None), (first_is_tie, first_is_tie))
-                self.assertEqual(sent[0].validation_errors, [])
+                # A tie waits: if everything they say checks out it is never shown, and a badge must not vanish (D143).
+                self.assertEqual([(v.level, v.claim_context, v.validation_errors) for v in sent], [(0, NOTE, [])] * early)
                 self.assertEqual((final.level, final.claim_context), (3, NOTE))
                 # A misleading claim takes the badge, whichever was ready first (D135).
                 self.assertEqual((final.gate2_relevant, final.tie_is_strong), (False, True))
-                self.assertLess(final.timing_ms["first_ms"], final.timing_ms["total_ms"])
+                self.assertEqual("first_ms" in final.timing_ms, bool(early))
+                self.assertLess(final.timing_ms.get("first_ms", 0), final.timing_ms["total_ms"])
 
     def test_nothing_is_sent_early_if_the_other_check_could_change_it(self) -> None:
         def slow(value: Any) -> Any:
@@ -563,6 +574,14 @@ class MergeTests(unittest.TestCase):
             self.merge(tie, note, soft=2, hard=3, strength=strength, on_first=sent.append)
             if callable(tie) or callable(note):
                 self.assertEqual(sent, [])
+
+    def test_nothing_shows_when_everything_checks_out(self) -> None:
+        for tie in (TIE, NO_TIE):
+            for strength in ("direct", "background"):
+                verdict = self.merge(tie, _note("checks_out"), strength=strength)
+                self.assertEqual((verdict.level, verdict.badge, verdict.claim_context, verdict.validation_errors), (0, None, None, []))
+        broken = self.merge(RuntimeError("x"), _note("checks_out"))  # The tie would not have been shown anyway.
+        self.assertEqual((broken.level, [e for e in broken.validation_errors if e.startswith("stage2_error:")]), (0, []))
 
     def test_the_four_outcomes(self) -> None:
         for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),
@@ -777,13 +796,21 @@ class MergeTests(unittest.TestCase):
                 self.assertIn(marker, errors)
                 self.assertTrue(any(e.startswith("stage2_error:") for e in errors))
 
-    def test_a_finding_waits_only_until_the_first_deadline(self) -> None:
+    def test_a_claim_note_waits_only_until_the_first_deadline(self) -> None:
         release = threading.Event()
         self.addCleanup(release.set)
         start = time.perf_counter()
-        verdict = self.merge(TIE, lambda: release.wait(5) and _note(), soft=0.2, hard=3)
+        verdict = self.merge(lambda: release.wait(5) and TIE, _note(), soft=0.2, hard=3)
         self.assertLess(time.perf_counter() - start, 1.5)
-        self.assertEqual((verdict.level, verdict.validation_errors), (3, ["claim_context_error:TimeoutError"]))
+        self.assertEqual((verdict.claim_context, verdict.validation_errors), (NOTE, ["tie_error:TimeoutError"]))
+
+    def test_a_tie_waits_for_the_claim_check_until_the_last_deadline(self) -> None:
+        quiet = self.merge(TIE, lambda: time.sleep(0.4) or _note("checks_out"), soft=0.1, hard=3)
+        self.assertEqual((quiet.level, quiet.validation_errors), (0, []))
+        release = threading.Event()
+        self.addCleanup(release.set)
+        late = self.merge(TIE, lambda: release.wait(5) and _note(), soft=0.1, hard=0.4)
+        self.assertEqual((late.level, late.validation_errors), (3, ["claim_context_error:TimeoutError"]))
 
     def test_with_no_finding_yet_it_keeps_waiting(self) -> None:
         verdict = self.merge(lambda: time.sleep(0.4) or TIE, _note("no_note_needed"), soft=0.1, hard=3)

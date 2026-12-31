@@ -21,9 +21,10 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 | A stated fact is clearly wrong, but the main point still holds (D140) | The right fact. Any tie goes in the description | Gray |
 | Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
+| Every claim checks out (D143) | None, not even a tie | |
 | Anything else | None | |
 
-**The first finding is shown at once (D133), but does not decide the badge (D135).** The tie check and the claim check run together. If the tie is ready first, it shows until the claim check is done. Then the table above applies, so a misleading claim takes the badge. Not yet timed live or seen on a phone.
+**A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.
 
 If data contradicts a claim, Reframe corrects it even when people argue about the cause (D102). A loose tie never shows alone. The colors and capsule shape are in D96 to D98, and the owner expects the look to change again.
 
