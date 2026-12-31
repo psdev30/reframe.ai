@@ -14,7 +14,9 @@ import json
 import math
 import re
 import socket
+import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from typing import Any, Literal
@@ -42,6 +44,18 @@ MAX_FETCH_CHARS_BY_PROVIDER: dict[str, int] = {
 MAX_RESPONSE_BYTES = 10_000_000  # Only to stop an endless page. Of 167 real ones, the longest was 4 MB (D130).
 MAX_REDIRECTS = 10
 DEFAULT_TIMEOUT = 5.0
+PAGE_CACHE_MAX = 128
+PAGE_CACHE_TTL_SEC = 3600.0
+
+_PAGE_CACHE_LOCK = threading.Lock()
+_PAGE_CACHE: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
+_IN_FLIGHT: dict[str, tuple[threading.Event, dict[str, Any]]] = {}
+
+
+def clear_page_cache() -> None:
+    """Clear the in-memory live-page cache (for tests)."""
+    with _PAGE_CACHE_LOCK:
+        _PAGE_CACHE.clear()
 
 
 def max_fetch_chars_for(provider: llm.LLMProvider | str) -> int:
@@ -558,6 +572,14 @@ def _read_page(url: str, timeout: float) -> tuple[httpx2.Response, str]:
             return response, bytes(body[:MAX_RESPONSE_BYTES]).decode(response.encoding or "utf-8", errors="replace")
 
 
+def _store_cached_page(key: str, raw: dict[str, Any]) -> None:
+    with _PAGE_CACHE_LOCK:
+        _PAGE_CACHE[key] = (time.monotonic(), dict(raw))
+        _PAGE_CACHE.move_to_end(key)
+        while len(_PAGE_CACHE) > PAGE_CACHE_MAX:
+            _PAGE_CACHE.popitem(last=False)
+
+
 @monitoring.traced(
     "tool", "read page",
     page_from=lambda page: page["source"],
@@ -572,6 +594,7 @@ def fetch_url(
     find: str | None = None,
     timeout: float = DEFAULT_TIMEOUT,
     max_chars: int | None = MAX_FETCH_CHARS,
+    use_cache: bool = True,
 ) -> dict[str, Any]:
     """Fetch a public HTTPS URL and return clean text, falling back to Exa when blocked, non-text or missing its text."""
 
@@ -583,43 +606,82 @@ def fetch_url(
             url, cached_pages=cached_pages, http_status=status, max_chars=max_chars, find=find, error=error
         )
 
+    def format_live(raw: dict[str, Any]) -> dict[str, Any]:
+        if len(raw["text"]) < len(_lookup_fallback(url, cached_pages) or ""):
+            return search_passage("Page returned less text than the search did.", raw.get("http_status"))
+        return _format_page_result({**raw, "url": url}, find=find, default_query=None, max_chars=max_chars)
+
+    cleaned_url = url.strip()
+    key = research._same_page_key(cleaned_url) if use_cache else ""
+    in_flight_event: threading.Event | None = None
+    in_flight_holder: dict[str, Any] = {}
+    if key:
+        waited = False
+        while True:
+            waiter: tuple[threading.Event, dict[str, Any]] | None = None
+            with _PAGE_CACHE_LOCK:
+                entry = _PAGE_CACHE.get(key)
+                if entry is not None:
+                    stored_at, cached_raw = entry
+                    if time.monotonic() - stored_at <= PAGE_CACHE_TTL_SEC:
+                        _PAGE_CACHE.move_to_end(key)
+                        return format_live(cached_raw)
+                    _PAGE_CACHE.pop(key, None)
+                if key in _IN_FLIGHT and not waited:
+                    waiter = _IN_FLIGHT[key]
+                else:
+                    in_flight_event = threading.Event()
+                    _IN_FLIGHT[key] = (in_flight_event, in_flight_holder)
+                    break
+            waited = True
+            waiter[0].wait(timeout + 1.0)
+            shared = waiter[1].get("page")
+            if isinstance(shared, dict):
+                return format_live(shared)
+
     try:
-        response, body = _read_page(url.strip(), timeout)
-    except (_BlockedAddressError, httpx2.UnsupportedProtocol, httpx2.InvalidURL) as exc:
-        return failed(str(exc), source="blocked")
-    except httpx2.TooManyRedirects as exc:
-        return failed(str(exc))
-    except (httpx2.HTTPError, OSError) as exc:
-        return search_passage(str(exc))
+        try:
+            response, body = _read_page(cleaned_url, timeout)
+        except (_BlockedAddressError, httpx2.UnsupportedProtocol, httpx2.InvalidURL) as exc:
+            return failed(str(exc), source="blocked")
+        except httpx2.TooManyRedirects as exc:
+            return failed(str(exc))
+        except (httpx2.HTTPError, OSError) as exc:
+            return search_passage(str(exc))
 
-    status = response.status_code
-    if status in BOT_BLOCK_STATUSES or status >= 500:
-        return search_passage(f"HTTP {status}", status)
-    if status != 200:  # Includes DEAD_LINK_STATUSES, which must never use a search passage.
-        return failed(f"HTTP {status}", status)
+        status = response.status_code
+        if status in BOT_BLOCK_STATUSES or status >= 500:
+            return search_passage(f"HTTP {status}", status)
+        if status != 200:  # Includes DEAD_LINK_STATUSES, which must never use a search passage.
+            return failed(f"HTTP {status}", status)
 
-    content_type = response.headers.get("Content-Type", "")
-    if not _is_text_content_type(content_type):
-        return search_passage(f"Unsupported content type: {content_type}", status)
-    text = _html_to_text(body) if "html" in content_type.split(";", 1)[0].lower() else body.strip()
-    if not text:
-        return search_passage("Page returned empty text.", status)
-    # The search saw part of this page. Less text than that means a robot check or a page that needs a browser.
-    if len(text) < len(_lookup_fallback(url, cached_pages) or ""):
-        return search_passage("Page returned less text than the search did.", status)
-    return _format_page_result(
-        {
+        content_type = response.headers.get("Content-Type", "")
+        if not _is_text_content_type(content_type):
+            return search_passage(f"Unsupported content type: {content_type}", status)
+        text = _html_to_text(body) if "html" in content_type.split(";", 1)[0].lower() else body.strip()
+        if not text:
+            return search_passage("Page returned empty text.", status)
+        # The search saw part of this page. Less text than that means a robot check or a page that needs a browser.
+        if len(text) < len(_lookup_fallback(url, cached_pages) or ""):
+            return search_passage("Page returned less text than the search did.", status)
+        raw = {
             "ok": True,
             "url": url,
             "final_url": str(response.url),
             "source": "live_fetch",
             "http_status": status,
             "text": text,
-        },
-        find=find,
-        default_query=None,
-        max_chars=max_chars,
-    )
+        }
+        if key:
+            _store_cached_page(key, raw)
+            in_flight_holder["page"] = raw
+        return _format_page_result(raw, find=find, default_query=None, max_chars=max_chars)
+    finally:
+        if key and in_flight_event is not None:
+            with _PAGE_CACHE_LOCK:
+                if _IN_FLIGHT.get(key, (None, None))[0] is in_flight_event:
+                    _IN_FLIGHT.pop(key, None)
+            in_flight_event.set()
 
 
 def _elapsed_ms(start: float) -> float:

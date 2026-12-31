@@ -58,6 +58,9 @@ def _tool_call(call_id: str, name: str, arguments: dict[str, Any]) -> dict[str, 
 
 
 class FetchUrlTests(unittest.TestCase):
+    def setUp(self) -> None:
+        verifier.clear_page_cache()
+
     def test_fetch_url_strips_html_and_caps_length(self) -> None:
         long_body = "Clean energy facts. " * 400
         html = (
@@ -345,8 +348,122 @@ class FetchUrlTests(unittest.TestCase):
         self.assertIn("Mark Hyman overview", res["text"])
         self.assertIn("co-founded Function Health", res["text"])
 
+    def test_fetch_url_caches_successful_live_fetch_by_canonical_url(self) -> None:
+        verifier.clear_page_cache()
+        calls = 0
+
+        def reply(_request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            calls += 1
+            return _page(b"<html><body><p>Clinical trial found no effect on migraines.</p></body></html>")
+
+        with _web(reply):
+            first = verifier.fetch_url("https://example.gov/page#top")
+            second = verifier.fetch_url("https://example.gov/page")
+        self.assertTrue(first["ok"] and second["ok"])
+        self.assertEqual(calls, 1)
+        self.assertIn("no effect on migraines", second["text"])
+
+        verifier.clear_page_cache()
+        with _web(reply):
+            third = verifier.fetch_url("https://example.gov/page")
+        self.assertTrue(third["ok"])
+        self.assertEqual(calls, 2)
+
+    def test_fetch_url_deduplicates_concurrent_in_flight_fetches(self) -> None:
+        verifier.clear_page_cache()
+        calls = 0
+        entered = threading.Event()
+        release = threading.Event()
+
+        def reply(_request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            calls += 1
+            entered.set()
+            release.wait(2.0)
+            return _page(b"<html><body><p>Shared evidence page text.</p></body></html>")
+
+        results: list[dict[str, Any]] = []
+        with _web(reply):
+            t1 = threading.Thread(target=lambda: results.append(verifier.fetch_url("https://example.gov/shared")))
+            t2 = threading.Thread(target=lambda: results.append(verifier.fetch_url("https://example.gov/shared")))
+            t1.start()
+            self.assertTrue(entered.wait(2.0))
+            t2.start()
+            release.set()
+            t1.join(2.0)
+            t2.join(2.0)
+        self.assertEqual(calls, 1)
+        self.assertEqual(len(results), 2)
+        self.assertTrue(all(r["ok"] and r["source"] == "live_fetch" and "Shared evidence" in r["text"] for r in results))
+
+    def test_fetch_url_never_caches_errors_bot_blocks_or_exa_fallbacks(self) -> None:
+        verifier.clear_page_cache()
+        responses = [
+            httpx2.Response(403),
+            httpx2.Response(404),
+            httpx2.ReadTimeout("timed out"),
+            _page(b"<html><body><p>Live page loaded on retry.</p></body></html>"),
+        ]
+        calls = 0
+
+        def reply(_request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            item = responses[calls]
+            calls += 1
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        fallback = {"https://example.gov/flaky": "Short Exa snippet."}
+        with _web(reply):
+            r403 = verifier.fetch_url("https://example.gov/flaky", cached_pages=fallback)
+            r404 = verifier.fetch_url("https://example.gov/flaky", cached_pages=fallback)
+            rto = verifier.fetch_url("https://example.gov/flaky", cached_pages=fallback)
+            r200 = verifier.fetch_url("https://example.gov/flaky", cached_pages=fallback)
+        self.assertEqual(calls, 4)
+        self.assertEqual(r403["source"], "exa_fallback")
+        self.assertFalse(r404["ok"])
+        self.assertEqual(rto["source"], "exa_fallback")
+        self.assertTrue(r200["ok"])
+        self.assertEqual(r200["source"], "live_fetch")
+        self.assertIn("Live page loaded on retry", r200["text"])
+
+    def test_fetch_url_cache_respects_ttl_and_lru_bound(self) -> None:
+        verifier.clear_page_cache()
+        now = [1000.0]
+        calls = 0
+
+        def reply(request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            calls += 1
+            return _page(f"<html><body><p>Body for {request.url.path} call {calls}</p></body></html>".encode())
+
+        with _web(reply), patch.object(verifier.time, "monotonic", side_effect=lambda: now[0]):
+            verifier.fetch_url("https://example.gov/ttl")
+            self.assertEqual(calls, 1)
+            now[0] += verifier.PAGE_CACHE_TTL_SEC + 1.0
+            verifier.fetch_url("https://example.gov/ttl")
+            self.assertEqual(calls, 2)
+
+            verifier.clear_page_cache()
+            calls = 0
+            with patch.object(verifier, "PAGE_CACHE_MAX", 2):
+                verifier.fetch_url("https://example.gov/u1")
+                verifier.fetch_url("https://example.gov/u2")
+                verifier.fetch_url("https://example.gov/u1")  # Touch u1 so u2 is LRU.
+                verifier.fetch_url("https://example.gov/u3")  # Evicts u2.
+                self.assertEqual(calls, 3)
+                verifier.fetch_url("https://example.gov/u1")  # Still cached.
+                self.assertEqual(calls, 3)
+                verifier.fetch_url("https://example.gov/u2")  # Evicted -> re-fetched.
+                self.assertEqual(calls, 4)
+
 
 class VerifierAgentTests(unittest.TestCase):
+    def setUp(self) -> None:
+        verifier.clear_page_cache()
+
     def test_verifier_cannot_approve_when_no_page_loaded(self) -> None:
         seen_messages: list[list[dict[str, Any]]] = []
         replies = [
