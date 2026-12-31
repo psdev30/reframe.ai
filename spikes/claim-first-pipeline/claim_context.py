@@ -349,7 +349,20 @@ def _other_notes(draft: dict[str, Any], pages: dict[str, str]) -> list[tuple[str
     return list(notes.values())[: MAX_NOTES - 1]
 
 
-def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> tuple[dict[str, Any], dict[str, str]]:
+def _prelisted_claims(triage: Stage1TriageOutput) -> list[dict[str, str]]:
+    """Stage 1 claims paired with their search queries, or [] when older apps omit queries."""
+    if not triage.claims or len(triage.claims) != len(triage.claim_queries):
+        return []
+    return [{"claim": c, "query": q} for c, q in zip(triage.claims, triage.claim_queries)][:MAX_CLAIMS]
+
+
+def _research(
+    ask: research.Ask,
+    search: research.Search,
+    user_prompt: str,
+    *,
+    prelisted: list[dict[str, str]] | None = None,
+) -> tuple[dict[str, Any], dict[str, str]]:
     """Let the model search until it submits. Returns the draft and the passages it was shown, by URL."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": RESEARCHER_PROMPT},
@@ -442,9 +455,31 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
             pages[result["url"]] = f"{shown}\n...\n{result['text']}" if shown else result["text"]
         return found
 
+    if prelisted:
+        claims = [{"claim": c["claim"], "query": c["query"]} for c in prelisted][:MAX_CLAIMS]
+        results = look_up([c["query"] for c in claims][: MAX_SEARCHES - searches])
+        messages.append({
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [{
+                "id": "prelisted",
+                "type": "function",
+                "function": {"name": "list_claims", "arguments": json.dumps({"claims": claims}, ensure_ascii=False)},
+            }],
+        })
+        messages.append({
+            "role": "tool",
+            "tool_call_id": "prelisted",
+            "content": json.dumps(
+                [{"number": n, "claim": c["claim"], "results": found}
+                 for n, (c, found) in enumerate(zip(claims, results), 1)],
+                ensure_ascii=False,
+            ),
+        })
+
     for turn in range(MAX_TURNS):
         # Listing comes first and is the only choice, or models pick one claim and skip the rest.
-        message = ask(messages, [LIST_TOOL] if turn == 0 else [research.SEARCH_TOOL, SUBMIT_TOOL])
+        message = ask(messages, [LIST_TOOL] if turn == 0 and not claims else [research.SEARCH_TOOL, SUBMIT_TOOL])
         calls = message.get("tool_calls") or []
         messages.append({"role": "assistant", "content": message.get("content") or ""})
         if not calls:
@@ -610,6 +645,7 @@ def run_claim_context(
         p for p in llm.provider_order(research_provider, allow_backup) if llm.has_key(p)
     ]
     error: Exception = RuntimeError("No key available for the selected research providers.")
+    prelisted = _prelisted_claims(triage)
     for provider in providers:
         model = research_model if provider == research_provider else None
 
@@ -620,7 +656,7 @@ def run_claim_context(
             return llm.chat_with_tools(provider, model, messages, tools, wait_for_quota=wait_for_quota)
 
         try:
-            draft, pages = _research(chat, search_once, user_prompt)
+            draft, pages = _research(chat, search_once, user_prompt, prelisted=prelisted)
             break
         except (RuntimeError, OSError, ValueError, KeyError) as exc:
             error = exc

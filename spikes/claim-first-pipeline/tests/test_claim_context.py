@@ -393,6 +393,67 @@ class ResearcherTests(unittest.TestCase):
                 _triage(), allow_backup=True, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
         self.assertEqual((result["outcome"], result["model_provider"], len(searched)), ("shown", "groq", 1))
 
+    def test_skips_list_claims_turn_when_stage1_provides_claim_queries(self) -> None:
+        events: list[str] = []
+        seen_tools: list[list[str]] = []
+        triage = _triage(
+            claims=["Celery juice cures thyroid disease", "It works in a week"],
+            claim_queries=["celery juice thyroid clinical trials", "celery juice thyroid timeframe"],
+        )
+
+        def search(query: str) -> list[dict[str, str]]:
+            events.append(f"search:{query}")
+            return [PAGE]
+
+        def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            events.append("ask")
+            seen_tools.append([t["function"]["name"] for t in tools])
+            if len(seen_tools) == 1:
+                self.assertIn("celery juice thyroid clinical trials", json.dumps(messages))
+                return _call("web_search", query="celery juice follow up")
+            return _call("submit_claim_context", **_draft(
+                claims=[{"number": 1, "found": "No trials", "result": "misleading"},
+                        {"number": 2, "found": "No evidence", "result": "misleading"}],
+            ))
+
+        result = claim_context.run_claim_context(triage, ask=ask, search=search, verify_fn=_approve)
+        self.assertEqual(result["outcome"], "shown")
+        self.assertEqual(seen_tools[0], ["web_search", "submit_claim_context"])
+        self.assertEqual(events[:2], ["search:celery juice thyroid clinical trials", "search:celery juice thyroid timeframe"])
+        self.assertEqual(events[2:], ["ask", "search:celery juice follow up", "ask"])
+
+    def test_falls_back_to_list_claims_when_claim_queries_missing_or_mismatched(self) -> None:
+        for triage in (
+            _triage(claims=["Claim A", "Claim B"], claim_queries=[]),
+            _triage(claims=["Claim A", "Claim B"], claim_queries=["only one"]),
+        ):
+            with self.subTest(claim_queries=triage.claim_queries):
+                seen_tools: list[list[str]] = []
+
+                def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+                    seen_tools.append([t["function"]["name"] for t in tools])
+                    if len(seen_tools) == 1:
+                        return _call("list_claims", claims=[{"claim": "Claim A", "query": "q1"}])
+                    return _call("submit_claim_context", **_draft())
+
+                result = claim_context.run_claim_context(triage, ask=ask, search=lambda q: [PAGE], verify_fn=_approve)
+                self.assertEqual(result["outcome"], "shown")
+                self.assertEqual(seen_tools[0], ["list_claims"])
+
+    def test_prelisted_queries_still_pass_through_guarded_privacy_filter(self) -> None:
+        searched: list[str] = []
+        triage = _triage(
+            **SAID,
+            claims=["Stopped taking thyroid pills in March"],
+            claim_queries=["stopped taking my pills in March and just drank"],
+        )
+        script = _Script(_call("web_search", query="celery juice thyroid trials"),
+                         _call("submit_claim_context", **_draft()))
+        result = claim_context.run_claim_context(
+            triage, ask=script, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
+        self.assertEqual(searched, ["celery juice thyroid trials"])
+        self.assertEqual(result["outcome"], "shown")
+
 
 class BadgeCheckTests(unittest.TestCase):
     def test_only_a_clear_answer_clears_a_badge(self) -> None:
