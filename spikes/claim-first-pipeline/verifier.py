@@ -141,11 +141,39 @@ SUBMIT_AND_SHORTEN_TOOL["function"]["parameters"] = {
             "description": "The takeaway without every part whose proof is null, as a full sentence. "
             "Remove words, never add or change any. null if nothing has to go.",
         },
+        # Before the decision, so that it is judged on the source and not on what was decided (D108).
+        "role_ended": {
+            "type": "boolean",
+            "description": "true if the source shows that the role or deal in the badge is over, such as a job they left. "
+            "Having founded something never ends. A payment or one event is not a role.",
+        },
         **SUBMIT_VERIFICATION_TOOL["function"]["parameters"]["properties"],
     },
-    "required": ["details", "shortened_takeaway", "supported", "reason", "verified_urls"],
+    "required": ["details", "shortened_takeaway", "role_ended", "supported", "reason", "verified_urls"],
 }
 _JOINING_WORDS: frozenset[str] = frozenset({"and", "a", "an", "the"})  # A shorter list may need one of these.
+
+BADGE_TIME_PROMPT = (
+    "You see a short label about a person or organization, and nothing else. Would someone who reads only this label "
+    "think that the role or deal in it is over? Answer by calling describe_label."
+)
+BADGE_TIME_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "describe_label",
+        "description": "Say what the label tells its reader.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "says_it_is_over": {
+                    "type": "boolean",
+                    "description": "true only if the label itself says so, such as with former, ex-, past or an end date.",
+                },
+            },
+            "required": ["says_it_is_over"],
+        },
+    },
+}
 
 _SYSTEM_PROMPT = (
     "You are Reframe's accuracy verifier. You have one job: decide whether the cited pages "
@@ -167,8 +195,9 @@ _SYSTEM_PROMPT = (
     "- The exact person or entity matches (do not confuse a podcast or brand with an individual host, or similar names).\n"
     "- The exact role matches and current vs. former status matches.\n"
     "- Every date, year, dollar amount, and payment cadence matches the source.\n"
-    "- Read the short badge on its own as well as the takeaway: reject if the badge flips who paid or supports whom, "
-    "or makes a past role or deal look current.\n"
+    "- The badge is right on its own. Viewers see it without the takeaway, so judge it as if the takeaway did not exist: "
+    "reject if it flips who paid or supports whom, or if it names a role or deal that has ended without saying so "
+    "(such as with \"former\"), even when the takeaway gives the end date.\n"
     "First go through the takeaway part by part in details, and copy the few words from a page that prove each part. Being close "
     "is not proof: a page that mentions a report does not prove that it is sold or paid for.\n"
     "Then cut every part that no page proves, and every part about the video, the creator's claims or advice, their motive "
@@ -177,7 +206,7 @@ _SYSTEM_PROMPT = (
     "Never reject a proven main tie because of a part that you can cut. But reject if a page contradicts the takeaway.\n"
     "Allow fair paraphrases, clear aliases, and neutral domain phrases.\n"
     "Do not judge whether the tie matters to a video. Focus solely on factual accuracy against the fetched sources.\n"
-    "Finish by calling submit_verification with details, shortened_takeaway, supported (boolean), reason (one short sentence) and verified_urls."
+    "Finish by calling submit_verification with details, shortened_takeaway, role_ended (boolean), supported (boolean), reason (one short sentence) and verified_urls."
 )
 
 
@@ -738,6 +767,21 @@ def _finalize_submission(
     )
 
 
+def _badge_says_it_is_over(badge: str, ask_fn: research.Ask) -> bool:
+    """Whether the badge itself says that the role has ended. No clear answer counts as no.
+
+    Asked on its own because models excuse "Spokesperson for Acme" when the takeaway under it says "until 2022".
+    Viewers see only the badge until they tap.
+    """
+    try:
+        message = ask_fn([{"role": "system", "content": BADGE_TIME_PROMPT}, {"role": "user", "content": badge}], [BADGE_TIME_TOOL])
+        calls = message.get("tool_calls") or []
+        answer = research._read_arguments(calls[0]["function"].get("arguments") if calls else message.get("content"))
+    except Exception:  # noqa: BLE001 - verifier must fail closed on any error.
+        return False
+    return answer.get("says_it_is_over") is True
+
+
 def _run_verify_once(
     *,
     ask_fn: research.Ask,
@@ -766,6 +810,9 @@ def _run_verify_once(
             return f"{wrong} Then call submit_verification again."
         shorter = (args.get("shortened_takeaway") or "").strip() if approves else ""
         result = _finalize_submission(args, successful_fetches, fetch_log, start)
+        if result.supported and args.get("role_ended") is True and not _badge_says_it_is_over(user_payload["badge"], ask_fn):
+            result = VerificationResult(supported=False, status="rejected", fetches=fetch_log, verify_ms=_elapsed_ms(start),
+                                        reason="The badge makes an ended role or deal look current.")
         cut = shorter if result.supported and shorter and shorter != takeaway else None
         return result.model_copy(update={"provider_used": provider_used, "shortened_takeaway": cut})
 

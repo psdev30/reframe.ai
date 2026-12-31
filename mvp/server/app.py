@@ -73,7 +73,7 @@ class Reel(BaseModel):
 FINDINGS_AS_THEY_COME = "application/x-ndjson"
 
 SAMPLE_CLAIM = {"should_investigate": True, "why": "sample", "domain": "general_claim",
-                "claim_query": "sample claim", "transcript_summary": "", "mentioned_entities": []}
+                "claim_query": "sample claim", "mentioned_entities": []}
 
 
 @dataclass(frozen=True)

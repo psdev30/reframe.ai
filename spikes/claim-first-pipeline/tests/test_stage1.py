@@ -19,7 +19,7 @@ REEL = {"handle": "maker", "name": "Maker", "caption": "My morning", "speech": "
 
 def answer(**changes):
     return {"unserious": "no", "only_an_ad": "no", "claims": ["Celery juice heals thyroid disease", "It works in a week"], "pushing": "claim",
-            "domain": "health_pharma", "transcript_summary": "", "mentioned_entities": [], **changes}
+            "domain": "health_pharma", "mentioned_entities": [], **changes}
 
 
 class Stage1Tests(unittest.TestCase):
@@ -147,9 +147,13 @@ class Stage1Tests(unittest.TestCase):
             self.judge(llm.QuotaError("full"), answer(), allow_backup=False)
 
     def test_odd_extra_fields_are_dropped_not_fatal(self):
-        result, _ = self.judge(answer(domain="cooking", transcript_summary=None, mentioned_entities=["Acme", 3]))
-        self.assertEqual((result["domain"], result["transcript_summary"], result["mentioned_entities"]),
-                         ("general_claim", "", ["Acme"]))
+        result, _ = self.judge(answer(domain="cooking", mentioned_entities=["Acme", 3]))
+        self.assertEqual((result["domain"], result["mentioned_entities"]), ("general_claim", ["Acme"]))
+
+    def test_no_summary_is_asked_for_or_passed_on(self):
+        self.assertNotIn("summar", stage1.PROMPT)
+        result, _ = self.judge(answer(transcript_summary="Says celery juice healed a thyroid."))
+        self.assertNotIn("transcript_summary", result)
 
     def test_claims_are_capped_at_four_everywhere(self):
         six = [f"Claim {i}" for i in range(1, 7)]

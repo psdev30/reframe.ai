@@ -165,7 +165,7 @@ def reel_prompt(record: Any) -> str:
 
 def triage_for(record: Any, answer: dict[str, Any] | None) -> Stage1TriageOutput:
     """`answer` is Stage 1's. Without it there is only a yes, as from a yes/no classifier."""
-    given = {k: answer[k] for k in ("domain", "claim_query", "transcript_summary", "mentioned_entities")} if answer else {
+    given = {k: answer[k] for k in ("domain", "claim_query", "transcript_summary", "mentioned_entities") if k in answer} if answer else {
         "domain": "general_claim", "claim_query": ""}
     return Stage1TriageOutput(should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=3.0,
                               handle=record.stage1_input.handle, display_name=record.stage1_input.display_name, **given)

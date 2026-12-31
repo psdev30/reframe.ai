@@ -1558,6 +1558,63 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 
 **Checked** with the real Android app on an emulator: a swipe ended a 9-second lookup, and the server logged 499, the number nginx uses for this.
 
+### D108. A badge must say itself that a role has ended (PRA-35)
+
+**What was tested.** The four old mistakes in PRA-35, as made-up cases with a valid partner for most, in [`verifier_cases.json`](../spikes/claim-first-pipeline/verifier_cases.json). Both Groq models judged them, for free.
+
+| Mistake | Caught by the AI checker |
+|---|---|
+| "Owner" where the source says co-founder | Yes, every time |
+| A podcast credited with what its host founded | Yes, every time |
+| An added detail that is not in the source | Yes, every time |
+| A badge that hides that a role is over ("Spokesperson for Veld", ended 2022) | **No, 0 of 4** |
+
+**Why it missed the last one.** The sentence under the badge gave the end date, so the checker excused the badge. Viewers see only the badge until they tap.
+
+**What did not work.** A clearer rule in the prompt fixed the larger model but not the smaller one. Neither did asking the smaller one to describe the badge first: with the sentence in view, it called the badge "ended".
+
+**Decision.** The checker now says whether the source shows that the role is over. Only then does a second, tiny question show a model the badge and nothing else, and ask whether it says so. If not, the finding is dropped. This is the third time that a question had to be asked on its own, after tie strength and badges that repeat a claim. Most lookups never need it.
+
+**Cost.** One more short call for ties that have ended, and such a finding is dropped instead of reworded.
+
+**Second round, Dec 31.** The verifier had been rewritten in the meantime (D131, D132), so the fix was fitted into the new version and compared with it. Free Groq and Gemini models, made-up cases:
+
+| | `main` | With this fix |
+|---|---|---|
+| Badge hides an ended role, larger model | Approved 6 of 6 | Rejected 4 of 4 |
+| The other cases, larger model | Not run | All 24 right |
+| The nine role cases, smaller model (the app's backup) | Not run | 9 of 9 right |
+| All 26 cases, Gemini 3.5 Flash-Lite (first in the app) | Not run | All right, and ended roles rejected 6 of 6 |
+
+The first round had wrongly rejected one valid badge ("Nolo CEO's sister"). It now passes 3 of 3, with and without the fix.
+
+**One case was dropped.** It expected a rejection for an added detail. Since D132 the right answer is to cut the detail, which a yes or no cannot score.
+
+**Limits.** Made-up cases with one short page each, mostly one run per case.
+
+**Also seen.** The shortening from D132 sometimes cuts words it should keep. Gemini left "Ola Brandt spokesperson for Veld until 2022", without "was". The smaller Groq model cut an end date, leaving "Aya Mora advised Brill". Not fixed here.
+
+### D109. Correction: Groq's free plan also stops at 100 requests a day
+
+`docs/context.md` gave only the token limits (200,000 a day, 8,000 a minute). On Dec 30, Groq refused both `gpt-oss-20b` and `gpt-oss-120b` with "requests per day (RPD): Limit 100, Used 100". Each model has its own 100. One lookup makes several requests, so this limit can come well before the token one. **Cost of finding out:** the checker tests for D108 used up that day's requests.
+
+### D110. The claim check no longer writes a summary nobody uses (PRA-103)
+
+**Why.** Stage 1 still wrote up to 60 words about the speech. Nothing has used them since D90, when Stage 2 started getting the whole transcript.
+
+**Test.** The owner's 50 labelled development clips (1-54), three runs each, with DeepSeek V4.1 Flash. The final test clips were not used.
+
+| | Before (D104) | Without the summary |
+|---|---|---|
+| Matches the owner | 89% | 89% |
+| Typical answer | 1.0s | 0.7s |
+
+Each clip got the same yes or no in the same number of runs. The same six clips are still wrong in most or all runs: 3, 7, 41, 44, 46 and 50. The stated reason changed in some runs on four clips.
+
+**Cost.** Less than 1 cent for the test ($0.0076). Now about $0.05 per 1,000 Reels on these clips. The $0.07 in D104 was measured on other clips, so the two do not compare exactly.
+
+**Limits.** The two sets of runs were hours apart, so some of the speed gain could be the service being less busy. The lists of claims were not compared, because the earlier ones were never saved. The free backup models were not tried with the new wording. This test still cut the caption at 400 characters and the speech at 1,500. D113 removed those limits and was tested with the summary still there, so the two changes have not been tested together.
+
 ### D111. The strip gives the real reason a Reel was skipped (PRA-121)
 
 **What was wrong.** The owner found a Reel of friends joking about whether animals born together are twins. No badge was right, but the Mac app gave "No claim found" as the reason. It put those words in front of every skip, so a joke read "No claim found: not serious".
