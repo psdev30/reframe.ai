@@ -53,7 +53,14 @@ beforeEach(async () => {
   engine.on("message", (message) => seen.push(message));
   await until("ready");
 });
-afterEach(() => engine.stop());
+// Wait until it is gone, or a check it is still running sends its answer to the next test (PRA-144).
+afterEach(async () => {
+  engine.stop();
+  if (engine.process.exitCode !== null || engine.process.signalCode !== null) return;
+  const gone = new Promise((resolve) => engine.process.once("close", resolve));
+  engine.process.kill("SIGKILL");
+  await gone;
+});
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

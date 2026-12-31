@@ -2350,3 +2350,11 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 
 **Not changed.** The gray "there is some evidence" note stays, for claims that are reasonable but not settled.
 
+
+### D144. VICE News stays off the skipped news list (PRA-153, keeps D72's bar)
+
+**Decision (owner), from clip 56,** a weekly news roundup. The owner first asked to add `vicenews` to the Stage 0 list, then took it back after seeing what the check for the list found.
+
+**Why.** For the other four outlets we found a statement that paid posts are labelled and made outside the newsroom. For VICE News we found only general claims that it separates the two, and [critics who disagree](https://en.wikipedia.org/wiki/Vice_Media). It also relaunched in May 2026, [reported as](https://www.hollywoodreporter.com/business/business-news/vice-news-returns-shane-smith-1236587574/) an outlet for its founder's podcast and news, and a vehicle for brand partnerships, starting with Adobe. Checked through search summaries, not the full articles.
+
+**Cost.** Its Reels still use a Stage 1 call each. Plain news reports like clip 56 should be skipped there (D73), whoever posts them.
