@@ -6,6 +6,7 @@ If a clear fact corrects the claim, such as an overstated cure, that is the badg
 description. A strong tie also turns one end of the badge blue. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
 the badge when the creator gains from viewers agreeing. A defensible claim keeps the badge, and even a strong tie
 then goes in the description. So does a claim that is right but for a detail. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
+If every claim checks out, nothing is shown, not even a strong tie.
 """
 
 from __future__ import annotations
@@ -122,8 +123,8 @@ def run_stage2_combined(
 ) -> Stage2Verdict:
     """Run both lookups. A failure in one never hides what the other found.
 
-    `on_first` gets the first finding while the other lookup is still running, if nothing the other finds could
-    take it back (D133). It does not decide the badge: a misleading claim still takes that from a tie (D135).
+    `on_first` gets a note that corrects the claim while the tie lookup is still running (D133). A tie waits for the
+    claim check, because nothing is shown if everything they say checks out (D143).
 
     Once `viewer_is_there` says no, the claim check stops. The tie lookup goes on, because its answer is kept
     for the next Reel by the same creator."""
@@ -167,20 +168,18 @@ def run_stage2_combined(
     def found(future: Future[tuple[Any, str, float]]) -> bool:
         return future.done() and future.exception() is None and future.result()[1] == "shown"
 
-    first = ""  # Which finding was sent early.
+    first = 0.0  # When a claim note was sent early, in milliseconds.
     pending = set(tracks.values())
     while pending and (soft_left := SOFT_DEADLINE_SEC - (time.perf_counter() - start)) > 0:
         pending = wait(pending, timeout=soft_left, return_when=FIRST_COMPLETED).not_done
-        if on_first and pending and not first:
-            for name in [name for name, future in tracks.items() if found(future)]:
-                value = tracks[name].result()[0]
-                if name == "claim_context":
-                    if value.finding not in ("corrected", "detail"):
-                        continue  # A tie takes the badge from an arguable claim, and must be known for a defensible one.
-                    value = Stage2Verdict(level=0, claim_context=value)
-                first, first_ms = name, option_c._elapsed_ms(start)
-                on_first(value.model_copy(update={"tie_is_strong": value.level > 0, "timing_ms": {**value.timing_ms, "first_ms": first_ms}}))
-    while pending and not any(found(f) for f in tracks.values()):
+        if on_first and pending and not first and "claim_context" in tracks:
+            # Only a claim note. A tie waits: it is not shown if everything they say checks out, and a badge must not vanish.
+            note = tracks["claim_context"].result()[0] if found(tracks["claim_context"]) else None
+            # A tie takes the badge from an arguable claim, and must be known for a defensible one.
+            if note is not None and note.finding in ("corrected", "detail"):
+                first = option_c._elapsed_ms(start)
+                on_first(Stage2Verdict(level=0, claim_context=note, timing_ms={"first_ms": first}))
+    while pending and not ("claim_context" in tracks and found(tracks["claim_context"])):
         left = HARD_DEADLINE_SEC - (time.perf_counter() - start)
         if left <= 0:
             break
@@ -189,7 +188,7 @@ def run_stage2_combined(
     values: dict[str, Any] = {}
     timing: dict[str, float] = {}
     errors: list[str] = []
-    any_found = background = split = False
+    any_found = background = split = checks_out = False
     for name, future in tracks.items():
         # Look once: a track can still finish while this runs.
         if not future.done():
@@ -202,6 +201,7 @@ def run_stage2_combined(
             any_found = any_found or outcome == "shown"
             background = background or outcome == "background"
             split = split or outcome == "evidence_split"
+            checks_out = checks_out or outcome == "checks_out"
             if outcome == "verify_error":
                 errors.append(f"{name}_error:verify_error")
     note = values.get("claim_context")
@@ -214,20 +214,20 @@ def run_stage2_combined(
     tie = values.get("tie")
     if split and (background or not tie or not tie.level):
         note = None  # "Nobody knows" is not worth a badge. It only explains why the tie leads.
-    if errors and not any_found:
+    if errors and not any_found and not checks_out:
         # Apps from before Claim Context only recognize this prefix as a failed lookup.
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = tie or Stage2Verdict(level=0)
     claim_leads = note is not None and (background or note.finding != "arguable")
     if first:
-        timing["first_ms"] = first_ms
-        monitoring.note(first_finding="tie" if first == "tie" else "claim")
+        timing["first_ms"] = first
+        monitoring.note(first_finding="claim")
     if verdict.level > 0:
         loose = "held_back" if note is None else "in_note"
-        monitoring.note(tie=loose if background or claim_leads else "badge")
+        monitoring.note(tie=loose if background or checks_out or claim_leads else "badge")
     verdict = verdict.model_copy(update={"tie_is_strong": verdict.level > 0 and not background})
-    if background and note is None:
+    if (background or checks_out) and note is None:
         verdict = Stage2Verdict(level=0, identity_resolved=verdict.identity_resolved, timing_ms=verdict.timing_ms)
     elif claim_leads:
         verdict = verdict.model_copy(update={"gate2_relevant": False})  # The apps then lead with the claim.

@@ -356,6 +356,13 @@ def _is_detail(draft: dict[str, Any]) -> bool:
     return draft["decision"] == "write_note" and draft.get("still_stands") == "yes"
 
 
+def _checks_out(draft: dict[str, Any]) -> bool:
+    """Every claim they make holds up, so there is nothing to show, not even a tie (D143)."""
+    answers = draft.get("claims")
+    results = [a.get("result") for a in (answers if isinstance(answers, list) else []) if isinstance(a, dict)]
+    return draft["decision"] == "no_note_needed" and not draft.get("unanswered") and bool(results) and set(results) == {"holds_up"}
+
+
 def _bullets(points: list[str]) -> str:
     """One bullet per point. The text carries them, so both apps show them the same way."""
     points = [p for p in (point.strip().lstrip("•*- ").strip() for point in points) if p]
@@ -450,6 +457,7 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
         others = draft.get("other_notes")
         return {
             **draft,
+            "unanswered": _unanswered(draft, claims),
             "lead_claim": words.get(str(draft.get("lead_claim"))),
             "other_notes": [
                 {**n, "claim": words.get(str(n.get("number")))}
@@ -658,7 +666,7 @@ def run_claim_context(
     split = draft["decision"] == "evidence_split"
     detail = _is_detail(draft)
     if draft["decision"] not in NOTES:
-        return {**result, "outcome": draft["decision"]}
+        return {**result, "outcome": "checks_out" if _checks_out(draft) else draft["decision"]}
     if draft["decision"] == "write_note" and not str(draft.get("wrong_impression") or "").strip():
         return {**result, "outcome": "no_note_needed"}
     badge = research.clean_badge(draft.get("badge"))

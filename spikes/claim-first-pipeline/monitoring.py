@@ -32,6 +32,7 @@ _FACTS: dict[str, frozenset[str]] = {
     "outcome": frozenset({
         "shown", "nothing", "failed", "left", "silent", "rejected", "incomplete_draft", "not_relevant", "verify_error", "skipped",
         "no_note_needed", "not_enough_evidence", "approved", "unverified_source", "invalid", "error",
+        "checks_out",  # Claim Context: every claim holds up, so nothing is shown.
         "defensible", "evidence_split",  # Claim Context: some real evidence, and a sound broader idea.
         "yes", "no",  # The claim check: is it worth looking up?
         "found",  # Creator ties: `tie` on the lookup says whether the viewer saw it.

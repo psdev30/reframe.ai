@@ -2107,6 +2107,8 @@ Short proofs were expected to win back about a second and won back 0.2.
 
 ### D133. The first finding is shown at once, and keeps the badge (PRA-142; "keeps the badge" was reversed in D135)
 
+*Changed by D143: a tie now waits for the claim check.*
+
 **Problem.** Lookups took 6 to 11 seconds. The owner: "People can scroll 2 or 3 reels in that time". The tie check and the claim check run at the same time, but nothing was shown until both had finished. In seven saved lookups the tie was ready at 4.2 to 7.5 seconds, then waited 3.6 more on average for the claim check.
 
 **Chosen.** The server sends the first finding when it is ready, and both apps show it. The second is added when it comes. The badge that is up stays up, and an open panel stays open.
@@ -2146,6 +2148,8 @@ These were settled while fixing D130 and D131. The owner asked each question.
 | Should the verifier look for its own pages? | No, only the ones the researcher cited | Its job is to check the proof, not to redo the research. A tie without proof ends in silence |
 
 ### D135. A misleading claim always takes the badge, even if the tie was ready first (PRA-142, reverses part of D133)
+
+*Changed by D143: a tie now waits for the claim check.*
 
 **Problem.** D133 let the first finding keep the badge, so that it never switched. Ties usually finish first, so they would usually have taken the badge from a misleading claim. The order in which two checks finish was deciding what Reframe says first.
 
@@ -2326,4 +2330,23 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 **Cost.** About $3.40 on OpenRouter and 1,726 Exa searches, about $6.90.
 
 **Limits.** One run each, so a difference of one or two clips could be luck. One grader, an AI. Model names were hidden for the 17 clips but not for the final 10. All 10 of those clips need a badge, so they say nothing about unwanted ones, and some had shaped earlier rules. Clip 189 was left out because its label conflicts with D140. The instructions were changed after seeing the 17 clips, so 13 of 17 is flattering.
+
+### D143. If everything a Reel says checks out, show nothing, not even a tie (PRA-151, changes D99, D133 and D135)
+
+**Decision (owner, Dec 31).** "Stay silent", when asked if Reframe should show a gray badge or nothing once every claim checks out. The recommendation was to always show gray, because people cannot tell "we checked and it is fine" from "we did not check".
+
+**Why it came up.** The owner on Kimi's 13 of 17: "doesn't even sound good". All four misses (clips 25, 31, 37 and 47) were the same: every claim held up, so there was no note, and the creator's tie became the badge. In the benchmark runs without a verifier this happened 49 times, and the owner wanted the tie 4 times.
+
+**How.** If the claim check answers "holds up" for every claim it listed, nothing is shown. If any claim is unclear or unanswered, or there was no claim to check, a strong tie can still be the badge.
+
+**A tie now waits for the claim check.** Otherwise it could appear and then vanish. D135 turned this down because of the wait. The owner has since put quality first: "we can worry about speed later. We need to get things working."
+
+**Result, replayed on the saved runs for free.** Kimi alone goes from 13 to 15 of 17 right, and from 2 unwanted badges to none. Kimi with its own verifier goes from 12 to 13. The two still counted wrong are clips 25 and 31, where the old labels ask for a gray badge that this decision no longer gives.
+
+**Cost**
+- Clips 25, 31, 200 and 201 were labelled gray and will be silent.
+- A tie that matters is hidden if every claim is true. In the same runs that lost 4 wanted ties.
+- Ties take longer to appear.
+
+**Not changed.** The gray "there is some evidence" note stays, for claims that are reasonable but not settled.
 
