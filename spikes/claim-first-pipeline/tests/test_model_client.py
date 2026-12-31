@@ -191,6 +191,15 @@ class ModelClientTests(unittest.TestCase):
             self.chat((429, {}), provider="openrouter", on_tool_args=lambda *_: None)
         self.assertEqual(len(self.sent), 1)
 
+    def test_chat_with_tools_stream_reads_unread_non_sse_json_response(self):
+        class _UnreadJson(httpx2.SyncByteStream):
+            def __iter__(self):
+                yield json.dumps(OK).encode("utf-8")
+
+        unread = httpx2.Response(200, headers={"content-type": "application/json"}, stream=_UnreadJson())
+        msg = self.chat(unread, provider="openrouter", on_tool_args=lambda *_: None)
+        self.assertEqual(msg["content"], "hi")
+
 
 if __name__ == "__main__":
     unittest.main()

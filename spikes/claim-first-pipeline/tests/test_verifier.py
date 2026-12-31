@@ -459,6 +459,11 @@ class FetchUrlTests(unittest.TestCase):
                 verifier.fetch_url("https://example.gov/u2")  # Evicted -> re-fetched.
                 self.assertEqual(calls, 4)
 
+    def test_fetch_url_malformed_url_returns_blocked_instead_of_raising(self) -> None:
+        res = verifier.fetch_url("https://[::1")
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["source"], "blocked")
+
 
 class VerifierAgentTests(unittest.TestCase):
     def setUp(self) -> None:

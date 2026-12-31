@@ -612,7 +612,10 @@ def fetch_url(
         return _format_page_result({**raw, "url": url}, find=find, default_query=None, max_chars=max_chars)
 
     cleaned_url = url.strip()
-    key = research._same_page_key(cleaned_url) if use_cache else ""
+    try:
+        key = research._same_page_key(cleaned_url) if use_cache else ""
+    except ValueError as exc:
+        return failed(str(exc), source="blocked")
     in_flight_event: threading.Event | None = None
     in_flight_holder: dict[str, Any] = {}
     if key:

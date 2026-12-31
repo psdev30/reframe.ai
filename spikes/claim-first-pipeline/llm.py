@@ -210,15 +210,20 @@ def _complete(
                                  prompt=monitoring.prompt_version(request["messages"])) as step:
                 if on_tool_args is not None:
                     stream_req = {**request, "stream": True, "stream_options": {"include_usage": True}}
-                    reply_stream = client.chat.completions.create(**stream_req, timeout=CHAT_TIMEOUT_SEC)
-                    content_type = getattr(getattr(reply_stream, "response", None), "headers", {}).get("content-type", "")
-                    if "text/event-stream" in content_type.lower():
-                        result = _consume_stream(reply_stream, on_tool_args)
-                    else:
-                        raw = reply_stream.response.json() if hasattr(reply_stream, "response") else None
-                        if not isinstance(raw, dict):
-                            raise ValueError(f"{label} did not answer with JSON")
-                        result = raw
+                    with client.chat.completions.create(**stream_req, timeout=CHAT_TIMEOUT_SEC) as reply_stream:
+                        content_type = getattr(getattr(reply_stream, "response", None), "headers", {}).get("content-type", "")
+                        if "text/event-stream" in content_type.lower():
+                            result = _consume_stream(reply_stream, on_tool_args)
+                        else:
+                            resp = getattr(reply_stream, "response", None)
+                            if resp is not None:
+                                resp.read()
+                                raw = resp.json()
+                            else:
+                                raw = None
+                            if not isinstance(raw, dict):
+                                raise ValueError(f"{label} did not answer with JSON")
+                            result = raw
                     usage_obj = result.get("usage")
                     step.tokens(SimpleNamespace(**usage_obj) if isinstance(usage_obj, dict) else usage_obj)
                 else:
