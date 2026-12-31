@@ -123,7 +123,7 @@ def run_stage2_combined(
     """Run both lookups. A failure in one never hides what the other found.
 
     `on_first` gets the first finding while the other lookup is still running, if nothing the other finds could
-    take it back. That finding then keeps the badge, so it never switches while someone reads it (D133).
+    take it back (D133). It does not decide the badge: a misleading claim still takes that from a tie (D135).
 
     Once `viewer_is_there` says no, the claim check stops. The tie lookup goes on, because its answer is kept
     for the next Reel by the same creator."""
@@ -219,7 +219,7 @@ def run_stage2_combined(
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = tie or Stage2Verdict(level=0)
-    claim_leads = note is not None and first != "tie" and (background or note.finding != "arguable")
+    claim_leads = note is not None and (background or note.finding != "arguable")
     if first:
         timing["first_ms"] = first_ms
         monitoring.note(first_finding="tie" if first == "tie" else "claim")
