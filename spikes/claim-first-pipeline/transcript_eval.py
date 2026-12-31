@@ -46,7 +46,7 @@ from schemas import Stage1TriageOutput
 
 OUT = Path(__file__).resolve().parent / ".cache" / "transcript_eval"
 MODEL = "gemini-3.5-flash-lite"  # The app's default for both roles.
-SKIPPED_OUTLETS = {"reuters", "npr", "cbsnews", "cnbc", "vicenews"}  # Stage 0 never looks these up (D72, D144).
+SKIPPED_OUTLETS = {"reuters", "npr", "cbsnews", "cnbc"}  # Stage 0 never looks these up (D72).
 SIDES = ("summary", "transcript")
 MAX_PER_CREATOR = 2
 

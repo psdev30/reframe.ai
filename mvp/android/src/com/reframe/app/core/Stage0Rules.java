@@ -20,9 +20,8 @@ public final class Stage0Rules {
     /**
      * Official accounts of news outlets the owner approved, skipped to save model calls. Add one only
      * after checking that it labels paid posts and makes them outside its newsroom (design log, D72).
-     * VICE News is the owner's exception (D144).
      */
-    private static final Set<String> NEWS_OUTLETS = Set.of("reuters", "npr", "cbsnews", "cnbc", "vicenews");
+    private static final Set<String> NEWS_OUTLETS = Set.of("reuters", "npr", "cbsnews", "cnbc");
 
     private static final Pattern COLLAB_SPLIT = Pattern.compile("\\s+and\\s+", Pattern.CASE_INSENSITIVE);
 
