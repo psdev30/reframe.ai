@@ -87,7 +87,6 @@ class Stage1TriageOutput(BaseModel):
     domain: DomainType = "none"
     claim_query: str = ""  # The strongest claim.
     claims: list[str] = Field(default_factory=list)  # All of them, strongest first. Empty from older apps.
-    claim_queries: list[str] = Field(default_factory=list)  # 1-to-1 web search queries for claims. Empty from older apps.
     mentioned_entities: list[str] = Field(default_factory=list)
     latency_ms: float = Field(default=0.0, ge=0.0)
     caption: str = Field(default="", repr=False)
@@ -105,11 +104,6 @@ class Stage1TriageOutput(BaseModel):
     @classmethod
     def _tidy_claims(cls, value: list[str]) -> list[str]:
         return list(dict.fromkeys(c.strip()[:MAX_CLAIM_CHARS] for c in value if c.strip()))[:MAX_CLAIMS]
-
-    @field_validator("claim_queries")
-    @classmethod
-    def _tidy_claim_queries(cls, value: list[str]) -> list[str]:
-        return [q.strip()[:MAX_CLAIM_CHARS] for q in value if isinstance(q, str) and q.strip()][:MAX_CLAIMS]
 
     @property
     def numbered_claims(self) -> dict[str, str]:
@@ -133,7 +127,7 @@ class Stage1TriageOutput(BaseModel):
     def _omit_words_not_shared(self, handler):
         data = handler(self)
         if isinstance(data, dict):
-            for key in ("claims", "claim_queries", "caption", "speech", "visit", "seconds_in", "transcript_summary"):
+            for key in ("claims", "caption", "speech", "visit", "seconds_in", "transcript_summary"):
                 if not data.get(key):
                     data.pop(key, None)
         return data

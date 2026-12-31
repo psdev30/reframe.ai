@@ -393,67 +393,6 @@ class ResearcherTests(unittest.TestCase):
                 _triage(), allow_backup=True, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
         self.assertEqual((result["outcome"], result["model_provider"], len(searched)), ("shown", "groq", 1))
 
-    def test_skips_list_claims_turn_when_stage1_provides_claim_queries(self) -> None:
-        events: list[str] = []
-        seen_tools: list[list[str]] = []
-        triage = _triage(
-            claims=["Celery juice cures thyroid disease", "It works in a week"],
-            claim_queries=["celery juice thyroid clinical trials", "celery juice thyroid timeframe"],
-        )
-
-        def search(query: str) -> list[dict[str, str]]:
-            events.append(f"search:{query}")
-            return [PAGE]
-
-        def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
-            events.append("ask")
-            seen_tools.append([t["function"]["name"] for t in tools])
-            if len(seen_tools) == 1:
-                self.assertIn("celery juice thyroid clinical trials", json.dumps(messages))
-                return _call("web_search", query="celery juice follow up")
-            return _call("submit_claim_context", **_draft(
-                claims=[{"number": 1, "found": "No trials", "result": "misleading"},
-                        {"number": 2, "found": "No evidence", "result": "misleading"}],
-            ))
-
-        result = claim_context.run_claim_context(triage, ask=ask, search=search, verify_fn=_approve)
-        self.assertEqual(result["outcome"], "shown")
-        self.assertEqual(seen_tools[0], ["web_search", "submit_claim_context"])
-        self.assertEqual(events[:2], ["search:celery juice thyroid clinical trials", "search:celery juice thyroid timeframe"])
-        self.assertEqual(events[2:], ["ask", "search:celery juice follow up", "ask"])
-
-    def test_falls_back_to_list_claims_when_claim_queries_missing_or_mismatched(self) -> None:
-        for triage in (
-            _triage(claims=["Claim A", "Claim B"], claim_queries=[]),
-            _triage(claims=["Claim A", "Claim B"], claim_queries=["only one"]),
-        ):
-            with self.subTest(claim_queries=triage.claim_queries):
-                seen_tools: list[list[str]] = []
-
-                def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
-                    seen_tools.append([t["function"]["name"] for t in tools])
-                    if len(seen_tools) == 1:
-                        return _call("list_claims", claims=[{"claim": "Claim A", "query": "q1"}])
-                    return _call("submit_claim_context", **_draft())
-
-                result = claim_context.run_claim_context(triage, ask=ask, search=lambda q: [PAGE], verify_fn=_approve)
-                self.assertEqual(result["outcome"], "shown")
-                self.assertEqual(seen_tools[0], ["list_claims"])
-
-    def test_prelisted_queries_still_pass_through_guarded_privacy_filter(self) -> None:
-        searched: list[str] = []
-        triage = _triage(
-            **SAID,
-            claims=["Stopped taking thyroid pills in March"],
-            claim_queries=["stopped taking my pills in March and just drank"],
-        )
-        script = _Script(_call("web_search", query="celery juice thyroid trials"),
-                         _call("submit_claim_context", **_draft()))
-        result = claim_context.run_claim_context(
-            triage, ask=script, search=lambda q: searched.append(q) or [PAGE], verify_fn=_approve)
-        self.assertEqual(searched, ["celery juice thyroid trials"])
-        self.assertEqual(result["outcome"], "shown")
-
     def test_extract_ready_lead_parses_lead_before_other_notes_completes(self) -> None:
         partial = (
             '{"claims": [{"number": 1, "found": "No \\"miracle\\" trials.", "result": "misleading"}], '
@@ -478,10 +417,10 @@ class ResearcherTests(unittest.TestCase):
     def test_streamed_lead_verification_starts_before_researcher_finishes_and_is_reused(self) -> None:
         verify_started = threading.Event()
         verified_badges: list[str] = []
-        triage = _triage(
-            claims=["Celery juice cures thyroid disease", "It works in a week"],
-            claim_queries=["celery juice thyroid clinical trials", "celery juice thyroid timeframe"],
-        )
+        listing = _call("list_claims", claims=[
+            {"claim": "Celery juice cures thyroid disease", "query": "celery juice thyroid clinical trials"},
+            {"claim": "It works in a week", "query": "celery juice thyroid timeframe"},
+        ])
         full_args = json.dumps(_draft(
             claims=[{"number": 1, "found": "No trials", "result": "misleading"},
                     {"number": 2, "found": "No evidence", "result": "misleading"}],
@@ -492,6 +431,8 @@ class ResearcherTests(unittest.TestCase):
 
         def fake_chat(provider: str, model: str | None, messages: list[dict[str, Any]], tools: list[dict[str, Any]],
                       wait_for_quota: bool = False, on_tool_args: Any = None) -> dict[str, Any]:
+            if tools[0]["function"]["name"] == "list_claims":
+                return listing
             if on_tool_args is not None:
                 on_tool_args("submit_claim_context", full_args[:split_at])
                 # Prove lead verification already launched while the Researcher is still streaming other_notes.
@@ -507,7 +448,7 @@ class ResearcherTests(unittest.TestCase):
 
         with patch.object(llm, "chat_with_tools", fake_chat), patch.object(llm, "has_key", return_value=True):
             result = claim_context.run_claim_context(
-                triage, search=lambda q: [PAGE], verify_fn=verify)
+                _triage(), search=lambda q: [PAGE], verify_fn=verify)
         self.assertEqual(result["outcome"], "shown")
         self.assertEqual(result["claim_context"].badge, claim_context.SEVERAL_BADGE)
         # Lead note was verified exactly ONCE (reused), plus once for the secondary note.
@@ -515,25 +456,27 @@ class ResearcherTests(unittest.TestCase):
         self.assertEqual(verified_badges.count("No quick cure"), 1)
 
     def test_streamed_overruled_lead_never_starts_early_verification(self) -> None:
-        triage = _triage(claims=["Celery juice cures thyroid disease"], claim_queries=["celery juice thyroid trials"])
+        listing = _call("list_claims", claims=[{"claim": "Celery juice cures thyroid disease", "query": "celery trials"}])
         full_args = json.dumps(_draft(still_stands="yes"))
 
         def fake_chat(provider: str, model: str | None, messages: list[dict[str, Any]], tools: list[dict[str, Any]],
                       wait_for_quota: bool = False, on_tool_args: Any = None) -> dict[str, Any]:
+            if tools[0]["function"]["name"] == "list_claims":
+                return listing
             if on_tool_args is not None:
                 on_tool_args("submit_claim_context", full_args)
             return {"tool_calls": [{"id": "s1", "function": {"name": "submit_claim_context", "arguments": full_args}}]}
 
         with patch.object(llm, "chat_with_tools", fake_chat), patch.object(llm, "has_key", return_value=True):
             result = claim_context.run_claim_context(
-                triage, search=lambda q: [PAGE], verify_fn=lambda *a, **k: self.fail("verifier called on overruled lead"))
+                _triage(), search=lambda q: [PAGE], verify_fn=lambda *a, **k: self.fail("verifier called on overruled lead"))
         self.assertEqual(result["outcome"], "no_note_needed")
 
     def test_streamed_lead_discarded_when_objection_retries(self) -> None:
-        triage = _triage(
-            claims=["Celery juice cures thyroid disease", "It works in a week"],
-            claim_queries=["celery juice thyroid clinical trials", "celery juice thyroid timeframe"],
-        )
+        listing = _call("list_claims", claims=[
+            {"claim": "Celery juice cures thyroid disease", "query": "celery juice thyroid clinical trials"},
+            {"claim": "It works in a week", "query": "celery juice thyroid timeframe"},
+        ])
         # First turn misses claim #2 -> objection() sends it back; second turn changes badge and answers both claims.
         first_args = json.dumps(_draft(badge="First draft"))
         second_args = json.dumps(_draft(
@@ -546,6 +489,8 @@ class ResearcherTests(unittest.TestCase):
 
         def fake_chat(provider: str, model: str | None, messages: list[dict[str, Any]], tools: list[dict[str, Any]],
                       wait_for_quota: bool = False, on_tool_args: Any = None) -> dict[str, Any]:
+            if tools[0]["function"]["name"] == "list_claims":
+                return listing
             args = turns.pop(0)
             if on_tool_args is not None:
                 on_tool_args("submit_claim_context", args)
@@ -556,7 +501,7 @@ class ResearcherTests(unittest.TestCase):
             return _approve()
 
         with patch.object(llm, "chat_with_tools", fake_chat), patch.object(llm, "has_key", return_value=True):
-            result = claim_context.run_claim_context(triage, search=lambda q: [PAGE], verify_fn=verify)
+            result = claim_context.run_claim_context(_triage(), search=lambda q: [PAGE], verify_fn=verify)
         self.assertEqual(result["outcome"], "shown")
         self.assertEqual(result["claim_context"].badge, "Revised draft")
         self.assertIn("Revised draft", verified_badges)

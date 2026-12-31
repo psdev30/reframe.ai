@@ -17,7 +17,6 @@ from typing import Any, get_args
 
 import llm
 import monitoring
-import research
 # Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
 from schemas import MAX_CAPTION_CHARS, MAX_CLAIMS, MAX_SPEECH_CHARS, DomainType
 
@@ -42,7 +41,6 @@ Rules:
 - unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
 - only_an_ad: "yes" if the post openly plugs a sponsor, or the speaker's own product, app, class or program by name, and everything it says ties back to that, including advice that leads into it. Viewers can already tell. "no" if nothing is plugged, if the plug has little to do with the video, if it is asking viewers to support a cause, or if it also makes a claim about something else.
 - claims: a list of every separate thing the speaker claims or wants the viewer to believe or do. Go through the whole caption and speech and leave none out, including claims made in passing. Strongest first, at most 15 words each, up to {MAX_CLAIMS} (abstract, no copied sentences). Put claims that say the same thing together as one, and leave out small talk and what the speaker says about their own life, unless it is offered as proof. Keep how far each claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger. Use [] if there are none.
-- claim_queries: one short neutral web search query for each claim in claims (same order and length), searching for the best primary evidence on it in your own words (never copy 5 or more consecutive words from the caption or speech). Use [] if claims is empty.
 - pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
   "claim": says something is true that a reasonable person might doubt or want to check.
   "convince": tries to win the viewer over to a belief, a side, a product, or the speaker's own method or business.
@@ -54,7 +52,7 @@ Rules:
 - matters: go through each claim in the list. If someone believed it and it was wrong, would it matter, to the viewer or to the person it is about? "yes" if at least one of them could affect health, money, safety, politics or someone's reputation, or leave people misled about history, science, or real people, companies or events. Rumors about a real person matter, celebrities included, even with "allegedly". "no" if nobody is worse off, such as bragging or hype about a recipe, a favorite team or a nice place. These are examples, so judge anything else by the question itself.
 - transcript_summary: up to 60 words summarizing the speaker's boldest claims first, then their reasoning, stance, and context, from the speech heard so far, paraphrased in your own words (never copy 5 or more consecutive words from the transcript; use "" if there is no speech).
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
-Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, claim_queries, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
+Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), transcript_summary, mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
@@ -78,19 +76,7 @@ def _decide(answer: dict[str, Any]) -> tuple[bool, str]:
     raise ValueError("unusable answer")
 
 
-def _safe_queries(raw: Any, count: int, said: str) -> list[str]:
-    """Aligned search queries for the kept claims, or [] if missing, mismatched, or copying the Reel."""
-    if not isinstance(raw, list) or len(raw) < count:
-        return []
-    queries = [q.strip() if isinstance(q, str) else "" for q in raw[:count]]
-    if len(queries) != count or any(not q for q in queries):
-        return []
-    if said and any(research.has_verbatim_overlap(q, said, 5) for q in queries):
-        return []
-    return queries
-
-
-def _read(text: str, said: str = "") -> dict[str, Any]:
+def _read(text: str) -> dict[str, Any]:
     answer = json.loads(text)
     if not isinstance(answer, dict):
         raise ValueError("unusable answer")
@@ -111,7 +97,6 @@ def _read(text: str, said: str = "") -> dict[str, Any]:
         "domain": answer.get("domain") if answer.get("domain") in DOMAINS else "general_claim",
         "claim_query": claims[0],  # The strongest. Only a starting point: the researcher goes through all of them.
         "claims": claims,
-        "claim_queries": _safe_queries(answer.get("claim_queries"), len(claims), said),
         "transcript_summary": summary if isinstance(summary, str) else "",
         "mentioned_entities": [n for n in names if isinstance(n, str)][:4] if isinstance(names, list) else [],
     }
@@ -121,10 +106,9 @@ def _read(text: str, said: str = "") -> dict[str, Any]:
                    reason=lambda result: result["why"],
                    takes=lambda given: {"handle": given["handle"], "name": given["name"]},
                    # Not the summary, which retells the speech.
-                   gives=lambda result: {key: result.get(key) for key in ("claims", "claim_queries", "domain", "mentioned_entities")})
+                   gives=lambda result: {key: result.get(key) for key in ("claims", "domain", "mentioned_entities")})
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
-    said = f"{caption}\n{speech}".strip()
     messages = [
         {"role": "system", "content": PROMPT},
         {"role": "user", "content": f"Handle: @{handle}\nName: {name}\nCaption: {caption[:MAX_CAPTION_CHARS]}"
@@ -142,7 +126,7 @@ def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bo
             left = give_up - time.monotonic()
             call = pool.submit(llm.chat_json, provider, model, messages, **({"extra_body": extra_body} if extra_body else {}))
             try:
-                return _read(call.result(timeout=left if number == len(tries) else min(TRY_SEC, left)), said=said)
+                return _read(call.result(timeout=left if number == len(tries) else min(TRY_SEC, left)))
             except futures.TimeoutError:  # Python 3.10 does not count this one as an OSError.
                 error = TimeoutError(f"{provider} ({model}) took too long")
             except (RuntimeError, OSError, ValueError) as exc:

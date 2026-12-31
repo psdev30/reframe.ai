@@ -2148,3 +2148,31 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 **To try again:** [`decide_first.py`](../spikes/claim-first-pipeline/decide_first.py) has the same prompts, and [`handoff.md`](../handoff.md) says how to run it.
 
 **Limits:** the same four clips as D136, two runs each. That is enough to reject an idea, not to approve one.
+
+### D138. Cap claims at 4, stream lead-note verification, and cache live pages; keep `list_claims` in Stage 2 (PRA-143, follows D137)
+
+**Why.** Rather than patching `decide_first.py` (which added a 5th sequential AI call and used a 12-word shortcut), we reorganized the claim check at a higher level to remove wasted work without live-updating the claim badge or pre-fetching uncited pages (owner preferences).
+
+**What was tried and dropped: moving search queries into Stage 1 (3.2 cents across two prompt versions, DeepSeek V4.1 Flash).**
+Skipping `list_claims` by having Stage 1 write `claim_queries` alongside its claims cut average Stage 2 time roughly in half (**9.6s → 4.8–5.7s**), **but missed clip 14 in 4 of 4 runs and clip 83 in 3 of 4 runs**, even after tightening Stage 1's prompt to forbid bundling distinct causes into one umbrella claim. Stage 1 wrote narrower/wordier queries than the Researcher's own `list_claims` turn, returning weaker Exa passages. Dropped.
+
+**Chosen and built (verified for 1.7 cents; 4.9 cents total across all D138 tests):**
+1. **Cap claims at 4** (`MAX_CLAIMS = 4`, `MAX_SEARCHES = 6`, down from 6/8 and Stage 1's 8) — cuts upfront Exa calls and Researcher prompt size by a third while keeping `list_claims` intact.
+2. **Streamed lead-first verification** (`llm.py`, `claim_context.py`) — streams `submit_claim_context` and starts fetching and verifying the lead note as soon as its fields finish streaming (while `other_notes` finishes writing), reusing that verification future if the draft passes `objection()` and discarding it on retry. Zero uncited pages are fetched, and the viewer still sees one final, non-flipping claim badge.
+3. **Live-page fetch cache + in-flight deduplication** (`verifier.py`) — thread-safe 128-entry / 1-hour LRU cache for successful public HTTPS `live_fetch` results, plus concurrent in-flight deduplication when two notes cite the same URL. Errors, 404/410s, bot-blocks, and Exa fallbacks are never cached.
+
+**Tested (Dec 31, DeepSeek V4.1 Flash in every role, claim check only, cold page cache before each pass):**
+
+| Clip | Baseline (`MAX_CLAIMS=4`, non-streamed) | Built (streamed + cache) | Note shown, built |
+|---|---|---|---|
+| 14, migraines | 7.3 s | 9.8 and 6.0 s | 2 of 2 (`Several claims need context`) |
+| 21, vitamins | 9.6 s | 8.4 and 8.2 s | 1 of 2 (run 2 rejected by verifier) |
+| 28, thyroid | 11.8 s | 6.6 and 5.4 s | 2 of 2 |
+| 83, natural flavors | 9.7 s | 11.8 and 11.7 s | 2 of 2 (`Several claims need context`) |
+| **Average** | **9.6 s** (4/4) | **8.5 s** (7/8) | |
+
+**Cost & limits:**
+- Saves ~1.1s on average on cold cache (and up to 5–6s on multi-claim clips like 28) with no prompt shortcuts and no Stage 1/Java contract changes.
+- Keeping `list_claims` leaves ~1–1.5s on the table; getting claim checks reliably under ~5s without losing recall now depends on a faster Stage 2 model ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)) or starting earlier on buffered audio.
+- Still tested only on 4 dev clips (never held-out clips 162–242) and not yet timed live with Gemini/Groq in the app.
+
