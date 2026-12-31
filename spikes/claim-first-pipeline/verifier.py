@@ -9,6 +9,7 @@ No Python regex rules police amounts, dates, quotes, or wording here.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -114,6 +115,14 @@ SUBMIT_VERIFICATION_TOOL: dict[str, Any] = {
         },
     },
 }
+SUBMIT_AND_SHORTEN_TOOL: dict[str, Any] = copy.deepcopy(SUBMIT_VERIFICATION_TOOL)  # For ties (D132).
+SUBMIT_AND_SHORTEN_TOOL["function"]["parameters"]["properties"]["shortened_takeaway"] = {
+    "type": ["string", "null"],
+    "description": "Only if something must be cut: the takeaway without it, as a full sentence. Remove words, never add or change any.",
+}
+_ONLY_REMOVE = ("shortened_takeaway has words that the takeaway does not, or in another order. Only remove words, then "
+                "call submit_verification again.")
+_JOINING_WORDS: frozenset[str] = frozenset({"and", "a", "an", "the"})  # A shorter list may need one of these.
 
 _SYSTEM_PROMPT = (
     "You are Reframe's accuracy verifier. You have one job: decide whether the cited pages "
@@ -128,18 +137,22 @@ _SYSTEM_PROMPT = (
     "Separate pages can jointly establish these facts if the identities match. Reject missing "
     "links, namesakes, hearsay, guesses from photos or surnames, or claims of shared ownership, "
     "compensation or motive unsupported by the evidence. Include all supporting URLs.\n"
-    "Approve only when all of these hold:\n"
-    "- Credible primary, official, or reputable sources loaded and together confirm every fact (no gossip or rumors).\n"
+    "The main tie is three things: the creator's role or relationship, the business, group or person it is with, and at "
+    "least one thing that business or group sells or does, if the takeaway names any.\n"
+    "Approve only when all of these hold for the badge and for the main tie:\n"
+    "- Credible primary, official, or reputable sources loaded and together confirm them (no gossip or rumors).\n"
     "- The exact person or entity matches (do not confuse a podcast or brand with an individual host, or similar names).\n"
     "- The exact role matches and current vs. former status matches.\n"
     "- Every date, year, dollar amount, and payment cadence matches the source.\n"
-    "- There are no extra unproven product, role, or background claims.\n"
     "- Read the short badge on its own as well as the takeaway: reject if the badge flips who paid or supports whom, "
     "or makes a past role or deal look current.\n"
-    "- The wording is neutral and states facts only, with no claims of motive or effect.\n"
+    "Do not reject a proven main tie because of anything else in the takeaway. Cut that part instead, and put what is left in "
+    "shortened_takeaway. Cut each extra product, detail or description that no page proves, and anything about the video, "
+    "what the creator said in it, their motive or how they benefit. Only remove words. Never cut a word that limits a "
+    "fact, such as former or a date that shows it has ended. But reject if a page contradicts the takeaway.\n"
     "Allow fair paraphrases, clear aliases, and neutral domain phrases.\n"
     "Do not judge whether the tie matters to a video. Focus solely on factual accuracy against the fetched sources.\n"
-    "Finish by calling submit_verification with supported (boolean), reason (one short sentence), and verified_urls."
+    "Finish by calling submit_verification with supported (boolean), reason (one short sentence), verified_urls, and shortened_takeaway if you cut anything."
 )
 
 
@@ -153,6 +166,7 @@ class VerificationResult(BaseModel):
     fetches: list[dict[str, Any]] = Field(default_factory=list)
     verify_ms: float = 0.0
     provider_used: str = ""
+    shortened_takeaway: str | None = None  # The takeaway to show, if something unproven was cut from it.
 
 
 def _html_to_text(html: str) -> str:
@@ -600,6 +614,12 @@ def _summarize_fetch_log(result: dict[str, Any]) -> dict[str, Any]:
     return summary
 
 
+def _only_removes(shorter: str, takeaway: str) -> bool:
+    """True if every word of `shorter` is in `takeaway`, in the same order. So a cut can never add a fact."""
+    left = iter(re.findall(r"\w+", takeaway.casefold()))
+    return all(word in _JOINING_WORDS or word in left for word in re.findall(r"\w+", shorter.casefold()))
+
+
 def _finalize_submission(
     args: dict[str, Any],
     successful_fetches: dict[str, str],
@@ -682,6 +702,7 @@ def _run_verify_once(
     start: float,
     provider_used: str,
     system_prompt: str = _SYSTEM_PROMPT,
+    can_shorten: bool = True,
 ) -> tuple[VerificationResult, bool]:
     """Run one verifier loop. Returns (result, is_provider_error)."""
     messages: list[dict[str, Any]] = [
@@ -689,7 +710,17 @@ def _run_verify_once(
         {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
     ]
 
-    tools = [SEARCH_PAGE_TOOL, SUBMIT_VERIFICATION_TOOL]
+    tools = [SEARCH_PAGE_TOOL, SUBMIT_AND_SHORTEN_TOOL if can_shorten else SUBMIT_VERIFICATION_TOOL]
+    takeaway = user_payload["takeaway"]
+
+    def finish(args: dict[str, Any]) -> VerificationResult | None:
+        """The final result, or None if the model's cut takeaway holds anything that the takeaway did not."""
+        shorter = args.get("shortened_takeaway") if can_shorten and args.get("supported") is True else None
+        if shorter and not (isinstance(shorter, str) and _only_removes(shorter, takeaway)):
+            return None
+        result = _finalize_submission(args, successful_fetches, fetch_log, start)
+        cut = shorter.strip() if shorter and shorter.strip() != takeaway else None
+        return result.model_copy(update={"provider_used": provider_used, "shortened_takeaway": cut if result.supported else None})
 
     for _ in range(MAX_TURNS):
         try:
@@ -725,8 +756,10 @@ def _run_verify_once(
         if not calls:
             parsed = research._read_arguments(message.get("content"))
             if "supported" in parsed:
-                res = _finalize_submission(parsed, successful_fetches, fetch_log, start)
-                return res.model_copy(update={"provider_used": provider_used}), False
+                if (done := finish(parsed)) is not None:
+                    return done, False
+                messages.append({"role": "user", "content": _ONLY_REMOVE})
+                continue
             return (
                 VerificationResult(
                     supported=False,
@@ -746,10 +779,10 @@ def _run_verify_once(
             args = research._read_arguments(fn.get("arguments"))
 
             if "supported" in args:
-                res = _finalize_submission(args, successful_fetches, fetch_log, start)
-                return res.model_copy(update={"provider_used": provider_used}), False
-
-            if name.endswith("search_page") and args.get("url"):
+                if (done := finish(args)) is not None:
+                    return done, False
+                answer = _ONLY_REMOVE
+            elif name.endswith("search_page") and args.get("url"):
                 target_url = str(args["url"]).strip()
                 if target_url in user_payload["cited_urls"]:
                     found = fetch_fn(target_url, str(args.get("find") or "").strip() or None)
@@ -806,7 +839,7 @@ def _open_pages(
 @monitoring.traced("agent", "verify", outcome=lambda result: result.status,
                    takes=lambda given: {key: given[key] for key in ("badge", "takeaway", "cited_urls")},
                    gives=lambda result: {"reason": result.reason, "verified_urls": result.verified_urls,
-                                         "answered_by": result.provider_used})
+                                         "shortened_takeaway": result.shortened_takeaway, "answered_by": result.provider_used})
 def verify_finding(
     *,
     creator_name: str,
@@ -824,12 +857,13 @@ def verify_finding(
     ask: research.Ask | None = None,
     fetcher: Callable[[str], dict[str, Any]] | None = None,
     system_prompt: str = _SYSTEM_PROMPT,
+    can_shorten: bool = True,
     extra_fields: dict[str, Any] | None = None,
 ) -> VerificationResult:
     """Open every cited page, then let an independent model decide whether they prove the finding.
 
     Claim Context passes its own system_prompt, and the claim in extra_fields. Ties pass neither:
-    their verifier must not know what the claim was. page_notes is what the researcher says each URL proves.
+    their verifier must not know what the claim was. Only a tie's takeaway may be shortened. page_notes is what the researcher says each URL proves.
     """
     start = time.perf_counter()
     clean_urls = [str(u).strip() for u in cited_urls if isinstance(u, str) and str(u).strip()]
@@ -873,6 +907,7 @@ def verify_finding(
             fetch_log=fetch_log,
             successful_fetches=loaded,
             system_prompt=system_prompt,
+            can_shorten=can_shorten,
             start=start,
             provider_used=current,
         )

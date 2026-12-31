@@ -1986,3 +1986,29 @@ From scratch, 6 of 8 lookups finished before the spending limit. Every claim not
 - Six pages is still a safety stop. It is the most that any draft has cited.
 - The researcher's note could sway the verifier. The prompt says that it is not proof, and the note is never shown to viewers.
 - Claim notes keep their limit of two links, both now opened, and carry no such note.
+
+### D132. An unproven extra is cut from a tie, instead of losing the whole tie (PRA-141, follows D131)
+
+**Problem.** Two of six real ties were rejected for one extra each: "supplement plans" and a "paid" report. The main tie was proven in both. D129 had already told the researcher to leave extras out, and it still added them. The owner: "That seems wrong, right?"
+
+**Chosen.** The verifier judges the badge and the main tie. The main tie is three things: the creator's role, the business, and at least one thing it sells or does.
+
+| What it finds | What happens |
+|---|---|
+| Main tie and badge proven, an extra unproven | The extra is cut, the rest is shown |
+| Main tie or badge not proven | Nothing is shown |
+| A page contradicts the sentence | Nothing is shown |
+
+It also cuts anything about the video or how the creator benefits, which the wording rules forbid.
+
+**It can only remove words.** Code checks that every word left was in the original, in the same order (apart from "and", "a", "an" and "the"). Otherwise the verifier has to try again. If it could rewrite, nobody would be checking what it wrote.
+
+**Does a shortened tie still matter to the video?** The step that decides this already runs after the verifier, so it reads the shortened sentence.
+
+**Not chosen:** showing the tie verifier the video, so that it could check how the sentence describes it. The sentence should not describe the video at all.
+
+**Limits**
+
+- Removing a word can change the meaning, such as "former". The prompt forbids it, but code does not check it.
+- Claim notes are not shortened.
+- Not yet tried with a real model.

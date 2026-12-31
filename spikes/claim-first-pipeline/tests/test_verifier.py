@@ -566,6 +566,44 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertEqual([page.get("text") for page in seen[0]], ["From the search.", None, "Live."])
         self.assertEqual(result.verified_urls, [slow, quick])
 
+    def shorten(self, *shorter: Any, **options: Any) -> tuple[Any, list[Any]]:
+        """Approve with each of these shortened takeaways in turn."""
+        seen: list[Any] = []
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen.append(json.loads(json.dumps(msgs)))
+            return _tool_call(str(len(seen)), "submit_verification", {
+                "supported": True, "reason": "ok", "verified_urls": [], "shortened_takeaway": shorter[len(seen) - 1]})
+
+        url = "https://example.org/store"
+        return verifier.verify_finding(
+            creator_name="Ira Lake", handle="a", badge="Lake Store founder", cited_urls=[url], ask=ask,
+            takeaway="Ira Lake founded Lake Store, which sells thyroid pills, tea, and a paid report.",
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Pills."}, **options), seen
+
+    def test_an_unproven_extra_is_cut_and_the_tie_kept(self) -> None:
+        result, seen = self.shorten("Ira Lake founded Lake Store, which sells thyroid pills and tea.")
+        self.assertEqual((result.status, len(seen)), ("approved", 1))
+        self.assertEqual(result.shortened_takeaway, "Ira Lake founded Lake Store, which sells thyroid pills and tea.")
+
+    def test_nothing_to_cut_leaves_the_takeaway_alone(self) -> None:
+        for unchanged in (None, "", "Ira Lake founded Lake Store, which sells thyroid pills, tea, and a paid report."):
+            result, _ = self.shorten(unchanged)
+            self.assertEqual((result.status, result.shortened_takeaway), ("approved", None))
+
+    def test_the_verifier_can_only_remove_words(self) -> None:
+        good = "Ira Lake founded Lake Store, which sells tea."
+        for added in ("Ira Lake founded and owns Lake Store.", "Lake Store founded Ira Lake.", 7):
+            result, seen = self.shorten(added, good)
+            self.assertIn("Only remove words", seen[1][-1]["content"])
+            self.assertEqual(result.shortened_takeaway, good)
+        result, _ = self.shorten(*["He owns a bank."] * verifier.MAX_TURNS)
+        self.assertFalse(result.supported)
+
+    def test_a_claim_note_is_never_shortened(self) -> None:
+        result, _ = self.shorten("Ira Lake founded Lake Store.", system_prompt="claims", can_shorten=False)
+        self.assertEqual((result.status, result.shortened_takeaway), ("approved", None))
+
     def test_the_model_is_not_asked_when_no_page_opened(self) -> None:
         result, seen = self.check(["https://example.org/a"], lambda url: {"ok": False, "url": url, "http_status": 404})
         self.assertEqual((result.status, seen), ("unverified_source", []))

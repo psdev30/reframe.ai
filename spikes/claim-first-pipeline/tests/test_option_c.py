@@ -29,6 +29,17 @@ def _triage(should_investigate: bool = True) -> Stage1TriageOutput:
 
 
 class OptionCTests(unittest.TestCase):
+    def test_viewers_see_the_shortened_takeaway(self) -> None:
+        url = "https://example.org/about"
+        draft = {"level": 3, "badge": "Acme founder", "takeaway": "Ira Lake founded Acme, which sells tea and a paid report.",
+                 "tie_category": "ownership_equity", "gate2_relevant": True, "identity_resolved": True,
+                 "receipts": [{"title": "About", "url": url}]}
+        shorter = "Ira Lake founded Acme, which sells tea."
+        result = option_c.run_option_c(_triage(), run_research_fn=lambda *_: (draft, {}), verify_fn=lambda **_: VerificationResult(
+            supported=True, status="approved", reason="ok", verified_urls=[url], shortened_takeaway=shorter))
+        self.assertEqual(result["takeaway"], shorter)
+        self.assertEqual(result["draft"]["takeaway"], draft["takeaway"])
+
     def test_the_researchers_note_on_each_page_reaches_the_verifier(self) -> None:
         url = "https://example.org/about"
         draft = {"level": 3, "badge": "Acme founder", "takeaway": "Ira Lake founded Acme.", "tie_category": "ownership_equity",
