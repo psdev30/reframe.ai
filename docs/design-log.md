@@ -2046,7 +2046,7 @@ Short proofs were expected to win back about a second and won back 0.2.
 - Cutting from a list can join two parts: clip 14 now ends "hormones and nutrients to treat migraines".
 - Code does not check that the proof it copies is really on the page, or that its list is complete.
 
-### D133. The first finding is shown at once, and keeps the badge (PRA-142, changes D99 and D103)
+### D133. The first finding is shown at once, and keeps the badge (PRA-142; "keeps the badge" was reversed in D135)
 
 **Problem.** Lookups took 6 to 11 seconds. The owner: "People can scroll 2 or 3 reels in that time". The tie check and the claim check run at the same time, but nothing was shown until both had finished. In seven saved lookups the tie was ready at 4.2 to 7.5 seconds, then waited 3.6 more on average for the claim check.
 
@@ -2085,3 +2085,17 @@ These were settled while fixing D130 and D131. The owner asked each question.
 | Exa already returns text. Why open the page too? | Open it, with Exa's text as the backup | Exa returns only the passages that match the search, and its copy can be older. The live page is the proof the viewer would see |
 | Why not get past a CAPTCHA? | Do not try. Use Exa's text, or an official service where there is one | The site has asked robots to stay out, and getting around that is unreliable. PubMed Central has a free official service (PRA-139) |
 | Should the verifier look for its own pages? | No, only the ones the researcher cited | Its job is to check the proof, not to redo the research. A tie without proof ends in silence |
+
+### D135. A misleading claim always takes the badge, even if the tie was ready first (PRA-142, reverses part of D133)
+
+**Problem.** D133 let the first finding keep the badge, so that it never switched. Ties usually finish first, so they would usually have taken the badge from a misleading claim. The order in which two checks finish was deciding what Reframe says first.
+
+**The owner's reason:** "I don't want to switch our entire philosophy here because ties come first".
+
+**Chosen.** The rules of D99 to D103 decide the badge again. The first finding is still shown at once. If it is a tie and a misleading claim follows, the claim takes the badge and the tie moves to the blue half. An open panel stays open.
+
+**Cost:** the badge can change while someone looks at it. In the saved lookups the claim check finished 3.6 seconds after the tie on average.
+
+**Not chosen:** holding the tie back until the claim check is done. The badge would never change, but the wait would be 6 to 11 seconds again.
+
+**Limits:** nobody has seen the change on a screen yet.

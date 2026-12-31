@@ -509,8 +509,8 @@ class MergeTests(unittest.TestCase):
                 self.assertEqual((sent[0].level > 0, sent[0].claim_context is None), (first_is_tie, first_is_tie))
                 self.assertEqual(sent[0].validation_errors, [])
                 self.assertEqual((final.level, final.claim_context), (3, NOTE))
-                # Whichever was up first keeps the badge, so it never switches while someone reads it.
-                self.assertIs(final.gate2_relevant, first_is_tie)
+                # A misleading claim takes the badge, whichever was ready first (D135).
+                self.assertEqual((final.gate2_relevant, final.tie_is_strong), (False, True))
                 self.assertLess(final.timing_ms["first_ms"], final.timing_ms["total_ms"])
 
     def test_nothing_is_sent_early_if_the_other_check_could_change_it(self) -> None:

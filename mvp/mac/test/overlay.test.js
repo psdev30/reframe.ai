@@ -118,6 +118,18 @@ test("a second finding is added without closing the panel someone is reading", (
   assert.equal(elements.plus.textContent, "+Claim");
 });
 
+test("a misleading claim takes the badge from a tie that was ready first", () => {
+  const { elements, show } = loadBadge();
+  const report = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], tie_leads: true, severity: "medium" };
+  show({ mode: "verdict", handle: "creator", failed: false, report });
+  assert.equal(elements.label.textContent, "Celery Co founder");
+  elements.pill.listeners.click[0]();
+  show({ mode: "verdict", handle: "creator", failed: false, report: { ...report, tie_leads: false, claim_context: CONTEXT } });
+  assert.equal(elements.label.textContent, "No thyroid trials");
+  assert.equal(elements.scrim.hidden, false); // What they were reading stays open.
+  assert.deepEqual(elements.body.children.map((e) => e.id), ["context", "tie"]);
+});
+
 test("a loose tie leaves the badge to the claim and only shows in the panel", () => {
   const { elements, show } = loadBadge();
   const report = { level: 3, badge: "Clinic founder", takeaway: "Founded it.", receipts: [], tie_leads: false, severity: "high", claim_context: CONTEXT };
