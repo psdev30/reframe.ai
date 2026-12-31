@@ -10,7 +10,7 @@
 
 Read this first. Where older sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Two faster versions were tried and not built, because they missed notes (D136, D137). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
+**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Faster versions were tried and not built, because they missed notes or were not clearly faster (D136 to D138). At most 4 claims in a Reel are looked into (D138). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
 
 **What the badge says (Dec 30, D99 to D103).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
@@ -60,7 +60,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 | Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (backups: DeepSeek at a second company, then Qwen4 35B) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
 | Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) that is handed every cited page, opened together before it starts (D131). Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty (D130) | Server (`verifier.py`) | Free plans |
-| Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
+| Claim Context | Lists up to 4 claims in the Reel (D138), researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
 | Tie rating | One small question: does the creator gain if viewers agree with any of the claims (D126)? DeepSeek V4.1 Flash on OpenRouter, then Gemini and Groq if it fails (D125) | Server (`combined.py`) | About $0.02 per 1,000 ties |
 
 **Next step**
