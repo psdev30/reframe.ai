@@ -2010,6 +2010,13 @@ A model asked for one verdict did not check each detail.
 
 **Second version.** The verifier must first list every part of the sentence, with the words on a page that prove it. If a part has no proof, or is about the video, and is still in the sentence, code sends it back. A tie cannot be approved without that list.
 
+**Second version, tested (1.7 cents, same model).**
+
+- **Six real drafts:** all six shown, and every part listed above as left in was cut.
+- **Made-up ties:** all 20 right, no false one approved. Six were checked twice before the spending limit. The four extra cases were right too.
+
+One of the six, clip 28, was then rated as not direct enough to get its own badge. With the unproven words still in, it had been rated direct. The shortened sentence no longer argues for the connection.
+
 **It can only remove words.** Code checks that every word left was in the original, in the same order (apart from "and", "a", "an" and "the"). Otherwise the verifier has to try again. If it could rewrite, nobody would be checking what it wrote.
 
 **Does a shortened tie still matter to the video?** The step that decides this already runs after the verifier, so it reads the shortened sentence.
@@ -2020,5 +2027,6 @@ A model asked for one verdict did not check each detail.
 
 - Removing a word can change the meaning, such as "former". The prompt forbids it, but code does not check it.
 - Claim notes are not shortened.
-- The second version has not been tried with a real model yet.
+- These are the same six drafts that showed the problem. The benchmark is the first test on others.
+- Cutting from a list can join two parts: clip 14 now ends "hormones and nutrients to treat migraines".
 - Code does not check that the proof it copies is really on the page, or that its list is complete.
