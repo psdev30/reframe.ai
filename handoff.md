@@ -17,7 +17,7 @@ Two checks run at the same time:
 
 | Step | Seconds |
 |---|---|
-| 1. List the claims (up to 4) and write a search for each | About 1 |
+| 1. List the claims (up to 4) and write a search for each | About 0.5 (D139) |
 | 2. Search for all of them at once | About 0.5 |
 | 3. **Write what was found on every claim, and all the notes, in one reply** | **3 to 4** |
 | 4. Open the cited pages and check each note | 1 to 4 |
@@ -38,14 +38,15 @@ These times are from tests with DeepSeek V4.1 Flash in every role. The app uses 
 | **Decide first:** one call decides which claims need a note, then the notes are written and checked at the same time | First note after 5 to 7 seconds. Right on three clips, twice each. **Missed clip 14 both times**, and the app's version caught it both times | Not built (script kept) | D137 |
 | Have Stage 1 write the searches too | 4.8 to 5.7 seconds, but missed clip 14 in 4 of 4 runs and clip 83 in 3 of 4 | Dropped | D138 |
 | Start checking the main note while the others are still being written, and remember opened pages (pull request 109) | 8.5 seconds against 9.6, but slower on two of four clips, and it had bugs | Dropped | D138 |
+| Give the claim check Stage 1's whole list, so it writes only the searches | Saved 0.1 seconds on that step. Notes shown in 8 of 8 runs, the same as now | Not built | D139 |
 | Look into at most 4 claims in a Reel | Fewer searches. Time saved not measured | In the app | D138 |
 
-All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 10.2 cents in all.
+All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 13.8 cents in all.
 
 ## Do next
 
 1. **Time the real app** ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)). Every number here is from tests with another model than the one the app mostly uses.
-2. **Give the claim check Stage 1's whole list of claims.** It is given only the first one now, so it lists them all again (D138). Let it keep reading the words, but write only the searches. Expect to save part of a second. Test it on clips 14, 21, 28 and 83, at least twice each, beside the current version. **Ask the owner first: it is a paid run.**
+2. **Then work on the slowest step that those timings show.** In tests it is writing up the findings. Listing the claims twice is not the problem (D139).
 3. **Only build something that shows a good note wherever the app does now.** The owner would rather wait than miss a misleading claim. They also want one final claim badge that does not change, and no opening of pages that no note cites.
 
 **How low it can go:** decide-first needs four model calls in a row, at 1 to 2 seconds each. So 5 to 6 seconds is about the floor with this model. To go lower:
