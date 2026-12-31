@@ -149,6 +149,42 @@ class Stage1Tests(unittest.TestCase):
         self.assertEqual((result["domain"], result["transcript_summary"], result["mentioned_entities"]),
                          ("general_claim", "", ["Acme"]))
 
+    def test_caps_claims_and_queries_at_four(self):
+        six_claims = [f"Claim {i}" for i in range(1, 7)]
+        six_queries = [f"evidence query {i}" for i in range(1, 7)]
+        result, _ = self.judge(answer(claims=six_claims, claim_queries=six_queries))
+        self.assertEqual(result["claims"], six_claims[:4])
+        self.assertEqual(result["claim_queries"], six_queries[:4])
+        self.assertIn("up to 4", stage1.PROMPT)
+
+    def test_returns_claim_queries_for_flagged_reels_and_omits_for_skipped(self):
+        result, _ = self.judge(answer(claim_queries=["celery juice thyroid clinical trials", "celery juice thyroid timeframe"]))
+        self.assertEqual(result["claim_queries"], ["celery juice thyroid clinical trials", "celery juice thyroid timeframe"])
+        skipped, _ = self.judge(answer(unserious="yes", claim_queries=["megalodon evidence"]))
+        self.assertEqual(skipped, {"should_investigate": False, "why": "not serious"})
+
+    def test_mismatched_or_missing_claim_queries_falls_back_to_empty_list(self):
+        for extra in ({}, {"claim_queries": ["only one"]}, {"claim_queries": ["q1", " "]}, {"claim_queries": "not a list"}):
+            with self.subTest(extra=extra):
+                result, _ = self.judge(answer(**extra))
+                self.assertTrue(result["should_investigate"])
+                self.assertEqual(result["claim_queries"], [])
+
+    def test_claim_queries_with_five_verbatim_words_are_dropped(self):
+        result, _ = self.judge(answer(claim_queries=["Celery juice healed my thyroid", "second safe query"]))
+        self.assertEqual(result["claim_queries"], [])
+
+    def test_stage1_triage_output_accepts_optional_claim_queries_and_caps_at_4(self):
+        from schemas import MAX_CLAIMS, Stage1TriageOutput
+        self.assertEqual(MAX_CLAIMS, 4)
+        base = dict(should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=0.0,
+                    handle="maker", display_name="Maker", domain="health_pharma", claim_query="c1")
+        without = Stage1TriageOutput(**base)
+        self.assertEqual(without.claim_queries, [])
+        capped = Stage1TriageOutput(**base, claims=[f"c{i}" for i in range(6)], claim_queries=[f"q{i}" for i in range(6)])
+        self.assertEqual(capped.claims, ["c0", "c1", "c2", "c3"])
+        self.assertEqual(capped.claim_queries, ["q0", "q1", "q2", "q3"])
+
 
 if __name__ == "__main__":
     unittest.main()
