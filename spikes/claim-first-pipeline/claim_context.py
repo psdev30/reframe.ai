@@ -203,6 +203,17 @@ SPLIT_VERIFIER_PROMPT = (
     + VERIFIER_PROMPT[_REST:]
 )
 
+DETAIL_VERIFIER_PROMPT = (
+    VERIFIER_PROMPT[:_CORRECTS]
+    + "2. It corrects a detail: this note tells viewers that a number or fact in the video is wrong, even though the "
+    "speaker's main point still holds. The pages must clearly contradict what they said, and by enough that a viewer who "
+    "repeated it would be plainly wrong. Do not reject it because the main point still holds: the viewer is shown that it "
+    "is only a detail. Reject if what they said is close enough, such as a rounded figure, if the sources support it, if "
+    "the note only adds detail or caution, if it is about a point the video did not make, or if they were joking or "
+    "giving an opinion.\n"
+    + VERIFIER_PROMPT[_REST:]
+)
+
 BADGE_PROMPT = """A short label is shown next to a video that makes a claim. Someone reads only the label. Compare the two texts. Return JSON only, keys in this order:
 - label_means: at most 12 words, what the label tells that person.
 - relation: "repeats" if the label states the claim, or part of it, as true. "opposes" if it goes against the claim or warns about it. "other" if it does neither.
@@ -329,6 +340,11 @@ def _lead_result(draft: dict[str, Any]) -> str | None:
          if isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim"))), None)
 
 
+def _is_detail(draft: dict[str, Any]) -> bool:
+    """A wrong fact that leaves the speaker's main point standing. It gets a gray badge (D140)."""
+    return draft["decision"] == "write_note" and draft.get("still_stands") == "yes"
+
+
 def _bullets(points: list[str]) -> str:
     """One bullet per point. The text carries them, so both apps show them the same way."""
     points = [p for p in (point.strip().lstrip("•*- ").strip() for point in points) if p]
@@ -365,8 +381,8 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
 
     def objection(draft: dict[str, Any]) -> str | None:
         nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_to_finish
-        if draft["decision"] == "write_note" and draft.get("still_stands") == "yes":
-            overrule(draft, "no_note_needed")  # A wrong detail that does not matter.
+        if _is_detail(draft) and draft.get("correction") == "arguable":
+            overrule(draft, "no_note_needed")  # Nothing is clearly wrong, and the main point stands anyway.
         if draft["decision"] == "defensible" and (
                 draft.get("still_stands") != "yes" or draft.get("correction") == "arguable"):
             overrule(draft, "not_enough_evidence")  # Any doubt means no badge.
@@ -490,7 +506,7 @@ def _cited_urls(draft: dict[str, Any], pages: dict[str, str]) -> list[str]:
 
 def verify_claim(
     triage: Stage1TriageOutput, *, badge: str, takeaway: str, cited_urls: list[str], defensible: bool = False, split: bool = False,
-    **options: Any
+    detail: bool = False, **options: Any
 ) -> verifier.VerificationResult:
     """The ties verifier's loop and safe fetch, with rules that also weigh the note against the claim."""
     return verifier.verify_finding(
@@ -499,7 +515,8 @@ def verify_claim(
         badge=badge,
         takeaway=takeaway,
         cited_urls=cited_urls,
-        system_prompt=DEFENSIBLE_VERIFIER_PROMPT if defensible else SPLIT_VERIFIER_PROMPT if split else VERIFIER_PROMPT,
+        system_prompt=DEFENSIBLE_VERIFIER_PROMPT if defensible else SPLIT_VERIFIER_PROMPT if split
+        else DETAIL_VERIFIER_PROMPT if detail else VERIFIER_PROMPT,
         extra_fields=_claim_fields(triage),
         can_shorten=False,
         **options,
@@ -629,6 +646,7 @@ def run_claim_context(
 
     defensible = draft["decision"] == "defensible"
     split = draft["decision"] == "evidence_split"
+    detail = _is_detail(draft)
     if draft["decision"] not in NOTES:
         return {**result, "outcome": draft["decision"]}
     if draft["decision"] == "write_note" and not str(draft.get("wrong_impression") or "").strip():
@@ -657,6 +675,7 @@ def run_claim_context(
             cited_urls=urls,
             defensible=defensible,
             split=split,
+            detail=detail and one is drafts[0],  # The other notes are about claims that would seriously mislead.
             cached_pages=pages,
             provider=verifier_provider,
             model=verifier_model,
@@ -685,6 +704,8 @@ def run_claim_context(
     if not proven:
         return {**result, "outcome": "verify_error" if verification.status in {"error", "invalid"} else "rejected"}
     lead_proven = verification.supported
+    if detail and lead_proven and len(proven) > 1:
+        proven, lead_proven = proven[1:], False  # A misleading claim matters more than a wrong detail.
     if len(proven) > 1:
         badge = SEVERAL_BADGE
     else:
@@ -698,7 +719,7 @@ def run_claim_context(
         takeaway=_bullets([" ".join(one[2].split()) for one, _ in proven] if len(proven) > 1 else proven[0][0][2].splitlines()),
         context_category=category if lead_proven and category in get_args(ContextCategory) else "none",
         # The other notes are only for facts that clearly correct a claim, so one of them settles it.
-        finding="defensible" if defensible else
+        finding="defensible" if defensible else "detail" if detail and lead_proven else
         "arguable" if split or draft.get("correction") == "arguable" and lead_proven and len(proven) == 1 else "corrected",
         receipts=[
             Receipt(title=titles.get(url) or "Source", source_type="web", url=url,

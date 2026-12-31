@@ -80,7 +80,7 @@ reframe.on("show", (message) => {
     const lead = tieLeads(message.report);
     const both = message.report.shows_both; // A wrong claim and a strong tie: half amber, half blue.
     const defensible = context?.finding === "defensible";
-    const claim = context && `${defensible ? "Has some evidence" : "Claim context"}: ${context.badge}`;
+    const claim = context && `${defensible ? "Has some evidence" : context.finding === "detail" ? "One detail is off" : "Claim context"}: ${context.badge}`;
     $("pill").className = `pill severity-${message.report.severity}${both ? " both" : ""}`;
     $("label").textContent = lead ? tie : context.badge;
     $("plus").hidden = !both && (!(lead && context) || defensible); // "+Claim" would suggest a problem with the claim.

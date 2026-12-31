@@ -38,14 +38,14 @@
    - The panel always explains the claim first, then the tie.
    - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 
-7. **Badge color shows how serious the finding is.** Amber: a clear fact corrects the claim. Blue: a tie, or strong language that no single fact settles. Gray: very reasonably defensible. There is some real evidence, though not conclusive, and the broader idea is sound. A wrong claim with a strong tie is a two-color capsule: the claim on the amber left half, the tie on the blue right half. Never rely on color alone: the words must say it too.
+7. **Badge color shows how serious the finding is.** Amber: a clear fact corrects the claim. Blue: a tie, or strong language that no single fact settles. Gray: very reasonably defensible. There is some real evidence, though not conclusive, and the broader idea is sound. Also gray: a stated fact is clearly wrong, but the main point still holds (D140). A wrong claim with a strong tie is a two-color capsule: the claim on the amber left half, the tie on the blue right half. Never rely on color alone: the words must say it too.
 
 ## Claim Context
 
 A note about the claim itself, whoever made it. The prompts are in `claim_context.py`.
 
 1. **Say what the evidence shows, not a verdict.** `No proof it cures`, never `False`, `Misinformation` or `Debunked`. No generic labels such as `Fact check`, except `Several claims need context` when two or more are corrected, and `This claim needs context` when the drafted badge would repeat the false claim.
-2. **Only when it corrects a wrong impression.** Say nothing about an opinion, a joke or a minor slip. The exception is a gray badge, which says what evidence there is (`Short walks help too`) and that it is not conclusive, never `True`, `Verified` or praise.
+2. **Only when it corrects a wrong impression.** Say nothing about an opinion, a joke or a figure that is close enough. A fact that is plainly wrong while the main point holds gets a gray badge with the right fact (`Closer to 15 cigarettes`). The other gray badge says what evidence there is (`Short walks help too`) and that it is not conclusive, never `True`, `Verified` or praise.
 3. **Never overstate.** "Not proven" is different from "disproven".
 4. **About the claim, never the person.** Do not guess whether they meant to mislead.
 5. **Bullets, not a paragraph.** One sentence per bullet. When several claims are corrected, one bullet each. A single sentence needs no bullet.

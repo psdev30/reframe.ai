@@ -53,7 +53,7 @@ class DecideFirstTests(unittest.TestCase):
         self.assertIn("write_note", claim_context.NOTES)  # Put back after the trial.
 
     def test_no_note_is_written_if_none_is_needed(self) -> None:
-        result = self.run_it(still_stands="yes")
+        result = self.run_it(still_stands="yes", decision="no_note_needed")
         self.assertEqual((result["draft"]["decision"], result["notes"], result["first_sec"]), ("no_note_needed", [], None))
 
 

@@ -1279,6 +1279,8 @@ The other models scored 87% or less with the new question, or were too slow to r
 
 ### D94. A wrong detail counts only if the right one changes the point (PRA-107)
 
+*Reversed by D140: it now gets a gray badge.*
+
 **Decision (owner), from clip 189.** The guest compares a lack of connection to smoking a pack and a half a day. The report he credits says up to 15 cigarettes. Half the number, but the point is the same, so no badge: "differentiate between 'Okay, we get this number is wrong,' but 'Does it matter that it's wrong?'"
 
 **How.** Before deciding, the researcher states the speaker's main point, restates the claim with the correct fact, and says whether the point still stands. If it does, the code stays silent. The verifier has the same rule in words.
@@ -2255,3 +2257,18 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 **What it says about the problem:** listing the claims twice is not why lookups are slow. The time is in writing up the findings and checking the notes.
 
 **Limits:** four clips, all seen before. The notes were read, not graded. This was not the model that the app mostly uses.
+
+### D140. A wrong detail gets a gray badge, even if the main point holds (PRA-146, reverses D94)
+
+**Decision (owner, Dec 31).** Asked "When a number is clearly wrong but the main point still holds, should Reframe show a badge?", they chose "Show a gray badge".
+
+**Why it came up.** In the Stage 2 benchmark (PRA-58), 11 models each looked up 17 clips, and 69 claim notes that the owner's labels ask for did not show. In 33 of them the model had written the correction and our code dropped it because of D94. In another 14 it dropped a "there is some evidence" note because the model also called the claim an open argument. In the other 22 the model itself chose silence or did not finish. Clip 18 showed the conflict: it compares loneliness to two packs a day, almost the same slip as clip 189 in D94, but the owner's label asks for a badge.
+
+**How.** The kind of note is `detail`. It needs a clear fact against what they said. If the model calls it an open argument, it is still dropped. The verifier has its own rule for it: plainly wrong, not a rounded figure and not just extra detail. If another claim in the Reel is truly misleading, only that one shows, in amber. A gray badge keeps its place over a tie, as before, so the tie goes in the description.
+
+**Cost and risk**
+- More badges, and some will be nitpicks. The old rule also dropped two notes on clip 47, where the owner wants none.
+- A wrong detail now hides a strong tie in the description, where the tie used to be the badge.
+- An app built before this shows the badge in amber, because it does not know the new kind.
+
+**Not changed.** The researcher's instructions still tell it not to correct such details, so some models stay silent on their own. Changing them now would mean paying for the benchmark's research again. The 14 "some evidence" notes are still dropped too. **Not seen on a real phone.**
