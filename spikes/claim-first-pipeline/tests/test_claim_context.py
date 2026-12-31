@@ -118,6 +118,20 @@ class ResearcherTests(unittest.TestCase):
                               _call("submit_claim_context", **_draft(still_stands=still_stands)))
                 self.assertEqual(result["outcome"], outcome)
         self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
+
+    def test_an_overruled_decision_is_kept_with_the_draft(self) -> None:
+        # Otherwise a run cannot tell "the model wanted silence" from "our rule dropped its note".
+        search = _call("web_search", query="q")
+        for draft, overruled in (
+                (_draft(still_stands="yes"), "write_note"),
+                (_draft(decision="defensible", still_stands="no"), "defensible"),
+                (_draft(decision="no_note_needed", still_stands="yes"), None)):
+            with self.subTest(draft["decision"]):
+                result = _run(search, _call("submit_claim_context", **draft))
+                self.assertIsNone(result["claim_context"])
+                self.assertEqual(result["draft"].get("overruled"), overruled)
+
+    def test_the_field_order_makes_the_model_judge_before_it_decides(self) -> None:
         # Asked after the decision, the model only defends what it already chose.
         fields = list(claim_context.SUBMIT_TOOL["function"]["parameters"]["properties"])
         self.assertEqual(fields[:7], ["claims", "lead_claim", "main_point", "corrected", "still_stands", "correction", "decision"])
@@ -398,7 +412,7 @@ class ClaimVerifierTests(unittest.TestCase):
             ask=script, fetcher=lambda url: {"url": url, **fetched})
 
     def test_it_sees_the_claim_but_no_researcher_quotes(self) -> None:
-        script = _Script(_call("fetch_url", url=URL),
+        script = _Script(_call("search_page", url=URL),
                          _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
         result = self.verify(script, {"ok": True, "text": "No trials.", "source": "live_fetch"})
         self.assertEqual(result.status, "approved")
@@ -411,20 +425,20 @@ class ClaimVerifierTests(unittest.TestCase):
                                              (False, "It corrects something", "It is defensible")):
             script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
             claim_context.verify_claim(_triage(), badge="B", takeaway="T", cited_urls=[URL], defensible=defensible,
-                                       ask=script, fetcher=lambda url: self.fail("fetched"))
+                                       ask=script, fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
             self.assertIn(wanted, script.shown)
             self.assertNotIn(unwanted, script.shown)
 
     def test_it_reads_the_transcript_too(self) -> None:
         script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
         claim_context.verify_claim(_triage(**SAID), badge="B", takeaway="T", cited_urls=[URL], ask=script,
-                                   fetcher=lambda url: self.fail("fetched"))
+                                   fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
         self.assertIn(SAID["speech"], script.shown)
         self.assertNotIn("replaced thyroid medication", script.shown)
 
     def test_a_dead_link_cannot_be_approved(self) -> None:
         for status in (404, 410):
-            script = _Script(_call("fetch_url", url=URL),
+            script = _Script(_call("search_page", url=URL),
                              _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
             result = self.verify(script, {"ok": False, "http_status": status, "source": "live_fetch"})
             self.assertFalse(result.supported)
@@ -440,13 +454,13 @@ class ClaimVerifierTests(unittest.TestCase):
             self.assertIn("No increase in risk.", result["text"])
 
     def test_a_mistyped_link_does_not_use_up_a_fetch(self) -> None:
-        script = _Script(_call("fetch_url", url=URL + "x"), _call("fetch_url", url=URL + "y"), _call("fetch_url", url=URL),
+        script = _Script(_call("search_page", url=URL + "x"), _call("search_page", url=URL + "y"), _call("search_page", url=URL),
                          _call("submit_verification", supported=True, reason="ok", verified_urls=[URL]))
         result = self.verify(script, {"ok": True, "text": "No trials.", "source": "live_fetch"})
         self.assertEqual((result.status, [f["url"] for f in result.fetches]), ("approved", [URL]))
 
     def test_the_ties_verifier_still_never_sees_the_claim(self) -> None:
-        script = _Script(_call("fetch_url", url=URL),
+        script = _Script(_call("search_page", url=URL),
                          _call("submit_verification", supported=False, reason="no", verified_urls=[]))
         verifier.verify_finding(creator_name="A", handle="a", badge="B", takeaway="T", cited_urls=[URL],
                                 ask=script, fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
@@ -472,7 +486,7 @@ DEFENSIBLE = _note("defensible", "defensible")
 
 class MergeTests(unittest.TestCase):
     def merge(self, tie: Any, note: Any, soft: float = 0.3, hard: float = 0.6,
-              strength: str = "direct", **triage: Any) -> Stage2Verdict:
+              strength: str = "direct", on_first: Any = None, **triage: Any) -> Stage2Verdict:
         def play(value: Any) -> Any:
             def run(*_: Any, **__: Any) -> Any:
                 result = value() if callable(value) else value
@@ -483,7 +497,33 @@ class MergeTests(unittest.TestCase):
         with patch("option_c.run_option_c", play(tie)), patch("claim_context.run_claim_context", play(note)), \
                 patch.object(combined, "is_direct_tie", return_value=strength == "direct"), \
                 patch.object(combined, "SOFT_DEADLINE_SEC", soft), patch.object(combined, "HARD_DEADLINE_SEC", hard):
-            return combined.run_stage2_combined(_triage(**triage))
+            return combined.run_stage2_combined(_triage(**triage), on_first=on_first)
+
+    def test_the_first_finding_is_sent_without_waiting_for_the_other(self) -> None:
+        slow = lambda value: lambda: time.sleep(0.25) or value  # noqa: E731
+        for tie, note, first_is_tie in ((TIE, slow(_note()), True), (slow(TIE), _note(), False)):
+            with self.subTest(first_is_tie=first_is_tie):
+                sent: list[Stage2Verdict] = []
+                final = self.merge(tie, note, soft=2, hard=3, on_first=sent.append)
+                self.assertEqual(len(sent), 1)
+                self.assertEqual((sent[0].level > 0, sent[0].claim_context is None), (first_is_tie, first_is_tie))
+                self.assertEqual(sent[0].validation_errors, [])
+                self.assertEqual((final.level, final.claim_context), (3, NOTE))
+                # A misleading claim takes the badge, whichever was ready first (D135).
+                self.assertEqual((final.gate2_relevant, final.tie_is_strong), (False, True))
+                self.assertLess(final.timing_ms["first_ms"], final.timing_ms["total_ms"])
+
+    def test_nothing_is_sent_early_if_the_other_check_could_change_it(self) -> None:
+        def slow(value: Any) -> Any:
+            return lambda: time.sleep(0.2) or value
+
+        for tie, note, strength in ((TIE, slow(_note()), "background"), (NO_TIE, slow(_note()), "direct"),
+                                    (slow(TIE), DEFENSIBLE, "direct"), (slow(TIE), _note(finding="arguable"), "direct"),
+                                    (slow(TIE), llm.QuotaError("x"), "direct"), (TIE, _note(), "direct")):
+            sent: list[Stage2Verdict] = []
+            self.merge(tie, note, soft=2, hard=3, strength=strength, on_first=sent.append)
+            if callable(tie) or callable(note):
+                self.assertEqual(sent, [])
 
     def test_the_four_outcomes(self) -> None:
         for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),
@@ -582,7 +622,7 @@ class MergeTests(unittest.TestCase):
     def test_a_tie_is_rated_by_what_the_speaker_gains(self) -> None:
         prompt = combined.STRENGTH_PROMPT
         # What a convinced viewer does next is settled before the business is named, so it cannot leak in.
-        order = [prompt.index(f"- {key}:") for key in ("belief", "next_step", "gain", "strength")]
+        order = [prompt.index(f"- {key}:") for key in ("claim", "belief", "next_step", "gain", "strength")]
         self.assertEqual(order, sorted(order))
         self.assertIn("does not have to mention or sell anything", prompt)
 
@@ -597,6 +637,52 @@ class MergeTests(unittest.TestCase):
         with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask:
             combined.is_direct_tie(_triage(), "Founder", "x", provider="openrouter")
         self.assertEqual(ask.call_args.args[0], "gemini")  # No model named, so never a paid guess.
+
+    def test_the_live_app_rates_ties_with_deepseek_then_the_free_models(self) -> None:
+        direct, loose = '{"strength": "direct"}', '{"strength": "background"}'
+        slow = threading.Event()
+        self.addCleanup(slow.set)
+
+        def hangs(provider: str, *_: Any, **__: Any) -> str:
+            if provider == "openrouter":
+                slow.wait(5)
+            return direct
+
+        cases = (("answers", [loose], True, False, ["openrouter"]),
+                 ("fails", [llm.QuotaError("x"), direct], True, True, ["openrouter", "gemini"]),
+                 ("no use", ["{}", direct], True, True, ["openrouter", "gemini"]),
+                 ("no backup", [llm.QuotaError("x")], False, False, ["openrouter"]),
+                 ("too slow", hangs, True, True, ["openrouter", "gemini"]))
+        for name, answers, backup, expected, asked in cases:
+            with self.subTest(name), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", side_effect=answers) as ask, patch.object(combined, "RATER_SEC", 0.1):
+                self.assertIs(combined.is_direct_tie(
+                    _triage(), "Founder", "Founded Celery Co.", paid_rater=True, allow_backup=backup), expected)
+                self.assertEqual([call.args[0] for call in ask.call_args_list], asked)
+                self.assertEqual(ask.call_args_list[0].args[1], combined.RATER[1])
+                self.assertEqual(ask.call_args_list[0].kwargs["extra_body"]["reasoning"], {"enabled": False})
+
+    def test_a_tie_is_never_rated_by_a_paid_model_unless_asked(self) -> None:
+        with patch("llm.has_key", return_value=True), \
+                patch("llm.chat_json", return_value='{"strength": "direct"}') as ask, \
+                patch("option_c.run_option_c", lambda *_, **__: TIE), \
+                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
+            combined.run_stage2_combined(_triage())
+            self.assertEqual(ask.call_args.args[0], "gemini")
+            combined.run_stage2_combined(_triage(), paid_rater=True)
+            self.assertEqual(ask.call_args.args[0], "openrouter")
+
+    def test_a_tie_is_rated_against_every_claim(self) -> None:
+        two = _triage(claims=["Celery juice cures thyroid disease", "Doctors hide it"])
+        for picked, which in ((1, "first"), ("2", "later"), (9, None), (None, None)):
+            with self.subTest(picked), patch("llm.has_key", return_value=True), \
+                    patch("llm.chat_json", return_value=json.dumps({"claim": picked, "strength": "direct"})) as ask, \
+                    patch.object(combined.monitoring, "step") as step:
+                self.assertTrue(combined.is_direct_tie(two, "Founder", "Founded Celery Co."))
+                self.assertEqual(json.loads(ask.call_args.args[2][1]["content"])["claims"], {
+                    "1": "Celery juice cures thyroid disease", "2": "Doctors hide it"})
+                facts = {"outcome": "direct", **({"tie_claim": which} if which else {})}
+                step.return_value.__enter__.return_value.note.assert_called_once_with(**facts)
 
     def test_an_unclear_tie_rating_counts_as_loose(self) -> None:
         cases = (({"strength": "direct"}, True), ({"strength": "background"}, False), ({}, False), ([], False))

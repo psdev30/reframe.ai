@@ -72,12 +72,12 @@ public final class ModelStage1Classifier implements Stage1Classifier {
                 ? (String) rawDomain : "general_claim";
         String source = caption + " " + speech;
         List<String> entities = safeEntities(answer.get("mentioned_entities"), source);
+        String query = safeQuery(answer.get("claim_query"), source, domain, entities);
         return new Stage1TriageOutput(
                 true, "claim_detected", triggerTime,
                 Stage0Rules.normalizeHandle(snapshot.handle), snapshot.displayName,
                 false, null, domain,
-                safeQuery(answer.get("claim_query"), source, domain, entities),
-                entities, Stage0Rules.elapsedMs(t0));
+                query, entities, Stage0Rules.elapsedMs(t0)).withClaims(safeClaims(answer, query, source));
     }
 
     /** An unreadable answer counts as "no claim": stay silent rather than guess. */
@@ -90,16 +90,38 @@ public final class ModelStage1Classifier implements Stage1Classifier {
         }
     }
 
+    /** The strongest claim, then the others. Any that copies the transcript is left out. */
+    private static List<String> safeClaims(Map<String, Object> answer, String query, String source) {
+        List<String> out = new ArrayList<String>();
+        out.add(query);
+        Object raw = answer.get("claims");
+        if (raw instanceof List) {
+            for (Object item : (List<?>) raw) {
+                String claim = shorten(item);
+                if (!claim.isEmpty() && !item.equals(answer.get("claim_query")) && !out.contains(claim)
+                        && !copiesTranscript(claim, source)) {
+                    out.add(claim);
+                }
+            }
+        }
+        return out;
+    }
+
     private static String safeQuery(Object raw, String source, String domain, List<String> entities) {
+        String query = shorten(raw);
+        return query.isEmpty() || copiesTranscript(query, source)
+                ? plainQuery(domain, entities)
+                : query;
+    }
+
+    /** The first words of a claim, or "" if it is not text. */
+    private static String shorten(Object raw) {
         String[] words = raw instanceof String ? ((String) raw).trim().split("\\s+") : new String[0];
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Math.min(words.length, MAX_QUERY_WORDS); i++) {
             sb.append(i > 0 ? " " : "").append(words[i]);
         }
-        String query = sb.toString();
-        return query.isEmpty() || copiesTranscript(query, source)
-                ? plainQuery(domain, entities)
-                : query;
+        return sb.toString();
     }
 
     /** A query built only from the topic and names, for when the model copied the transcript. */

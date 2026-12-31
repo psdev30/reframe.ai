@@ -46,8 +46,8 @@ def plan(cases, packets, count, output_per_call=512):
             tool("submit_finding", level=3, badge="Fixture founder",
                  takeaway="The example company was founded by the speaker.",
                  receipts=[{"url": u} for u in urls])])
-        judge = scripted("verification", [tool("fetch_url", url=u) for u in urls]
-                         + [{"content": '{"supported":true}'}])
+        judge = scripted("verification", [tool("search_page", url=u) for u in urls]
+                         + [{"content": '{"details": [{"words": "x", "proof": "x"}], "supported":true}'}])
         result = pe.pair(triage, pages, researcher, judge)
         if result["alone"] != "show" or result["verified"] != "show":
             raise ValueError("Unexpected scripted outcome. Check tool flow before estimating.")

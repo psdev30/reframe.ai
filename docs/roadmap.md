@@ -26,6 +26,28 @@ Background for work we have deliberately put off. The status of each item is in 
 
 **Idea:** save what we find about a creator for a week or so, then only decide whether it matters to the new claim.
 
+### Build a Chrome extension
+
+**Not now.** The owner asked for this to go on the roadmap on 2026-12-30. The ticket is [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136).
+
+**Pick this up when** the badges are good enough to show other people. The extension would use the same research step as the apps, so it would miss the same badges until that improves ([PRA-120](https://linear.app/prateekjukalkar/issue/PRA-120)). Other people also need the server to run somewhere other than a laptop (below).
+
+**Problem:** The Mac app opens Instagram in its own window and starts from a script. That is fine for working on the engine, but not something most people would use.
+
+**Goal:** Open instagram.com in Chrome as usual and see the badge on the Reel.
+
+**Could be reused:** the code in `mvp/mac/src/instagram/` that reads the page, the badge and panel in `mvp/mac/src/overlay/`, and the server. They would need changes to run inside Chrome.
+
+**To work out:**
+
+1. **Speech to text.** The Mac app runs Parakeet on the Mac. An extension needs a model that runs in the browser, a small helper app, or a cloud service, which may cost money.
+2. **The engine.** The timing and Stage 0 rules are Java, shared with Android. An extension cannot run Java directly, so they move to the server or get rewritten. A rewrite could drift from the apps.
+3. **Getting the audio.** The Mac app controls its whole window. Check early that an extension can get a Reel's audio too.
+
+**Keep:** it only reads the page. It never scrolls, clicks or types on Instagram.
+
+**Not the old extension:** the November one, on the branch `claude/wizardly-knuth-spom8f`, was a different product with a summary after each session.
+
 ### Run the server somewhere other than a laptop
 
 **Pick this up when** someone other than the owner tests the app.

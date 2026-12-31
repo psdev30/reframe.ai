@@ -1,8 +1,9 @@
-"""Langfuse gets timings and outcomes, never what was looked up, and can never break a lookup."""
+"""Langfuse gets each step and what it found, never the Reel's own words, and can never break a lookup."""
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -18,7 +19,7 @@ from option_c import VALID_REGISTRY_SOURCES  # noqa: E402
 
 
 class RealPackageTests(unittest.TestCase):
-    """Pretend claim checks and lookups in which everything private contains the word SECRET."""
+    """Pretend claim checks and lookups in which the Reel's own words all start with PRIVATE."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -37,11 +38,37 @@ class RealPackageTests(unittest.TestCase):
         found = self.named(name, run)[0]["attributes"].get(f"langfuse.observation.metadata.{key}")
         return None if found is None else json.loads(found)
 
-    def test_nothing_looked_up_is_sent(self) -> None:
+    def shown(self, name: str, side: str, run: str = "lookup", number: int = 0) -> Any:
+        found = self.named(name, run)[number]["attributes"].get(f"langfuse.observation.{side}")
+        return None if found is None else json.loads(found)
+
+    def test_the_reels_own_words_are_never_sent(self) -> None:
         self.assertEqual(self.result["levels"], {"lookup": 2, "loose": 0})  # They really used the private values.
         self.assertEqual(self.result["statuses"], {"yes": 200, "no": 200, "failed": 503})
-        self.assertNotIn("secret", self.output.lower())
-        self.assertNotIn("example.org", self.output)
+        self.assertNotIn("private", self.output.lower())
+        self.assertIn(monitoring.LEFT_OUT, self.output)  # The pretend model did copy them.
+        self.assertNotIn("SECRET error", self.output)
+
+    def test_each_step_shows_what_it_was_given_and_what_it_found(self) -> None:
+        self.assertEqual(self.shown("lookup", "input")["claims"], ["SECRET claim"])
+        self.assertEqual(self.shown("lookup", "input")["handle"], "SECRET_handle")
+        self.assertEqual(self.shown("lookup", "output")["badge"], "SECRET badge")
+        self.assertEqual(self.shown("creator ties", "output")["draft"]["badge"], "SECRET badge")
+        self.assertEqual(self.shown("claim context", "output")["draft"]["main_point"], "SECRET point")
+        self.assertEqual(self.named("web search")[0]["attributes"]["langfuse.observation.input"], "SECRET query")
+        self.assertIn("example.org", self.shown("web search", "output")[0]["url"])
+        self.assertEqual(self.shown("read page", "output")["text"], "SECRET page text")
+        self.assertEqual(self.shown("verify", "input")["badge"], "SECRET badge")
+        self.assertEqual(self.shown("verify", "output")["reason"], "SECRET reason")
+        self.assertEqual(self.shown("tie rating", "input")["claims"], {"1": "SECRET claim"})
+        self.assertEqual(self.shown("tie rating", "output")["gain"], "a clinic")
+        self.assertEqual(self.shown("claim check", "output", "yes")["claims"], ["SECRET claim"])
+
+    def test_each_model_call_says_which_wording_of_the_prompt_it_used(self) -> None:
+        wordings = {s["attributes"]["langfuse.observation.metadata.prompt"] for s in self.named("model call")}
+        self.assertGreater(len(wordings), 2)
+        self.assertTrue(all(re.fullmatch("p[0-9a-f]{8}", json.loads(w)) for w in wordings))
+        self.assertTrue(self.named("lookup")[0]["attributes"].get("langfuse.release"))
 
     def test_every_step_is_recorded_under_one_lookup(self) -> None:
         steps = self.sent["lookup"]
@@ -60,7 +87,7 @@ class RealPackageTests(unittest.TestCase):
         self.assertEqual(fact("verify", "outcome"), "approved")
         self.assertEqual(fact("read page", "page_from"), "live_fetch")
         calls = [s["attributes"] for s in self.named("model call")]
-        self.assertEqual({c["langfuse.observation.metadata.provider"] for c in calls}, {'"gemini"', '"groq"'})
+        self.assertEqual({c["langfuse.observation.metadata.provider"] for c in calls}, {'"gemini"', '"groq"', '"openrouter"'})
         [refused] = [c for c in calls if c.get("langfuse.observation.level") == "ERROR"]
         self.assertEqual(refused["langfuse.observation.status_message"], "RateLimitError")
         for call in calls:
@@ -135,6 +162,19 @@ class SafetyTests(unittest.TestCase):
             step.note(outcome="@someone took money", handle="@someone")
         observation = langfuse.start_as_current_observation.return_value.__enter__.return_value
         observation.update.assert_called_once_with(metadata={"outcome": "other"})
+
+    def test_text_is_only_recorded_once_the_reels_words_are_known(self) -> None:
+        said = "I tell you that seed oils will ruin your heart by Friday"
+        langfuse = MagicMock()
+        update = langfuse.start_as_current_observation.return_value.__enter__.return_value.update
+        with patch.object(monitoring, "_langfuse", langfuse), monitoring.step("tool", "x") as step:
+            step.show(output="anything")
+            update.assert_not_called()  # Nothing to compare with, so nothing is sent.
+            with monitoring.reel("A caption", said):
+                step.show(output={"claims": ["Seed oils are bad", "Says seed oils, WILL ruin your heart soon"], "n": 2})
+            update.assert_called_once_with(output={"claims": ["Seed oils are bad", f"Says {monitoring.LEFT_OUT} soon"], "n": 2})
+            step.show(output="anything")
+            update.assert_called_once()
 
     def test_every_word_the_pipeline_uses_is_listed(self) -> None:
         self.assertLessEqual(set(DECISIONS) - {"write_note"}, monitoring._FACTS["outcome"])

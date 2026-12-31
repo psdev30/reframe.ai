@@ -56,6 +56,7 @@ The hard parts are deciding when to stay silent, finding ties using only free so
 - **Why:** people watch Reels on phones, and iOS does not allow drawing over another app.
 - **Cost:** it depends on Instagram's screen structure, which can change without notice. Instagram could also block it with one setting (`accessibilityDataSensitive`), and Google Play review is stricter for accessibility apps.
 - **Fallbacks if blocked:** opt-in screen capture with text recognition, a summary after watching, or sharing a screenshot of a creator.
+- **Partly reopened (2026-12-30):** a Chrome extension is on the roadmap for later, next to the phone app and not instead of it. It would be easier for people to try than the Mac app. It waits because it would miss the same badges until the research step improves. The likely cost is a new way to turn speech into text, and moving or rewriting the shared Java engine. Source: the owner's request, [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136).
 
 ### D3. Read Instagram's closed captions instead of recording audio
 - **Tried first:** capturing audio and transcribing it on the device (Vosk). It worked against a stand-in app on an emulator, with first words about 2 seconds after speech began ([PR 2](https://github.com/psdev30/reframe.ai/pull/2)).
@@ -1559,7 +1560,7 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 
 ### D108. A badge must say itself that a role has ended (PRA-35)
 
-**What was tested.** The four old mistakes in PRA-35, as seven made-up cases with a valid partner for most, in [`verifier_cases.json`](../spikes/claim-first-pipeline/verifier_cases.json). Both Groq models judged them, for free.
+**What was tested.** The four old mistakes in PRA-35, as made-up cases with a valid partner for most, in [`verifier_cases.json`](../spikes/claim-first-pipeline/verifier_cases.json). Both Groq models judged them, for free.
 
 | Mistake | Caught by the AI checker |
 |---|---|
@@ -1576,9 +1577,19 @@ Claims caught and false alarms go by the majority of the three runs. "Slow" mean
 
 **Cost.** One more short call for ties that have ended, and such a finding is dropped instead of reworded.
 
-**A wider run, cut short.** All 27 cases were started on both Groq models. The larger one answered 14 before the day's free requests ran out: 13 right, and one valid badge rejected ("Nolo CEO's sister", because it said the source did not confirm that the brother is CEO). The smaller one answered none. **Not known:** whether the old checker rejects that badge too.
+**Second round, Dec 31.** The verifier had been rewritten in the meantime (D131, D132), so the fix was fitted into the new version and compared with it. Free Groq models, made-up cases:
 
-**Limits.** Made-up cases with one short page each. Gemini, which goes first in the app, was not tried, because its free allowance for the day was used up.
+| | `main` | With this fix |
+|---|---|---|
+| Badge hides an ended role, larger model | Approved 6 of 6 | Rejected 4 of 4 |
+| The other cases, larger model | Not run | All 24 right |
+| The nine role cases, smaller model (the app's backup) | Not run | 9 of 9 right |
+
+The first round had wrongly rejected one valid badge ("Nolo CEO's sister"). It now passes 3 of 3, with and without the fix.
+
+**One case was dropped.** It expected a rejection for an added detail. Since D132 the right answer is to cut the detail, which a yes or no cannot score.
+
+**Limits.** Made-up cases with one short page each, mostly one run per case. Gemini, which goes first in the app, had no free requests left on either day.
 
 ### D109. Correction: Groq's free plan also stops at 100 requests a day
 
@@ -1662,3 +1673,582 @@ Each clip got the same yes or no in the same number of runs. The same six clips 
 **Considered (owner's idea):** recording a check only when its answer changes, to save storage. **Every check stays for now, as we recommended.** "Checked again, same answer" is worth knowing: without it, a steady answer looks the same as a check that never ran or failed. We would also lose the time and tokens of the calls we hide. Each check uses about 3 of the 50,000 free units a month, so there is room. Look again if a month gets near the limit.
 
 **Checked** in the real Langfuse with made-up answers and no model call: one session at 4, 9 and 15 seconds, going from "no claim" to "not serious" to "makes a claim". It is filed under the environment `test`. The engine's own seconds were only checked against a stand-in server. Not run on the owner's Mac or on Android.
+
+### D116. Stage 2 is tested as researcher and verifier pairs, including no verifier (PRA-58, PRA-120)
+
+**Decision (owner, Dec 30).** Don't assume DeepSeek is also best at Stage 2 because it won Stage 1. Try different models in the two roles, such as a DeepSeek researcher with a Qwen verifier, and each researcher with no verifier at all. Use a broader set of models than D104 did, without GPT-OSS Safeguard.
+
+**Why the old test could not answer this.** In D104 each model did every step itself, starting with its own Stage 1. So a bad result could come from the claim it picked, its research or its checking.
+
+**How.** `e2e_compare.py` now takes a separate `--verifier`, or `none`. Stage 1 answers are saved once, with the app's own model, and every pair starts from them. Research is saved too, so each verifier judges exactly the same drafts and needs no new searches. `stage2_pairs.py` makes a grading sheet that hides the models, then counts per pair: good, partly right and wrong badges, badges nobody wanted, misses, and what the verifier stopped or lost.
+
+**Tradeoffs.**
+- The verifier's model also answers two small questions: how strong a tie is, and whether a badge repeats the claim. The app does this too. With no verifier, the researcher's model answers them.
+- Only clips that every pair finished are compared, so one unreliable model shrinks the comparison for all. The report says how many clips were lost.
+- A pair's time is its research time plus its checking time, from two separate runs.
+
+**Why wide on verifiers and narrow on researchers.** In the D104 logs, checking used about a tenth of the tokens that research did, and research is what uses Exa searches.
+
+**Tested** only with made-up answers and no network. No model has been compared yet.
+
+### D117. The claim check's backups are paid models that did well, with no free models (PRA-130, changes D105)
+
+**Decision (owner, Dec 30).** We can't assume DeepSeek will always work at the one company we chose. The backups should be good ones, so the free models go, including as the last resort. A fourth step was offered: buying DeepSeek directly from a company, for when OpenRouter itself is down. The owner skipped it.
+
+**The order now**
+1. DeepSeek V4.1 Flash at Together, as before.
+2. The same model at DeepInfra.
+3. Qwen4 35B at PrimeIntellect. It got 93% in the finals (D104), against 88% for the old first backup, Safeguard.
+
+If all three fail, the app says that the claim check failed. It never treats a failure as "no claim".
+
+**A bug this fixes.** The apps stop waiting after 8 seconds, but the server waited 12 before trying a backup. So if a company hung, no backup could ever help. Each try now gets 2.5 seconds, and everything ends within 7.5. In D104 only 1 DeepSeek call in 20 took longer than 1.3 seconds.
+
+**Why these companies.** From OpenRouter's public listing on Dec 30: DeepInfra and PrimeIntellect were both up 100% of the last day for these models. CoreWeave, where Qwen4 was tested, was at 80% for the day and 57% for the last half hour. So a good model at a bad company is no backup.
+
+**Considered:** letting OpenRouter switch companies by itself. It moves on when a company returns an error, but we also need to move on when one hangs, so our own code has to do it anyway.
+
+**What it costs**
+- A backup is billed only when it runs. A try we give up on may still be billed.
+- **Without an OpenRouter key or credit, there is no claim check at all.** Before, the free models covered that.
+- If OpenRouter is down, Reframe finds no claims until it is back. That is fine with one user. Look again before others use it.
+
+**Tested on real clips (Dec 30, with the owner's yes).** The 50 labelled practice clips, three runs each, 150 answers per host. Every call got a usable answer.
+
+| | Matches the owner | Claims missed | False alarms | Typical / slow | Over 2.5s | Per 1,000 |
+|---|---|---|---|---|---|---|
+| DeepSeek at DeepInfra | 91% | 11% | 7% | 1.6s / 2.2s | 2 of 150 | $0.08 |
+| Qwen4 35B at PrimeIntellect | 89% | 13% | 10% | 0.7s / 1.1s | 1 of 150 | $0.11 |
+
+"Slow" means 1 call in 20 takes longer. DeepSeek at Together last scored 89% on these clips, so neither backup is clearly worse. Both always miss clip 7 (Dave Ramsey) and always flag clip 50. Cost: 2.9 cents, against an estimate of 4. Together was not run again next to them, and these are practice clips that the wording was shaped on. Time limits and hosts that hang were only tested offline, with made-up answers.
+
+**Watch:** DeepInfra is twice as slow as Together. If its answers often get cut off, change the host, not the limit.
+
+### D118. GitHub runs the tests on every pull request (PRA-129)
+
+**Decision (owner, Dec 30).** Add CI with GitHub Actions. Until now the tests ran only when someone remembered to run them, and many separate threads merge into `main`. The setup is in [`.github/workflows/tests.yml`](../.github/workflows/tests.yml).
+
+**How.** Three jobs run at the same time: the server and pipeline, the Android engine, and the Mac app. They run the same commands as `AGENTS.md`, with no API keys, so they cannot call a paid model.
+
+**Why the Mac app is tested on a Mac.** Its first run on the owner's Mac found three bugs that Linux had hidden. **Cost:** Mac machines are slower to start. They are free only because this repository is public. If it becomes private, they use up the free minutes much faster than Linux ones, so look at this again then.
+
+**Not covered:** building the Android app itself, real Instagram, and live lookups. A red X does not block a merge yet, because no branch rule requires the tests. There is no automatic release (CD), because the server has nowhere to run except a laptop (PRA-40).
+
+### D119. Keep Exa for web search, after a small test against Parallel and Perplexity (PRA-132, confirms D16)
+
+**Why we looked (owner, Dec 30).** OpenRouter sells web search too, including Parallel at a quarter of Exa's price.
+
+**How.** Eight searches with answers we already knew: four about a creator's company, four about a factual claim. We used five results each and our blocked sites. Exa ran in its "lite" mode, as in the app, and Parallel in "turbo". Both rivals ran through OpenRouter, which has no search without a model, so DeepSeek passed each search on word for word. One person's reading of the passages, one run each.
+
+| | Exa | Parallel | Perplexity |
+|---|---|---|---|
+| Searches where the passages held the answer | 8 of 8 | 8 of 8 | 5 of 5 |
+| Price per 1,000 searches | $4, after $10 free a month | $1, plus about $0.70 for the model | $5, plus about $0.30 for the model |
+| Typical time | 0.4s | 1.7s, model included | 1.4s, model included |
+| Typical text returned | 5,900 characters | 13,100 | 5,300 |
+
+**Decision (recommended, not yet confirmed by the owner).** Stay with Exa. All three found the answers, so price and fit decide, and Exa is free up to about 2,500 searches a month.
+
+**What we would give up by switching to Parallel:** it went over our limit of 1,200 characters a page far more than Exa did (Exa's longest page was 3,200, Parallel's 7,000), so each lookup would send the model about twice the text. In the creatine search, two of its five pages were repeats. For Dave Ramsey it returned an unrelated app called Dave. Its best result was a second company of Paul Saladino's, Lineage Provisions, that neither of the others showed for that search.
+
+**The search wording mattered more than the service (follow-up on Exa, for PRA-116).** The search was "Paul Saladino organ meat supplements company", and Exa answered it narrowly with five Heart & Soil pages. Raising the limit to 5,000 characters did not help. Asking for ten results did, and so did all four broader searches we tried, such as "Paul Saladino companies founded", still with five results. Two of those also found his own disclosure page, which says he has a financial interest in Lineage. One creator, one run each, so this is a lead and not proof.
+
+**Limits.** Eight easy searches cannot show which one is better, only that none is bad. Perplexity ran only five, because a mistake in our script threw away the first 16 paid results and we stopped at the limit we had set. Times are not a fair race. Obscure creators, where search is hardest, were not tested.
+
+**Cost:** 9.8 cents on OpenRouter, more than half of it lost to that mistake, and about 6 cents of the free Exa credit.
+
+**Look again if** the free Exa credit starts running out.
+
+### D120. A broad company search did not help the tie lookup (PRA-116, follows D119)
+
+**The idea.** D119 suggested that ties are missed because searches are worded too narrowly. So we tried giving the researcher the results of "[name] companies founded or owned" before it starts.
+
+**How.** Ten creators with known companies: seven development clips and three made-up claims for people outside our datasets. The app's own instructions, on Groq `gpt-oss-120b`, one run each. The free daily limit ran out before the broad search was tried on four of them.
+
+| | As now | With the broad search |
+|---|---|---|
+| Search results contained the known company | in 7 of 10 runs | 10 of 10 creators |
+| A tie was named, on the six creators run both ways | 4 of 6 | 4 of 6, the same four |
+
+**What we learned.** Finding the company was not the problem. For Vani Hari and Grant Cardone, the model had Truvani and Cardone Capital in front of it and still answered "no tie". For Mark Hyman the broad search made the answer worse: "Advisor to SuppCo" instead of his own supplement store. **Decision:** do not add the broad search.
+
+**The likely cause, not tested.** The owner's rule is that a tie counts when the speaker gains from the viewer agreeing (D95). Only the later rating step in `combined.py` was given that rule. The researcher is still told to answer "no tie" when a connection is "unrelated to the specific claim". So it can drop a tie before the step that knows the rule sees it. In all three silent runs it only looked for ties to the people, brands or trades named in the video.
+
+**Next test:** give the researcher the rule from D95, on the same clips, several runs each.
+
+**Limits.** One run each, on the backup model rather than Gemini. The labels saying these three clips deserve a tie were not checked by the owner. **Cost:** nothing billed. It used about 50 of Groq's 100 free requests for the day and about 50 Exa searches from the free credit.
+
+### D121. Giving the researcher the D95 rule finds more ties, and a decision model rates them better (PRA-116, follows D120)
+
+**The problem.** The researcher finds a tie and also judges whether it matters, but it was never given the owner's rule (D95: a tie counts when the speaker gains from the viewer agreeing). A tie that it marks "not relevant" is dropped before the rating step, which does have the rule.
+
+**How.** Fourteen development clips, three runs each, on Gemini 3.5 Flash-Lite, the app's first model. One version used the instructions as they are, the other had the rule from D95 added. Then every tie that was found went to the app's rating step, and also to models on OpenRouter's Decisions API. Those write no text. They return a choice with a probability.
+
+| Researcher | Rating step | Expected ties that pass (24 runs) | Ties that should stay silent but pass (18 runs) |
+|---|---|---|---|
+| As now | As now | 17 | 6 |
+| With the rule | As now | **22** | 5 |
+| With the rule | Jev 1.16 | 20 | 3 |
+| With the rule | Liquid D1.3 | 21 | 1 |
+| With the rule | Gemini Decision 2 | **21** | **0** |
+
+- **The rule fixed the misses.** Grant Cardone went from 0 of 3 runs to 3 of 3. Mark Hyman's thyroid clip, Vani Hari and Gary Brecka went from 1 or 2 of 3 to 3 of 3.
+- **The current rating step lets loose ties through.** With the rule, it passed Mark Hyman's lab company for "strength training is good for older people" in all three runs.
+- **Gemini Decision 2 missed one clip,** Alex Hormozi advising a firefighter with a building company. That label may be wrong, since all five decision models disagreed with it.
+- **On 24 clear-cut cases** that Claude wrote from the owner's rulings, four of the five decision models got all 24. The current step got 20 of the 21 it finished.
+
+**Tradeoffs of a decision model.** It answers in about a quarter of a second for about $0.03 per 1,000 ratings, and we can move the cutoff instead of rewording a prompt. But it is paid, it gives no reason, and it is one more part that can fail.
+
+**Recommended, not decided and not built:** add the rule to the researcher, and let Gemini Decision 2 rate the ties.
+
+**Limits.** The clip labels were not checked by the owner. The same clips were used to compare the models, so the winner is partly luck. The step that checks sources was not run, so fewer ties would reach the viewer. Ties that pass are not always the best one: Cardone's was Cardone Ventures in two runs and Grant Cardone Enterprises in the third.
+
+**Cost:** 0.6 cents on OpenRouter, against a limit of 2. The rest used free allowances.
+
+### D122. Asking what the business sells makes tie notes clearer and steadier, but not yet for Grant Cardone (PRA-116, follows D121)
+
+**The problem.** With the rule from D95, the same clip got a tie every time, but not the same tie. The owner liked the Cardone note that said he sells mentoring, and it came up in one run of three. The others gave a company name, which means little to a viewer.
+
+**What we tried.** Two more instructions for the researcher: with several businesses, use the one that gains most from this claim, and always say what it sells. Five clips, five runs each, on Gemini 3.5 Flash-Lite, researcher only.
+
+| Clip | Same business | Which |
+|---|---|---|
+| Mark Hyman, thyroid | 5 of 5 | Function Health |
+| Paul Saladino, organ meat | 5 of 5 | Heart & Soil |
+| Gary Brecka, omega-3 and lab tests | 4 of 5 | 10X Health System, once The Ultimate Human |
+| Grant Cardone, pick one mentor | 3 of 5 | Cardone Training Technologies, once Cardone University, once Cardone Capital |
+
+- **Better:** all 25 descriptions say what the business sells or does.
+- **Badges did not change much:** 3 of the 20 on these clips say what is sold, such as "Co-founder Function Health lab tests". The rest are a role and a company name.
+- **Cardone Capital was the wrong pick.** It sells real estate funds, which has little to do with choosing a mentor.
+- **The researcher still offers ties that do not matter.** For Hyman's strength training clip it offered Function Health in 5 of 5 runs. So a strict judge after it is needed (D121). The judge was not run on these.
+
+**Limits.** Few clips, all well-known people, labels not checked by the owner, and no source check. The wording was tried once, on clips we had already looked at. **Cost:** nothing billed.
+
+### D123. Simpler wording makes the current judge worse (PRA-116, corrects a doubt about D121)
+
+**The question.** In D121 the decision models got a shorter question than the app's rating step, so the wording could have been the reason they did better. We gave the app's judge, Gemini 3.5 Flash-Lite, the same short wording and the same ties.
+
+**Nine ties that should not show** (D121, found with the D95 rule):
+
+| Judge | Let through |
+|---|---|
+| Gemini 3.5 Flash-Lite, current wording | 5 of 9 |
+| Gemini 3.5 Flash-Lite, simpler wording | **8 of 9** |
+| Gemini Decision 2, simpler wording | 0 of 9 |
+
+So the wording was not the reason. The current prompt, which makes the model work out what a viewer would do next, does help, and the model is the weak part. **Decision:** keep the current wording.
+
+**Not finished.** The free daily allowance ran out after 13 of 107 answers. All nine ties above were judged, but only 4 of the ties that should show (all 4 passed). The nine come from three clips and two people, with labels the owner has not checked. **Cost:** nothing billed.
+
+**Next idea, not tested:** DeepSeek V4.1 Flash as the judge. The app already calls it for Stage 1, so it would need no new kind of API.
+
+### D124. DeepSeek is a better tie judge than Gemini Flash-Lite, and needs no new API (PRA-116, follows D121 and D123)
+
+**The question.** The step that decides whether a tie matters says yes too often. Would DeepSeek V4.1 Flash, which the app already uses for Stage 1, do better with the same prompt?
+
+**How.** The same ties as in D121 and D122, plus the 24 clear-cut cases. DeepSeek at Together, without thinking, as in Stage 1. Unwanted ties were judged three times each, and the count was the same every time.
+
+| Judge, current wording | Ties labelled "should not show", let through (D121) | Same, on D122's strength training ties |
+|---|---|---|
+| Gemini 3.5 Flash-Lite | 5 of 9 | not run |
+| DeepSeek V4.1 Flash | 3 of 9 | 0 of 5 |
+
+- **It stopped every clear mistake.** Mark Hyman's strength training and loneliness clips passed 4 of 5 times with Gemini and never with DeepSeek. It also got all 24 clear-cut cases.
+- **The three it let through may be right.** All are Dr. Muneeb Shah, who tells viewers to use an over-the-counter retinoid and salicylic acid, and founded a skincare brand. Under D95 that looks like a real tie, so the label may be wrong.
+- **It held back 7 of 24 ties labelled "should show":** all three for Alex Hormozi and the firefighter, all three for Eric Berg on eating fewer meals, and one of three for Vani Hari. The first two are judgment calls for the owner. On D122's four tie clips it passed 20 of 20.
+- **The simpler wording** passed more of both: 21 of 24, and 4 of 9. With it, DeepSeek let some of the Hyman ties back in. Keep the current wording.
+
+**Tradeoffs.** 0.4 seconds in the middle, and about $0.02 per 1,000 ratings. It is paid where Gemini was free. It uses the same API and key as Stage 1, unlike the decision models in D121.
+
+**Recommended, not decided and not built:** DeepSeek as the judge with the current wording, and no decisions API.
+
+**Limits.** Few clips, labels not checked by the owner, no source check. **Cost:** 0.4 cents, against a limit of 2.
+
+### D125. Built: the researcher knows the D95 rule, and DeepSeek decides whether a tie matters (PRA-116)
+
+**Decision (the owner, Dec 30):** use DeepSeek for this step. No decisions API, because it would add a second kind of API for little gain (D121, D124).
+
+**What changed**
+
+1. **The researcher's instructions.** They now say when a tie matters, to pick the business that gains most from this claim, and to always say what it sells (D121, D122).
+2. **The rating step.** The live server asks DeepSeek V4.1 Flash first, with the same prompt as before. If it fails, or takes over 2.5 seconds, Gemini or Groq decides, as they did until now.
+
+**Why a free backup here, when Stage 1 has none (D117)?** If this step fails, the tie is hidden. The free models let too many ties through, but they were good enough to run on until today.
+
+**Kept safe:** only the live server turns the paid model on. The test and comparison scripts do not, so they cannot spend money by accident.
+
+**Tradeoff:** a found tie now costs about $0.02 per 1,000. DeepSeek also held back some ties whose draft labels say show. The owner is deciding those (PRA-134).
+
+**Not tested:** the finished code against the real services, with the source check on. The prompts and the model were tested separately (D121 to D124).
+
+### D126. The tie side uses every claim in the Reel, not only the strongest (PRA-135)
+
+**Decision (the owner, Dec 30):** claims are plural everywhere. We are moving away from picking one.
+
+**Before.** Stage 1 listed up to 8 claims, and the claim check looked into several (D100). But the apps kept only the first claim, so the tie researcher was told about one, and the tie rating judged only that one. A tie to the second claim could be held back as unrelated.
+
+**Now**
+
+- Both apps send every claim, strongest first. One that copies five or more words in a row from the Reel is left out, as before, because it could end up in a web search.
+- The tie researcher gets the whole list. A tie to any one claim counts.
+- The rating picks the claim that the speaker gains most from, then judges that one, in a single call.
+- An older app that sends one claim still works.
+
+**Other option:** one rating call per claim, which would have kept the tested prompt. It could mean up to 8 calls, which would eat the free allowance whenever the paid model fails.
+
+**For tracing.** Monitoring now says if a tie fits the first claim or a later one. A tie that the researcher itself calls irrelevant ends as `not_relevant`. Before, it was mixed in with unfinished drafts.
+
+**Risk:** more claims give a loose tie more chances to pass. **Not tested on a live model:** the researcher and rating prompts both changed, so the numbers in D121 to D124 are for the older wording.
+
+### D127. Langfuse records what each step found, so a bad badge can be traced (PRA-137, changes D67 and D87)
+
+**Decision (the owner, Dec 30):** Langfuse should be "as granular as possible so we can always look back and trace". That goes for benchmark clips and real viewing.
+
+**Before.** It held outcomes from a fixed list. It could say a tie was rejected, but not which tie or why.
+
+**Now** each step shows its input and output: the creator, claims, searches and results, pages read, the full draft, the tie decision with its reasoning, and the verifier's reason. Every trace has the code version. Every model call has a short code for its instructions, so runs with old and new wording can be told apart.
+
+**Still never sent:** the caption and speech, prompts (they hold both), Stage 1's summary of the speech, and error messages. A model can repeat the speaker's words in a claim or draft, so five or more in a row are replaced before sending. If the code does not know the Reel's words, it sends no text at all.
+
+**Costs**
+
+- The owner's Langfuse project now holds a record of the creators and claims they looked up. This must be settled before anyone else uses the app (PRA-128).
+- Shorter repeats and close rewordings of the speech still get through.
+- The free plan shows details for 30 days, so benchmark results also need a private copy.
+
+**Tested:** one made-up lookup was sent to the owner's Langfuse, marked `test`, and read back. All 17 steps arrived, with the copied words taken out. **Not tested:** a lookup from a real Reel.
+
+### D128. The Stage 2 benchmark picks a model for each step, and says which step failed (PRA-58)
+
+**Decision (the owner, Dec 30):** test the researcher with a verifier and alone, test models separately for ties, claims and the tie decision, and show at which step a badge went wrong. Stage 2 may end up with several models.
+
+**Before.** One model did both kinds of research and, with no verifier, the tie decision too. A bad badge did not say which part was to blame.
+
+**How it runs, one step at a time**
+
+1. **Research.** Each model runs once. Its ties and claim notes are judged apart.
+2. **Tie decision.** Each model judges the same saved ties.
+3. **Verifier.** Each one checks the same saved drafts, and is compared with none.
+4. **The winners together,** on clips not used before.
+
+Only steps 1 and 4 search the web, which is most of the cost. Testing every combination would cost far more for little extra.
+
+**The failure report** names the first step that lost a badge or let a wrong one through, for ties and claims apart, with the draft and the Langfuse trace.
+
+**Limits.** It cannot tell a search that found nothing from a model that missed the fact, so someone checks the saved pages for those. A badge that shows but says something wrong still needs a person to grade it. Clips labelled only "badge" or "no badge" give a rougher answer than clips with a label for the tie and the claim.
+
+**Tested** offline only. The benchmark has not been run this way.
+
+### D129. First run of the finished Stage 2: good ties were thrown out over extra details (PRA-58, PRA-120)
+
+**What ran (Dec 30).** `e2e_compare.py` with DeepSeek V4.1 Flash in every role and the verifier on. The plan was 10 development clips on free Gemini, but its daily allowance was used up. The owner did not want to wait, so DeepSeek ran on as many clips as 1 cent allowed: two complete lookups (28 and 83). Clip 105 was skipped by Stage 1 as openly an ad. Clip 10 hit the spending limit halfway and says nothing.
+
+**What works:** the benchmark script, all claims going into the tie search, and Langfuse, which showed every step. No run of eight or more words from the caption or speech was found in either trace.
+
+**What does not.** The right tie was found both times and rejected both times, over a detail that was not part of the tie:
+
+| Clip | Tie | Proven | What sank it |
+|---|---|---|---|
+| 28, Mark Hyman | Co-founder of Function Health | Yes | A thyroid kit in his other store. The verifier had no page loads left to check it |
+| 83, Vani Hari | Co-founder of Truvani | Yes | A 2025 investment, cited to a page that does not exist |
+
+**Cause.** The instructions asked for "documented facts, dates, and amounts", and D122 added what the business sells.
+
+**Decision:** the description now holds the tie and what the business sells, with no prices, funding, dates or second business unless a date is needed to be accurate. **Not chosen:** a more lenient verifier, or letting it cut out the unproven part. Both would let the checker rewrite what it judges.
+
+**Tested after the change (Dec 30, 1.4 cents).** The wording first read "the tie and nothing else", which clashed with asking what the business sells, so it was rewritten to ask for role, business and what it sells, with an example. DeepSeek in every role, one run each:
+
+| Clip | Tie shown? | Detail |
+|---|---|---|
+| 28, thyroid | Yes | Function Health, which sells thyroid tests |
+| 83, natural flavors | Yes | Truvani, which sells products without them |
+| 14, migraines | Yes | Function Health. It still added his clinic, against the new instruction. The verifier could prove both. The owner's note wanted the clinic on the badge |
+| 21, vitamins | No | His multivitamin store. The cited pages did not show that he owns it or what it sells |
+
+So 3 of 4 ties survived, against 0 of 2 before. That is four clips from two creators, one run each, so the rate is not known. On clip 83 the claim badge that led was "Not on most labels", a side point, because the main note was rejected. The verifier could not load one of its sources from the cloud.
+
+**Labels.** The owner had already labelled the benchmark clips, with notes on what each badge should say. That includes clip 47, which should show no badge, so DeepSeek was wrong to let that tie through in D124.
+
+**Cost:** 1.04 cents on OpenRouter against a limit of 1, because calls that had started were allowed to finish. A full lookup cost about 0.4 cents and 11 searches. Round 1 cost 0.2 cents for DeepSeek, without a verifier and on the older instructions.
+
+### D130. The verifier was shown nearly empty pages, so it rejected notes that were true (PRA-138, follows D129)
+
+**How it was found.** Clip 21's tie, Mark Hyman's supplement store, was rejected although its sources proved most of it. The verifier had been given an almost empty page.
+
+**How common it was.** 166 web pages from that day's searches were read again and compared with the passages Exa had returned for them. Our reader lost nearly all of that text on 60.
+
+| Cause | Example | Now |
+|---|---|---|
+| A robot check that looks like a normal page | PubMed Central: 165 characters, HTTP 200 | If a page has less text than the search saw, the search's text is used, as for blocked pages |
+| Reading stopped at 0.5 MB | The store page is 1.1 MB, with its products at the end | Reads to the end. 10 MB is only a safety stop. The longest page was 4 MB |
+| Everything inside a web form was thrown away | An NIH fact sheet: 12,000 characters became 65 | Menus, forms and the like are removed, but if under 30% of the text is left, that is undone |
+
+**Result on the same pages:** 4 lost nearly all their text, not 60. Those are LinkedIn and eCFR, whose robot checks are longer than the search's passages.
+
+**Not chosen: a library that finds the main text** (the owner asked what others do). On the 116 pages whose live version held the text:
+
+| Method | Text found | Pages that lost nearly all |
+|---|---|---|
+| Our reader before | 87% | 10 |
+| trafilatura | 91% | 1 |
+| readability | 65% | 34 |
+| Cleanup that undoes itself | 96% | 0 |
+
+These libraries are made for articles, and our sources are often shops, company pages and fact sheets. Published comparisons say the same: [no extractor is best on every kind of page](https://webis.de/downloads/publications/slides/bevendorff_2023b.pdf), and scores [fall on pages that are not articles](https://arxiv.org/abs/2605.21097). Cutting a page down is left to the step that already picks the passages matching the note.
+
+**Clip 21 again (0.4 cents):** the old draft was still rejected, now for a fair reason: "Owns" is not proven. From scratch it wrote "Founder, DrHyman Supplement Store", which was approved and shown.
+
+**Limits**
+
+- The comparison favours pages where Exa's passage is right, and the 30% was set on these same pages.
+- The search's text can be older than the live page, and is only the passages that matched the search.
+- The verifier still loads at most two pages.
+- Other clips were not run again.
+
+### D131. Every cited page is opened before the verifier starts (PRA-140, follows D130)
+
+**Problem.** The verifier could open two pages, and had to choose them from bare links. Tie drafts cited three to six in the Dec 30 runs, so it guessed. That is how clip 21's tie was lost: the page that proved it was cited but never opened. No test was behind the number two. It dates from the free plans (D29). The owner called it arbitrary.
+
+**Chosen**
+
+- The researcher cites only the pages needed to prove the tie, usually one to three, and says what each one shows.
+- Our code opens all of them at the same time.
+- The verifier is handed the matching parts of every page, with the researcher's note as a hint on where to look, never as proof.
+- After two seconds, the search's text stands in for a page that has not loaded. Without such text, the wait is five seconds.
+- It can search the rest of a cited page, but not open others. The owner agreed that it checks the researcher's proof and does not redo the research.
+
+**Not chosen:** sending it every page that the search found. That can be about 50, and a weak draft should end in silence.
+
+**Speed:** opening all three to six pages of eight saved drafts took 0.6 to 1.1 seconds a draft. The verifier also no longer needs a model call for each page it opens.
+
+**Result (DeepSeek V4.1 Flash for every step, 2.7 cents, clips 14, 21, 28 and 83).** With the same saved drafts, so only the verifier and page loading differ:
+
+| Shown | Before | After |
+|---|---|---|
+| Ties | 3 of 4 | 4 of 4 |
+| Claim notes | 2 of 4 | 3 of 4 |
+
+From scratch, 6 of 8 lookups finished before the spending limit. Every claim note was shown, and 4 of 6 ties. The other two ties, on clips 14 and 28, were rightly rejected: the researcher added a detail that none of its pages prove ("supplement plans", a "paid" report). The cited pages were read again to check this. So one unproven extra still loses a whole tie, although D129 told the researcher to leave extras out (PRA-141).
+
+**Limits**
+
+- Four clips, one or two runs each, all seen before. The benchmark is the real test.
+- Clip 21's "Owns" is now approved partly on a lawsuit's complaint, which is one side's claim.
+- Two approved takeaways say that the creator benefits from the advice, which the wording rules forbid. This is not new.
+- More text goes to the verifier, so a check costs slightly more.
+- Six pages is still a safety stop. It is the most that any draft has cited.
+- The researcher's note could sway the verifier. The prompt says that it is not proof, and the note is never shown to viewers.
+- Claim notes keep their limit of two links, both now opened, and carry no such note.
+
+### D132. An unproven extra is cut from a tie, instead of losing the whole tie (PRA-141, follows D131)
+
+**Problem.** Two of six real ties were rejected for one extra each: "supplement plans" and a "paid" report. The main tie was proven in both. D129 had already told the researcher to leave extras out, and it still added them. The owner: "That seems wrong, right?"
+
+**Chosen.** The verifier judges the badge and the main tie. The main tie is three things: the creator's role, the business, and at least one thing it sells or does.
+
+| What it finds | What happens |
+|---|---|
+| Main tie and badge proven, an extra unproven | The extra is cut, the rest is shown |
+| Main tie or badge not proven | Nothing is shown |
+| A page contradicts the sentence | Nothing is shown |
+
+It also cuts anything about the video or how the creator benefits, which the wording rules forbid.
+
+**First version, tested and replaced (1.4 cents, DeepSeek V4.1 Flash).** It only asked the verifier to cut what is unproven.
+
+- **Made-up ties:** right on all 32 that finished, with no false one approved. The spending limit stopped 8 more. Four extra cases written for this were right too.
+- **Six real drafts:** it was too lenient. Clip 28 was approved with the "paid" report still in. Clip 14 kept "supplement plans", and clip 83 kept "making her a direct beneficiary". Clip 21, shown the day before, was rejected.
+
+A model asked for one verdict did not check each detail.
+
+**Second version.** The verifier must first list every part of the sentence, with the words on a page that prove it. If a part has no proof, or is about the video, and is still in the sentence, code sends it back. A tie cannot be approved without that list.
+
+**Second version, tested (1.7 cents, same model).**
+
+- **Six real drafts:** all six shown, and every part listed above as left in was cut.
+- **Made-up ties:** all 20 right, no false one approved. Six were checked twice before the spending limit. The four extra cases were right too.
+
+One of the six, clip 28, was then rated as not direct enough to get its own badge. With the unproven words still in, it had been rated direct. The shortened sentence no longer argues for the connection.
+
+**Third version, now in use: short proofs.** The list was slow to write, so the proof is now 2 to 6 words from the page instead of a full quote. Tested for about 1.5 cents, same model.
+
+- **Six real drafts:** all six shown and clean. Clip 14 also lost "to treat migraines", which no page said.
+- **Made-up ties:** all 20 right, no false one approved. The four extra cases were right too. The spending limit stopped most of a second pass.
+
+| Average time to check a tie, six drafts | Seconds |
+|---|---|
+| Before any cutting | 1.7 |
+| First version | 2.3 |
+| Second, long quotes | 3.4 |
+| Third, short proofs | 3.2 |
+
+Short proofs were expected to win back about a second and won back 0.2.
+
+**It can only remove words.** Code checks that every word left was in the original, in the same order (apart from "and", "a", "an" and "the"). Otherwise the verifier has to try again. If it could rewrite, nobody would be checking what it wrote.
+
+**Does a shortened tie still matter to the video?** The step that decides this already runs after the verifier, so it reads the shortened sentence.
+
+**Not chosen:** showing the tie verifier the video, so that it could check how the sentence describes it. The sentence should not describe the video at all.
+
+**Limits**
+
+- Removing a word can change the meaning, such as "former". The prompt forbids it, but code does not check it.
+- Claim notes are not shortened.
+- Slower, because the verifier writes the list: see the third version. D133 deals with the wait.
+- These are the same six drafts that showed the problem. The benchmark is the first test on others.
+- Cutting from a list can join two parts: clip 14 now ends "hormones and nutrients to treat migraines".
+- Code does not check that the proof it copies is really on the page, or that its list is complete.
+
+### D133. The first finding is shown at once, and keeps the badge (PRA-142; "keeps the badge" was reversed in D135)
+
+**Problem.** Lookups took 6 to 11 seconds. The owner: "People can scroll 2 or 3 reels in that time". The tie check and the claim check run at the same time, but nothing was shown until both had finished. In seven saved lookups the tie was ready at 4.2 to 7.5 seconds, then waited 3.6 more on average for the claim check.
+
+**Chosen.** The server sends the first finding when it is ready, and both apps show it. The second is added when it comes. The badge that is up stays up, and an open panel stays open.
+
+**What this changes.** Until now a misleading claim always took the badge from a tie. Ties usually finish first, so when a Reel has both, the tie will now usually be the badge, with "+Claim" beside it. If the claim note is first, it is as before.
+
+**When it still waits for both**
+
+| First to finish | Why it waits |
+|---|---|
+| A loose tie | It never shows without a claim note |
+| "The evidence supports this" | The panel must also say if they gain from it |
+| An arguable claim | A strong tie takes the badge from it |
+
+**Not chosen**
+
+- Switching the badge when a more important finding comes second. It would change while someone reads it.
+- Looking up the creator as soon as a Reel appears. It would be faster still, but would pay for searches on Reels without a claim. The cost has not been worked out.
+
+**How.** An app asks for two answers with an `Accept` header, and gets one JSON object per line. Older apps still get one answer. If the connection breaks after the first finding, that finding stays.
+
+**Limits**
+
+- No live lookup has been timed with this. The gain is worked out from saved timings.
+- The time to the first badge is still 4 to 7 seconds, and Reels where nothing is found take as long as before.
+- Tests cover the server, the shared engine and the Mac badge. The Android screens were only compiled.
+- The benchmark scores the finished answer, not what was first on screen.
+
+### D134. How Reframe reads a page, and why it does not get past robot checks (PRA-138, PRA-139)
+
+These were settled while fixing D130 and D131. The owner asked each question.
+
+| Question | Decision | Why |
+|---|---|---|
+| Exa already returns text. Why open the page too? | Open it, with Exa's text as the backup | Exa returns only the passages that match the search, and its copy can be older. The live page is the proof the viewer would see |
+| Why not get past a CAPTCHA? | Do not try. Use Exa's text, or an official service where there is one | The site has asked robots to stay out, and getting around that is unreliable. PubMed Central has a free official service (PRA-139) |
+| Should the verifier look for its own pages? | No, only the ones the researcher cited | Its job is to check the proof, not to redo the research. A tie without proof ends in silence |
+
+### D135. A misleading claim always takes the badge, even if the tie was ready first (PRA-142, reverses part of D133)
+
+**Problem.** D133 let the first finding keep the badge, so that it never switched. Ties usually finish first, so they would usually have taken the badge from a misleading claim. The order in which two checks finish was deciding what Reframe says first.
+
+**The owner's reason:** "I don't want to switch our entire philosophy here because ties come first".
+
+**Chosen.** The rules of D99 to D103 decide the badge again. The first finding is still shown at once. If it is a tie and a misleading claim follows, the claim takes the badge and the tie moves to the blue half. An open panel stays open.
+
+**Cost:** the badge can change while someone looks at it. In the saved lookups the claim check finished 3.6 seconds after the tie on average.
+
+**Not chosen:** holding the tie back until the claim check is done. The badge would never change, but the wait would be 6 to 11 seconds again.
+
+**Limits:** nobody has seen the change on a screen yet.
+
+### D136. Tried: one model call per claim. About twice as fast, but it missed notes, so it was not built (PRA-143)
+
+**Why.** Lookups took 6 to 11 seconds. In the recorded steps, searches and page loads took about half a second each and ran together. Nearly everything else was waiting for models to write. The largest step was one call that writes the notes for every claim, at 3 to 4 seconds, and nothing is checked until it ends.
+
+**What was tried (Dec 31, 2.5 cents, DeepSeek V4.1 Flash in every role, claim check only).** One call per claim, all at once, each note checked as soon as it is written. A throwaway script, not the app.
+
+- **Version A** still listed the claims first and could search again. Each call did search again, which cost about a second. Two clips: 6.3 and 8.6 seconds.
+- **Version B** used the list of claims from Stage 1 and could not search again. Run twice on three clips and once on clip 28, with a change to the wording in between.
+
+| Clip | Whole claim check before | Version B | Note shown before | Note shown, version B |
+|---|---|---|---|---|
+| 83, natural flavors | 8.8 and 6.2 s | 2.9 and 3.7 s | 2 of 2 | 0 of 2 |
+| 28, thyroid | 10.4 and 10.4 s | 5.9 s | 2 of 2 | 1 of 1 |
+| 21, vitamins | 8.1 s | 4.5 and 6.5 s | 1 of 1 | 2 of 2 |
+| 14, migraines | 10.6 s | 5.6 and 4.0 s | 1 of 1 | 1 of 2, on a side point |
+
+The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they say that it needs a badge.
+
+**What went wrong.** A call that sees one claim cannot tell which claim matters most in the video. It dropped main claims as "not enough evidence", and noted side details, such as how much organic matter farm soil holds.
+
+**Decision:** not built. Missing a misleading claim is worse than being slow.
+
+**Worth trying next:** keep one call that sees every claim, but let it only decide which ones need a note. Then write those notes at the same time. That is D137, which also found that searching for Stage 1's claims word for word was part of the problem here.
+
+**Limits:** four clips, all seen before, one or two runs each. The "before" runs were earlier the same day, with an older verifier. Results also vary from run to run.
+
+### D137. Tried: decide first, then write the notes at the same time. About 3 seconds faster, but still misses one clip (PRA-143, follows D136)
+
+**The idea.** One call sees every claim and only decides which need a note. Then each note is written and checked at the same time, and the first proven one could show at once.
+
+**Tested (Dec 31, 2.8 cents, DeepSeek V4.1 Flash in every role, claim check only, a throwaway script).**
+
+| Clip | Now: whole claim check | Decide first: first note | Note shown now | Note shown, decide first |
+|---|---|---|---|---|
+| 83, natural flavors | 11.2 s (8.8 and 6.2 earlier) | 6.1 and 7.2 s | Yes | 2 of 2 |
+| 28, thyroid | 10.4 and 10.4 s earlier | 6.6 and 5.6 s | Yes | 2 of 2 |
+| 21, vitamins | 8.1 s earlier | 5.2 and 6.1 s | Yes | 2 of 2 |
+| 14, migraines | 8.8 and 11.7 s | None shown | 2 of 2 | 0 of 2 |
+
+**Search queries matter.** A first version searched for Stage 1's claims word for word, to save a second. It lost the notes on clips 83 and 21. With queries written by the model, as the app does now, both came back. So that shortcut is out. It was probably part of what went wrong in D136 too, but not all of it: version A there had written queries and still missed clip 83.
+
+**Decision:** not built yet. It still misses clip 14, where it called most of the claims sound. It gets 12 words for each finding and cannot search again, and the current version has neither limit. Which one matters has not been tested.
+
+**How low this can go.** A claim note needs four model calls in a row: write the queries, decide, write the note, check it. Each takes about 1 to 2 seconds with this model, so 5 to 6 seconds is close to the floor. Going lower needs a faster model, fewer steps, or starting before the claim is heard.
+
+**To try again:** [`decide_first.py`](../spikes/claim-first-pipeline/decide_first.py) has the same prompts, and [`handoff.md`](../handoff.md) says how to run it.
+
+**Limits:** the same four clips as D136, two runs each. That is enough to reject an idea, not to approve one.
+
+### D138. Look into at most 4 claims in a Reel, and drop the other speed changes (PRA-143, follows D137)
+
+**Decision (owner).** Cap claims at 4. Pull request 109, which had the cap and other speed changes, was dropped: "no need to force it" if it is not very good.
+
+**Built.** One limit, `MAX_CLAIMS = 4` in `schemas.py`, now covers both stages. Before, Stage 1 listed up to 8 and the claim check up to 6. The claim check now makes at most 6 searches, down from 8.
+
+**Cost.** A fifth claim in a Reel is no longer looked into. That also goes for creator ties, which use Stage 1's list (D126). The cap has not been compared with the old limits, so how much time it saves is not known.
+
+**Tried in pull request 109 by another agent (Dec 31, 4.9 cents, DeepSeek V4.1 Flash in every role, claim check only), and not merged:**
+
+1. **Stage 1 also writes the search queries,** so that the claim check can skip `list_claims`. Took 4.8 to 5.7 seconds on average, but missed clip 14 in 4 of 4 runs and clip 83 in 3 of 4.
+2. **Start checking the main note while the model is still writing the others, and remember opened pages.** The table compares it with the 4-claim cap alone.
+
+| Clip | Cap alone, 1 run | With both changes, 2 runs |
+|---|---|---|
+| 14, migraines | 7.3 s | 9.8 and 6.0 s |
+| 21, vitamins | 9.6 s | 8.4 and 8.2 s, note shown in 1 of 2 |
+| 28, thyroid | 11.8 s | 6.6 and 5.4 s |
+| 83, natural flavors | 9.7 s | 11.8 and 11.7 s |
+| **Average** | **9.6 s** | **8.5 s** |
+
+**Why it was dropped.** Two of the four clips got slower on average, nearly all of the gain came from clip 28, and there was one "before" run for each clip. It also made a test fail at random (8 of 12 runs, against 0 of 12 on `main`), and joined two tool calls into one if they came with the same number or none.
+
+**Why Stage 2 reads the Reel again.** Stage 1 lists every claim, and the apps send the list. But the claim check's model is given only the first one (`_claim_fields` in `claim_context.py`), so it lists the claims again from the caption and speech. The list was added later, for ties (D126), and the claim check was never changed to use it. It needs the words for a second reason too: they show what the speaker really meant (D90).
+
+**Not tried yet:** give the claim check Stage 1's whole list along with the words, and have it write only the searches. The trials that lost notes replaced the searches themselves, or split up the decision. The listing step takes about a second in all, so this can save only part of a second. It would also keep both stages on the same claims.
+
+### D139. Tried: give the claim check Stage 1's whole list of claims. No faster, so it was not built (PRA-143, follows D138)
+
+**The idea (from the owner's question).** Stage 1 lists the claims, then the claim check lists them again. So it was given the whole list, by number, along with the caption and speech. It wrote only the searches, and could add a claim that the list missed.
+
+**Tested (Dec 31, 3.6 cents, DeepSeek V4.1 Flash in every role, claim check only).** Clips 14, 21, 28 and 83, twice each, old and new side by side on the same Stage 1 answers.
+
+| Clip | Now (lists them again) | Given the list |
+|---|---|---|
+| 14, migraines | 7.6 and 6.9 s | 7.9 and 8.9 s |
+| 21, vitamins | 5.1 and 7.6 s | 6.0 and 8.2 s |
+| 28, thyroid | 8.0 and 8.5 s | 4.8 and 6.6 s |
+| 83, natural flavors | 5.4 and 7.2 s | 11.3 and 10.0 s |
+| **Average** | **7.0 s** | **8.0 s** |
+| Note shown | 8 of 8 | 8 of 8 |
+
+**The step itself, timed alone (16 calls each):** 0.54 seconds now, 0.45 with the list. So listing the claims again costs about half a second, not the "about a second" in D138 and the handoff, and this change saves about 0.1. The rest of the difference in the table comes from later steps, which vary by several seconds from run to run.
+
+**Decision:** not built. A tenth of a second is not worth new instructions for the model.
+
+**What it says about the problem:** listing the claims twice is not why lookups are slow. The time is in writing up the findings and checking the notes.
+
+**Limits:** four clips, all seen before. The notes were read, not graded. This was not the model that the app mostly uses.

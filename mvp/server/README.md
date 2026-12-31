@@ -31,8 +31,9 @@ python3 mvp/server/app.py --mode live
 - `GET /v1/services` — checks whether each model service with a key is reachable (no allowance used; empty unless `--mode live`).
 - `POST /v1/claim` — accepts `{"handle", "name", "caption", "speech"}` and says whether the Reel is worth looking up, and why. The caption and speech are never logged or stored. The questions and the models tried are in [`stage1.py`](../../spikes/claim-first-pipeline/stage1.py). If no model answers, returns HTTP `503 {"error": "<Type>"}`, never "no claim".
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
+  - With `Accept: application/x-ndjson`, a first finding is sent as soon as it is ready, on its own line. The full verdict follows and replaces it (D133).
   - `caption` and `speech` hold the Reel's own words. They go to the models only, and are never logged, stored, monitored or searched for.
-  - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research → accuracy-only Verifier Agent with `fetch_url` (Exa fallback only on bot-blocks/timeouts/PDFs, never on 404/410).
+  - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research → accuracy-only Verifier Agent, which is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
   - Fails closed to `L0` on verifier rejection or service error (`stage2_error:<Type>`), never waiting out rate limits while someone is scrolling.
   - Logs only method, path, status, latency, and exception type — never handles, queries, or watch history.
 
@@ -71,7 +72,7 @@ The legacy `/health` field `llm_provider` reports the shared default. The startu
 
 ## OpenRouter
 
-**The claim check (Stage 1) uses OpenRouter whenever `OPENROUTER_API_KEY` is set.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. Without the key, or when the credit runs out, it uses the free models on Groq and Gemini. To stay on the free models, leave the key unset. The rest of this section is about lookups (Stage 2).
+**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). **Lookups use it for one step.** When a tie is found, the same model decides whether it matters to the claim, at about $0.02 per 1,000 ties. If that fails or takes over 2.5 seconds, a free model decides (D125). The rest of this section is about the other lookup steps.
 
 Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
 
@@ -84,27 +85,29 @@ export REFRAME_VERIFIER_PROVIDER=openrouter
 export REFRAME_VERIFIER_MODEL="vendor/verification-model"
 ```
 
-Restart the lookup server after any change. For lookups, OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
+Restart the lookup server after any change. For the other lookup steps, OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
 ## Monitoring with Langfuse
 
-Off by default. It shows how long each step of a lookup took, how it ended, and how many tokens each model used. The free plan needs no card and covers 50,000 units a month. A claim check uses about 3 and happens on almost every Reel. A lookup uses about 20. If one Reel in four needs a lookup, that is roughly 6,000 Reels a month.
+Off by default. It shows every step of a lookup: what it was given, what it found, how it ended, how long it took and how many tokens each model used. The free plan needs no card and covers 50,000 units a month. A claim check uses about 3 and happens on almost every Reel. A lookup uses about 20. If one Reel in four needs a lookup, that is roughly 6,000 Reels a month.
 
 1. Sign up at [langfuse.com](https://langfuse.com) on the Hobby plan and create a project.
 2. In the project's settings, create an API key. Add the three lines it gives you to `~/.reframe.env`, each starting with `export`: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. The last one says which region your account is in, and Europe is assumed without it.
 3. Install the packages again with the command at the top of this page, then restart the server in live mode. The Mac app loads the file itself; for the emulator, run `source ~/.reframe.env` first. The startup line should say `monitoring=True`.
 4. Do a lookup, then open Tracing in Langfuse.
 
-Never sent: handles, names, claims, prompts, answers, searches, page addresses and error messages. Langfuse does see when each lookup ran. [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) lists every fact that can be sent, and a test checks a whole lookup for anything private. Do not import `langfuse.openai`: it copies prompts and answers.
+**Sent (D127):** the creator, claims, searches, pages, drafts, badges, and the reasons given. So your Langfuse project holds a record of what was looked up while you scrolled. **Never sent:** the caption, the speech, prompts (they hold both) and error messages. If a model repeats five or more words in a row from the Reel, [`monitoring.py`](../../spikes/claim-first-pipeline/monitoring.py) replaces them with `[the video's words]`. A test checks a whole lookup for this. Shorter repeats and rewordings do get through. Do not import `langfuse.openai`: it copies prompts and answers.
 
 **To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. `seconds_in`, in the metadata, says how long the Reel had been on screen by then. Every check is recorded, even when the answer stays the same. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
+
+**To find out why a badge was wrong,** open the lookup and read down its steps. Each shows its input and output, so you can see where the right answer got lost. Every trace has the code version (`release`), and every model call has a short code for its instructions (`prompt`), which changes when the wording does.
 
 Three steps to know when reading it:
 
 | Step | What it says |
 |---|---|
 | `claim check` | Ends in `yes` (worth looking up) or `no`. `reason` says why, such as `common-sense advice`, and `unserious`, `only_an_ad`, `pushing` and `matters` are the answers behind it. An error means no model gave a usable answer |
-| `tie rating` | `direct` is a strong tie and `background` a loose one. `invalid` and `failed` count as loose |
+| `tie rating` | `direct` is a strong tie and `background` a loose one. `invalid` and `failed` count as loose. `tie_claim` says if it fits the `first` (strongest) claim or a `later` one |
 | `lookup` | `tie` says where a tie we found went: `badge`, `in_note` or `held_back`. It is missing if no tie was found in time |
 
 ## Tests

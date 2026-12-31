@@ -157,6 +157,16 @@ public class ReframeAccessibilityService extends AccessibilityService {
                     dwellController == null ? triage : dwellController.withWords(triage),
                     new PipelineClient.VerdictCallback() {
                         @Override
+                        public void onFirst(Stage2Verdict verdict) {
+                            mainHandler.post(() -> {
+                                // The request goes on, so a swipe must still be able to cancel it.
+                                if (dwellController != null) {
+                                    dwellController.onStage2Result(reelKey, verdict, isManualTap);
+                                }
+                            });
+                        }
+
+                        @Override
                         public void onSuccess(Stage2Verdict verdict) {
                             mainHandler.post(() -> {
                                 clearIfCurrent(handleRef[0]);

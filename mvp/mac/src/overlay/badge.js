@@ -88,7 +88,9 @@ reframe.on("show", (message) => {
     $("plus").className = both ? "tie" : "context";
     const label = lead ? [about, claim].filter(Boolean).join(". ") : both ? `${claim}. ${about}` : claim;
     $("pill").setAttribute("aria-label", `${label} for @${message.handle}`);
+    const reading = !views.panel.hidden; // The second finding must not close what they are reading.
     rest("pill");
+    if (reading) openPanel();
   } else {
     rest("mark");
     if (message.manual) openPanel(); // They asked, so say that nothing was found.

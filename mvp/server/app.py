@@ -9,8 +9,8 @@ Privacy boundary:
   models and forget them. They are never logged, stored, sent to monitoring or searched for.
 - Performs zero watch-history persistence and logs only method, path, status,
   and latency (never handles, display names, or queries).
-- With Langfuse keys set, sends Langfuse step timings, outcomes and token counts, but
-  nothing about what was looked up (see `monitoring.py`).
+- With Langfuse keys set, sends Langfuse every step of a lookup: the creator, claims, searches,
+  pages, drafts and reasons, but never the caption or speech (see `monitoring.py`, D127).
 """
 
 from __future__ import annotations
@@ -69,6 +69,8 @@ class Reel(BaseModel):
     visit: UUID | None = None  # A random ID for this viewing of the Reel. For monitoring only.
     seconds_in: int | None = Field(default=None, ge=0)  # Since the Reel appeared. For monitoring only.
 
+
+FINDINGS_AS_THEY_COME = "application/x-ndjson"
 
 SAMPLE_CLAIM = {"should_investigate": True, "why": "sample", "domain": "general_claim",
                 "claim_query": "sample claim", "mentioned_entities": []}
@@ -143,6 +145,7 @@ def _still_connected(connection: socket.socket) -> bool:
 
 def _investigate(
     triage: Stage1TriageOutput, config: ServerConfig, viewer_is_there: Callable[[], bool] = lambda: True,
+    on_first: Callable[[Stage2Verdict], None] | None = None,
 ) -> Stage2Verdict:
     if not triage.should_investigate:
         return make_empty_verdict(manual_tap=False, identity_resolved=False)
@@ -155,8 +158,12 @@ def _investigate(
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         lookup = run_stage2_verdict
         if config.claim_context:
-            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there)
-        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.step("chain", "lookup") as step:
+            lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there,
+                             paid_rater=True, on_first=on_first)
+        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.reel(triage.caption, triage.speech), \
+                monitoring.step("chain", "lookup") as step:
+            step.show(input={"handle": triage.handle, "name": triage.display_name, "topic": triage.domain,
+                             "claims": list(triage.numbered_claims.values()), "names": triage.mentioned_entities})
             verdict = lookup(
                 triage,
                 llm_provider=config.llm_provider,
@@ -168,6 +175,7 @@ def _investigate(
                 verifier_model=config.verifier_model,
                 allow_backup=config.allow_backup,
             )
+            step.show(output=verdict.model_dump(mode="json"))
             step.note(
                 outcome=_lookup_outcome(verdict) if viewer_is_there() else "left",
                 hit_deadline="yes" if any(e.endswith("_error:TimeoutError") for e in verdict.validation_errors) else "no",
@@ -189,7 +197,7 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
     if config.mode == "offline":
         return 503, {"error": "offline"}
     try:
-        with monitoring.visit(reel.visit, reel.seconds_in):
+        with monitoring.visit(reel.visit, reel.seconds_in), monitoring.reel(reel.caption, reel.speech):
             return 200, stage1.judge(
                 **reel.model_dump(exclude={"visit", "seconds_in"}), allow_backup=config.allow_backup)
     except Exception as exc:
@@ -337,11 +345,34 @@ class _BridgeHandler(BaseHTTPRequestHandler):
             return 400
 
         viewer_is_there = partial(_still_connected, self.connection)
-        verdict = _investigate(triage, self.server.config, viewer_is_there)
+        started = False
+
+        def send_first(first: Stage2Verdict) -> None:
+            """One finding on its own line. A line break means that another answer follows."""
+            nonlocal started
+            started = True
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", f"{FINDINGS_AS_THEY_COME}; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")  # The end of the answer is the end of the connection.
+                self.end_headers()
+                self.wfile.write(json.dumps(first.model_dump(mode="json"), ensure_ascii=False).encode() + b"\n")
+                self.wfile.flush()
+            except OSError:
+                pass  # They swiped away. viewer_is_there will say so.
+
+        # Only an app that asks for it gets two answers.
+        wants_first = FINDINGS_AS_THEY_COME in self.headers.get("Accept", "")
+        verdict = _investigate(triage, self.server.config, viewer_is_there, send_first if wants_first else None)
         if not viewer_is_there():
             self.close_connection = True
             return 499  # Nobody is left to answer. The number nginx logs for this.
-        self._send_json(200, verdict.model_dump(mode="json"))
+        if started:
+            self.close_connection = True
+            self.wfile.write(json.dumps(verdict.model_dump(mode="json"), ensure_ascii=False).encode())
+        else:
+            self._send_json(200, verdict.model_dump(mode="json"))
         return 200
 
 

@@ -5,7 +5,7 @@ The live Stage 2 code imported by `mvp/server/app.py`. Runs **Option C + accurac
 ## Flow
 
 1. **Researcher (`option_c._research_with_backup` + `research.run_research`)** — calls `web_search` (up to 3 Exa searches, skipping gossip/social domains) and optional `lookup_registry` (up to 3 calls across `wikidata`, `senate_lda`, `fara`, `openfec`, `cms_open_payments`) in any order, then drafts a specific 2–4 word badge, a 1-sentence factual takeaway, and cited HTTPS URLs. By default Gemini goes first and Groq is the backup when enabled.
-2. **Verifier Agent (`verifier.verify_finding`)** — runs only when the researcher proposes a finding (`level > 0`). It sees only the creator, badge, takeaway, and cited URLs (no Reel topic, no researcher quotes). It calls `fetch_url` (at most 2 fetches, HTML stripped of nav/header/footer/aside chrome, cached full-page per URL, capped at 2,000 chars per reply) with optional `find` (`Ctrl+F` search) or automatic IDF focus on the badge and takeaway while keeping the page intro, confirming links load (Exa fallback only on bot-blocks, 5xx, timeouts, or PDFs — never on `404`/`410`). The live server defaults to Gemini with Groq failover (`openai/gpt-oss-20b`), reusing fetched pages. Rejections and errors fail closed to silence.
+2. **Verifier Agent (`verifier.verify_finding`)** — runs only when the researcher proposes a finding (`level > 0`). It sees only the creator, badge, takeaway, cited pages and what the researcher says each page proves (never the Reel topic or the claims). Every cited page is opened at once before it starts (D131), and a long page is cut to the parts that match the badge, the takeaway and that note. It can search the rest of a cited page with `search_page`, but cannot open others. Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty, never for `404`/`410`. The live server defaults to Gemini with Groq failover (`openai/gpt-oss-20b`), reusing fetched pages. Rejections and errors fail closed to silence.
 
 See [Choosing models](../../mvp/server/README.md#choosing-models) for independent Researcher and Verifier settings in the server and evaluation CLI.
 
@@ -16,9 +16,10 @@ See [Choosing models](../../mvp/server/README.md#choosing-models) for independen
 - `registries.py` — Free official registry clients (Wikidata/Wikipedia, NPPES + CMS Open Payments, Senate LDA, gated OpenFEC, cached DOJ FARA).
 - `web_search.py` — Exa web search (`lite` type, `Authorization: Bearer`) plus `BANNED_DOMAINS` / `is_banned_domain`.
 - `research.py` — Tool-calling loop (`web_search` / `lookup_registry` / `submit_finding`), badge retry helper, and `_same_page_key`.
-- `verifier.py` — Accuracy-only LLM judge with safe SSRF-checked `fetch_url` tool, Exa-only fallback, and provider failover.
+- `verifier.py` — Accuracy-only LLM judge, with safe SSRF-checked page loading (`fetch_url`), Exa-only fallback, and provider failover.
 - `claim_context.py`: checks the claim itself and drafts a neutral note. `combined.py` runs it alongside ties and joins the results.
 - `claim_context_eval.py`: runs Claim Context live on `datasets/claim_context_cases.json` (made-up cases, uses free allowances).
+- `decide_first.py`: a trial of a faster claim check (PRA-143, D137). The app does not use it. Every live run costs money.
 - `option_c.py` — Option C pipeline, direct registry tool dispatcher, backup failover, CLI, and `run_stage2_verdict` adapter for `mvp/server/app.py`.
 - `pra55-reels.json` — Saved list of 108 public Instagram Reel links collected from `@reframe_ai_test`.
 - `tests/` — Offline unit tests (no keys, no network).
@@ -38,6 +39,10 @@ Run `python3 review_clips.py` from this directory on your own computer. Open the
 3. **Export guidance** saves explanations from approved or flagged development clips to `review-guidance.json`. Share this file for future review guidance. It includes the original choice, proposed label and approval or flag status so disagreements stay visible. Keep held-out decisions private. **Export decisions** saves all choices, explanations and correction notes for resuming review. Export decisions regularly. Import that file to resume in another browser. Keep captions and transcripts out of notes.
 4. Correct flagged records in the source JSON and regenerate the page. Import your previous export. Changed records need fresh review.
 5. Run `python3 review_clips.py --decisions ~/Downloads/decisions.json` with the latest export. Only complete approvals produce reviewed copies in `.cache/reviewed_dev.json` and `.cache/reviewed_heldout.json`. The original records stay provisional. Regenerate the reviewed copies for the current data before scoring. Keep held-out cases separate from prompt tuning.
+
+## Researcher and verifier pairs (current)
+
+This is the Stage 2 comparison for PRA-58, on the owner's labelled clips, through the app's own code with real searches. `e2e_compare.py` runs the pairs and `stage2_pairs.py` grades and compares them. The steps are at the top of each file. **Every live step costs money, so ask the owner first.** The older evaluations below cover creator ties only.
 
 ## Paired development evaluation
 

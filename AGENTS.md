@@ -18,11 +18,11 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Step | Where | What it does |
 |---|---|---|
 | Stage 0 | Phone/Mac, fixed rules | Skips Instagram's own ads, approved news outlets and Reels with no words. Sponsored posts go to Stage 1 |
-| Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), with free models as the backup (D105) |
+| Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), then the same model at a second company, then Qwen4 35B. No free models (D105, D117) |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
-| Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse timings, outcomes, skip reasons and token counts, grouped by a random ID for each viewing. Only facts on its list, never what was looked up |
-| Verifier | Server, `verifier.py` (LLM judge + `fetch_url`) | Checks cited links load (Exa fallback only on bot-block/timeout/PDF, never 404/410) and confirm every fact; fails closed to silence |
+| Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
+| Verifier | Server, `verifier.py` (LLM judge) | Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
@@ -69,5 +69,7 @@ python3 -m unittest discover -s mvp/server/tests
 bash mvp/android/test.sh
 bash mvp/mac/build_engine.sh && (cd mvp/mac && npm ci && npm test)
 ```
+
+GitHub runs all of these on every pull request ([`tests.yml`](.github/workflows/tests.yml)). Do not merge while one is failing, and never add an API key there.
 
 The Python tests need the packages in `mvp/server/requirements.txt`, in a cloud session too. The tests need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).

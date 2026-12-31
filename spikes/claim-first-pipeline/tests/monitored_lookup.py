@@ -18,7 +18,7 @@ from uuid import UUID
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
 os.environ.update(LANGFUSE_PUBLIC_KEY="pk-lf-0", LANGFUSE_SECRET_KEY="sk-lf-0", LANGFUSE_BASE_URL="http://127.0.0.1:9",
-                  GEMINI_API_KEY="g", GROQ_API_KEY="q", EXA_API_KEY="e")
+                  GEMINI_API_KEY="g", GROQ_API_KEY="q", OPENROUTER_API_KEY="o", EXA_API_KEY="e")
 os.environ.pop("GEMINI_LIVE_API_KEY", None)
 
 import httpx2  # noqa: E402
@@ -34,6 +34,7 @@ import web_search  # noqa: E402
 from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 PAGE = "https://example.org/SECRET-page?q=SECRET"
+HEARD = "PRIVATEA PRIVATEB PRIVATEC PRIVATED PRIVATEE PRIVATEF"  # Words from the Reel, which the pretend model copies.
 VISIT = UUID("5f0c8a52-3f0e-4c0b-9b8e-0d5a4c1f7e21")  # One viewing of a Reel, from the first check to the lookup.
 
 
@@ -42,11 +43,11 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
     if "tools" not in body:
         system, user = (m["content"] for m in body["messages"])
         if system != stage1.PROMPT:  # The question of how closely the tie fits the claim.
-            answer = {"sold": "SECRET", "strength": "background" if "loose" in user else "direct"}
+            answer = {"claim": 1, "gain": "a clinic", "next_step": HEARD, "strength": "background" if "loose" in user else "direct"}
         else:
             answer = {"unserious": "SECRET" if "unusable" in user else "no", "only_an_ad": "no",
                       "claim_query": "SECRET claim", "pushing": "neither" if "chat" in user else "claim", "matters": "SECRET",
-                      "transcript_summary": "SECRET summary", "mentioned_entities": ["SECRET entity"]}
+                      "transcript_summary": "PRIVATEG summary", "mentioned_entities": ["SECRET entity"]}
         return httpx2.Response(200, json={
             "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop", "message": {
@@ -57,16 +58,16 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
     if "submit_claim_context" in tools and request.url.host != "api.groq.com":
         return httpx2.Response(429, json={"error": {"message": "SECRET error"}})
     if "submit_verification" in tools:
-        name, arguments = ("submit_verification", {"supported": True, "reason": "SECRET", "verified_urls": [PAGE]})
+        name, arguments = ("submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "SECRET reason", "verified_urls": [PAGE]})
         if not used_a_tool:
-            name, arguments = "fetch_url", {"url": PAGE}
+            name, arguments = "search_page", {"url": PAGE}
     elif not used_a_tool:
         name, arguments = "web_search", {"query": "SECRET query"}
     elif "submit_claim_context" in tools:
-        name, arguments = "submit_claim_context", {"decision": "no_note_needed"}
+        name, arguments = "submit_claim_context", {"decision": "no_note_needed", "main_point": "SECRET point"}
     else:
         name, arguments = "submit_finding", {
-            "level": 2, "badge": "SECRET badge", "takeaway": "SECRET takeaway", "identity_resolved": True,
+            "level": 2, "badge": "SECRET badge", "takeaway": f"SECRET takeaway, said {HEARD}", "identity_resolved": True,
             "gate2_relevant": True, "tie_category": "paid_sponsorship", "receipts": [{"url": PAGE, "title": "SECRET"}],
         }
     message = {"role": "assistant", "content": "SECRET reply", "tool_calls": [
@@ -98,7 +99,7 @@ def main() -> None:
         return app._investigate(Stage1TriageOutput(
             should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=1, handle="SECRET_handle",
             display_name="SECRET name", is_ad=False, in_post_brand=None, domain="health_pharma",
-            claim_query=claim, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None,
+            claim_query=claim, caption="PRIVATEH " + HEARD, speech=HEARD, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None,
             seconds_in=16 if claim == "SECRET claim" else None), config)
 
     config = app.ServerConfig(no_cache=True, log_requests=False)
@@ -111,8 +112,8 @@ def main() -> None:
         for name, claim in {"lookup": "SECRET claim", "loose": "SECRET loose claim"}.items():
             levels[name] = look_up(claim).level
             record(name)
-        for name, speech in {"yes": "SECRET speech", "no": "SECRET chat", "failed": "SECRET unusable"}.items():
-            reel = app.Reel(handle="SECRET_handle", name="SECRET name", caption="SECRET caption", speech=speech,
+        for name, speech in {"yes": f"{HEARD} PRIVATEI", "no": "PRIVATEI chat", "failed": "PRIVATEI unusable"}.items():
+            reel = app.Reel(handle="SECRET_handle", name="SECRET name", caption=f"PRIVATEH {HEARD}", speech=speech,
                             visit=VISIT if name != "failed" else None, seconds_in={"yes": 15, "no": 4}.get(name))
             statuses[name] = app._check_claim(reel, config)[0]
             record(name)

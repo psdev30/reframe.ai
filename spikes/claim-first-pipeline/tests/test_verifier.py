@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import socket
 import sys
+import threading
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
@@ -239,11 +240,38 @@ class FetchUrlTests(unittest.TestCase):
         with _web(httpx2.Response(200, headers={"Content-Type": "text/plain"}, content=endless())):
             res = verifier.fetch_url("https://example.org/huge", max_chars=None)
         self.assertLessEqual(len(res["text"]), verifier.MAX_RESPONSE_BYTES)
-        self.assertLess(len(pulled), 10)
+        self.assertLess(len(pulled), 150)  # 100 KB each, so far short of the 1,000 on offer.
 
     def test_html_text_keeps_words_whole_and_blocks_apart(self) -> None:
         html = "<nav>Menu<p>Hello, <b>co</b>-founder of <a>Acme</a></p></nav><p>Hello, <b>co</b>-founder of <a>Acme</a>.</p><table><tr><td>2021</td><td>CEO</td></tr></table>"
         self.assertEqual(verifier._html_to_text(html), "Hello, co-founder of Acme.\n2021\nCEO")
+
+    def test_cleanup_that_would_empty_a_page_is_undone(self) -> None:
+        """Whatever tag a site wraps its page in, the text must survive (D130)."""
+        text = "Most people do not need a multivitamin. " * 20
+        for tag in ("form", "header", "aside", "nav"):
+            with self.subTest(tag=tag):
+                html = f"<script>code()</script><{tag}><div>{text}</div></{tag}><p>Contact</p>"
+                got = verifier._html_to_text(html)
+                self.assertIn("Most people do not need a multivitamin.", got)
+                self.assertNotIn("code()", got)
+
+    def test_a_long_page_is_read_to_the_end(self) -> None:
+        """Shop pages put megabytes of code before their products (D130)."""
+        html = "<script>" + "x" * 4_000_000 + "</script><p>PhytoMulti, $42.95</p>"
+        with _web(_page(html.encode())):
+            self.assertEqual(verifier.fetch_url("https://example.org/shop")["text"], "PhytoMulti, $42.95")
+
+    def test_a_page_with_less_text_than_the_search_saw_uses_the_search_text(self) -> None:
+        """PubMed Central answers a program with a short robot check and HTTP 200 (D130)."""
+        url, passage = "https://example.org/paper", "No human trial has measured this. " * 10
+        with _web(_page(b"<p>Checking your browser</p>")):
+            got = verifier.fetch_url(url, cached_pages={url: passage})
+        self.assertEqual((got["source"], got["text"]), ("exa_fallback", passage.strip()))
+        with _web(_page(f"<p>{passage} More.</p>".encode())):
+            self.assertEqual(verifier.fetch_url(url, cached_pages={url: passage})["source"], "live_fetch")
+        with _web(_page(b"<p>Checking your browser</p>")):
+            self.assertEqual(verifier.fetch_url(url)["source"], "live_fetch")
 
     def test_fetch_url_find_returns_intro_and_buried_match(self) -> None:
         filler = "".join(f"<p>Mark Hyman section {i}: general nutrition background and public lectures across many decades.</p>" for i in range(60))
@@ -319,12 +347,11 @@ class FetchUrlTests(unittest.TestCase):
 
 
 class VerifierAgentTests(unittest.TestCase):
-    def test_verifier_requires_successful_fetch_before_approving(self) -> None:
+    def test_verifier_cannot_approve_when_no_page_loaded(self) -> None:
         seen_messages: list[list[dict[str, Any]]] = []
         replies = [
-            _tool_call("c1", "submit_verification", {"supported": True, "reason": "Looks right.", "verified_urls": ["https://example.org/bio"]}),
-            _tool_call("c2", "fetch_url", {"url": "https://example.org/bio"}),
-            _tool_call("c3", "submit_verification", {"supported": True, "reason": "Page confirms role.", "verified_urls": ["https://example.org/bio"]}),
+            _tool_call("c2", "search_page", {"url": "https://example.org/bio"}),
+            _tool_call("c3", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Page confirms role.", "verified_urls": ["https://example.org/bio"]}),
         ]
 
         def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
@@ -346,12 +373,11 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertTrue(result.supported)
         self.assertEqual(result.status, "approved")
         self.assertEqual(result.verified_urls, ["https://example.org/bio"])
-        self.assertTrue(any("fetch_url" in m.get("content", "") for m in seen_messages[1] if m.get("role") == "tool"))
 
         # Approving after only failed fetches must fail closed as unverified_source.
         fail_replies = [
-            _tool_call("f1", "fetch_url", {"url": "https://example.org/404"}),
-            _tool_call("f2", "submit_verification", {"supported": True, "reason": "Trying to approve anyway.", "verified_urls": ["https://example.org/404"]}),
+            _tool_call("f1", "search_page", {"url": "https://example.org/404"}),
+            _tool_call("f2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Trying to approve anyway.", "verified_urls": ["https://example.org/404"]}),
         ]
 
         result_unverified = verifier.verify_finding(
@@ -388,8 +414,8 @@ class VerifierAgentTests(unittest.TestCase):
         for name, handle, badge, takeaway, url, page_text in cases:
             with self.subTest(handle=handle):
                 replies = [
-                    _tool_call("t1", "fetch_url", {"url": url}),
-                    _tool_call("t2", "submit_verification", {"supported": True, "reason": "Supported by page text.", "verified_urls": [url]}),
+                    _tool_call("t1", "search_page", {"url": url}),
+                    _tool_call("t2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Supported by page text.", "verified_urls": [url]}),
                 ]
                 res = verifier.verify_finding(
                     creator_name=name,
@@ -413,7 +439,7 @@ class VerifierAgentTests(unittest.TestCase):
             with self.subTest(label=label):
                 url = f"https://example.org/{label}"
                 replies = [
-                    _tool_call("t1", "fetch_url", {"url": url}),
+                    _tool_call("t1", "search_page", {"url": url}),
                     _tool_call("t2", "submit_verification", {"supported": False, "reason": reason, "verified_urls": []}),
                 ]
                 res = verifier.verify_finding(
@@ -434,24 +460,24 @@ class VerifierAgentTests(unittest.TestCase):
         cases = ((True, False, "rejected"), (True, True, "approved"), (True, None, "rejected"), (False, None, "approved"))
         for ended, badge_says_so, status in cases:
             with self.subTest(ended=ended, badge_says_so=badge_says_so):
-                replies = [_tool_call("t1", "fetch_url", {"url": "https://example.org/bio"}),
-                           _tool_call("t2", "submit_verification",
-                                      {"role_ended": ended, "supported": True, "reason": "ok", "verified_urls": []}),
-                           _tool_call("t3", "describe_label", {"says_it_is_over": badge_says_so})]
+                replies = [_tool_call("t1", "submit_verification",
+                                      {"details": [{"words": "Until 2022.", "proof": "until 2022"}], "shortened_takeaway": None,
+                                       "role_ended": ended, "supported": True, "reason": "ok", "verified_urls": []}),
+                           _tool_call("t2", "describe_label", {"says_it_is_over": badge_says_so})]
                 asked: list[Any] = []
                 result = verifier.verify_finding(
                     creator_name="Ola Brandt", handle="ola", badge="Spokesperson for Veld", takeaway="Until 2022.",
                     cited_urls=["https://example.org/bio"], ask=lambda *a: asked.append(json.dumps(a)) or replies.pop(0),
                     fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Until 2022."})
-                self.assertEqual((result.status, len(asked)), (status, 3 if ended else 2))
+                self.assertEqual((result.status, len(asked)), (status, 2 if ended else 1))
                 if ended:  # The sentence is what talks them into it, so this question never shows it.
-                    self.assertNotIn("Until 2022", asked[2])
+                    self.assertNotIn("Until 2022", asked[1])
 
     def test_verifier_prompt_omits_topic_and_researcher_quote(self) -> None:
         captured: list[dict[str, Any]] = []
         replies = [
-            _tool_call("t1", "fetch_url", {"url": "https://example.org/bio"}),
-            _tool_call("t2", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/bio"]}),
+            _tool_call("t1", "search_page", {"url": "https://example.org/bio"}),
+            _tool_call("t2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/bio"]}),
         ]
 
         def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
@@ -496,7 +522,7 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertIn(res_bad_json.status, {"invalid", "error"})
 
         bad_bool_replies = [
-            _tool_call("t1", "fetch_url", {"url": "https://example.org/a"}),
+            _tool_call("t1", "search_page", {"url": "https://example.org/a"}),
             _tool_call("t2", "submit_verification", {"supported": "true", "reason": "string bool", "verified_urls": ["https://example.org/a"]}),
         ]
         res_bad_bool = verifier.verify_finding(
@@ -507,7 +533,7 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertFalse(res_bad_bool.supported)
         self.assertEqual(res_bad_bool.status, "invalid")
 
-        loop_ask = lambda msgs, tools: _tool_call("x", "fetch_url", {"url": "https://example.org/a"})
+        loop_ask = lambda msgs, tools: _tool_call("x", "search_page", {"url": "https://example.org/a"})
         res_exhausted = verifier.verify_finding(
             creator_name="A", handle="a", badge="B", takeaway="C", cited_urls=["https://example.org/a"],
             ask=loop_ask,
@@ -516,41 +542,107 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertFalse(res_exhausted.supported)
         self.assertEqual(res_exhausted.status, "error")
 
-    def test_verifier_enforces_max_fetches_two(self) -> None:
-        fetch_calls: list[str] = []
-        seen_msgs: list[list[dict[str, Any]]] = []
-        replies = [
-            _tool_call("f1", "fetch_url", {"url": "https://example.org/1"}),
-            _tool_call("f2", "fetch_url", {"url": "https://example.org/2"}),
-            _tool_call("f3", "fetch_url", {"url": "https://example.org/3"}),
-            _tool_call("done", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/1"]}),
-        ]
+    def check(self, cited: list[str], fetcher: Any, **options: Any) -> tuple[Any, list[Any]]:
+        """Approve at once, and return the result with the pages the verifier was handed."""
+        seen: list[Any] = []
 
         def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
-            seen_msgs.append(json.loads(json.dumps(msgs)))
-            return replies.pop(0)
+            seen.append(json.loads(msgs[1]["content"])["pages"])
+            return _tool_call("1", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "ok", "verified_urls": cited})
+
+        result = verifier.verify_finding(creator_name="A", handle="a", badge="B", takeaway="C", cited_urls=cited,
+                                         ask=ask, fetcher=fetcher, **options)
+        return result, seen
+
+    def test_every_cited_page_is_opened_at_once_before_the_verifier_starts(self) -> None:
+        cited = [f"https://example.org/{n}" for n in range(4)]
+        together = threading.Barrier(4, timeout=3)  # Breaks unless all four are open at the same time.
 
         def fetcher(url: str) -> dict[str, Any]:
-            fetch_calls.append(url)
-            return {"ok": True, "url": url, "source": "live_fetch", "http_status": 200, "text": "Confirmed."}
+            together.wait()
+            return {"ok": True, "url": url, "source": "live_fetch", "http_status": 200, "text": f"Text of {url}"}
 
-        res = verifier.verify_finding(
-            creator_name="A",
-            handle="a",
-            badge="B",
-            takeaway="C",
-            cited_urls=["https://example.org/1", "https://example.org/2", "https://example.org/3"],
-            ask=ask,
-            fetcher=fetcher,
-        )
-        self.assertEqual(verifier.MAX_FETCHES, 2)
-        self.assertEqual(len(fetch_calls), 2)
-        self.assertIn("No fetches left", seen_msgs[-1][-1]["content"])
-        self.assertTrue(res.supported)
+        result, seen = self.check(cited, fetcher, page_notes={cited[1]: "Shows the founder"})
+        self.assertEqual(len(seen), 1)
+        self.assertEqual([page["text"] for page in seen[0]], [f"Text of {url}" for url in cited])
+        self.assertEqual([page.get("researcher_says") for page in seen[0]], [None, "Shows the founder", None, None])
+        self.assertEqual(result.verified_urls, cited)
+        self.assertEqual([fetch["url"] for fetch in result.fetches], cited)
+
+    def test_a_slow_page_is_replaced_by_what_the_search_saw(self) -> None:
+        slow, unseen, quick = (f"https://example.org/{name}" for name in ("slow", "unseen", "quick"))
+        done = threading.Event()
+        self.addCleanup(done.set)
+
+        def fetcher(url: str) -> dict[str, Any]:
+            if url != quick:
+                done.wait(10)
+            return {"ok": True, "url": url, "source": "live_fetch", "http_status": 200, "text": "Live."}
+
+        with patch.object(verifier, "WAIT_WITH_PASSAGE", 0.1), patch.object(verifier, "WAIT_WITHOUT", 0.2):
+            result, seen = self.check([slow, unseen, quick], fetcher, cached_pages={slow: "From the search."})
+        self.assertEqual([page.get("text") for page in seen[0]], ["From the search.", None, "Live."])
+        self.assertEqual(result.verified_urls, [slow, quick])
+
+    def shorten(self, *shorter: Any, details: Any = None, **options: Any) -> tuple[Any, list[Any]]:
+        """Approve with each of these shortened takeaways in turn."""
+        seen: list[Any] = []
+
+        def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+            seen.append(json.loads(json.dumps(msgs)))
+            return _tool_call(str(len(seen)), "submit_verification", {
+                "details": details or [{"words": "Ira Lake", "proof": "Ira Lake"}],
+                "supported": True, "reason": "ok", "verified_urls": [], "shortened_takeaway": shorter[len(seen) - 1]})
+
+        url = "https://example.org/store"
+        return verifier.verify_finding(
+            creator_name="Ira Lake", handle="a", badge="Lake Store founder", cited_urls=[url], ask=ask,
+            takeaway="Ira Lake founded Lake Store, which sells thyroid pills, tea, and a paid report.",
+            fetcher=lambda u: {"ok": True, "url": u, "source": "live_fetch", "http_status": 200, "text": "Pills."}, **options), seen
+
+    def test_an_unproven_extra_is_cut_and_the_tie_kept(self) -> None:
+        result, seen = self.shorten("Ira Lake founded Lake Store, which sells thyroid pills and tea.")
+        self.assertEqual((result.status, len(seen)), ("approved", 1))
+        self.assertEqual(result.shortened_takeaway, "Ira Lake founded Lake Store, which sells thyroid pills and tea.")
+
+    def test_nothing_to_cut_leaves_the_takeaway_alone(self) -> None:
+        for unchanged in (None, "", "Ira Lake founded Lake Store, which sells thyroid pills, tea, and a paid report."):
+            result, _ = self.shorten(unchanged)
+            self.assertEqual((result.status, result.shortened_takeaway), ("approved", None))
+
+    def test_the_verifier_can_only_remove_words(self) -> None:
+        good = "Ira Lake founded Lake Store, which sells tea."
+        for added in ("Ira Lake founded and owns Lake Store.", "Lake Store founded Ira Lake.", 7):
+            result, seen = self.shorten(added, good)
+            self.assertIn("Only remove words", seen[1][-1]["content"])
+            self.assertEqual(result.shortened_takeaway, good)
+        result, _ = self.shorten(*["He owns a bank."] * verifier.MAX_TURNS)
+        self.assertFalse(result.supported)
+
+    def test_a_part_found_unproven_cannot_stay(self) -> None:
+        """In the first real test, the model approved a "paid" report that no page mentions, and left it in (D132)."""
+        full, good = None, "Ira Lake founded Lake Store, which sells thyroid pills and tea."
+        for part in ({"words": "paid", "proof": None}, {"words": "a paid report", "proof": ""},
+                     {"words": "paid report", "proof": None}):
+            result, seen = self.shorten(full, good, details=[{"words": "Ira Lake", "proof": "Ira Lake"}, part])
+            self.assertIn("still there", seen[1][-1]["content"])
+            self.assertEqual((result.status, result.shortened_takeaway), ("approved", good))
+
+    def test_a_tie_is_not_approved_without_checking_its_parts(self) -> None:
+        for details in ("all proven", [{"proof": "x"}], ["x"]):
+            result, seen = self.shorten(*[None] * verifier.MAX_TURNS, details=details)
+            self.assertIn("List every part", seen[1][-1]["content"])
+            self.assertFalse(result.supported)
+
+    def test_a_claim_note_is_never_shortened(self) -> None:
+        result, _ = self.shorten("Ira Lake founded Lake Store.", system_prompt="claims", can_shorten=False)
+        self.assertEqual((result.status, result.shortened_takeaway), ("approved", None))
+
+    def test_the_model_is_not_asked_when_no_page_opened(self) -> None:
+        result, seen = self.check(["https://example.org/a"], lambda url: {"ok": False, "url": url, "http_status": 404})
+        self.assertEqual((result.status, seen), ("unverified_source", []))
 
     def test_verifier_failover_reuses_cached_fetches(self) -> None:
-        from unittest.mock import patch
-
         fetch_calls: list[str] = []
         chat_calls: list[tuple[str, str | None]] = []
 
@@ -558,11 +650,11 @@ class VerifierAgentTests(unittest.TestCase):
             chat_calls.append((provider, model))
             if provider == "gemini":
                 if sum(1 for p, _ in chat_calls if p == "gemini") == 1:
-                    return _tool_call("g1", "fetch_url", {"url": "https://example.org/bio"})
+                    return _tool_call("g1", "search_page", {"url": "https://example.org/bio"})
                 raise verifier.llm.QuotaError("402")
             if sum(1 for p, _ in chat_calls if p == "groq") == 1:
-                return _tool_call("q1", "fetch_url", {"url": "https://example.org/bio"})
-            return _tool_call("q2", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/bio"]})
+                return _tool_call("q1", "search_page", {"url": "https://example.org/bio"})
+            return _tool_call("q2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/bio"]})
 
         def fetcher(url: str) -> dict[str, Any]:
             fetch_calls.append(url)
@@ -591,9 +683,8 @@ class VerifierAgentTests(unittest.TestCase):
 
     def test_verifier_tool_exposes_find_and_supports_explicit_and_auto_focus(self) -> None:
 
-        props = verifier.FETCH_URL_TOOL["function"]["parameters"]["properties"]
+        props = verifier.SEARCH_PAGE_TOOL["function"]["parameters"]["properties"]
         self.assertIn("find", props)
-        self.assertNotIn("find", verifier.FETCH_URL_TOOL["function"]["parameters"].get("required", []))
 
         # (a) Explicit find passed by the Verifier model.
         filler = "".join(f"<p>Paul Saladino section {i}: nutrition commentary, podcast episodes, and diet books.</p>" for i in range(80))
@@ -609,8 +700,8 @@ class VerifierAgentTests(unittest.TestCase):
 
         seen_explicit: list[list[dict[str, Any]]] = []
         explicit_replies = [
-            _tool_call("e1", "fetch_url", {"url": "https://example.org/saladino", "find": "Heart & Soil"}),
-            _tool_call("e2", "submit_verification", {"supported": True, "reason": "Page confirms founder role.", "verified_urls": ["https://example.org/saladino"]}),
+            _tool_call("e1", "search_page", {"url": "https://example.org/saladino", "find": "Heart & Soil"}),
+            _tool_call("e2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Page confirms founder role.", "verified_urls": ["https://example.org/saladino"]}),
         ]
 
         def ask_explicit(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
@@ -629,7 +720,6 @@ class VerifierAgentTests(unittest.TestCase):
             )
 
         self.assertTrue(res_exp.supported)
-        self.assertEqual(res_exp.fetches[0].get("find"), "Heart & Soil")
         tool_msg_exp = json.loads(seen_explicit[1][-1]["content"])
         self.assertLessEqual(len(tool_msg_exp["text"]), 2000)
         self.assertIn("founded Heart & Soil", tool_msg_exp["text"])
@@ -648,8 +738,8 @@ class VerifierAgentTests(unittest.TestCase):
 
         seen_auto: list[list[dict[str, Any]]] = []
         auto_replies = [
-            _tool_call("a1", "fetch_url", {"url": "https://example.org/wiki/mark_hyman"}),
-            _tool_call("a2", "submit_verification", {"supported": True, "reason": "Page confirms co-founder role.", "verified_urls": ["https://example.org/wiki/mark_hyman"]}),
+            _tool_call("a1", "search_page", {"url": "https://example.org/wiki/mark_hyman"}),
+            _tool_call("a2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Page confirms co-founder role.", "verified_urls": ["https://example.org/wiki/mark_hyman"]}),
         ]
 
         def ask_auto(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
@@ -690,8 +780,8 @@ class VerifierAgentTests(unittest.TestCase):
 
         seen: list[list[dict[str, Any]]] = []
         replies = [
-            _tool_call("f1", "fetch_url", {"url": "https://example.org/wiki/mark_hyman", "find": "co-founder"}),
-            _tool_call("f2", "submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/wiki/mark_hyman"]}),
+            _tool_call("f1", "search_page", {"url": "https://example.org/wiki/mark_hyman", "find": "co-founder"}),
+            _tool_call("f2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Confirmed.", "verified_urls": ["https://example.org/wiki/mark_hyman"]}),
         ]
 
         def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
@@ -727,7 +817,7 @@ class VerifierAgentTests(unittest.TestCase):
 
         seen: list[list[dict[str, Any]]] = []
         replies = [
-            _tool_call("f1", "fetch_url", {"url": "https://example.org/bio", "find": "NonexistentPhraseXYZ"}),
+            _tool_call("f1", "search_page", {"url": "https://example.org/bio", "find": "NonexistentPhraseXYZ"}),
             _tool_call("f2", "submit_verification", {"supported": False, "reason": "Missing.", "verified_urls": []}),
         ]
 
@@ -750,8 +840,6 @@ class VerifierAgentTests(unittest.TestCase):
         self.assertIn("Founded Acme.", tool_msg["text"])
 
     def test_verify_finding_uses_larger_excerpt_budget_for_gemini_and_openrouter_than_groq(self) -> None:
-        from unittest.mock import patch
-
         page_text = "Intro paragraph. " + ("Detailed evidence sentence. " * 165)  # ~4600 chars
         self.assertGreater(len(page_text), 4000)
         self.assertLess(len(page_text), 6000)
@@ -760,8 +848,8 @@ class VerifierAgentTests(unittest.TestCase):
             with self.subTest(provider=provider):
                 seen: list[list[dict[str, Any]]] = []
                 replies = [
-                    _tool_call("f1", "fetch_url", {"url": "https://example.org/doc"}),
-                    _tool_call("f2", "submit_verification", {"supported": True, "reason": "ok", "verified_urls": ["https://example.org/doc"]}),
+                    _tool_call("f1", "search_page", {"url": "https://example.org/doc"}),
+                    _tool_call("f2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "ok", "verified_urls": ["https://example.org/doc"]}),
                 ]
 
                 def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]], _seen=seen, _rep=replies) -> dict[str, Any]:
@@ -792,14 +880,14 @@ class VerifierAgentTests(unittest.TestCase):
             if provider == "gemini":
                 gemini_turn += 1
                 if gemini_turn == 1:
-                    return _tool_call("g1", "fetch_url", {"url": "https://example.org/doc"})
+                    return _tool_call("g1", "search_page", {"url": "https://example.org/doc"})
                 seen_by_provider["gemini"] = json.loads(messages[-1]["content"])["text"]
                 raise verifier.llm.QuotaError("429")
             groq_turn += 1
             if groq_turn == 1:
-                return _tool_call("q1", "fetch_url", {"url": "https://example.org/doc"})
+                return _tool_call("q1", "search_page", {"url": "https://example.org/doc"})
             seen_by_provider["groq"] = json.loads(messages[-1]["content"])["text"]
-            return _tool_call("q2", "submit_verification", {"supported": True, "reason": "ok", "verified_urls": ["https://example.org/doc"]})
+            return _tool_call("q2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "ok", "verified_urls": ["https://example.org/doc"]})
 
         with (
             patch.object(verifier.llm, "has_key", return_value=True),
@@ -823,8 +911,8 @@ class VerifierAgentTests(unittest.TestCase):
         def ask(msgs: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
             if not captured:
                 captured.extend(msgs)
-                return _tool_call("1", "fetch_url", {"url": "https://example.org/bio"})
-            return _tool_call("2", "submit_verification", {"supported": True, "reason": "ok", "verified_urls": ["https://example.org/bio"]})
+                return _tool_call("1", "search_page", {"url": "https://example.org/bio"})
+            return _tool_call("2", "submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "ok", "verified_urls": ["https://example.org/bio"]})
 
         verifier.verify_finding(
             creator_name="Dave Ramsey",

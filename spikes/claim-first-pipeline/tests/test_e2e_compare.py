@@ -42,7 +42,7 @@ class EndToEndTests(unittest.TestCase):
 
     def test_counts_cost_and_puts_the_app_back_afterwards(self):
         def lookup(*args, **kwargs):
-            llm.chat_json("openrouter", "m", [])
+            llm.chat_json("openrouter", "m@host", [])
             return Stage2Verdict(level=2, badge="Sells x", takeaway="t", gate2_relevant=True, timing_ms={"tie_ms": 19000.0})
 
         reply = {"choices": [{"message": {"content": "{}"}}], "usage": {"cost": 0.02, "prompt_tokens": 5}}
@@ -86,6 +86,106 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(grades(shown="nothing", lead="none"), ["right", "wrong"])
         self.assertEqual(grades(shown="failed", lead="none"), ["right", "failed"])
         self.assertEqual(grades(stage1=None, shown="failed", lead="none"), ["wrong", "failed"])
+
+    def _pair(self, checker, research=None, supported=True):
+        """One lookup with made-up research, the app's own merging, and no network."""
+        url = "https://a.gov/x"
+        note = {"decision": "write_note", "lead_claim": "x cures y", "wrong_impression": "w", "badge": "No proof yet",
+                "takeaway": "No trial shows it.", "receipts": [{"url": url}], "context_category": "factual_error"}
+        tie = {"level": 0, "receipts": []}
+        checked = []
+
+        def verify(**asked):
+            checked.append(asked["model"])
+            return e2e.verifier.VerificationResult(
+                supported=supported, status="approved" if supported else "rejected", reason="r",
+                verified_urls=asked["cited_urls"] if supported else [])
+
+        with mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "x"}), \
+                mock.patch.object(llm, "_complete", side_effect=AssertionError("network")), \
+                mock.patch.object(e2e.option_c, "_research_with_backup",
+                                  return_value=(tie, {}, {}, "openrouter", [])) as ties, \
+                mock.patch.object(e2e.claim_context, "_research", return_value=(note, {url: "text"})) as claims, \
+                mock.patch.object(e2e.claim_context, "badge_repeats_claim", return_value=False) as small, \
+                mock.patch.object(stage1_compare, "ask") as stage_1, \
+                mock.patch.object(e2e.verifier, "verify_finding", side_effect=verify):
+            row = e2e.look_up("A", CLIP, checker=checker, first={**YES, "cost": 9.0}, research=research)
+        stage_1.assert_not_called()
+        return row, checked, ties.call_count + claims.call_count, small.call_args and small.call_args.kwargs["model"]
+
+    def test_the_researcher_alone_shows_what_it_drafted(self):
+        row, checked, researched, small = self._pair("none")
+        self.assertEqual((row["shown"], checked, researched, small), ("claim", [], 2, "A"))
+        self.assertEqual((row["model"], row["verifier"], row["cost"], row["errors"]), ("A", "none", 0.0, []))
+
+    def test_each_verifier_judges_the_same_saved_drafts(self):
+        drafts = json.loads(json.dumps(self._pair("none")[0]))["research"]
+        row, checked, researched, small = self._pair("B", drafts, supported=False)
+        self.assertEqual((row["shown"], checked, researched, small), ("nothing", ["B"], 0, "B"))
+        self.assertEqual(self._pair("B", drafts)[0]["shown"], "claim")
+
+    def test_times_each_step_on_its_own(self):
+        real_ties, real_claim = e2e.option_c.run_option_c, e2e.claim_context.run_claim_context
+        with mock.patch.object(e2e.time, "perf_counter", side_effect=iter(range(0, 100000, 1)).__next__):
+            timed = self._pair("B")[0]["step_sec"]
+        self.assertEqual(set(timed), {"tie research", "tie check", "claim research", "claim check"})
+        self.assertGreater(timed["claim check"], 0)
+        self.assertEqual((e2e.option_c.run_option_c, e2e.claim_context.run_claim_context), (real_ties, real_claim))
+
+    def test_saved_research_takes_no_time_of_its_own(self):
+        drafts = self._pair("none")[0]["research"]
+        self.assertEqual(set(self._pair("B", drafts)[0]["step_sec"]), {"tie check", "claim check"})
+
+    def test_times_the_tie_decision(self):
+        with mock.patch.object(e2e.combined, "is_direct_tie", return_value=True), \
+                mock.patch.object(e2e.option_c, "run_option_c", side_effect=self._shown_tie), \
+                mock.patch.object(e2e.claim_context, "run_claim_context",
+                                  return_value={"outcome": "no_note_needed", "claim_context": None}):
+            row = e2e.look_up("T", CLIP, first={**YES, "cost": 0.0})
+        self.assertIn("tie decision", row["step_sec"])
+
+    def test_each_step_can_have_its_own_model(self):
+        with mock.patch.object(e2e.combined, "is_direct_tie", return_value=False) as rated, \
+                mock.patch.object(e2e.option_c, "run_option_c", side_effect=self._shown_tie) as tie, \
+                mock.patch.object(e2e.claim_context, "run_claim_context",
+                                  return_value={"outcome": "no_note_needed", "claim_context": None}) as claims:
+            row = e2e.look_up("T", CLIP, checker="V", claims_model="C", rater="R", first={**YES, "cost": 0.0})
+        self.assertEqual((tie.call_args.kwargs["research_model"], tie.call_args.kwargs["verifier_model"]), ("T", "V"))
+        self.assertEqual((claims.call_args.kwargs["research_model"], claims.call_args.kwargs["verifier_model"]), ("C", "V"))
+        self.assertEqual((rated.call_args.kwargs["provider"], rated.call_args.kwargs["model"]), ("openrouter", "R"))
+        self.assertEqual((row["model"], row["claims_model"], row["rater"], row["verifier"]), ("T", "C", "R", "V"))
+
+    @staticmethod
+    def _shown_tie(*_, **__):
+        return {"outcome": "shown", "shown": True, "level": 3, "badge": "Owns it", "takeaway": "Owns it.", "tie_category": "ownership_equity",
+                "identity_resolved": True, "verified_urls": ["https://a.gov/x"], "titles": {}, "verification_status": "approved",
+                "verification_reason": "r", "fetches": [], "registries_used": [], "model_provider": "openrouter",
+                "verifier_provider": "openrouter", "timing_ms": {}}
+
+    def test_ties_and_claims_can_come_from_different_saved_runs(self):
+        saved = {"A": {"x": {"model": "A", "research": {"tie": 1, "claim": 2}}, "y": {"model": "A", "research": {"tie": 5, "claim": 6}}},
+                 "C": {"x": {"model": "Z", "claims_model": "C", "research": {"tie": 3, "claim": 4}}}}
+        self.assertEqual(e2e.join_drafts(saved["A"], saved["C"], "A", "C"), {"x": {"tie": 1, "claim": 4}})
+        self.assertEqual(e2e.join_drafts(saved["A"], None, "A", "A")["y"], {"tie": 5, "claim": 6})
+        half = {"x": {"model": "A", "research": {"tie": 1}}}
+        self.assertEqual(e2e.join_drafts(half, None, "A", "A"), {"x": {"tie": 1}})  # So look_up calls it a failure.
+        with self.assertRaisesRegex(ValueError, "claims"):
+            e2e.join_drafts(saved["A"], None, "A", "C")
+
+    def test_missing_research_is_a_failure_not_silence(self):
+        drafts = self._pair("none")[0]["research"]
+        del drafts["claim"]
+        row = self._pair("B", drafts)[0]
+        self.assertEqual((row["shown"], row["errors"][0]), ("failed", "claim_context_error:RuntimeError"))
+
+    def test_freezing_stage_1_asks_once_and_never_saves_a_failure(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder, mock.patch("builtins.print"), \
+                mock.patch.object(stage1_compare, "ask", side_effect=[{"said": None}, YES]) as ask:
+            path = Path(folder) / "s.json"
+            for _ in range(3):
+                e2e.freeze_stage1([CLIP], path)
+            self.assertEqual((ask.call_count, json.loads(path.read_text())), (2, {"a": YES}))
 
     def test_langfuse_never_gets_the_clip_or_what_was_written(self):
         sent = []

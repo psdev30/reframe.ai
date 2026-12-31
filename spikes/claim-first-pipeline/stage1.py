@@ -10,33 +10,37 @@ The main model won a comparison on the owner's labelled clips (PRA-83, D104 and 
 from __future__ import annotations
 
 import json
+import time
+from concurrent import futures
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, get_args
 
 import llm
 import monitoring
 # Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
-from schemas import MAX_CAPTION_CHARS, MAX_SPEECH_CHARS, DomainType
+from schemas import MAX_CAPTION_CHARS, MAX_CLAIMS, MAX_SPEECH_CHARS, DomainType
 
-# Tried in this order. The first is the main one, and paid. The others are free and step in when it fails, is out
-# of credit or has no key.
-MODELS: tuple[tuple[llm.LLMProvider, str], ...] = (
-    ("openrouter", "deepseek/deepseek-v4.1-flash-1214"),
-    ("groq", "openai/gpt-oss-safeguard-20b"),
-    ("groq", "openai/gpt-oss-20b"),
-    ("gemini", "gemini-3.5-flash-lite"),
+# Without thinking first, and always at the same hosting company, as they were compared.
+def _at(host: str) -> dict[str, Any]:
+    return {"reasoning": {"enabled": False}, "provider": {"only": [host]}}
+
+
+# Tried in this order: the main one, the same model at another company, then the runner-up. All are paid. There is no
+# free model at the end (the owner's choice, D117): a failed check is better than a weaker answer.
+MODELS: tuple[tuple[llm.LLMProvider, str, dict[str, Any]], ...] = (
+    ("openrouter", "deepseek/deepseek-v4.1-flash-1214", _at("together")),
+    ("openrouter", "deepseek/deepseek-v4.1-flash-1214", _at("deepinfra")),
+    ("openrouter", "qwen/qwen4-35b-a3b", _at("primeintellect/fp8")),
 )
-# As it was compared: without thinking first, and always at the same hosting company.
-SETTINGS: dict[str, dict[str, Any]] = {
-    "deepseek/deepseek-v4.1-flash-1214": {
-        "extra_body": {"reasoning": {"enabled": False}, "provider": {"only": ["together"]}}},
-}
+TRY_SEC = 2.5  # Then the next one is asked. The last gets whatever is left of TOTAL_SEC.
+TOTAL_SEC = 7.5  # The apps stop waiting after 8 (CLAIM_TIMEOUT_MS).
 DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
 
 PROMPT = f"""You watch Instagram Reels the way a sensible, relaxed viewer would. Return JSON only.
 Rules:
 - unserious: "yes" if it is a joke, satire, a skit or people just messing around, including made-up news told with a straight face and accounts known for it. "no" if the speaker means it, even in a funny or casual video.
 - only_an_ad: "yes" if the post openly plugs a sponsor, or the speaker's own product, app, class or program by name, and everything it says ties back to that, including advice that leads into it. Viewers can already tell. "no" if nothing is plugged, if the plug has little to do with the video, if it is asking viewers to support a cause, or if it also makes a claim about something else.
-- claims: a list of every separate thing the speaker claims or wants the viewer to believe or do. Go through the whole caption and speech and leave none out, including claims made in passing. Strongest first, at most 15 words each, up to 8 (abstract, no copied sentences). Put claims that say the same thing together as one, and leave out small talk and what the speaker says about their own life, unless it is offered as proof. Keep how far each claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger. Use [] if there are none.
+- claims: a list of every separate thing the speaker claims or wants the viewer to believe or do. Go through the whole caption and speech and leave none out, including claims made in passing. Strongest first, at most 15 words each, up to {MAX_CLAIMS} (abstract, no copied sentences). Put claims that say the same thing together as one, and leave out small talk and what the speaker says about their own life, unless it is offered as proof. Keep how far each claim goes, such as what it is said to beat, cure or guarantee, or that it has no downside. Never tone it down or make it stronger. Use [] if there are none.
 - pushing: is it trying to make a claim, or convince the viewer of anything? Judge the point of the whole Reel, not single sentences, and do not judge whether it is true.
   "claim": says something is true that a reasonable person might doubt or want to check.
   "convince": tries to win the viewer over to a belief, a side, a product, or the speaker's own method or business.
@@ -49,7 +53,6 @@ Rules:
 - mentioned_entities: up to 4 specific proper nouns ONLY (named people, companies, products, agencies, or brands — never generic job titles or common nouns such as doctor, physician, coach, scientist, or company).
 Answer with one JSON object with keys in this order: unserious, only_an_ad, claims, pushing, matters, domain ({", ".join(DOMAINS[:-1])} or {DOMAINS[-1]}), mentioned_entities. Always include unserious, only_an_ad, claims, pushing and matters."""
 
-MAX_CLAIMS = 8
 _LOOK_UP = {"claim": "makes a claim", "convince": "trying to convince you"}
 _SKIP = {"common_sense": "common-sense advice", "report": "just reporting news", "neither": "no claim"}
 
@@ -98,7 +101,10 @@ def _read(text: str) -> dict[str, Any]:
 
 
 @monitoring.traced("chain", "claim check", outcome=lambda result: "yes" if result["should_investigate"] else "no",
-                   reason=lambda result: result["why"])
+                   reason=lambda result: result["why"],
+                   takes=lambda given: {"handle": given["handle"], "name": given["name"]},
+                   # Not the summary, which retells the speech.
+                   gives=lambda result: {key: result.get(key) for key in ("claims", "domain", "mentioned_entities")})
 def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bool = True) -> dict[str, Any]:
     """Raises if no model gave a usable answer, so that a failure is never mistaken for "no claim"."""
     messages = [
@@ -107,11 +113,22 @@ def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bo
                                     f"\nSpeech: {speech[:MAX_SPEECH_CHARS]}"},
     ]
     error: Exception = llm.KeyRefusedError("No key for the claim check.")
-    for provider, model in MODELS if allow_backup else MODELS[:1]:
-        if not llm.has_key(provider):
-            continue
-        try:
-            return _read(llm.chat_json(provider, model, messages, **SETTINGS.get(model, {})))
-        except (RuntimeError, OSError, ValueError) as exc:
-            error = exc
-    raise error
+    tries = MODELS if allow_backup else MODELS[:1]
+    give_up = time.monotonic() + TOTAL_SEC
+    # In threads, because a call's own timeout starts again with every byte that a slow host sends.
+    pool = ThreadPoolExecutor(max_workers=len(tries))
+    try:
+        for number, (provider, model, extra_body) in enumerate(tries, 1):
+            if not llm.has_key(provider):
+                continue
+            left = give_up - time.monotonic()
+            call = pool.submit(llm.chat_json, provider, model, messages, **({"extra_body": extra_body} if extra_body else {}))
+            try:
+                return _read(call.result(timeout=left if number == len(tries) else min(TRY_SEC, left)))
+            except futures.TimeoutError:  # Python 3.10 does not count this one as an OSError.
+                error = TimeoutError(f"{provider} ({model}) took too long")
+            except (RuntimeError, OSError, ValueError) as exc:
+                error = exc
+        raise error
+    finally:
+        pool.shutdown(wait=False)

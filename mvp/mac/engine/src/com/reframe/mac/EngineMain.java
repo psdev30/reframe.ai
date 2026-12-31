@@ -168,6 +168,11 @@ public final class EngineMain {
             long t0 = System.nanoTime();
             lookup = client.investigate(serverUrl, controller.withWords(triage), new PipelineClient.VerdictCallback() {
                 @Override
+                public void onFirst(Stage2Verdict verdict) {
+                    onSuccess(verdict);
+                }
+
+                @Override
                 public void onSuccess(Stage2Verdict verdict) {
                     finish(verdict, verdict.lookupFailed()
                             ? message("lookup_failed", "reason", verdict.validationErrors.get(0), "ms", msSince(t0))

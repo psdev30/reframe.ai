@@ -29,6 +29,65 @@ def _triage(should_investigate: bool = True) -> Stage1TriageOutput:
 
 
 class OptionCTests(unittest.TestCase):
+    def test_viewers_see_the_shortened_takeaway(self) -> None:
+        url = "https://example.org/about"
+        draft = {"level": 3, "badge": "Acme founder", "takeaway": "Ira Lake founded Acme, which sells tea and a paid report.",
+                 "tie_category": "ownership_equity", "gate2_relevant": True, "identity_resolved": True,
+                 "receipts": [{"title": "About", "url": url}]}
+        shorter = "Ira Lake founded Acme, which sells tea."
+        result = option_c.run_option_c(_triage(), run_research_fn=lambda *_: (draft, {}), verify_fn=lambda **_: VerificationResult(
+            supported=True, status="approved", reason="ok", verified_urls=[url], shortened_takeaway=shorter))
+        self.assertEqual(result["takeaway"], shorter)
+        self.assertEqual(result["draft"]["takeaway"], draft["takeaway"])
+
+    def test_the_researchers_note_on_each_page_reaches_the_verifier(self) -> None:
+        url = "https://example.org/about"
+        draft = {"level": 3, "badge": "Acme founder", "takeaway": "Ira Lake founded Acme.", "tie_category": "ownership_equity",
+                 "gate2_relevant": True, "identity_resolved": True,
+                 "receipts": [{"title": "About", "url": url, "detail": " Says Lake founded Acme "}, {"title": "Shop", "url": url + "2"}]}
+        seen: dict[str, Any] = {}
+
+        def verify(**given: Any) -> Any:
+            seen.update(given)
+            return option_c.verifier.VerificationResult(supported=False, status="rejected", reason="no")
+
+        option_c.run_option_c(_triage(), run_research_fn=lambda *_: (draft, {}), verify_fn=verify)
+        self.assertEqual(seen["page_notes"], {url: "Says Lake founded Acme"})
+
+    def test_the_researcher_gets_every_claim(self) -> None:
+        two = _triage().model_copy(update={"claims": ["Routine blood testing benefits", "Doctors skip it to save money"]})
+        prompt = option_c._build_user_prompt(two)
+        self.assertIn("1. Routine blood testing benefits\n2. Doctors skip it to save money", prompt)
+        self.assertIn("1. Routine blood testing benefits", option_c._build_user_prompt(_triage()))  # An older app.
+        self.assertIn("any of the claims", option_c.OPTION_C_SYSTEM_PROMPT)
+
+        def key(triage: Stage1TriageOutput) -> Any:
+            return option_c._verdict_cache_key(triage, "gemini", None, "gemini", None)
+        self.assertNotEqual(key(_triage()), key(two))
+
+    def test_a_tie_the_researcher_calls_irrelevant_is_not_an_unfinished_one(self) -> None:
+        draft = {"level": 3, "badge": "Founder", "takeaway": "Founded it.", "receipts": [{"url": "https://a.example/"}],
+                 "tie_category": "ownership_equity", "identity_resolved": True, "gate2_relevant": False}
+        for changes, outcome in (({}, "not_relevant"), ({"identity_resolved": False}, "incomplete_draft"),
+                                 ({"badge": ""}, "incomplete_draft")):
+            with self.subTest(outcome=outcome, **changes):
+                result = option_c.run_option_c(
+                    _triage(), run_research_fn=lambda *_: ({**draft, **changes}, {}),
+                    verify_fn=lambda **_: self.fail("not checked"))
+                self.assertEqual(result["outcome"], outcome)
+
+    def test_the_takeaway_asks_for_the_tie_alone(self):
+        """One unproven extra, such as a price or a second business, loses the whole tie (D129)."""
+        prompt = option_c.OPTION_C_SYSTEM_PROMPT
+        self.assertNotIn("dates, and amounts", prompt)
+        self.assertIn("Leave out prices, funding, dates and any second business", prompt)
+
+    def test_the_researcher_knows_when_a_tie_matters(self) -> None:
+        prompt = option_c.OPTION_C_SYSTEM_PROMPT
+        self.assertIn("A tie matters when they gain if viewers agree", prompt)
+        self.assertIn("gains most from viewers agreeing with these claims", prompt)
+        self.assertIn("what it sells or does that relates to the claims", prompt)
+
     def test_stage1_silent_skips_everything(self) -> None:
         calls: list[str] = []
         result = option_c.run_option_c(
@@ -265,8 +324,8 @@ class OptionCTests(unittest.TestCase):
         replies = [
             reply("web_search", {"query": "Example Voice TestLab"}),
             reply("submit_finding", draft),
-            reply("fetch_url", {"url": url}),
-            reply("submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
+            reply("search_page", {"url": url}),
+            reply("submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
         ]
         with patch.dict("os.environ", {"OPENROUTER_API_KEY": "k"}), \
              patch.object(option_c.llm, "_complete", side_effect=replies) as post, \

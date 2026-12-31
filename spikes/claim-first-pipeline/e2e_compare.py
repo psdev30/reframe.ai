@@ -1,7 +1,7 @@
 """Run whole lookups with one model doing every AI step, on clips the owner labelled (PRA-58, PRA-83).
 
 The model decides if a clip is worth looking up, researches ties and claims, verifies the notes and rates ties.
-Everything else is the app's own code. Calls OpenRouter, which costs money, so it stops at --budget, and Exa,
+Everything else is the app's own code. For researcher and verifier pairs, see below. Calls OpenRouter, which costs money, so it stops at --budget, and Exa,
 which has a monthly allowance, so it stops at --max-searches. One clip at a time, so run one process per model.
 
     python3 e2e_compare.py --model qwen/qwen4-35b-a3b:off@coreweave --labels .cache/e2e_labels.json \\
@@ -10,14 +10,39 @@ which has a monthly allowance, so it stops at --max-searches. One clip at a time
 Model names work as in stage1_compare.py. Lookups wait for a slow model instead of giving up like the app does,
 and `in_time` says whether the app would have shown the result before its deadline.
 
+**Researcher and verifier pairs (PRA-58).** Every pair gets the same claims, and all verifiers of one researcher get
+the same drafts, so nothing else differs. Only step 2 uses searches.
+
+    1. --freeze-stage1 --stage1 .cache/s1.json --clips ...       # once. Lists the clips Stage 1 skipped: to test those
+                                                                 # anyway, set "said" to true and write "claim" by hand
+    2. --model A --verifier none --stage1 .cache/s1.json --out .cache/A_none.jsonl ...       # once per researcher
+    3. --model A --verifier B --drafts .cache/A_none.jsonl --stage1 .cache/s1.json --out .cache/A_B.jsonl ...
+    4. python3 stage2_pairs.py ...                               # blind grading sheet, then the comparison
+
+"none" shows every complete draft unchecked: the researcher alone. The verifier's model also answers the two small
+questions, how strong a tie is and if a badge repeats the claim. With "none", the researcher's model does.
+
+**A different model for each step (PRA-58).** --model finds ties, --claims-model checks claims, --rater decides if a tie
+matters, and --verifier checks both. Test one step at a time, on saved drafts wherever possible, so only step 1 searches:
+
+    1. Research: --model A --verifier none. One run gives both its ties and its claim notes, to be judged apart.
+    2. Tie decision: the same --drafts each time, with a different --rater.
+    3. Verifier: the same --drafts each time, with a different --verifier, or "none".
+    4. The winners together: --model A --claims-model B --rater C --verifier D, on clips not used above.
+
+Each result has `step_sec`, the seconds each step took. A step that had to wait for a service's limit looks slow: see `waited`.
+`stage2_pairs.py --steps` then says at which step each wrong badge went wrong.
+
 The --out file holds what would be shown and the drafts, so keep it in .cache and never commit it. Langfuse gets
-clip numbers, labels, fixed outcomes, timings, tokens and cost, never what was said, searched or written (D67, D87).
+clip numbers, labels, outcomes, timings, tokens and cost, and what each step searched, found and wrote, never the
+clip's caption or speech (D127).
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import json
 import threading
 import time
@@ -35,6 +60,7 @@ import monitoring
 import option_c
 import stage1
 import stage1_compare
+import verifier
 import web_search
 from schemas import Stage1TriageOutput
 
@@ -42,6 +68,8 @@ PATIENT_SEC = 600.0
 APP_DEADLINE_SEC = combined.HARD_DEADLINE_SEC
 REAL_SLEEP = time.sleep
 SEARCH_TRIES = 5
+NO_VERIFIER = "none"
+STAGE1_MODEL = f"{stage1.MODELS[0][1]}:off@together"  # The app's own, set up the same way (D105).
 
 
 class Meter:
@@ -52,7 +80,9 @@ class Meter:
         self.cost, self.calls, self.tokens_in, self.tokens_out, self.searches, self.waited = 0.0, 0, 0, 0, 0, 0.0
         self.search_retries = 0
         self.halves: dict[str, Any] = {}
+        self.research: dict[str, Any] = {}
         self.tie_strength: str | None = None
+        self.step_sec: dict[str, float] = {}
 
     def add(self, **amounts: float) -> None:
         with self.lock:
@@ -91,15 +121,27 @@ def with_setup(request: dict[str, Any], model: str) -> dict[str, Any]:
     return {**request, "extra_body": extra}
 
 
-def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None) -> dict[str, Any]:
-    """One clip, start to finish. "failed" means a service or the model broke, which is never counted as silence."""
+def approve(*, cited_urls: list[str], **_: Any) -> verifier.VerificationResult:
+    """Stands in for the verifier when there is none."""
+    return verifier.VerificationResult(supported=True, status="approved", reason="No verifier.", verified_urls=cited_urls)
+
+
+def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, checker: str | None = None,
+            claims_model: str | None = None, rater: str | None = None,
+            first: dict[str, Any] | None = None, research: dict[str, Any] | None = None) -> dict[str, Any]:
+    """One clip, start to finish. "failed" means a service or the model broke, which is never counted as silence.
+
+    `model` finds ties. `claims_model`, `rater` and `checker` (the verifier) are for the other steps, if not `model`. `first` is a saved Stage 1 answer and `research` is the
+    `research` of an earlier result. Both are used as they are instead of asking again."""
     meter, pace = Meter(), pace or Pace(None)
     real_complete, real_search = llm._complete, web_search.search
+    real_research = {"tie": option_c._research_with_backup, "claim": claim_context._research}
+    small_model = model if checker in (None, NO_VERIFIER) else checker
     real_ties, real_claim, real_rating = option_c.run_option_c, claim_context.run_claim_context, combined.is_direct_tie
 
     def complete(provider: Any, request: dict[str, Any], *args: Any, **kwargs: Any) -> dict[str, Any]:
         meter.add(waited=pace.wait())
-        reply = real_complete(provider, with_setup(request, model), *args, **kwargs)
+        reply = real_complete(provider, with_setup(request, request["model"]), *args, **kwargs)
         usage = reply.get("usage") or {}
         meter.add(cost=usage.get("cost") or 0.0, calls=1, tokens_in=usage.get("prompt_tokens") or 0,
                   tokens_out=usage.get("completion_tokens") or 0)
@@ -123,23 +165,47 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None) -> dict[
 
     def keep(half: str, function: Any) -> Any:
         def run(*args: Any, **kwargs: Any) -> Any:
+            began = time.perf_counter()
             result = function(*args, **kwargs)
+            took = time.perf_counter() - began - meter.step_sec.get(f"{half} research", 0.0)
+            meter.step_sec[f"{half} check"] = round(took, 2)
             meter.halves[half] = {k: result.get(k) for k in (
                 "outcome", "draft", "badge", "takeaway", "verified_urls", "verification_status", "verification_reason")}
             return result
         return run
 
+    def researched(half: str) -> Any:
+        def run(*args: Any, **kwargs: Any) -> Any:
+            if research is None:
+                began = time.perf_counter()
+                found = real_research[half](*args, **kwargs)
+                meter.step_sec[f"{half} research"] = round(time.perf_counter() - began, 2)
+                meter.research[half] = copy.deepcopy(found)
+                return found
+            if half not in research:
+                raise RuntimeError("This half has no saved research.")
+            return copy.deepcopy(research[half])
+        return run
+
     def rate(*args: Any, **kwargs: Any) -> bool:
+        if rater:
+            kwargs.update(provider="openrouter", model=rater)
+        began = time.perf_counter()
         direct = real_rating(*args, **kwargs)
+        meter.step_sec["tie decision"] = round(time.perf_counter() - began, 2)
         meter.tie_strength = "direct" if direct else "background"
         return direct
 
     started = time.time()
-    meter.add(waited=pace.wait())
-    first = stage1_compare.ask(model, stage1.PROMPT, clip)
-    meter.add(cost=first["cost"], calls=1, tokens_in=first.get("tokens_in") or 0, tokens_out=first.get("tokens_out") or 0)
-    result: dict[str, Any] = {"clip": clip["id"], "n": clip["n"], "model": model, "stage1": first["said"],
-                              "stage1_why": first["why"], "claims": first.get("claims"), "started": started,
+    if first is None:
+        meter.add(waited=pace.wait())
+        first = stage1_compare.ask(model, stage1.PROMPT, clip)
+        meter.add(cost=first["cost"], calls=1, tokens_in=first.get("tokens_in") or 0, tokens_out=first.get("tokens_out") or 0)
+    else:
+        first = {**first, "seconds": 0.0}
+    result: dict[str, Any] = {"clip": clip["id"], "n": clip["n"], "model": model, "claims_model": claims_model or model, "rater": rater,
+                              "verifier": checker or model, "stage1": first["said"],
+                              "stage1_why": first.get("why"), "claims": first.get("claims"), "started": started,
                               "stage1_sec": round(first["seconds"], 2)}
     verdict: dict[str, Any] | None = None
     errors: list[str] = []
@@ -153,11 +219,16 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None) -> dict[
         triage = Stage1TriageOutput(
             should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=0.0, handle=clip["handle"],
             display_name="", domain=domain if domain in stage1.DOMAINS else "general_claim", claim_query=first["claim"],
+            claims=first.get("claims") or [],
             mentioned_entities=[n for n in names if isinstance(n, str)][:4] if isinstance(names, list) else [],
             caption=clip["caption"], speech=clip["speech"])
         options = {"research_provider": "openrouter", "research_model": model,
-                   "verifier_provider": "openrouter", "verifier_model": model}
-        with mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
+                   "verifier_provider": "openrouter", "verifier_model": small_model}
+        with monitoring.reel(clip["caption"], clip["speech"]), \
+                mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
+                mock.patch.object(option_c, "_research_with_backup", researched("tie")), \
+                mock.patch.object(claim_context, "_research", researched("claim")), \
+                mock.patch.object(verifier, "verify_finding", approve if checker == NO_VERIFIER else verifier.verify_finding), \
                 mock.patch.object(option_c, "run_option_c", keep("tie", real_ties)), \
                 mock.patch.object(claim_context, "run_claim_context", keep("claim", real_claim)), \
                 mock.patch.object(combined, "is_direct_tie", rate), mock.patch.object(time, "sleep", sleep), \
@@ -165,13 +236,14 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None) -> dict[
                 mock.patch.object(combined, "SOFT_DEADLINE_SEC", PATIENT_SEC), \
                 mock.patch.object(combined, "HARD_DEADLINE_SEC", PATIENT_SEC):
             verdict = combined.run_stage2_combined(
-                triage, claim_options=options, allow_backup=False, use_cache=False, wait_for_quota=True, **options,
+                triage, claim_options={**options, "research_model": claims_model or model}, allow_backup=False, use_cache=False, wait_for_quota=True, **options,
             ).model_dump(mode="json")
         errors = verdict["validation_errors"]
         shown = grade_clips.outcome(verdict)
         if errors and shown == "nothing":
             shown = "failed"
     return {**result, "shown": shown, "lead": lead(verdict), "verdict": verdict, "errors": errors, "halves": meter.halves,
+            "research": meter.research, "step_sec": meter.step_sec,
             "tie_strength": meter.tie_strength, "seconds": round(time.time() - started, 1), "waited": round(meter.waited, 1),
             "in_time": in_time(verdict), "cost": meter.cost, "calls": meter.calls, "tokens_in": meter.tokens_in,
             "tokens_out": meter.tokens_out, "searches": meter.searches, "search_retries": meter.search_retries}
@@ -204,9 +276,31 @@ def _grade_clip(*, output: Any, expected_output: Any, **_: Any) -> list[Evaluati
     return grades
 
 
+def join_drafts(ties: dict[str, Any], claims: dict[str, Any] | None, model: str, claims_model: str) -> dict[str, Any]:
+    """Saved research by clip: ties from one run and claims from the same or another one."""
+    claims = ties if claims is None else claims
+    if {r["model"] for r in ties.values()} != {model}:
+        raise ValueError("--drafts must come from the tie researcher in --model")
+    if {r.get("claims_model") or r["model"] for r in claims.values()} != {claims_model}:
+        raise ValueError("The claims drafts must come from the model in --claims-model")
+    return {clip: {half: saved[clip]["research"][half] for half, saved in (("tie", ties), ("claim", claims))
+                   if half in saved[clip]["research"]} for clip in ties if clip in claims}
+
+
 def run(model: str, clips: list[dict[str, Any]], labels: dict[str, dict[str, str]], out: Path, *, client: Langfuse,
-        dataset: str, name: str, budget: float, max_searches: int, pace: Pace | None = None) -> tuple[float, int]:
-    """Look up the clips not already in `out`. Clips where anything failed are tried again. Returns dollars and searches."""
+        dataset: str, name: str, budget: float, max_searches: int, pace: Pace | None = None, checker: str | None = None,
+        claims_model: str | None = None, rater: str | None = None, firsts: dict[str, Any] | None = None, drafts: dict[str, Any] | None = None) -> tuple[float, int]:
+    """Look up the clips not already in `out`. Clips where anything failed are tried again. Returns dollars and searches.
+
+    `firsts` and `drafts` hold saved Stage 1 answers and research by clip ID. A clip missing from either is left out."""
+    for what, saved_for in (("Stage 1 answer", firsts), ("research", drafts)):
+        if saved_for is not None:
+            if left_out := [c["n"] for c in clips if c["id"] not in saved_for]:
+                print(f"Left out, no saved {what}: {left_out}", flush=True)
+            clips = [c for c in clips if c["id"] in saved_for]
+    label = f"{model} + {checker}" if checker else model
+    label += f", claims: {claims_model}" if claims_model else ""
+    label += f", tie decision: {rater}" if rater else ""
     saved = [json.loads(line) for line in out.read_text().splitlines()] if out.exists() else []
     spent, searches = sum(r["cost"] for r in saved), sum(r["searches"] for r in saved)
     done = {r["clip"] for r in saved if not r["errors"]}  # If one half broke, the other may only look like the answer.
@@ -228,35 +322,63 @@ def run(model: str, clips: list[dict[str, Any]], labels: dict[str, dict[str, str
             return None
         with client.start_as_current_observation(as_type="chain", name="whole lookup") as step:
             try:
-                result = await asyncio.to_thread(look_up, model, clip, pace)
+                result = await asyncio.to_thread(
+                    look_up, model, clip, pace, checker=checker, claims_model=claims_model, rater=rater, first=firsts and firsts[clip["id"]],
+                    research=drafts and drafts[clip["id"]])
             except Exception as exc:  # Langfuse copies error messages, which could quote the clip.
-                result = {"clip": clip["id"], "n": clip["n"], "model": model, "stage1": None, "shown": "failed",
+                result = {"clip": clip["id"], "n": clip["n"], "model": model, "verifier": checker or model, "stage1": None, "shown": "failed",
                           "lead": "none", "errors": [type(exc).__name__], "seconds": 0.0, "cost": 0.0, "searches": 0}
             facts = {k: result.get(k) for k in ("stage1", "shown", "lead", "tie_strength", "in_time", "seconds", "waited",
-                                                "cost", "calls", "tokens_in", "tokens_out", "searches")}
+                                                "cost", "calls", "tokens_in", "tokens_out", "searches", "step_sec")}
             facts["halves"] = {k: v["outcome"] for k, v in (result.get("halves") or {}).items()}
-            step.update(output=facts, metadata={"asked_for": model})
+            step.update(output=facts, metadata={"asked_for": label})
             result["trace"] = client.get_current_trace_id()
         spent, searches = spent + result["cost"], searches + result["searches"]
         with out.open("a") as file:
             file.write(json.dumps(result, ensure_ascii=False) + "\n")
-        print(f"{model} clip {clip['n']}: {result['shown']} {result['errors'] or ''} {result['seconds']}s", flush=True)
+        print(f"{label} clip {clip['n']}: {result['shown']} {result['errors'] or ''} {result['seconds']}s", flush=True)
         return facts
 
     if todo:
-        found = client.run_experiment(name=name, run_name=f"{name} · {model}", data=todo, task=task, evaluators=[_grade_clip],
-                                      max_concurrency=1, metadata={"model": model})
+        found = client.run_experiment(name=name, run_name=f"{name} · {label}", data=todo, task=task, evaluators=[_grade_clip],
+                                      max_concurrency=1, metadata={"model": label})
         print(found.experiment_url or "", flush=True)
     client.flush()
     return spent, searches
 
 
+def good_rows(path: Path) -> dict[str, dict[str, Any]]:
+    """The latest result for each clip where nothing failed."""
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    return {r["clip"]: r for r in rows if not r["errors"]}
+
+
+def freeze_stage1(clips: list[dict[str, Any]], path: Path) -> None:
+    """Ask the app's Stage 1 about each clip once and keep the answers, so that every pair starts from the same claims."""
+    saved = json.loads(path.read_text()) if path.exists() else {}
+    for clip in clips:
+        if clip["id"] not in saved:
+            answer = stage1_compare.ask(STAGE1_MODEL, stage1.PROMPT, clip)
+            if answer["said"] is not None:
+                saved[clip["id"]] = answer
+                path.write_text(json.dumps(saved, ensure_ascii=False, indent=1))
+    print("No answer, run it again:", [c["n"] for c in clips if c["id"] not in saved])
+    print("Skipped by Stage 1:", [c["n"] for c in clips if c["id"] in saved and not saved[c["id"]]["said"]])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--labels", type=Path, required=True, help='{"clip id": {"look_up": "yes", "badge": "yes", "no" or "unknown"}}')
+    parser.add_argument("--model", help="The researcher, and the verifier too without --verifier")
+    parser.add_argument("--verifier", help=f'The verifier, or "{NO_VERIFIER}" to show every draft')
+    parser.add_argument("--claims-model", help="Checks the claims, if not --model")
+    parser.add_argument("--rater", help="Decides if a tie matters, if not the verifier")
+    parser.add_argument("--claim-drafts", type=Path, help="With --drafts, where to take the claims research from instead")
+    parser.add_argument("--stage1", type=Path, help="Saved Stage 1 answers. Without it, --model does Stage 1 as well")
+    parser.add_argument("--freeze-stage1", action="store_true", help="Only fill the --stage1 file, with the app's model")
+    parser.add_argument("--drafts", type=Path, help="An earlier --out file of the same researcher, to check its drafts again")
+    parser.add_argument("--labels", type=Path, help='{"clip id": {"look_up": "yes", "badge": "yes", "no" or "unknown"}}')
     parser.add_argument("--clips", type=Path, required=True, help="[{id, n, handle, caption, speech}]")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--name", default="End to end")
     parser.add_argument("--dataset", default="end-to-end-owner-labels")
     parser.add_argument("--only", type=int, nargs="+", help="Clip numbers")
@@ -265,13 +387,31 @@ def main() -> None:
     parser.add_argument("--per-minute", type=float, help="Most calls a minute, for a model with a limit. Its times then "
                         "say nothing about speed.")
     args = parser.parse_args()
+    clips = [c for c in json.loads(args.clips.read_text()) if not args.only or c["n"] in args.only]
+    if args.freeze_stage1:
+        if not args.stage1:
+            parser.error("--freeze-stage1 needs --stage1")
+        return freeze_stage1(clips, args.stage1)
+    if not (args.model and args.labels and args.out):
+        parser.error("--model, --labels and --out are required")
+    if args.verifier and not args.stage1:
+        parser.error("--verifier needs --stage1, or each pair would check different claims")
+    if args.claim_drafts and not args.drafts:
+        parser.error("--claim-drafts needs --drafts")
+    drafts = None
+    if args.drafts:
+        try:
+            drafts = join_drafts(good_rows(args.drafts), args.claim_drafts and good_rows(args.claim_drafts),
+                                 args.model, args.claims_model or args.model)
+        except ValueError as exc:
+            parser.error(str(exc))
     client = Langfuse()
     if not client.auth_check() or not monitoring.start():
         raise SystemExit("Langfuse refused the key, so nothing was run.")
-    clips = [c for c in json.loads(args.clips.read_text()) if not args.only or c["n"] in args.only]
     spent, searches = run(args.model, clips, json.loads(args.labels.read_text()), args.out, client=client,
                           dataset=args.dataset, name=args.name, budget=args.budget, max_searches=args.max_searches,
-                          pace=Pace(args.per_minute))
+                          pace=Pace(args.per_minute), checker=args.verifier, claims_model=args.claims_model, rater=args.rater,
+                          firsts=json.loads(args.stage1.read_text()) if args.stage1 else None, drafts=drafts)
     print(f"Spent ${spent:.3f} and {searches} searches so far.")
 
 

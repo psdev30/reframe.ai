@@ -14,9 +14,9 @@ const VERDICT = {
 const NO_CLAIM = { should_investigate: false, why: "a joke" };
 const CLAIM = {
   should_investigate: true, why: "makes a claim", domain: "health_pharma",
-  claim_query: "Seed oils cause heart disease", transcript_summary: "Says seed oils harm hearts.", mentioned_entities: [],
+  claim_query: "Seed oils cause heart disease", claims: ["Seed oils cause heart disease", "Butter is safer"], transcript_summary: "Says seed oils harm hearts.", mentioned_entities: [],
 };
-let server, engine, seen, requests, checks, status, answer, claim, claimDelay;
+let server, engine, seen, requests, checks, status, answer, first, rest, claim, claimDelay;
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -28,7 +28,13 @@ before(async () => {
       return response.writeHead(claim.error ? 503 : 200, { "content-type": "application/json" }).end(JSON.stringify(claim));
     }
     requests.push(JSON.parse(body));
-    response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(answer));
+    response.writeHead(status, { "content-type": "application/json" });
+    if (first) {
+      response.write(`${JSON.stringify(first)}\n`);
+      await rest; // The other check is still running.
+      if (!answer) return setTimeout(() => response.destroy(), 100);
+    }
+    response.end(JSON.stringify(answer));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 });
@@ -42,6 +48,7 @@ beforeEach(async () => {
   claimDelay = 0;
   status = 200;
   answer = VERDICT;
+  first = rest = null;
   engine = new Engine(`http://127.0.0.1:${server.address().port}`);
   engine.on("message", (message) => seen.push(message));
   await until("ready");
@@ -94,6 +101,47 @@ test("shows context on the claim, with or without a tie", async () => {
   }
 });
 
+const verdicts = () => seen.filter(({ type }) => type === "verdict").map(({ report }) => [report.level, Boolean(report.claim_context)]);
+
+test("shows the first finding at once, then adds the second", async () => {
+  let finish;
+  rest = new Promise((resolve) => (finish = resolve));
+  [first, answer] = [VERDICT, { ...VERDICT, claim_context: CONTEXT }];
+  engine.showReel(REEL);
+  await until("settled");
+  engine.send({ type: "tap" });
+  await until("verdict");
+  assert.deepEqual(verdicts(), [[2, false]]);
+  finish();
+  for (const end = Date.now() + 5000; Date.now() < end && verdicts().length < 2; ) await pause(20);
+  assert.deepEqual(verdicts(), [[2, false], [2, true]]);
+});
+
+test("keeps the first finding if the rest never comes", async () => {
+  [first, answer] = [VERDICT, null]; // The connection breaks after the first.
+  engine.showReel(REEL);
+  await until("settled");
+  engine.send({ type: "tap" });
+  await until("verdict");
+  await pause(500);
+  assert.equal(verdicts().every(([level]) => level === 2), true);
+  assert.equal(seen.some(({ type }) => type === "lookup_failed"), false);
+});
+
+test("a swipe also drops the second finding", async () => {
+  let finish;
+  rest = new Promise((resolve) => (finish = resolve));
+  first = VERDICT;
+  engine.showReel(REEL);
+  await until("settled");
+  engine.send({ type: "tap" });
+  await until("verdict");
+  engine.showReel({ ...REEL, handle: "next" });
+  finish();
+  await pause(300);
+  assert.equal(verdicts().length, 1);
+});
+
 test("tells the claim check about Instagram's sponsor label, and nothing else", async () => {
   claim = CLAIM;
   engine.showReel({ ...REEL, sponsorLabel: "Paid partnership with brand" });
@@ -115,6 +163,7 @@ test("sends what was said to the claim check, then to the lookup with the claim"
     handle: "maker", name: "", caption: REEL.caption, speech: "the secret words nobody else should see",
   });
   assert.equal(requests[0].claim_query, CLAIM.claim_query);
+  assert.deepEqual(requests[0].claims, CLAIM.claims);
   assert.deepEqual([requests[0].caption, requests[0].speech], [REEL.caption, checks[0].speech]);
   assert.equal("transcript_summary" in requests[0], false);
   assert.doesNotMatch(JSON.stringify(seen), /secret|ruining/i);

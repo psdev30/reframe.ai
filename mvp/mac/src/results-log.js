@@ -12,6 +12,7 @@ class ResultsLog {
     this.now = now;
     this.parts = "";
     this.last = "";
+    this.findings = new Set(); // Already saved for the Reel on screen. The second finding comes with the first.
     if (!path) return;
     rmSync(path, { force: true }); // So the new file is always readable by this user only.
     writeFileSync(path, "", { mode: 0o600 });
@@ -33,7 +34,14 @@ class ResultsLog {
     if (level > 0) this.sourced(`Finding L${level}: ${badge} | ${takeaway}`, receipts, handle);
   }
 
+  /** A new Reel. The same finding is saved again if the same creator comes back. */
+  nextReel() {
+    this.findings.clear();
+  }
+
   sourced(text, receipts, handle) {
+    if (this.findings.has(text)) return;
+    this.findings.add(text);
     this.note(text, handle);
     for (const { title, date, url } of receipts) {
       this.note(["Source:", title, date && `(${date})`, url].filter(Boolean).join(" "), handle);

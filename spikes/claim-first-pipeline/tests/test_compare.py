@@ -37,13 +37,13 @@ class ComparisonTests(unittest.TestCase):
         def ask(messages, tools):
             seen.append(json.loads(messages[1]["content"]))
             if len(messages) == 2:
-                return {"tool_calls": [{"id":"1", "function":{"name":"fetch_url",
+                return {"tool_calls": [{"id":"1", "function":{"name":"search_page",
                         "arguments":json.dumps({"url":case["url"]})}}]}
-            return {"content": '{"supported":true}'}
+            return {"content": '{"details": [{"words": "x", "proof": "x"}], "supported":true}'}
 
         result = cv.replay(case, ask)
         self.assertEqual(result.status, "approved")
-        self.assertEqual(set(seen[0]), {"creator_name","handle","badge","takeaway","cited_urls"})
+        self.assertEqual(set(seen[0]), {"creator_name","handle","badge","takeaway","cited_urls","pages"})
         chat.assert_not_called()
         fetch.assert_not_called()
 
