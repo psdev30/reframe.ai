@@ -621,7 +621,7 @@ public final class CoreTestRunner {
             @Override
             public void run() {
                 String claim = "Congress passed a tax bill"; // The stand-in model says yes to this.
-                for (String outlet : new String[] {"reuters", "npr", "cbsnews", "cnbc", "@Reuters"}) {
+                for (String outlet : new String[] {"reuters", "npr", "cbsnews", "cnbc", "vicenews", "@Reuters"}) {
                     Stage1TriageOutput out = stubModel().classify(
                             new ReelSnapshot(outlet, null, "News", false, claim), null, false, 5.0);
                     assertFalse(out.shouldInvestigate, outlet + " stays silent");
