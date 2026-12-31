@@ -2027,6 +2027,7 @@ One of the six, clip 28, was then rated as not direct enough to get its own badg
 
 - Removing a word can change the meaning, such as "former". The prompt forbids it, but code does not check it.
 - Claim notes are not shortened.
+- Slower: checking the four clips' ties took 2.6 to 3.9 seconds, up from 1.0 to 2.2, because the verifier writes the list. Lookups run about 8 to 11 seconds in all, and the first deadline is 12.
 - These are the same six drafts that showed the problem. The benchmark is the first test on others.
 - Cutting from a list can join two parts: clip 14 now ends "hormones and nutrients to treat migraines".
 - Code does not check that the proof it copies is really on the page, or that its list is complete.
