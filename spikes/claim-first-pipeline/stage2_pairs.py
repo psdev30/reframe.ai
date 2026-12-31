@@ -163,6 +163,12 @@ def compare(runs: Runs, labels: dict[str, dict[str, str]], grades: dict[str, str
             seconds = [a + runs[alone][c]["seconds"] - runs[alone][c]["waited"] for a, c in zip(seconds, clips)]
         line["dollars_per_clip"] = round(statistics.mean(cost), 5) if clips else None
         line["typical_seconds"] = round(statistics.median(seconds), 1) if clips else None
+        timed: dict[str, list[float]] = collections.defaultdict(list)
+        for clip in clips:
+            # Saved drafts were timed in the run that made them. This run's own times win.
+            for step, took in {**runs.get(alone, {}).get(clip, {}).get("step_sec", {}), **runs[pair][clip].get("step_sec", {})}.items():
+                timed[step].append(took)
+        line["step_seconds"] = {step: round(statistics.median(took), 1) for step, took in timed.items()}
         lines.append(line)
     lines.sort(key=lambda x: (-x["good"], x["off"] + x["unwanted"], x["missed"]))
     seen = set().union(*(set(rows) for rows in runs.values()))

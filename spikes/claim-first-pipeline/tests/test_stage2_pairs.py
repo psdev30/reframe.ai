@@ -43,6 +43,12 @@ class PairTests(unittest.TestCase):
         _, careful = self.line("B")
         self.assertEqual([careful[k] for k in ("good", "bad_stopped", "good_lost")], [1, 2, 0])
 
+    def test_gives_the_typical_time_of_each_step(self):
+        for number, clip in enumerate("abc"):
+            self.runs[("A", "none")] = {**self.runs[("A", "none")], clip: {**ALONE[clip], "step_sec": {"tie research": number + 1.0}}}
+        self.assertEqual(self.line("none")[1]["step_seconds"], {"tie research": 2.0})
+        self.assertEqual(self.line("B")[1]["step_seconds"], {"tie research": 2.0})  # Its drafts came from that run.
+
     def test_only_clips_that_every_pair_finished_count(self):
         del self.runs[("A", "B")]["a"]
         report, _ = self.line("B")

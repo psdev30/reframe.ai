@@ -30,6 +30,7 @@ matters, and --verifier checks both. Test one step at a time, on saved drafts wh
     3. Verifier: the same --drafts each time, with a different --verifier, or "none".
     4. The winners together: --model A --claims-model B --rater C --verifier D, on clips not used above.
 
+Each result has `step_sec`, the seconds each step took. A step that had to wait for a service's limit looks slow: see `waited`.
 `stage2_pairs.py --steps` then says at which step each wrong badge went wrong.
 
 The --out file holds what would be shown and the drafts, so keep it in .cache and never commit it. Langfuse gets
@@ -81,6 +82,7 @@ class Meter:
         self.halves: dict[str, Any] = {}
         self.research: dict[str, Any] = {}
         self.tie_strength: str | None = None
+        self.step_sec: dict[str, float] = {}
 
     def add(self, **amounts: float) -> None:
         with self.lock:
@@ -163,7 +165,10 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
 
     def keep(half: str, function: Any) -> Any:
         def run(*args: Any, **kwargs: Any) -> Any:
+            began = time.perf_counter()
             result = function(*args, **kwargs)
+            took = time.perf_counter() - began - meter.step_sec.get(f"{half} research", 0.0)
+            meter.step_sec[f"{half} check"] = round(took, 2)
             meter.halves[half] = {k: result.get(k) for k in (
                 "outcome", "draft", "badge", "takeaway", "verified_urls", "verification_status", "verification_reason")}
             return result
@@ -172,7 +177,10 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
     def researched(half: str) -> Any:
         def run(*args: Any, **kwargs: Any) -> Any:
             if research is None:
-                meter.research[half] = copy.deepcopy(found := real_research[half](*args, **kwargs))
+                began = time.perf_counter()
+                found = real_research[half](*args, **kwargs)
+                meter.step_sec[f"{half} research"] = round(time.perf_counter() - began, 2)
+                meter.research[half] = copy.deepcopy(found)
                 return found
             if half not in research:
                 raise RuntimeError("This half has no saved research.")
@@ -182,7 +190,9 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
     def rate(*args: Any, **kwargs: Any) -> bool:
         if rater:
             kwargs.update(provider="openrouter", model=rater)
+        began = time.perf_counter()
         direct = real_rating(*args, **kwargs)
+        meter.step_sec["tie decision"] = round(time.perf_counter() - began, 2)
         meter.tie_strength = "direct" if direct else "background"
         return direct
 
@@ -233,7 +243,7 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
         if errors and shown == "nothing":
             shown = "failed"
     return {**result, "shown": shown, "lead": lead(verdict), "verdict": verdict, "errors": errors, "halves": meter.halves,
-            "research": meter.research,
+            "research": meter.research, "step_sec": meter.step_sec,
             "tie_strength": meter.tie_strength, "seconds": round(time.time() - started, 1), "waited": round(meter.waited, 1),
             "in_time": in_time(verdict), "cost": meter.cost, "calls": meter.calls, "tokens_in": meter.tokens_in,
             "tokens_out": meter.tokens_out, "searches": meter.searches, "search_retries": meter.search_retries}
@@ -319,7 +329,7 @@ def run(model: str, clips: list[dict[str, Any]], labels: dict[str, dict[str, str
                 result = {"clip": clip["id"], "n": clip["n"], "model": model, "verifier": checker or model, "stage1": None, "shown": "failed",
                           "lead": "none", "errors": [type(exc).__name__], "seconds": 0.0, "cost": 0.0, "searches": 0}
             facts = {k: result.get(k) for k in ("stage1", "shown", "lead", "tie_strength", "in_time", "seconds", "waited",
-                                                "cost", "calls", "tokens_in", "tokens_out", "searches")}
+                                                "cost", "calls", "tokens_in", "tokens_out", "searches", "step_sec")}
             facts["halves"] = {k: v["outcome"] for k, v in (result.get("halves") or {}).items()}
             step.update(output=facts, metadata={"asked_for": label})
             result["trace"] = client.get_current_trace_id()
