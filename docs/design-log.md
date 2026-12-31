@@ -2271,4 +2271,17 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 - A wrong detail now hides a strong tie in the description, where the tie used to be the badge.
 - An app built before this shows the badge in amber, because it does not know the new kind.
 
-**Not changed.** The researcher's instructions still tell it not to correct such details, so some models stay silent on their own. Changing them now would mean paying for the benchmark's research again. The 14 "some evidence" notes are still dropped too. **Not seen on a real phone.**
+**Not changed.** The researcher's instructions still tell it not to correct such details, so some models stay silent on their own. Changing them now would mean paying for the benchmark's research again. The 14 "some evidence" notes are still dropped too. **Not seen on a real phone.** *(Both changed by D141.)*
+
+### D141. Tell the researcher to correct wrong details, and keep "some evidence" notes on debatable claims (PRA-147, follows D140, changes D96)
+
+**Decision (owner, Dec 31).** On D140's plan to change the researcher's instructions after the benchmark: "Wouldn't that affect this? Shouldn't we do that?" They were right: the final check would have tested instructions we were about to replace. Asked whether to also show the gray "some evidence" notes our code cancelled: "Show those notes too".
+
+**What changed**
+- The researcher is told to correct a fact that is plainly wrong even if the main point holds, but not a figure that is close enough. If it calls the lead claim misleading and still wants no note, it is asked once more, now for wrong details too.
+- A `defensible` note is no longer dropped because the model called the claim an open argument. The main point must still stand, and the verifier must still find real evidence for the whole of it.
+- Some models write a line break as the two characters `\n`. That is now read as a line break.
+
+**Why the second one.** 14 of the 69 missing notes in the benchmark were dropped for this. On clip 16 (diet and acne) the notes were close to the owner's own "Diet link still unclear".
+
+**Cost and risk.** More gray badges, and Reframe will sometimes back a claim that is shakier than it sounds. D96 kept these silent because backing a wrong claim is worse than missing one. The verifier is now the only guard against that.

@@ -48,6 +48,14 @@ _POINT_RULE = (
     "do something different, as with a dose or a deadline, it matters.\n"
 )
 
+_STANDS_RULE = (
+    "To answer still_stands, put the correct fact in place of the wrong one. It is \"yes\" if the speaker's main point "
+    "still holds and a viewer would do the same thing, however far off the detail was (a bad night's sleep compared to "
+    "eight drinks when the study found four). It is \"no\" if the point falls apart, or if the viewer should now do "
+    "something different, as with a dose or a deadline. A wrong detail gets a write_note either way: the app shows a "
+    "gray badge when the main point still holds.\n"
+)
+
 _EACH_CLAIM_RULE = (
     "Go through every claim, in this order:\n"
     "1. First call list_claims with every separate factual claim they make in the caption and the speech, up to "
@@ -87,12 +95,15 @@ RESEARCHER_PROMPT = (
     "strong language about a big political, economic or moral question and no data settles any part of it.\n"
     "Then give exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
-    "materially change what a viewer would take away from it. Accuracy is necessary, not sufficient.\n"
+    "materially change what a viewer would take away from it. Accuracy is necessary, not sufficient. Also use it if your "
+    "sources clearly contradict a number or fact they stated, by enough that a viewer who repeated it would be plainly "
+    "wrong, even if main_point still stands. Then the badge points at the right fact (\"Closer to four drinks\"), and "
+    "the note does not make it sound as if the main point is wrong.\n"
     "- defensible: the video makes a concrete, checkable factual claim, and sources you found show some real "
     "evidence for it, and the broader idea behind it is sound, so it is very reasonably defensible. The exact claim "
     "does not have to be proven or universally accepted, and the speaker may oversell it a little. For example, "
     "\"several short walks beat one long one\": that is not settled, but there is evidence for it, and walking more is "
-    "good advice either way. Use this only if still_stands is \"yes\". The evidence must be from people, official data "
+    "good advice either way. It can be used when correction is \"arguable\", but only if still_stands is \"yes\". The evidence must be from people, official data "
     "or expert guidance, not only animals or a lab, and must not cover just one part of the claim when the whole does "
     "not follow from it.\n"
     "- evidence_split: they state as fact something on which good sources or informed people really disagree, such as "
@@ -103,12 +114,12 @@ RESEARCHER_PROMPT = (
     "- no_note_needed: it is an opinion, a joke, satire or a prediction. "
     "A sweeping or exaggerated claim made seriously still counts: judge it by what an ordinary viewer would take "
     "from it, not by whether an expert would see it as exaggeration. "
-    "Never use write_note to confirm the claim, to add detail to it, or for errors that leave the main point "
-    "standing. A personal experience on its "
+    "Never use write_note to confirm the claim, to add detail to it, or to correct a figure that is close enough, "
+    "such as a rounded one. A personal experience on its "
     "own needs no note, but a general factual claim made through one does (\"this cured me, so stop your "
     "medication\").\n"
     "- not_enough_evidence: the claim may be wrong, but your searches did not turn up solid evidence.\n"
-    + _POINT_RULE
+    + _STANDS_RULE
     + "When unsure between a note and silence, stay silent.\n"
     "Search for what the best evidence says about each claim, not for confirmation that it is wrong. You have up "
     f"to {MAX_SEARCHES} searches. Do not rely on memory for facts, figures or dates.\n"
@@ -383,9 +394,8 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
         nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_to_finish
         if _is_detail(draft) and draft.get("correction") == "arguable":
             overrule(draft, "no_note_needed")  # Nothing is clearly wrong, and the main point stands anyway.
-        if draft["decision"] == "defensible" and (
-                draft.get("still_stands") != "yes" or draft.get("correction") == "arguable"):
-            overrule(draft, "not_enough_evidence")  # Any doubt means no badge.
+        if draft["decision"] == "defensible" and draft.get("still_stands") != "yes":
+            overrule(draft, "not_enough_evidence")  # Doubt about the main point means no badge.
         if draft["decision"] not in DECISIONS:
             return f"decision must be one of {', '.join(DECISIONS)}."
         if draft["decision"] != "no_note_needed" and not searches:
@@ -400,11 +410,11 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
                     "evidence_split with a badge, a takeaway and receipts. If it is only an opinion, or you found little, "
                     "submit the same decision again.")
         if draft["decision"] == "no_note_needed" and _lead_result(draft) == "misleading" and not (
-                asked_if_misleading or draft.get("still_stands") == "yes"):
+                asked_if_misleading or "overruled" in draft):
             asked_if_misleading = True
             return ("You called the lead claim misleading, but decided that no note is needed. If your sources contradict what "
-                    "viewers would take from it, submit write_note with every field. If it is only an opinion, a joke or a "
-                    "small slip, submit the same decision again.")
+                    "viewers would take from it, or show that a fact they stated is plainly wrong, submit write_note with every "
+                    "field. If it is only an opinion, a joke or a figure that is close enough, submit the same decision again.")
         if draft["decision"] == "evidence_split" and _lead_result(draft) != "unclear":
             if not asked_if_leaning:
                 asked_if_leaning = True
