@@ -2341,10 +2341,10 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 
 **A tie now waits for the claim check.** Otherwise it could appear and then vanish. D135 turned this down because of the wait. The owner has since put quality first: "we can worry about speed later. We need to get things working."
 
-**Result, replayed on the saved runs for free.** Kimi alone goes from 13 to 15 of 17 right, and from 2 unwanted badges to none. Kimi with its own verifier goes from 12 to 13. The two still counted wrong are clips 25 and 31, where the old labels ask for a gray badge that this decision no longer gives.
+**Result, replayed on the saved runs for free.** Kimi alone goes from 13 to 16 of 17 right, with no unwanted badges. Kimi with its own verifier goes from 13 to 14. These use the corrected label for clip 25: the owner changed it from a gray badge to no badge after this decision (Dec 31). With the old label the results were 13 to 15, and 12 to 13. D142 still uses the old label. The owner kept clip 31 as gray, so it is Kimi alone's one miss.
 
 **Cost**
-- Clips 25, 31, 200 and 201 were labelled gray and will be silent.
+- Clips 31, 200 and 201 are labelled gray and will be silent. Clip 25 was too, until its label was changed.
 - A tie that matters is hidden if every claim is true. In the same runs that lost 4 wanted ties.
 - Ties take longer to appear.
 
