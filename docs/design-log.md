@@ -2175,3 +2175,26 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 **Why Stage 2 reads the Reel again.** Stage 1 lists every claim, and the apps send the list. But the claim check's model is given only the first one (`_claim_fields` in `claim_context.py`), so it lists the claims again from the caption and speech. The list was added later, for ties (D126), and the claim check was never changed to use it. It needs the words for a second reason too: they show what the speaker really meant (D90).
 
 **Not tried yet:** give the claim check Stage 1's whole list along with the words, and have it write only the searches. The trials that lost notes replaced the searches themselves, or split up the decision. The listing step takes about a second in all, so this can save only part of a second. It would also keep both stages on the same claims.
+
+### D139. Tried: give the claim check Stage 1's whole list of claims. No faster, so it was not built (PRA-143, follows D138)
+
+**The idea (from the owner's question).** Stage 1 lists the claims, then the claim check lists them again. So it was given the whole list, by number, along with the caption and speech. It wrote only the searches, and could add a claim that the list missed.
+
+**Tested (Dec 31, 3.6 cents, DeepSeek V4.1 Flash in every role, claim check only).** Clips 14, 21, 28 and 83, twice each, old and new side by side on the same Stage 1 answers.
+
+| Clip | Now (lists them again) | Given the list |
+|---|---|---|
+| 14, migraines | 7.6 and 6.9 s | 7.9 and 8.9 s |
+| 21, vitamins | 5.1 and 7.6 s | 6.0 and 8.2 s |
+| 28, thyroid | 8.0 and 8.5 s | 4.8 and 6.6 s |
+| 83, natural flavors | 5.4 and 7.2 s | 11.3 and 10.0 s |
+| **Average** | **7.0 s** | **8.0 s** |
+| Note shown | 8 of 8 | 8 of 8 |
+
+**The step itself, timed alone (16 calls each):** 0.54 seconds now, 0.45 with the list. So listing the claims again costs about half a second, not the "about a second" in D138 and the handoff, and this change saves about 0.1. The rest of the difference in the table comes from later steps, which vary by several seconds from run to run.
+
+**Decision:** not built. A tenth of a second is not worth new instructions for the model.
+
+**What it says about the problem:** listing the claims twice is not why lookups are slow. The time is in writing up the findings and checking the notes.
+
+**Limits:** four clips, all seen before. The notes were read, not graded. This was not the model that the app mostly uses.

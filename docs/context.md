@@ -10,7 +10,7 @@
 
 Read this first. Where older sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Faster versions were tried and not built, because they missed notes or were not clearly faster (D136 to D138). At most 4 claims in a Reel are looked into (D138). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
+**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Faster versions were tried and not built, because they missed notes or were not clearly faster (D136 to D139). At most 4 claims in a Reel are looked into (D138). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
 
 **What the badge says (Dec 30, D99 to D103).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
