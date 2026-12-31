@@ -19,6 +19,7 @@ See [Choosing models](../../mvp/server/README.md#choosing-models) for independen
 - `verifier.py` — Accuracy-only LLM judge, with safe SSRF-checked page loading (`fetch_url`), Exa-only fallback, and provider failover.
 - `claim_context.py`: checks the claim itself and drafts a neutral note. `combined.py` runs it alongside ties and joins the results.
 - `claim_context_eval.py`: runs Claim Context live on `datasets/claim_context_cases.json` (made-up cases, uses free allowances).
+- `decide_first.py`: a trial of a faster claim check (PRA-143, D137). The app does not use it. Every live run costs money.
 - `option_c.py` — Option C pipeline, direct registry tool dispatcher, backup failover, CLI, and `run_stage2_verdict` adapter for `mvp/server/app.py`.
 - `pra55-reels.json` — Saved list of 108 public Instagram Reel links collected from `@reframe_ai_test`.
 - `tests/` — Offline unit tests (no keys, no network).

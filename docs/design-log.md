@@ -2099,3 +2099,52 @@ These were settled while fixing D130 and D131. The owner asked each question.
 **Not chosen:** holding the tie back until the claim check is done. The badge would never change, but the wait would be 6 to 11 seconds again.
 
 **Limits:** nobody has seen the change on a screen yet.
+
+### D136. Tried: one model call per claim. About twice as fast, but it missed notes, so it was not built (PRA-143)
+
+**Why.** Lookups took 6 to 11 seconds. In the recorded steps, searches and page loads took about half a second each and ran together. Nearly everything else was waiting for models to write. The largest step was one call that writes the notes for every claim, at 3 to 4 seconds, and nothing is checked until it ends.
+
+**What was tried (Dec 31, 2.5 cents, DeepSeek V4.1 Flash in every role, claim check only).** One call per claim, all at once, each note checked as soon as it is written. A throwaway script, not the app.
+
+- **Version A** still listed the claims first and could search again. Each call did search again, which cost about a second. Two clips: 6.3 and 8.6 seconds.
+- **Version B** used the list of claims from Stage 1 and could not search again. Run twice on three clips and once on clip 28, with a change to the wording in between.
+
+| Clip | Whole claim check before | Version B | Note shown before | Note shown, version B |
+|---|---|---|---|---|
+| 83, natural flavors | 8.8 and 6.2 s | 2.9 and 3.7 s | 2 of 2 | 0 of 2 |
+| 28, thyroid | 10.4 and 10.4 s | 5.9 s | 2 of 2 | 1 of 1 |
+| 21, vitamins | 8.1 s | 4.5 and 6.5 s | 1 of 1 | 2 of 2 |
+| 14, migraines | 10.6 s | 5.6 and 4.0 s | 1 of 1 | 1 of 2, on a side point |
+
+The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they say that it needs a badge.
+
+**What went wrong.** A call that sees one claim cannot tell which claim matters most in the video. It dropped main claims as "not enough evidence", and noted side details, such as how much organic matter farm soil holds.
+
+**Decision:** not built. Missing a misleading claim is worse than being slow.
+
+**Worth trying next:** keep one call that sees every claim, but let it only decide which ones need a note. Then write those notes at the same time. That is D137, which also found that searching for Stage 1's claims word for word was part of the problem here.
+
+**Limits:** four clips, all seen before, one or two runs each. The "before" runs were earlier the same day, with an older verifier. Results also vary from run to run.
+
+### D137. Tried: decide first, then write the notes at the same time. About 3 seconds faster, but still misses one clip (PRA-143, follows D136)
+
+**The idea.** One call sees every claim and only decides which need a note. Then each note is written and checked at the same time, and the first proven one could show at once.
+
+**Tested (Dec 31, 2.8 cents, DeepSeek V4.1 Flash in every role, claim check only, a throwaway script).**
+
+| Clip | Now: whole claim check | Decide first: first note | Note shown now | Note shown, decide first |
+|---|---|---|---|---|
+| 83, natural flavors | 11.2 s (8.8 and 6.2 earlier) | 6.1 and 7.2 s | Yes | 2 of 2 |
+| 28, thyroid | 10.4 and 10.4 s earlier | 6.6 and 5.6 s | Yes | 2 of 2 |
+| 21, vitamins | 8.1 s earlier | 5.2 and 6.1 s | Yes | 2 of 2 |
+| 14, migraines | 8.8 and 11.7 s | None shown | 2 of 2 | 0 of 2 |
+
+**Search queries matter.** A first version searched for Stage 1's claims word for word, to save a second. It lost the notes on clips 83 and 21. With queries written by the model, as the app does now, both came back. So that shortcut is out. It was probably part of what went wrong in D136 too, but not all of it: version A there had written queries and still missed clip 83.
+
+**Decision:** not built yet. It still misses clip 14, where it called most of the claims sound. It gets 12 words for each finding and cannot search again, and the current version has neither limit. Which one matters has not been tested.
+
+**How low this can go.** A claim note needs four model calls in a row: write the queries, decide, write the note, check it. Each takes about 1 to 2 seconds with this model, so 5 to 6 seconds is close to the floor. Going lower needs a faster model, fewer steps, or starting before the claim is heard.
+
+**To try again:** [`decide_first.py`](../spikes/claim-first-pipeline/decide_first.py) has the same prompts, and [`handoff.md`](../handoff.md) says how to run it.
+
+**Limits:** the same four clips as D136, two runs each. That is enough to reject an idea, not to approve one.

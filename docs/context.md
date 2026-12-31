@@ -1,14 +1,16 @@
 # Reframe — Working Context
 
-**As of:** 2026-12-30  
+**As of:** 2026-12-31  
 **Phase:** Exploration. One step is paid (the claim check, D105). Ask before anything else that costs money  
 **Purpose:** Living anchor document for every thread. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
 
 ---
 
-## Current state (2026-12-30, `main`)
+## Current state (2026-12-31, `main`)
 
 Read this first. Where older sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
+
+**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Two faster versions were tried and not built, because they missed notes (D136, D137). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
 
 **What the badge says (Dec 30, D99 to D103).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
@@ -64,7 +66,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 **Next step**
 
 1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **No badge from a real Reel has been confirmed yet.**
-2. Get Stage 2 up to par ([PRA-120](https://linear.app/prateekjukalkar/issue/PRA-120)). The owner wants this in its own thread, and will say when to start.
+2. Make lookups faster without missing notes ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)). Start from [`handoff.md`](../handoff.md). The Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)) has its own thread and waits for the owner's yes.
 3. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
 
 **Before anyone else uses the app:** privacy, consent and terms ([PRA-128](https://linear.app/prateekjukalkar/issue/PRA-128)).
