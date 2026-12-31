@@ -29,6 +29,20 @@ def _triage(should_investigate: bool = True) -> Stage1TriageOutput:
 
 
 class OptionCTests(unittest.TestCase):
+    def test_the_researchers_note_on_each_page_reaches_the_verifier(self) -> None:
+        url = "https://example.org/about"
+        draft = {"level": 3, "badge": "Acme founder", "takeaway": "Ira Lake founded Acme.", "tie_category": "ownership_equity",
+                 "gate2_relevant": True, "identity_resolved": True,
+                 "receipts": [{"title": "About", "url": url, "detail": " Says Lake founded Acme "}, {"title": "Shop", "url": url + "2"}]}
+        seen: dict[str, Any] = {}
+
+        def verify(**given: Any) -> Any:
+            seen.update(given)
+            return option_c.verifier.VerificationResult(supported=False, status="rejected", reason="no")
+
+        option_c.run_option_c(_triage(), run_research_fn=lambda *_: (draft, {}), verify_fn=verify)
+        self.assertEqual(seen["page_notes"], {url: "Says Lake founded Acme"})
+
     def test_the_researcher_gets_every_claim(self) -> None:
         two = _triage().model_copy(update={"claims": ["Routine blood testing benefits", "Doctors skip it to save money"]})
         prompt = option_c._build_user_prompt(two)
@@ -299,7 +313,7 @@ class OptionCTests(unittest.TestCase):
         replies = [
             reply("web_search", {"query": "Example Voice TestLab"}),
             reply("submit_finding", draft),
-            reply("fetch_url", {"url": url}),
+            reply("search_page", {"url": url}),
             reply("submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
         ]
         with patch.dict("os.environ", {"OPENROUTER_API_KEY": "k"}), \

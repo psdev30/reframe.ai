@@ -55,7 +55,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
 | Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (backups: DeepSeek at a second company, then Qwen4 35B) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
 | Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
-| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) with `fetch_url` (max 2 fetches, 2,000 chars, Exa fallback only on bot-block/timeout/PDF) | Server (`verifier.py`) | Free plans |
+| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) that is handed every cited page, opened together before it starts (D131). Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty (D130) | Server (`verifier.py`) | Free plans |
 | Claim Context | Lists every claim in the Reel, researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
 | Tie rating | One small question: does the creator gain if viewers agree with any of the claims (D126)? DeepSeek V4.1 Flash on OpenRouter, then Gemini and Groq if it fails (D125) | Server (`combined.py`) | About $0.02 per 1,000 ties |
 

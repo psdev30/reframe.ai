@@ -26,9 +26,9 @@ class OpenRouterTests(unittest.TestCase):
     @patch.dict("os.environ", {"OPENROUTER_API_KEY": "fixture"}, clear=True)
     def test_tool_round_trip(self):
         messages = [{"role": "user", "content": "Check the source."}]
-        tools = [{"type": "function", "function": {"name": "fetch_url"}}]
+        tools = [{"type": "function", "function": {"name": "search_page"}}]
         reply = {"role": "assistant", "tool_calls": [
-            {"id": "c1", "type": "function", "function": {"name": "fetch_url", "arguments": "{}"}}
+            {"id": "c1", "type": "function", "function": {"name": "search_page", "arguments": "{}"}}
         ]}
         sent = []
 

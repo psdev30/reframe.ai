@@ -60,7 +60,7 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
     if "submit_verification" in tools:
         name, arguments = ("submit_verification", {"supported": True, "reason": "SECRET reason", "verified_urls": [PAGE]})
         if not used_a_tool:
-            name, arguments = "fetch_url", {"url": PAGE}
+            name, arguments = "search_page", {"url": PAGE}
     elif not used_a_tool:
         name, arguments = "web_search", {"query": "SECRET query"}
     elif "submit_claim_context" in tools:

@@ -1951,3 +1951,38 @@ These libraries are made for articles, and our sources are often shops, company 
 - The search's text can be older than the live page, and is only the passages that matched the search.
 - The verifier still loads at most two pages.
 - Other clips were not run again.
+
+### D131. Every cited page is opened before the verifier starts (PRA-140, follows D130)
+
+**Problem.** The verifier could open two pages, and had to choose them from bare links. Tie drafts cited three to six in the Dec 30 runs, so it guessed. That is how clip 21's tie was lost: the page that proved it was cited but never opened. No test was behind the number two. It dates from the free plans (D29). The owner called it arbitrary.
+
+**Chosen**
+
+- The researcher cites only the pages needed to prove the tie, usually one to three, and says what each one shows.
+- Our code opens all of them at the same time.
+- The verifier is handed the matching parts of every page, with the researcher's note as a hint on where to look, never as proof.
+- After two seconds, the search's text stands in for a page that has not loaded. Without such text, the wait is five seconds.
+- It can search the rest of a cited page, but not open others. The owner agreed that it checks the researcher's proof and does not redo the research.
+
+**Not chosen:** sending it every page that the search found. That can be about 50, and a weak draft should end in silence.
+
+**Speed:** opening all three to six pages of eight saved drafts took 0.6 to 1.1 seconds a draft. The verifier also no longer needs a model call for each page it opens.
+
+**Result (DeepSeek V4.1 Flash for every step, 2.7 cents, clips 14, 21, 28 and 83).** With the same saved drafts, so only the verifier and page loading differ:
+
+| Shown | Before | After |
+|---|---|---|
+| Ties | 3 of 4 | 4 of 4 |
+| Claim notes | 2 of 4 | 3 of 4 |
+
+From scratch, 6 of 8 lookups finished before the spending limit. Every claim note was shown, and 4 of 6 ties. The other two ties, on clips 14 and 28, were rightly rejected: the researcher added a detail that none of its pages prove ("supplement plans", a "paid" report). The cited pages were read again to check this. So one unproven extra still loses a whole tie, although D129 told the researcher to leave extras out (PRA-141).
+
+**Limits**
+
+- Four clips, one or two runs each, all seen before. The benchmark is the real test.
+- Clip 21's "Owns" is now approved partly on a lawsuit's complaint, which is one side's claim.
+- Two approved takeaways say that the creator benefits from the advice, which the wording rules forbid. This is not new.
+- More text goes to the verifier, so a check costs slightly more.
+- Six pages is still a safety stop. It is the most that any draft has cited.
+- The researcher's note could sway the verifier. The prompt says that it is not proof, and the note is never shown to viewers.
+- Claim notes keep their limit of two links, both now opened, and carry no such note.
