@@ -622,7 +622,7 @@ def run_option_c(
             "shown": True,
             "level": max(1, min(3, level)),
             "badge": badge,
-            "takeaway": takeaway,
+            "takeaway": verification.shortened_takeaway or takeaway,
             "draft": draft,
             "tie_category": _normalize_tie_category(draft.get("tie_category")),
             "identity_resolved": identity_resolved,

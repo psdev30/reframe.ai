@@ -1986,3 +1986,102 @@ From scratch, 6 of 8 lookups finished before the spending limit. Every claim not
 - Six pages is still a safety stop. It is the most that any draft has cited.
 - The researcher's note could sway the verifier. The prompt says that it is not proof, and the note is never shown to viewers.
 - Claim notes keep their limit of two links, both now opened, and carry no such note.
+
+### D132. An unproven extra is cut from a tie, instead of losing the whole tie (PRA-141, follows D131)
+
+**Problem.** Two of six real ties were rejected for one extra each: "supplement plans" and a "paid" report. The main tie was proven in both. D129 had already told the researcher to leave extras out, and it still added them. The owner: "That seems wrong, right?"
+
+**Chosen.** The verifier judges the badge and the main tie. The main tie is three things: the creator's role, the business, and at least one thing it sells or does.
+
+| What it finds | What happens |
+|---|---|
+| Main tie and badge proven, an extra unproven | The extra is cut, the rest is shown |
+| Main tie or badge not proven | Nothing is shown |
+| A page contradicts the sentence | Nothing is shown |
+
+It also cuts anything about the video or how the creator benefits, which the wording rules forbid.
+
+**First version, tested and replaced (1.4 cents, DeepSeek V4.1 Flash).** It only asked the verifier to cut what is unproven.
+
+- **Made-up ties:** right on all 32 that finished, with no false one approved. The spending limit stopped 8 more. Four extra cases written for this were right too.
+- **Six real drafts:** it was too lenient. Clip 28 was approved with the "paid" report still in. Clip 14 kept "supplement plans", and clip 83 kept "making her a direct beneficiary". Clip 21, shown the day before, was rejected.
+
+A model asked for one verdict did not check each detail.
+
+**Second version.** The verifier must first list every part of the sentence, with the words on a page that prove it. If a part has no proof, or is about the video, and is still in the sentence, code sends it back. A tie cannot be approved without that list.
+
+**Second version, tested (1.7 cents, same model).**
+
+- **Six real drafts:** all six shown, and every part listed above as left in was cut.
+- **Made-up ties:** all 20 right, no false one approved. Six were checked twice before the spending limit. The four extra cases were right too.
+
+One of the six, clip 28, was then rated as not direct enough to get its own badge. With the unproven words still in, it had been rated direct. The shortened sentence no longer argues for the connection.
+
+**Third version, now in use: short proofs.** The list was slow to write, so the proof is now 2 to 6 words from the page instead of a full quote. Tested for about 1.5 cents, same model.
+
+- **Six real drafts:** all six shown and clean. Clip 14 also lost "to treat migraines", which no page said.
+- **Made-up ties:** all 20 right, no false one approved. The four extra cases were right too. The spending limit stopped most of a second pass.
+
+| Average time to check a tie, six drafts | Seconds |
+|---|---|
+| Before any cutting | 1.7 |
+| First version | 2.3 |
+| Second, long quotes | 3.4 |
+| Third, short proofs | 3.2 |
+
+Short proofs were expected to win back about a second and won back 0.2.
+
+**It can only remove words.** Code checks that every word left was in the original, in the same order (apart from "and", "a", "an" and "the"). Otherwise the verifier has to try again. If it could rewrite, nobody would be checking what it wrote.
+
+**Does a shortened tie still matter to the video?** The step that decides this already runs after the verifier, so it reads the shortened sentence.
+
+**Not chosen:** showing the tie verifier the video, so that it could check how the sentence describes it. The sentence should not describe the video at all.
+
+**Limits**
+
+- Removing a word can change the meaning, such as "former". The prompt forbids it, but code does not check it.
+- Claim notes are not shortened.
+- Slower, because the verifier writes the list: see the third version. D133 deals with the wait.
+- These are the same six drafts that showed the problem. The benchmark is the first test on others.
+- Cutting from a list can join two parts: clip 14 now ends "hormones and nutrients to treat migraines".
+- Code does not check that the proof it copies is really on the page, or that its list is complete.
+
+### D133. The first finding is shown at once, and keeps the badge (PRA-142, changes D99 and D103)
+
+**Problem.** Lookups took 6 to 11 seconds. The owner: "People can scroll 2 or 3 reels in that time". The tie check and the claim check run at the same time, but nothing was shown until both had finished. In seven saved lookups the tie was ready at 4.2 to 7.5 seconds, then waited 3.6 more on average for the claim check.
+
+**Chosen.** The server sends the first finding when it is ready, and both apps show it. The second is added when it comes. The badge that is up stays up, and an open panel stays open.
+
+**What this changes.** Until now a misleading claim always took the badge from a tie. Ties usually finish first, so when a Reel has both, the tie will now usually be the badge, with "+Claim" beside it. If the claim note is first, it is as before.
+
+**When it still waits for both**
+
+| First to finish | Why it waits |
+|---|---|
+| A loose tie | It never shows without a claim note |
+| "The evidence supports this" | The panel must also say if they gain from it |
+| An arguable claim | A strong tie takes the badge from it |
+
+**Not chosen**
+
+- Switching the badge when a more important finding comes second. It would change while someone reads it.
+- Looking up the creator as soon as a Reel appears. It would be faster still, but would pay for searches on Reels without a claim. The cost has not been worked out.
+
+**How.** An app asks for two answers with an `Accept` header, and gets one JSON object per line. Older apps still get one answer. If the connection breaks after the first finding, that finding stays.
+
+**Limits**
+
+- No live lookup has been timed with this. The gain is worked out from saved timings.
+- The time to the first badge is still 4 to 7 seconds, and Reels where nothing is found take as long as before.
+- Tests cover the server, the shared engine and the Mac badge. The Android screens were only compiled.
+- The benchmark scores the finished answer, not what was first on screen.
+
+### D134. How Reframe reads a page, and why it does not get past robot checks (PRA-138, PRA-139)
+
+These were settled while fixing D130 and D131. The owner asked each question.
+
+| Question | Decision | Why |
+|---|---|---|
+| Exa already returns text. Why open the page too? | Open it, with Exa's text as the backup | Exa returns only the passages that match the search, and its copy can be older. The live page is the proof the viewer would see |
+| Why not get past a CAPTCHA? | Do not try. Use Exa's text, or an official service where there is one | The site has asked robots to stay out, and getting around that is unreliable. PubMed Central has a free official service (PRA-139) |
+| Should the verifier look for its own pages? | No, only the ones the researcher cited | Its job is to check the proof, not to redo the research. A tie without proof ends in silence |

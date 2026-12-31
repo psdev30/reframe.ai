@@ -112,6 +112,31 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
             self.assertNotIn("secret", str(printed.call_args_list) + json.dumps(body))
 
 
+    def test_the_first_finding_arrives_before_the_lookup_ends(self) -> None:
+        _, port = self.start_server(mode="live")
+        tie, both = (server_app.Stage2Verdict(level=2, badge=badge, takeaway="t") for badge in ("Tie", "Both"))
+        go_on = threading.Event()
+        self.addCleanup(go_on.set)
+
+        def lookup(*_: Any, on_first: Any = None, **__: Any) -> Any:
+            if on_first:
+                on_first(tie)
+                go_on.wait(5)
+            return both
+
+        with patch.object(server_app, "run_stage2_combined", side_effect=lookup):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            self.addCleanup(conn.close)
+            conn.request("POST", "/v1/investigate", json.dumps(_make_triage()), {"Accept": "application/x-ndjson, application/json"})
+            response = conn.getresponse()
+            self.assertEqual(json.loads(response.readline())["badge"], "Tie")  # The lookup is still running.
+            go_on.set()
+            self.assertEqual(json.loads(response.readline())["badge"], "Both")
+            self.assertEqual(response.read(), b"")
+            # An app from before this gets one answer, as it always did.
+            status, body = self.request_json(port, "POST", "/v1/investigate", _make_triage())
+        self.assertEqual((status, body["badge"]), (200, "Both"))
+
     def test_the_lookup_can_tell_when_the_viewer_has_left(self) -> None:
         _, port = self.start_server(mode="live", log_requests=True)
         seen: list[bool] = []

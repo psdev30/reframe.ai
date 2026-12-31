@@ -148,6 +148,7 @@ public final class OverlayController {
                 return;
             }
 
+            boolean reading = panelView != null; // The second finding must not close what they are reading.
             removePanelLocked();
             View badgePill = buildBadgePill(cleanHandle, effective);
             badgePill.setOnClickListener(v ->
@@ -159,6 +160,9 @@ public final class OverlayController {
                     false
             );
             replacePillLocked(badgePill, lp);
+            if (reading) {
+                openEvidencePanelLocked(cleanHandle, effective, false, onManualTap, onOpenUrlDone);
+            }
         });
     }
 

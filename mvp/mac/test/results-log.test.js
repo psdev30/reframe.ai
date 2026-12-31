@@ -78,7 +78,10 @@ test("saves claim context with its sources, beside a tie or alone", () => {
   log.finding({ handle: "maker", report: { level: 0, badge: null, takeaway: "Nothing", receipts: [], claim_context } });
   log.finding({ handle: "maker", report: { level: 3, badge: "Founder", takeaway: "Founded it.", receipts: [], claim_context } });
   const context = ["@maker Claim context: No thyroid trials | No trials show it.", "@maker Source: NIH (2026) https://nih.gov/a"];
-  assert.deepEqual(lines(), [...context, ...context, "@maker Finding L3: Founder | Founded it."]);
+  assert.deepEqual(lines(), [...context, "@maker Finding L3: Founder | Founded it."]); // The note came first, and is saved once.
+  log.nextReel();
+  log.finding({ handle: "maker", report: { level: 0, badge: null, takeaway: "Nothing", receipts: [], claim_context } });
+  assert.equal(lines().length, 5);
 });
 
 test("saves no finding when there was none", () => {

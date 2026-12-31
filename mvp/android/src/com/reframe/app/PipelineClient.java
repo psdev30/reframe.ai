@@ -39,6 +39,8 @@ public final class PipelineClient {
     }
 
     public interface VerdictCallback {
+        /** A finding that is ready while the lookup goes on. onSuccess or onError still follows. */
+        void onFirst(Stage2Verdict verdict);
         void onSuccess(Stage2Verdict verdict);
         void onError(String error);
     }
@@ -125,15 +127,23 @@ public final class PipelineClient {
                 return;
             }
             HttpURLConnection conn = null;
+            Stage2Verdict[] first = new Stage2Verdict[1];
             try {
                 conn = openConnection(endpoint, "POST");
+                conn.setRequestProperty("Accept", "application/x-ndjson, application/json");
                 handle.attach(conn);
                 if (handle.isCancelled()) {
                     return;
                 }
                 writeJsonBody(conn, payload);
                 int code = conn.getResponseCode();
-                String body = readBody(conn, code);
+                String body = readBody(conn, code, line -> {
+                    Stage2Verdict early = ContractJson.parseStage2Verdict(line);
+                    if (!handle.isCancelled()) {
+                        first[0] = early;
+                        cb.onFirst(early);
+                    }
+                });
                 if (handle.isCancelled()) {
                     return;
                 }
@@ -141,12 +151,19 @@ public final class PipelineClient {
                     cb.onError("HTTP " + code + (body.isEmpty() ? "" : ": " + truncate(body, 200)));
                     return;
                 }
-                Stage2Verdict verdict = ContractJson.parseStage2Verdict(body);
+                // Cut off after the first finding: that one still stands.
+                Stage2Verdict verdict = first[0] != null && body.trim().isEmpty()
+                        ? first[0] : ContractJson.parseStage2Verdict(body);
                 if (!handle.isCancelled()) {
                     cb.onSuccess(verdict);
                 }
             } catch (Exception e) {
-                if (!handle.isCancelled()) {
+                if (handle.isCancelled()) {
+                    return;
+                }
+                if (first[0] != null) {
+                    cb.onSuccess(first[0]);
+                } else {
                     cb.onError(describeError(e));
                 }
             } finally {
@@ -196,6 +213,12 @@ public final class PipelineClient {
     }
 
     private static String readBody(HttpURLConnection conn, int code) throws IOException {
+        return readBody(conn, code, null);
+    }
+
+    /** Returns the body. With onLine, each line that ends in a line break goes there at once instead. */
+    private static String readBody(HttpURLConnection conn, int code, java.util.function.Consumer<String> onLine)
+            throws IOException {
         InputStream stream = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
         if (stream == null) {
             return "";
@@ -209,7 +232,14 @@ public final class PipelineClient {
                 if (total > MAX_RESPONSE_BYTES) {
                     throw new IOException("Response exceeded " + MAX_RESPONSE_BYTES + " bytes");
                 }
-                out.write(buf, 0, read);
+                for (int i = 0; i < read; i++) {
+                    if (buf[i] != '\n' || onLine == null) {
+                        out.write(buf[i]);
+                    } else if (out.size() > 0) {
+                        onLine.accept(new String(out.toByteArray(), StandardCharsets.UTF_8));
+                        out.reset();
+                    }
+                }
             }
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }

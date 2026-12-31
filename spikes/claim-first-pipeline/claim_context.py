@@ -502,6 +502,7 @@ def verify_claim(
         cited_urls=cited_urls,
         system_prompt=DEFENSIBLE_VERIFIER_PROMPT if defensible else SPLIT_VERIFIER_PROMPT if split else VERIFIER_PROMPT,
         extra_fields=_claim_fields(triage),
+        can_shorten=False,
         **options,
     )
 
