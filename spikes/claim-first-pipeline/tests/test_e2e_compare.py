@@ -124,6 +124,26 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual((row["shown"], checked, researched, small), ("nothing", ["B"], 0, "B"))
         self.assertEqual(self._pair("B", drafts)[0]["shown"], "claim")
 
+    def test_times_each_step_on_its_own(self):
+        real_ties, real_claim = e2e.option_c.run_option_c, e2e.claim_context.run_claim_context
+        with mock.patch.object(e2e.time, "perf_counter", side_effect=iter(range(0, 100000, 1)).__next__):
+            timed = self._pair("B")[0]["step_sec"]
+        self.assertEqual(set(timed), {"tie research", "tie check", "claim research", "claim check"})
+        self.assertGreater(timed["claim check"], 0)
+        self.assertEqual((e2e.option_c.run_option_c, e2e.claim_context.run_claim_context), (real_ties, real_claim))
+
+    def test_saved_research_takes_no_time_of_its_own(self):
+        drafts = self._pair("none")[0]["research"]
+        self.assertEqual(set(self._pair("B", drafts)[0]["step_sec"]), {"tie check", "claim check"})
+
+    def test_times_the_tie_decision(self):
+        with mock.patch.object(e2e.combined, "is_direct_tie", return_value=True), \
+                mock.patch.object(e2e.option_c, "run_option_c", side_effect=self._shown_tie), \
+                mock.patch.object(e2e.claim_context, "run_claim_context",
+                                  return_value={"outcome": "no_note_needed", "claim_context": None}):
+            row = e2e.look_up("T", CLIP, first={**YES, "cost": 0.0})
+        self.assertIn("tie decision", row["step_sec"])
+
     def test_each_step_can_have_its_own_model(self):
         with mock.patch.object(e2e.combined, "is_direct_tie", return_value=False) as rated, \
                 mock.patch.object(e2e.option_c, "run_option_c", side_effect=self._shown_tie) as tie, \
