@@ -2122,6 +2122,27 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 
 **Decision:** not built. Missing a misleading claim is worse than being slow.
 
-**Worth trying next:** keep one call that sees every claim, but let it only decide which ones need a note. Then write those notes at the same time. Two things from this test carry over: Stage 1's list of claims saves about a second, and so does not searching again.
+**Worth trying next:** keep one call that sees every claim, but let it only decide which ones need a note. Then write those notes at the same time. That is D137, which also found that searching for Stage 1's claims word for word was part of the problem here.
 
 **Limits:** four clips, all seen before, one or two runs each. The "before" runs were earlier the same day, with an older verifier. Results also vary from run to run.
+
+### D137. Tried: decide first, then write the notes at the same time. About 3 seconds faster, but still misses one clip (PRA-143, follows D136)
+
+**The idea.** One call sees every claim and only decides which need a note. Then each note is written and checked at the same time, and the first proven one could show at once.
+
+**Tested (Dec 31, 2.8 cents, DeepSeek V4.1 Flash in every role, claim check only, a throwaway script).**
+
+| Clip | Now: whole claim check | Decide first: first note | Note shown now | Note shown, decide first |
+|---|---|---|---|---|
+| 83, natural flavors | 11.2 s (8.8 and 6.2 earlier) | 6.1 and 7.2 s | Yes | 2 of 2 |
+| 28, thyroid | 10.4 and 10.4 s earlier | 6.6 and 5.6 s | Yes | 2 of 2 |
+| 21, vitamins | 8.1 s earlier | 5.2 and 6.1 s | Yes | 2 of 2 |
+| 14, migraines | 8.8 and 11.7 s | None shown | 2 of 2 | 0 of 2 |
+
+**Search queries matter.** A first version searched for Stage 1's claims word for word, to save a second. It lost the notes on clips 83 and 21. With queries written by the model, as the app does now, both came back. So that shortcut is out. It was probably part of what went wrong in D136 too, but not all of it: version A there had written queries and still missed clip 83.
+
+**Decision:** not built yet. It still misses clip 14, where it called most of the claims sound. It gets 12 words for each finding and cannot search again, and the current version has neither limit. Which one matters has not been tested.
+
+**How low this can go.** A claim note needs four model calls in a row: write the queries, decide, write the note, check it. Each takes about 1 to 2 seconds with this model, so 5 to 6 seconds is close to the floor. Going lower needs a faster model, fewer steps, or starting before the claim is heard.
+
+**Limits:** the same four clips as D136, two runs each. That is enough to reject an idea, not to approve one.
