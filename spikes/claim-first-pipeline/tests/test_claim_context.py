@@ -486,7 +486,7 @@ DEFENSIBLE = _note("defensible", "defensible")
 
 class MergeTests(unittest.TestCase):
     def merge(self, tie: Any, note: Any, soft: float = 0.3, hard: float = 0.6,
-              strength: str = "direct", **triage: Any) -> Stage2Verdict:
+              strength: str = "direct", on_first: Any = None, **triage: Any) -> Stage2Verdict:
         def play(value: Any) -> Any:
             def run(*_: Any, **__: Any) -> Any:
                 result = value() if callable(value) else value
@@ -497,7 +497,33 @@ class MergeTests(unittest.TestCase):
         with patch("option_c.run_option_c", play(tie)), patch("claim_context.run_claim_context", play(note)), \
                 patch.object(combined, "is_direct_tie", return_value=strength == "direct"), \
                 patch.object(combined, "SOFT_DEADLINE_SEC", soft), patch.object(combined, "HARD_DEADLINE_SEC", hard):
-            return combined.run_stage2_combined(_triage(**triage))
+            return combined.run_stage2_combined(_triage(**triage), on_first=on_first)
+
+    def test_the_first_finding_is_sent_without_waiting_for_the_other(self) -> None:
+        slow = lambda value: lambda: time.sleep(0.25) or value  # noqa: E731
+        for tie, note, first_is_tie in ((TIE, slow(_note()), True), (slow(TIE), _note(), False)):
+            with self.subTest(first_is_tie=first_is_tie):
+                sent: list[Stage2Verdict] = []
+                final = self.merge(tie, note, soft=2, hard=3, on_first=sent.append)
+                self.assertEqual(len(sent), 1)
+                self.assertEqual((sent[0].level > 0, sent[0].claim_context is None), (first_is_tie, first_is_tie))
+                self.assertEqual(sent[0].validation_errors, [])
+                self.assertEqual((final.level, final.claim_context), (3, NOTE))
+                # Whichever was up first keeps the badge, so it never switches while someone reads it.
+                self.assertIs(final.gate2_relevant, first_is_tie)
+                self.assertLess(final.timing_ms["first_ms"], final.timing_ms["total_ms"])
+
+    def test_nothing_is_sent_early_if_the_other_check_could_change_it(self) -> None:
+        def slow(value: Any) -> Any:
+            return lambda: time.sleep(0.2) or value
+
+        for tie, note, strength in ((TIE, slow(_note()), "background"), (NO_TIE, slow(_note()), "direct"),
+                                    (slow(TIE), DEFENSIBLE, "direct"), (slow(TIE), _note(finding="arguable"), "direct"),
+                                    (slow(TIE), llm.QuotaError("x"), "direct"), (TIE, _note(), "direct")):
+            sent: list[Stage2Verdict] = []
+            self.merge(tie, note, soft=2, hard=3, strength=strength, on_first=sent.append)
+            if callable(tie) or callable(note):
+                self.assertEqual(sent, [])
 
     def test_the_four_outcomes(self) -> None:
         for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),

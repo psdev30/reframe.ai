@@ -136,6 +136,7 @@ function onEngine(message) {
     case "engine_stopped":
       return setStatus({ step: "The engine stopped. Restart Reframe." });
     case "cleared":
+      log.nextReel();
       setStatus({ step: "" });
       return show({ mode: "hidden" });
     case "settled":

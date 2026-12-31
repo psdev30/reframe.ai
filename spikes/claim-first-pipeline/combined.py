@@ -117,9 +117,13 @@ def run_stage2_combined(
     llm_provider: llm.LLMProvider = "gemini",
     viewer_is_there: Callable[[], bool] = lambda: True,
     paid_rater: bool = False,
+    on_first: Callable[[Stage2Verdict], None] | None = None,
     **tie_options: Any,
 ) -> Stage2Verdict:
     """Run both lookups. A failure in one never hides what the other found.
+
+    `on_first` gets the first finding while the other lookup is still running, if nothing the other finds could
+    take it back. That finding then keeps the badge, so it never switches while someone reads it (D133).
 
     Once `viewer_is_there` says no, the claim check stops. The tie lookup goes on, because its answer is kept
     for the next Reel by the same creator."""
@@ -163,7 +167,19 @@ def run_stage2_combined(
     def found(future: Future[tuple[Any, str, float]]) -> bool:
         return future.done() and future.exception() is None and future.result()[1] == "shown"
 
-    pending = wait(tracks.values(), timeout=SOFT_DEADLINE_SEC).not_done
+    first = ""  # Which finding was sent early.
+    pending = set(tracks.values())
+    while pending and (soft_left := SOFT_DEADLINE_SEC - (time.perf_counter() - start)) > 0:
+        pending = wait(pending, timeout=soft_left, return_when=FIRST_COMPLETED).not_done
+        if on_first and pending and not first:
+            for name in [name for name, future in tracks.items() if found(future)]:
+                value = tracks[name].result()[0]
+                if name == "claim_context":
+                    if value.finding != "corrected":
+                        continue  # A tie takes the badge from an arguable claim, and must be known for a defensible one.
+                    value = Stage2Verdict(level=0, claim_context=value)
+                first, first_ms = name, option_c._elapsed_ms(start)
+                on_first(value.model_copy(update={"tie_is_strong": value.level > 0, "timing_ms": {**value.timing_ms, "first_ms": first_ms}}))
     while pending and not any(found(f) for f in tracks.values()):
         left = HARD_DEADLINE_SEC - (time.perf_counter() - start)
         if left <= 0:
@@ -203,7 +219,10 @@ def run_stage2_combined(
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = tie or Stage2Verdict(level=0)
-    claim_leads = note is not None and (background or note.finding != "arguable")
+    claim_leads = note is not None and first != "tie" and (background or note.finding != "arguable")
+    if first:
+        timing["first_ms"] = first_ms
+        monitoring.note(first_finding="tie" if first == "tie" else "claim")
     if verdict.level > 0:
         loose = "held_back" if note is None else "in_note"
         monitoring.note(tie=loose if background or claim_leads else "badge")

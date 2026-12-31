@@ -58,7 +58,7 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
     if "submit_claim_context" in tools and request.url.host != "api.groq.com":
         return httpx2.Response(429, json={"error": {"message": "SECRET error"}})
     if "submit_verification" in tools:
-        name, arguments = ("submit_verification", {"details": [{"words": "x", "page_says": "x"}], "supported": True, "reason": "SECRET reason", "verified_urls": [PAGE]})
+        name, arguments = ("submit_verification", {"details": [{"words": "x", "proof": "x"}], "supported": True, "reason": "SECRET reason", "verified_urls": [PAGE]})
         if not used_a_tool:
             name, arguments = "search_page", {"url": PAGE}
     elif not used_a_tool:

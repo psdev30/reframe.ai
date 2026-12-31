@@ -127,21 +127,18 @@ SUBMIT_AND_SHORTEN_TOOL["function"]["parameters"] = {
                 "type": "object",
                 "properties": {
                     "words": {"type": "string", "description": "The exact words from the takeaway."},
-                    "page_says": {
+                    "proof": {
                         "type": ["string", "null"],
-                        "description": "The words on a page that prove this part. null if no page says it.",
-                    },
-                    "about_video": {
-                        "type": "boolean",
-                        "description": "true if this part is about the video, their claims or advice, their motive, or how they benefit.",
+                        "description": "2 to 6 words copied from the page that prove it. null if no page says it, or if the "
+                        "part is about the video, their claims or advice, their motive, or how they benefit.",
                     },
                 },
-                "required": ["words", "page_says", "about_video"],
+                "required": ["words", "proof"],
             },
         },
         "shortened_takeaway": {
             "type": ["string", "null"],
-            "description": "The takeaway without every part that has no page_says or is about_video, as a full sentence. "
+            "description": "The takeaway without every part whose proof is null, as a full sentence. "
             "Remove words, never add or change any. null if nothing has to go.",
         },
         **SUBMIT_VERIFICATION_TOOL["function"]["parameters"]["properties"],
@@ -172,7 +169,7 @@ _SYSTEM_PROMPT = (
     "- Every date, year, dollar amount, and payment cadence matches the source.\n"
     "- Read the short badge on its own as well as the takeaway: reject if the badge flips who paid or supports whom, "
     "or makes a past role or deal look current.\n"
-    "First go through the takeaway part by part in details, and copy the page's words that prove each part. Being close "
+    "First go through the takeaway part by part in details, and copy the few words from a page that prove each part. Being close "
     "is not proof: a page that mentions a report does not prove that it is sold or paid for.\n"
     "Then cut every part that no page proves, and every part about the video, the creator's claims or advice, their motive "
     "or how they benefit, even if it seems true. What is left goes in shortened_takeaway. Only remove words. Never cut a "
@@ -662,7 +659,7 @@ def _wrong_cut(args: dict[str, Any], takeaway: str) -> str | None:
     if shorter and not (isinstance(shorter, str) and _only_removes(shorter, takeaway)):
         return "shortened_takeaway has words that the takeaway does not, or in another order. Only remove words."
     kept = f" {' '.join(_words(shorter or takeaway))} "
-    unproven = [str(d["words"]) for d in details if not d.get("page_says") or d.get("about_video") is True]
+    unproven = [str(d["words"]) for d in details if not d.get("proof")]
     if left := [words for words in unproven if _words(words) and f" {' '.join(_words(words))} " in kept]:
         return (f"These parts are unproven or about the video, but still there: {json.dumps(left, ensure_ascii=False)}. Cut them in "
                 "shortened_takeaway. If the main tie cannot stand without them, reject.")
