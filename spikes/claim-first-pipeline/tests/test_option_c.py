@@ -325,7 +325,7 @@ class OptionCTests(unittest.TestCase):
             reply("web_search", {"query": "Example Voice TestLab"}),
             reply("submit_finding", draft),
             reply("search_page", {"url": url}),
-            reply("submit_verification", {"supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
+            reply("submit_verification", {"details": [{"words": "x", "page_says": "x"}], "supported": True, "reason": "Confirmed.", "verified_urls": [url]}),
         ]
         with patch.dict("os.environ", {"OPENROUTER_API_KEY": "k"}), \
              patch.object(option_c.llm, "_complete", side_effect=replies) as post, \

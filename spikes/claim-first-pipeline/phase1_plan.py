@@ -47,7 +47,7 @@ def plan(cases, packets, count, output_per_call=512):
                  takeaway="The example company was founded by the speaker.",
                  receipts=[{"url": u} for u in urls])])
         judge = scripted("verification", [tool("search_page", url=u) for u in urls]
-                         + [{"content": '{"supported":true}'}])
+                         + [{"content": '{"details": [{"words": "x", "page_says": "x"}], "supported":true}'}])
         result = pe.pair(triage, pages, researcher, judge)
         if result["alone"] != "show" or result["verified"] != "show":
             raise ValueError("Unexpected scripted outcome. Check tool flow before estimating.")

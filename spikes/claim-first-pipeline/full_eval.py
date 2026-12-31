@@ -79,7 +79,7 @@ def scripted(first, second, pages, ru, vu):
                      tool("submit_finding", level=3, badge="Fixture founder",
                           takeaway="The example firm was founded by the speaker.",
                           receipts=[dict(url=u) for u in urls])])
-    checks = iter([tool("search_page", url=u) for u in urls] + [{"content": '{"supported":true}'}])
+    checks = iter([tool("search_page", url=u) for u in urls] + [{"content": '{"details": [{"words": "x", "page_says": "x"}], "supported":true}'}])
     return lambda *_: next(research), lambda *_: next(checks)
 
 

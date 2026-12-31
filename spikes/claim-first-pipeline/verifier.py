@@ -116,12 +116,38 @@ SUBMIT_VERIFICATION_TOOL: dict[str, Any] = {
     },
 }
 SUBMIT_AND_SHORTEN_TOOL: dict[str, Any] = copy.deepcopy(SUBMIT_VERIFICATION_TOOL)  # For ties (D132).
-SUBMIT_AND_SHORTEN_TOOL["function"]["parameters"]["properties"]["shortened_takeaway"] = {
-    "type": ["string", "null"],
-    "description": "Only if something must be cut: the takeaway without it, as a full sentence. Remove words, never add or change any.",
+SUBMIT_AND_SHORTEN_TOOL["function"]["parameters"] = {
+    "type": "object",
+    "properties": {
+        # First, so that the model checks each part before it decides. Asked only for a verdict, it waved extras through.
+        "details": {
+            "type": "array",
+            "description": "Every part of the takeaway, one by one, in order. Split lists and adjectives: 'a paid report' is two parts, 'paid' and 'report'.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "words": {"type": "string", "description": "The exact words from the takeaway."},
+                    "page_says": {
+                        "type": ["string", "null"],
+                        "description": "The words on a page that prove this part. null if no page says it.",
+                    },
+                    "about_video": {
+                        "type": "boolean",
+                        "description": "true if this part is about the video, their claims or advice, their motive, or how they benefit.",
+                    },
+                },
+                "required": ["words", "page_says", "about_video"],
+            },
+        },
+        "shortened_takeaway": {
+            "type": ["string", "null"],
+            "description": "The takeaway without every part that has no page_says or is about_video, as a full sentence. "
+            "Remove words, never add or change any. null if nothing has to go.",
+        },
+        **SUBMIT_VERIFICATION_TOOL["function"]["parameters"]["properties"],
+    },
+    "required": ["details", "shortened_takeaway", "supported", "reason", "verified_urls"],
 }
-_ONLY_REMOVE = ("shortened_takeaway has words that the takeaway does not, or in another order. Only remove words, then "
-                "call submit_verification again.")
 _JOINING_WORDS: frozenset[str] = frozenset({"and", "a", "an", "the"})  # A shorter list may need one of these.
 
 _SYSTEM_PROMPT = (
@@ -146,13 +172,15 @@ _SYSTEM_PROMPT = (
     "- Every date, year, dollar amount, and payment cadence matches the source.\n"
     "- Read the short badge on its own as well as the takeaway: reject if the badge flips who paid or supports whom, "
     "or makes a past role or deal look current.\n"
-    "Do not reject a proven main tie because of anything else in the takeaway. Cut that part instead, and put what is left in "
-    "shortened_takeaway. Cut each extra product, detail or description that no page proves, and anything about the video, "
-    "what the creator said in it, their motive or how they benefit. Only remove words. Never cut a word that limits a "
-    "fact, such as former or a date that shows it has ended. But reject if a page contradicts the takeaway.\n"
+    "First go through the takeaway part by part in details, and copy the page's words that prove each part. Being close "
+    "is not proof: a page that mentions a report does not prove that it is sold or paid for.\n"
+    "Then cut every part that no page proves, and every part about the video, the creator's claims or advice, their motive "
+    "or how they benefit, even if it seems true. What is left goes in shortened_takeaway. Only remove words. Never cut a "
+    "word that limits a fact, such as former or a date that shows it has ended.\n"
+    "Never reject a proven main tie because of a part that you can cut. But reject if a page contradicts the takeaway.\n"
     "Allow fair paraphrases, clear aliases, and neutral domain phrases.\n"
     "Do not judge whether the tie matters to a video. Focus solely on factual accuracy against the fetched sources.\n"
-    "Finish by calling submit_verification with supported (boolean), reason (one short sentence), verified_urls, and shortened_takeaway if you cut anything."
+    "Finish by calling submit_verification with details, shortened_takeaway, supported (boolean), reason (one short sentence) and verified_urls."
 )
 
 
@@ -616,8 +644,29 @@ def _summarize_fetch_log(result: dict[str, Any]) -> dict[str, Any]:
 
 def _only_removes(shorter: str, takeaway: str) -> bool:
     """True if every word of `shorter` is in `takeaway`, in the same order. So a cut can never add a fact."""
-    left = iter(re.findall(r"\w+", takeaway.casefold()))
-    return all(word in _JOINING_WORDS or word in left for word in re.findall(r"\w+", shorter.casefold()))
+    left = iter(_words(takeaway))
+    return all(word in _JOINING_WORDS or word in left for word in _words(shorter))
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold())
+
+
+def _wrong_cut(args: dict[str, Any], takeaway: str) -> str | None:
+    """What the model must put right before a tie can be approved, or None. Code checks it, because a model that
+    finds a part unproven can still leave it in."""
+    details = args.get("details")
+    if not isinstance(details, list) or not details or not all(isinstance(d, dict) and d.get("words") for d in details):
+        return "List every part of the takeaway in details first."
+    shorter = args.get("shortened_takeaway")
+    if shorter and not (isinstance(shorter, str) and _only_removes(shorter, takeaway)):
+        return "shortened_takeaway has words that the takeaway does not, or in another order. Only remove words."
+    kept = f" {' '.join(_words(shorter or takeaway))} "
+    unproven = [str(d["words"]) for d in details if not d.get("page_says") or d.get("about_video") is True]
+    if left := [words for words in unproven if _words(words) and f" {' '.join(_words(words))} " in kept]:
+        return (f"These parts are unproven or about the video, but still there: {json.dumps(left, ensure_ascii=False)}. Cut them in "
+                "shortened_takeaway. If the main tie cannot stand without them, reject.")
+    return None
 
 
 def _finalize_submission(
@@ -713,14 +762,15 @@ def _run_verify_once(
     tools = [SEARCH_PAGE_TOOL, SUBMIT_AND_SHORTEN_TOOL if can_shorten else SUBMIT_VERIFICATION_TOOL]
     takeaway = user_payload["takeaway"]
 
-    def finish(args: dict[str, Any]) -> VerificationResult | None:
-        """The final result, or None if the model's cut takeaway holds anything that the takeaway did not."""
-        shorter = args.get("shortened_takeaway") if can_shorten and args.get("supported") is True else None
-        if shorter and not (isinstance(shorter, str) and _only_removes(shorter, takeaway)):
-            return None
+    def finish(args: dict[str, Any]) -> VerificationResult | str:
+        """The final result, or what the model must put right first."""
+        approves = can_shorten and args.get("supported") is True
+        if approves and (wrong := _wrong_cut(args, takeaway)):
+            return f"{wrong} Then call submit_verification again."
+        shorter = (args.get("shortened_takeaway") or "").strip() if approves else ""
         result = _finalize_submission(args, successful_fetches, fetch_log, start)
-        cut = shorter.strip() if shorter and shorter.strip() != takeaway else None
-        return result.model_copy(update={"provider_used": provider_used, "shortened_takeaway": cut if result.supported else None})
+        cut = shorter if result.supported and shorter and shorter != takeaway else None
+        return result.model_copy(update={"provider_used": provider_used, "shortened_takeaway": cut})
 
     for _ in range(MAX_TURNS):
         try:
@@ -756,9 +806,9 @@ def _run_verify_once(
         if not calls:
             parsed = research._read_arguments(message.get("content"))
             if "supported" in parsed:
-                if (done := finish(parsed)) is not None:
+                if not isinstance(done := finish(parsed), str):
                     return done, False
-                messages.append({"role": "user", "content": _ONLY_REMOVE})
+                messages.append({"role": "user", "content": done})
                 continue
             return (
                 VerificationResult(
@@ -779,9 +829,9 @@ def _run_verify_once(
             args = research._read_arguments(fn.get("arguments"))
 
             if "supported" in args:
-                if (done := finish(args)) is not None:
+                if not isinstance(done := finish(args), str):
                     return done, False
-                answer = _ONLY_REMOVE
+                answer = done
             elif name.endswith("search_page") and args.get("url"):
                 target_url = str(args["url"]).strip()
                 if target_url in user_payload["cited_urls"]:

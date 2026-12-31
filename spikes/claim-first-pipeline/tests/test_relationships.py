@@ -53,7 +53,7 @@ class Relationships(unittest.TestCase):
     def test_no_uncited_page_can_supply_the_missing_link(self):
         url = "https://example.org/other"
         ask = Mock(side_effect=[{"tool_calls":[{"id":"1","function":{"name":"search_page",
-            "arguments":json.dumps({"url":url})}}]}, {"content":'{"supported":true}'}])
+            "arguments":json.dumps({"url":url})}}]}, {"content":'{"details": [{"words": "x", "page_says": "x"}], "supported":true}'}])
         fetch = Mock(return_value={"ok":True,"url":url,"text":"irrelevant"})
         result = verifier.verify_finding(creator_name="Chris",handle="example",
             badge=self.draft["badge"],takeaway=self.draft["takeaway"],
@@ -65,7 +65,7 @@ class Relationships(unittest.TestCase):
         urls = ["https://example.org/bio?id=11", "https://example.org/bio?id=12"]
         ask = Mock(side_effect=[{"tool_calls":[dict(id=str(i),function=dict(name="search_page",
             arguments=json.dumps(dict(url=url)))) for i,url in enumerate(urls)]},
-            {"content":json.dumps(dict(supported=True,verified_urls=urls))}])
+            {"content":json.dumps(dict(details=[dict(words="x",page_says="x")],supported=True,verified_urls=urls))}])
         fetch = Mock(side_effect=lambda u:dict(ok=True,url=u,text="Source " + u))
         result = verifier.verify_finding(creator_name="Chris",handle="example",
             badge=self.draft["badge"],takeaway=self.draft["takeaway"],

@@ -39,7 +39,7 @@ class ComparisonTests(unittest.TestCase):
             if len(messages) == 2:
                 return {"tool_calls": [{"id":"1", "function":{"name":"search_page",
                         "arguments":json.dumps({"url":case["url"]})}}]}
-            return {"content": '{"supported":true}'}
+            return {"content": '{"details": [{"words": "x", "page_says": "x"}], "supported":true}'}
 
         result = cv.replay(case, ask)
         self.assertEqual(result.status, "approved")

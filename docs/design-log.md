@@ -2001,6 +2001,15 @@ From scratch, 6 of 8 lookups finished before the spending limit. Every claim not
 
 It also cuts anything about the video or how the creator benefits, which the wording rules forbid.
 
+**First version, tested and replaced (1.4 cents, DeepSeek V4.1 Flash).** It only asked the verifier to cut what is unproven.
+
+- **Made-up ties:** right on all 32 that finished, with no false one approved. The spending limit stopped 8 more. Four extra cases written for this were right too.
+- **Six real drafts:** it was too lenient. Clip 28 was approved with the "paid" report still in. Clip 14 kept "supplement plans", and clip 83 kept "making her a direct beneficiary". Clip 21, shown the day before, was rejected.
+
+A model asked for one verdict did not check each detail.
+
+**Second version.** The verifier must first list every part of the sentence, with the words on a page that prove it. If a part has no proof, or is about the video, and is still in the sentence, code sends it back. A tie cannot be approved without that list.
+
 **It can only remove words.** Code checks that every word left was in the original, in the same order (apart from "and", "a", "an" and "the"). Otherwise the verifier has to try again. If it could rewrite, nobody would be checking what it wrote.
 
 **Does a shortened tie still matter to the video?** The step that decides this already runs after the verifier, so it reads the shortened sentence.
@@ -2011,4 +2020,5 @@ It also cuts anything about the video or how the creator benefits, which the wor
 
 - Removing a word can change the meaning, such as "former". The prompt forbids it, but code does not check it.
 - Claim notes are not shortened.
-- Not yet tried with a real model.
+- The second version has not been tried with a real model yet.
+- Code does not check that the proof it copies is really on the page, or that its list is complete.

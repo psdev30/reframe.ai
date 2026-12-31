@@ -24,7 +24,7 @@ class PairedTests(unittest.TestCase):
 
     def run_pair(self, finding, verdict):
         ask = Mock(side_effect=[tool("web_search", query="owner"), tool("submit_finding", **finding)])
-        judge = Mock(side_effect=[tool("search_page", url=self.url), {"content":json.dumps({"supported":verdict})}])
+        judge = Mock(side_effect=[tool("search_page", url=self.url), {"content":json.dumps({"details":[{"words":"x","page_says":"x"}],"supported":verdict})}])
         with no_network():
             row = pe.pair(self.record.stage1_input, self.pages, ask, judge)
         self.assertEqual(ask.call_count, 2)
