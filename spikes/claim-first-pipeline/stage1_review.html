@@ -116,7 +116,7 @@ async function connect(){
     if(read({[d.id]:d.data()}))sent[d.id]=JSON.stringify(labels[d.id]);
    }
    online=db;
-   if(first){first=false;if(i===start&&done(labels[rows[i].id]))nextTodo();sync(0)}
+   if(first){first=false;if(kept<0&&i===start&&done(labels[rows[i].id]))nextTodo();sync(0)}
    if(document.activeElement.tagName!=='TEXTAREA')draw();
   },()=>{online=null;$('saved').textContent='NOT SAVED ONLINE. Reload the page.'});
  }catch{clearTimeout(slow);$('saved').textContent='NOT SAVED ONLINE. Reload the page.'}
@@ -136,7 +136,7 @@ function setBadge(k){const l=labels[rows[i].id];if(l?.answer!=='yes')return;l.ba
 function onward(){if(done(labels[rows[i].id]))return move(i+1);draw();$('stage2').scrollIntoView({block:'nearest'})}
 function setReason(k){const l=labels[rows[i].id];const g=rows[i].guess;if(!l||!g||g.old)return;l.reason=k;l.why=g.why; // Which reason was graded, because the model's answer can change.
  store();if(k==='right')onward();else{draw();$('note').focus()}}
-function move(j){i=Math.max(0,Math.min(rows.length-1,j));$('status').textContent='';draw()}
+function move(j){i=Math.max(0,Math.min(rows.length-1,j));try{localStorage.setItem('reframe-last-clip',rows[i].id)}catch{}$('status').textContent='';draw()}
 function nextTodo(){for(let n=1;n<=rows.length;n++){const j=(i+n)%rows.length;if(!done(labels[rows[j].id]))return move(j)}$('status').textContent=HOSTED?'Every clip has a label. You are done.':'Every clip has a label. Export them and send me the file.'}
 let shown=null;
 function draw(){
@@ -191,6 +191,8 @@ function nameMode(){$('mode').textContent=isDark()?'Light mode':'Dark mode'}
 try{const m=localStorage.getItem('reframe-mode');if(m==='dark'||m==='light')root.dataset.mode=m}catch{}
 $('mode').onclick=()=>{root.dataset.mode=isDark()?'light':'dark';try{localStorage.setItem('reframe-mode',root.dataset.mode)}catch{}nameMode()};
 new MutationObserver(nameMode).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',nameMode);nameMode();
-const first=rows.findIndex(r=>!done(labels[r.id]));i=first<0?0:first;draw();
+// Reopen the last clip viewed in this browser. The first visit starts at the first clip without a label.
+let last=null;try{last=localStorage.getItem('reframe-last-clip')}catch{}
+const kept=rows.findIndex(r=>r.id===last),first=rows.findIndex(r=>!done(labels[r.id]));i=kept>=0?kept:first<0?0:first;draw();
 if(HOSTED){$('save').hidden=true;$('original').remove();$('where').textContent='Labels save online as you go.';sync();connect()}
 </script></html>
