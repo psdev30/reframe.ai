@@ -1025,15 +1025,17 @@ public final class CoreTestRunner {
             assertFalse(only.tieLeads(), "no tie");
             String arguable = claim.replace("\"badge\":\"No", "\"finding\":\"arguable\",\"badge\":\"No");
             String defensible = arguable.replace("arguable", "defensible");
+            String detail = arguable.replace("arguable", "detail");
             String strongTie = "{\"level\":3,\"badge\":\"Founder\",\"gate2_relevant\":true,";
             String[][] severities = {
                     {"{\"level\":0," + claim + "}", "high"}, {"{\"level\":0," + arguable + "}", "medium"},
-                    {"{\"level\":0," + defensible + "}", "low"},
+                    {"{\"level\":0," + defensible + "}", "low"}, {"{\"level\":0," + detail + "}", "low"},
                     {strongTie + claim + "}", "medium"}, {strongTie + defensible + "}", "medium"},
                     {"{\"level\":3,\"badge\":\"Founder\"," + defensible + "}", "low"},
                     {"{\"level\":1,\"badge\":\"Founder\"}", "medium"}, {"{\"level\":0}", "none"}};
             String strongUnder = "{\"level\":3,\"badge\":\"Founder\",\"tie_is_strong\":true,";
             String[][] halves = {{strongUnder + claim + "}", "true"}, {strongUnder + defensible + "}", "false"},
+                    {strongUnder + detail + "}", "false"},
                     {"{\"level\":3,\"badge\":\"Founder\"," + claim + "}", "false"}, {strongTie + arguable + "}", "false"},
                     {"{\"level\":0,\"tie_is_strong\":true," + claim + "}", "false"}};
             for (String[] c : halves) {

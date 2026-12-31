@@ -110,20 +110,36 @@ class ResearcherTests(unittest.TestCase):
                         verify_fn=lambda *a, **k: used.append("check") or _approve())
                 self.assertEqual(used, ["model", "search", "model", "check"][:calls])
 
-    def test_a_wrong_detail_is_ignored_when_the_point_still_stands(self) -> None:
-        drafts = {"yes": "no_note_needed", "no": "shown", None: "shown"}
-        for still_stands, outcome in drafts.items():
+    def test_a_wrong_detail_gets_a_gray_note_when_the_point_still_stands(self) -> None:
+        for still_stands, finding in {"yes": "detail", "no": "corrected", None: "corrected"}.items():
             with self.subTest(still_stands):
+                asked: dict[str, Any] = {}
                 result = _run(_call("web_search", query="q"),
-                              _call("submit_claim_context", **_draft(still_stands=still_stands)))
-                self.assertEqual(result["outcome"], outcome)
+                              _call("submit_claim_context", **_draft(still_stands=still_stands)),
+                              verify_fn=lambda *a, **options: asked.update(options) or _approve())
+                self.assertEqual((result["outcome"], result["claim_context"].finding), ("shown", finding))
+                self.assertIs(asked["detail"], finding == "detail")
         self.assertIn("put the correct fact in place of the wrong one", claim_context.VERIFIER_PROMPT)
+
+    def test_an_open_argument_is_not_a_wrong_detail(self) -> None:
+        result = _run(_call("web_search", query="q"),
+                      _call("submit_claim_context", **_draft(still_stands="yes", correction="arguable")))
+        self.assertEqual((result["outcome"], result["draft"]["overruled"]), ("no_note_needed", "write_note"))
+
+    def test_a_misleading_claim_is_shown_instead_of_a_wrong_detail(self) -> None:
+        # Otherwise a small slip would count toward "Several claims need context".
+        listing = _call("list_claims", claims=[{"claim": "It cures", "query": "a"}, {"claim": "It is free", "query": "b"}])
+        both = _call("submit_claim_context", **_draft(
+            still_stands="yes", claims=[{"number": n, "found": "x", "result": "misleading"} for n in (1, 2)],
+            other_notes=[{"number": 2, "badge": "Not free", "takeaway": "It costs $20.", "receipts": [{"url": URL}]}]))
+        note = _run(listing, both)["claim_context"]
+        self.assertEqual((note.badge, note.takeaway, note.finding), ("Not free", "It costs $20.", "corrected"))
 
     def test_an_overruled_decision_is_kept_with_the_draft(self) -> None:
         # Otherwise a run cannot tell "the model wanted silence" from "our rule dropped its note".
         search = _call("web_search", query="q")
         for draft, overruled in (
-                (_draft(still_stands="yes"), "write_note"),
+                (_draft(still_stands="yes", correction="arguable"), "write_note"),
                 (_draft(decision="defensible", still_stands="no"), "defensible"),
                 (_draft(decision="no_note_needed", still_stands="yes"), None)):
             with self.subTest(draft["decision"]):
@@ -429,6 +445,14 @@ class ClaimVerifierTests(unittest.TestCase):
             self.assertIn(wanted, script.shown)
             self.assertNotIn(unwanted, script.shown)
 
+    def test_a_wrong_detail_is_checked_by_its_own_rules(self) -> None:
+        script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
+        claim_context.verify_claim(_triage(), badge="B", takeaway="T", cited_urls=[URL], detail=True, ask=script,
+                                   fetcher=lambda url: {"ok": True, "url": url, "text": "x"})
+        self.assertIn("It corrects a detail", script.shown)
+        self.assertNotIn("It corrects something", script.shown)  # That rule rejects a detail that leaves the point standing.
+        self.assertIn("3. Neutrality", script.shown)
+
     def test_it_reads_the_transcript_too(self) -> None:
         script = _Script(_call("submit_verification", supported=False, reason="no", verified_urls=[]))
         claim_context.verify_claim(_triage(**SAID), badge="B", takeaway="T", cited_urls=[URL], ask=script,
@@ -600,6 +624,11 @@ class MergeTests(unittest.TestCase):
             self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context.finding), (3, False, "defensible"))
         alone = self.merge(NO_TIE, DEFENSIBLE)
         self.assertEqual((alone.level, alone.claim_context.finding, alone.validation_errors), (0, "defensible", []))
+
+    def test_a_wrong_detail_keeps_the_badge_and_the_tie_goes_under_it(self) -> None:
+        verdict = self.merge(TIE, _note(finding="detail"))
+        self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context.finding), (3, False, "detail"))
+        self.assertEqual(self.merge(RuntimeError("x"), _note(finding="detail")).claim_context.finding, "detail")
 
     def test_a_defensible_claim_waits_for_the_tie_lookup(self) -> None:
         verdict = self.merge(lambda: time.sleep(0.4) or TIE, DEFENSIBLE, soft=0.1, hard=3)

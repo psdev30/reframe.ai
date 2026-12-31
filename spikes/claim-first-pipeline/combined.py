@@ -5,7 +5,7 @@ No third model blends them: it would add delay and could invent a motive that li
 If a clear fact corrects the claim, such as an overstated cure, that is the badge and any tie goes in the
 description. A strong tie also turns one end of the badge blue. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
 the badge when the creator gains from viewers agreeing. A defensible claim keeps the badge, and even a strong tie
-then goes in the description. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
+then goes in the description. So does a claim that is right but for a detail. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
 """
 
 from __future__ import annotations
@@ -175,7 +175,7 @@ def run_stage2_combined(
             for name in [name for name, future in tracks.items() if found(future)]:
                 value = tracks[name].result()[0]
                 if name == "claim_context":
-                    if value.finding != "corrected":
+                    if value.finding not in ("corrected", "detail"):
                         continue  # A tie takes the badge from an arguable claim, and must be known for a defensible one.
                     value = Stage2Verdict(level=0, claim_context=value)
                 first, first_ms = name, option_c._elapsed_ms(start)

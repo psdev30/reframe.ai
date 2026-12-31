@@ -14,12 +14,17 @@ public final class ClaimContext {
     /**
      * "corrected": a clear fact corrects the claim. "arguable": strong language that no single fact settles.
      * "defensible": some real evidence, not conclusive, and the broader idea is sound.
+     * "detail": a clear fact corrects a detail, but the main point still holds.
      */
     public final String finding;
     public final List<Receipt> receipts;
 
     public boolean isDefensible() {
         return "defensible".equals(finding);
+    }
+
+    public boolean isDetail() {
+        return "detail".equals(finding);
     }
 
     public ClaimContext(String badge, String takeaway, String contextCategory, String finding, List<Receipt> receipts) {

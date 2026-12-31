@@ -185,6 +185,14 @@ test("a defensible claim gets a gray badge, and does not interrupt a strong tie"
   assert.equal(elements.plus.hidden, true); // "+Claim" would suggest a problem with the claim.
 });
 
+test("a wrong detail gets a gray badge that says so out loud", () => {
+  const { elements, show } = loadBadge();
+  const claim_context = { ...CONTEXT, badge: "Closer to 15 cigarettes", finding: "detail" };
+  show({ mode: "verdict", handle: "creator", failed: false, report: { level: 0, badge: null, takeaway: "", receipts: [], severity: "low", claim_context } });
+  assert.equal(elements.pill.className, "pill severity-low");
+  assert.match(elements.pill.attrs["aria-label"], /^One detail is off: Closer to 15 cigarettes/);
+});
+
 test("badge.html marks loading pill as progressbar and main.js triggers it on automatic lookup", () => {
   const html = readFileSync(join(__dirname, "../src/overlay/badge.html"), "utf8");
   assert.match(html, /id="loading"[^>]*role="progressbar"/);

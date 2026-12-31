@@ -224,7 +224,8 @@ public final class OverlayController {
                 ReframeTokens.dp(context, 18), ReframeTokens.dp(context, 6));
         container.setElevation(ReframeTokens.dp(context, 4));
         String claimText = !verdict.hasClaimContext() ? ""
-                : (verdict.claimContext.isDefensible() ? "Has some evidence: " : "Claim context: ") + verdict.claimContext.badge;
+                : (verdict.claimContext.isDefensible() ? "Has some evidence: "
+                        : verdict.claimContext.isDetail() ? "One detail is off: " : "Claim context: ") + verdict.claimContext.badge;
         String tieDescription = ReframeTokens.levelChipLabel(verdict.level) + ": " + tieText;
         String description = claimLeads
                 ? claimText + (verdict.showsBoth() ? ". " + tieDescription : "")

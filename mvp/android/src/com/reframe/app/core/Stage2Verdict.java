@@ -114,7 +114,7 @@ public final class Stage2Verdict {
         return hasTie() && tieIsStrong && "high".equals(severity());
     }
 
-    /** Sets the badge color: "high" if a clear fact corrects the claim, "medium" for a tie or strong language, "low" if the claim is defensible. */
+    /** Sets the badge color: "high" if a clear fact corrects the claim, "medium" for a tie or strong language, "low" if the claim is defensible or only a detail is wrong. */
     public String severity() {
         if (!hasAnyFinding()) {
             return "none";
@@ -122,7 +122,7 @@ public final class Stage2Verdict {
         if (tieLeads() || "arguable".equals(claimContext.finding)) {
             return "medium";
         }
-        return claimContext.isDefensible() ? "low" : "high";
+        return claimContext.isDefensible() || claimContext.isDetail() ? "low" : "high";
     }
 
     public boolean hasAnyFinding() {

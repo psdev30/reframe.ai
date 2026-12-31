@@ -18,6 +18,7 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 |---|---|---|
 | One misleading claim | What is wrong with it. A strong tie goes on the other half | Amber, or amber and blue |
 | Several misleading claims | `Several claims need context`. The description has one bullet for each, then any tie. A strong tie goes on the other half (D103) | Amber, or amber and blue |
+| A stated fact is clearly wrong, but the main point still holds (D140) | The right fact. Any tie goes in the description | Gray |
 | Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
 | Anything else | None | |
