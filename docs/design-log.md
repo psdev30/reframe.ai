@@ -2285,3 +2285,45 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 **Why the second one.** 14 of the 69 missing notes in the benchmark were dropped for this. On clip 16 (diet and acne) the notes were close to the owner's own "Diet link still unclear".
 
 **Cost and risk.** More gray badges, and Reframe will sometimes back a claim that is shakier than it sounds. D96 kept these silent because backing a wrong claim is worse than missing one. The verifier is now the only guard against that.
+
+### D142. Stage 2 benchmark: Kimi is the best researcher, and the verifier is close to a wash (PRA-58, follows D140 and D141)
+
+**Question.** Which model should research, which should verify, and is a verifier worth having? No model was assumed best.
+
+**Method (Dec 31).** 11 models researched 17 clips that the owner labelled. The best six went on, because two tied for fifth, and all 11 models verified their saved notes. Then the instructions changed (D141), so the three best that were fast enough did the research again: Kimi K3.2 Flash, DeepSeek V4.1 Flash and MiniMax M3.1 Flash. Last, Kimi and DeepSeek ran on 10 unused labelled clips. "Right" means that the badge leads with the right thing and makes one of the owner's main points, or that a clip which needs no badge gets none.
+
+**Researchers, no verifier**
+
+| Model | Right of 17, D140 rules | Right of 17, D141 rules | Typical time |
+|---|---|---|---|
+| **Kimi** | 10 | **13** | 8 s |
+| DeepSeek | 9 | 8 | 5 s |
+| Hy4.1 | 9 | not run: too slow | 14 s |
+| Mistral | 9 | not run: too slow | 17 s |
+| MiniMax | 8 | 6 | 21 s (9 s before) |
+| Muse | 8 | not run | 9 s |
+| Luna, Qwen4 | 7 | not run | 7 and 6 s |
+| Haiku | 6 | not run | 9 s |
+| Gemini, GLM | 5 | not run | 3 and 16 s |
+
+**Verifiers on Kimi's notes, D141 rules**
+
+| Verifier | Right of 17 | Unwanted badges, of 3 clips | Typical whole lookup |
+|---|---|---|---|
+| None | 13 | 2 | 8 s |
+| **Kimi** | 12 | 1 | 12 s |
+| Gemini | 11 | 1 | 11 s |
+| Qwen4 (15 clips finished) | 9 | 1 | 10 s |
+
+In the wider comparison under the D140 rules, Haiku, Muse and Luna were too strict: they dropped about half of the good claim notes or more. Hy4.1 and MiniMax were in between, and MiniMax, Mistral and GLM were slow.
+
+**Ten unused clips.** Kimi alone got 6 right and 2 partly, Kimi with its own verifier 5 and 2, DeepSeek alone 5 and 3, DeepSeek with Kimi 4 and 2. Both researchers stayed silent on clips 200 and 201, where the claim holds up and the owner wants a gray badge.
+
+**Tie decision.** All 11 models rated the same 42 saved ties. Ten kept every wanted tie, or all but one. None held back many of the others. DeepSeek did best (8 of 30) and was the fastest at 0.35 seconds, so it stays. Muse failed on most calls, so its result does not count.
+
+**What the verifier does.** It took away one unwanted badge and one or two good ones. It usually dropped a good note over a single detail that the cited pages did not show. It may shorten a tie in that case, but not a claim note, so the whole note goes.
+
+**Cost.** About $3.40 on OpenRouter and 1,726 Exa searches, about $6.90.
+
+**Limits.** One run each, so a difference of one or two clips could be luck. One grader, an AI. Model names were hidden for the 17 clips but not for the final 10. All 10 of those clips need a badge, so they say nothing about unwanted ones, and some had shaped earlier rules. Clip 189 was left out because its label conflicts with D140. The instructions were changed after seeing the 17 clips, so 13 of 17 is flattering.
+
