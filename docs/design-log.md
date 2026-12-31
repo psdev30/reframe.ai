@@ -2148,3 +2148,30 @@ The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they s
 **To try again:** [`decide_first.py`](../spikes/claim-first-pipeline/decide_first.py) has the same prompts, and [`handoff.md`](../handoff.md) says how to run it.
 
 **Limits:** the same four clips as D136, two runs each. That is enough to reject an idea, not to approve one.
+
+### D138. Look into at most 4 claims in a Reel, and drop the other speed changes (PRA-143, follows D137)
+
+**Decision (owner).** Cap claims at 4. Pull request 109, which had the cap and other speed changes, was dropped: "no need to force it" if it is not very good.
+
+**Built.** One limit, `MAX_CLAIMS = 4` in `schemas.py`, now covers both stages. Before, Stage 1 listed up to 8 and the claim check up to 6. The claim check now makes at most 6 searches, down from 8.
+
+**Cost.** A fifth claim in a Reel is no longer looked into. That also goes for creator ties, which use Stage 1's list (D126). The cap has not been compared with the old limits, so how much time it saves is not known.
+
+**Tried in pull request 109 by another agent (Dec 31, 4.9 cents, DeepSeek V4.1 Flash in every role, claim check only), and not merged:**
+
+1. **Stage 1 also writes the search queries,** so that the claim check can skip `list_claims`. Took 4.8 to 5.7 seconds on average, but missed clip 14 in 4 of 4 runs and clip 83 in 3 of 4.
+2. **Start checking the main note while the model is still writing the others, and remember opened pages.** The table compares it with the 4-claim cap alone.
+
+| Clip | Cap alone, 1 run | With both changes, 2 runs |
+|---|---|---|
+| 14, migraines | 7.3 s | 9.8 and 6.0 s |
+| 21, vitamins | 9.6 s | 8.4 and 8.2 s, note shown in 1 of 2 |
+| 28, thyroid | 11.8 s | 6.6 and 5.4 s |
+| 83, natural flavors | 9.7 s | 11.8 and 11.7 s |
+| **Average** | **9.6 s** | **8.5 s** |
+
+**Why it was dropped.** Two of the four clips got slower on average, nearly all of the gain came from clip 28, and there was one "before" run for each clip. It also made a test fail at random (8 of 12 runs, against 0 of 12 on `main`), and joined two tool calls into one if they came with the same number or none.
+
+**Why Stage 2 reads the Reel again.** Stage 1 lists every claim, and the apps send the list. But the claim check's model is given only the first one (`_claim_fields` in `claim_context.py`), so it lists the claims again from the caption and speech. The list was added later, for ties (D126), and the claim check was never changed to use it. It needs the words for a second reason too: they show what the speaker really meant (D90).
+
+**Not tried yet:** give the claim check Stage 1's whole list along with the words, and have it write only the searches. The trials that lost notes replaced the searches themselves, or split up the decision. The listing step takes about a second in all, so this can save only part of a second. It would also keep both stages on the same claims.

@@ -9,8 +9,10 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import claim_context
 import llm
 import stage1
+from schemas import Stage1TriageOutput
 
 REEL = {"handle": "maker", "name": "Maker", "caption": "My morning", "speech": "Celery juice healed my thyroid"}
 
@@ -148,6 +150,19 @@ class Stage1Tests(unittest.TestCase):
         result, _ = self.judge(answer(domain="cooking", transcript_summary=None, mentioned_entities=["Acme", 3]))
         self.assertEqual((result["domain"], result["transcript_summary"], result["mentioned_entities"]),
                          ("general_claim", "", ["Acme"]))
+
+    def test_claims_are_capped_at_four_everywhere(self):
+        six = [f"Claim {i}" for i in range(1, 7)]
+        result, _ = self.judge(answer(claims=six))
+        self.assertEqual(result["claims"], six[:4])
+        self.assertIn("up to 4 (", stage1.PROMPT)
+        triage = Stage1TriageOutput(
+            should_investigate=True, trigger_reason="claim_detected", trigger_time_sec=0.0, handle="maker",
+            display_name="Maker", domain="health_pharma", claim_query="Claim 1", claims=six)
+        self.assertEqual(triage.claims, six[:4])
+        listed = claim_context._listed_claims({"claims": [{"claim": c, "query": c} for c in six]})
+        self.assertEqual([c["claim"] for c in listed], six[:4])
+        self.assertEqual(claim_context.MAX_SEARCHES, 6)
 
 
 if __name__ == "__main__":

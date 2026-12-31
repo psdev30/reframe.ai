@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_se
 
 # Far above any Reel: Instagram allows 2,200 characters in a caption, and three minutes of talk is about 3,500.
 MAX_CAPTION_CHARS, MAX_SPEECH_CHARS = 5000, 20000
-MAX_CLAIMS = 8
+MAX_CLAIMS = 4  # For each Reel, in both stages (the owner, D138).
 MAX_CLAIM_CHARS = 300
 
 MANUAL_TAP_EMPTY_TAKEAWAY = (

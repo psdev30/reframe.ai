@@ -21,9 +21,8 @@ import monitoring
 import research
 import verifier
 import web_search
-from schemas import ClaimContext, ContextCategory, Receipt, Stage1TriageOutput
+from schemas import MAX_CLAIMS, ClaimContext, ContextCategory, Receipt, Stage1TriageOutput
 
-MAX_CLAIMS = 6
 MAX_SEARCHES = MAX_CLAIMS + 2  # One for each claim, and two to follow up.
 MAX_TURNS = 12
 MAX_RECEIPTS = 2

@@ -17,7 +17,7 @@ Two checks run at the same time:
 
 | Step | Seconds |
 |---|---|
-| 1. List the claims and write a search for each | About 1 |
+| 1. List the claims (up to 4) and write a search for each | About 1 |
 | 2. Search for all of them at once | About 0.5 |
 | 3. **Write what was found on every claim, and all the notes, in one reply** | **3 to 4** |
 | 4. Open the cited pages and check each note | 1 to 4 |
@@ -35,18 +35,18 @@ These times are from tests with DeepSeek V4.1 Flash in every role. The app uses 
 | Ask the verifier for shorter proofs | Tie check went from 3.4 to 3.2 seconds. It was 1.7 before it had to prove each part (D132) | In the app | D132 |
 | One model call per claim, all at once | 3 to 6.5 seconds, but it missed notes. A call that sees one claim cannot tell which matters most | Not built | D136 |
 | Search for Stage 1's claims word for word, to skip step 1 | Saves a second, but lost notes on two clips. The model has to write the searches | Dropped | D137 |
-| **Decide first:** one call decides which claims need a note, then the notes are written and checked at the same time | First note after 5 to 7 seconds. Right on three clips, twice each. **Missed clip 14 both times**, and the app's version caught it both times | **Not built. The best lead** | D137 |
+| **Decide first:** one call decides which claims need a note, then the notes are written and checked at the same time | First note after 5 to 7 seconds. Right on three clips, twice each. **Missed clip 14 both times**, and the app's version caught it both times | Not built (script kept) | D137 |
+| Have Stage 1 write the searches too | 4.8 to 5.7 seconds, but missed clip 14 in 4 of 4 runs and clip 83 in 3 of 4 | Dropped | D138 |
+| Start checking the main note while the others are still being written, and remember opened pages (pull request 109) | 8.5 seconds against 9.6, but slower on two of four clips, and it had bugs | Dropped | D138 |
+| Look into at most 4 claims in a Reel | Fewer searches. Time saved not measured | In the app | D138 |
 
-All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 5.3 cents in all.
+All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 10.2 cents in all.
 
 ## Do next
 
-1. **Find out why decide-first misses clip 14 (migraines).** It differs from the app's version in two ways. Try one at a time:
-   - it gets at most 12 words for each finding, and the app's version gets a sentence
-   - it cannot search again
-2. Run all four clips (14, 21, 28 and 83) twice, and the app's version beside it. Compare the notes, not only the times.
-3. **Only build it if it shows a good note wherever the app's version does.** The owner would rather wait than miss a misleading claim.
-4. To build it, change `run_claim_context` in `claim_context.py`, and let `combined.py` show the first proven note through `on_first`. The apps already take more than one finding. If a second misleading claim is proven later, the badge becomes "Several claims need context" (D103). Write failing tests first.
+1. **Time the real app** ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)). Every number here is from tests with another model than the one the app mostly uses.
+2. **Give the claim check Stage 1's whole list of claims.** It is given only the first one now, so it lists them all again (D138). Let it keep reading the words, but write only the searches. Expect to save part of a second. Test it on clips 14, 21, 28 and 83, at least twice each, beside the current version. **Ask the owner first: it is a paid run.**
+3. **Only build something that shows a good note wherever the app does now.** The owner would rather wait than miss a misleading claim. They also want one final claim badge that does not change, and no opening of pages that no note cites.
 
 **How low it can go:** decide-first needs four model calls in a row, at 1 to 2 seconds each. So 5 to 6 seconds is about the floor with this model. To go lower:
 
