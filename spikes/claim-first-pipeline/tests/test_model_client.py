@@ -152,6 +152,45 @@ class ModelClientTests(unittest.TestCase):
         with patch.dict("os.environ", {}, clear=True), no_network(), self.assertRaises(RuntimeError):
             llm.chat_with_tools("groq", None, [], [])
 
+    def test_chat_with_tools_streams_tool_arguments_and_assembles_message(self):
+        def sse(*events: dict) -> httpx2.Response:
+            body = "".join(f"data: {json.dumps(e)}\n\n" for e in events) + "data: [DONE]\n\n"
+            return httpx2.Response(200, headers={"content-type": "text/event-stream"}, text=body)
+
+        stream_reply = sse(
+            {"id": "c1", "object": "chat.completion.chunk", "created": 1, "model": "vendor/model", "choices": [
+                {"index": 0, "delta": {"role": "assistant", "tool_calls": [
+                    {"index": 0, "id": "call_1", "type": "function",
+                     "function": {"name": "submit_claim_context", "arguments": '{"decision": "write_note", '}}]}}]},
+            {"id": "c1", "object": "chat.completion.chunk", "created": 1, "model": "vendor/model", "choices": [
+                {"index": 0, "delta": {"tool_calls": [
+                    {"index": 0, "function": {"arguments": '"badge": "No trials", '}}]}}]},
+            {"id": "c1", "object": "chat.completion.chunk", "created": 1, "model": "vendor/model", "choices": [
+                {"index": 0, "delta": {"tool_calls": [
+                    {"index": 0, "function": {"arguments": '"other_notes": []}'}}]}}]},
+            {"id": "c1", "object": "chat.completion.chunk", "created": 1, "model": "vendor/model", "choices": [],
+             "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15, "cost": 0.001}},
+        )
+        seen: list[tuple[str, str]] = []
+        usage: list[dict] = []
+        msg = self.chat(stream_reply, provider="openrouter", usage=usage,
+                        on_tool_args=lambda name, args: seen.append((name, args)))
+        self.assertTrue(self.body().get("stream"))
+        self.assertEqual(self.body().get("stream_options"), {"include_usage": True})
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(seen[0][0], "submit_claim_context")
+        self.assertIn('"badge": "No trials"', seen[1][1])
+        self.assertEqual(msg["tool_calls"][0]["id"], "call_1")
+        self.assertEqual(msg["tool_calls"][0]["function"]["name"], "submit_claim_context")
+        self.assertEqual(json.loads(msg["tool_calls"][0]["function"]["arguments"]),
+                         {"decision": "write_note", "badge": "No trials", "other_notes": []})
+        self.assertEqual(usage[0]["total_tokens"], 15)
+
+    def test_chat_with_tools_stream_handles_429_and_unreadable_same_as_non_stream(self):
+        with self.assertRaises(llm.QuotaError):
+            self.chat((429, {}), provider="openrouter", on_tool_args=lambda *_: None)
+        self.assertEqual(len(self.sent), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

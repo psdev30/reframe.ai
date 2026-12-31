@@ -15,7 +15,9 @@ from __future__ import annotations
 import json
 import os
 import time
+from collections.abc import Callable
 from functools import lru_cache
+from types import SimpleNamespace
 from typing import Any, Literal
 
 import httpx2
@@ -129,12 +131,61 @@ def _reported_usage(body: str) -> dict[str, Any]:
     return usage if isinstance(usage, dict) else {}
 
 
+def _consume_stream(stream: Any, on_tool_args: Callable[[str, str], None]) -> dict[str, Any]:
+    """Assemble an OpenAI SSE chat-completion stream into the same dict shape as a non-streamed reply."""
+    role = "assistant"
+    content_parts: list[str] = []
+    tool_calls: dict[int, dict[str, Any]] = {}
+    usage_dict: dict[str, Any] | None = None
+    saw_choice = False
+    for chunk in stream:
+        data = chunk.to_dict(warnings=False) if hasattr(chunk, "to_dict") else (chunk if isinstance(chunk, dict) else {})
+        if isinstance(data.get("usage"), dict):
+            usage_dict = data["usage"]
+        choices = data.get("choices") or []
+        if not choices:
+            continue
+        saw_choice = True
+        delta = choices[0].get("delta") or {}
+        if delta.get("role"):
+            role = delta["role"]
+        if delta.get("content"):
+            content_parts.append(delta["content"])
+        for tc in delta.get("tool_calls") or []:
+            idx = int(tc.get("index", 0))
+            slot = tool_calls.setdefault(idx, {"id": "", "type": "function", "function": {"name": "", "arguments": ""}})
+            if tc.get("id"):
+                slot["id"] = tc["id"]
+            if tc.get("type"):
+                slot["type"] = tc["type"]
+            for extra_key, extra_val in tc.items():
+                if extra_key not in ("index", "id", "type", "function") and extra_val is not None:
+                    slot[extra_key] = extra_val
+            fn = tc.get("function") or {}
+            if fn.get("name"):
+                slot["function"]["name"] += fn["name"]
+            if fn.get("arguments"):
+                slot["function"]["arguments"] += fn["arguments"]
+                if slot["function"]["name"]:
+                    on_tool_args(slot["function"]["name"], slot["function"]["arguments"])
+    if not saw_choice:
+        return {"choices": []}
+    message: dict[str, Any] = {"role": role, "content": "".join(content_parts) or None}
+    if tool_calls:
+        message["tool_calls"] = [tool_calls[i] for i in sorted(tool_calls)]
+    result: dict[str, Any] = {"choices": [{"message": message}]}
+    if usage_dict is not None:
+        result["usage"] = usage_dict
+    return result
+
+
 def _complete(
     provider: LLMProvider,
     request: dict[str, Any],
     label: str,
     wait_for_quota: bool = True,
     usage: list[dict[str, Any]] | None = None,
+    on_tool_args: Callable[[str, str], None] | None = None,
 ) -> dict[str, Any]:
     """Send a request through the SDK, with bounded waits on HTTP 429/503 (respects Retry-After).
 
@@ -157,8 +208,26 @@ def _complete(
         try:
             with monitoring.step("generation", "model call", model=request["model"], provider=provider,
                                  prompt=monitoring.prompt_version(request["messages"])) as step:
-                reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
-                step.tokens(getattr(reply, "usage", None))
+                if on_tool_args is not None:
+                    stream_req = {**request, "stream": True, "stream_options": {"include_usage": True}}
+                    reply_stream = client.chat.completions.create(**stream_req, timeout=CHAT_TIMEOUT_SEC)
+                    content_type = getattr(getattr(reply_stream, "response", None), "headers", {}).get("content-type", "")
+                    if "text/event-stream" in content_type.lower():
+                        result = _consume_stream(reply_stream, on_tool_args)
+                    else:
+                        raw = reply_stream.response.json() if hasattr(reply_stream, "response") else None
+                        if not isinstance(raw, dict):
+                            raise ValueError(f"{label} did not answer with JSON")
+                        result = raw
+                    usage_obj = result.get("usage")
+                    step.tokens(SimpleNamespace(**usage_obj) if isinstance(usage_obj, dict) else usage_obj)
+                else:
+                    reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
+                    step.tokens(getattr(reply, "usage", None))
+                    if not isinstance(reply, openai.BaseModel):
+                        raise ValueError(f"{label} did not answer with JSON")
+                    # As the provider sent it, with extras such as Gemini's thought signatures.
+                    result = reply.to_dict(warnings=False)
         except openai.APIStatusError as exc:
             status, body = exc.status_code, exc.response.text
             if usage is not None:
@@ -181,10 +250,6 @@ def _complete(
         except openai.OpenAIError as exc:
             raise RuntimeError(f"{label}: {exc}") from exc
         else:
-            if not isinstance(reply, openai.BaseModel):
-                raise ValueError(f"{label} did not answer with JSON")
-            # As the provider sent it, with extras such as Gemini's thought signatures.
-            result = reply.to_dict(warnings=False)
             if usage is not None and isinstance(result.get("usage"), dict):
                 usage[-1] = result["usage"]
             return result
@@ -240,6 +305,7 @@ def chat_with_tools(
     wait_for_quota: bool = True,
     usage: list[dict[str, Any]] | None = None,
     isolate_route: bool = False,
+    on_tool_args: Callable[[str, str], None] | None = None,
 ) -> dict[str, Any]:
     """Send one turn of a conversation and return the model's message.
 
@@ -259,7 +325,7 @@ def chat_with_tools(
     if provider == "groq":
         # Otherwise Groq throws the whole reply away when the model misnames a tool.
         request["extra_body"] = {"disable_tool_validation": True}
-    result = _complete(provider, request, f"{provider} ({chosen_model})", wait_for_quota, usage)
+    result = _complete(provider, request, f"{provider} ({chosen_model})", wait_for_quota, usage, on_tool_args=on_tool_args)
     if not result.get("choices"):
         raise ValueError(f"{provider} ({chosen_model}) sent no answer")
     return result["choices"][0]["message"]

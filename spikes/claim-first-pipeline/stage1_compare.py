@@ -77,11 +77,14 @@ def ask(model: str, prompt: str, clip: dict[str, str]) -> dict[str, Any]:
             result.update(cost=usage.get("cost") or 0.0, provider=data.get("provider"),
                           tokens_in=usage.get("prompt_tokens"), tokens_out=usage.get("completion_tokens"))
             try:
-                answer = stage1._read(data["choices"][0]["message"]["content"])
+                said = f"{clip.get('caption') or ''}\n{clip.get('speech') or ''}".strip()
+                answer = stage1._read(data["choices"][0]["message"]["content"], said=said)
             except (ValueError, TypeError, KeyError, IndexError):
                 return {**result, "why": "unusable answer"}
             return {**result, "said": answer["should_investigate"], "why": answer["why"],
-                    "claim": answer.get("claim_query"), "claims": answer.get("claims"), "summary": answer.get("transcript_summary"),
+                    "claim": answer.get("claim_query"), "claims": answer.get("claims"),
+                    "claim_queries": answer.get("claim_queries") or [],
+                    "summary": answer.get("transcript_summary"),
                     "domain": answer.get("domain"), "names": answer.get("mentioned_entities")}
         result["why"] = f"HTTP {(error or {}).get('code', reply.status_code)}"
         if reply.status_code in {400, 401, 402, 403, 404}:

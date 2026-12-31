@@ -349,6 +349,50 @@ def _other_notes(draft: dict[str, Any], pages: dict[str, str]) -> list[tuple[str
     return list(notes.values())[: MAX_NOTES - 1]
 
 
+def _extract_ready_lead(partial_args: str) -> dict[str, Any] | None:
+    """Parse completed top-level JSON fields from a streaming submit_claim_context call.
+
+    Returns the dict once the lead-note fields are complete (before `other_notes` finishes),
+    or None if the prefix is incomplete or missing required lead fields.
+    """
+    start = partial_args.find("{")
+    if start < 0:
+        return None
+    decoder = json.JSONDecoder()
+    pos, length = start + 1, len(partial_args)
+    parsed: dict[str, Any] = {}
+    while pos < length:
+        while pos < length and partial_args[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= length or partial_args[pos] == "}":
+            break
+        try:
+            key, pos = decoder.raw_decode(partial_args, pos)
+        except json.JSONDecodeError:
+            break
+        if not isinstance(key, str):
+            break
+        while pos < length and partial_args[pos] in " \t\r\n":
+            pos += 1
+        if pos >= length or partial_args[pos] != ":":
+            break
+        pos += 1
+        while pos < length and partial_args[pos] in " \t\r\n":
+            pos += 1
+        if pos >= length:
+            break
+        try:
+            value, pos = decoder.raw_decode(partial_args, pos)
+        except json.JSONDecodeError:
+            break
+        parsed[key] = value
+    decision = parsed.get("decision")
+    if decision not in NOTES:
+        return None
+    required = ("badge", "takeaway", "receipts") + (("wrong_impression",) if decision == "write_note" else ())
+    return parsed if all(k in parsed for k in required) else None
+
+
 def _prelisted_claims(triage: Stage1TriageOutput) -> list[dict[str, str]]:
     """Stage 1 claims paired with their search queries, or [] when older apps omit queries."""
     if not triage.claims or len(triage.claims) != len(triage.claim_queries):
@@ -362,6 +406,8 @@ def _research(
     user_prompt: str,
     *,
     prelisted: list[dict[str, str]] | None = None,
+    state: dict[str, Any] | None = None,
+    on_turn: Callable[[], None] | None = None,
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """Let the model search until it submits. Returns the draft and the passages it was shown, by URL."""
     messages: list[dict[str, Any]] = [
@@ -371,6 +417,9 @@ def _research(
     pages: dict[str, str] = {}
     searches = 0
     claims: list[dict[str, str]] = []
+    if state is not None:
+        state["pages"] = pages
+        state["claims"] = claims
     sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_to_finish = False
 
     def overrule(draft: dict[str, Any], decision: str) -> None:
@@ -457,6 +506,8 @@ def _research(
 
     if prelisted:
         claims = [{"claim": c["claim"], "query": c["query"]} for c in prelisted][:MAX_CLAIMS]
+        if state is not None:
+            state["claims"] = claims
         results = look_up([c["query"] for c in claims][: MAX_SEARCHES - searches])
         messages.append({
             "role": "assistant",
@@ -478,6 +529,8 @@ def _research(
         })
 
     for turn in range(MAX_TURNS):
+        if on_turn is not None:
+            on_turn()
         # Listing comes first and is the only choice, or models pick one claim and skip the rest.
         message = ask(messages, [LIST_TOOL] if turn == 0 and not claims else [research.SEARCH_TOOL, SUBMIT_TOOL])
         calls = message.get("tool_calls") or []
@@ -500,6 +553,8 @@ def _research(
                 answer = problem
             elif name.endswith("list_claims"):
                 claims = claims or _listed_claims(arguments)
+                if state is not None:
+                    state["claims"] = claims
                 results = look_up([c["query"] for c in claims][: MAX_SEARCHES - searches])
                 answer = json.dumps(
                     [{"number": n, "claim": c["claim"], "results": found}
@@ -637,54 +692,13 @@ def run_claim_context(
             searched[key] = research.guarded(search or web_search.search, triage.said)(query)
         return searched[key]
 
-    user_prompt = json.dumps(
-        {"handle": triage.handle, "name": triage.display_name, **_claim_fields(triage)}, ensure_ascii=False
-    )
-    start = time.perf_counter()
-    providers = [research_provider] if ask else [
-        p for p in llm.provider_order(research_provider, allow_backup) if llm.has_key(p)
-    ]
-    error: Exception = RuntimeError("No key available for the selected research providers.")
-    prelisted = _prelisted_claims(triage)
-    for provider in providers:
-        model = research_model if provider == research_provider else None
-
-        def chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
-            stop_if_they_left()
-            if ask:
-                return ask(messages, tools)
-            return llm.chat_with_tools(provider, model, messages, tools, wait_for_quota=wait_for_quota)
-
-        try:
-            draft, pages = _research(chat, search_once, user_prompt, prelisted=prelisted)
-            break
-        except (RuntimeError, OSError, ValueError, KeyError) as exc:
-            error = exc
-    else:
-        raise error
-    result.update(draft=draft, model_provider=provider, research_ms=verifier._elapsed_ms(start))
-
-    defensible = draft["decision"] == "defensible"
-    split = draft["decision"] == "evidence_split"
-    if draft["decision"] not in NOTES:
-        return {**result, "outcome": draft["decision"]}
-    if draft["decision"] == "write_note" and not str(draft.get("wrong_impression") or "").strip():
-        return {**result, "outcome": "no_note_needed"}
-    badge = research.clean_badge(draft.get("badge"))
-    takeaway = str(draft.get("takeaway") or "").strip()
-    cited_urls = _cited_urls(draft, pages)
-    if not badge or not takeaway or not cited_urls:
-        return {**result, "outcome": "incomplete_draft"}
-
-    if split:
-        takeaway = f"{SPLIT_LINE}\n{takeaway.removeprefix(SPLIT_LINE).strip()}"
-
-    # Each note is judged on its own claim, which may not be the one Stage 1 picked.
-    drafts = [(draft["lead_claim"], badge, takeaway, cited_urls)]
-    if draft["decision"] == "write_note":
-        drafts += _other_notes(draft, pages)
-
-    def check(one: tuple[str | None, str, str, list[str]]) -> verifier.VerificationResult:
+    def check_one(
+        one: tuple[str | None, str, str, list[str]],
+        *,
+        is_defensible: bool,
+        is_split: bool,
+        pages_map: dict[str, str],
+    ) -> verifier.VerificationResult:
         claim, its_badge, its_takeaway, urls = one
         stop_if_they_left()
         return verify_fn(
@@ -692,9 +706,9 @@ def run_claim_context(
             badge=its_badge,
             takeaway=its_takeaway,
             cited_urls=urls,
-            defensible=defensible,
-            split=split,
-            cached_pages=pages,
+            defensible=is_defensible,
+            split=is_split,
+            cached_pages=pages_map,
             provider=verifier_provider,
             model=verifier_model,
             wait_for_quota=wait_for_quota,
@@ -706,27 +720,129 @@ def run_claim_context(
         return badge_repeats_claim(one[0] or triage.claim_query, one[1], provider=verifier_provider, model=verifier_model,
                                    allow_backup=allow_backup, wait_for_quota=wait_for_quota)
 
-    with ThreadPoolExecutor(max_workers=2 * MAX_NOTES) as pool:
-        futures = [pool.submit(check, one) for one in drafts]
-        # Only a badge that corrects something can contradict its own note.
-        repeating = [pool.submit(repeats, one) for one in drafts] if draft["decision"] == "write_note" else []
-    verification = futures[0].result()
-    result.update(
-        verification_status=verification.status,
-        verification_reason=verification.reason,
-        fetches=verification.fetches,
-        verify_ms=verification.verify_ms,
+    user_prompt = json.dumps(
+        {"handle": triage.handle, "name": triage.display_name, **_claim_fields(triage)}, ensure_ascii=False
     )
-    proven = [(one, checked.result()) for one, checked in zip(drafts, futures)
-              if checked.exception() is None and checked.result().supported]
-    if not proven:
-        return {**result, "outcome": "verify_error" if verification.status in {"error", "invalid"} else "rejected"}
-    lead_proven = verification.supported
-    if len(proven) > 1:
-        badge = SEVERAL_BADGE
-    else:
-        alone = drafts.index(proven[0][0])
-        badge = PLAIN_BADGE if repeating and repeating[alone].result() else proven[0][0][1]
+    start = time.perf_counter()
+    providers = [research_provider] if ask else [
+        p for p in llm.provider_order(research_provider, allow_backup) if llm.has_key(p)
+    ]
+    error: Exception = RuntimeError("No key available for the selected research providers.")
+    prelisted = _prelisted_claims(triage)
+    verify_pool = ThreadPoolExecutor(max_workers=2 * MAX_NOTES)
+    early: dict[str, Any] = {}
+    research_state: dict[str, Any] = {"pages": {}, "claims": []}
+
+    def on_tool_args(tool_name: str, partial_args: str) -> None:
+        if early.get("fired") or not tool_name.endswith("submit_claim_context"):
+            return
+        lead = _extract_ready_lead(partial_args)
+        if lead is None:
+            return
+        early["fired"] = True
+        decision = lead["decision"]
+        if decision == "write_note" and lead.get("still_stands") == "yes":
+            return
+        if decision == "defensible" and (lead.get("still_stands") != "yes" or lead.get("correction") == "arguable"):
+            return
+        if decision == "write_note" and not str(lead.get("wrong_impression") or "").strip():
+            return
+        lead_badge = research.clean_badge(lead.get("badge"))
+        lead_takeaway = str(lead.get("takeaway") or "").strip()
+        pages_copy = dict(research_state.get("pages") or {})
+        lead_urls = _cited_urls(lead, pages_copy)
+        if not lead_badge or not 1 <= len(lead_badge.split()) <= 4 or not lead_takeaway or not lead_urls:
+            return
+        if decision == "evidence_split":
+            lead_takeaway = f"{SPLIT_LINE}\n{lead_takeaway.removeprefix(SPLIT_LINE).strip()}"
+        words = {str(n): c["claim"] for n, c in enumerate(research_state.get("claims") or [], 1)}
+        lead_claim = words.get(str(lead.get("lead_claim")))
+        one = (lead_claim, lead_badge, lead_takeaway, lead_urls)
+        early.update(
+            key=(lead_claim, lead_badge, lead_takeaway, tuple(lead_urls), decision),
+            verify=verify_pool.submit(
+                check_one, one, is_defensible=decision == "defensible", is_split=decision == "evidence_split",
+                pages_map=pages_copy,
+            ),
+            repeats=verify_pool.submit(repeats, one) if decision == "write_note" else None,
+        )
+
+    try:
+        for provider in providers:
+            model = research_model if provider == research_provider else None
+
+            def chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+                stop_if_they_left()
+                if ask:
+                    return ask(messages, tools)
+                wants_stream = any(t.get("function", {}).get("name") == "submit_claim_context" for t in tools)
+                if wants_stream:
+                    return llm.chat_with_tools(
+                        provider, model, messages, tools, wait_for_quota=wait_for_quota, on_tool_args=on_tool_args)
+                return llm.chat_with_tools(provider, model, messages, tools, wait_for_quota=wait_for_quota)
+
+            try:
+                draft, pages = _research(
+                    chat, search_once, user_prompt, prelisted=prelisted, state=research_state, on_turn=early.clear)
+                break
+            except (RuntimeError, OSError, ValueError, KeyError) as exc:
+                early.clear()
+                error = exc
+        else:
+            raise error
+        result.update(draft=draft, model_provider=provider, research_ms=verifier._elapsed_ms(start))
+
+        defensible = draft["decision"] == "defensible"
+        split = draft["decision"] == "evidence_split"
+        if draft["decision"] not in NOTES:
+            return {**result, "outcome": draft["decision"]}
+        if draft["decision"] == "write_note" and not str(draft.get("wrong_impression") or "").strip():
+            return {**result, "outcome": "no_note_needed"}
+        badge = research.clean_badge(draft.get("badge"))
+        takeaway = str(draft.get("takeaway") or "").strip()
+        cited_urls = _cited_urls(draft, pages)
+        if not badge or not takeaway or not cited_urls:
+            return {**result, "outcome": "incomplete_draft"}
+
+        if split:
+            takeaway = f"{SPLIT_LINE}\n{takeaway.removeprefix(SPLIT_LINE).strip()}"
+
+        # Each note is judged on its own claim, which may not be the one Stage 1 picked.
+        drafts = [(draft["lead_claim"], badge, takeaway, cited_urls)]
+        if draft["decision"] == "write_note":
+            drafts += _other_notes(draft, pages)
+
+        lead_key = (draft["lead_claim"], badge, takeaway, tuple(cited_urls), draft["decision"])
+        reuse_lead = early.get("key") == lead_key and early.get("verify") is not None
+        futures = [
+            early["verify"] if i == 0 and reuse_lead else verify_pool.submit(
+                check_one, one, is_defensible=defensible, is_split=split, pages_map=pages)
+            for i, one in enumerate(drafts)
+        ]
+        # Only a badge that corrects something can contradict its own note.
+        repeating = [
+            early["repeats"] if i == 0 and reuse_lead and early.get("repeats") is not None else verify_pool.submit(repeats, one)
+            for i, one in enumerate(drafts)
+        ] if draft["decision"] == "write_note" else []
+        verification = futures[0].result()
+        result.update(
+            verification_status=verification.status,
+            verification_reason=verification.reason,
+            fetches=verification.fetches,
+            verify_ms=verification.verify_ms,
+        )
+        proven = [(one, checked.result()) for one, checked in zip(drafts, futures)
+                  if checked.exception() is None and checked.result().supported]
+        if not proven:
+            return {**result, "outcome": "verify_error" if verification.status in {"error", "invalid"} else "rejected"}
+        lead_proven = verification.supported
+        if len(proven) > 1:
+            badge = SEVERAL_BADGE
+        else:
+            alone = drafts.index(proven[0][0])
+            badge = PLAIN_BADGE if repeating and repeating[alone].result() else proven[0][0][1]
+    finally:
+        verify_pool.shutdown(wait=False)
 
     titles = {r["url"]: r["title"] for results in searched.values() for r in results}
     category = draft.get("context_category")
