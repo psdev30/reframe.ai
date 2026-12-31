@@ -171,6 +171,8 @@ def _read_arguments(text: Any) -> dict[str, Any]:
         value = data.get(key)
         if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
             data[key] = "\n".join(value) if key == "takeaway" else value[0]
+    if isinstance(data.get("takeaway"), str):
+        data["takeaway"] = data["takeaway"].replace("\\n", "\n")  # Some models spell out the line break.
     return data
 
 

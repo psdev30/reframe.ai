@@ -143,7 +143,8 @@ class ResearcherTests(unittest.TestCase):
                 (_draft(decision="defensible", still_stands="no"), "defensible"),
                 (_draft(decision="no_note_needed", still_stands="yes"), None)):
             with self.subTest(draft["decision"]):
-                result = _run(search, _call("submit_claim_context", **draft))
+                submit = _call("submit_claim_context", **draft)
+                result = _run(search, submit, submit)  # Silence on a misleading claim is asked about once.
                 self.assertIsNone(result["claim_context"])
                 self.assertEqual(result["draft"].get("overruled"), overruled)
 
@@ -248,8 +249,21 @@ class ResearcherTests(unittest.TestCase):
         search, quiet = _call("web_search", query="q"), _call("submit_claim_context", **_draft(decision="no_note_needed"))
         self.assertEqual(_run(search, quiet, _call("submit_claim_context", **_draft()))["outcome"], "shown")
         self.assertEqual(_run(search, quiet, quiet)["outcome"], "no_note_needed")
+        detail = _call("submit_claim_context", **_draft(still_stands="yes"))
         slip = _call("submit_claim_context", **_draft(decision="no_note_needed", still_stands="yes"))
-        self.assertEqual(_run(search, slip)["outcome"], "no_note_needed")
+        self.assertEqual(_run(search, slip, detail)["claim_context"].finding, "detail")
+
+    def test_the_researcher_is_told_to_correct_a_plainly_wrong_detail(self) -> None:
+        prompt = " ".join(claim_context.RESEARCHER_PROMPT.split())
+        self.assertNotIn("it does not matter", prompt)
+        self.assertNotIn("for errors that leave the main point standing", prompt)
+        self.assertIn("plainly wrong, even if main_point still stands", prompt)
+        self.assertIn("close enough", prompt)
+
+    def test_a_line_break_spelled_out_is_still_a_line_break(self) -> None:
+        note = _run(_call("web_search", query="q"),
+                    _call("submit_claim_context", **_draft(takeaway="One.\\nTwo.")))["claim_context"]
+        self.assertEqual(note.takeaway, "• One.\n• Two.")
 
     def test_text_sent_in_a_list_is_still_read(self) -> None:
         searched: list[str] = []
@@ -286,14 +300,15 @@ class ResearcherTests(unittest.TestCase):
         self.assertEqual((result["outcome"], result["claim_context"].finding), ("defensible", "defensible"))
         self.assertIs(asked["defensible"], True)
         # Doubt means no badge: backing a wrong claim is worse than staying silent.
-        for change in ({"still_stands": "no"}, {"still_stands": None}, {"correction": "arguable"}):
+        for change in ({"still_stands": "no"}, {"still_stands": None}):
             with self.subTest(change):
                 result = _run(_call("web_search", query="q"), _call("submit_claim_context", **{**good, **change}),
                               verify_fn=lambda *a, **kw: self.fail("verifier called"))
                 self.assertEqual((result["outcome"], result["claim_context"]), ("not_enough_evidence", None))
-        # A clear correction of a small detail is fine if the point still stands (clip 189).
-        slip = _run(_call("web_search", query="q"), _call("submit_claim_context", **{**good, "correction": "clear"}))
-        self.assertEqual(slip["outcome"], "defensible")
+        # An open question can still have some real evidence behind it, and a small detail may be off.
+        for correction in ("arguable", "clear"):
+            noted = _run(_call("web_search", query="q"), _call("submit_claim_context", **{**good, "correction": correction}))
+            self.assertEqual((noted["outcome"], noted["claim_context"].finding), ("defensible", "defensible"))
         rejected = _run(_call("web_search", query="q"), _call("submit_claim_context", **good),
                         verify_fn=lambda *a, **kw: VerificationResult(supported=False, status="rejected", reason="no", verified_urls=[]))
         self.assertEqual((rejected["outcome"], rejected["claim_context"]), ("rejected", None))
