@@ -2099,3 +2099,29 @@ These were settled while fixing D130 and D131. The owner asked each question.
 **Not chosen:** holding the tie back until the claim check is done. The badge would never change, but the wait would be 6 to 11 seconds again.
 
 **Limits:** nobody has seen the change on a screen yet.
+
+### D136. Tried: one model call per claim. About twice as fast, but it missed notes, so it was not built (PRA-143)
+
+**Why.** Lookups took 6 to 11 seconds. In the recorded steps, searches and page loads took about half a second each and ran together. Nearly everything else was waiting for models to write. The largest step was one call that writes the notes for every claim, at 3 to 4 seconds, and nothing is checked until it ends.
+
+**What was tried (Dec 31, 2.5 cents, DeepSeek V4.1 Flash in every role, claim check only).** One call per claim, all at once, each note checked as soon as it is written. A throwaway script, not the app.
+
+- **Version A** still listed the claims first and could search again. Each call did search again, which cost about a second. Two clips: 6.3 and 8.6 seconds.
+- **Version B** used the list of claims from Stage 1 and could not search again. Run twice on three clips and once on clip 28, with a change to the wording in between.
+
+| Clip | Whole claim check before | Version B | Note shown before | Note shown, version B |
+|---|---|---|---|---|
+| 83, natural flavors | 8.8 and 6.2 s | 2.9 and 3.7 s | 2 of 2 | 0 of 2 |
+| 28, thyroid | 10.4 and 10.4 s | 5.9 s | 2 of 2 | 1 of 1 |
+| 21, vitamins | 8.1 s | 4.5 and 6.5 s | 1 of 1 | 2 of 2 |
+| 14, migraines | 10.6 s | 5.6 and 4.0 s | 1 of 1 | 1 of 2, on a side point |
+
+The owner's labels say that clips 28, 21 and 14 need a claim note. For 83 they say that it needs a badge.
+
+**What went wrong.** A call that sees one claim cannot tell which claim matters most in the video. It dropped main claims as "not enough evidence", and noted side details, such as how much organic matter farm soil holds.
+
+**Decision:** not built. Missing a misleading claim is worse than being slow.
+
+**Worth trying next:** keep one call that sees every claim, but let it only decide which ones need a note. Then write those notes at the same time. Two things from this test carry over: Stage 1's list of claims saves about a second, and so does not searching again.
+
+**Limits:** four clips, all seen before, one or two runs each. The "before" runs were earlier the same day, with an older verifier. Results also vary from run to run.
