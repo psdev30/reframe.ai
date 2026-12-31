@@ -61,6 +61,12 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("if(k==='yes'){draw();$('badgeNote').focus()}else move(i+1)", page)
         self.assertIn('<button id="badgeNext" hidden>', page)
 
+    def test_a_refresh_reopens_the_last_clip_viewed(self):
+        page = (Path(__file__).parents[1] / "stage1_review.html").read_text()
+        self.assertIn("localStorage.setItem('reframe-last-clip',rows[i].id)", page)
+        self.assertIn("i=kept>=0?kept:first<0?0:first", page)
+        self.assertIn("if(kept<0&&i===start", page)  # Online labels arrive later and must not move the page.
+
     def test_hosted_stage1_page_loads_no_outside_player(self):
         local, hosted = review.render_stage1(self.records, {}), review.render_stage1(self.records, {}, hosted=True)
         self.assertIn("const HOSTED=false", local)
