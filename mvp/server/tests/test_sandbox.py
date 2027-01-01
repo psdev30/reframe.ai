@@ -271,15 +271,14 @@ class Setting(_SandboxTest):
         with patch.dict(os.environ, REFRAME_MODE="sandbx"), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             server_app.parse_args([])
 
-    def test_sandbox_is_labelled_in_langfuse_and_live_is_unchanged(self) -> None:
+    def test_each_mode_has_its_own_label_in_langfuse(self) -> None:
         import langfuse
-        for mode, extra in (("sandbox", {"environment": "sandbox"}), ("live", {})):
+        for mode, by_hand, label in (("sandbox", "", "sandbox"), ("live", "", "live"), ("live", "test", "test"), ("sandbox", "test", "sandbox")):
             with patch.object(server_app.monitoring, "_langfuse", None), patch.object(langfuse, "Langfuse") as client, \
                     patch("opentelemetry.instrumentation.threading.ThreadingInstrumentor"), \
-                    patch.dict(os.environ, LANGFUSE_PUBLIC_KEY="p", LANGFUSE_SECRET_KEY="s"):
+                    patch.dict(os.environ, LANGFUSE_PUBLIC_KEY="p", LANGFUSE_SECRET_KEY="s", LANGFUSE_TRACING_ENVIRONMENT=by_hand):
                 self.assertTrue(server_app.start_monitoring(mode))
-            given = client.call_args.kwargs
-            self.assertEqual({k: v for k, v in given.items() if k == "environment"}, extra)
+            self.assertEqual(client.call_args.kwargs.get("environment"), label)
 
     def bash(self, script: str, home: str, **env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(["bash", "-c", f'set -euo pipefail; source "{_SERVER_DIR}/mode.sh"; {script}'],

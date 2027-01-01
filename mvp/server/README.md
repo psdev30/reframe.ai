@@ -31,7 +31,7 @@ Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. Both launcher
 | Claim check | DeepSeek, then Qwen, on OpenRouter | Gemini 3.5 Flash-Lite, then GPT-OSS Safeguard 20B on Groq |
 | Lookups | Kimi on OpenRouter | Gemini 3.5 Flash-Lite, then GPT-OSS on Groq, with the verifier on |
 | Caps | None | 50 Reels and 200 Exa searches |
-| In Langfuse | As before | Environment `sandbox` |
+| In Langfuse | Environment `live` | Environment `sandbox` |
 
 - **Model settings are ignored in sandbox,** so one meant for live cannot lead to a paid model. Every model call is checked against a short list of free models in [`sandbox.py`](../../spikes/claim-first-pipeline/sandbox.py).
 - **A Reel counts once per viewing,** at its first claim check or lookup. Coming back to it later counts again. Instagram's own ads, approved news and Reels without words never reach the server, so they do not count.
@@ -120,6 +120,17 @@ Off by default. It shows every step of a lookup: what it was given, what it foun
 4. Do a lookup, then open Tracing in Langfuse.
 
 **Sent (D164):** everything, in full: the creator, the Reel's caption and speech, every prompt and answer, searches, pages, drafts, badges and reasons. So your Langfuse project holds a record of what you watched and what was looked up. **Never sent:** keys and error messages, which could quote a key. Do not import `langfuse.openai`: it copies error messages too.
+
+**To see only your own Reels,** filter by environment in Langfuse:
+
+| Environment | What is in it |
+|---|---|
+| `live` | Real use of the apps |
+| `sandbox` | Sandbox mode |
+| `sdk-experiment` | Benchmarks. Langfuse adds this label itself |
+| `default` | Live use from before D165, and early tests |
+
+Before running the live server only as a test, set `LANGFUSE_TRACING_ENVIRONMENT=test` to keep it out of `live`.
 
 **To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. `seconds_in`, in the metadata, says how long the Reel had been on screen by then. Every check is recorded, even when the answer stays the same. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
 
