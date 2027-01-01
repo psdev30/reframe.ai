@@ -36,6 +36,8 @@ from schemas import Stage1TriageOutput, Stage2Verdict  # noqa: E402
 
 PAGE = "https://example.org/SECRET-page?q=SECRET"
 HEARD = "PRIVATEA PRIVATEB PRIVATEC PRIVATED PRIVATEE PRIVATEF"  # Words from the Reel, which the pretend model copies.
+USAGE = {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18, "cost": 0.0002,
+         "prompt_tokens_details": {"cached_tokens": 4}, "completion_tokens_details": {"reasoning_tokens": 2}}
 VISIT = UUID("5f0c8a52-3f0e-4c0b-9b8e-0d5a4c1f7e21")  # One viewing of a Reel, from the first check to the lookup.
 
 
@@ -53,7 +55,7 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
             "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop", "message": {
                 "role": "assistant", "content": json.dumps(answer)}}],
-            "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}})
+            "usage": USAGE})
     tools = [t["function"]["name"] for t in body["tools"]]
     used_a_tool = any(m["role"] == "tool" for m in body["messages"])
     if "submit_claim_context" in tools and request.url.host != "api.groq.com":
@@ -76,7 +78,7 @@ def model_turn(request: httpx2.Request) -> httpx2.Response:
     return httpx2.Response(200, json={
         "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
         "choices": [{"index": 0, "finish_reason": "tool_calls", "message": message}],
-        "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}})
+        "usage": USAGE})
 
 
 def web(request: httpx2.Request) -> httpx2.Response:
@@ -106,7 +108,8 @@ def main() -> None:
     # The free models with a verifier, because that setup has the most steps.
     config = app.ServerConfig(no_cache=True, log_requests=False, llm_provider="gemini", verify=True)
     address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
-    found = SimpleNamespace(results=[SimpleNamespace(url=PAGE, title="SECRET", highlights=["SECRET text"])])
+    found = SimpleNamespace(results=[SimpleNamespace(url=PAGE, title="SECRET", highlights=["SECRET text"])],
+                            cost_dollars=SimpleNamespace(total=0.004))
     levels, statuses = {}, {}
     with (answering(web), patch.object(web_search.Exa, "search", return_value=found),
           patch.object(verifier.socket, "getaddrinfo", return_value=address),

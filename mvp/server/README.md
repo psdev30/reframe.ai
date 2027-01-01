@@ -112,7 +112,7 @@ Restart the lookup server after any change. OpenRouter never runs as an automati
 
 ## Monitoring with Langfuse
 
-Off by default. It shows every step of a lookup: what it was given, what it found, how it ended, how long it took and how many tokens each model used. The free plan needs no card and covers 50,000 units a month. A claim check uses about 3 and happens on almost every Reel. A lookup uses about 20. If one Reel in four needs a lookup, that is roughly 6,000 Reels a month.
+Off by default. It shows every step of a lookup: what it was given, what it found, how it ended, how long it took, how many tokens each model used and what it cost. The free plan needs no card and covers 50,000 units a month. A claim check uses about 3 and happens on almost every Reel. A lookup uses about 20. If one Reel in four needs a lookup, that is roughly 6,000 Reels a month.
 
 1. Sign up at [langfuse.com](https://langfuse.com) on the Hobby plan and create a project.
 2. In the project's settings, create an API key. Add the three lines it gives you to `~/.reframe.env`, each starting with `export`: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. The last one says which region your account is in, and Europe is assumed without it.
@@ -135,6 +135,14 @@ In a benchmark, each `whole lookup` starts with a `claim check` step: what Stage
 Before running the live server only as a test, set `LANGFUSE_TRACING_ENVIRONMENT=test` to keep it out of `live`.
 
 **To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. `seconds_in`, in the metadata, says how long the Reel had been on screen by then. Every check is recorded, even when the answer stays the same. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
+
+**To see what a Reel cost,** open its session and look at the total cost. Open a claim check or lookup to see it step by step (D167).
+
+- Model calls show what OpenRouter says it charged. Sandbox calls show $0.
+- Searches show Exa's own estimate at its normal price. **It does not take off Exa's free $10 a month,** so your real bill is lower until that is used up.
+- A model call that was cut off shows no cost, because its reply never came. OpenRouter may still charge for it, so its own usage page has the final number.
+- Costs from before D167 are Langfuse's guesses, and far too low. Searches had none.
+- Searches are recorded as type `generation`, like model calls, because Langfuse keeps costs on no other useful type. To count only model calls, filter by the name `model call`.
 
 **To find out why a badge was wrong,** open the lookup and read down its steps. Each shows its input and output, so you can see where the right answer got lost. Every trace has the code version (`release`), and every model call has a short code for its instructions (`prompt`), which changes when the wording does.
 

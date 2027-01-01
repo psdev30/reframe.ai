@@ -170,9 +170,14 @@ def _complete(
             with monitoring.step("generation", "model call", model=request["model"], provider=provider,
                                  prompt=monitoring.prompt_version(request["messages"])) as step:
                 step.call(request)
-                reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
+                try:
+                    reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
+                except openai.APIStatusError as exc:  # Some failed calls are charged for.
+                    step.usage(_reported_usage(exc.response.text))
+                    raise
                 step.call(request, reply)
-                step.tokens(getattr(reply, "usage", None))
+                if isinstance(reply, openai.BaseModel):
+                    step.usage(reply.to_dict(warnings=False).get("usage"), free=sandbox.session is not None)
         except openai.APIStatusError as exc:
             status, body = exc.status_code, exc.response.text
             if usage is not None:

@@ -117,7 +117,18 @@ class RealPackageTests(unittest.TestCase):
         for call in calls:
             if call is not refused:
                 self.assertEqual(json.loads(call["langfuse.observation.usage_details"]),
-                                 {"input": 11, "output": 7, "total": 18})
+                                 {"input": 7, "input_cached_tokens": 4, "output": 5, "output_reasoning_tokens": 2, "total": 18})
+
+    def test_every_model_call_and_search_says_what_it_cost(self) -> None:
+        def costs(name: str, run: str = "lookup") -> list[Any]:
+            return [json.loads(s["attributes"].get("langfuse.observation.cost_details", "null")) for s in self.named(name, run)]
+
+        self.assertEqual(costs("model call", "yes"), [{"total": 0.0002}])
+        self.assertEqual(costs("model call").count(None), 1)  # The refused one cost nothing.
+        self.assertEqual(set(map(str, costs("web search"))), {"{'total': 0.004}"})
+        for search in self.named("web search"):  # Langfuse keeps costs only on this kind of step.
+            self.assertEqual(search["attributes"]["langfuse.observation.type"], "generation")
+            self.assertEqual(search["attributes"]["langfuse.observation.model.name"], "exa-search-lite")
 
     def test_a_tie_that_was_held_back_says_so(self) -> None:
         for run, rating, tie, outcome in (("lookup", "direct", "badge", "shown"),
@@ -194,6 +205,28 @@ class SafetyTests(unittest.TestCase):
         update = langfuse.start_as_current_observation.return_value.__enter__.return_value.update
         update.assert_called_once_with(input="word " * 5000)
 
+    def recorded(self, usage: Any, **options: Any) -> dict[str, Any]:
+        observation = MagicMock()
+        monitoring.Step(observation).usage(usage, **options)
+        return {name: value for call in observation.update.call_args_list for name, value in call.kwargs.items()}
+
+    def test_free_calls_cost_nothing_rather_than_a_guess(self) -> None:
+        sent = self.recorded({"prompt_tokens": 5, "completion_tokens": 1, "total_tokens": 6}, free=True)
+        self.assertEqual(sent["cost_details"], {"total": 0.0})
+
+    def test_a_missing_or_odd_cost_is_left_out(self) -> None:
+        for cost in (None, "0.1", True, -1, float("nan")):
+            with self.subTest(cost):
+                sent = self.recorded({"prompt_tokens": 5, "completion_tokens": 1, "total_tokens": 6, "cost": cost})
+                self.assertEqual(sent, {"usage_details": {"input": 5, "output": 1, "total": 6}})
+        for usage in (None, {}, "odd", {"prompt_tokens_details": "odd", "completion_tokens_details": None}):
+            with self.subTest(usage):
+                self.assertEqual(self.recorded(usage), {})
+
+    def test_cached_and_thinking_tokens_are_never_counted_twice(self) -> None:
+        sent = self.recorded({"prompt_tokens": 5, "completion_tokens": 3, "completion_tokens_details": {"reasoning_tokens": 9}})
+        self.assertEqual(sent["usage_details"], {"input": 5, "output": 3})  # More thinking than output makes no sense.
+
     def test_every_word_the_pipeline_uses_is_listed(self) -> None:
         self.assertLessEqual(set(DECISIONS) - {"write_note"}, monitoring._FACTS["outcome"])
         self.assertEqual(VALID_REGISTRY_SOURCES, monitoring._FACTS["registry"])
@@ -208,18 +241,19 @@ class SafetyTests(unittest.TestCase):
             recording = langfuse.start_as_current_observation
             {"start": recording, "enter": recording.return_value.__enter__, "exit": recording.return_value.__exit__,
              "update": recording.return_value.__enter__.return_value.update,
-             "note": langfuse.update_current_span}[call].side_effect = RuntimeError
+             "note": langfuse.update_current_span, "cost": langfuse.update_current_generation}[call].side_effect = RuntimeError
             return langfuse
 
         @monitoring.traced("tool", "x", outcome=lambda result: result["missing"], page_read=lambda result: "yes")
         def work() -> dict[str, str]:
             monitoring.note(tie="badge")
+            monitoring.cost(0.004)
             return {"answer": "kept"}
 
         with patch("langfuse.propagate_attributes", side_effect=RuntimeError), \
                 patch.object(monitoring, "_langfuse", MagicMock()), monitoring.visit("an-id", 4):
             self.assertEqual(work(), {"answer": "kept"})
-        for call in ("start", "enter", "update", "note", "exit"):
+        for call in ("start", "enter", "update", "note", "cost", "exit"):
             with self.subTest(call), patch.object(monitoring, "_langfuse", broken(call)):
                 self.assertEqual(work(), {"answer": "kept"})
 

@@ -112,6 +112,16 @@ class ModelClientTests(unittest.TestCase):
         self.sleep.assert_called_once_with(30.0)
         self.assertEqual(usage, [{}, {"cost": 0.02}])
 
+    def test_monitoring_gets_the_cost_of_failed_calls_too_and_zero_in_sandbox(self):
+        with patch.object(llm.monitoring.Step, "usage", autospec=True) as recorded:
+            charged = (400, {**UNREADABLE[1], "usage": {"cost": 0.01}})
+            self.chat(charged, {**OK, "usage": {"cost": 0.02}}, provider="openrouter")
+            self.assertEqual([c.args[1] for c in recorded.call_args_list], [{"cost": 0.01}, {"cost": 0.02}])
+            self.assertFalse(recorded.call_args.kwargs["free"])
+            with patch.object(llm.sandbox, "session", object()), patch.object(llm.sandbox, "is_free", return_value=True):
+                self.chat({**OK, "usage": {"prompt_tokens": 5}})
+            self.assertTrue(recorded.call_args.kwargs["free"])
+
     def test_an_unreadable_reply_is_asked_for_again_once_without_waiting(self):
         for wait in (False, True):
             self.assertEqual(self.chat(UNREADABLE, OK, wait_for_quota=wait)["content"], "hi")

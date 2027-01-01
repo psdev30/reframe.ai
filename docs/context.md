@@ -98,7 +98,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 **Next step**
 
 1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **No badge from a real Reel has been confirmed yet.**
-2. Show what each Reel costs in Langfuse, step by step ([PRA-160](https://linear.app/prateekjukalkar/issue/PRA-160)). The cost figures there now are guesses, and far too low.
+2. Check the costs Langfuse shows after one real run against OpenRouter's usage page ([PRA-160](https://linear.app/prateekjukalkar/issue/PRA-160)). Each model call and search now records its own cost (D167). Figures from before that are guesses, and far too low.
 3. Use the times from that run to decide if speed needs work ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).
 4. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
 
