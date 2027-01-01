@@ -133,6 +133,10 @@ class ResearcherTests(unittest.TestCase):
         noted = _call("submit_claim_context", **_draft(claims=found, lead_claim=1))
         self.assertEqual(_run(listing, noted)["draft"]["decision"], "write_note")  # A note is showing, so it is not asked.
 
+    def test_gray_is_still_for_claims_with_some_evidence(self) -> None:
+        """The line on plain facts wiped out every gray badge in the first run with it (D153)."""
+        self.assertIn("not a plain fact", claim_context.RESEARCHER_PROMPT)
+
     def test_in_a_reaction_the_poster_is_checked(self) -> None:
         """The owner's rule (D152). On clip 175 Kimi corrected the man that the poster was already correcting."""
         for prompt in (claim_context.RESEARCHER_PROMPT, option_c.OPTION_C_SYSTEM_PROMPT, stage1.PROMPT):

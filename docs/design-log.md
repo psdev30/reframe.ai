@@ -2523,3 +2523,24 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Also: a conspiracy theory told as if it may be true is serious.** Stage 1 called the Titanic theory (44) "not serious". A broad line about jokes with a real point was tried before and dropped, because it took Onion satire seriously (D85). This one is only about conspiracy theories. 41, the ACLU skit, gets no change for the same reason. It is right in some runs and not in others.
 
 **Not tested on a model.**
+
+### D153. First run of the fixes: Stage 1 is better, and the Stage 2 run was cut short (PRA-156, PRA-150)
+
+**Approved:** up to $0.20 on OpenRouter and $0.80 on Exa. **Spent:** 12 cents on OpenRouter, and roughly 25 cents on Exa (about 60 searches, estimated).
+
+**Stage 1, 83 labelled clips, app's own code, two runs each:** 69 and 69 right with the new wording, 65 and 63 with the old.
+
+- **Now looked up, both times:** 41, 44, 84, 104 and 105, and 86 more reliably.
+- **Still skipped although they need a badge:** 7 and 87 (openly an ad), 85 and 112 (does not matter), 93 (either) and 46 (no claim). The wording for 85, 87, 93 and 112 did not work.
+- **False alarms:** 3 and 50, as before, and 33 in one of two runs.
+
+**Stage 2: not a result.** Exa ran out of credits partway. Only 13 of 37 clips finished without a failed search. The other 24 have to be run again.
+
+**What those 13 show**
+
+- **Silence held** on all six clips that should show nothing: 15, 25, 37, 47, 201 and 209.
+- **Gray "some evidence" badges disappeared.** All five clips that had one before (10, 16, 23, 104, 196) lost it. Two went silent (23, 104), two got a correction instead (16, 196), and 10 got a wrong-detail badge. On 196 the correction is a nitpick about who coined a term. The likely cause is the D146 line that gray must not confirm a plain fact. Kimi now says such claims hold up, so nothing shows.
+- **200 is still missed.** Kimi checked the right claim this time, and said that it holds up.
+- **Stage 1's new list for the reaction video (175) has only the poster's claims,** as intended.
+
+**Changed after this run.** The prompt now says that what works, what causes what or what a sign means is not a plain fact, and still gets gray if the evidence does not settle it. Not tested.

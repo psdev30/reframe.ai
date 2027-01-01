@@ -110,7 +110,7 @@ RESEARCHER_PROMPT = (
     "or expert guidance, not only animals or a lab, and must not cover just one part of the claim when the whole does "
     "not follow from it. Never use defensible to confirm a plain fact, such as an event, a vote, a ruling or a quote. "
     "If your sources show that they left out something that changes what viewers would take from it, such as a ruling that "
-    "was later reversed, that is a write_note, and the badge points at what was left out. Otherwise use no_note_needed.\n"
+    "was later reversed, that is a write_note, and the badge points at what was left out. Otherwise use no_note_needed. What works, what causes what, what a sign means for your health or which is better is not a plain fact: if the evidence supports it without settling it, use defensible, even if you would say that it holds up.\n"
     "- evidence_split: they state as fact something on which good sources or informed people really disagree, such as "
     "a big economic or political question, and your sources do not clearly favor one side. Do not use it if the "
     "evidence leans one way, if data contradicts what they said and only the cause is debated (that is a write_note), "
