@@ -385,13 +385,13 @@ def _is_detail(draft: dict[str, Any]) -> bool:
 
 
 def _checks_out(draft: dict[str, Any]) -> bool:
-    """Every claim they make holds up, so there is nothing to show, not even a tie (D143).
+    """Every claim they make holds up or is only an opinion, so there is nothing to show, not even a tie (D143).
 
-    "partly" counts, because the model was asked again and saw nothing viewers need. Opinions alone do not (D155)."""
+    "partly" counts, because the model was asked again and saw nothing viewers need (D155). So do opinions (D157)."""
     answers = draft.get("claims")
     results = [a.get("result") for a in (answers if isinstance(answers, list) else []) if isinstance(a, dict)]
     return draft["decision"] == "no_note_needed" and not draft.get("unanswered") and (
-        bool({"holds_up", "partly"} & set(results)) and set(results) <= {"holds_up", "partly", "opinion"})
+        bool(results) and set(results) <= {"holds_up", "partly", "opinion"})
 
 
 def _bullets(points: list[str]) -> str:

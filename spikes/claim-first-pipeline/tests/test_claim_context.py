@@ -331,11 +331,11 @@ class ResearcherTests(unittest.TestCase):
         self.assertEqual(_run(search, quiet, gray)["claim_context"].finding, "defensible")
         self.assertEqual(_run(search, quiet, quiet)["outcome"], "checks_out")  # It looked again: nothing viewers need.
 
-    def test_opinions_do_not_count_as_true(self) -> None:
-        """Four opinions were called true, which also hid the tie (D155)."""
+    def test_a_video_with_only_opinions_shows_nothing(self) -> None:
+        """The owner wants no badge there, not even a tie (D157)."""
         search, view = _call("web_search", query="q"), {"number": 2, "found": "A view", "result": "opinion"}
-        for claims, outcome in (([*SOUND, view], "checks_out"), ([{**view, "number": 1}], "no_note_needed")):
-            with self.subTest(outcome=outcome):
+        for claims, outcome in (([*SOUND, view], "checks_out"), ([{**view, "number": 1}], "checks_out")):
+            with self.subTest(claims=len(claims)):
                 quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=claims))
                 self.assertEqual(_run(search, quiet)["outcome"], outcome)
 

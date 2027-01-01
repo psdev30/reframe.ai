@@ -2587,3 +2587,11 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Cost:** probably a few more searches, and maybe more notes on political videos. **Not tested on real clips.**
 
 **Taken out the same day, before any run.** The owner chose to forgo it for now. The risks: a badge on a throwaway fact in a rant, a fact that loses its meaning without the argument around it, and split claims pushing a more important one out of the four that Kimi checks. Clip 96 is therefore still expected to be wrong. With D155 it will probably show the tie, which the owner does not want there.
+
+### D157. A video that is only opinions shows nothing, not even a tie (PRA-156)
+
+**Decision.** The owner looked at clip 96 again and called it just an opinion: look into it, but show no badge. Its label is now "no badge". If Kimi calls every claim an opinion, the video is treated like one where everything is true. This changes D155, which would have let the tie show.
+
+**Still shows a tie:** a video that recommends something its maker earns from without saying so (D147).
+
+**Cost:** if Kimi wrongly calls a checkable claim an opinion, nothing shows at all. On 96 the label now agrees with the silence that D154 counted as a miss. **Not tested on real clips.**
