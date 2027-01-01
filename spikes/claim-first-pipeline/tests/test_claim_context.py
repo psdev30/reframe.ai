@@ -18,6 +18,7 @@ import claim_context  # noqa: E402
 import combined  # noqa: E402
 import llm  # noqa: E402
 import option_c  # noqa: E402
+import stage1  # noqa: E402
 import verifier  # noqa: E402
 from fake_http import answering  # noqa: E402
 from schemas import ClaimContext, Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
@@ -131,6 +132,12 @@ class ResearcherTests(unittest.TestCase):
                 self.assertEqual(_run(listing, quiet, quiet)["draft"]["decision"], decision)  # Its second answer stands.
         noted = _call("submit_claim_context", **_draft(claims=found, lead_claim=1))
         self.assertEqual(_run(listing, noted)["draft"]["decision"], "write_note")  # A note is showing, so it is not asked.
+
+    def test_in_a_reaction_the_poster_is_checked(self) -> None:
+        """The owner's rule (D152). On clip 175 Kimi corrected the man that the poster was already correcting."""
+        for prompt in (claim_context.RESEARCHER_PROMPT, option_c.OPTION_C_SYSTEM_PROMPT, stage1.PROMPT):
+            self.assertIn("person who posted", prompt)
+        self.assertIn("someone they react to", json.dumps(claim_context.LIST_TOOL))
 
     def test_a_misheard_word_is_not_the_speakers_mistake(self) -> None:
         """Parakeet wrote "an adequate" for "inadequate" on clip 100, and Kimi corrected the speaker for it (D149)."""

@@ -133,7 +133,9 @@ READ_IT = (
     "they claim and mean, how far they go and what they leave out. The speech was transcribed by a machine, so names may be "
     "misspelled and a word may be misheard as one that sounds the same, such as \"a symptomatic\" for \"asymptomatic\". If "
     "a sentence contradicts the rest of what they say, read it the way that fits, and never correct them for a word that "
-    "was probably misheard. Write search queries in your own words and never paste sentences from the caption or speech.\n"
+    "was probably misheard. In a reaction, the speech mixes two people: a clip of someone else, and the person who posted "
+    "the video answering it. Judge only what the person who posted it says or agrees with, and never correct them for what "
+    "the other one says. Write search queries in your own words and never paste sentences from the caption or speech.\n"
 )
 
 

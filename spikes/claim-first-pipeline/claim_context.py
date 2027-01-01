@@ -63,7 +63,7 @@ _EACH_CLAIM_RULE = (
     "said in passing, such as a number or how something works, and claims that sound right. Leave out opinions, jokes "
     "and small talk. If you only get a summary, use that. claims_found, if given, is what a first pass found in the same transcript, misheard words included. Account for "
     "each of its numbers: put it in covers on the claim that it belongs to, or in opinions if there is nothing in it to "
-    "check. Your searches run at once and the results come back.\n"
+    "check or if only someone they react to says it. Your searches run at once and the results come back.\n"
     "2. Read the results for each claim. Search again only where they do not answer it. If they say one thing causes "
     "another, check first if the second thing is happening at all, then what causes it. Do not swap in a related "
     "question, such as a gap between groups when they talk about how one group is doing.\n"
@@ -209,7 +209,8 @@ LIST_TOOL: dict[str, Any] = {
                 },
                 "opinions": {
                     "type": "array", "items": {"type": "integer"},
-                    "description": "The numbers in claims_found that are only an opinion, a joke or a prediction.",
+                    "description": "The numbers in claims_found that are only an opinion, a joke or a prediction, or that only "
+                                   "someone they react to says.",
                 },
             },
             "required": ["claims", "opinions"],

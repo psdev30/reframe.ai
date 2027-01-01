@@ -2508,3 +2508,18 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 
 - **162:** wants the misleading claim, not the tie (D151).
 - **163:** wants the tie. Kimi's badge was false: Rob Lowe used "40%" on another podcast for tax breaks, but in this clip he means the cost of filming in Los Angeles. It also checked one of the four claims it was given (D146). No fix of its own, because this is one final-test clip.
+- **175:** Kimi's badge was about the wrong person (D152). That makes 6.
+
+### D152. In a reaction video, check the person who posted it (PRA-156, PRA-150)
+
+**Decision (the owner, Jan 1), on 175:** "The facts should be set against what the person who posted the reel is saying, and that's the guy talking over and reacting to the other guy."
+
+**Problem.** The transcript mixes both voices with no names. DeepSeek listed the other man's claim first, and Kimi corrected it. The badge, "She got the ultrasound", was what the poster had already said, so he looked like the one being corrected.
+
+**Built, in wording only.** Stage 1 lists what the poster says or agrees with, not what they argue against. Both researchers judge only the poster. Claims from Stage 1 that only the other person makes can be set aside.
+
+**Tradeoff.** The models have to work out who is talking from the words alone. 175 was a final-test clip, and it no longer counts as one, because this rule came from it.
+
+**Also: a conspiracy theory told as if it may be true is serious.** Stage 1 called the Titanic theory (44) "not serious". A broad line about jokes with a real point was tried before and dropped, because it took Onion satire seriously (D85). This one is only about conspiracy theories. 41, the ACLU skit, gets no change for the same reason. It is right in some runs and not in others.
+
+**Not tested on a model.**
