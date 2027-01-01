@@ -80,6 +80,15 @@ FINDING_TOOL: dict[str, Any] = {
                 "tie_category": {"type": "string", "enum": list(get_args(TieCategory))},
                 "gate2_relevant": {"type": "boolean"},
                 "identity_resolved": {"type": "boolean"},
+                "recommends_it": {
+                    "type": "boolean",
+                    "description": (
+                        "Does this video itself recommend something the organization earns money from? true if they praise "
+                        "it, show it off as what they use, or tell viewers to get it: a product, course, app or service. "
+                        "false if the video never brings it up, if it only shares a topic with what they sell, or if it is "
+                        "free, such as their own podcast, a petition or plain advice."
+                    ),
+                },
                 "receipts": {
                     "type": "array",
                     "items": {
@@ -102,6 +111,7 @@ FINDING_TOOL: dict[str, Any] = {
                 "tie_category",
                 "gate2_relevant",
                 "identity_resolved",
+                "recommends_it",
                 "receipts",
             ],
         },

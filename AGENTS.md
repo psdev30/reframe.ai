@@ -19,10 +19,10 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 |---|---|---|
 | Stage 0 | Phone/Mac, fixed rules | Skips Instagram's own ads, approved news outlets and Reels with no words. Sponsored posts go to Stage 1 |
 | Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), then the same model at a second company, then Qwen4 35B. No free models (D105, D117) |
-| Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Model optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
+| Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). It optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
-| Verifier | Server, `verifier.py` (LLM judge) | Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
+| Verifier (off) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.

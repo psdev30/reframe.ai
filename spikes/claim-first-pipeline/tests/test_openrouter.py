@@ -64,4 +64,21 @@ class OpenRouterTests(unittest.TestCase):
         self.assertEqual(llm.provider_order("gemini", True), ["gemini", "groq"])
         self.assertEqual(llm.provider_order("groq", True), ["groq", "gemini"])
         self.assertEqual(llm.provider_order("openrouter", False), ["openrouter"])
-        self.assertEqual(llm.provider_order("openrouter", True), ["openrouter", "gemini", "groq"])
+        # Kimi does all of Stage 2 (D148). A weaker free model must not show something in its place.
+        self.assertEqual(llm.provider_order("openrouter", True), ["openrouter"])
+
+    @patch.dict("os.environ", {"OPENROUTER_API_KEY": "fixture"}, clear=True)
+    def test_kimi_is_set_up_as_it_was_tested(self):
+        sent = []
+
+        def server(request):
+            sent.append(json.loads(request.content))
+            return httpx2.Response(200, json={"choices": [{"message": {"role": "assistant", "content": "{}"}}]})
+
+        with answering(server):
+            llm.chat_with_tools("openrouter", None, [{"role": "user", "content": "x"}], [])
+            llm.chat_json("openrouter", llm.KIMI, [{"role": "user", "content": "x"}])
+        for body in sent:
+            self.assertEqual((body["model"], body["reasoning"], body["provider"]),
+                             (llm.KIMI, {"effort": "low"}, {"only": ["moonshotai"]}))
+            self.assertNotIn("reasoning_effort", body)

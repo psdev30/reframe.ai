@@ -102,7 +102,8 @@ def main() -> None:
             claim_query=claim, caption="PRIVATEH " + HEARD, speech=HEARD, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None,
             seconds_in=16 if claim == "SECRET claim" else None), config)
 
-    config = app.ServerConfig(no_cache=True, log_requests=False)
+    # The free models with a verifier, because that setup has the most steps to leak from.
+    config = app.ServerConfig(no_cache=True, log_requests=False, llm_provider="gemini", verify=True)
     address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
     found = SimpleNamespace(results=[SimpleNamespace(url=PAGE, title="SECRET", highlights=["SECRET text"])])
     levels, statuses = {}, {}

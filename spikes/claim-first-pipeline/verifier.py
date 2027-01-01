@@ -223,6 +223,15 @@ class VerificationResult(BaseModel):
     shortened_takeaway: str | None = None  # The takeaway to show, if something unproven was cut from it.
 
 
+def no_verifier(*_: Any, cited_urls: list[str], cached_pages: dict[str, str] | None = None, **__: Any) -> VerificationResult:
+    """Stands in for the verifier when the researcher works alone (D148). Nobody checks the facts again, but a source
+    must still be a page that a search returned, because models make up links."""
+    found = {research._same_page_key(url) for url in cached_pages or {}}
+    urls = [url for url in cited_urls if url.startswith("https://") and research._same_page_key(url) in found]
+    return VerificationResult(supported=bool(urls), status="approved" if urls else "unverified_source",
+                              reason="No verifier.", verified_urls=urls)
+
+
 def _html_to_text(html: str) -> str:
     """The page's text, one block a line, without code. Menus, forms and other furniture go too, unless that
     would take most of the page with them, because some sites wrap everything in one (D130)."""

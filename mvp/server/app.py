@@ -42,6 +42,7 @@ if str(_PIPELINE_DIR) not in sys.path:
 import llm  # noqa: E402
 import monitoring  # noqa: E402
 import stage1  # noqa: E402
+import verifier  # noqa: E402
 from llm import LLMProvider  # noqa: E402
 from combined import run_stage2_combined  # noqa: E402
 from option_c import add_claim_role_arguments, add_role_arguments, parse_role_args, run_stage2_verdict  # noqa: E402
@@ -81,7 +82,7 @@ class ServerConfig:
     """Immutable runtime configuration attached to the HTTP server instance."""
 
     mode: ServerMode = "live"
-    llm_provider: LLMProvider = "gemini"
+    llm_provider: LLMProvider = "openrouter"
     no_cache: bool = False
     log_requests: bool = True
     research_provider: LLMProvider | None = None
@@ -89,11 +90,15 @@ class ServerConfig:
     verifier_provider: LLMProvider | None = None
     verifier_model: str | None = None
     allow_backup: bool = True
+    verify: bool = False  # Kimi works alone (D148).
     claim_context: bool = True
     claim_research_provider: LLMProvider | None = None
     claim_research_model: str | None = None
     claim_verifier_provider: LLMProvider | None = None
     claim_verifier_model: str | None = None
+
+    def unverified(self) -> dict[str, Any]:
+        return {} if self.verify else {"verify_fn": verifier.no_verifier}
 
     def claim_options(self) -> dict[str, Any]:
         return {
@@ -101,6 +106,7 @@ class ServerConfig:
             "research_model": self.claim_research_model,
             "verifier_provider": self.claim_verifier_provider or self.verifier_provider or self.llm_provider,
             "verifier_model": self.claim_verifier_model,
+            **self.unverified(),
         }
 
 
@@ -159,7 +165,7 @@ def _investigate(
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there,
-                             paid_rater=True, on_first=on_first)
+                             on_first=on_first)
         with monitoring.visit(triage.visit, triage.seconds_in), monitoring.reel(triage.caption, triage.speech), \
                 monitoring.step("chain", "lookup") as step:
             step.show(input={"handle": triage.handle, "name": triage.display_name, "topic": triage.domain,
@@ -174,6 +180,7 @@ def _investigate(
                 verifier_provider=config.verifier_provider,
                 verifier_model=config.verifier_model,
                 allow_backup=config.allow_backup,
+                **config.unverified(),
             )
             step.show(output=verdict.model_dump(mode="json"))
             step.note(
@@ -380,7 +387,7 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     mode: ServerMode = "live",
-    llm_provider: LLMProvider = "gemini",
+    llm_provider: LLMProvider = "openrouter",
     no_cache: bool = False,
     log_requests: bool = True,
     *,
@@ -429,8 +436,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--llm-provider",
         choices=llm.PROVIDERS,
-        default="gemini",
-        help="Default provider for roles without an override (default: gemini)",
+        default="openrouter",
+        help="Default provider for roles without an override (default: openrouter, which is Kimi and paid)",
     )
     parser.add_argument(
         "--no-cache",
@@ -442,6 +449,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--no-claim-context", dest="claim_context", action="store_false",
                         default=env_flag(parser, "REFRAME_CLAIM_CONTEXT", "true"),
                         help="Only look for creator ties, which uses about half the free allowance")
+    parser.add_argument("--verify", action="store_true", default=env_flag(parser, "REFRAME_VERIFY", "false"),
+                        help="Have a second model check each draft against its sources")
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
     args = parse_role_args(parser, argv)
@@ -458,7 +467,7 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
         f"(mode={args.mode}, research={args.research_provider or args.llm_provider}, "
-        f"verifier={args.verifier_provider or args.llm_provider}, backup={args.allow_backup}, claim_context={args.claim_context}, monitoring={monitored})",
+        f"verifier={(args.verifier_provider or args.llm_provider) if args.verify else 'none'}, backup={args.allow_backup}, claim_context={args.claim_context}, monitoring={monitored})",
         flush=True,
     )
     try:

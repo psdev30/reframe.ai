@@ -2422,12 +2422,32 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 
 **This was a mistake in how D143 was built.** The owner had said "stay silent" when asked about a gray badge or nothing. Hiding ties on true product plugs was never put to them. Their reaction: "I don't understand why this wasn't already the way it was working." Before D143, it was.
 
-**Built.** When every claim holds up and there is a strong tie, one small question decides: do they recommend something in this video that the business earns from? Yes shows the tie. No, unclear, or no answer keeps it silent. Free things, such as their own podcast, do not count.
+**Built.** The researcher also answers, with its finding: does this video recommend something the organization earns money from? If yes, a strong tie shows even when every claim holds up. Free things, such as their own podcast, do not count. No answer counts as no.
 
-**Why a separate question.** The model that finds a tie rates its own find too generously. This goes to the model that already rates ties, with the caption and speech. It is asked only when the answer decides something, on 7 of the 60 clips so far.
+**First version, replaced before it was merged.** A separate small question to DeepSeek, copied from how ties are rated. The owner asked why DeepSeek was doing Stage 2 work (D148). The researcher has already read the whole Reel, so asking it costs no extra call.
 
-**What it should do on those 7,** judged by reading them: show 87 and 205, and keep 25, 31, 37, 47 and 107 silent. That matches the owner's labels on ties for all 7.
+**What it should do on the 7 of 60 clips where D143 hid a strong tie,** judged by reading them: show 87 and 205, and keep 25, 31, 37, 47 and 107 silent. That matches the owner's labels on ties for all 7.
 
-**Cost.** About half a second more on those clips, and a fraction of a cent.
+**Tradeoff.** The model that finds a tie also rates it, and models rate their own finds too generously (D124). This question is about what the video says, not how good the find is, so it should matter less here.
 
 **Not tested on a model.** In the app, 87 still shows nothing, because Stage 1 skips it as openly an ad (PRA-150).
+
+### D148. DeepSeek does Stage 1 and Kimi does all of Stage 2 (PRA-156, replaces D125)
+
+**Decision (the owner, Jan 1):** "let's just do DeepSeek for all Stage 1 and then Kimi for all Stage 2. I don't think we need to worry about having separate models for different parts of it at this point yet."
+
+**Built.** The live server now uses Kimi K3.2 Flash for finding ties, checking claims and the small questions (how strong a tie is, and whether a badge repeats the claim). It runs as in the tests: low thinking, at Moonshot AI.
+
+- **No verifier.** The owner leaned this way after D143 and D145: on the 17 tuned clips Kimi alone got 16 right, and 14 with a verifier. `--verify` turns it back on.
+- **No backup.** If Kimi fails, nothing shows. The free models were only ever tested with a verifier, so showing their drafts unchecked would be worse than silence.
+- **One check stays in code.** A source must be a page that a search returned, because models have made up links (D29).
+
+**Why Kimi can rate its own ties.** DeepSeek was picked over Gemini for that (D124), before Kimi was tried. In the 60 saved answers Kimi already rated its own, in 1 to 2 seconds.
+
+**Tradeoffs**
+
+- **Lookups are now paid:** about 2 cents each (0.4 for Kimi, the rest searches), model and searches together. Before, only the searches were.
+- **Nobody checks the facts a second time.** A wrong fact that Kimi takes from a page will show.
+- **A tie found only in a registry, with no web page, stays silent** because of the source check. This could be loosened if it ever matters.
+
+**Not tested:** the live server with Kimi, or D146 and D147 on a model. The test runs used the same model and settings, through the benchmark script.

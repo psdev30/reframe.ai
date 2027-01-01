@@ -108,7 +108,6 @@ class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
             self.assertEqual(status, 200)
             triage = lookup.call_args.args[0]
             self.assertEqual((triage.caption, triage.speech), ("secret caption", "secret speech"))
-            self.assertTrue(lookup.call_args.kwargs["paid_rater"])
             self.assertNotIn("secret", str(printed.call_args_list) + json.dumps(body))
 
 
@@ -266,7 +265,7 @@ class TestClaimContextConfig(unittest.TestCase):
         self.assertIsNone(self.options([], {"REFRAME_CLAIM_CONTEXT": "false"}))
 
     def test_roles_follow_the_tie_roles_unless_set(self):
-        args = ["--research-provider", "groq", "--research-model", "tie-model"]
+        args = ["--llm-provider", "gemini", "--research-provider", "groq", "--research-model", "tie-model"]
         options = self.options(args)
         self.assertEqual((options["research_provider"], options["research_model"]), ("groq", "tie-model"))
         self.assertEqual((options["verifier_provider"], options["verifier_model"]), ("gemini", None))
@@ -278,10 +277,6 @@ class TestClaimContextConfig(unittest.TestCase):
         options = self.options([], {
             "REFRAME_CLAIM_RESEARCH_PROVIDER": "groq", "REFRAME_CLAIM_RESEARCH_MODEL": "m"})
         self.assertEqual((options["research_provider"], options["research_model"]), ("groq", "m"))
-
-    def test_openrouter_needs_an_explicit_model(self):
-        with patch("sys.stderr"), self.assertRaises(SystemExit):
-            self.options(["--claim-verifier-provider", "openrouter"])
 
 
 class TestRoleConfig(unittest.TestCase):
@@ -295,8 +290,20 @@ class TestRoleConfig(unittest.TestCase):
             runner.assert_called_once()
             return runner.call_args.kwargs
 
+    def test_kimi_does_every_step_without_a_verifier_unless_asked(self):
+        with patch.dict("os.environ", {}, clear=True), patch.object(server_app, "run_stage2_combined") as lookup, \
+                patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg):
+            for args, checked in (([], False), (["--verify"], True)):
+                config = server_app.create_server(**vars(server_app.parse_args(args)))
+                server_app._investigate(Stage1TriageOutput(**_make_triage()), config)
+                ties, claims = lookup.call_args.kwargs, lookup.call_args.kwargs["claim_options"]
+                self.assertEqual({ties["llm_provider"], claims["research_provider"], claims["verifier_provider"]}, {"openrouter"})
+                for options in (ties, claims):
+                    self.assertEqual(options["research_model"] or server_app.llm.default_model_for("openrouter", "stage2"), server_app.llm.KIMI)
+                    self.assertEqual("verify_fn" in options, not checked)
+
     def test_shared_default_and_legacy_flag(self):
-        for args, provider in [([], "gemini"), (["--llm-provider", "groq"], "groq")]:
+        for args, provider in [([], "openrouter"), (["--llm-provider", "groq"], "groq")]:
             result = self.route(args)
             self.assertEqual(result["research_provider"], provider)
             self.assertEqual(result["verifier_provider"], provider)
@@ -309,7 +316,7 @@ class TestRoleConfig(unittest.TestCase):
         ])
         self.assertEqual(result["research_provider"], "groq")
         self.assertEqual(result["research_model"], "research-id")
-        self.assertEqual(result["verifier_provider"], "gemini")
+        self.assertEqual(result["verifier_provider"], "openrouter")
         self.assertEqual(result["verifier_model"], "verify-id")
         self.assertFalse(result["allow_backup"])
 
@@ -317,7 +324,7 @@ class TestRoleConfig(unittest.TestCase):
         result = self.route(["--verifier-model", "override"], {
             "REFRAME_VERIFIER_PROVIDER": "groq", "REFRAME_VERIFIER_MODEL": "old",
         })
-        self.assertEqual(result["research_provider"], "gemini")
+        self.assertEqual(result["research_provider"], "openrouter")
         self.assertIsNone(result["research_model"])
         self.assertEqual(result["verifier_provider"], "groq")
         self.assertEqual(result["verifier_model"], "override")
@@ -342,8 +349,6 @@ class TestRoleConfig(unittest.TestCase):
             result = self.route(flags + [f"--{role}-model", "vendor/model"])
             self.assertEqual(result[role + "_provider"], "openrouter")
             self.assertEqual(result[role + "_model"], "vendor/model")
-            with patch("sys.stderr"), self.assertRaises(SystemExit):
-                server_app.parse_args(flags)
 
     def test_invalid_environment_provider_rejected(self):
         with patch.dict("os.environ", {"REFRAME_RESEARCH_PROVIDER": "unknown"}), \
@@ -355,7 +360,7 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
     def test_services_endpoint_checks_only_services_with_a_key(self) -> None:
         with patch.object(server_app.llm, "has_key", lambda provider: provider == "groq"), \
                 patch.object(server_app.llm, "check_service", return_value="network_refused") as check:
-            _, port = self.start_server(mode="live")
+            _, port = self.start_server(mode="live", llm_provider="groq")
             self.assertEqual(self.request_json(port, "GET", "/v1/services"), (200, {"groq": "network_refused"}))
             check.assert_called_once_with("groq")
 

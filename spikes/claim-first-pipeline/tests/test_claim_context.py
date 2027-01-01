@@ -611,35 +611,10 @@ class MergeTests(unittest.TestCase):
 
     def test_a_true_claim_still_shows_the_tie_if_they_recommend_what_they_earn_from(self) -> None:
         """The stay-silent rule also hid "buy my protein powder", which the owner never meant it to (D147)."""
-        for recommends, strength, outcome, level in ((True, "direct", "checks_out", 3), (False, "direct", "checks_out", 0),
-                                                     (True, "background", "checks_out", 0)):
-            with self.subTest(recommends=recommends, strength=strength), \
-                    patch.object(combined, "recommends_it", return_value=recommends) as asked:
-                verdict = self.merge(TIE, _note(outcome), strength=strength, hard=5)
+        for recommends, strength, level in ((True, "direct", 3), (True, "background", 0), (False, "direct", 0), ("yes", "direct", 0), (None, "direct", 0)):
+            with self.subTest(recommends=recommends, strength=strength):
+                verdict = self.merge({**TIE, "draft": {"recommends_it": recommends}}, _note("checks_out"), strength=strength)
                 self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (level, None, []))
-                self.assertEqual(asked.called, strength == "direct")
-        with patch.object(combined, "recommends_it") as asked:
-            for tie, note in ((TIE, _note()), (TIE, _note("no_note_needed")), (NO_TIE, _note("checks_out"))):
-                self.merge(tie, note, hard=5)
-            asked.assert_not_called()  # One more model call, so only when the answer decides something.
-        release = threading.Event()
-        self.addCleanup(release.set)
-        with patch.object(combined, "recommends_it", side_effect=lambda *_, **__: release.wait(5)):
-            started = time.perf_counter()
-            self.assertEqual(self.merge(TIE, _note("checks_out"), hard=0.4).level, 0)  # The app stops waiting.
-            self.assertLess(time.perf_counter() - started, 2)
-
-    def test_whether_they_recommend_it_is_judged_on_their_own_words(self) -> None:
-        for answer, expected in (({"recommends": "yes"}, True), ({"recommends": "no"}, False), ({"recommends": "maybe"}, False),
-                                 (ValueError("no JSON"), False)):
-            with self.subTest(answer=answer), patch.object(llm, "has_key", return_value=True), \
-                    patch.object(claim_context, "small_answer", side_effect=[answer] * 9) as small:
-                self.assertIs(combined.recommends_it(_triage(**SAID), "Founder", "Founded Celery Co."), expected)
-                sent = small.call_args.args[2][1]["content"]
-                self.assertTrue(SAID["speech"] in sent and SAID["caption"] in sent and "Founded Celery Co." in sent)
-        with patch.object(claim_context, "small_answer") as small:  # An older app sends no words to judge.
-            self.assertFalse(combined.recommends_it(_triage(), "Founder", "Founded Celery Co."))
-            small.assert_not_called()
 
     def test_the_four_outcomes(self) -> None:
         for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),
@@ -747,51 +722,23 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         self.assertIn("does not have to mention or sell anything", prompt)
 
-    def test_a_paid_run_rates_ties_with_the_model_it_named(self) -> None:
+    def test_the_model_that_does_the_lookup_rates_ties_too(self) -> None:
         reply = 'Here you go: ```json\n{"strength": "direct"}\n```'
-        with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask, \
-                patch("option_c.run_option_c", lambda *_, **__: TIE), \
-                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
-            verdict = combined.run_stage2_combined(
-                _triage(), allow_backup=False, verifier_provider="openrouter", verifier_model="maker/model")
-        self.assertEqual((verdict.level, ask.call_args.args[:2]), (3, ("openrouter", "maker/model")))
-        with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask:
-            combined.is_direct_tie(_triage(), "Founder", "x", provider="openrouter")
-        self.assertEqual(ask.call_args.args[0], "gemini")  # No model named, so never a paid guess.
+        for options, asked in (({"llm_provider": "openrouter"}, ("openrouter", llm.KIMI)), ({}, ("gemini", "gemini-3.5-flash-lite")),
+                               ({"verifier_provider": "openrouter", "verifier_model": "maker/model"}, ("openrouter", "maker/model"))):
+            with self.subTest(asked), patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask, \
+                    patch("option_c.run_option_c", lambda *_, **__: TIE), \
+                    patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
+                verdict = combined.run_stage2_combined(_triage(), **options)
+                self.assertEqual((verdict.level, [call.args[:2] for call in ask.call_args_list]), (3, [asked]))
 
-    def test_the_live_app_rates_ties_with_deepseek_then_the_free_models(self) -> None:
-        direct, loose = '{"strength": "direct"}', '{"strength": "background"}'
-        slow = threading.Event()
-        self.addCleanup(slow.set)
-
-        def hangs(provider: str, *_: Any, **__: Any) -> str:
-            if provider == "openrouter":
-                slow.wait(5)
-            return direct
-
-        cases = (("answers", [loose], True, False, ["openrouter"]),
-                 ("fails", [llm.QuotaError("x"), direct], True, True, ["openrouter", "gemini"]),
-                 ("no use", ["{}", direct], True, True, ["openrouter", "gemini"]),
-                 ("no backup", [llm.QuotaError("x")], False, False, ["openrouter"]),
-                 ("too slow", hangs, True, True, ["openrouter", "gemini"]))
-        for name, answers, backup, expected, asked in cases:
-            with self.subTest(name), patch("llm.has_key", return_value=True), \
-                    patch("llm.chat_json", side_effect=answers) as ask, patch.object(combined, "RATER_SEC", 0.1):
-                self.assertIs(combined.is_direct_tie(
-                    _triage(), "Founder", "Founded Celery Co.", paid_rater=True, allow_backup=backup), expected)
-                self.assertEqual([call.args[0] for call in ask.call_args_list], asked)
-                self.assertEqual(ask.call_args_list[0].args[1], combined.RATER[1])
-                self.assertEqual(ask.call_args_list[0].kwargs["extra_body"]["reasoning"], {"enabled": False})
-
-    def test_a_tie_is_never_rated_by_a_paid_model_unless_asked(self) -> None:
-        with patch("llm.has_key", return_value=True), \
-                patch("llm.chat_json", return_value='{"strength": "direct"}') as ask, \
-                patch("option_c.run_option_c", lambda *_, **__: TIE), \
-                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
-            combined.run_stage2_combined(_triage())
-            self.assertEqual(ask.call_args.args[0], "gemini")
-            combined.run_stage2_combined(_triage(), paid_rater=True)
-            self.assertEqual(ask.call_args.args[0], "openrouter")
+    def test_without_a_verifier_only_pages_from_a_search_count_as_sources(self) -> None:
+        pages = {"https://www.acme.com/team/": "Founder", "http://plain.com": "x"}
+        for cited, kept in ((["https://acme.com/team", "https://made-up.com"], ["https://acme.com/team"]),
+                            (["https://made-up.com", "http://plain.com"], [])):
+            result = verifier.no_verifier(badge="B", cited_urls=cited, cached_pages=pages)
+            self.assertEqual((result.supported, result.verified_urls), (bool(kept), kept))
+            self.assertEqual(result.status, "approved" if kept else "unverified_source")
 
     def test_a_tie_is_rated_against_every_claim(self) -> None:
         two = _triage(claims=["Celery juice cures thyroid disease", "Doctors hide it"])

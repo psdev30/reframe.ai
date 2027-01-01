@@ -32,14 +32,11 @@ bash "$SCRIPT_DIR/../server/check_packages.sh"
 
 if [[ -n "$MOCK" ]]; then
     export REFRAME_SERVER_MODE=mock
-elif [[ -n "${EXA_API_KEY:-}" && ( -n "${GEMINI_API_KEY:-}${GEMINI_LIVE_API_KEY:-}${GROQ_API_KEY:-}" ||
-      ( -n "${OPENROUTER_API_KEY:-}" && "${REFRAME_RESEARCH_PROVIDER:-}" == openrouter &&
-        "${REFRAME_VERIFIER_PROVIDER:-}" == openrouter ) ) ]]; then
+elif [[ -n "${EXA_API_KEY:-}" && -n "${OPENROUTER_API_KEY:-}" ]]; then
     export REFRAME_SERVER_MODE=live
-    [[ -n "${OPENROUTER_API_KEY:-}" ]] || echo "The claim check needs OPENROUTER_API_KEY. Without it, Reframe cannot spot claims."
 else
     export REFRAME_SERVER_MODE=offline
-    echo "Live lookups need Exa and a model key for both roles. Check the provider settings and restart."
+    echo "Live lookups need EXA_API_KEY and OPENROUTER_API_KEY. Set both and restart."
 fi
 
 bash "$SCRIPT_DIR/build_engine.sh"
