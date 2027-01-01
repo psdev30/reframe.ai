@@ -2361,7 +2361,7 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 
 **A known miss we accept (owner, Dec 31).** Looked up by hand, clip 56 does contain an error. It says a man was the first person to catch a fungal disease from a plant. He was the [first known case of one fungus](https://vice.com/en/article/wxj8ny/pandoras-box-doctors-warn-of-rising-plant-fungus-infections-in-people-after-first-of-its-kind-case), and people already [catch others from plants](https://www.cdc.gov/sporotrichosis/about/index.html). Stage 1 cannot know that before a lookup. The owner chose to let it go: it is "not a huge miss", and looking up every news report would cost many more calls, most likely for little. So D73 stays. Look again if news reports turn out to carry seriously misleading claims.
 
-### D144. Kimi alone on 33 more clips: good notes, but 16 of 17 was flattering (PRA-152)
+### D145. Kimi alone on 33 more clips: good notes, but 16 of 17 was flattering (PRA-152)
 
 **Why.** The owner is leaning towards Kimi with no verifier. The 16 of 17 in D143 came from clips that the rules were tuned on.
 
