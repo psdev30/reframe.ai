@@ -91,8 +91,9 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 **Next step**
 
 1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **No badge from a real Reel has been confirmed yet.**
-2. Use the times from that run to decide if speed needs work ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).
-3. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
+2. Show what each Reel costs in Langfuse, step by step ([PRA-160](https://linear.app/prateekjukalkar/issue/PRA-160)). The cost figures there now are guesses, and far too low.
+3. Use the times from that run to decide if speed needs work ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).
+4. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
 
 **Before anyone else uses the app:** privacy, consent and terms ([PRA-128](https://linear.app/prateekjukalkar/issue/PRA-128)).
 
@@ -130,7 +131,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 | Folder | State |
 |---|---|
 | `~/Projects/reframe.ai` | **Old code**, on the branch `claude/cool-hypatia-vknlyu`. That branch was moved up to `main` on GitHub on Dec 30, but this copy was not. It has an untracked `extension/` folder that belongs to the owner: leave it alone |
-| `~/Projects/reframe-mac` | A Git worktree of the same repo, used to run the Mac app. Not on any branch. Last seen on Dec 24 at `3d794bf`, with no local changes |
+| `~/Projects/reframe-mac` | A Git worktree of the same repo, used to run the Mac app. Not on any branch. Updated on Jan 1 to `d1d84b2`, with no local changes. `~/Projects/reframe.ai` was updated too, and the app has also been run from there |
 
 Start from the latest `main`: `git fetch origin`, then make a new branch from `origin/main`. Do not build on what is checked out in `~/Projects/reframe.ai`.
 

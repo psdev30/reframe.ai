@@ -13,6 +13,7 @@ For an agent picking this up with nothing else to go on. Rules and test commands
 | Ticket | What | Who |
 |---|---|---|
 | [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) | One hand-scrolled run on the owner's Mac. Steps are in `docs/context.md`. Also note how long badges take | Owner, with an agent |
+| [PRA-160](https://linear.app/prateekjukalkar/issue/PRA-160) | Show what each Reel costs in Langfuse, step by step. Today's cost figures there are guesses and far too low | Agent |
 | [PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143) | Speed, if that run shows that badges come too late. See below | Agent |
 | [PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37) | Android on real Instagram. Save the signing key first ([PRA-30](https://linear.app/prateekjukalkar/issue/PRA-30)) | Owner |
 
@@ -22,7 +23,7 @@ For an agent picking this up with nothing else to go on. Rules and test commands
 - **Clips 162-242 were the final test,** and some have since shaped fixes (D150 to D160). If tuning ever starts again, a good score on them proves little.
 - **Never automate scrolling, clicking or typing** on the owner's Instagram account.
 - **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
-- **Start from the latest `main`.** `~/Projects/reframe.ai` on the owner's Mac is old code. Leave its `extension/` folder alone.
+- **Start from the latest `main`.** On the owner's Mac, both `~/Projects/reframe.ai` and `~/Projects/reframe-mac` were updated to `d1d84b2` on Jan 1. Quit and reopen the app after an update. Leave the `extension/` folder alone.
 - **Update the apps and the server together.** An older server answers 400 to a newer app's claim checks.
 - **Exa's free credit can run out** (about 2,500 searches a month). It did during tests on Jan 1, and lookups then fail. Check that lookups work before asking the owner to scroll.
 
