@@ -95,6 +95,32 @@ class ResearcherTests(unittest.TestCase):
             _run(search, _call("submit_claim_context", **_draft(decision=decision, still_stands="yes", claims=UNCLEAR)))
         self.repeats.assert_not_called()
 
+    def test_every_claim_stage_1_found_is_looked_up_unless_it_is_an_opinion(self) -> None:
+        """Left to itself, the model listed one claim or none on 17 of 60 clips where Stage 1 had 3 or 4 (D146)."""
+        found = ["Phones make us dependent", "Modern life is worse", "Fasting clears the mind"]
+        for listed, opinions, looked_up in (
+            ([{"claim": "We depend on phones", "query": "phones", "covers": [1]}], [2], ["phones", "Fasting clears the mind"]),
+            ([{"claim": "Phones and fasting", "query": "both", "covers": [1, "3"]}], [2], ["both"]),
+            ([], [], found),
+            ([{"claim": f"New {n}", "query": f"new {n}", "covers": []} for n in range(3)], "x", ["new 0", "new 1", "new 2", found[0]]),
+        ):
+            with self.subTest(looked_up=looked_up):
+                searched: list[str] = []
+                answers = [{"number": n, "found": "x", "result": "misleading"} for n in range(1, len(looked_up) + 1)]
+                ask = _Script(_call("list_claims", claims=listed, opinions=opinions), _call("submit_claim_context", **_draft(claims=answers)))
+                result = claim_context.run_claim_context(_triage(claims=found), ask=ask, verify_fn=_approve,
+                                                         search=lambda q: searched.append(q) or [PAGE])
+                self.assertEqual(sorted(searched), sorted(looked_up))
+                self.assertEqual((result["outcome"], result["draft"]["unanswered"]), ("shown", []))
+                given = json.loads(json.loads(ask.shown)[1]["content"])["claims_found"]
+                self.assertEqual(given, {"1": found[0], "2": found[1], "3": found[2]})
+        ask = _Script(_call("list_claims", claims=[]), _call("web_search", query="q"), _call("submit_claim_context", **_draft()))
+        claim_context.run_claim_context(_triage(), ask=ask, verify_fn=_approve, search=lambda q: [PAGE])
+        self.assertNotIn("claims_found", json.loads(json.loads(ask.shown)[1]["content"]))  # An older app sends no list.
+
+    def test_gray_is_not_for_confirming_a_plain_fact(self) -> None:
+        self.assertIn("Never use defensible to confirm a plain fact", claim_context.RESEARCHER_PROMPT)
+
     def test_it_stops_before_the_next_call_once_the_viewer_has_left(self) -> None:
         # Each number is how many model calls, searches and checks may run before they swipe away.
         script = [_call("web_search", query="q"), _call("submit_claim_context", **_draft())]

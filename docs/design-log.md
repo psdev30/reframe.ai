@@ -2390,3 +2390,26 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Speed and cost.** Typically 7 seconds a clip, 15 at most, so all within the app's 18. About $0.63: $0.16 for models and 117 searches at about $0.47.
 
 **Limits.** One run each. The grader is an AI that could see which model it was grading, and the owner has not checked the grades. The owner could see suggested badges while labelling. Nothing was changed because of these clips. Once a rule is, they stop being a fair test of it.
+
+### D146. Kimi must account for every claim Stage 1 found, and gray no longer confirms plain facts (PRA-156)
+
+**Problem.** The owner asked what happened on the 12 clips that Kimi got wrong or partly wrong in D145, one group at a time. The first group was six clips: 88, 92, 96, 102, 104 and 171. The saved answers for all 60 clips that Kimi has run showed two causes that we can fix.
+
+1. **Kimi lists too few claims.** It gets the whole caption and speech, and lists the claims itself. On 17 of 60 clips it ended up with one claim or none, where Stage 1 had 3 or 4. On 102 it never looked into "fasting clears your mind", which the owner's note is about. Stage 1 had listed it.
+2. **Gray was used to say that a plain fact is true.** On 88, "Summary judgment confirmed". The court papers that Kimi read say that an appeals court had reversed the earlier dismissals, and the note left that out. On 92, "Post matches quote".
+
+**Built**
+- Kimi gets Stage 1's list. For each claim it must say which of its own covers it, or that it is only an opinion. Our code adds any claim it says nothing about. The limit is still 4 claims.
+- The gray "there is some evidence" badge is no longer allowed for a plain fact, such as a vote, a ruling or a quote. If something important was left out, the badge says what. If not, there is no badge.
+
+**Why opinions can be set aside.** One unclear claim is enough to let a tie show (D143). Checking opinions would turn up more unclear claims, and bring back ties that the owner does not want.
+
+**D139 tried the same list and dropped it.** That test was about speed, used DeepSeek, and ran on four clips where the note showed every time. It could not have shown this problem.
+
+**Not built**
+- **Asking again when a misleading claim does not lead (104).** The owner said this made no sense, and was right. Our code already asks again in the plainest case, and only 1 of the 4 clips where it happened was clearly hurt by it.
+- **A rule against nitpicking (171).** 1 of 9 "wrong detail" badges was unwanted, and Stage 1 skips that clip anyway.
+
+**Cost.** More searches on clips where Kimi used to stop early, up to the same limit of 6.
+
+**Not tested on a model.** The tests only show that our code does its part. Clips 88, 92, 96 and 102 shaped this, so they are no longer a fair test of it.

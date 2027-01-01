@@ -61,7 +61,9 @@ _EACH_CLAIM_RULE = (
     "1. First call list_claims with every separate factual claim they make in the caption and the speech, up to "
     f"{MAX_CLAIMS}. Go through it sentence by sentence. The claim you are given is only where to start. Include claims "
     "said in passing, such as a number or how something works, and claims that sound right. Leave out opinions, jokes "
-    "and small talk. If you only get a summary, use that. Your searches run at once and the results come back.\n"
+    "and small talk. If you only get a summary, use that. claims_found, if given, is what a first pass found. Account for "
+    "each of its numbers: put it in covers on the claim that it belongs to, or in opinions if there is nothing in it to "
+    "check. Your searches run at once and the results come back.\n"
     "2. Read the results for each claim. Search again only where they do not answer it. If they say one thing causes "
     "another, check first if the second thing is happening at all, then what causes it. Do not swap in a related "
     "question, such as a gap between groups when they talk about how one group is doing.\n"
@@ -91,7 +93,8 @@ RESEARCHER_PROMPT = (
     "main_point no longer follows, or following it could now hurt or cost them.\n"
     "- correction: \"clear\" if an established fact in your sources shows that what they said is wrong or goes too "
     "far, such as calling something a cure when experts say it can only be managed. Also \"clear\" if data "
-    "contradicts the part that can be measured, even when people disagree about the causes. \"arguable\" only if it is "
+    "contradicts the part that can be measured, even when people disagree about the causes, or if they left out a fact "
+    "that changes what it means. \"arguable\" only if it is "
     "strong language about a big political, economic or moral question and no data settles any part of it.\n"
     "Then give exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
@@ -105,7 +108,9 @@ RESEARCHER_PROMPT = (
     "\"several short walks beat one long one\": that is not settled, but there is evidence for it, and walking more is "
     "good advice either way. It can be used when correction is \"arguable\", but only if still_stands is \"yes\". The evidence must be from people, official data "
     "or expert guidance, not only animals or a lab, and must not cover just one part of the claim when the whole does "
-    "not follow from it.\n"
+    "not follow from it. Never use defensible to confirm a plain fact, such as an event, a vote, a ruling or a quote. "
+    "If your sources show that they left out something that changes what viewers would take from it, such as a ruling that "
+    "was later reversed, that is a write_note, and the badge points at what was left out. Otherwise use no_note_needed.\n"
     "- evidence_split: they state as fact something on which good sources or informed people really disagree, such as "
     "a big economic or political question, and your sources do not clearly favor one side. Do not use it if the "
     "evidence leans one way, if data contradicts what they said and only the cause is debated (that is a write_note), "
@@ -196,12 +201,18 @@ LIST_TOOL: dict[str, Any] = {
                         "properties": {
                             "claim": {"type": "string", "description": "The claim, in at most 20 of your own words."},
                             "query": {"type": "string", "description": "A web search for the best evidence on it."},
+                            "covers": {"type": "array", "items": {"type": "integer"},
+                                       "description": "The numbers in claims_found that this claim is about. Empty if none."},
                         },
-                        "required": ["claim", "query"],
+                        "required": ["claim", "query", "covers"],
                     },
                 },
+                "opinions": {
+                    "type": "array", "items": {"type": "integer"},
+                    "description": "The numbers in claims_found that are only an opinion, a joke or a prediction.",
+                },
             },
-            "required": ["claims"],
+            "required": ["claims", "opinions"],
         },
     },
 }
@@ -323,13 +334,19 @@ def has_claim(triage: Stage1TriageOutput) -> bool:
     return triage.should_investigate and (triage.domain != "none" or bool(triage.transcript_summary))
 
 
-def _listed_claims(arguments: dict[str, Any]) -> list[dict[str, str]]:
-    """The claims and searches in a list_claims call, without malformed ones."""
-    listed = arguments.get("claims")
+def _listed_claims(arguments: dict[str, Any], found: dict[str, str] | None = None) -> list[dict[str, str]]:
+    """The claims and searches in a list_claims call, without malformed ones.
+
+    Any claim Stage 1 found that the call says nothing about is added. Models often list one and stop (D146)."""
+    def items(value: Any) -> list[Any]:
+        return value if isinstance(value, list) else []
+
+    listed = [c for c in items(arguments.get("claims"))
+              if isinstance(c, dict) and isinstance(c.get("claim"), str) and c["claim"].strip()]
+    settled = {str(n) for n in [*items(arguments.get("opinions")), *(n for c in listed for n in items(c.get("covers")))]}
     return [
-        {"claim": c["claim"].strip(), "query": str(c.get("query") or c["claim"]).strip()}
-        for c in (listed if isinstance(listed, list) else [])
-        if isinstance(c, dict) and isinstance(c.get("claim"), str) and c["claim"].strip()
+        *({"claim": c["claim"].strip(), "query": str(c.get("query") or c["claim"]).strip()} for c in listed),
+        *({"claim": claim, "query": claim} for n, claim in (found or {}).items() if n not in settled),
     ][:MAX_CLAIMS]
 
 
@@ -382,7 +399,9 @@ def _other_notes(draft: dict[str, Any], pages: dict[str, str]) -> list[tuple[str
     return list(notes.values())[: MAX_NOTES - 1]
 
 
-def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> tuple[dict[str, Any], dict[str, str]]:
+def _research(
+    ask: research.Ask, search: research.Search, user_prompt: str, found: dict[str, str] | None = None
+) -> tuple[dict[str, Any], dict[str, str]]:
     """Let the model search until it submits. Returns the draft and the passages it was shown, by URL."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": RESEARCHER_PROMPT},
@@ -497,7 +516,7 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
                     return with_claims(arguments), pages
                 answer = problem
             elif name.endswith("list_claims"):
-                claims = claims or _listed_claims(arguments)
+                claims = claims or _listed_claims(arguments, found)
                 results = look_up([c["query"] for c in claims][: MAX_SEARCHES - searches])
                 answer = json.dumps(
                     [{"number": n, "claim": c["claim"], "results": found}
@@ -636,8 +655,10 @@ def run_claim_context(
             searched[key] = research.guarded(search or web_search.search, triage.said)(query)
         return searched[key]
 
+    found = triage.numbered_claims if triage.claims else {}  # Older apps send only the strongest.
     user_prompt = json.dumps(
-        {"handle": triage.handle, "name": triage.display_name, **_claim_fields(triage)}, ensure_ascii=False
+        {"handle": triage.handle, "name": triage.display_name, **_claim_fields(triage),
+         **({"claims_found": found} if found else {})}, ensure_ascii=False
     )
     start = time.perf_counter()
     providers = [research_provider] if ask else [
@@ -654,7 +675,7 @@ def run_claim_context(
             return llm.chat_with_tools(provider, model, messages, tools, wait_for_quota=wait_for_quota)
 
         try:
-            draft, pages = _research(chat, search_once, user_prompt)
+            draft, pages = _research(chat, search_once, user_prompt, found)
             break
         except (RuntimeError, OSError, ValueError, KeyError) as exc:
             error = exc
