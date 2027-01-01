@@ -1908,6 +1908,8 @@ So the wording was not the reason. The current prompt, which makes the model wor
 
 ### D127. Langfuse records what each step found, so a bad badge can be traced (PRA-137, changes D67 and D87)
 
+**Partly reversed by D164:** captions, speech and prompts are now sent too.
+
 **Decision (the owner, Dec 30):** Langfuse should be "as granular as possible so we can always look back and trace". That goes for benchmark clips and real viewing.
 
 **Before.** It held outcomes from a fixed list. It could say a tie was rejected, but not which tie or why.
@@ -2701,3 +2703,49 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Still needed from the owner before real Reels:** a yes to Google and Groq getting captions and speech (Google may use them to improve its products, and Groq may keep them for up to 30 days), and a check that the Gemini key is from a project without billing. The app cannot see that.
 
 **Tested:** with stand-ins only, at no cost. All keys were set and every free model failed, and still no request went to OpenRouter. **Not tested:** real free models, the Mac app or the emulator in this mode, or how many Reels a day the free allowances really cover.
+
+### D163. Claude Code reads Langfuse through Langfuse's own MCP server, and writes only when the owner agrees (PRA-162)
+
+**Goal (owner, Jan 1).** Any Claude Code session on this repo can answer questions about our Langfuse data, using the official setup.
+
+**How.** An MCP server is a standard way to give an AI agent tools. Langfuse runs one, and `.mcp.json` points Claude Code to it. No key is in the repo.
+
+| Choice | Why |
+|---|---|
+| The Mac reads the key from `~/.reframe.env` when it connects | Its shells do not load that file, and the desktop app may not see shell variables. Loading the whole file everywhere would also put the paid OpenRouter key in every shell |
+| 61 reading tools run without asking, and every write asks | The server can also delete things. Langfuse's `?toolsets=` setting only shortens the list, so it protects nothing |
+| 10 tools are blocked | They run a paid model, or set one to run by itself later |
+| The skill is a copy in the repo (langfuse/skills, commit `e2b82c9`) | The server offers the same skill, but it did not load in a new cloud session. A copy also cannot change without us seeing it. The server's version is blocked, so that there is only one |
+| The skill's `allowed-tools` list was taken out | It would have let some `curl` and Langfuse commands run without asking |
+
+**Where the skill disagrees with us.** It wants full inputs, outputs and prompts recorded. D127 says never. `AGENTS.md` says that our rule wins. *Changed by D164: we now record them.*
+
+**Cost.** The copied skill must be updated by hand. New reading tools from Langfuse ask for approval until they are added to the list.
+
+**Found on the way.** In the cloud, the network adds the Langfuse login by itself: real data came back even with a made-up key, and with none. So a working cloud session does not prove that a key is right. The Mac test does.
+
+**Sources:** [Langfuse MCP server](https://langfuse.com/docs/api-and-data-platform/features/mcp-server), [Claude Code MCP](https://code.claude.com/docs/en/mcp), [what project threads load](https://code.claude.com/docs/en/claude-projects).
+
+### D164. Langfuse records everything in full, with the Reel's words and our prompts (PRA-163, reverses part of D127)
+
+**Decision (owner, Jan 1).** Langfuse's own guide recommends recording full prompts and inputs, and the owner wants that.
+
+**Why it helps.** D127 showed what each step found, but not what the model had read. So a wrong badge could not be traced to a bad instruction, a misheard word or a missing line. Now any model call can be read, or tried again, exactly as it happened.
+
+**What changed**
+
+- Every model call records its whole prompt, its tools and the model's whole answer.
+- The claim check and the lookup record the caption and speech.
+- The code that blanked out the Reel's words, and the 2,000-character limit on each text, are gone.
+
+**Still never sent:** keys, and error messages, because one could quote a key. Captions and speech still never go into a web search.
+
+**What it costs**
+
+- Langfuse, an outside company, now holds the words of every Reel that is checked, with its creator. Next to the time of each check, that is close to a watch history. This matters more for PRA-128, before anyone else uses the app.
+- Claude Code can read those words through the Langfuse connection (D163).
+- No extra Langfuse units, because the number of steps is the same.
+
+**Rejected:** Langfuse's OpenAI wrapper. It records prompts for us, but also error messages.
+
+**Tested:** pretend claim checks and lookups through Langfuse's real package. **Not tested:** a real Reel, or how the real Langfuse handles very long prompts.

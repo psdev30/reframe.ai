@@ -6,11 +6,11 @@ running the Option C researcher and accuracy-only Verifier Agent from
 
 Privacy boundary:
 - `/v1/claim` and `/v1/investigate` receive a Reel's caption and speech, pass them to the
-  models and forget them. They are never logged, stored, sent to monitoring or searched for.
+  models and forget them. They are never logged, stored here or searched for.
 - Performs zero watch-history persistence and logs only method, path, status,
   and latency (never handles, display names, or queries).
-- With Langfuse keys set, sends Langfuse every step of a lookup: the creator, claims, searches,
-  pages, drafts and reasons, but never the caption or speech (see `monitoring.py`, D127).
+- With Langfuse keys set, sends Langfuse every step of a check or lookup in full, with the caption,
+  speech and every prompt. Never keys or error messages (see `monitoring.py`, D164).
 """
 
 from __future__ import annotations
@@ -189,10 +189,10 @@ def _investigate(
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there,
                              on_first=on_first)
-        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.reel(triage.caption, triage.speech), \
-                monitoring.step("chain", "lookup") as step:
+        with monitoring.visit(triage.visit, triage.seconds_in), monitoring.step("chain", "lookup") as step:
             step.show(input={"handle": triage.handle, "name": triage.display_name, "topic": triage.domain,
-                             "claims": list(triage.numbered_claims.values()), "names": triage.mentioned_entities})
+                             "claims": list(triage.numbered_claims.values()), "names": triage.mentioned_entities,
+                             "caption": triage.caption, "speech": triage.speech})
             verdict = lookup(
                 triage,
                 llm_provider=config.llm_provider,
@@ -228,7 +228,7 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
         return 503, {"error": "offline"}
     try:
         _admit(reel.visit)
-        with monitoring.visit(reel.visit, reel.seconds_in), monitoring.reel(reel.caption, reel.speech):
+        with monitoring.visit(reel.visit, reel.seconds_in):
             return 200, stage1.judge(
                 **reel.model_dump(exclude={"visit", "seconds_in"}), allow_backup=config.allow_backup)
     except Exception as exc:

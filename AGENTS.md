@@ -21,7 +21,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), then the same model at a second company, then Qwen4 35B. No free models (D105, D117) |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). This part looks for the creator's ties: it searches via Exa, optionally checks public registries, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, Kimi checks up to 4 claims and drafts a neutral sourced note, whoever made them. `combined.py` decides what leads |
-| Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
+| Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup in full, grouped by a random ID for each viewing: the caption, speech, every prompt and answer, searches, pages, drafts, badges, reasons, timings and tokens. Never keys or error messages (D164) |
 | Sandbox mode | Server, `sandbox.py` | `REFRAME_MODE=sandbox` in `~/.reframe.env`. Every model step uses free Gemini, then Groq, with the verifier on. Never OpenRouter. Stops at 50 Reels or 200 Exa searches until the owner allows more. The default is `live`, which is everything else in this table (D162) |
 | Verifier (off in live) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
@@ -33,7 +33,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 ## Rules
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
-- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search.
+- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`), the models behind it and our own Langfuse project (D164).** Stage 2 gets the whole transcript, never a summary (D90). Never put captions or speech in a log file, this public repo or a web search.
 - **Ask before anything that costs money,** even a fraction of a cent: say what it should cost and wait for a yes. The live server is paid: every claim check and lookup uses OpenRouter and Exa. Sandbox mode is free but uses up the Exa credit, so ask before running it too.
 - **Only the owner allows more sandbox use.** Never run `mvp/server/more_sandbox.py`, type its phrase, raise the caps, or edit or delete `~/.reframe-sandbox.json` (D162).
 - **Accuracy tuning is done for now** (owner, Jan 1, D161). Do not start more, and do not ask the owner to label Reels, unless they bring it up.
@@ -63,6 +63,16 @@ For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/READM
 The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 
 Android only updates an app signed with the same key. Each checkout makes its own key unless `~/.reframe-debug.keystore` exists, so if an install fails with `UPDATE_INCOMPATIBLE`, copy the key from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. `run_emulator.sh` stops in that case. Never pass it `--delete-app` unless the owner asks.
+
+## Langfuse from Claude Code
+
+Claude Code can read our Langfuse data through Langfuse's own MCP server (`.mcp.json`), and has Langfuse's own skill (`.claude/skills/langfuse`). Just ask, for example "which step was slowest in the last benchmark?". The tools are named `mcp__langfuse__*`. If a session has none, it started before this was added, or is a thread inside a claude.ai project, which ignores `.mcp.json`.
+
+- **Key:** nothing to set up. On the Mac it is read from `~/.reframe.env` once you trust the folder. In the cloud the environment adds it.
+- **Reading needs no approval. Anything that writes asks the owner first, every time.** Tools that run paid models, now or on a schedule, are blocked in `.claude/settings.json`. Do not get around either with the Langfuse CLI or `curl`.
+- **The skill agrees with us on recording full prompts, inputs and answers (D164).** Keep using `monitoring.py`, not Langfuse's OpenAI wrapper, which also copies error messages. Ask the owner before moving prompts into Langfuse. The skill also suggests labelling sessions, which are on hold (D161).
+- **The data holds real creators, their words and what was looked up about them.** Do not paste it into pull requests or other public places.
+- **To update the skill,** copy it again from [langfuse/skills](https://github.com/langfuse/skills), read what changed, and take out its `allowed-tools` list, which would skip approvals.
 
 ## Test
 

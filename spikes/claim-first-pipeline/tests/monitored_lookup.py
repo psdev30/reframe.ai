@@ -18,7 +18,8 @@ from uuid import UUID
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1]), str(Path(__file__).parents[3] / "mvp/server")]
 os.environ.update(LANGFUSE_PUBLIC_KEY="pk-lf-0", LANGFUSE_SECRET_KEY="sk-lf-0", LANGFUSE_BASE_URL="http://127.0.0.1:9",
-                  GEMINI_API_KEY="g", GROQ_API_KEY="q", OPENROUTER_API_KEY="o", EXA_API_KEY="e")
+                  GEMINI_API_KEY="KEYGEMINI", GROQ_API_KEY="KEYGROQ", OPENROUTER_API_KEY="KEYOPENROUTER",
+                  EXA_API_KEY="KEYEXA")
 os.environ.pop("GEMINI_LIVE_API_KEY", None)
 
 import httpx2  # noqa: E402
@@ -102,7 +103,7 @@ def main() -> None:
             claim_query=claim, caption="PRIVATEH " + HEARD, speech=HEARD, mentioned_entities=["SECRET entity"], latency_ms=1, visit=VISIT if claim == "SECRET claim" else None,
             seconds_in=16 if claim == "SECRET claim" else None), config)
 
-    # The free models with a verifier, because that setup has the most steps to leak from.
+    # The free models with a verifier, because that setup has the most steps.
     config = app.ServerConfig(no_cache=True, log_requests=False, llm_provider="gemini", verify=True)
     address = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
     found = SimpleNamespace(results=[SimpleNamespace(url=PAGE, title="SECRET", highlights=["SECRET text"])])
