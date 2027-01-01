@@ -1,9 +1,8 @@
 """Optional Langfuse monitoring of claim checks and lookups: each step, what it was given, what it found and how it ended.
 
-The Reel's caption and speech are never sent. Prompts hold them, so prompts are not sent either, and neither are error
-messages. That is why Langfuse's OpenAI wrapper is not used: it copies prompts and answers. A model may still repeat
-the Reel's words in a claim or a draft, so `show` takes out any five of them in a row. The rest is recorded on purpose
-(the owner's choice, D127): the creator, claims, searches, pages, drafts, badges and reasons.
+Everything is recorded in full, on purpose (the owner's choice, D164): the Reel's caption and speech, every prompt and
+answer, searches, pages, drafts, badges and reasons. Only keys and error messages are left out. An error's message could
+quote a key or a request, so only its type is sent.
 
 Off unless LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set. A problem here must never break a lookup.
 """
@@ -14,7 +13,6 @@ import functools
 import hashlib
 import inspect
 import os
-import re
 import subprocess
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -60,13 +58,6 @@ _FACTS: dict[str, frozenset[str]] = {
 
 _langfuse: Any = None  # The Langfuse client once started.
 
-LEFT_OUT = "[the video's words]"
-_COPIED_WORDS = 5  # The same limit as for web searches.
-_MAX_TEXT = 2000
-_SAID = "reframe-reel-words"
-# Languages written without spaces count one character as a word.
-_WORD = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]|(?:(?![\u3040-\u30ff\u3400-\u9fff])\w)+(?:['’]\w+)*")
-
 
 def start() -> bool:
     """Turn monitoring on if there are keys. Returns whether it is on."""
@@ -100,62 +91,6 @@ def prompt_version(messages: list[dict[str, Any]]) -> str:
     """A short code for the instructions, which changes when their wording does."""
     text = next((str(m.get("content")) for m in messages if m.get("role") == "system"), "")
     return "p" + hashlib.sha256(text.encode()).hexdigest()[:8]  # A code of digits alone would be read as a number.
-
-
-@contextmanager
-def reel(caption: str, speech: str) -> Iterator[None]:
-    """Allow text to be recorded inside, because the Reel's own words are known and can be taken out of it."""
-    token = context = None
-    if _langfuse is not None:
-        try:
-            from opentelemetry import context  # Follows the work into other threads.
-
-            token = context.attach(context.set_value(_SAID, (caption, speech)))
-        except Exception:
-            token = None
-    try:
-        yield
-    finally:
-        if token is not None:
-            context.detach(token)
-
-
-def _runs(text: str) -> set[tuple[str, ...]]:
-    words = [w.lower() for w in _WORD.findall(text)]
-    return {tuple(words[i:i + _COPIED_WORDS]) for i in range(len(words) - _COPIED_WORDS + 1)}
-
-
-def _without(value: Any, said: set[tuple[str, ...]]) -> Any:
-    """The same data with the Reel's words taken out of every text in it."""
-    if isinstance(value, dict):
-        return {str(k): _without(v, said) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_without(v, said) for v in value]
-    if not isinstance(value, str):
-        return value
-    words = list(_WORD.finditer(value))
-    copied: list[list[int]] = []
-    for i in range(len(words) - _COPIED_WORDS + 1):
-        if tuple(w.group().lower() for w in words[i:i + _COPIED_WORDS]) in said:
-            start, end = words[i].start(), words[i + _COPIED_WORDS - 1].end()
-            if copied and start <= copied[-1][1]:
-                copied[-1][1] = end
-            else:
-                copied.append([start, end])
-    for start, end in reversed(copied):
-        value = value[:start] + LEFT_OUT + value[end:]
-    return value[:_MAX_TEXT]
-
-
-def _showable(values: dict[str, Any]) -> dict[str, Any]:
-    """`input` and `output` as they may be sent. Nothing outside `reel`."""
-    from opentelemetry import context
-
-    said = context.get_value(_SAID)
-    if said is None:
-        return {}
-    runs = _runs(said[0]) | _runs(said[1])
-    return {name: _without(value, runs) for name, value in values.items()}
 
 
 def _listed(facts: dict[str, str]) -> dict[str, str]:
@@ -209,10 +144,16 @@ class Step:
 
     def show(self, **values: Any) -> None:
         """Record what the step was given (`input`) or found (`output`)."""
+        self._update(**values)
+
+    def call(self, request: dict[str, Any], reply: Any = None) -> None:
+        """Record a model call's whole prompt, or its answer once there is one."""
         if self._observation is not None:
             try:
-                if safe := _showable(values):
-                    self._update(**safe)
+                if reply is None:
+                    self.show(input={key: request[key] for key in ("messages", "tools") if request.get(key)})
+                else:
+                    self.show(output=reply.choices[0].message.to_dict(warnings=False))
             except Exception:
                 pass
 

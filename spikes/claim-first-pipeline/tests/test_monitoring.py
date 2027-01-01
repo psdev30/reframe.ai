@@ -1,4 +1,4 @@
-"""Langfuse gets each step and what it found, never the Reel's own words, and can never break a lookup."""
+"""Langfuse gets each step in full, never a key or an error message, and can never break a lookup."""
 
 from __future__ import annotations
 
@@ -42,12 +42,36 @@ class RealPackageTests(unittest.TestCase):
         found = self.named(name, run)[number]["attributes"].get(f"langfuse.observation.{side}")
         return None if found is None else json.loads(found)
 
-    def test_the_reels_own_words_are_never_sent(self) -> None:
-        self.assertEqual(self.result["levels"], {"lookup": 2, "loose": 0})  # They really used the private values.
+    def test_the_pretend_runs_ended_as_expected(self) -> None:
+        self.assertEqual(self.result["levels"], {"lookup": 2, "loose": 0})
         self.assertEqual(self.result["statuses"], {"yes": 200, "no": 200, "failed": 503})
-        self.assertNotIn("private", self.output.lower())
-        self.assertIn(monitoring.LEFT_OUT, self.output)  # The pretend model did copy them.
+
+    def test_the_caption_and_speech_are_recorded(self) -> None:
+        heard = "PRIVATEA PRIVATEB PRIVATEC PRIVATED PRIVATEE PRIVATEF"
+        for name, run, speech in (("claim check", "yes", f"{heard} PRIVATEI"), ("lookup", "lookup", heard)):
+            with self.subTest(name):
+                given = self.shown(name, "input", run)
+                self.assertEqual((given["caption"], given["speech"]), (f"PRIVATEH {heard}", speech))
+        self.assertIn(heard, self.shown("creator ties", "output")["draft"]["takeaway"])  # Not blanked out.
+
+    def test_every_model_call_records_its_whole_prompt_and_answer(self) -> None:
+        [call] = self.named("model call", "yes")
+        sent = json.loads(call["attributes"]["langfuse.observation.input"])
+        self.assertEqual(sent["messages"][0], {"role": "system", "content": stage1.PROMPT})
+        self.assertIn("PRIVATEI", sent["messages"][1]["content"])
+        answer = json.loads(call["attributes"]["langfuse.observation.output"])
+        self.assertIn("SECRET claim", answer["content"])
+        for call in self.named("model call"):
+            failed = call["attributes"].get("langfuse.observation.level") == "ERROR"
+            self.assertIn("langfuse.observation.input", call["attributes"])
+            self.assertEqual("langfuse.observation.output" in call["attributes"], not failed)
+        researched = [json.loads(c["attributes"]["langfuse.observation.input"]) for c in self.named("model call")]
+        self.assertTrue(any(r.get("tools") for r in researched))
+
+    def test_keys_and_error_messages_are_never_sent(self) -> None:
         self.assertNotIn("SECRET error", self.output)
+        for key in ("KEYGEMINI", "KEYGROQ", "KEYOPENROUTER", "KEYEXA", "sk-lf-0"):
+            self.assertNotIn(key, self.output)
 
     def test_each_step_shows_what_it_was_given_and_what_it_found(self) -> None:
         self.assertEqual(self.shown("lookup", "input")["claims"], ["SECRET claim"])
@@ -163,18 +187,12 @@ class SafetyTests(unittest.TestCase):
         observation = langfuse.start_as_current_observation.return_value.__enter__.return_value
         observation.update.assert_called_once_with(metadata={"outcome": "other"})
 
-    def test_text_is_only_recorded_once_the_reels_words_are_known(self) -> None:
-        said = "I tell you that seed oils will ruin your heart by Friday"
+    def test_long_text_is_not_cut(self) -> None:
         langfuse = MagicMock()
-        update = langfuse.start_as_current_observation.return_value.__enter__.return_value.update
         with patch.object(monitoring, "_langfuse", langfuse), monitoring.step("tool", "x") as step:
-            step.show(output="anything")
-            update.assert_not_called()  # Nothing to compare with, so nothing is sent.
-            with monitoring.reel("A caption", said):
-                step.show(output={"claims": ["Seed oils are bad", "Says seed oils, WILL ruin your heart soon"], "n": 2})
-            update.assert_called_once_with(output={"claims": ["Seed oils are bad", f"Says {monitoring.LEFT_OUT} soon"], "n": 2})
-            step.show(output="anything")
-            update.assert_called_once()
+            step.show(input="word " * 5000)
+        update = langfuse.start_as_current_observation.return_value.__enter__.return_value.update
+        update.assert_called_once_with(input="word " * 5000)
 
     def test_every_word_the_pipeline_uses_is_listed(self) -> None:
         self.assertLessEqual(set(DECISIONS) - {"write_note"}, monitoring._FACTS["outcome"])

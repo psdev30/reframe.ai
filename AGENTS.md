@@ -21,7 +21,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), then the same model at a second company, then Qwen4 35B. No free models (D105, D117) |
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). This part looks for the creator's ties: it searches via Exa, optionally checks public registries, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, Kimi checks up to 4 claims and drafts a neutral sourced note, whoever made them. `combined.py` decides what leads |
-| Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
+| Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup in full, grouped by a random ID for each viewing: the caption, speech, every prompt and answer, searches, pages, drafts, badges, reasons, timings and tokens. Never keys or error messages (D164) |
 | Verifier (off) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
@@ -32,7 +32,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 ## Rules
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
-- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search.
+- **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`), the models behind it and our own Langfuse project (D164).** Stage 2 gets the whole transcript, never a summary (D90). Never put captions or speech in a log file, this public repo or a web search.
 - **Ask before anything that costs money,** even a fraction of a cent: say what it should cost and wait for a yes. The live server is paid: every claim check and lookup uses OpenRouter and Exa.
 - **Accuracy tuning is done for now** (owner, Jan 1, D161). Do not start more, and do not ask the owner to label Reels, unless they bring it up.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
@@ -68,8 +68,8 @@ Claude Code can read our Langfuse data through Langfuse's own MCP server (`.mcp.
 
 - **Key:** nothing to set up. On the Mac it is read from `~/.reframe.env` once you trust the folder. In the cloud the environment adds it.
 - **Reading needs no approval. Anything that writes asks the owner first, every time.** Tools that run paid models, now or on a schedule, are blocked in `.claude/settings.json`. Do not get around either with the Langfuse CLI or `curl`.
-- **Our rules win over the skill.** It tells you to record full inputs and outputs, prefer the wrapper that copies prompts, and move prompts into Langfuse. We never send captions, speech or prompts there (D127). It also suggests labelling sessions, which are on hold (D161).
-- **The data names real creators and what was looked up about them.** Do not paste it into pull requests or other public places.
+- **The skill agrees with us on recording full prompts, inputs and answers (D164).** Keep using `monitoring.py`, not Langfuse's OpenAI wrapper, which also copies error messages. Ask the owner before moving prompts into Langfuse. The skill also suggests labelling sessions, which are on hold (D161).
+- **The data holds real creators, their words and what was looked up about them.** Do not paste it into pull requests or other public places.
 - **To update the skill,** copy it again from [langfuse/skills](https://github.com/langfuse/skills), read what changed, and take out its `allowed-tools` list, which would skip approvals.
 
 ## Test

@@ -34,8 +34,8 @@ Each result has `step_sec`, the seconds each step took. A step that had to wait 
 `stage2_pairs.py --steps` then says at which step each wrong badge went wrong.
 
 The --out file holds what would be shown and the drafts, so keep it in .cache and never commit it. Langfuse gets
-clip numbers, labels, outcomes, timings, tokens and cost, and what each step searched, found and wrote, never the
-clip's caption or speech (D127).
+clip numbers, labels, outcomes, timings, tokens and cost, and everything each step was given and wrote, with the whole
+prompt, which holds the clip's caption and speech (D164).
 """
 
 from __future__ import annotations
@@ -220,8 +220,7 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
             caption=clip["caption"], speech=clip["speech"])
         options = {"research_provider": "openrouter", "research_model": model,
                    "verifier_provider": "openrouter", "verifier_model": small_model}
-        with monitoring.reel(clip["caption"], clip["speech"]), \
-                mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
+        with mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
                 mock.patch.object(option_c, "_research_with_backup", researched("tie")), \
                 mock.patch.object(claim_context, "_research", researched("claim")), \
                 mock.patch.object(verifier, "verify_finding", verifier.no_verifier if checker == NO_VERIFIER else verifier.verify_finding), \
