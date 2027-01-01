@@ -61,7 +61,7 @@ _EACH_CLAIM_RULE = (
     "1. First call list_claims with every separate factual claim they make in the caption and the speech, up to "
     f"{MAX_CLAIMS}. Go through it sentence by sentence. The claim you are given is only where to start. Include claims "
     "said in passing, such as a number or how something works, and claims that sound right. Leave out opinions, jokes "
-    "and small talk. If you only get a summary, use that. claims_found, if given, is what a first pass found. Account for "
+    "and small talk. If you only get a summary, use that. claims_found, if given, is what a first pass found in the same transcript, misheard words included. Account for "
     "each of its numbers: put it in covers on the claim that it belongs to, or in opinions if there is nothing in it to "
     "check. Your searches run at once and the results come back.\n"
     "2. Read the results for each claim. Search again only where they do not answer it. If they say one thing causes "

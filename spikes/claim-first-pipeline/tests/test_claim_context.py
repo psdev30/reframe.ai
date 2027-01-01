@@ -118,6 +118,12 @@ class ResearcherTests(unittest.TestCase):
         claim_context.run_claim_context(_triage(), ask=ask, verify_fn=_approve, search=lambda q: [PAGE])
         self.assertNotIn("claims_found", json.loads(json.loads(ask.shown)[1]["content"]))  # An older app sends no list.
 
+    def test_a_misheard_word_is_not_the_speakers_mistake(self) -> None:
+        """Parakeet wrote "an adequate" for "inadequate" on clip 100, and Kimi corrected the speaker for it (D149)."""
+        for prompt in (claim_context.RESEARCHER_PROMPT, option_c.OPTION_C_SYSTEM_PROMPT):
+            self.assertIn("misheard", prompt)
+        self.assertIn("same transcript", claim_context.RESEARCHER_PROMPT)
+
     def test_gray_is_not_for_confirming_a_plain_fact(self) -> None:
         self.assertIn("Never use defensible to confirm a plain fact", claim_context.RESEARCHER_PROMPT)
 

@@ -2451,3 +2451,15 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 - **A tie found only in a registry, with no web page, stays silent** because of the source check. This could be loosened if it ever matters.
 
 **Not tested:** the live server with Kimi, or D146 and D147 on a model. The test runs used the same model and settings, through the benchmark script.
+
+### D149. A misheard word is not the speaker's mistake (PRA-156)
+
+**Problem.** The third and last group of Kimi's misses in D145 was bad input: clips 67 and 100.
+
+**100: fixed in the instructions.** Gary Brecka almost certainly said that 61% of US children have *inadequate* vitamin D. The transcript says "an adequate", and Kimi corrected him for a mistake he did not make. Both researchers are now told that a word may be misheard as one that sounds the same, to read such a sentence the way that fits the rest, and never to correct a word that was probably misheard. Stage 1's list of claims can repeat the error, so the claim researcher is told that too.
+
+**Tradeoff.** Kimi could excuse a real slip as a misheard word. Staying silent on a slip is better than accusing someone of something they did not say.
+
+**67: left alone.** Trump serves customers at a drive-thru, and the owner's label wants a note that they were chosen beforehand. The caption and speech never mention a restaurant, so the models cannot know what the scene is. It would take looking at the video. Kimi did show the campaign tie.
+
+**Not tested on a model.** The owner asked to fix every problem first and test once at the end.
