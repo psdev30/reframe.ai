@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import inspect
+import math
 import os
 import subprocess
 from collections.abc import Callable, Iterator
@@ -22,7 +23,8 @@ from uuid import UUID
 
 P = ParamSpec("P")
 R = TypeVar("R")
-Kind = Literal["chain", "agent", "tool", "generation"]  # Langfuse's own names. A generation is a model call.
+# Langfuse's own names. A generation is a model call, and also a web search, because Langfuse keeps costs on no other kind.
+Kind = Literal["chain", "agent", "tool", "generation"]
 
 # The only facts that can be recorded, with the only words each may hold. A model or a website
 # could supply some of these values, so any other word is recorded as "other".
@@ -107,6 +109,37 @@ def note(**facts: str) -> None:
             pass
 
 
+def cost(dollars: Any) -> None:
+    """Add what the step that is running now cost, for code that did not start it. It must be a generation."""
+    if _langfuse is not None and _is_cost(dollars):
+        try:
+            _langfuse.update_current_generation(cost_details={"total": float(dollars)})
+        except Exception:
+            pass
+
+
+def _is_cost(dollars: Any) -> bool:
+    return type(dollars) in (int, float) and math.isfinite(dollars) and dollars >= 0
+
+
+def _token_counts(usage: dict[str, Any]) -> dict[str, int]:
+    """A provider's token counts under Langfuse's names. Langfuse adds the parts up, so no token may be in two of them."""
+    counts = {}
+    for ours, theirs, part, part_theirs in (("input", "prompt_tokens", "input_cached_tokens", "cached_tokens"),
+                                            ("output", "completion_tokens", "output_reasoning_tokens", "reasoning_tokens")):
+        count, details = usage.get(theirs), usage.get(f"{theirs}_details")
+        if type(count) is not int:
+            continue
+        inside = details.get(part_theirs) if isinstance(details, dict) else None
+        if type(inside) is int and 0 < inside <= count:
+            counts[part] = inside
+            count -= inside
+        counts[ours] = count
+    if type(usage.get("total_tokens")) is int:
+        counts["total"] = usage["total_tokens"]
+    return counts
+
+
 @contextmanager
 def visit(visit_id: UUID | None, seconds_in: int | None = None) -> Iterator[None]:
     """Put everything recorded inside under one viewing of a Reel, which Langfuse calls a session.
@@ -158,11 +191,18 @@ class Step:
             except Exception:
                 pass
 
-    def tokens(self, usage: Any) -> None:
-        """Record the counts from a provider's `usage`."""
-        names = {"input": "prompt_tokens", "output": "completion_tokens", "total": "total_tokens"}
-        counts = {ours: getattr(usage, theirs, None) for ours, theirs in names.items()}
-        self._update(usage_details={name: count for name, count in counts.items() if isinstance(count, int)})
+    def usage(self, usage: Any, *, free: bool = False) -> None:
+        """Record the tokens and dollars from a provider's `usage`.
+
+        `free` is for a call that is known to cost nothing. Without a cost, Langfuse guesses one from its own price list.
+        """
+        if not isinstance(usage, dict):
+            return
+        counts, dollars = _token_counts(usage), 0.0 if free else usage.get("cost")
+        if counts:
+            self._update(usage_details=counts)
+        if _is_cost(dollars):
+            self._update(cost_details={"total": float(dollars)})
 
     def failed(self, exc: BaseException) -> None:
         # The type only: the message could contain what was looked up.
@@ -205,7 +245,7 @@ def step(kind: Kind, name: str, *, model: str | None = None, provider: str | Non
 
 def traced(
     kind: Kind, name: str, *, takes: Callable[[dict[str, Any]], Any] | None = None, gives: Callable[[Any], Any] | None = None,
-    **facts: Callable[[Any], str],
+    model: str | None = None, provider: str | None = None, **facts: Callable[[Any], str],
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Record every call of a function. Each of `facts` picks one from its result. `takes` picks what to show of its
     arguments, by name, and `gives` of its result."""
@@ -215,7 +255,7 @@ def traced(
 
         @functools.wraps(function)
         def run(*args: P.args, **kwargs: P.kwargs) -> R:
-            with step(kind, name) as current:
+            with step(kind, name, model=model, provider=provider) as current:
                 if takes and _langfuse is not None:
                     try:
                         current.show(input=takes(signature.bind(*args, **kwargs).arguments))

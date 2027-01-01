@@ -2775,3 +2775,23 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Did not change:** what the benchmark does, its grades or its cost in model calls. Earlier runs cannot be filled in.
 
 **Tested:** a yes, a no, a failure and a saved answer, with a pretend Langfuse. **Not tested:** a real benchmark, because it costs money.
+
+### D167. Langfuse shows what each model call and search really cost (PRA-160)
+
+**Decision (owner, Jan 1).** Each model call records the dollars OpenRouter says it charged, and each search records Exa's own estimate. Langfuse adds them up for each lookup and each viewing of a Reel.
+
+**Why.** Langfuse was guessing from its own price list. It showed about $0.04 for nearly 2,000 Kimi calls, when one lookup costs about half a cent, and $0 for several models. Searches had no cost at all. Both companies already send the real number with every reply, so we keep no price list that could go out of date.
+
+**Searches are now recorded as `generation`, not `tool`.** Langfuse keeps costs only on generations and embeddings. The cost: a count of generations now includes searches, so filter by name.
+
+**Tokens are split further:** cached input and thinking are counted apart from the rest. So `input` and `output` alone are lower than in older records. The totals still compare.
+
+**Sandbox model calls are recorded as $0.** Otherwise Langfuse would guess a price for free calls.
+
+**What it cannot show.** Exa's number ignores its free $10 a month. A call that is cut off reports no cost, though OpenRouter may charge for it.
+
+**Rejected:** counting how many Reels get a badge (owner). The number means nothing without knowing which Reels deserved one.
+
+**Tested:** pretend lookups through Langfuse's real package, a failed call that was charged, odd or missing costs, and sandbox. **Not tested:** a real run, because it costs money, or the total against OpenRouter's usage page.
+
+**Sources:** Langfuse's [cost tracking](https://langfuse.com/docs/observability/features/token-and-cost-tracking), OpenRouter's [usage accounting](https://openrouter.ai/docs/guides/administration/usage-accounting) and Exa's [search reference](https://docs.exa.ai/reference/search).

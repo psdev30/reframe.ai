@@ -45,7 +45,8 @@ def is_banned_domain(url: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS)
 
 
-@monitoring.traced("tool", "web search", takes=lambda given: given["query"], gives=lambda results: results)
+@monitoring.traced("generation", "web search", model="exa-search-lite", provider="exa",
+                   takes=lambda given: given["query"], gives=lambda results: results)
 def search(query: str) -> list[dict[str, str]]:
     """Return `{title, url, text}` for the best pages, leaving out gossip and social sites."""
     api_key = os.environ.get("EXA_API_KEY", "").strip()
@@ -53,16 +54,19 @@ def search(query: str) -> list[dict[str, str]]:
         raise SearchError("EXA_API_KEY is not set; live lookups need it to search the web.")
     sandbox.take_search()
     try:
-        found = Exa(api_key=api_key).search(
+        reply = Exa(api_key=api_key).search(
             query,
             type="lite",  # The cheapest and fastest kind.
             num_results=RESULTS_PER_SEARCH,
             exclude_domains=sorted(BANNED_DOMAINS),
             contents={"highlights": {"max_characters": MAX_CHARS_PER_PAGE}},
             timeout=SEARCH_TIMEOUT_SEC,
-        ).results
+        )
+        found = reply.results
     except Exception as exc:  # The SDK documents ValueError, but also lets others through.
         raise SearchError(str(exc)) from exc
+    # Exa's own estimate at its list price. It does not take off the free amount each month.
+    monitoring.cost(getattr(getattr(reply, "cost_dollars", None), "total", None))
 
     results = []
     for item in found:
