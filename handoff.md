@@ -22,8 +22,8 @@ For an agent picking this up with nothing else to go on. Rules and test commands
 - **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. The live server is paid: every claim check and lookup. In a cloud session even a dummy `OPENROUTER_API_KEY` counts.
 - **Clips 162-242 were the final test,** and some have since shaped fixes (D150 to D160). If tuning ever starts again, a good score on them proves little.
 - **Never automate scrolling, clicking or typing** on the owner's Instagram account.
-- **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
-- **Start from the latest `main`.** On the owner's Mac, both `~/Projects/reframe.ai` and `~/Projects/reframe-mac` were updated to `d1d84b2` on Jan 1. Quit and reopen the app after an update. Leave the `extension/` folder alone.
+- **Captions and speech** go only to our server, the models behind it and our own Langfuse project (D164). Never put them in a log file, this public repo or a web search.
+- **Start from the latest `main`.** On the owner's Mac, use only `~/Projects/reframe.ai` (PRA-167). Quit and reopen the app after an update. Leave the `extension/` folder alone.
 - **Update the apps and the server together.** An older server answers 400 to a newer app's claim checks.
 - **Exa's free credit can run out** (about 2,500 searches a month). It did during tests on Jan 1, and lookups then fail. Check that lookups work before asking the owner to scroll.
 
