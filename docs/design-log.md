@@ -2503,3 +2503,8 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Tradeoff.** One more reply from Kimi on those clips, and the nudge could turn a small slip into a note. 162 and 197 are final-test clips. The change is to the check and not to wording aimed at them, but a better score on those two proves little.
 
 **Not tested on a model.**
+
+**The owner on two more clips of D145 (Jan 1).** Both had been graded "probably right" and both were wrong, so Kimi's clearly wrong badges were 5, not 3.
+
+- **162:** wants the misleading claim, not the tie (D151).
+- **163:** wants the tie. Kimi's badge was false: Rob Lowe used "40%" on another podcast for tax breaks, but in this clip he means the cost of filming in Los Angeles. It also checked one of the four claims it was given (D146). No fix of its own, because this is one final-test clip.
