@@ -50,7 +50,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from langfuse import Evaluation, Langfuse
+from langfuse import Langfuse
 
 import claim_context
 import combined
@@ -268,15 +268,13 @@ def in_time(verdict: dict[str, Any] | None) -> bool | None:
     return verdict["timing_ms"].get("tie_ms" if about == "tie" else "claim_context_ms", 0.0) <= 1000 * APP_DEADLINE_SEC
 
 
-def _grade_clip(*, output: Any, expected_output: Any, **_: Any) -> list[Evaluation]:
-    if not output:
-        return []
+def _grades(output: dict[str, Any], expected_output: dict[str, str]) -> dict[str, str]:
     said = {True: "yes", False: "no", None: "failed"}[output["stage1"]]
-    grades = [Evaluation(name="stage 1", value="right" if said == expected_output["look_up"] else "wrong")]
+    grades = {"stage 1": "right" if said == expected_output["look_up"] else "wrong"}
     if expected_output["badge"] in ("yes", "no"):
         got = "failed" if output["shown"] == "failed" else "no" if output["lead"] == "none" else "yes"
-        grades.append(Evaluation(name="badge or silence", value="failed" if got == "failed" else
-                                 "right" if got == expected_output["badge"] else "wrong"))
+        grades["badge or silence"] = ("failed" if got == "failed" else
+                                      "right" if got == expected_output["badge"] else "wrong")
     return grades
 
 
@@ -324,27 +322,26 @@ def run(model: str, clips: list[dict[str, Any]], labels: dict[str, dict[str, str
         clip = by_number[item.input["clip"]]
         if spent >= budget or searches >= max_searches:
             return None
-        with client.start_as_current_observation(as_type="chain", name="whole lookup") as step:
-            try:
-                result = await asyncio.to_thread(
-                    look_up, model, clip, pace, checker=checker, claims_model=claims_model, rater=rater, first=firsts and firsts[clip["id"]],
-                    research=drafts and drafts[clip["id"]])
-            except Exception as exc:  # Langfuse copies error messages, which could quote the clip.
-                result = {"clip": clip["id"], "n": clip["n"], "model": model, "verifier": checker or model, "stage1": None, "shown": "failed",
-                          "lead": "none", "errors": [type(exc).__name__], "seconds": 0.0, "cost": 0.0, "searches": 0}
-            facts = {k: result.get(k) for k in ("stage1", "shown", "lead", "tie_strength", "in_time", "seconds", "waited",
-                                                "cost", "calls", "tokens_in", "tokens_out", "searches", "step_sec")}
-            facts["halves"] = {k: v["outcome"] for k, v in (result.get("halves") or {}).items()}
-            step.update(output=facts, metadata={"asked_for": label})
-            result["trace"] = client.get_current_trace_id()
+        try:
+            result = await asyncio.to_thread(
+                look_up, model, clip, pace, checker=checker, claims_model=claims_model, rater=rater, first=firsts and firsts[clip["id"]],
+                research=drafts and drafts[clip["id"]])
+        except Exception as exc:  # Langfuse copies error messages, which could quote the clip.
+            result = {"clip": clip["id"], "n": clip["n"], "model": model, "verifier": checker or model, "stage1": None, "shown": "failed",
+                      "lead": "none", "errors": [type(exc).__name__], "seconds": 0.0, "cost": 0.0, "searches": 0}
+        facts = {k: result.get(k) for k in ("stage1", "shown", "lead", "tie_strength", "in_time", "seconds", "waited",
+                                            "cost", "calls", "tokens_in", "tokens_out", "searches", "step_sec")}
+        facts["halves"] = {k: v["outcome"] for k, v in (result.get("halves") or {}).items()}
+        result["trace"] = client.get_current_trace_id()
         spent, searches = spent + result["cost"], searches + result["searches"]
         with out.open("a") as file:
             file.write(json.dumps(result, ensure_ascii=False) + "\n")
         print(f"{label} clip {clip['n']}: {result['shown']} {result['errors'] or ''} {result['seconds']}s", flush=True)
+        stage1_compare.send_grades(client, _grades(facts, item.expected_output))
         return facts
 
     if todo:
-        found = client.run_experiment(name=name, run_name=f"{name} · {label}", data=todo, task=task, evaluators=[_grade_clip],
+        found = client.run_experiment(name=name, run_name=f"{name} · {label}", data=todo, task=task,
                                       max_concurrency=1, metadata={"model": label})
         print(found.experiment_url or "", flush=True)
     client.flush()
