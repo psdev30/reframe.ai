@@ -2487,3 +2487,5 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Not changed.** If a claim is arguable or cannot be settled, a strong tie still shows even when they say the product is theirs. The owner's rule may belong there too.
 
 **Not tested on a model.**
+
+**Two old labels changed (the owner, Jan 1).** Clips 176 and 201 are now "no badge". Everything said in them checks out, and both were labelled before "stay silent" (D143). On the 33 clips of D145 this turns one miss (176) into a right answer: 19 clearly right, not 18. Clip 31 stays gray, as the owner chose earlier.
