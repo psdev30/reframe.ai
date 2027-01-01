@@ -106,7 +106,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 **How to do a test run on the Mac**
 
-1. Update `~/Projects/reframe-mac` to the latest `main`, and install the server's packages once (see above). `~/.reframe.env` needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, or nothing is looked up. A run of 30 Reels costs roughly 5 to 15 cents, depending on how many get a lookup: **the owner has to say yes first.**
+1. Update `~/Projects/reframe.ai` to the latest `main`, and install the server's packages once (see above). `~/.reframe.env` needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, or nothing is looked up. A run of 30 Reels costs roughly 5 to 15 cents, depending on how many get a lookup: **the owner has to say yes first.**
 2. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: live`. "Blocked on this network" or "may fail" usually means a VPN is on.
 3. Run `bash mvp/mac/run.sh --log`. The Instagram login and the speech model are already on that Mac.
 4. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
@@ -137,10 +137,10 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 | Folder | State |
 |---|---|
-| `~/Projects/reframe.ai` | **Old code**, on the branch `claude/cool-hypatia-vknlyu`. That branch was moved up to `main` on GitHub on Dec 30, but this copy was not. It has an untracked `extension/` folder that belongs to the owner: leave it alone |
-| `~/Projects/reframe-mac` | A Git worktree of the same repo, used to run the Mac app. Not on any branch. Updated on Jan 1 to `d1d84b2`, with no local changes. `~/Projects/reframe.ai` was updated too, and the app has also been run from there |
+| `~/Projects/reframe.ai` | The only folder to use, for the Mac app too. On `main`, and updated on Jan 1. It has an untracked `extension/` folder that belongs to the owner: leave it alone |
+| `~/Projects/reframe-mac` | Retired (PRA-167). It was a second copy of this repo. If it is still there, do not use or update it. Its Android signing key is saved as `~/reframe-mac-debug.keystore`, in case the emulator refuses an update |
 
-Start from the latest `main`: `git fetch origin`, then make a new branch from `origin/main`. Do not build on what is checked out in `~/Projects/reframe.ai`.
+Start from the latest `main`: `git fetch origin`, then make a new branch from `origin/main`.
 
 **Pull requests:** the old experiments 1, 2, 3 and 21 were closed on Dec 30 without merging. Their branches are kept ([PRA-31](https://linear.app/prateekjukalkar/issue/PRA-31)). `claude/wizardly-knuth-spom8f` is an earlier version of the product from November (a Chrome extension with a session summary), and not part of the current design.
 
