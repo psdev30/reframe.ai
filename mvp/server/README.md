@@ -130,7 +130,7 @@ Off by default. It shows every step of a lookup: what it was given, what it foun
 | `sdk-experiment` | Benchmarks. Langfuse adds this label itself |
 | `default` | Live use from before D165, and early tests |
 
-In a benchmark, each `whole lookup` starts with a `claim check` step: what Stage 1 read, its answer and the claims it picked. `answer_from` says if the answer was `saved earlier`. Then it took no time in that run. Benchmarks from before D166 do not have this step.
+In a benchmark, each clip is one `experiment-item-task`, which holds the summary and the grades. It starts with a `claim check` step: what Stage 1 read, its answer and the claims it picked. `answer_from` says if the answer was `saved earlier`. Then it took no time in that run. Benchmarks from before D166 do not have this step. Those from before D168 have three more records for each clip: `whole lookup`, `experiment-item-evaluation` and `_grade_clip`, which only repeated the rest.
 
 Before running the live server only as a test, set `LANGFUSE_TRACING_ENVIRONMENT=test` to keep it out of `live`.
 

@@ -9,6 +9,7 @@ import combined  # noqa: E402
 import e2e_compare as e2e  # noqa: E402
 import llm  # noqa: E402
 import stage1_compare  # noqa: E402
+from recorded_benchmark import is_graded_on_its_task, recorded  # noqa: E402
 from schemas import Stage2Verdict  # noqa: E402
 
 CLIP = {"id": "a", "n": 7, "handle": "someone", "caption": "private caption", "speech": "private speech"}
@@ -17,6 +18,35 @@ YES = {"said": True, "why": "makes a claim", "claim": "x cures y", "claims": ["x
 
 
 class EndToEndTests(unittest.TestCase):
+    def _benchmark(self, **lookup):
+        """Run one clip through Langfuse's real package, as (spans, grades, saved row)."""
+        import tempfile
+        item = mock.Mock(id="d-7", dataset_id="d", input={"clip": 7}, expected_output={"look_up": "yes", "badge": "yes"}, metadata=None)
+        with recorded() as (client, spans, grades), tempfile.TemporaryDirectory() as folder, mock.patch("builtins.print"), \
+                mock.patch.multiple(client, create_dataset=mock.DEFAULT, create_dataset_item=mock.DEFAULT,
+                                    get_dataset=mock.Mock(return_value=mock.Mock(items=[item]))), \
+                mock.patch.object(e2e.monitoring, "_langfuse", client), \
+                mock.patch.object(stage1_compare, "ask", return_value=YES), \
+                mock.patch.object(combined, "run_stage2_combined", **lookup):
+            out = Path(folder) / "o.jsonl"
+            e2e.run("m", [CLIP], {"a": {"look_up": "yes", "badge": "yes"}}, out, client=client, dataset="d", name="n", budget=1.0, max_searches=9)
+            return spans(), grades, json.loads(out.read_text())
+
+    def test_each_clip_has_only_the_records_that_say_something(self):
+        spans, grades, row = self._benchmark(return_value=Stage2Verdict(level=2, badge="b", takeaway="t", gate2_relevant=True))
+        self.assertEqual(set(spans), {"experiment-item-run", "experiment-item-task", "claim check"})
+        task = spans["experiment-item-task"]
+        self.assertEqual(spans["claim check"].parent.span_id, task.context.span_id)
+        self.assertEqual(json.loads(task.attributes["langfuse.observation.output"])["lead"], "tie")
+        self.assertEqual(json.loads(task.attributes["langfuse.observation.metadata.model"]), "m")  # Which setup was asked for.
+        self.assertEqual(row["trace"], format(task.context.trace_id, "032x"))
+        is_graded_on_its_task(self, spans, grades, {"stage 1": "right", "badge or silence": "right"})
+
+    def test_a_crash_is_graded_as_a_failure_without_its_message(self):
+        spans, grades, _ = self._benchmark(side_effect=RuntimeError("private caption"))
+        is_graded_on_its_task(self, spans, grades, {"stage 1": "wrong", "badge or silence": "failed"})
+        self.assertNotIn("private caption", str(spans["experiment-item-task"].attributes) + str(spans["experiment-item-run"].attributes))
+
     def test_uses_the_models_own_thinking_setting_and_host(self):
         asked = e2e.with_setup({"model": "x", "temperature": 0, "reasoning_effort": "low"}, "anthropic/claude-haiku-5.5:off@anthropic")
         self.assertEqual(asked, {"model": "anthropic/claude-haiku-5.5", "extra_body": {
@@ -112,9 +142,8 @@ class EndToEndTests(unittest.TestCase):
 
     def test_grades_against_the_owners_labels(self):
         def grades(**output):
-            found = e2e._grade_clip(output={"stage1": True, "shown": "claim", "lead": "claim", **output},
-                                    expected_output={"look_up": "yes", "badge": "yes"})
-            return [g.value for g in found]
+            found = e2e._grades({"stage1": True, "shown": "claim", "lead": "claim", **output}, {"look_up": "yes", "badge": "yes"})
+            return list(found.values())
         self.assertEqual(grades(), ["right", "right"])
         self.assertEqual(grades(shown="nothing", lead="none"), ["right", "wrong"])
         self.assertEqual(grades(shown="failed", lead="none"), ["right", "failed"])
@@ -230,7 +259,7 @@ class EndToEndTests(unittest.TestCase):
         client = mock.MagicMock()
         client.start_as_current_observation.return_value.__enter__.return_value = Step()
         client.get_current_trace_id.return_value = "t"
-        client.get_dataset.return_value.items = [mock.Mock(input={"clip": 7})]
+        client.get_dataset.return_value.items = [mock.Mock(input={"clip": 7}, expected_output={"look_up": "yes", "badge": "yes"})]
 
         def experiment(*, data, task, **_):
             import asyncio

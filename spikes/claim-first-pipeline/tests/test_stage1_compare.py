@@ -12,6 +12,7 @@ from opentelemetry.sdk.trace import TracerProvider
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import stage1_compare as compare  # noqa: E402
+from recorded_benchmark import is_graded_on_its_task, recorded  # noqa: E402
 
 OFFLINE = Langfuse(public_key="pk-lf-test", secret_key="sk-lf-test", tracing_enabled=False)
 
@@ -44,6 +45,17 @@ class Stage1CompareTests(unittest.TestCase):
                 compare.run(clips, labels, {"new": "p"}, ["m"], 1, out, budget=99.0, workers=1, client=OFFLINE)
                 self.assertEqual(ask.call_count, 5)
             self.assertEqual(len({json.loads(line)["clip"] for line in out.read_text().splitlines()}), 5)
+
+    def test_each_clip_has_only_the_records_that_say_something(self):
+        clip = {"id": "1", "n": 1, "handle": "a", "caption": "c", "speech": "s"}
+        reply = {"said": True, "why": "makes a claim", "seconds": 1.0, "cost": 0.0}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(compare, "ask", return_value=reply), \
+                recorded() as (client, spans, grades):
+            compare.run([clip], {"1": True}, {"new": "p"}, ["m"], 1, Path(folder) / "calls.jsonl", budget=1.0, workers=1, client=client)
+        self.assertEqual(set(spans()), {"experiment-item-run", "experiment-item-task", "stage1-claim-check"})
+        of_the_clip = [g for g in grades if "trace_id" in g.kwargs]
+        self.assertGreater(len(grades), len(of_the_clip))  # The run's totals are still sent.
+        is_graded_on_its_task(self, spans(), of_the_clip, {"result": compare._result(True, True)})
 
     def test_a_clip_that_langfuse_holds_twice_is_asked_once(self):
         clip = {"id": "a", "n": 2, "handle": "a", "caption": "c", "speech": "s"}

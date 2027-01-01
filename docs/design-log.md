@@ -2795,3 +2795,20 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Tested:** pretend lookups through Langfuse's real package, a failed call that was charged, odd or missing costs, and sandbox. **Not tested:** a real run, because it costs money, or the total against OpenRouter's usage page.
 
 **Sources:** Langfuse's [cost tracking](https://langfuse.com/docs/observability/features/token-and-cost-tracking), OpenRouter's [usage accounting](https://openrouter.ai/docs/guides/administration/usage-accounting) and Exa's [search reference](https://docs.exa.ai/reference/search).
+
+### D168. Benchmarks leave out the records that repeat each other (PRA-168)
+
+**Decision (owner, Jan 1).** Each benchmark clip no longer sends these to Langfuse:
+
+- **`whole lookup`.** Langfuse's own `experiment-item-task` covers the same work and already had the same summary.
+- **`experiment-item-evaluation` and `_grade_clip`** (`_grade_call` in Stage 1 benchmarks). They only wrapped the grades. Langfuse adds them when it does the grading, so we now send the grades ourselves, attached to the same record as before.
+
+**Why.** The free plan has 50,000 units a month, and Dec 28 to Jan 1 used about 78,600. The newest benchmark used about 22 a clip, or 23 with the Stage 1 step (D166). Now it is about 20. A Stage 1 benchmark goes from about 7 to 5.
+
+**Kept, though they cost more:** model calls (about 6 a clip) and searches (about 5). They hold the prompts, answers, sources and costs, which is what we open a run for.
+
+**Not done:** joining the tie rating and the badge check to the one model call inside each. That would save about 1 more, but would change real use too.
+
+**Cost.** We now depend on sending grades the way Langfuse's package does, so an update to it could change where they should go. A test checks that they land on `experiment-item-task`. Filters on `whole lookup` find only older runs.
+
+**Tested:** both benchmark programs through Langfuse's real package, with pretend answers. **Not tested:** the page that compares runs, with a real benchmark, because that costs money.

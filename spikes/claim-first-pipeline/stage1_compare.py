@@ -101,8 +101,14 @@ def _result(said: bool | None, label: bool) -> str:
     return "right" if said == label else "missed claim" if label else "false alarm"
 
 
-def _grade_call(*, output: Any, expected_output: Any, **_: Any) -> list[Evaluation]:
-    return [Evaluation(name="result", value=output["result"])] if output and output["result"] else []
+def send_grades(client: Langfuse, grades: dict[str, str]) -> None:
+    """Grade the clip being run. Call it from inside an experiment's task, outside any step of our own.
+
+    Langfuse's `evaluators` send the same grades to the same place, but add two empty records for each clip (D168).
+    """
+    trace, step = client.get_current_trace_id(), client.get_current_observation_id()
+    for name, value in grades.items():
+        client.create_score(trace_id=trace, observation_id=step, name=name, value=value)
 
 
 def _grade_run(*, item_results: list[Any], **_: Any) -> list[Evaluation]:
@@ -167,14 +173,17 @@ def run(clips: list[dict[str, Any]], labels: dict[str, bool], prompts: dict[str,
             with out.open("a") as file:
                 file.write(json.dumps({"model": model, "prompt": prompt, "clip": clip["id"], "run": number, **result}) + "\n")
             label = labels[clip["id"]]
+            verdict = _result(result["said"], label) if _replied(result) else None
+            if verdict:
+                send_grades(client, {"result": verdict})
             return {"said": result["said"], "why": result.get("why"), "label": label, "seconds": result["seconds"],
-                    "result": _result(result["said"], label) if _replied(result) else None}
+                    "result": verdict}
 
         todo = [i for i in items if (model, prompt, clip_of(i)["id"], number) not in done]
         if todo and spent < budget:
             found = client.run_experiment(
                 name=name, run_name=f"{name} · {model} · {prompt} wording · run {number + 1}", data=todo, task=task,
-                evaluators=[_grade_call], run_evaluators=[_grade_run], max_concurrency=workers,
+                run_evaluators=[_grade_run], max_concurrency=workers,
                 metadata={"model": model, "prompt": prompt, "run": str(number + 1)})
             if found.experiment_url:
                 print(f"{found.run_name}: {found.experiment_url}")
