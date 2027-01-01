@@ -193,12 +193,21 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
         return direct
 
     started = time.time()
-    if first is None:
-        meter.add(waited=pace.wait())
-        first = stage1_compare.ask(model, stage1.PROMPT, clip)
-        meter.add(cost=first["cost"], calls=1, tokens_in=first.get("tokens_in") or 0, tokens_out=first.get("tokens_out") or 0)
-    else:
-        first = {**first, "seconds": 0.0}
+    read = {key: clip[key] for key in ("handle", "caption", "speech")}
+    with monitoring.step("chain", "claim check") as step:  # The app's name for it. One step, to save Langfuse units.
+        if first is None:
+            step.show(input={**read, "instructions": stage1.PROMPT})
+            meter.add(waited=pace.wait())
+            first = stage1_compare.ask(model, stage1.PROMPT, clip)
+            meter.add(cost=first["cost"], calls=1, tokens_in=first.get("tokens_in") or 0, tokens_out=first.get("tokens_out") or 0)
+            answer_from = model
+        else:
+            step.show(input=read)  # Without the instructions, which may have changed since.
+            first = {**first, "seconds": 0.0}
+            answer_from = "saved earlier"
+        step.show(output={"look_up": first["said"], **{key: first.get(key) for key in ("why", "claims", "domain", "names")},
+                          "answer_from": answer_from})
+        step.note(outcome={True: "yes", False: "no", None: "failed"}[first["said"]], reason=first.get("why") or "other")
     result: dict[str, Any] = {"clip": clip["id"], "n": clip["n"], "model": model, "claims_model": claims_model or model, "rater": rater,
                               "verifier": checker or model, "stage1": first["said"],
                               "stage1_why": first.get("why"), "claims": first.get("claims"), "started": started,

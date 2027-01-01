@@ -30,6 +30,39 @@ class EndToEndTests(unittest.TestCase):
         lookup.assert_not_called()
         self.assertEqual((result["shown"], result["lead"], result["in_time"]), ("skipped", "none", None))
 
+    def _stage_1_step(self, answer, **given):
+        """What Langfuse gets for Stage 1, as (input, output, metadata)."""
+        langfuse = mock.MagicMock()
+        with mock.patch.object(e2e.monitoring, "_langfuse", langfuse), \
+                mock.patch.object(stage1_compare, "ask", return_value=answer), \
+                mock.patch.object(combined, "run_stage2_combined", return_value=Stage2Verdict(level=0)):
+            e2e.look_up("m", CLIP, **given)
+        started = langfuse.start_as_current_observation
+        started.assert_called_once_with(as_type="chain", name="claim check")
+        sent = {"metadata": {}}
+        for call in started.return_value.__enter__.return_value.update.call_args_list:
+            for key, value in call.kwargs.items():
+                sent[key] = {**sent["metadata"], **value} if key == "metadata" else value
+        return sent["input"], sent["output"], sent["metadata"]
+
+    def test_stage_1_is_a_step_in_langfuse(self):
+        read, answer, facts = self._stage_1_step(YES)
+        self.assertEqual((read["caption"], read["speech"], read["handle"]), ("private caption", "private speech", "someone"))
+        self.assertEqual(read["instructions"], e2e.stage1.PROMPT)
+        self.assertEqual(answer, {"look_up": True, "why": "makes a claim", "claims": ["x cures y"], "domain": "health_pharma",
+                                  "names": ["Acme"], "answer_from": "m"})
+        self.assertEqual(facts, {"outcome": "yes", "reason": "makes a claim"})
+
+    def test_a_saved_stage_1_answer_says_so(self):
+        read, answer, _ = self._stage_1_step(None, first=YES)
+        self.assertEqual(answer["answer_from"], "saved earlier")
+        self.assertNotIn("instructions", read)  # It may have been asked with an older wording.
+
+    def test_stage_1_says_no_or_fails_in_langfuse(self):
+        self.assertEqual(self._stage_1_step({**YES, "said": False, "why": "no claim"})[2], {"outcome": "no", "reason": "no claim"})
+        self.assertEqual(self._stage_1_step({"said": None, "why": "HTTP 429", "cost": 0.0, "seconds": 1.0})[2],
+                         {"outcome": "failed", "reason": "other"})
+
     def test_a_broken_lookup_is_a_failure_not_silence(self):
         broken = Stage2Verdict(level=0, validation_errors=["claim_context_error:QuotaError"])
         with mock.patch.object(stage1_compare, "ask", return_value=YES), \
@@ -187,7 +220,7 @@ class EndToEndTests(unittest.TestCase):
                 e2e.freeze_stage1([CLIP], path)
             self.assertEqual((ask.call_count, json.loads(path.read_text())), (2, {"a": YES}))
 
-    def test_langfuse_never_gets_the_clip_or_what_was_written(self):
+    def test_the_summary_and_the_dataset_leave_out_the_clip(self):
         sent = []
 
         class Step:

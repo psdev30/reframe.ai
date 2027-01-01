@@ -2761,3 +2761,17 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Cost.** Older records stay under `default`, so the two cannot be compared with one filter.
 
 **Tested:** the label given to Langfuse in each mode. **Not tested:** a real run.
+
+### D166. Benchmarks show Stage 1 as a step in Langfuse (PRA-166)
+
+**Decision (owner, Jan 1).** Each `whole lookup` in a benchmark now starts with a `claim check` step: the caption and speech it read, yes or no, the reason, and the claims it passed on. Before, only its yes or no was sent.
+
+**Why.** When a badge is wrong, the first question is whether Stage 1 should have skipped the clip, or picked the wrong claim. That can now be answered without leaving the run.
+
+**Saved answers say so.** Most benchmarks reuse one set of Stage 1 answers, so that every setup starts from the same claims. Those steps say `saved earlier` and leave out the instructions, because the wording may have changed since.
+
+**Cost.** One more Langfuse unit for each clip, on top of about 20. The model call is not a step of its own, to keep it at one.
+
+**Did not change:** what the benchmark does, its grades or its cost in model calls. Earlier runs cannot be filled in.
+
+**Tested:** a yes, a no, a failure and a saved answer, with a pretend Langfuse. **Not tested:** a real benchmark, because it costs money.
