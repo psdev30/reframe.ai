@@ -609,6 +609,38 @@ class MergeTests(unittest.TestCase):
         broken = self.merge(RuntimeError("x"), _note("checks_out"))  # The tie would not have been shown anyway.
         self.assertEqual((broken.level, [e for e in broken.validation_errors if e.startswith("stage2_error:")]), (0, []))
 
+    def test_a_true_claim_still_shows_the_tie_if_they_recommend_what_they_earn_from(self) -> None:
+        """The stay-silent rule also hid "buy my protein powder", which the owner never meant it to (D147)."""
+        for recommends, strength, outcome, level in ((True, "direct", "checks_out", 3), (False, "direct", "checks_out", 0),
+                                                     (True, "background", "checks_out", 0)):
+            with self.subTest(recommends=recommends, strength=strength), \
+                    patch.object(combined, "recommends_it", return_value=recommends) as asked:
+                verdict = self.merge(TIE, _note(outcome), strength=strength, hard=5)
+                self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (level, None, []))
+                self.assertEqual(asked.called, strength == "direct")
+        with patch.object(combined, "recommends_it") as asked:
+            for tie, note in ((TIE, _note()), (TIE, _note("no_note_needed")), (NO_TIE, _note("checks_out"))):
+                self.merge(tie, note, hard=5)
+            asked.assert_not_called()  # One more model call, so only when the answer decides something.
+        release = threading.Event()
+        self.addCleanup(release.set)
+        with patch.object(combined, "recommends_it", side_effect=lambda *_, **__: release.wait(5)):
+            started = time.perf_counter()
+            self.assertEqual(self.merge(TIE, _note("checks_out"), hard=0.4).level, 0)  # The app stops waiting.
+            self.assertLess(time.perf_counter() - started, 2)
+
+    def test_whether_they_recommend_it_is_judged_on_their_own_words(self) -> None:
+        for answer, expected in (({"recommends": "yes"}, True), ({"recommends": "no"}, False), ({"recommends": "maybe"}, False),
+                                 (ValueError("no JSON"), False)):
+            with self.subTest(answer=answer), patch.object(llm, "has_key", return_value=True), \
+                    patch.object(claim_context, "small_answer", side_effect=[answer] * 9) as small:
+                self.assertIs(combined.recommends_it(_triage(**SAID), "Founder", "Founded Celery Co."), expected)
+                sent = small.call_args.args[2][1]["content"]
+                self.assertTrue(SAID["speech"] in sent and SAID["caption"] in sent and "Founded Celery Co." in sent)
+        with patch.object(claim_context, "small_answer") as small:  # An older app sends no words to judge.
+            self.assertFalse(combined.recommends_it(_triage(), "Founder", "Founded Celery Co."))
+            small.assert_not_called()
+
     def test_the_four_outcomes(self) -> None:
         for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),
                                            (NO_TIE, _note(), 0, True), (NO_TIE, _note("no_note_needed"), 0, False)):

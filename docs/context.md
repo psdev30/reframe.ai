@@ -22,7 +22,8 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 | Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
 | A plain fact is true, but they left out something that changes its meaning (D146) | What was left out. Any tie goes in the description | Gray, or amber if their main point falls apart |
-| Every claim checks out (D143) | None, not even a tie | |
+| Every claim checks out, and they recommend something they earn from (D147) | The tie | Blue |
+| Every claim checks out otherwise (D143) | None, not even a tie | |
 | Anything else | None | |
 
 **A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.

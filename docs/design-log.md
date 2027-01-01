@@ -2333,6 +2333,8 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 
 ### D143. If everything a Reel says checks out, show nothing, not even a tie (PRA-151, changes D99, D133 and D135)
 
+*Changed by D147: a strong tie still shows if they recommend something they earn from.*
+
 **Decision (owner, Dec 31).** "Stay silent", when asked if Reframe should show a gray badge or nothing once every claim checks out. The recommendation was to always show gray, because people cannot tell "we checked and it is fine" from "we did not check".
 
 **Why it came up.** The owner on Kimi's 13 of 17: "doesn't even sound good". All four misses (clips 25, 31, 37 and 47) were the same: every claim held up, so there was no note, and the creator's tie became the badge. In the benchmark runs without a verifier this happened 49 times, and the owner wanted the tie 4 times.
@@ -2413,3 +2415,19 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Cost.** More searches on clips where Kimi used to stop early, up to the same limit of 6.
 
 **Not tested on a model.** The tests only show that our code does its part. Clips 88, 92, 96 and 102 shaped this, so they are no longer a fair test of it.
+
+### D147. If they recommend something they earn from, show the tie even when it is all true (PRA-156, corrects D143)
+
+**Problem.** D143 hid every tie when every claim checked out. On 87 Vani Hari tells viewers to buy the protein powder of a company she co-founded. On 205 Bryan Johnson praises a bed his company earns from. Both stayed silent.
+
+**This was a mistake in how D143 was built.** The owner had said "stay silent" when asked about a gray badge or nothing. Hiding ties on true product plugs was never put to them. Their reaction: "I don't understand why this wasn't already the way it was working." Before D143, it was.
+
+**Built.** When every claim holds up and there is a strong tie, one small question decides: do they recommend something in this video that the business earns from? Yes shows the tie. No, unclear, or no answer keeps it silent. Free things, such as their own podcast, do not count.
+
+**Why a separate question.** The model that finds a tie rates its own find too generously. This goes to the model that already rates ties, with the caption and speech. It is asked only when the answer decides something, on 7 of the 60 clips so far.
+
+**What it should do on those 7,** judged by reading them: show 87 and 205, and keep 25, 31, 37, 47 and 107 silent. That matches the owner's labels on ties for all 7.
+
+**Cost.** About half a second more on those clips, and a fraction of a cent.
+
+**Not tested on a model.** In the app, 87 still shows nothing, because Stage 1 skips it as openly an ad (PRA-150).
