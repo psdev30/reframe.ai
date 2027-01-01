@@ -2564,3 +2564,16 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 - **Plain true facts get nothing, as D146 intended (23, 92).** The labels still ask for a gray badge there. The two disagree, and the owner has to choose.
 
 **Notes that are now weaker:** 196 still corrects who coined a term. 163 no longer finds the tie to Reason.
+
+### D155. Kimi can now say "partly true" and "only an opinion" (PRA-156)
+
+**Problem (D154).** Kimi had three answers for a claim: holds up, misleading or unclear. On 104 it found that the tongue sign is "nonspecific", but the claim is not false, so it picked "holds up" and nothing showed. On 96 it wrote that all four claims were opinions, and had to call them something, so it said that they hold up. We think the missing answers are the cause. That is a guess until the next run.
+
+**Built**
+
+- **"partly":** there is real evidence, but with a limit that viewers were not told. If Kimi uses it and shows no note, it is asked once more whether the limit would change what viewers take away. If it still says no, the video counts as true and stays silent, ties included.
+- **"opinion":** nothing to check. It no longer counts as true. A video with only opinions can show a tie again.
+
+**Plain true facts stay silent.** The owner answered "yes" to "stay silent or show a gray badge?", after we had recommended silence. We read that as silence, which fits the rule they gave before. Clips 23 and 92 then count as right, and the D154 score is 26 of 37, against 22 before.
+
+**Cost:** one more question to Kimi on videos with a "partly", so those checks are slower. It may also bring back gray badges that the owner does not want. **Not tested on real clips.**

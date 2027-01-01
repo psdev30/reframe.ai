@@ -30,7 +30,7 @@ MAX_NOTES = 3  # Misleading claims shown for one Reel.
 SEVERAL_BADGE = "Several claims need context"
 PLAIN_BADGE = "This claim needs context"  # If the drafted badge would repeat the false claim.
 SPLIT_LINE = "The evidence doesn't lean either way."
-CLAIM_RESULTS = ("holds_up", "misleading", "unclear")
+CLAIM_RESULTS = ("holds_up", "partly", "misleading", "unclear", "opinion")
 DECISIONS = ("write_note", "defensible", "evidence_split", "no_note_needed", "not_enough_evidence")
 
 NOTES = DECISIONS[:3]  # The ones that come with a badge and a takeaway.
@@ -68,7 +68,10 @@ _EACH_CLAIM_RULE = (
     "another, check first if the second thing is happening at all, then what causes it. Do not swap in a related "
     "question, such as a gap between groups when they talk about how one group is doing.\n"
     "3. In submit_claim_context, answer for every claim by its number. result is about what they said, not about "
-    "your sources: misleading if your sources contradict it or it leaves out something that matters.\n"
+    "your sources: misleading if your sources contradict it or it leaves out something that matters. partly if there is "
+    "real evidence for it, but found has to add a limit that viewers were not told, such as a sign with many other "
+    "causes, or an effect that is small or not settled. opinion if there is nothing in it to check. holds_up only if "
+    "it is true as they said it.\n"
     "4. Choose lead_claim, the one claim the badge is about: the claim that would mislead viewers most without "
     "context, even if it was said in passing. If none would mislead them, the main claim. Every answer after "
     "lead_claim is about that claim.\n"
@@ -369,11 +372,11 @@ def _lead_result(draft: dict[str, Any]) -> str | None:
          if isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim"))), None)
 
 
-def _misleading(draft: dict[str, Any]) -> list[str]:
-    """The numbers of the claims that it called misleading."""
+def _called(draft: dict[str, Any], result: str) -> list[str]:
+    """The numbers of the claims that it gave this result."""
     answers = draft.get("claims")
     return [str(a.get("number")) for a in (answers if isinstance(answers, list) else [])
-            if isinstance(a, dict) and a.get("result") == "misleading"]
+            if isinstance(a, dict) and a.get("result") == result]
 
 
 def _is_detail(draft: dict[str, Any]) -> bool:
@@ -382,10 +385,13 @@ def _is_detail(draft: dict[str, Any]) -> bool:
 
 
 def _checks_out(draft: dict[str, Any]) -> bool:
-    """Every claim they make holds up, so there is nothing to show, not even a tie (D143)."""
+    """Every claim they make holds up, so there is nothing to show, not even a tie (D143).
+
+    "partly" counts, because the model was asked again and saw nothing viewers need. Opinions alone do not (D155)."""
     answers = draft.get("claims")
     results = [a.get("result") for a in (answers if isinstance(answers, list) else []) if isinstance(a, dict)]
-    return draft["decision"] == "no_note_needed" and not draft.get("unanswered") and bool(results) and set(results) == {"holds_up"}
+    return draft["decision"] == "no_note_needed" and not draft.get("unanswered") and (
+        bool({"holds_up", "partly"} & set(results)) and set(results) <= {"holds_up", "partly", "opinion"})
 
 
 def _bullets(points: list[str]) -> str:
@@ -418,14 +424,14 @@ def _research(
     pages: dict[str, str] = {}
     searches = 0
     claims: list[dict[str, str]] = []
-    sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_to_finish = False
+    sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_if_partly = asked_to_finish = False
 
     def overrule(draft: dict[str, Any], decision: str) -> None:
         """Change the model's decision, and keep the one it made so a run can count how often this costs a badge."""
         draft.update(overruled=draft["decision"], decision=decision)
 
     def objection(draft: dict[str, Any]) -> str | None:
-        nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_to_finish
+        nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_if_partly, asked_to_finish
         if _is_detail(draft) and draft.get("correction") == "arguable":
             overrule(draft, "no_note_needed")  # Nothing is clearly wrong, and the main point stands anyway.
         if draft["decision"] == "defensible" and draft.get("still_stands") != "yes":
@@ -438,7 +444,7 @@ def _research(
         if missing and not asked_again:
             asked_again = True  # Only once: a missing answer should not cost the viewer a good note.
             return f"You have not answered for claims {missing}. Submit again with every claim in claims."
-        misleading = _misleading(draft)
+        misleading = _called(draft, "misleading")
         if misleading and draft["decision"] in ("no_note_needed", "not_enough_evidence", "defensible") and not (
                 asked_if_misleading or "overruled" in draft):
             asked_if_misleading = True
@@ -446,6 +452,14 @@ def _research(
                     "what viewers would take from one, or show that a fact they stated is plainly wrong, submit write_note with "
                     "the one that would mislead viewers most as lead_claim, and every field about it. If it is only an opinion, "
                     "a joke or a figure that is close enough, submit the same decision again.")
+        partly = _called(draft, "partly")
+        if partly and draft["decision"] in ("no_note_needed", "not_enough_evidence") and not (
+                asked_if_partly or asked_if_misleading or "overruled" in draft):
+            asked_if_partly = True
+            return (f"You found a limit to claims {partly} that viewers were not told, but your answer has no note about it. If "
+                    "knowing it would change what viewers take from the video, submit defensible, or write_note if it makes the "
+                    "claim misleading, with the one that matters most as lead_claim, and every field about it. If it would not, "
+                    "submit the same decision again.")
         if draft["decision"] in ("no_note_needed", "not_enough_evidence") and _lead_result(draft) == "unclear" and not asked_if_split:
             asked_if_split = True
             return ("You called the lead claim unclear. If good sources or informed people really disagree on it, submit "

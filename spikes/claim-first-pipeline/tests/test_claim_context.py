@@ -322,6 +322,23 @@ class ResearcherTests(unittest.TestCase):
                     _call("submit_claim_context", **_draft(takeaway="One.\\nTwo.")))["claim_context"]
         self.assertEqual(note.takeaway, "• One.\n• Two.")
 
+    def test_a_claim_with_a_catch_is_asked_about_once(self) -> None:
+        """It wrote that a sign was "nonspecific", and still showed nothing (D155)."""
+        search = _call("web_search", query="q")
+        catch = [{"number": 1, "found": "Can be a sign, but is not specific to it", "result": "partly"}]
+        quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=catch))
+        gray = _call("submit_claim_context", **_draft(decision="defensible", still_stands="yes", claims=catch))
+        self.assertEqual(_run(search, quiet, gray)["claim_context"].finding, "defensible")
+        self.assertEqual(_run(search, quiet, quiet)["outcome"], "checks_out")  # It looked again: nothing viewers need.
+
+    def test_opinions_do_not_count_as_true(self) -> None:
+        """Four opinions were called true, which also hid the tie (D155)."""
+        search, view = _call("web_search", query="q"), {"number": 2, "found": "A view", "result": "opinion"}
+        for claims, outcome in (([*SOUND, view], "checks_out"), ([{**view, "number": 1}], "no_note_needed")):
+            with self.subTest(outcome=outcome):
+                quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=claims))
+                self.assertEqual(_run(search, quiet)["outcome"], outcome)
+
     def test_it_says_when_everything_checks_out(self) -> None:
         search = _call("web_search", query="q")
         mixed = [*SOUND, {"number": 2, "found": "Mixed", "result": "unclear"}]
