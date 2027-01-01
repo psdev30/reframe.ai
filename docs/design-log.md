@@ -2544,3 +2544,23 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 - **Stage 1's new list for the reaction video (175) has only the poster's claims,** as intended.
 
 **Changed after this run.** The prompt now says that what works, what causes what or what a sign means is not a plain fact, and still gets gray if the evidence does not settle it. Not tested.
+
+### D154. The full Stage 2 run: no better in total than before, so not merged (PRA-156, PRA-150)
+
+**Approved:** $0.30 on OpenRouter and $0.80 on Exa, for D153 and this together. **Spent in all:** about 27 cents on OpenRouter, and roughly 72 cents on Exa (estimated at $0.004 a search).
+
+**Run:** Exa's free credit came back between 5:05 and 6:05 AM Eastern on January 1. The 24 clips that failed in D153 and the 5 that lost a gray badge ran again, with no errors. The other 8 keep their D153 answers, which were made before the last wording change.
+
+**Score, 37 clips, counting only whether the right kind of badge led (claim, tie or none):** 24 right, and 24 right before. Many of these clips were picked because they had gone wrong, so this is not a rate for ordinary Reels. It does not judge the words on the badge.
+
+- **Clips that should show nothing:** 12 of 14, up from 10. Fixed: 25, 37, 47. New false alarm: 107. Still wrong: 171.
+- **Clips that should show something:** 12 of 23, down from 14. Newly right: 87, 102, 205. Newly wrong: 23, 84, 88, 92, 104.
+- **Still wrong:** 31, 96, 162, 163, 175 and 200.
+
+**Eight of the 11 misses are silence:** 23, 31, 92, 96, 104, 162, 175 and 200. Kimi's saved answers show why for most of them:
+
+- **It writes the limit down, then drops it.** On 104 it found that the tongue sign is "nonspecific", and still marked the claim as holding up. The D153 wording did not fix this.
+- **It marks opinions as holding up (96).** All four claims were called opinions and then true, which hides the tie as well.
+- **Plain true facts get nothing, as D146 intended (23, 92).** The labels still ask for a gray badge there. The two disagree, and the owner has to choose.
+
+**Notes that are now weaker:** 196 still corrects who coined a term. 163 no longer finds the tie to Reason.
