@@ -2631,3 +2631,15 @@ The first column is 23, not the 22 written in D155: it now counts 96 as "no badg
 **Cost:** probably more ties on advice videos. **Not tested on real clips.** DeepSeek also still skips 85, so this alone does not fix it in the app.
 
 **Correction to D155 and D158.** Clip 92 was counted as a plain true fact that should show nothing. The owner's note asks for a gray badge, "Bill covered whole military", because the video leaves out that the money was not only for the Iran war. With that label, the version before PR 121 got 24 of 37, not 23. The new one still gets 29.
+
+### D160. On an organization's own account, the tie badge says what it is, and tuning stops here (PRA-157)
+
+**Problem.** On clip 92 the badge on MeidasTouch's own account was "MeidasTouch Network itself". Viewers can already see the name.
+
+**Decision (owner).** The badge says what the account is, such as "Progressive media company", and the description has the specifics. Kimi may use a political label only if the organization or a cited source uses it.
+
+**This is the last fix from these clips.** The owner does not want an endless loop of labelling more Reels and tuning on them. That is also sound testing: each new fix helps fewer videos, and wording tuned on the same clips says less and less about new ones. Real use is the next test.
+
+**Known misses we accept:** 84 and 163 show the claim and not the tie. 102 and 200 show nothing. 171 and 206 show a badge they should not. On 92 Kimi still does not notice that the money was for the whole military. Stage 1 still skips 7, 46, 85, 87, 93 and 112.
+
+**Not tested on real clips.**
