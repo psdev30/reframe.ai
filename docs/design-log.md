@@ -2749,3 +2749,15 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Rejected:** Langfuse's OpenAI wrapper. It records prompts for us, but also error messages.
 
 **Tested:** pretend claim checks and lookups through Langfuse's real package. **Not tested:** a real Reel, or how the real Langfuse handles very long prompts.
+
+### D165. Real use is labelled `live` in Langfuse (PRA-165)
+
+**Decision (owner, Jan 1).** Records from the live server now go under the environment `live`. Until now nothing set a label, so they went under Langfuse's `default`.
+
+**Why.** Almost everything in Langfuse comes from benchmarks: about 63,200 records against 211 under `default` on Jan 1. Any number about real use needs a clean filter, and `default` also catches anything that forgets to set a label.
+
+**Kept:** `LANGFUSE_TRACING_ENVIRONMENT` still relabels a live server, so that a test run does not count as real use. Sandbox ignores it.
+
+**Cost.** Older records stay under `default`, so the two cannot be compared with one filter.
+
+**Tested:** the label given to Langfuse in each mode. **Not tested:** a real run.

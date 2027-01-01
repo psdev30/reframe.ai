@@ -455,8 +455,11 @@ def env_flag(parser: argparse.ArgumentParser, name: str, default: str) -> bool:
 
 
 def start_monitoring(mode: ServerMode) -> bool:
-    """Sandbox records get their own label, so that they are never mixed with live ones."""
-    return mode in LOOKS_UP and (monitoring.start("sandbox") if mode == "sandbox" else monitoring.start())
+    """Records are labelled `live` or `sandbox` in Langfuse, so that the two are never mixed.
+
+    LANGFUSE_TRACING_ENVIRONMENT can relabel a live server, to keep a test run out of the real use."""
+    by_hand = os.getenv("LANGFUSE_TRACING_ENVIRONMENT", "").strip()
+    return mode in LOOKS_UP and monitoring.start(by_hand or "live" if mode == "live" else mode)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
