@@ -368,6 +368,13 @@ def _lead_result(draft: dict[str, Any]) -> str | None:
          if isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim"))), None)
 
 
+def _misleading(draft: dict[str, Any]) -> list[str]:
+    """The numbers of the claims that it called misleading."""
+    answers = draft.get("claims")
+    return [str(a.get("number")) for a in (answers if isinstance(answers, list) else [])
+            if isinstance(a, dict) and a.get("result") == "misleading"]
+
+
 def _is_detail(draft: dict[str, Any]) -> bool:
     """A wrong fact that leaves the speaker's main point standing. It gets a gray badge (D140)."""
     return draft["decision"] == "write_note" and draft.get("still_stands") == "yes"
@@ -430,17 +437,19 @@ def _research(
         if missing and not asked_again:
             asked_again = True  # Only once: a missing answer should not cost the viewer a good note.
             return f"You have not answered for claims {missing}. Submit again with every claim in claims."
+        misleading = _misleading(draft)
+        if misleading and draft["decision"] in ("no_note_needed", "not_enough_evidence", "defensible") and not (
+                asked_if_misleading or "overruled" in draft):
+            asked_if_misleading = True
+            return (f"You called claims {misleading} misleading, but your answer has no note about that. If your sources contradict "
+                    "what viewers would take from one, or show that a fact they stated is plainly wrong, submit write_note with "
+                    "the one that would mislead viewers most as lead_claim, and every field about it. If it is only an opinion, "
+                    "a joke or a figure that is close enough, submit the same decision again.")
         if draft["decision"] in ("no_note_needed", "not_enough_evidence") and _lead_result(draft) == "unclear" and not asked_if_split:
             asked_if_split = True
             return ("You called the lead claim unclear. If good sources or informed people really disagree on it, submit "
                     "evidence_split with a badge, a takeaway and receipts. If it is only an opinion, or you found little, "
                     "submit the same decision again.")
-        if draft["decision"] == "no_note_needed" and _lead_result(draft) == "misleading" and not (
-                asked_if_misleading or "overruled" in draft):
-            asked_if_misleading = True
-            return ("You called the lead claim misleading, but decided that no note is needed. If your sources contradict what "
-                    "viewers would take from it, or show that a fact they stated is plainly wrong, submit write_note with every "
-                    "field. If it is only an opinion, a joke or a figure that is close enough, submit the same decision again.")
         if draft["decision"] == "evidence_split" and _lead_result(draft) != "unclear":
             if not asked_if_leaning:
                 asked_if_leaning = True

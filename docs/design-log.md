@@ -2489,3 +2489,17 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Not tested on a model.**
 
 **Two old labels changed (the owner, Jan 1).** Clips 176 and 201 are now "no badge". Everything said in them checks out, and both were labelled before "stay silent" (D143). On the 33 clips of D145 this turns one miss (176) into a right answer: 19 clearly right, not 18. Clip 31 stays gray, as the owner chose earlier.
+
+### D151. Kimi is asked again about any misleading claim without a note, not just the lead one (PRA-156, corrects D146)
+
+**Problem.** On 162 a politician says socialism needs to keep people poor. Kimi called that misleading, but picked another claim as the lead and decided on no note, so only the tie showed. The owner said that is not the badge they want.
+
+**D146 got this wrong.** It dropped this fix because our code "already asks again". It did, but only when the lead claim was the misleading one.
+
+**Built.** If any claim is called misleading and there is no note that corrects something, our code asks once more and suggests leading with the claim that would mislead viewers most. The second answer stands, whatever it is.
+
+**Would it ask too often?** On the 60 saved answers it asks on 4: 84, 104, 162 and 197. The owner wants a badge on all four. It never asks on a clip labelled "no badge".
+
+**Tradeoff.** One more reply from Kimi on those clips, and the nudge could turn a small slip into a note. 162 and 197 are final-test clips. The change is to the check and not to wording aimed at them, but a better score on those two proves little.
+
+**Not tested on a model.**

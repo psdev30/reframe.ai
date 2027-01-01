@@ -119,6 +119,19 @@ class ResearcherTests(unittest.TestCase):
         claim_context.run_claim_context(_triage(), ask=ask, verify_fn=_approve, search=lambda q: [PAGE])
         self.assertNotIn("claims_found", json.loads(json.loads(ask.shown)[1]["content"]))  # An older app sends no list.
 
+    def test_any_misleading_claim_without_a_note_is_sent_back_once(self) -> None:
+        """On clip 162 the misleading claim was not the lead one, so nobody asked about it (D151)."""
+        listing = _call("list_claims", claims=[{"claim": "It needs dependence", "query": "a"}, {"claim": "It needs poverty", "query": "b"}])
+        found = [{"number": 1, "found": "x", "result": "holds_up"}, {"number": 2, "found": "y", "result": "misleading"}]
+        for decision in ("no_note_needed", "defensible", "not_enough_evidence"):
+            quiet = _call("submit_claim_context", **_draft(decision=decision, claims=found, lead_claim=1, still_stands="yes"))
+            note = _call("submit_claim_context", **_draft(claims=found, lead_claim=2))
+            with self.subTest(decision):
+                self.assertEqual(_run(listing, quiet, note)["draft"]["lead_claim"], "It needs poverty")
+                self.assertEqual(_run(listing, quiet, quiet)["draft"]["decision"], decision)  # Its second answer stands.
+        noted = _call("submit_claim_context", **_draft(claims=found, lead_claim=1))
+        self.assertEqual(_run(listing, noted)["draft"]["decision"], "write_note")  # A note is showing, so it is not asked.
+
     def test_a_misheard_word_is_not_the_speakers_mistake(self) -> None:
         """Parakeet wrote "an adequate" for "inadequate" on clip 100, and Kimi corrected the speaker for it (D149)."""
         for prompt in (claim_context.RESEARCHER_PROMPT, option_c.OPTION_C_SYSTEM_PROMPT):
@@ -339,7 +352,8 @@ class ResearcherTests(unittest.TestCase):
             asked.update(options)
             return _approve()
 
-        good = _draft(decision="defensible", still_stands="yes", wrong_impression=None, badge="Short walks help too")
+        good = _draft(decision="defensible", still_stands="yes", wrong_impression=None, badge="Short walks help too",
+                      claims=SOUND)
         result = _run(_call("web_search", query="q"), _call("submit_claim_context", **good), verify_fn=verify)
         self.assertEqual((result["outcome"], result["claim_context"].finding), ("defensible", "defensible"))
         self.assertIs(asked["defensible"], True)
@@ -413,7 +427,7 @@ class ResearcherTests(unittest.TestCase):
     def test_searches_are_limited_and_registries_are_not_offered(self) -> None:
         searched: list[str] = []
         script = _Script(*[_call("web_search", query=f"q{i}") for i in range(claim_context.MAX_SEARCHES + 2)],
-                         _call("submit_claim_context", **_draft(decision="not_enough_evidence")))
+                         _call("submit_claim_context", **_draft(decision="not_enough_evidence", claims=SOUND)))
         claim_context.run_claim_context(_triage(), ask=script, search=lambda q: searched.append(q) or [PAGE])
         self.assertEqual(len(searched), claim_context.MAX_SEARCHES)
         self.assertEqual(script.tools, ["web_search", "submit_claim_context"])
