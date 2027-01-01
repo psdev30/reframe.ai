@@ -22,7 +22,7 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 | Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
 | A plain fact is true, but they left out something that changes its meaning (D146) | What was left out. Any tie goes in the description | Gray, or amber if their main point falls apart |
-| Every claim checks out, and they recommend something they earn from (D147) | The tie | Blue |
+| Every claim checks out, and they recommend something they earn from without saying so (D147, D150) | The tie | Blue |
 | Every claim checks out otherwise (D143) | None, not even a tie | |
 | Anything else | None | |
 
@@ -62,7 +62,7 @@ The finished rules ran live in the model comparison (D104). What still fails the
 | Stage 0 | Fixed rules (Instagram's own ads, approved news outlets, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
 | Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (backups: DeepSeek at a second company, then Qwen4 35B) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
-| Researcher | Kimi K3.2 Flash on OpenRouter, no backup (D148), with `web_search` (Exa) + optional `lookup_registry` tool. Also says if they recommend something they earn from (D147) | Server (`option_c.py`) | Paid, see below |
+| Researcher | Kimi K3.2 Flash on OpenRouter, no backup (D148), with `web_search` (Exa) + optional `lookup_registry` tool. Also says if they recommend something they earn from without saying so (D147, D150) | Server (`option_c.py`) | Paid, see below |
 | Verifier Agent | **Off** unless the server runs with `--verify` (D148). A source must still be a page that a search returned | Server (`verifier.py`) | |
 | Claim Context | Lists up to 4 claims in the Reel (D138), researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties. Kimi too (D148) | Server (`claim_context.py`) | Paid, see below |
 | Tie rating | One small question to Kimi: does the creator gain if viewers agree with any of the claims (D126, D148)? | Server (`combined.py`) | Paid, see below |

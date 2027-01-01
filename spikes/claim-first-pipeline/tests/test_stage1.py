@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import claim_context
 import llm
+import research  # noqa: E402
 import stage1
 from schemas import Stage1TriageOutput
 
@@ -42,6 +43,12 @@ class Stage1Tests(unittest.TestCase):
         with patch.dict(REEL, caption=caption, speech=speech):
             _, asked = self.judge(answer())
         self.assertTrue(asked[0][2][1]["content"].endswith(f"\nCaption: {caption}\nSpeech: {speech}"))
+
+    def test_a_plug_is_only_open_if_they_say_it_is_theirs(self):
+        """The owner's rule (D150): "if they don't say that it's theirs, then we should mention it"."""
+        self.assertIn("plainly say", stage1.PROMPT)
+        self.assertIn("free quiz", stage1.PROMPT)  # A link at the end does not turn the whole Reel into an ad.
+        self.assertIn("plainly say", str(research.FINDING_TOOL))
 
     def test_the_questions_decide(self):
         for changes, flagged, why in (

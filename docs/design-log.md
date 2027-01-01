@@ -2463,3 +2463,27 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **67: left alone.** Trump serves customers at a drive-thru, and the owner's label wants a note that they were chosen beforehand. The caption and speech never mention a restaurant, so the models cannot know what the scene is. It would take looking at the video. Kimi did show the campaign tie.
 
 **Not tested on a model.** The owner asked to fix every problem first and test once at the end.
+
+### D150. A plug only counts as open if they say it is theirs (PRA-150, PRA-156, changes D88 and D147)
+
+**Problem.** Stage 1 skipped 7 of the 25 clips that need a badge (D145). Five of them it called openly an ad. D88 had said to skip any open plug of the speaker's own product.
+
+**Decision (the owner, Jan 1):** "If they're saying you should buy this and they're explicitly saying it's their product or something, that's fine. But if they're saying to buy something and recommending it, but they don't say that it's theirs, then we should mention it. The tie."
+
+**It fits the earlier labels.** On 22 and 33 Dave Ramsey says EveryDollar is his app, and both are labelled skip. On 7 he pushes it without saying so, and that one is labelled look up. On 87 Vani Hari says "our" protein powder but never that she co-founded the company, and the owner's note makes the same point.
+
+**Built, in wording only**
+
+| Clips | Change |
+|---|---|
+| 87 | Stage 1: a plug is open only if they plainly say that it is theirs, or it reads as a sponsor's advert. "Our" alone is not plain |
+| 84, 93, 104, 105 | Stage 1: a plug that is only an extra after the real content, such as a link to a free quiz, does not make it an ad. Nor does making a claim about something else, which the prompt already said |
+| 85 | Stage 1: being urged to buy something, or to follow one kind of adviser, matters if the speaker may earn from it and does not say so |
+| 112 | Stage 1: telling how something in history or science came about, as fact, is a claim |
+| 87, 205 | Stage 2: when every claim is true, a tie now shows only if they recommend the product without saying that they earn from it |
+
+**Tradeoffs.** More Reels will be looked up, at about 2 cents each. Stage 1 cannot look up who owns what, so it has to let doubtful plugs through and leave that to Kimi. The wording was written with these clips in view, so a good score on them proves little. The 50 labelled Stage 1 clips, 22, 33 and 51 among them, show if it now looks up too much.
+
+**Not changed.** If a claim is arguable or cannot be settled, a strong tie still shows even when they say the product is theirs. The owner's rule may belong there too.
+
+**Not tested on a model.**

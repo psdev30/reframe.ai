@@ -83,9 +83,10 @@ FINDING_TOOL: dict[str, Any] = {
                 "recommends_it": {
                     "type": "boolean",
                     "description": (
-                        "Does this video itself recommend something the organization earns money from? true if they praise "
-                        "it, show it off as what they use, or tell viewers to get it: a product, course, app or service. "
-                        "false if the video never brings it up, if it only shares a topic with what they sell, or if it is "
+                        "Does this video itself recommend something the organization earns money from, without telling viewers "
+                        "about the connection? true if they praise it, show it off as what they use, or tell viewers to get "
+                        "it: a product, course, app or service. false if they plainly say that it is their own or that they "
+                        "are paid for it (\"our\" alone is not plain), if the video never brings it up, if it only shares a topic with what they sell, or if it is "
                         "free, such as their own podcast, a petition or plain advice."
                     ),
                 },
