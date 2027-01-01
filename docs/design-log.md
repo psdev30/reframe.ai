@@ -2585,3 +2585,5 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Built.** If a claim mixes opinion and fact, Kimi must list the factual part on its own. Only a claim with no factual part may be set aside.
 
 **Cost:** probably a few more searches, and maybe more notes on political videos. **Not tested on real clips.**
+
+**Taken out the same day, before any run.** The owner chose to forgo it for now. The risks: a badge on a throwaway fact in a rant, a fact that loses its meaning without the argument around it, and split claims pushing a more important one out of the four that Kimi checks. Clip 96 is therefore still expected to be wrong. With D155 it will probably show the tie, which the owner does not want there.
