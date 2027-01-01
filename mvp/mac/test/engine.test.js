@@ -3,7 +3,7 @@
 
 const assert = require("node:assert/strict");
 const { createServer } = require("node:http");
-const { after, afterEach, before, beforeEach, test } = require("node:test");
+const { afterEach, beforeEach, test } = require("node:test");
 const { Engine } = require("../src/engine.js");
 
 const REEL = { handle: "maker", coHandles: [], displayName: "", caption: "Seed oils are ruining your heart", isAd: false };
@@ -18,16 +18,18 @@ const CLAIM = {
 };
 let server, engine, seen, requests, checks, status, answer, first, rest, claim, claimDelay;
 
-before(async () => {
+// Each test gets its own server and lists, so a late request from the test before cannot land in this one (PRA-144).
+async function startServer() {
+  const [myChecks, myRequests] = [checks, requests];
   server = createServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
     if (request.url === "/v1/claim") {
-      checks.push(JSON.parse(body));
+      myChecks.push(JSON.parse(body));
       await pause(claimDelay);
       return response.writeHead(claim.error ? 503 : 200, { "content-type": "application/json" }).end(JSON.stringify(claim));
     }
-    requests.push(JSON.parse(body));
+    myRequests.push(JSON.parse(body));
     response.writeHead(status, { "content-type": "application/json" });
     if (first) {
       response.write(`${JSON.stringify(first)}\n`);
@@ -37,8 +39,7 @@ before(async () => {
     response.end(JSON.stringify(answer));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-});
-after(() => server.close());
+}
 
 beforeEach(async () => {
   seen = [];
@@ -49,12 +50,14 @@ beforeEach(async () => {
   status = 200;
   answer = VERDICT;
   first = rest = null;
+  await startServer();
   engine = new Engine(`http://127.0.0.1:${server.address().port}`);
   engine.on("message", (message) => seen.push(message));
   await until("ready");
 });
 // Wait until it is gone, or a check it is still running sends its answer to the next test (PRA-144).
 afterEach(async () => {
+  server.close();
   engine.stop();
   if (engine.process.exitCode !== null || engine.process.signalCode !== null) return;
   const gone = new Promise((resolve) => engine.process.once("close", resolve));
