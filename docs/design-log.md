@@ -2679,6 +2679,31 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **If this is picked up again, start here:** Stage 1 wording the same Reel differently each time, and Kimi calling a claim true when it has found a catch.
 
+### D162. Two modes: live, and a sandbox with free models and caps (PRA-161)
+
+**Decision (owner, Jan 1).** One setting picks live or sandbox. Live does not change. Sandbox never uses OpenRouter, keeps its Exa use small even though it is on free credit, and stops at 50 Reels until the owner approves more. The owner left the search cap to us and accepted the recommendations below ("Build as recommended").
+
+| Question | Choice | Instead of | Cost of the choice |
+|---|---|---|---|
+| Search cap | 200, about $0.80. 50 Reels need about 125: 50 of 87 clips were looked up, at 4.3 searches each (D161) | 125, which a busy session would pass | |
+| When a session ends | Only when the owner approves a new one. The count is in a file | A daily reset, which could use 6,000 searches a month when about 2,500 are free | Typing a phrase every 50 Reels |
+| How they approve | A Terminal command that asks for a typed phrase | A button or a setting, which is easier to trigger by accident | **Not a perfect lock:** an agent in control of the Mac could fake it. `AGENTS.md` forbids that |
+| Default mode | Live | Sandbox | Forgetting the setting means paid calls |
+| Models | Gemini 3.5 Flash-Lite for every step, then Groq. Safeguard is Groq's claim check model, because it did best of the free ones (D104) | | Worse answers than live, and daily limits that may end a session early (D109) |
+| Verifier | On, because the free models were only tested with one (D148) | Off, as in live | More requests from a small allowance |
+
+**This does not reverse D117,** which took the free models out of the claim check. Live still has none.
+
+**How it stays free.** Choosing a free provider used to leave the claim check on OpenRouter. Now the one function that sends every model call refuses any model that is not on a short free list, so a wrong setting or a backup cannot get past it. If the setting or the count cannot be read, it stops instead of guessing.
+
+**A Reel is one viewing,** by the random ID the apps already send, because the claim check repeats every few seconds. Failed searches count too, since they may have been sent.
+
+**Langfuse** gets sandbox records under the environment `sandbox`, so the two never mix.
+
+**Still needed from the owner before real Reels:** a yes to Google and Groq getting captions and speech (Google may use them to improve its products, and Groq may keep them for up to 30 days), and a check that the Gemini key is from a project without billing. The app cannot see that.
+
+**Tested:** with stand-ins only, at no cost. All keys were set and every free model failed, and still no request went to OpenRouter. **Not tested:** real free models, the Mac app or the emulator in this mode, or how many Reels a day the free allowances really cover.
+
 ### D163. Claude Code reads Langfuse through Langfuse's own MCP server, and writes only when the owner agrees (PRA-162)
 
 **Goal (owner, Jan 1).** Any Claude Code session on this repo can answer questions about our Langfuse data, using the official setup.

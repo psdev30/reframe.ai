@@ -57,12 +57,14 @@ class RunEmulatorTest(ScriptTest):
         self.stub(self.sdk / "platform-tools/adb", ADB)
         self.stub(self.root / "bin/adb", ADB)
         self.stub(self.android / "build.sh")
-        self.stub(self.android.parent / "server/app.py", "print('server started')\n")
+        self.stub(self.android.parent / "server/app.py", "import sys; print('server started', *sys.argv[1:])\n")
         self.stub(self.android.parent / "server/check_packages.sh")
+        shutil.copy(ANDROID.parent / "server/mode.sh", self.android.parent / "server/mode.sh")
+        self.stub(self.root / "bin/curl")  # So that a server on this computer cannot change the result.
 
-    def run_emulator(self, *args, error="", running="reframe_ig_test"):
+    def run_emulator(self, *args, error="", running="reframe_ig_test", **env):
         return self.run_script("run_emulator.sh", *args, ADB_LOG=str(self.log),
-                               INSTALL_ERROR=error, RUNNING_AVD=running)
+                               INSTALL_ERROR=error, RUNNING_AVD=running, **env)
 
     def adb_calls(self):
         return self.log.read_text() if self.log.exists() else ""
@@ -72,6 +74,19 @@ class RunEmulatorTest(ScriptTest):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("server started", result.stdout)
         self.assertNotIn("uninstall", self.adb_calls())
+
+    def test_the_setting_picks_the_mode(self):
+        keys = {"EXA_API_KEY": "e", "OPENROUTER_API_KEY": "o", "GEMINI_API_KEY": "g"}
+        self.assertIn("server started --mode live", self.run_emulator(**keys).stdout)
+        (self.home / ".reframe.env").write_text("export REFRAME_MODE=sandbox\n")
+        self.assertIn("server started --mode sandbox", self.run_emulator(**keys).stdout)
+
+    def test_a_misspelled_setting_or_a_live_server_stops_before_touching_the_emulator(self):
+        self.stub(self.root / "bin/curl", """#!/usr/bin/env bash\necho '{"ok": true, "mode": "live"}'\n""")
+        for setting in ("sandbx", "sandbox"):
+            result = self.run_emulator(REFRAME_MODE=setting)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(self.adb_calls(), "")
 
     def test_missing_python_packages_stop_before_touching_the_emulator(self):
         shutil.copy(ANDROID.parent / "server/check_packages.sh", self.android.parent / "server/check_packages.sh")

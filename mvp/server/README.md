@@ -17,7 +17,29 @@ python3 mvp/server/app.py --mode offline
 
 # Live mode (default). Paid: needs Exa and OpenRouter keys.
 python3 mvp/server/app.py --mode live
+
+# Sandbox mode. Free models only, with caps: needs Exa, and Gemini or Groq keys.
+python3 mvp/server/app.py --mode sandbox
 ```
+
+## Live or sandbox
+
+Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. Both launchers read it, and so does the server when it gets no `--mode`. Without it, the mode is `live`. A misspelled value stops the launch. If the file or the shell says sandbox, the launchers use sandbox. They also stop if a server in the other mode is already running, because both apps share one.
+
+| | Live | Sandbox |
+|---|---|---|
+| Claim check | DeepSeek, then Qwen, on OpenRouter | Gemini 3.5 Flash-Lite, then GPT-OSS Safeguard 20B on Groq |
+| Lookups | Kimi on OpenRouter | Gemini 3.5 Flash-Lite, then GPT-OSS on Groq, with the verifier on |
+| Caps | None | 50 Reels and 200 Exa searches |
+| In Langfuse | As before | Environment `sandbox` |
+
+- **Model settings are ignored in sandbox,** so one meant for live cannot lead to a paid model. Every model call is checked against a short list of free models in [`sandbox.py`](../../spikes/claim-first-pipeline/sandbox.py).
+- **A Reel counts once per viewing,** at its first claim check or lookup. Coming back to it later counts again. Instagram's own ads, approved news and Reels without words never reach the server, so they do not count.
+- **At a cap, nothing new starts.** The Mac strip says why. For both apps, so does the server's Terminal window. After 50 Reels the one on screen can still finish, and after 200 searches nothing can.
+- **To allow another 50 Reels and 200 searches,** the owner runs `python3 mvp/server/more_sandbox.py` and types the phrase. No restart is needed. The count is in `~/.reframe-sandbox.json`, which holds two numbers and nothing about the Reels. Restarting does not reset it.
+- **Privacy:** captions and speech go to Google, which may use them to improve its products, and to Groq, which may keep them for up to 30 days.
+- **"Free" depends on your keys.** The Gemini key must be from a Google project without billing. If `GEMINI_LIVE_API_KEY` is set, it is used before `GEMINI_API_KEY`. Exa searches are free only within its $10 a month, which live uses too.
+- **Free allowances can run out before the caps do.** We have hit 500 requests a day on Gemini and 100 a day per model on Groq.
 
 ## Connecting from Android
 
@@ -28,12 +50,12 @@ python3 mvp/server/app.py --mode live
 ## Endpoints
 
 - `GET /health` — returns `{"ok": true, "mode", "llm_provider"}`.
-- `GET /v1/services` — checks whether each model service with a key is reachable (no allowance used; empty unless `--mode live`).
+- `GET /v1/services` — checks whether each model service with a key is reachable (no allowance used; empty in `offline` and `mock`).
 - `POST /v1/claim` — accepts `{"handle", "name", "caption", "speech"}` and says whether the Reel is worth looking up, and why. The caption and speech are never logged or stored. The questions and the models tried are in [`stage1.py`](../../spikes/claim-first-pipeline/stage1.py). If no model answers, returns HTTP `503 {"error": "<Type>"}`, never "no claim".
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
   - With `Accept: application/x-ndjson`, a first finding is sent as soon as it is ready, on its own line. The full verdict follows and replaces it (D133).
   - `caption` and `speech` hold the Reel's own words. They go to the models only, and are never logged, stored, monitored or searched for.
-  - In `live` mode, runs `combined.run_stage2_combined`: creator ties and the claim check at the same time, each with Exa searches, then joined in plain code. With `--verify`, a Verifier Agent then checks the drafts. It is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
+  - In `live` and `sandbox` modes, runs `combined.run_stage2_combined`: creator ties and the claim check at the same time, each with Exa searches, then joined in plain code. With `--verify`, a Verifier Agent then checks the drafts. It is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
   - Fails closed to `L0` on a service error, or a verifier rejection with `--verify` (`stage2_error:<Type>`), never waiting out rate limits while someone is scrolling.
   - Logs only method, path, status, latency, and exception type — never handles, queries, or watch history.
 
@@ -41,7 +63,7 @@ python3 mvp/server/app.py --mode live
 
 - `--host` (default `127.0.0.1`)
 - `--port` (default `8765`)
-- `--mode live|offline|mock` (default `live`)
+- `--mode live|sandbox|offline|mock` (default: `REFRAME_MODE`, or `live`)
 - `--llm-provider gemini|groq|openrouter` (default `openrouter`, which is Kimi): shared default when a role has no provider override.
 - `--verify` (or `REFRAME_VERIFY=true`): have a second model check each draft against its sources. Off by default (D148).
 - `--no-claim-context` (or `REFRAME_CLAIM_CONTEXT=false`): look up creator ties only.
@@ -73,7 +95,7 @@ The legacy `/health` field `llm_provider` reports the shared default. The startu
 
 ## OpenRouter
 
-**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). **Lookups need it too, and are paid.** Kimi does every step, at about half a cent a lookup (D161). Each also uses about 4 Exa searches, which cost $4 per 1,000 after the free $10 a month (D119).
+**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). [Sandbox mode](#live-or-sandbox) never uses OpenRouter. **Lookups need it too, and are paid.** Kimi does every step, at about half a cent a lookup (D161). Each also uses about 4 Exa searches, which cost $4 per 1,000 after the free $10 a month (D119).
 
 Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
 

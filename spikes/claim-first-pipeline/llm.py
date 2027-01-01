@@ -22,6 +22,7 @@ import httpx2
 import openai
 
 import monitoring
+import sandbox
 
 LLMProvider = Literal["groq", "gemini", "openrouter"]
 CHAT_TIMEOUT_SEC = 12.0  # Someone is watching. grade_clips.py --patient raises it.
@@ -78,6 +79,10 @@ class QuotaError(RuntimeError):
 
 class NetworkRefusedError(RuntimeError):
     """The provider does not serve the network we are on. A VPN can cause this."""
+
+
+class PaidModelError(RuntimeError):
+    """Sandbox mode refused to call a model that is not on its free list."""
 
 
 class KeyRefusedError(RuntimeError):
@@ -149,6 +154,9 @@ def _complete(
     The SDK's own errors come out as RuntimeError, OSError or ValueError, which callers
     take as the sign to try the backup provider.
     """
+    # Every model call goes through here, so this is what keeps sandbox off paid models.
+    if sandbox.session is not None and not sandbox.is_free(provider, request["model"]):
+        raise PaidModelError(f"{label} is not allowed in sandbox mode")
     client = _client(provider, provider_key(provider))
     backoffs = (12.0, 25.0, 40.0, 55.0)
     asked_again = False
@@ -215,6 +223,8 @@ def provider_key(provider: LLMProvider) -> str:
 
 
 def has_key(provider: LLMProvider) -> bool:
+    if sandbox.session is not None and provider not in sandbox.FREE_MODELS:
+        return False
     return bool(provider_key(provider))
 
 

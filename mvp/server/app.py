@@ -41,6 +41,7 @@ if str(_PIPELINE_DIR) not in sys.path:
 
 import llm  # noqa: E402
 import monitoring  # noqa: E402
+import sandbox  # noqa: E402
 import stage1  # noqa: E402
 import verifier  # noqa: E402
 from llm import LLMProvider  # noqa: E402
@@ -53,7 +54,8 @@ try:
 except ImportError:
     from mock_fixtures import lookup_mock_verdict, make_empty_verdict
 
-ServerMode = Literal["live", "offline", "mock"]
+ServerMode = Literal["live", "sandbox", "offline", "mock"]
+LOOKS_UP = ("live", "sandbox")
 
 MAX_BODY_BYTES = 65536
 
@@ -149,6 +151,26 @@ def _still_connected(connection: socket.socket) -> bool:
         return False
 
 
+_told: type[Exception] | None = None  # The last sandbox stop that was printed, so a stop is not repeated every few seconds.
+
+
+def _admit(visit: UUID | None) -> None:
+    """Raises if sandbox mode may not start work on this Reel. Does nothing in the other modes."""
+    global _told
+    try:
+        sandbox.admit(visit)
+    except sandbox.SandboxStop as exc:
+        if _told is not type(exc):
+            _told = type(exc)
+            why = {
+                sandbox.SandboxReelLimit: f"all {sandbox.MAX_REELS} Reels are used",
+                sandbox.SandboxSearchLimit: f"all {sandbox.MAX_SEARCHES} web searches are used",
+            }.get(type(exc), f"the count in {sandbox.COUNTS} cannot be read or saved")
+            print(f"Sandbox stopped: {why}. To allow more, the owner runs: python3 mvp/server/more_sandbox.py", flush=True)
+        raise
+    _told = None
+
+
 def _investigate(
     triage: Stage1TriageOutput, config: ServerConfig, viewer_is_there: Callable[[], bool] = lambda: True,
     on_first: Callable[[Stage2Verdict], None] | None = None,
@@ -162,6 +184,7 @@ def _investigate(
             return lookup_mock_verdict(triage)
         if config.mode == "offline":
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
+        _admit(triage.visit)
         lookup = run_stage2_verdict
         if config.claim_context:
             lookup = partial(run_stage2_combined, claim_options=config.claim_options(), viewer_is_there=viewer_is_there,
@@ -204,6 +227,7 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
     if config.mode == "offline":
         return 503, {"error": "offline"}
     try:
+        _admit(reel.visit)
         with monitoring.visit(reel.visit, reel.seconds_in):
             return 200, stage1.judge(
                 **reel.model_dump(exclude={"visit", "seconds_in"}), allow_backup=config.allow_backup)
@@ -215,9 +239,9 @@ def _check_claim(reel: Reel, config: ServerConfig) -> tuple[int, dict[str, Any]]
 
 def _check_services(config: ServerConfig) -> dict[str, str]:
     """Whether each model service we have a key for can be reached from this network."""
-    if config.mode != "live":
+    if config.mode not in LOOKS_UP:
         return {}
-    selected = [stage1.MODELS[0][0], config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider]
+    selected = [stage1.models()[0][0], config.research_provider or config.llm_provider, config.verifier_provider or config.llm_provider]
     if config.claim_context:
         options = config.claim_options()
         selected += [options["research_provider"], options["verifier_provider"]]
@@ -399,6 +423,15 @@ def create_server(
     **claim_settings: Any,
 ) -> ThreadingHTTPServer:
     """Create a configured ThreadingHTTPServer ready to serve or test."""
+    if mode == "sandbox":
+        # Its models are fixed, so settings meant for live cannot lead to a paid one. The free models were only ever
+        # tested with a verifier (D148).
+        sandbox.start()
+        llm_provider = "gemini"
+        research_provider = research_model = verifier_provider = verifier_model = None
+        claim_settings = {"verify": True, "claim_context": claim_settings.get("claim_context", True)}
+    else:
+        sandbox.stop()
     config = ServerConfig(
         mode=mode,
         llm_provider=llm_provider,
@@ -421,17 +454,26 @@ def env_flag(parser: argparse.ArgumentParser, name: str, default: str) -> bool:
     return value in {"true", "1", "yes", "on"}
 
 
+def start_monitoring(mode: ServerMode) -> bool:
+    """Sandbox records get their own label, so that they are never mixed with live ones."""
+    return mode in LOOKS_UP and (monitoring.start("sandbox") if mode == "sandbox" else monitoring.start())
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Local Stage 2 HTTP bridge for Reframe (Option C + Verifier Agent)."
     )
+    setting = os.getenv("REFRAME_MODE", "").strip() or "live"
+    if setting not in LOOKS_UP:
+        parser.error("Set REFRAME_MODE to live or sandbox")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
     parser.add_argument(
         "--mode",
-        choices=("live", "offline", "mock"),
-        default="live",
-        help="Server mode: live (Option C + Verifier), offline (silent L0), or mock (default: live)",
+        choices=("live", "sandbox", "offline", "mock"),
+        default=setting,
+        help="live (paid models), sandbox (free models only, with caps), offline (silent L0), or mock. "
+             "Default: REFRAME_MODE, or live",
     )
     parser.add_argument(
         "--llm-provider",
@@ -461,13 +503,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
-    monitored = args.mode == "live" and monitoring.start()
+    monitored = start_monitoring(args.mode)
     server = create_server(**vars(args))
+    config = server.config
     bind_host, bind_port = server.server_address[:2]
     print(
         f"Reframe Stage 2 bridge listening on http://{bind_host}:{bind_port} "
-        f"(mode={args.mode}, research={args.research_provider or args.llm_provider}, "
-        f"verifier={(args.verifier_provider or args.llm_provider) if args.verify else 'none'}, backup={args.allow_backup}, claim_context={args.claim_context}, monitoring={monitored})",
+        f"(mode={args.mode}, research={config.research_provider or config.llm_provider}, "
+        f"verifier={(config.verifier_provider or config.llm_provider) if config.verify else 'none'}, backup={args.allow_backup}, claim_context={args.claim_context}, monitoring={monitored})",
         flush=True,
     )
     try:

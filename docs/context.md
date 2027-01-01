@@ -45,6 +45,13 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 **Two more rules.** In a reaction video, Reframe checks the person who posted it, not the one they react to (D152). On an organization's own account, the badge says what it is, such as `Progressive media company`, not only its name (D160).
 
+**There are two modes (PRA-161, D162).** `REFRAME_MODE` in `~/.reframe.env` picks `live` (the default, with the paid models below) or `sandbox`.
+
+- **Sandbox never uses OpenRouter.** Free Gemini does every step, with Groq as backup and the verifier on. Expect worse answers than live, so it is for testing the app, not its accuracy.
+- **It stops at 50 Reels or 200 Exa searches.** Restarting or waiting a day does not reset that. Only the owner does, with `python3 mvp/server/more_sandbox.py`.
+- **Before the first run on real Reels, the owner still has to say two things:** that it is fine for Google and Groq to get captions and speech (Google may use them to improve its products, and Groq may keep them for up to 30 days), and that the Gemini key is from a project without billing. If billing is on, those calls can cost money, and the app cannot tell.
+- **Not tested:** sandbox with real models, on the Mac or in the emulator. Only with stand-ins.
+
 **DeepSeek V4.1 Flash does all of Stage 1 (PRA-83, D104, D105).** In the final test it was right about looking a clip up or skipping it on 73 of 87. It won the model comparison, and was the fastest and cheapest. It is paid, at about $0.07 per 1,000 Reels through OpenRouter, and its backups are DeepSeek at a second company and then Qwen4 35B, both paid too (D117). Without an OpenRouter key or credit, the claim check fails and says so. Stage 1 stays an LLM, and the trained classifier is parked (PRA-90, D80).
 
 - **It reads the whole caption and all the speech** (PRA-123, D113). The old limits of 400 and 1,500 characters are gone. Only the server's safety limits are left: 5,000 for the caption and 20,000 for the speech.

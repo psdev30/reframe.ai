@@ -12,6 +12,9 @@ const FAILURES = {
   QuotaError: "out of free allowance",
   SearchError: "web search failed",
   TimeoutError: "took too long",
+  SandboxReelLimit: "sandbox used its 50 Reels. To allow more, see the Terminal",
+  SandboxSearchLimit: "sandbox used its 200 searches. To allow more, see the Terminal",
+  SandboxCountError: "sandbox cannot read its count. See the Terminal",
   verify_error: "could not check the sources",
 };
 

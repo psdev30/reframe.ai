@@ -59,8 +59,8 @@ _FACTS: dict[str, frozenset[str]] = {
 _langfuse: Any = None  # The Langfuse client once started.
 
 
-def start() -> bool:
-    """Turn monitoring on if there are keys. Returns whether it is on."""
+def start(environment: str | None = None) -> bool:
+    """Turn monitoring on if there are keys. Returns whether it is on. Langfuse can filter by `environment`."""
     global _langfuse
     has_keys = all(os.environ.get(f"LANGFUSE_{kind}_KEY", "").strip() for kind in ("PUBLIC", "SECRET"))
     if not has_keys or _langfuse is not None:
@@ -69,7 +69,8 @@ def start() -> bool:
         from langfuse import Langfuse
         from opentelemetry.instrumentation.threading import ThreadingInstrumentor
 
-        client = Langfuse(flush_interval=1, release=_code_version())  # Reads the keys and LANGFUSE_BASE_URL itself.
+        client = Langfuse(flush_interval=1, release=_code_version(),
+                          **({"environment": environment} if environment else {}))  # Reads the keys and LANGFUSE_BASE_URL itself.
         ThreadingInstrumentor().instrument()  # Keeps the steps of one lookup together across threads.
     except Exception as exc:
         print(f"Langfuse monitoring is off: {type(exc).__name__}", flush=True)
