@@ -334,7 +334,7 @@ class ResearcherTests(unittest.TestCase):
     def test_a_video_with_only_opinions_shows_nothing(self) -> None:
         """The owner wants no badge there, not even a tie (D157)."""
         search, view = _call("web_search", query="q"), {"number": 2, "found": "A view", "result": "opinion"}
-        for claims, outcome in (([*SOUND, view], "checks_out"), ([{**view, "number": 1}], "checks_out")):
+        for claims, outcome in (([*SOUND, view], "checks_out"), ([{**view, "number": 1}], "only_opinions")):
             with self.subTest(claims=len(claims)):
                 quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=claims))
                 self.assertEqual(_run(search, quiet)["outcome"], outcome)
@@ -663,6 +663,15 @@ class MergeTests(unittest.TestCase):
         for recommends, strength, level in ((True, "direct", 3), (True, "background", 0), (False, "direct", 0), ("yes", "direct", 0), (None, "direct", 0)):
             with self.subTest(recommends=recommends, strength=strength):
                 verdict = self.merge({**TIE, "draft": {"recommends_it": recommends}}, _note("checks_out"), strength=strength)
+                self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (level, None, []))
+
+    def test_advice_that_leads_to_what_they_sell_shows_the_tie(self) -> None:
+        """"Follow one mentor", from someone who sells mentoring and never says so (D159)."""
+        for note, leads, strength, level in (("only_opinions", True, "direct", 3), ("only_opinions", False, "direct", 0),
+                                             ("only_opinions", None, "direct", 0), ("only_opinions", True, "background", 0),
+                                             ("checks_out", True, "direct", 0)):  # Sound advice stays silent, like clip 47.
+            with self.subTest(note=note, leads=leads, strength=strength):
+                verdict = self.merge({**TIE, "draft": {"advice_leads_to_it": leads}}, _note(note), strength=strength)
                 self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (level, None, []))
 
     def test_the_four_outcomes(self) -> None:

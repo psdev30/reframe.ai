@@ -2617,3 +2617,17 @@ The first column is 23, not the 22 written in D155: it now counts 96 as "no badg
 **Read this with care.** These clips were mostly picked because they had gone wrong, the fixes were written for several of them, and the same clip can change between runs. It shows that the fixes help, not how often the app is right on ordinary Reels.
 
 **Decision.** Merge: it beats the old version with either set of labels.
+
+### D159. On a video of only opinions, advice that leads to what they sell shows the tie (PRA-157)
+
+**Problem.** On clip 85 Grant Cardone says to follow one mentor, and he sells mentoring. Everything he says is opinion, so D157 hid the tie. The exception for plugs (D147) did not apply, because he never mentions his program.
+
+**The owner's rule.** They do not have to plug the product. If people take the advice, could it lead them to something that the speaker already sells? We had suggested "recommends the kind of thing they sell", and the owner replaced it with this.
+
+**Built.** Kimi answers one more question in its tie answer, `advice_leads_to_it`. It is false for news, stories and political opinions, and if they plainly say that they sell it. The tie must still be strong.
+
+**Only if everything is opinion.** If the claims were checked and hold up, the video still shows nothing. Clip 47 is why: a skin doctor gives standard advice on blackheads and sells products with those ingredients, and the owner's label is "no badge". A real plug still shows the tie there (D147).
+
+**Cost:** probably more ties on advice videos. **Not tested on real clips.** DeepSeek also still skips 85, so this alone does not fix it in the app.
+
+**Correction to D155 and D158.** Clip 92 was counted as a plain true fact that should show nothing. The owner's note asks for a gray badge, "Bill covered whole military", because the video leaves out that the money was not only for the Iran war. With that label, the version before PR 121 got 24 of 37, not 23. The new one still gets 29.

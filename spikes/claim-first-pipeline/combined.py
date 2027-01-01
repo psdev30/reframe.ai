@@ -97,6 +97,7 @@ def run_stage2_combined(
     for the next Reel by the same creator."""
     start = time.perf_counter()
     plugs: list[bool] = []  # Do they recommend something they earn from?
+    leads: list[bool] = []  # Could their advice lead viewers to something they sell?
 
     def find_ties() -> tuple[Stage2Verdict, str, float]:
         outcomes: list[str] = []
@@ -112,6 +113,7 @@ def run_stage2_combined(
                 outcome = "background"
             outcomes.append(outcome)
             plugs.append((result.get("draft") or {}).get("recommends_it") is True)
+            leads.append((result.get("draft") or {}).get("advice_leads_to_it") is True)
             return result
 
         verdict = option_c.run_stage2_verdict(
@@ -157,7 +159,7 @@ def run_stage2_combined(
     values: dict[str, Any] = {}
     timing: dict[str, float] = {}
     errors: list[str] = []
-    any_found = background = split = checks_out = False
+    any_found = background = split = checks_out = only_opinions = False
     for name, future in tracks.items():
         # Look once: a track can still finish while this runs.
         if not future.done():
@@ -170,7 +172,8 @@ def run_stage2_combined(
             any_found = any_found or outcome == "shown"
             background = background or outcome == "background"
             split = split or outcome == "evidence_split"
-            checks_out = checks_out or outcome == "checks_out"
+            only_opinions = only_opinions or outcome == "only_opinions"
+            checks_out = checks_out or outcome in ("checks_out", "only_opinions")
             if outcome == "verify_error":
                 errors.append(f"{name}_error:verify_error")
     note = values.get("claim_context")
@@ -188,8 +191,10 @@ def run_stage2_combined(
         errors.append("stage2_error:" + errors[0].split(":", 1)[1])
 
     verdict: Stage2Verdict = tie or Stage2Verdict(level=0)
-    if verdict.level > 0 and not background and any(plugs):
-        checks_out = False  # True or not, viewers should know when someone earns from what they recommend.
+    if verdict.level > 0 and not background and (any(plugs) or (only_opinions and any(leads))):
+        # True or not, viewers should know when someone earns from what they recommend. Advice that is only their
+        # opinion counts even if they never mention what they sell (D159).
+        checks_out = False
     claim_leads = note is not None and (background or note.finding != "arguable")
     if first:
         timing["first_ms"] = first

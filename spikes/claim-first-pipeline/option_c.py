@@ -241,7 +241,7 @@ OPTION_C_SYSTEM_PROMPT = (
     "Say it in the badge too if it fits, since a company name alone may mean nothing to a viewer. "
     "Leave out prices, funding, dates and any second business, unless the date is needed to show that a tie has ended "
     "or when a deal was made. If one detail cannot be proven, the whole finding is thrown away\n"
-    "- tie_category, gate2_relevant, identity_resolved, recommends_it\n"
+    "- tie_category, gate2_relevant, identity_resolved, recommends_it, advice_leads_to_it\n"
     "- receipts: real HTTPS URLs from your searches or registry results. Cite only the pages needed to prove the badge "
     "and takeaway, usually one to three. In detail, say in a few words what that page shows"
 )

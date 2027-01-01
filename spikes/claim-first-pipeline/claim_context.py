@@ -384,6 +384,12 @@ def _is_detail(draft: dict[str, Any]) -> bool:
     return draft["decision"] == "write_note" and draft.get("still_stands") == "yes"
 
 
+def _only_opinions(draft: dict[str, Any]) -> bool:
+    """There is nothing in the video to check. Call it after _checks_out."""
+    answers = draft.get("claims")
+    return bool(answers) and all(a.get("result") == "opinion" for a in answers if isinstance(a, dict))
+
+
 def _checks_out(draft: dict[str, Any]) -> bool:
     """Every claim they make holds up or is only an opinion, so there is nothing to show, not even a tie (D143).
 
@@ -711,7 +717,9 @@ def run_claim_context(
     split = draft["decision"] == "evidence_split"
     detail = _is_detail(draft)
     if draft["decision"] not in NOTES:
-        return {**result, "outcome": "checks_out" if _checks_out(draft) else draft["decision"]}
+        if _checks_out(draft):
+            return {**result, "outcome": "only_opinions" if _only_opinions(draft) else "checks_out"}
+        return {**result, "outcome": draft["decision"]}
     if draft["decision"] == "write_note" and not str(draft.get("wrong_impression") or "").strip():
         return {**result, "outcome": "no_note_needed"}
     badge = research.clean_badge(draft.get("badge"))

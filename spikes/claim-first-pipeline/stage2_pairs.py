@@ -61,7 +61,7 @@ def _researcher(row: dict[str, Any]) -> str:
 # Which step to blame when a half that should show did not. "search or research" needs a look at the saved pages:
 # if they hold the fact, the model missed it.
 LOST_AT = {
-    "silent": "search or research", "no_note_needed": "search or research", "checks_out": "search or research", "not_enough_evidence": "search or research",
+    "silent": "search or research", "no_note_needed": "search or research", "checks_out": "search or research", "only_opinions": "search or research", "not_enough_evidence": "search or research",
     "skipped": "search or research", "not_relevant": "research", "incomplete_draft": "writing",
     "rejected": "verifier", "verify_error": "service",
 }
