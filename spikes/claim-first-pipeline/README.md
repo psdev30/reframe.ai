@@ -1,11 +1,12 @@
 # Reframe Stage 2 Pipeline (`spikes/claim-first-pipeline/`)
 
-The live Stage 2 code imported by `mvp/server/app.py`. Runs **Option C + accuracy-only Verifier Agent** with zero regex policing of quotes, amounts, dates, or wording.
+The live Stage 2 code imported by `mvp/server/app.py`. Kimi K3.2 Flash does every Stage 2 step, with no verifier and no backup (D148). Nothing polices quotes, amounts, dates or wording with regex.
 
 ## Flow
 
-1. **Researcher (`option_c._research_with_backup` + `research.run_research`)** — calls `web_search` (up to 3 Exa searches, skipping gossip/social domains) and optional `lookup_registry` (up to 3 calls across `wikidata`, `senate_lda`, `fara`, `openfec`, `cms_open_payments`) in any order, then drafts a specific 2–4 word badge, a 1-sentence factual takeaway, and cited HTTPS URLs. By default Gemini goes first and Groq is the backup when enabled.
-2. **Verifier Agent (`verifier.verify_finding`)** — runs only when the researcher proposes a finding (`level > 0`). It sees only the creator, badge, takeaway, cited pages and what the researcher says each page proves (never the Reel topic or the claims). Every cited page is opened at once before it starts (D131), and a long page is cut to the parts that match the badge, the takeaway and that note. It can search the rest of a cited page with `search_page`, but cannot open others. Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty, never for `404`/`410`. The live server defaults to Gemini with Groq failover (`openai/gpt-oss-20b`), reusing fetched pages. Rejections and errors fail closed to silence.
+1. **Researcher (`option_c._research_with_backup` + `research.run_research`)** — calls `web_search` (up to 3 Exa searches, skipping gossip/social domains) and optional `lookup_registry` (up to 3 calls across `wikidata`, `senate_lda`, `fara`, `openfec`, `cms_open_payments`) in any order, then drafts a specific 2–4 word badge, a 1-sentence factual takeaway, and cited HTTPS URLs. Kimi does this in the app. Gemini and Groq run only if the server is started with them.
+2. **Claim Context (`claim_context.py`)** — at the same time, checks up to 4 claims and drafts a note. `combined.py` joins the two and decides what leads.
+3. **Verifier Agent (`verifier.verify_finding`), off unless the server runs with `--verify`** — runs only when the researcher proposes a finding (`level > 0`). It sees only the creator, badge, takeaway, cited pages and what the researcher says each page proves (never the Reel topic or the claims). Every cited page is opened at once before it starts (D131), and a long page is cut to the parts that match the badge, the takeaway and that note. It can search the rest of a cited page with `search_page`, but cannot open others. Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty, never for `404`/`410`. Rejections and errors fail closed to silence.
 
 See [Choosing models](../../mvp/server/README.md#choosing-models) for independent Researcher and Verifier settings in the server and evaluation CLI.
 
@@ -42,7 +43,7 @@ Run `python3 review_clips.py` from this directory on your own computer. Open the
 
 ## Researcher and verifier pairs (current)
 
-This is the Stage 2 comparison for PRA-58, on the owner's labelled clips, through the app's own code with real searches. `e2e_compare.py` runs the pairs and `stage2_pairs.py` grades and compares them. The steps are at the top of each file. **Every live step costs money, so ask the owner first.** The older evaluations below cover creator ties only.
+This is the Stage 2 comparison for PRA-58, on the owner's labelled clips, through the app's own code with real searches. `e2e_compare.py` runs the pairs and `stage2_pairs.py` grades and compares them. The steps are at the top of each file. **Every live step costs money, so ask the owner first.** The last result is [`datasets/baseline_2027-01-01.json`](datasets/baseline_2027-01-01.json): 66 of 87 right (D161). Accuracy tuning is paused, so do not start a new run unless the owner asks. The older evaluations below cover creator ties only.
 
 ## Paired development evaluation
 

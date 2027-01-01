@@ -1,6 +1,6 @@
 # Reframe Local HTTP Bridge (`mvp/server`)
 
-A small server (Python's own `http.server`) running the Option C researcher from `spikes/claim-first-pipeline/`. Needs Python 3.10 or newer and the packages in [`requirements.txt`](requirements.txt):
+A small server (Python's own `http.server`) running the claim check and lookups from `spikes/claim-first-pipeline/`. Needs Python 3.10 or newer and the packages in [`requirements.txt`](requirements.txt):
 
 ```bash
 python3 -m pip install -r mvp/server/requirements.txt
@@ -33,8 +33,8 @@ python3 mvp/server/app.py --mode live
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
   - With `Accept: application/x-ndjson`, a first finding is sent as soon as it is ready, on its own line. The full verdict follows and replaces it (D133).
   - `caption` and `speech` hold the Reel's own words. They go to the models only, and are never logged, stored, monitored or searched for.
-  - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research. With `--verify`, a Verifier Agent then checks the draft. It is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
-  - Fails closed to `L0` on verifier rejection or service error (`stage2_error:<Type>`), never waiting out rate limits while someone is scrolling.
+  - In `live` mode, runs `combined.run_stage2_combined`: creator ties and the claim check at the same time, each with Exa searches, then joined in plain code. With `--verify`, a Verifier Agent then checks the drafts. It is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
+  - Fails closed to `L0` on a service error, or a verifier rejection with `--verify` (`stage2_error:<Type>`), never waiting out rate limits while someone is scrolling.
   - Logs only method, path, status, latency, and exception type — never handles, queries, or watch history.
 
 ## CLI Flags
@@ -60,10 +60,10 @@ The server and `option_c.py` accept the same four role settings. A flag override
 
 Claim Context takes the same four settings with `claim` in the name: `--claim-research-provider` or `REFRAME_CLAIM_RESEARCH_PROVIDER`, and so on. Left unset, it uses the ties settings.
 
-For example, keep Gemini for research and choose Groq's 120B model for verification.
+For example, use free Gemini for research and Groq's 120B model for verification.
 
 ```bash
-python3 mvp/server/app.py --research-provider gemini \
+python3 mvp/server/app.py --verify --research-provider gemini \
   --verifier-provider groq --verifier-model openai/gpt-oss-120b
 ```
 
@@ -73,7 +73,7 @@ The legacy `/health` field `llm_provider` reports the shared default. The startu
 
 ## OpenRouter
 
-**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). **Lookups need it too, and are paid.** Kimi does every step, at about 2 cents a lookup including searches (D148).
+**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). **Lookups need it too, and are paid.** Kimi does every step, at about half a cent a lookup (D161). Each also uses about 4 Exa searches, which cost $4 per 1,000 after the free $10 a month (D119).
 
 Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
 

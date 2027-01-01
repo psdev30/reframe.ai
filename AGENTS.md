@@ -19,8 +19,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 |---|---|---|
 | Stage 0 | Phone/Mac, fixed rules | Skips Instagram's own ads, approved news outlets and Reels with no words. Sponsored posts go to Stage 1 |
 | Stage 1 | Server, `stage1.py`, hosted model | Asks four questions: is it unserious, is it openly just an ad, is it making a claim or trying to convince the viewer, and would it matter if it were wrong. Skips common-sense advice and plain news reports. Gives yes or no and the reason. Runs DeepSeek V4.1 Flash on OpenRouter (paid), then the same model at a second company, then Qwen4 35B. No free models (D105, D117) |
-| Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). It optionally picks public registries, searches via Exa, and drafts a specific badge + takeaway |
-| Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, checks the claim itself and drafts a neutral sourced note, whoever made it |
+| Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). This part looks for the creator's ties: it searches via Exa, optionally checks public registries, and drafts a specific badge + takeaway |
+| Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, Kimi checks up to 4 claims and drafts a neutral sourced note, whoever made them. `combined.py` decides what leads |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
 | Verifier (off) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
@@ -33,7 +33,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
 - **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search.
-- **Zero spend.** Ask before anything that costs money.
+- **Ask before anything that costs money,** even a fraction of a cent: say what it should cost and wait for a yes. The live server is paid: every claim check and lookup uses OpenRouter and Exa.
+- **Accuracy tuning is done for now** (owner, Jan 1, D161). Do not start more, and do not ask the owner to label Reels, unless they bring it up.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
 - Write a failing test before changing behavior.
 - **Record decisions in [`docs/design-log.md`](docs/design-log.md)** when one is made or reversed, an experiment finishes or a number is corrected: the reason, the cost and a source. The owner uses it to prepare for interviews.
@@ -45,7 +46,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 In a cloud session, skip this and read **Working from a cloud session** in [`docs/context.md`](docs/context.md).
 
 ```bash
-source ~/.reframe.env     # exports GEMINI_API_KEY, GROQ_API_KEY and EXA_API_KEY
+source ~/.reframe.env     # exports OPENROUTER_API_KEY and EXA_API_KEY. Live lookups need both
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # if installed with Homebrew
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -72,4 +73,4 @@ bash mvp/mac/build_engine.sh && (cd mvp/mac && npm ci && npm test)
 
 GitHub runs all of these on every pull request ([`tests.yml`](.github/workflows/tests.yml)). Do not merge while one is failing, and never add an API key there.
 
-The Python tests need the packages in `mvp/server/requirements.txt`, in a cloud session too. The tests need no key and no network. Live lookups use free allowances that can run out (see Known problems in `docs/context.md`).
+The Python tests need the packages in `mvp/server/requirements.txt`, in a cloud session too. The tests need no key and no network. Live lookups need the OpenRouter and Exa keys and cost money.

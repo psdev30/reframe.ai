@@ -1,32 +1,38 @@
-# Reframe handoff · December 31, 2026
+# Reframe handoff · January 1, 2027
 
-For an agent picking this up with nothing else to go on. **The problem to pick up is speed ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).** Rules and test commands are in [`AGENTS.md`](AGENTS.md), the whole picture is in [`docs/context.md`](docs/context.md), and the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If this file disagrees with them, they win.
+For an agent picking this up with nothing else to go on. Rules and test commands are in [`AGENTS.md`](AGENTS.md), the whole picture is in [`docs/context.md`](docs/context.md), and the to-do list is in [Linear](https://linear.app/prateekjukalkar/project/reframeai-facd39abcf5b). If this file disagrees with them, they win.
 
-## The problem
+## Where things stand
 
-When a Reel makes a claim, Reframe looks into it and shows a badge. In tests that took **6 to 12 seconds**. The owner: people can scroll two or three Reels in that time.
+- **Accuracy tuning is done for now (owner, Jan 1).** The whole app is right on 66 of 87 labelled clips (76%), past the goal of about 70% (D161). Do not start more, and do not ask the owner to label Reels, unless they bring it up.
+- **Models:** DeepSeek V4.1 Flash does Stage 1. Kimi K3.2 Flash does all of Stage 2, with no backup and no verifier (D148). The server needs the OpenRouter and Exa keys.
+- **Not proven yet:** no badge from a real Reel has been confirmed, and none of the new work has run in the Mac or phone app.
 
-Two checks run at the same time:
+## Do next, in this order
 
-| Check | Question | Ready after |
+| Ticket | What | Who |
 |---|---|---|
-| Creator ties (`option_c.py`) | Does the creator gain if you believe this? | 4 to 7 seconds |
-| Claim check (`claim_context.py`) | Is the claim misleading? | 6 to 12 seconds. **This is the slow one** |
+| [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) | One hand-scrolled run on the owner's Mac. Steps are in `docs/context.md`. Also note how long badges take | Owner, with an agent |
+| [PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143) | Speed, if that run shows that badges come too late. See below | Agent |
+| [PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37) | Android on real Instagram. Save the signing key first ([PRA-30](https://linear.app/prateekjukalkar/issue/PRA-30)) | Owner |
 
-**Why it is slow.** Searches and page loads take about half a second each and run at the same time. Nearly all the rest is waiting for a model to write. The claim check has four steps in a row:
+## Easy to get wrong
 
-| Step | Seconds |
-|---|---|
-| 1. List the claims (up to 4) and write a search for each | About 0.5 (D139) |
-| 2. Search for all of them at once | About 0.5 |
-| 3. **Write what was found on every claim, and all the notes, in one reply** | **3 to 4** |
-| 4. Open the cited pages and check each note | 1 to 4 |
+- **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. The live server is paid: every claim check and lookup. In a cloud session even a dummy `OPENROUTER_API_KEY` counts.
+- **Clips 162-242 were the final test,** and some have since shaped fixes (D150 to D160). If tuning ever starts again, a good score on them proves little.
+- **Never automate scrolling, clicking or typing** on the owner's Instagram account.
+- **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
+- **Start from the latest `main`.** `~/Projects/reframe.ai` on the owner's Mac is old code. Leave its `extension/` folder alone.
+- **Update the apps and the server together.** An older server answers 400 to a newer app's claim checks.
+- **Exa's free credit can run out** (about 2,500 searches a month). It did during tests on Jan 1, and lookups then fail. Check that lookups work before asking the owner to scroll.
 
-Nothing is checked until step 3 has written everything. Sometimes the model also searches again, which adds a second or more.
+## The speed problem (PRA-143)
 
-These times are from tests with DeepSeek V4.1 Flash in every role. The app uses Gemini's free plan for most steps, and **has not been timed since these changes.**
+In the final test, half of the lookups took 8.5 seconds or less, and 9 in 10 took 11.6 or less (D161). The owner: people can scroll two or three Reels in that time. The apps have not been timed.
 
-## What has been done
+**Why it is slow.** Ties and the claim check run at the same time, and the claim check is the slow one. Searches take about half a second. Nearly all the rest is waiting for the model to write up every claim and note in one reply. A tie also waits for the claim check, because it may have to stay hidden (D143).
+
+### What was tried
 
 | What | Result | State | Details |
 |---|---|---|---|
@@ -43,60 +49,20 @@ These times are from tests with DeepSeek V4.1 Flash in every role. The app uses 
 
 All details are in [`docs/design-log.md`](docs/design-log.md). The tests cost 13.8 cents in all.
 
-## Do next
 
-1. **Time the real app** ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)). Every number here is from tests with another model than the one the app mostly uses.
-2. **Then work on the slowest step that those timings show.** In tests it is writing up the findings. Listing the claims twice is not the problem (D139).
-3. **Only build something that shows a good note wherever the app does now.** The owner would rather wait than miss a misleading claim. They also want one final claim badge that does not change, and no opening of pages that no note cites.
+These trials used DeepSeek, before the switch to Kimi. All details are in [`docs/design-log.md`](docs/design-log.md).
 
-**How low it can go:** decide-first needs four model calls in a row, at 1 to 2 seconds each. So 5 to 6 seconds is about the floor with this model. To go lower:
+**Before building anything:** time the real app first (PRA-41). Only keep a change that shows a good note wherever the app does now. The owner would rather wait than miss a misleading claim, and wants one final claim badge that does not change.
 
-- **A faster model.** That is for the Stage 2 benchmark ([PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58)), which another thread owns. Do not start it.
-- **Looking up the creator when the Reel appears,** before a claim is heard. It would pay for searches on Reels without a claim, so work out the cost first.
+**Ideas left:** a faster model, or looking up the creator when the Reel appears. The second pays for searches on Reels without a claim, so work out the cost first.
 
-## Where to look
-
-| For | Look at |
+| For | Look at (in `spikes/claim-first-pipeline/`, unless it says otherwise) |
 |---|---|
-| The slow step | `_research` and `RESEARCHER_PROMPT` in `spikes/claim-first-pipeline/claim_context.py` |
-| How both checks are joined, and what leads | `run_stage2_combined` in `combined.py`, same folder |
-| Checking a note | `verify_finding` in `verifier.py`, same folder |
-| The decide-first trial, with its prompts | `decide_first.py`, same folder. The app does not use it |
-| Sending the first finding to the apps | `_handle_investigate` in `mvp/server/app.py`, `mvp/android/src/com/reframe/app/PipelineClient.java` |
+| The slow step | `_research` and `RESEARCHER_PROMPT` in `claim_context.py` |
+| How both checks are joined, and what leads | `run_stage2_combined` in `combined.py` |
+| The decide-first trial | `decide_first.py`. Its steps are at the top of the file, and every live run costs money |
+| Sending the first finding to the apps | `_handle_investigate` in `mvp/server/app.py` |
 | Time taken by each step | Langfuse, or `timing_ms` in a verdict |
-
-## Run the trial
-
-From `spikes/claim-first-pipeline/`. **Only the first command is free. Ask the owner before the others, with the cost.** They need `OPENROUTER_API_KEY` and `EXA_API_KEY`.
-
-```bash
-python3 decide_first.py --make-clips .cache/clips.json
-python3 e2e_compare.py --freeze-stage1 --stage1 .cache/s1.json --clips .cache/clips.json --only 14 21 28 83
-python3 decide_first.py --clips .cache/clips.json --stage1 .cache/s1.json --only 14 21 28 83 --out .cache/trial.jsonl --budget 0.01
-python3 decide_first.py --clips .cache/clips.json --stage1 .cache/s1.json --only 14 21 28 83 --out .cache/now.jsonl --budget 0.015 --now
-```
-
-Expect about 0.2 cents a clip for the trial, 0.25 for the app's version, and well under 0.1 for all of Stage 1. Each clip also uses 5 to 8 searches of the Exa allowance. The script in the repo is a tidied copy of the one tested: the prompts are the same, but it has only run offline.
-
-## Other open work
-
-| Ticket | What | Who |
-|---|---|---|
-| [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) | One hand-scrolled run on the owner's Mac. **No badge from a real Reel has been confirmed yet** | Owner, with an agent |
-| [PRA-58](https://linear.app/prateekjukalkar/issue/PRA-58) | The Stage 2 benchmark. Waits for the owner's yes, in its own thread | Another thread |
-| [PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37) | Android on real Instagram. Save the signing key first ([PRA-30](https://linear.app/prateekjukalkar/issue/PRA-30)) | Owner |
-| [PRA-35](https://linear.app/prateekjukalkar/issue/PRA-35), [PRA-103](https://linear.app/prateekjukalkar/issue/PRA-103) | Draft [pull request 87](https://github.com/psdev30/reframe.ai/pull/87), about roles that have ended. Its own thread has it | Another thread |
-
-## Easy to get wrong
-
-- **Never make a paid call without asking,** even for a fraction of a cent. Give the expected cost and wait for a yes. With `OPENROUTER_API_KEY` set, the live server's claim check is paid. In a cloud session even a dummy value counts.
-- **Do not tune on clips 162-242.** They are the final test.
-- **Never automate scrolling, clicking or typing** on the owner's Instagram account.
-- **Captions and speech** go only to our server and the models behind it. Never log or store them, or put them in a web search.
-- **Start from the latest `main`.** `~/Projects/reframe.ai` on the owner's Mac is old code. Leave its `extension/` folder alone.
-- **Update the apps and the server together.** An older server answers 400 to a newer app's claim checks.
-- **Free allowances run out.** Groq and Gemini were both used up on Dec 30. Check that lookups work before asking the owner to scroll.
-- **Gemini fails in cloud sessions** until its key is added a second way ([PRA-99](https://linear.app/prateekjukalkar/issue/PRA-99)).
 
 ## Clip data
 

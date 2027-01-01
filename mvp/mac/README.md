@@ -19,12 +19,12 @@ bash mvp/mac/run.sh
 | `--mock` | Shows sample findings instead of looking anything up |
 | `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, and what each finding says with its sources to `~/Library/Application Support/Reframe/results.log`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The log stays on this Mac, and it starts over at each launch |
 
-It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`.
+It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`. It needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, and **live use costs money** (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.
 
 ## What you see
 
 - **Edge mark** at the top right of the video: click it to check this creator.
-- **Badge:** a documented tie was found. Click it for the evidence.
+- **Badge:** a claim needs context (amber or gray), the creator has a tie that matters (blue), or both. Click it for the evidence.
 - **Strip along the bottom:** what Reframe is doing with this Reel and why it stayed silent. The Android app only has this in its log.
 
 ## How it works
@@ -46,7 +46,7 @@ src/overlay/          the badge and the evidence panel
 |---|---|
 | Everything in `mvp/android/src/com/reframe/app/core/`, `PipelineClient.java` and the server | Reading the web page, speech to text, the window and the badge's looks |
 
-**What leaves the Mac?** The caption and the words heard go to the server's claim check and the model behind it. If there is a claim, or you tap, the lookup gets them too, with every word of the Reel. They are not logged or stored, and never go into a web search. If a Mac still has `gemma-4-E2B-it.litertlm` (2.5 GB) in `~/Library/Application Support/Reframe/models`, the app no longer uses it.
+**What leaves the Mac?** The caption and the words heard go to the server's claim check and the model behind it. If there is a claim, or you tap, the lookup gets them too, with every word of the Reel. We do not log or store them, and they never go into a web search. If a Mac still has `gemma-4-E2B-it.litertlm` (2.5 GB) in `~/Library/Application Support/Reframe/models`, the app no longer uses it.
 
 **Why speech to text?** Instagram's website has no closed captions. The app takes the audio Instagram has already sent to the page and turns it into text with NVIDIA's [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) model (CC-BY-4.0, English only). It does not use the microphone or record the screen.
 
@@ -70,7 +70,7 @@ The tests need no key, no model and no Instagram.
 
 ## Limits
 
-- **Run on one Mac so far**, an M1 Pro. That was before the claim check moved to the server, which has not been run on a Mac yet.
+- **Run on one Mac so far**, an M1 Pro. Since the claim check moved to the server, it has skipped a real Reel there, but no lookup or badge is on record.
 - **Logged-in pages have had four short tests**, of 9 to 23 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
 - **Reels only.** Videos on the home feed or a profile are ignored.

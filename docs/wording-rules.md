@@ -33,7 +33,8 @@
 6. **What goes on the badge.**
    - If a clear fact corrects the claim, such as an overstated cure, that is the badge. The panel gives the specifics and better sources first, then any tie.
    - If several claims are seriously misleading, the badge is `Several claims need context`. The panel corrects each one on its own line. If only one is, name it.
-   - If nothing is misleading and there is real evidence for the claim, the evidence is the badge. Any tie, even a strong one, goes in the panel.
+   - If a claim is only partly true, or has real evidence but is not settled, that is a gray badge. Any tie, even a strong one, goes in the panel. Never use gray to confirm a plain fact (D146, D155).
+   - If every claim checks out or is only an opinion, show nothing, not even a tie (D143, D157). Two exceptions show a strong tie: they recommend something they earn from without saying so (D147, D150), or everything is opinion and the advice could lead viewers to something they sell (D159).
    - If data contradicts the part of a claim that can be measured, that is the badge, even when people argue about the cause. State only what was measured. The panel says that the cause is debated.
    - If the evidence itself does not lean either way, a strong tie is the badge. The panel says so plainly, above the tie. Strong means they gain, in any way, when viewers agree with the claim.
    - The panel always explains the claim first, then the tie.
