@@ -2643,3 +2643,36 @@ The first column is 23, not the 22 written in D155: it now counts 96 as "no badg
 **Known misses we accept:** 84 and 163 show the claim and not the tie. 102 and 200 show nothing. 171 and 206 show a badge they should not. On 92 Kimi still does not notice that the money was for the whole military. Stage 1 still skips 7, 46, 85, 87, 93 and 112.
 
 **Not tested on real clips.**
+
+### D161. Final test: the whole app is right on 66 of 87 clips (76%), and this is the baseline (PRA-157)
+
+**Goal (owner).** About 70% right is good enough for now. Then record the numbers and move on.
+
+**Run:** the app's own code at commit `ed3926b`, on all 87 clips with a label. DeepSeek read every clip, and Kimi looked up the 50 that it passed on. No errors. One run, so single clips can change.
+
+| | Result |
+|---|---|
+| **Whole app, right kind of badge or rightly silent** | **66 of 87 (76%)** |
+| Clips that should show nothing | 43 of 47 (91%) |
+| Clips that should show a badge | 23 of 40 (58%) |
+| When a badge showed, it was the right kind | 23 of 28 (82%) |
+| Stage 1 alone (look up or skip) | 73 of 87 (84%) |
+| Time for a lookup | 8.5 seconds for half of them, 11.6 or less for 9 in 10 |
+| Cost on OpenRouter | 27 cents: 0.7 for Stage 1, 25.9 for Kimi, so about half a cent a lookup |
+| Exa searches | 216, from the free monthly credit |
+
+Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
+
+**What it is good and bad at.** It rarely bothers people for nothing. It misses about 4 in 10 of the badges that the owner wants.
+
+- **Should show a badge, shows nothing:** 2, 38, 67, 84, 88, 92, 102, 120, 162, 175, 196, 200. Stage 1 skips 85, 87, 93 and 112.
+- **Should show nothing, shows a badge:** 47, 50, 80, 107.
+- **Wrong kind:** 163.
+
+**Results move from run to run.** 28 clips ran both here and in D158. Ten came out differently, mostly worse. Neither fix since then caused it: they only touch ties, and all ten came from the claim check. Stage 1 had worded the claims differently on nine of them. So D158's 29 of 37 was partly luck, and a change of a few clips between two runs means little.
+
+**The last two fixes.** D160 works: the badge now says "Progressive media company" and "Civil liberties advocacy group". D159 was never put to use, because Stage 1 skips clip 85. It did no harm.
+
+**Limits.** The score counts the kind of badge, not its wording. Many fixes were written for these same clips, so new Reels may score lower. Not tried in the phone or Mac app.
+
+**If this is picked up again, start here:** Stage 1 wording the same Reel differently each time, and Kimi calling a claim true when it has found a catch.

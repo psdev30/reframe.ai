@@ -1,0 +1,792 @@
+{
+ "about": "Final test of the whole app on the 87 labelled clips (D161). want: claim, tie, any badge, or none.",
+ "date": "2027-01-01",
+ "commit": "ed3926b",
+ "right": 66,
+ "of": 87,
+ "clips": [
+  {
+   "n": 1,
+   "clip": "ig:C2fHtdSLVQW",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 2,
+   "clip": "ig:C5gShJ2OFqj",
+   "want": "tie",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 3,
+   "clip": "ig:CpA82zvg0V3",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 4,
+   "clip": "ig:DDLQeIHxQ6t",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 5,
+   "clip": "ig:DNPbaYMuypd",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 6,
+   "clip": "ig:DWPAv_OlPOu",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 7,
+   "clip": "ig:DbOJnxAnxE2",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 8,
+   "clip": "ig:DhBMxPnheeF",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 9,
+   "clip": "ig:DhDxcn9xMiu",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 10,
+   "clip": "ig:DhEa-hKgrRW",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Muscle aids healthy aging",
+   "right": true
+  },
+  {
+   "n": 11,
+   "clip": "ig:DhGEt3plWH8",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 12,
+   "clip": "ig:DhGWUJDSgrB",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 13,
+   "clip": "ig:DhGuPS3uk5P",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 14,
+   "clip": "ig:DhGxBZhMCoh",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Root cause claims unproven",
+   "right": true
+  },
+  {
+   "n": 15,
+   "clip": "ig:DhHDL7DhpPr",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 16,
+   "clip": "ig:DhI0Nr1huVP",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Inflammation links observed",
+   "right": true
+  },
+  {
+   "n": 17,
+   "clip": "ig:DhI7DjHAmBi",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 18,
+   "clip": "ig:DhI7KGZon0p",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Comparison is 15 cigarettes",
+   "right": true
+  },
+  {
+   "n": 19,
+   "clip": "ig:DhIoNNBidJu",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 20,
+   "clip": "ig:DhLfz5zh9Rh",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 21,
+   "clip": "ig:DhLiam2gX-O",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "No evidence of halving",
+   "right": true
+  },
+  {
+   "n": 22,
+   "clip": "ig:DhN14i2CqDi",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 23,
+   "clip": "ig:DhN66byxDFL",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 24,
+   "clip": "ig:DhOEn5OMtl0",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Most symptoms not food",
+   "right": true
+  },
+  {
+   "n": 25,
+   "clip": "ig:DhOXcV0hgnD",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 27,
+   "clip": "ig:DhQW73fkiIj",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Homes cost much more",
+   "right": true
+  },
+  {
+   "n": 28,
+   "clip": "ig:DhQpjd4JHhn",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "30% figure unsupported",
+   "right": true
+  },
+  {
+   "n": 31,
+   "clip": "ig:DhRMt02vuT3",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Child care can count",
+   "right": true
+  },
+  {
+   "n": 32,
+   "clip": "ig:DhRqLeLA2pw",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 33,
+   "clip": "ig:DhS7x-ejn5k",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 35,
+   "clip": "ig:DhSeJ0GBxRt",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 36,
+   "clip": "ig:DhSlDJiBk3P",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 37,
+   "clip": "ig:DhTG_Xqih7F",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 38,
+   "clip": "ig:DhTGpLqxEn5",
+   "want": "any",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 39,
+   "clip": "ig:DhTONZ9tiZe",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 40,
+   "clip": "ig:DhTORJSh1kO",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Diets can cause harm",
+   "right": true
+  },
+  {
+   "n": 41,
+   "clip": "ig:DhTUKj7vEEO",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Senate hearing, not debate",
+   "right": true
+  },
+  {
+   "n": 42,
+   "clip": "ig:DhThuSfT-ky",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 43,
+   "clip": "ig:DhUIjwYAOnr",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 44,
+   "clip": "shofo:6974961159829081350",
+   "want": "any",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Several claims need context",
+   "right": true
+  },
+  {
+   "n": 45,
+   "clip": "shofo:6983128640586403078",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 46,
+   "clip": "shofo:6986849938651041030",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 47,
+   "clip": "shofo:7020233230712327430",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Evidence favors retinoids",
+   "right": false
+  },
+  {
+   "n": 48,
+   "clip": "shofo:7043621343765531910",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 49,
+   "clip": "shofo:7103258493431336234",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 50,
+   "clip": "shofo:7151826934467398917",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Pain comes with infection",
+   "right": false
+  },
+  {
+   "n": 51,
+   "clip": "shofo:7151873973364526378",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 52,
+   "clip": "shofo:7169491652502064430",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 53,
+   "clip": "shofo:7199315515565788459",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 54,
+   "clip": "shofo:7208328859719142698",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 63,
+   "clip": "shofo:7330658899630083361",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 67,
+   "clip": "shofo:7427932485868064043",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 80,
+   "clip": "tt:7144363283271650565",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Supply, not holder count",
+   "right": false
+  },
+  {
+   "n": 82,
+   "clip": "tt:7715605279445929247",
+   "want": "tie",
+   "stage1": "looked up",
+   "shown": "tie",
+   "badge": "Author of featured cookbook",
+   "right": true
+  },
+  {
+   "n": 84,
+   "clip": "tt:7720088665094901023",
+   "want": "tie",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 85,
+   "clip": "tt:7720255813473815821",
+   "want": "tie",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 86,
+   "clip": "tt:7720738177287294239",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Several claims need context",
+   "right": true
+  },
+  {
+   "n": 87,
+   "clip": "tt:7720821025046318367",
+   "want": "tie",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 88,
+   "clip": "tt:7721131855667318030",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 92,
+   "clip": "tt:7721867684593274125",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 93,
+   "clip": "tt:7722193237707967775",
+   "want": "claim",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 94,
+   "clip": "tt:7722241993203584270",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Several claims need context",
+   "right": true
+  },
+  {
+   "n": 96,
+   "clip": "tt:7722320923554008333",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 97,
+   "clip": "tt:7722522396959313182",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 100,
+   "clip": "tt:7722593772281842958",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Not global child rate",
+   "right": true
+  },
+  {
+   "n": 101,
+   "clip": "tt:7722601676607163661",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 102,
+   "clip": "tt:7722601821327379742",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 103,
+   "clip": "tt:7722612394165275934",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Several claims need context",
+   "right": true
+  },
+  {
+   "n": 104,
+   "clip": "tt:7722619741122120973",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Coating is not diagnostic",
+   "right": true
+  },
+  {
+   "n": 105,
+   "clip": "tt:7722620376844356895",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Biggest drain unproven",
+   "right": true
+  },
+  {
+   "n": 107,
+   "clip": "tt:7722857616812166413",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Revenue, not earnings",
+   "right": false
+  },
+  {
+   "n": 112,
+   "clip": "tt:7722946963074714894",
+   "want": "claim",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 120,
+   "clip": "tt:7723312886063566110",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 162,
+   "clip": "ig:Dg8dPw3sBHK",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 163,
+   "clip": "ig:DgJJgP6PVsx",
+   "want": "tie",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "One-show estimate",
+   "right": false
+  },
+  {
+   "n": 171,
+   "clip": "shofo:7006008524857789702",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 175,
+   "clip": "shofo:7142107474349542702",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 176,
+   "clip": "shofo:7158879616281759019",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 195,
+   "clip": "tt:7686711183801371934",
+   "want": "any",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Gum barrier evidence",
+   "right": true
+  },
+  {
+   "n": 196,
+   "clip": "tt:7688821260079336734",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 197,
+   "clip": "tt:7690660251766394143",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "CLA benefits overstated",
+   "right": true
+  },
+  {
+   "n": 200,
+   "clip": "tt:7721807160564387085",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": false
+  },
+  {
+   "n": 201,
+   "clip": "tt:7721844483050016013",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 205,
+   "clip": "tt:7722243142338022686",
+   "want": "tie",
+   "stage1": "looked up",
+   "shown": "tie",
+   "badge": "Eight Sleep partner",
+   "right": true
+  },
+  {
+   "n": 206,
+   "clip": "tt:7722546977199688973",
+   "want": "none",
+   "stage1": "looked up",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  },
+  {
+   "n": 207,
+   "clip": "tt:7722632918476147981",
+   "want": "claim",
+   "stage1": "looked up",
+   "shown": "claim",
+   "badge": "Running and joint damage",
+   "right": true
+  },
+  {
+   "n": 209,
+   "clip": "tt:7722657081685298446",
+   "want": "none",
+   "stage1": "skipped",
+   "shown": "none",
+   "badge": null,
+   "right": true
+  }
+ ]
+}
