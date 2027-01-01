@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import claim_context  # noqa: E402
 import combined  # noqa: E402
 import llm  # noqa: E402
+import option_c  # noqa: E402
 import verifier  # noqa: E402
 from fake_http import answering  # noqa: E402
 from schemas import ClaimContext, Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
