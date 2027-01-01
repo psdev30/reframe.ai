@@ -2676,3 +2676,25 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Limits.** The score counts the kind of badge, not its wording. Many fixes were written for these same clips, so new Reels may score lower. Not tried in the phone or Mac app.
 
 **If this is picked up again, start here:** Stage 1 wording the same Reel differently each time, and Kimi calling a claim true when it has found a catch.
+
+### D162. Claude Code reads Langfuse through Langfuse's own MCP server, and writes only when the owner agrees (PRA-162)
+
+**Goal (owner, Jan 1).** Any Claude Code session on this repo can answer questions about our Langfuse data, using the official setup.
+
+**How.** An MCP server is a standard way to give an AI agent tools. Langfuse runs one, and `.mcp.json` points Claude Code to it. No key is in the repo.
+
+| Choice | Why |
+|---|---|
+| The Mac reads the key from `~/.reframe.env` when it connects | Its shells do not load that file, and the desktop app may not see shell variables. Loading the whole file everywhere would also put the paid OpenRouter key in every shell |
+| 61 reading tools run without asking, and every write asks | The server can also delete things. Langfuse's `?toolsets=` setting only shortens the list, so it protects nothing |
+| 10 tools are blocked | They run a paid model, or set one to run by itself later |
+| The skill is a copy in the repo (langfuse/skills, commit `e2b82c9`) | The server offers the same skill, but it did not load in a new cloud session. A copy also cannot change without us seeing it. The server's version is blocked, so that there is only one |
+| The skill's `allowed-tools` list was taken out | It would have let some `curl` and Langfuse commands run without asking |
+
+**Where the skill disagrees with us.** It wants full inputs, outputs and prompts recorded. D127 says never. `AGENTS.md` says that our rule wins.
+
+**Cost.** The copied skill must be updated by hand. New reading tools from Langfuse ask for approval until they are added to the list.
+
+**Found on the way.** In the cloud, the network adds the Langfuse login by itself: real data came back even with a made-up key, and with none. So a working cloud session does not prove that a key is right. The Mac test does.
+
+**Sources:** [Langfuse MCP server](https://langfuse.com/docs/api-and-data-platform/features/mcp-server), [Claude Code MCP](https://code.claude.com/docs/en/mcp), [what project threads load](https://code.claude.com/docs/en/claude-projects).

@@ -89,7 +89,8 @@
       "mcp__langfuse__testEvaluator",
       "mcp__langfuse__testTopicFacet",
       "mcp__langfuse__updateEvaluationRule",
-      "mcp__langfuse__updateTopicMap"
+      "mcp__langfuse__updateTopicMap",
+      "Skill(mcp__langfuse__*)"
     ]
   }
 }
