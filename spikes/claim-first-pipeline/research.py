@@ -90,6 +90,15 @@ FINDING_TOOL: dict[str, Any] = {
                         "free, such as their own podcast, a petition or plain advice."
                     ),
                 },
+                "advice_leads_to_it": {
+                    "type": "boolean",
+                    "description": (
+                        "Does the video give viewers advice that, if they took it, could lead them to buy something the "
+                        "organization already sells? They do not have to mention it or recommend it. true, for example, if they say to "
+                        "follow one mentor and they sell mentoring. false if the video gives no advice, such as news, a story "
+                        "or a political opinion, if nothing they sell fits the advice, or if they plainly say that they sell it."
+                    ),
+                },
                 "receipts": {
                     "type": "array",
                     "items": {
@@ -113,6 +122,7 @@ FINDING_TOOL: dict[str, Any] = {
                 "gate2_relevant",
                 "identity_resolved",
                 "recommends_it",
+                "advice_leads_to_it",
                 "receipts",
             ],
         },

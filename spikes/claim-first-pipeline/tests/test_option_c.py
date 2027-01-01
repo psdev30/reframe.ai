@@ -76,6 +76,10 @@ class OptionCTests(unittest.TestCase):
                     verify_fn=lambda **_: self.fail("not checked"))
                 self.assertEqual(result["outcome"], outcome)
 
+    def test_an_account_run_by_the_organization_says_what_it_is(self) -> None:
+        """"MeidasTouch Network itself", on MeidasTouch's own account, told viewers nothing (D160)."""
+        self.assertIn("say what it is, never only its name", option_c.OPTION_C_SYSTEM_PROMPT)
+
     def test_the_takeaway_asks_for_the_tie_alone(self):
         """One unproven extra, such as a price or a second business, loses the whole tie (D129)."""
         prompt = option_c.OPTION_C_SYSTEM_PROMPT

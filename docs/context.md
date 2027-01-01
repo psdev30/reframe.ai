@@ -6,11 +6,13 @@
 
 ---
 
-## Current state (2026-12-31, `main`)
+## Current state (2027-01-01, `main`)
 
 Read this first. Where older sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**The problem being worked on is speed (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Faster versions were tried and not built, because they missed notes or were not clearly faster (D136 to D139). At most 4 claims in a Reel are looked into (D138). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
+**Tuning is paused, and this is the baseline (D161, PRA-157).** DeepSeek does Stage 1, and Kimi does Stage 2. On the 87 labelled clips the whole app is right on **66 (76%)**, past the owner's goal of 70%. Of the 47 that should show nothing, 43 do. Of the 40 that should show a badge, 23 show the right kind. Clip by clip: [`baseline_2027-01-01.json`](../spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json). Do not ask the owner to label more Reels unless they bring it up.
+
+**Speed is the other open problem (PRA-143).** Lookups took 6 to 12 seconds in tests, mostly waiting for a model to write the claim notes. Faster versions were tried and not built, because they missed notes or were not clearly faster (D136 to D139). At most 4 claims in a Reel are looked into (D138). [`handoff.md`](../handoff.md) has the whole story, what to try next and how to run it.
 
 **What the badge says (Dec 30, D99 to D103).** Reframe looks into every claim in the Reel. Then it asks why they might be saying it.
 
@@ -23,7 +25,8 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
 | A plain fact is true, but they left out something that changes its meaning (D146) | What was left out. Any tie goes in the description | Gray, or amber if their main point falls apart |
 | Every claim checks out, and they recommend something they earn from without saying so (D147, D150) | The tie | Blue |
-| Every claim checks out otherwise (D143) | None, not even a tie | |
+| Everything is opinion, and the advice could lead viewers to something they sell (D159) | The tie | Blue |
+| Every claim checks out or is only an opinion otherwise (D143, D157) | None, not even a tie | |
 | Anything else | None | |
 
 **A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.

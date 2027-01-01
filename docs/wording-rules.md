@@ -10,6 +10,7 @@
    - Name the actual company, payer, or group when possible (for example: `Paid by Novo Nordisk`, `Function Health co-founder`, `Former Acme advisor`).
    - Avoid vague generic labels like `Pharma payments` or `Co-founder tie`.
    - The badge shows before the viewer taps, so it must be true on its own. Mark past roles clearly (`former`).
+   - On an organization's own account, say what it is (`Progressive media company`), never only its name. The panel has the specifics. A political label needs a source.
 
 2. **One plain-English takeaway.**
    - State the documented fact in one short sentence with the year/timeframe and amount when available.
