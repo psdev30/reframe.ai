@@ -38,6 +38,11 @@ BASE_URLS: dict[LLMProvider, str] = {
     "openrouter": OPENROUTER_BASE + "/",
 }
 
+# Does all of Stage 2 (D148). Paid, so a caller has to choose OpenRouter to get it.
+KIMI = "moonshotai/kimi-k3.2-flash"
+# As each model was tested. `provider` is the hosting company.
+MODEL_SETTINGS: dict[str, dict[str, Any]] = {KIMI: {"reasoning": {"effort": "low"}, "provider": {"only": ["moonshotai"]}}}
+
 DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
     "groq": {
         "stage1": "openai/gpt-oss-20b",
@@ -47,12 +52,11 @@ DEFAULT_MODELS: dict[LLMProvider, dict[str, str]] = {
         "stage1": "gemini-3.5-flash-lite",
         "stage2": "gemini-3.5-flash-lite",
     },
+    "openrouter": {"stage1": KIMI, "stage2": KIMI},
 }
 
 
 def default_model_for(provider: LLMProvider, stage: Literal["stage1", "stage2"]) -> str:
-    if provider == "openrouter":
-        raise ValueError("OpenRouter requires an explicit model ID.")
     return DEFAULT_MODELS[provider][stage]
 
 
@@ -192,8 +196,9 @@ def _complete(
 
 
 def provider_order(first: LLMProvider, allow_backup: bool) -> list[LLMProvider]:
-    # OpenRouter may incur charges. Only an explicit primary can use it.
-    backups = [p for p in ("gemini", "groq") if p != first] if allow_backup else []
+    # OpenRouter may incur charges. Only an explicit primary can use it. It gets no free backup either, because
+    # their answers were only ever tested with a verifier (D148).
+    backups = [p for p in ("gemini", "groq") if p != first] if allow_backup and first != "openrouter" else []
     return [first, *backups]
 
 
@@ -252,6 +257,8 @@ def chat_with_tools(
     # `extra_body` carries settings that are not part of OpenAI's own API.
     if provider == "openrouter":
         request["max_tokens"] = 2048
+        if chosen_model in MODEL_SETTINGS:
+            request["extra_body"] = MODEL_SETTINGS[chosen_model]
         if isolate_route:
             request["extra_body"] = {"provider": {"allow_fallbacks": False, "require_parameters": True}}
     else:
@@ -272,6 +279,7 @@ def chat_json(provider: LLMProvider, model: str, messages: list[dict[str, Any]],
     `extra_body` carries settings that are not part of OpenAI's own API. Its `reasoning` replaces low effort."""
     request: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0, "reasoning_effort": "low",
                "max_completion_tokens": 900, "response_format": {"type": "json_object"}}
+    extra_body = extra_body or (MODEL_SETTINGS.get(model) if provider == "openrouter" else None)
     if extra_body:
         request["extra_body"] = extra_body
         if "reasoning" in extra_body:

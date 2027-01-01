@@ -2333,6 +2333,8 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 
 ### D143. If everything a Reel says checks out, show nothing, not even a tie (PRA-151, changes D99, D133 and D135)
 
+*Changed by D147: a strong tie still shows if they recommend something they earn from.*
+
 **Decision (owner, Dec 31).** "Stay silent", when asked if Reframe should show a gray badge or nothing once every claim checks out. The recommendation was to always show gray, because people cannot tell "we checked and it is fine" from "we did not check".
 
 **Why it came up.** The owner on Kimi's 13 of 17: "doesn't even sound good". All four misses (clips 25, 31, 37 and 47) were the same: every claim held up, so there was no note, and the creator's tie became the badge. In the benchmark runs without a verifier this happened 49 times, and the owner wanted the tie 4 times.
@@ -2390,3 +2392,228 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Speed and cost.** Typically 7 seconds a clip, 15 at most, so all within the app's 18. About $0.63: $0.16 for models and 117 searches at about $0.47.
 
 **Limits.** One run each. The grader is an AI that could see which model it was grading, and the owner has not checked the grades. The owner could see suggested badges while labelling. Nothing was changed because of these clips. Once a rule is, they stop being a fair test of it.
+
+### D146. Kimi must account for every claim Stage 1 found, and gray no longer confirms plain facts (PRA-156)
+
+**Problem.** The owner asked what happened on the 12 clips that Kimi got wrong or partly wrong in D145, one group at a time. The first group was six clips: 88, 92, 96, 102, 104 and 171. The saved answers for all 60 clips that Kimi has run showed two causes that we can fix.
+
+1. **Kimi lists too few claims.** It gets the whole caption and speech, and lists the claims itself. On 17 of 60 clips it ended up with one claim or none, where Stage 1 had 3 or 4. On 102 it never looked into "fasting clears your mind", which the owner's note is about. Stage 1 had listed it.
+2. **Gray was used to say that a plain fact is true.** On 88, "Summary judgment confirmed". The court papers that Kimi read say that an appeals court had reversed the earlier dismissals, and the note left that out. On 92, "Post matches quote".
+
+**Built**
+- Kimi gets Stage 1's list. For each claim it must say which of its own covers it, or that it is only an opinion. Our code adds any claim it says nothing about. The limit is still 4 claims.
+- The gray "there is some evidence" badge is no longer allowed for a plain fact, such as a vote, a ruling or a quote. If something important was left out, the badge says what. If not, there is no badge.
+
+**Why opinions can be set aside.** One unclear claim is enough to let a tie show (D143). Checking opinions would turn up more unclear claims, and bring back ties that the owner does not want.
+
+**D139 tried the same list and dropped it.** That test was about speed, used DeepSeek, and ran on four clips where the note showed every time. It could not have shown this problem.
+
+**Not built**
+- **Asking again when a misleading claim does not lead (104).** The owner said this made no sense, and was right. Our code already asks again in the plainest case, and only 1 of the 4 clips where it happened was clearly hurt by it.
+- **A rule against nitpicking (171).** 1 of 9 "wrong detail" badges was unwanted, and Stage 1 skips that clip anyway.
+
+**Cost.** More searches on clips where Kimi used to stop early, up to the same limit of 6.
+
+**Not tested on a model.** The tests only show that our code does its part. Clips 88, 92, 96 and 102 shaped this, so they are no longer a fair test of it.
+
+### D147. If they recommend something they earn from, show the tie even when it is all true (PRA-156, corrects D143)
+
+**Problem.** D143 hid every tie when every claim checked out. On 87 Vani Hari tells viewers to buy the protein powder of a company she co-founded. On 205 Bryan Johnson praises a bed his company earns from. Both stayed silent.
+
+**This was a mistake in how D143 was built.** The owner had said "stay silent" when asked about a gray badge or nothing. Hiding ties on true product plugs was never put to them. Their reaction: "I don't understand why this wasn't already the way it was working." Before D143, it was.
+
+**Built.** The researcher also answers, with its finding: does this video recommend something the organization earns money from? If yes, a strong tie shows even when every claim holds up. Free things, such as their own podcast, do not count. No answer counts as no.
+
+**First version, replaced before it was merged.** A separate small question to DeepSeek, copied from how ties are rated. The owner asked why DeepSeek was doing Stage 2 work (D148). The researcher has already read the whole Reel, so asking it costs no extra call.
+
+**What it should do on the 7 of 60 clips where D143 hid a strong tie,** judged by reading them: show 87 and 205, and keep 25, 31, 37, 47 and 107 silent. That matches the owner's labels on ties for all 7.
+
+**Tradeoff.** The model that finds a tie also rates it, and models rate their own finds too generously (D124). This question is about what the video says, not how good the find is, so it should matter less here.
+
+**Not tested on a model.** In the app, 87 still shows nothing, because Stage 1 skips it as openly an ad (PRA-150).
+
+### D148. DeepSeek does Stage 1 and Kimi does all of Stage 2 (PRA-156, replaces D125)
+
+**Decision (the owner, Jan 1):** "let's just do DeepSeek for all Stage 1 and then Kimi for all Stage 2. I don't think we need to worry about having separate models for different parts of it at this point yet."
+
+**Built.** The live server now uses Kimi K3.2 Flash for finding ties, checking claims and the small questions (how strong a tie is, and whether a badge repeats the claim). It runs as in the tests: low thinking, at Moonshot AI.
+
+- **No verifier.** The owner leaned this way after D143 and D145: on the 17 tuned clips Kimi alone got 16 right, and 14 with a verifier. `--verify` turns it back on.
+- **No backup.** If Kimi fails, nothing shows. The free models were only ever tested with a verifier, so showing their drafts unchecked would be worse than silence.
+- **One check stays in code.** A source must be a page that a search returned, because models have made up links (D29).
+
+**Why Kimi can rate its own ties.** DeepSeek was picked over Gemini for that (D124), before Kimi was tried. In the 60 saved answers Kimi already rated its own, in 1 to 2 seconds.
+
+**Tradeoffs**
+
+- **Lookups are now paid:** about 2 cents each (0.4 for Kimi, the rest searches), model and searches together. Before, only the searches were.
+- **Nobody checks the facts a second time.** A wrong fact that Kimi takes from a page will show.
+- **A tie found only in a registry, with no web page, stays silent** because of the source check. This could be loosened if it ever matters.
+
+**Not tested:** the live server with Kimi, or D146 and D147 on a model. The test runs used the same model and settings, through the benchmark script.
+
+### D149. A misheard word is not the speaker's mistake (PRA-156)
+
+**Problem.** The third and last group of Kimi's misses in D145 was bad input: clips 67 and 100.
+
+**100: fixed in the instructions.** Gary Brecka almost certainly said that 61% of US children have *inadequate* vitamin D. The transcript says "an adequate", and Kimi corrected him for a mistake he did not make. Both researchers are now told that a word may be misheard as one that sounds the same, to read such a sentence the way that fits the rest, and never to correct a word that was probably misheard. Stage 1's list of claims can repeat the error, so the claim researcher is told that too.
+
+**Tradeoff.** Kimi could excuse a real slip as a misheard word. Staying silent on a slip is better than accusing someone of something they did not say.
+
+**67: left alone.** Trump serves customers at a drive-thru, and the owner's label wants a note that they were chosen beforehand. The caption and speech never mention a restaurant, so the models cannot know what the scene is. It would take looking at the video. Kimi did show the campaign tie.
+
+**Not tested on a model.** The owner asked to fix every problem first and test once at the end.
+
+### D150. A plug only counts as open if they say it is theirs (PRA-150, PRA-156, changes D88 and D147)
+
+**Problem.** Stage 1 skipped 7 of the 25 clips that need a badge (D145). Five of them it called openly an ad. D88 had said to skip any open plug of the speaker's own product.
+
+**Decision (the owner, Jan 1):** "If they're saying you should buy this and they're explicitly saying it's their product or something, that's fine. But if they're saying to buy something and recommending it, but they don't say that it's theirs, then we should mention it. The tie."
+
+**It fits the earlier labels.** On 22 and 33 Dave Ramsey says EveryDollar is his app, and both are labelled skip. On 7 he pushes it without saying so, and that one is labelled look up. On 87 Vani Hari says "our" protein powder but never that she co-founded the company, and the owner's note makes the same point.
+
+**Built, in wording only**
+
+| Clips | Change |
+|---|---|
+| 87 | Stage 1: a plug is open only if they plainly say that it is theirs, or it reads as a sponsor's advert. "Our" alone is not plain |
+| 84, 93, 104, 105 | Stage 1: a plug that is only an extra after the real content, such as a link to a free quiz, does not make it an ad. Nor does making a claim about something else, which the prompt already said |
+| 85 | Stage 1: being urged to buy something, or to follow one kind of adviser, matters if the speaker may earn from it and does not say so |
+| 112 | Stage 1: telling how something in history or science came about, as fact, is a claim |
+| 87, 205 | Stage 2: when every claim is true, a tie now shows only if they recommend the product without saying that they earn from it |
+
+**Tradeoffs.** More Reels will be looked up, at about 2 cents each. Stage 1 cannot look up who owns what, so it has to let doubtful plugs through and leave that to Kimi. The wording was written with these clips in view, so a good score on them proves little. The 50 labelled Stage 1 clips, 22, 33 and 51 among them, show if it now looks up too much.
+
+**Not changed.** If a claim is arguable or cannot be settled, a strong tie still shows even when they say the product is theirs. The owner's rule may belong there too.
+
+**Not tested on a model.**
+
+**Two old labels changed (the owner, Jan 1).** Clips 176 and 201 are now "no badge". Everything said in them checks out, and both were labelled before "stay silent" (D143). On the 33 clips of D145 this turns one miss (176) into a right answer: 19 clearly right, not 18. Clip 31 stays gray, as the owner chose earlier.
+
+### D151. Kimi is asked again about any misleading claim without a note, not just the lead one (PRA-156, corrects D146)
+
+**Problem.** On 162 a politician says socialism needs to keep people poor. Kimi called that misleading, but picked another claim as the lead and decided on no note, so only the tie showed. The owner said that is not the badge they want.
+
+**D146 got this wrong.** It dropped this fix because our code "already asks again". It did, but only when the lead claim was the misleading one.
+
+**Built.** If any claim is called misleading and there is no note that corrects something, our code asks once more and suggests leading with the claim that would mislead viewers most. The second answer stands, whatever it is.
+
+**Would it ask too often?** On the 60 saved answers it asks on 4: 84, 104, 162 and 197. The owner wants a badge on all four. It never asks on a clip labelled "no badge".
+
+**Tradeoff.** One more reply from Kimi on those clips, and the nudge could turn a small slip into a note. 162 and 197 are final-test clips. The change is to the check and not to wording aimed at them, but a better score on those two proves little.
+
+**Not tested on a model.**
+
+**The owner on two more clips of D145 (Jan 1).** Both had been graded "probably right" and both were wrong, so Kimi's clearly wrong badges were 5, not 3.
+
+- **162:** wants the misleading claim, not the tie (D151).
+- **163:** wants the tie. Kimi's badge was false: Rob Lowe used "40%" on another podcast for tax breaks, but in this clip he means the cost of filming in Los Angeles. It also checked one of the four claims it was given (D146). No fix of its own, because this is one final-test clip.
+- **175:** Kimi's badge was about the wrong person (D152). That makes 6.
+
+### D152. In a reaction video, check the person who posted it (PRA-156, PRA-150)
+
+**Decision (the owner, Jan 1), on 175:** "The facts should be set against what the person who posted the reel is saying, and that's the guy talking over and reacting to the other guy."
+
+**Problem.** The transcript mixes both voices with no names. DeepSeek listed the other man's claim first, and Kimi corrected it. The badge, "She got the ultrasound", was what the poster had already said, so he looked like the one being corrected.
+
+**Built, in wording only.** Stage 1 lists what the poster says or agrees with, not what they argue against. Both researchers judge only the poster. Claims from Stage 1 that only the other person makes can be set aside.
+
+**Tradeoff.** The models have to work out who is talking from the words alone. 175 was a final-test clip, and it no longer counts as one, because this rule came from it.
+
+**Also: a conspiracy theory told as if it may be true is serious.** Stage 1 called the Titanic theory (44) "not serious". A broad line about jokes with a real point was tried before and dropped, because it took Onion satire seriously (D85). This one is only about conspiracy theories. 41, the ACLU skit, gets no change for the same reason. It is right in some runs and not in others.
+
+**Not tested on a model.**
+
+### D153. First run of the fixes: Stage 1 is better, and the Stage 2 run was cut short (PRA-156, PRA-150)
+
+**Approved:** up to $0.20 on OpenRouter and $0.80 on Exa. **Spent:** 12 cents on OpenRouter, and roughly 25 cents on Exa (about 60 searches, estimated).
+
+**Stage 1, 83 labelled clips, app's own code, two runs each:** 69 and 69 right with the new wording, 65 and 63 with the old.
+
+- **Now looked up, both times:** 41, 44, 84, 104 and 105, and 86 more reliably.
+- **Still skipped although they need a badge:** 7 and 87 (openly an ad), 85 and 112 (does not matter), 93 (either) and 46 (no claim). The wording for 85, 87, 93 and 112 did not work.
+- **False alarms:** 3 and 50, as before, and 33 in one of two runs.
+
+**Stage 2: not a result.** Exa ran out of credits partway. Only 13 of 37 clips finished without a failed search. The other 24 have to be run again.
+
+**What those 13 show**
+
+- **Silence held** on all six clips that should show nothing: 15, 25, 37, 47, 201 and 209.
+- **Gray "some evidence" badges disappeared.** All five clips that had one before (10, 16, 23, 104, 196) lost it. Two went silent (23, 104), two got a correction instead (16, 196), and 10 got a wrong-detail badge. On 196 the correction is a nitpick about who coined a term. The likely cause is the D146 line that gray must not confirm a plain fact. Kimi now says such claims hold up, so nothing shows.
+- **200 is still missed.** Kimi checked the right claim this time, and said that it holds up.
+- **Stage 1's new list for the reaction video (175) has only the poster's claims,** as intended.
+
+**Changed after this run.** The prompt now says that what works, what causes what or what a sign means is not a plain fact, and still gets gray if the evidence does not settle it. Not tested.
+
+### D154. The full Stage 2 run: no better in total than before, so not merged (PRA-156, PRA-150)
+
+**Approved:** $0.30 on OpenRouter and $0.80 on Exa, for D153 and this together. **Spent in all:** about 27 cents on OpenRouter, and roughly 72 cents on Exa (estimated at $0.004 a search).
+
+**Run:** Exa's free credit came back between 5:05 and 6:05 AM Eastern on January 1. The 24 clips that failed in D153 and the 5 that lost a gray badge ran again, with no errors. The other 8 keep their D153 answers, which were made before the last wording change.
+
+**Score, 37 clips, counting only whether the right kind of badge led (claim, tie or none):** 24 right, and 24 right before. Many of these clips were picked because they had gone wrong, so this is not a rate for ordinary Reels. It does not judge the words on the badge.
+
+- **Clips that should show nothing:** 12 of 14, up from 10. Fixed: 25, 37, 47. New false alarm: 107. Still wrong: 171.
+- **Clips that should show something:** 12 of 23, down from 14. Newly right: 87, 102, 205. Newly wrong: 23, 84, 88, 92, 104.
+- **Still wrong:** 31, 96, 162, 163, 175 and 200.
+
+**Eight of the 11 misses are silence:** 23, 31, 92, 96, 104, 162, 175 and 200. Kimi's saved answers show why for most of them:
+
+- **It writes the limit down, then drops it.** On 104 it found that the tongue sign is "nonspecific", and still marked the claim as holding up. The D153 wording did not fix this.
+- **It marks opinions as holding up (96).** All four claims were called opinions and then true, which hides the tie as well.
+- **Plain true facts get nothing, as D146 intended (23, 92).** The labels still ask for a gray badge there. The two disagree, and the owner has to choose.
+
+**Notes that are now weaker:** 196 still corrects who coined a term. 163 no longer finds the tie to Reason.
+
+### D155. Kimi can now say "partly true" and "only an opinion" (PRA-156)
+
+**Problem (D154).** Kimi had three answers for a claim: holds up, misleading or unclear. On 104 it found that the tongue sign is "nonspecific", but the claim is not false, so it picked "holds up" and nothing showed. On 96 it wrote that all four claims were opinions, and had to call them something, so it said that they hold up. We think the missing answers are the cause. That is a guess until the next run.
+
+**Built**
+
+- **"partly":** there is real evidence, but with a limit that viewers were not told. If Kimi uses it and shows no note, it is asked once more whether the limit would change what viewers take away. If it still says no, the video counts as true and stays silent, ties included.
+- **"opinion":** nothing to check. It no longer counts as true. A video with only opinions can show a tie again.
+
+**Plain true facts stay silent.** The owner answered "yes" to "stay silent or show a gray badge?", after we had recommended silence. We read that as silence, which fits the rule they gave before. Clips 23 and 92 then count as right, and the D154 score is 26 of 37, against 22 before.
+
+**Cost:** one more question to Kimi on videos with a "partly", so those checks are slower. It may also bring back gray badges that the owner does not want. **Not tested on real clips.**
+
+### D156. The factual part of a mixed claim is listed on its own (PRA-156)
+
+**Problem.** The owner asked why clip 96 showed nothing when each claim is meant to be checked separately. The claims were separate, but the fourth held an opinion and facts together: the party "enabled Trump's corruption and healthcare cuts, and is finished". Kimi set all four aside as opinions, so its claim check did not search for anything. Of the 37 clips, 85 and 97 also had no claim search.
+
+**Built.** If a claim mixes opinion and fact, Kimi must list the factual part on its own. Only a claim with no factual part may be set aside.
+
+**Cost:** probably a few more searches, and maybe more notes on political videos. **Not tested on real clips.**
+
+**Taken out the same day, before any run.** The owner chose to forgo it for now. The risks: a badge on a throwaway fact in a rant, a fact that loses its meaning without the argument around it, and split claims pushing a more important one out of the four that Kimi checks. Clip 96 is therefore still expected to be wrong. With D155 it will probably show the tie, which the owner does not want there.
+
+### D157. A video that is only opinions shows nothing, not even a tie (PRA-156)
+
+**Decision.** The owner looked at clip 96 again and called it just an opinion: look into it, but show no badge. Its label is now "no badge". If Kimi calls every claim an opinion, the video is treated like one where everything is true. This changes D155, which would have let the tie show.
+
+**Still shows a tie:** a video that recommends something its maker earns from without saying so (D147).
+
+**Cost:** if Kimi wrongly calls a checkable claim an opinion, nothing shows at all. On 96 the label now agrees with the silence that D154 counted as a miss. **Not tested on real clips.**
+
+### D158. Rerun with "partly" and "opinion": better, so it goes live (PRA-156, PRA-150)
+
+**Approved:** 25 cents on OpenRouter. **Spent:** 18 cents, plus 145 searches from Exa's free monthly credit. All 37 clips ran with no errors. Half of them took 8.7 seconds or less.
+
+**Right kind of badge, 37 clips, one run each**
+
+| | In the app before | D154 | Now |
+|---|---|---|---|
+| Labels as they are now | 23 | 27 | **29** |
+| Labels before 23, 92 and 96 became "no badge" | 25 | 24 | **27** |
+
+The first column is 23, not the 22 written in D155: it now counts 96 as "no badge", and 175 by its kind of badge only. On the 17 clips that should show nothing: 10, then 15, now 14.
+
+- **"partly" did its job.** 104 now says "Tongue signs aren't specific". 31, 88, 162 and 175 also show a claim badge. 10 is back to a gray badge.
+- **Still wrong:** 84, 163, 171 and 200.
+- **New misses:** 85, 92, 102 and 206. On 85 the D157 rule hides a tie that the owner wants: everything said is advice, and Kimi did not say that he recommends something he sells. On 92 the network's own name showed as a tie. On 102 Kimi found limits twice and still chose to show nothing. 206 got a gray badge it should not have.
+- **Weak notes that count as right:** 196 (who coined a term) and 175 ("Her account supports delay").
+
+**Read this with care.** These clips were mostly picked because they had gone wrong, the fixes were written for several of them, and the same clip can change between runs. It shows that the fixes help, not how often the app is right on ordinary Reels.
+
+**Decision.** Merge: it beats the old version with either set of labels.

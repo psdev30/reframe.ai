@@ -30,7 +30,7 @@ MAX_NOTES = 3  # Misleading claims shown for one Reel.
 SEVERAL_BADGE = "Several claims need context"
 PLAIN_BADGE = "This claim needs context"  # If the drafted badge would repeat the false claim.
 SPLIT_LINE = "The evidence doesn't lean either way."
-CLAIM_RESULTS = ("holds_up", "misleading", "unclear")
+CLAIM_RESULTS = ("holds_up", "partly", "misleading", "unclear", "opinion")
 DECISIONS = ("write_note", "defensible", "evidence_split", "no_note_needed", "not_enough_evidence")
 
 NOTES = DECISIONS[:3]  # The ones that come with a badge and a takeaway.
@@ -61,12 +61,17 @@ _EACH_CLAIM_RULE = (
     "1. First call list_claims with every separate factual claim they make in the caption and the speech, up to "
     f"{MAX_CLAIMS}. Go through it sentence by sentence. The claim you are given is only where to start. Include claims "
     "said in passing, such as a number or how something works, and claims that sound right. Leave out opinions, jokes "
-    "and small talk. If you only get a summary, use that. Your searches run at once and the results come back.\n"
+    "and small talk. If you only get a summary, use that. claims_found, if given, is what a first pass found in the same transcript, misheard words included. Account for "
+    "each of its numbers: put it in covers on the claim that it belongs to, or in opinions if there is nothing in it to "
+    "check or if only someone they react to says it. Your searches run at once and the results come back.\n"
     "2. Read the results for each claim. Search again only where they do not answer it. If they say one thing causes "
     "another, check first if the second thing is happening at all, then what causes it. Do not swap in a related "
     "question, such as a gap between groups when they talk about how one group is doing.\n"
     "3. In submit_claim_context, answer for every claim by its number. result is about what they said, not about "
-    "your sources: misleading if your sources contradict it or it leaves out something that matters.\n"
+    "your sources: misleading if your sources contradict it or it leaves out something that matters. partly if there is "
+    "real evidence for it, but found has to add a limit that viewers were not told, such as a sign with many other "
+    "causes, or an effect that is small or not settled. opinion if there is nothing in it to check. holds_up only if "
+    "it is true as they said it.\n"
     "4. Choose lead_claim, the one claim the badge is about: the claim that would mislead viewers most without "
     "context, even if it was said in passing. If none would mislead them, the main claim. Every answer after "
     "lead_claim is about that claim.\n"
@@ -91,7 +96,8 @@ RESEARCHER_PROMPT = (
     "main_point no longer follows, or following it could now hurt or cost them.\n"
     "- correction: \"clear\" if an established fact in your sources shows that what they said is wrong or goes too "
     "far, such as calling something a cure when experts say it can only be managed. Also \"clear\" if data "
-    "contradicts the part that can be measured, even when people disagree about the causes. \"arguable\" only if it is "
+    "contradicts the part that can be measured, even when people disagree about the causes, or if they left out a fact "
+    "that changes what it means. \"arguable\" only if it is "
     "strong language about a big political, economic or moral question and no data settles any part of it.\n"
     "Then give exactly one decision:\n"
     "- write_note: the video makes a concrete, checkable factual claim, and authoritative sources you found "
@@ -105,7 +111,9 @@ RESEARCHER_PROMPT = (
     "\"several short walks beat one long one\": that is not settled, but there is evidence for it, and walking more is "
     "good advice either way. It can be used when correction is \"arguable\", but only if still_stands is \"yes\". The evidence must be from people, official data "
     "or expert guidance, not only animals or a lab, and must not cover just one part of the claim when the whole does "
-    "not follow from it.\n"
+    "not follow from it. Never use defensible to confirm a plain fact, such as an event, a vote, a ruling or a quote. "
+    "If your sources show that they left out something that changes what viewers would take from it, such as a ruling that "
+    "was later reversed, that is a write_note, and the badge points at what was left out. Otherwise use no_note_needed. What works, what causes what, what a sign means for your health or which is better is not a plain fact: if the evidence supports it without settling it, use defensible, even if you would say that it holds up.\n"
     "- evidence_split: they state as fact something on which good sources or informed people really disagree, such as "
     "a big economic or political question, and your sources do not clearly favor one side. Do not use it if the "
     "evidence leans one way, if data contradicts what they said and only the cause is debated (that is a write_note), "
@@ -196,12 +204,19 @@ LIST_TOOL: dict[str, Any] = {
                         "properties": {
                             "claim": {"type": "string", "description": "The claim, in at most 20 of your own words."},
                             "query": {"type": "string", "description": "A web search for the best evidence on it."},
+                            "covers": {"type": "array", "items": {"type": "integer"},
+                                       "description": "The numbers in claims_found that this claim is about. Empty if none."},
                         },
-                        "required": ["claim", "query"],
+                        "required": ["claim", "query", "covers"],
                     },
                 },
+                "opinions": {
+                    "type": "array", "items": {"type": "integer"},
+                    "description": "The numbers in claims_found that are only an opinion, a joke or a prediction, or that only "
+                                   "someone they react to says.",
+                },
             },
-            "required": ["claims"],
+            "required": ["claims", "opinions"],
         },
     },
 }
@@ -323,13 +338,19 @@ def has_claim(triage: Stage1TriageOutput) -> bool:
     return triage.should_investigate and (triage.domain != "none" or bool(triage.transcript_summary))
 
 
-def _listed_claims(arguments: dict[str, Any]) -> list[dict[str, str]]:
-    """The claims and searches in a list_claims call, without malformed ones."""
-    listed = arguments.get("claims")
+def _listed_claims(arguments: dict[str, Any], found: dict[str, str] | None = None) -> list[dict[str, str]]:
+    """The claims and searches in a list_claims call, without malformed ones.
+
+    Any claim Stage 1 found that the call says nothing about is added. Models often list one and stop (D146)."""
+    def items(value: Any) -> list[Any]:
+        return value if isinstance(value, list) else []
+
+    listed = [c for c in items(arguments.get("claims"))
+              if isinstance(c, dict) and isinstance(c.get("claim"), str) and c["claim"].strip()]
+    settled = {str(n) for n in [*items(arguments.get("opinions")), *(n for c in listed for n in items(c.get("covers")))]}
     return [
-        {"claim": c["claim"].strip(), "query": str(c.get("query") or c["claim"]).strip()}
-        for c in (listed if isinstance(listed, list) else [])
-        if isinstance(c, dict) and isinstance(c.get("claim"), str) and c["claim"].strip()
+        *({"claim": c["claim"].strip(), "query": str(c.get("query") or c["claim"]).strip()} for c in listed),
+        *({"claim": claim, "query": claim} for n, claim in (found or {}).items() if n not in settled),
     ][:MAX_CLAIMS]
 
 
@@ -351,16 +372,26 @@ def _lead_result(draft: dict[str, Any]) -> str | None:
          if isinstance(a, dict) and str(a.get("number")) == str(draft.get("lead_claim"))), None)
 
 
+def _called(draft: dict[str, Any], result: str) -> list[str]:
+    """The numbers of the claims that it gave this result."""
+    answers = draft.get("claims")
+    return [str(a.get("number")) for a in (answers if isinstance(answers, list) else [])
+            if isinstance(a, dict) and a.get("result") == result]
+
+
 def _is_detail(draft: dict[str, Any]) -> bool:
     """A wrong fact that leaves the speaker's main point standing. It gets a gray badge (D140)."""
     return draft["decision"] == "write_note" and draft.get("still_stands") == "yes"
 
 
 def _checks_out(draft: dict[str, Any]) -> bool:
-    """Every claim they make holds up, so there is nothing to show, not even a tie (D143)."""
+    """Every claim they make holds up or is only an opinion, so there is nothing to show, not even a tie (D143).
+
+    "partly" counts, because the model was asked again and saw nothing viewers need (D155). So do opinions (D157)."""
     answers = draft.get("claims")
     results = [a.get("result") for a in (answers if isinstance(answers, list) else []) if isinstance(a, dict)]
-    return draft["decision"] == "no_note_needed" and not draft.get("unanswered") and bool(results) and set(results) == {"holds_up"}
+    return draft["decision"] == "no_note_needed" and not draft.get("unanswered") and (
+        bool(results) and set(results) <= {"holds_up", "partly", "opinion"})
 
 
 def _bullets(points: list[str]) -> str:
@@ -382,7 +413,9 @@ def _other_notes(draft: dict[str, Any], pages: dict[str, str]) -> list[tuple[str
     return list(notes.values())[: MAX_NOTES - 1]
 
 
-def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> tuple[dict[str, Any], dict[str, str]]:
+def _research(
+    ask: research.Ask, search: research.Search, user_prompt: str, found: dict[str, str] | None = None
+) -> tuple[dict[str, Any], dict[str, str]]:
     """Let the model search until it submits. Returns the draft and the passages it was shown, by URL."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": RESEARCHER_PROMPT},
@@ -391,14 +424,14 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
     pages: dict[str, str] = {}
     searches = 0
     claims: list[dict[str, str]] = []
-    sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_to_finish = False
+    sent_back = asked_again = asked_if_split = asked_if_leaning = asked_if_misleading = asked_if_partly = asked_to_finish = False
 
     def overrule(draft: dict[str, Any], decision: str) -> None:
         """Change the model's decision, and keep the one it made so a run can count how often this costs a badge."""
         draft.update(overruled=draft["decision"], decision=decision)
 
     def objection(draft: dict[str, Any]) -> str | None:
-        nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_to_finish
+        nonlocal sent_back, asked_again, asked_if_split, asked_if_leaning, asked_if_misleading, asked_if_partly, asked_to_finish
         if _is_detail(draft) and draft.get("correction") == "arguable":
             overrule(draft, "no_note_needed")  # Nothing is clearly wrong, and the main point stands anyway.
         if draft["decision"] == "defensible" and draft.get("still_stands") != "yes":
@@ -411,17 +444,27 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
         if missing and not asked_again:
             asked_again = True  # Only once: a missing answer should not cost the viewer a good note.
             return f"You have not answered for claims {missing}. Submit again with every claim in claims."
+        misleading = _called(draft, "misleading")
+        if misleading and draft["decision"] in ("no_note_needed", "not_enough_evidence", "defensible") and not (
+                asked_if_misleading or "overruled" in draft):
+            asked_if_misleading = True
+            return (f"You called claims {misleading} misleading, but your answer has no note about that. If your sources contradict "
+                    "what viewers would take from one, or show that a fact they stated is plainly wrong, submit write_note with "
+                    "the one that would mislead viewers most as lead_claim, and every field about it. If it is only an opinion, "
+                    "a joke or a figure that is close enough, submit the same decision again.")
+        partly = _called(draft, "partly")
+        if partly and draft["decision"] in ("no_note_needed", "not_enough_evidence") and not (
+                asked_if_partly or asked_if_misleading or "overruled" in draft):
+            asked_if_partly = True
+            return (f"You found a limit to claims {partly} that viewers were not told, but your answer has no note about it. If "
+                    "knowing it would change what viewers take from the video, submit defensible, or write_note if it makes the "
+                    "claim misleading, with the one that matters most as lead_claim, and every field about it. If it would not, "
+                    "submit the same decision again.")
         if draft["decision"] in ("no_note_needed", "not_enough_evidence") and _lead_result(draft) == "unclear" and not asked_if_split:
             asked_if_split = True
             return ("You called the lead claim unclear. If good sources or informed people really disagree on it, submit "
                     "evidence_split with a badge, a takeaway and receipts. If it is only an opinion, or you found little, "
                     "submit the same decision again.")
-        if draft["decision"] == "no_note_needed" and _lead_result(draft) == "misleading" and not (
-                asked_if_misleading or "overruled" in draft):
-            asked_if_misleading = True
-            return ("You called the lead claim misleading, but decided that no note is needed. If your sources contradict what "
-                    "viewers would take from it, or show that a fact they stated is plainly wrong, submit write_note with every "
-                    "field. If it is only an opinion, a joke or a figure that is close enough, submit the same decision again.")
         if draft["decision"] == "evidence_split" and _lead_result(draft) != "unclear":
             if not asked_if_leaning:
                 asked_if_leaning = True
@@ -497,7 +540,7 @@ def _research(ask: research.Ask, search: research.Search, user_prompt: str) -> t
                     return with_claims(arguments), pages
                 answer = problem
             elif name.endswith("list_claims"):
-                claims = claims or _listed_claims(arguments)
+                claims = claims or _listed_claims(arguments, found)
                 results = look_up([c["query"] for c in claims][: MAX_SEARCHES - searches])
                 answer = json.dumps(
                     [{"number": n, "claim": c["claim"], "results": found}
@@ -636,8 +679,10 @@ def run_claim_context(
             searched[key] = research.guarded(search or web_search.search, triage.said)(query)
         return searched[key]
 
+    found = triage.numbered_claims if triage.claims else {}  # Older apps send only the strongest.
     user_prompt = json.dumps(
-        {"handle": triage.handle, "name": triage.display_name, **_claim_fields(triage)}, ensure_ascii=False
+        {"handle": triage.handle, "name": triage.display_name, **_claim_fields(triage),
+         **({"claims_found": found} if found else {})}, ensure_ascii=False
     )
     start = time.perf_counter()
     providers = [research_provider] if ask else [
@@ -654,7 +699,7 @@ def run_claim_context(
             return llm.chat_with_tools(provider, model, messages, tools, wait_for_quota=wait_for_quota)
 
         try:
-            draft, pages = _research(chat, search_once, user_prompt)
+            draft, pages = _research(chat, search_once, user_prompt, found)
             break
         except (RuntimeError, OSError, ValueError, KeyError) as exc:
             error = exc

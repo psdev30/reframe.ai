@@ -241,7 +241,7 @@ OPTION_C_SYSTEM_PROMPT = (
     "Say it in the badge too if it fits, since a company name alone may mean nothing to a viewer. "
     "Leave out prices, funding, dates and any second business, unless the date is needed to show that a tie has ended "
     "or when a deal was made. If one detail cannot be proven, the whole finding is thrown away\n"
-    "- tie_category, gate2_relevant, identity_resolved\n"
+    "- tie_category, gate2_relevant, identity_resolved, recommends_it\n"
     "- receipts: real HTTPS URLs from your searches or registry results. Cite only the pages needed to prove the badge "
     "and takeaway, usually one to three. In detail, say in a few words what that page shows"
 )
@@ -503,7 +503,7 @@ def run_option_c(
             for t in cached_creator["ties"]
         ]
         user_prompt += (
-            "\n\nPreviously verified public ties for this creator "
+            "\n\nPublic ties found earlier for this creator "
             "(use only if relevant to THESE specific claims; call web_search if none fit):\n"
             + "\n".join(summary_lines)
         )
@@ -670,6 +670,7 @@ def run_stage2_verdict(
     use_cache: bool = True,
     wait_for_quota: bool = False,
     allow_backup: bool = True,
+    verify_fn: Callable[..., verifier.VerificationResult] | None = None,
     run_option_c_fn: Callable[..., dict[str, Any]] | None = None,
 ) -> Stage2Verdict:
     """Run Option C and return a Stage2Verdict matching the Android/Mac contract."""
@@ -697,6 +698,7 @@ def run_stage2_verdict(
         use_cache=use_cache,
         wait_for_quota=wait_for_quota,
         allow_backup=allow_backup,
+        **({"verify_fn": verify_fn} if verify_fn else {}),
     )
     timing = dict(result.get("timing_ms") or {})
     identity_resolved = bool(result.get("identity_resolved", False))
@@ -774,7 +776,7 @@ def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = No
         provider = getattr(args, role + "_provider") or getattr(args, "llm_provider", None)
         model = getattr(args, role + "_model")
         prefix = "REFRAME_" + role.upper()
-        env_provider = os.getenv(prefix + "_PROVIDER", "").strip() or "gemini"
+        env_provider = os.getenv(prefix + "_PROVIDER", "").strip() or parser.get_default("llm_provider") or "gemini"
         if model is None and provider == env_provider:
             model = os.getenv(prefix + "_MODEL")
         model = (model or "").strip() or None
@@ -783,8 +785,6 @@ def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = No
                 parser.error(f"Use --{role}-provider openrouter with one of {', '.join(CATALOG)}")
             model = CATALOG[model].model
         setattr(args, role + "_model", model)
-        if provider == "openrouter" and not model:
-            parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
     for role in CLAIM_ROLES if hasattr(args, "claim_research_model") else ():
         name, tie_role = role.replace("-", "_"), role.removeprefix("claim-")
         tie_provider = getattr(args, tie_role + "_provider") or getattr(args, "llm_provider", None)
@@ -799,8 +799,6 @@ def parse_role_args(parser: argparse.ArgumentParser, argv: list[str] | None = No
             if model not in CATALOG or provider != "openrouter":
                 parser.error(f"Use --{role}-provider openrouter with one of {', '.join(CATALOG)}")
             model = CATALOG[model].model
-        if provider == "openrouter" and not model:
-            parser.error(f"OpenRouter requires --{role}-model with an explicit model ID.")
         setattr(args, name + "_model", model or None)
     return args
 

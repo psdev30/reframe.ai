@@ -1,6 +1,6 @@
 # Reframe Local HTTP Bridge (`mvp/server`)
 
-A small server (Python's own `http.server`) running the Option C researcher and accuracy-only Verifier Agent from `spikes/claim-first-pipeline/`. Needs Python 3.10 or newer and the packages in [`requirements.txt`](requirements.txt):
+A small server (Python's own `http.server`) running the Option C researcher from `spikes/claim-first-pipeline/`. Needs Python 3.10 or newer and the packages in [`requirements.txt`](requirements.txt):
 
 ```bash
 python3 -m pip install -r mvp/server/requirements.txt
@@ -15,7 +15,7 @@ python3 mvp/server/app.py --mode mock
 # Offline mode (silent L0 when API keys are missing)
 python3 mvp/server/app.py --mode offline
 
-# Live mode (default). Needs Exa and credentials for the selected roles.
+# Live mode (default). Paid: needs Exa and OpenRouter keys.
 python3 mvp/server/app.py --mode live
 ```
 
@@ -33,7 +33,7 @@ python3 mvp/server/app.py --mode live
 - `POST /v1/investigate` — accepts `Stage1TriageOutput` JSON (`<= 64 KB`), returns `Stage2Verdict` JSON.
   - With `Accept: application/x-ndjson`, a first finding is sent as soon as it is ready, on its own line. The full verdict follows and replaces it (D133).
   - `caption` and `speech` hold the Reel's own words. They go to the models only, and are never logged, stored, monitored or searched for.
-  - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research → accuracy-only Verifier Agent, which is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
+  - In `live` mode, runs `option_c.run_stage2_verdict`: optional registry selection → Exa web research. With `--verify`, a Verifier Agent then checks the draft. It is handed every cited page (Exa fallback on bot-blocks, slow pages, PDFs and nearly empty pages, never on 404/410).
   - Fails closed to `L0` on verifier rejection or service error (`stage2_error:<Type>`), never waiting out rate limits while someone is scrolling.
   - Logs only method, path, status, latency, and exception type — never handles, queries, or watch history.
 
@@ -42,7 +42,8 @@ python3 mvp/server/app.py --mode live
 - `--host` (default `127.0.0.1`)
 - `--port` (default `8765`)
 - `--mode live|offline|mock` (default `live`)
-- `--llm-provider gemini|groq|openrouter` (default `gemini`): shared default when a role has no provider override.
+- `--llm-provider gemini|groq|openrouter` (default `openrouter`, which is Kimi): shared default when a role has no provider override.
+- `--verify` (or `REFRAME_VERIFY=true`): have a second model check each draft against its sources. Off by default (D148).
 - `--no-claim-context` (or `REFRAME_CLAIM_CONTEXT=false`): look up creator ties only.
 - `--no-cache` — disable registry disk cache.
 
@@ -66,17 +67,17 @@ python3 mvp/server/app.py --research-provider gemini \
   --verifier-provider groq --verifier-model openai/gpt-oss-120b
 ```
 
-Each role defaults to Gemini 3.5 Flash-Lite. When using Groq, the default is GPT-OSS-120B for research and GPT-OSS-20B for verification. A model ID applies only to the primary provider. Set the matching provider when overriding a model. The server can retry with Gemini or Groq using their own defaults. Pass `--no-backup` to keep a comparison on the selected models. The standalone evaluation CLI disables failover unless given `--allow-backup`.
+Each role defaults to Kimi K3.2 Flash on OpenRouter, which has no backup: if it fails, nothing shows (D148). With `--llm-provider gemini` or `groq`, each role uses the free models and can retry with the other one. Use `--verify` with those, because their drafts were only tested with a verifier. The verifier settings also choose the model for the small questions, such as how strong a tie is. A model ID applies only to the primary provider. Set the matching provider when overriding a model. Pass `--no-backup` to keep a comparison on the selected models. The standalone evaluation CLI disables failover unless given `--allow-backup`.
 
 The legacy `/health` field `llm_provider` reports the shared default. The startup line shows the primary providers for both roles.
 
 ## OpenRouter
 
-**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). **Lookups use it for one step.** When a tie is found, the same model decides whether it matters to the claim, at about $0.02 per 1,000 ties. If that fails or takes over 2.5 seconds, a free model decides (D125). The rest of this section is about the other lookup steps.
+**The claim check (Stage 1) needs `OPENROUTER_API_KEY`, and is always paid.** It runs DeepSeek V4.1 Flash, at about $0.07 per 1,000 Reels. If that fails or takes over 2.5 seconds, it tries the same model at another company, then Qwen4 35B. Without the key or credit it fails, and never uses a free model (D117). **Lookups need it too, and are paid.** Kimi does every step, at about 2 cents a lookup including searches (D148).
 
 Store `OPENROUTER_API_KEY` privately in `~/.reframe.env` alongside `EXA_API_KEY`. Keep credentials out of Git and command-line arguments. The Mac launcher loads this file. For a direct server or emulator launch, export the variables in your shell first.
 
-Choose a [tool-capable model](https://openrouter.ai/models) for each role using OpenRouter. Set the following in the same environment, replacing the placeholders with exact catalog IDs. Use only one pair to move a single role and keep the other role's existing provider and key.
+To try another [tool-capable model](https://openrouter.ai/models), set the following in the same environment, with exact catalog IDs.
 
 ```bash
 export REFRAME_RESEARCH_PROVIDER=openrouter
@@ -85,7 +86,7 @@ export REFRAME_VERIFIER_PROVIDER=openrouter
 export REFRAME_VERIFIER_MODEL="vendor/verification-model"
 ```
 
-Restart the lookup server after any change. For the other lookup steps, OpenRouter requires explicit model IDs and never runs as an automatic backup. Selecting a paid model can spend credits. Keep paid calls off until approved. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
+Restart the lookup server after any change. OpenRouter never runs as an automatic backup for the free models. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
 ## Monitoring with Langfuse
 

@@ -99,13 +99,10 @@ adb_emu reverse tcp:8765 tcp:8765
 adb_emu shell am start -n com.reframe.app/.MainActivity >/dev/null
 
 MODE=offline
-if [[ -n "${EXA_API_KEY:-}" && ( -n "${GEMINI_API_KEY:-}${GEMINI_LIVE_API_KEY:-}${GROQ_API_KEY:-}" ||
-      ( -n "${OPENROUTER_API_KEY:-}" && "${REFRAME_RESEARCH_PROVIDER:-}" == openrouter &&
-        "${REFRAME_VERIFIER_PROVIDER:-}" == openrouter ) ) ]]; then
+if [[ -n "${EXA_API_KEY:-}" && -n "${OPENROUTER_API_KEY:-}" ]]; then
     MODE=live
-    [[ -n "${OPENROUTER_API_KEY:-}" ]] || echo "The claim check needs OPENROUTER_API_KEY. Without it, Reframe cannot spot claims."
 else
-    echo "Live lookups need Exa and a model key for both roles. Check the provider settings and restart."
+    echo "Live lookups need EXA_API_KEY and OPENROUTER_API_KEY. Set both and restart."
 fi
 echo
 echo "Reframe is installed and on. Open Instagram in the emulator. Keep this window open, because"

@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import claim_context  # noqa: E402
 import combined  # noqa: E402
 import llm  # noqa: E402
+import option_c  # noqa: E402
+import stage1  # noqa: E402
 import verifier  # noqa: E402
 from fake_http import answering  # noqa: E402
 from schemas import ClaimContext, Receipt, Stage1TriageOutput, Stage2Verdict  # noqa: E402
@@ -94,6 +96,61 @@ class ResearcherTests(unittest.TestCase):
         for decision in ("defensible", "evidence_split"):
             _run(search, _call("submit_claim_context", **_draft(decision=decision, still_stands="yes", claims=UNCLEAR)))
         self.repeats.assert_not_called()
+
+    def test_every_claim_stage_1_found_is_looked_up_unless_it_is_an_opinion(self) -> None:
+        """Left to itself, the model listed one claim or none on 17 of 60 clips where Stage 1 had 3 or 4 (D146)."""
+        found = ["Phones make us dependent", "Modern life is worse", "Fasting clears the mind"]
+        for listed, opinions, looked_up in (
+            ([{"claim": "We depend on phones", "query": "phones", "covers": [1]}], [2], ["phones", "Fasting clears the mind"]),
+            ([{"claim": "Phones and fasting", "query": "both", "covers": [1, "3"]}], [2], ["both"]),
+            ([], [], found),
+            ([{"claim": f"New {n}", "query": f"new {n}", "covers": []} for n in range(3)], "x", ["new 0", "new 1", "new 2", found[0]]),
+        ):
+            with self.subTest(looked_up=looked_up):
+                searched: list[str] = []
+                answers = [{"number": n, "found": "x", "result": "misleading"} for n in range(1, len(looked_up) + 1)]
+                ask = _Script(_call("list_claims", claims=listed, opinions=opinions), _call("submit_claim_context", **_draft(claims=answers)))
+                result = claim_context.run_claim_context(_triage(claims=found), ask=ask, verify_fn=_approve,
+                                                         search=lambda q: searched.append(q) or [PAGE])
+                self.assertEqual(sorted(searched), sorted(looked_up))
+                self.assertEqual((result["outcome"], result["draft"]["unanswered"]), ("shown", []))
+                given = json.loads(json.loads(ask.shown)[1]["content"])["claims_found"]
+                self.assertEqual(given, {"1": found[0], "2": found[1], "3": found[2]})
+        ask = _Script(_call("list_claims", claims=[]), _call("web_search", query="q"), _call("submit_claim_context", **_draft()))
+        claim_context.run_claim_context(_triage(), ask=ask, verify_fn=_approve, search=lambda q: [PAGE])
+        self.assertNotIn("claims_found", json.loads(json.loads(ask.shown)[1]["content"]))  # An older app sends no list.
+
+    def test_any_misleading_claim_without_a_note_is_sent_back_once(self) -> None:
+        """On clip 162 the misleading claim was not the lead one, so nobody asked about it (D151)."""
+        listing = _call("list_claims", claims=[{"claim": "It needs dependence", "query": "a"}, {"claim": "It needs poverty", "query": "b"}])
+        found = [{"number": 1, "found": "x", "result": "holds_up"}, {"number": 2, "found": "y", "result": "misleading"}]
+        for decision in ("no_note_needed", "defensible", "not_enough_evidence"):
+            quiet = _call("submit_claim_context", **_draft(decision=decision, claims=found, lead_claim=1, still_stands="yes"))
+            note = _call("submit_claim_context", **_draft(claims=found, lead_claim=2))
+            with self.subTest(decision):
+                self.assertEqual(_run(listing, quiet, note)["draft"]["lead_claim"], "It needs poverty")
+                self.assertEqual(_run(listing, quiet, quiet)["draft"]["decision"], decision)  # Its second answer stands.
+        noted = _call("submit_claim_context", **_draft(claims=found, lead_claim=1))
+        self.assertEqual(_run(listing, noted)["draft"]["decision"], "write_note")  # A note is showing, so it is not asked.
+
+    def test_gray_is_still_for_claims_with_some_evidence(self) -> None:
+        """The line on plain facts wiped out every gray badge in the first run with it (D153)."""
+        self.assertIn("not a plain fact", claim_context.RESEARCHER_PROMPT)
+
+    def test_in_a_reaction_the_poster_is_checked(self) -> None:
+        """The owner's rule (D152). On clip 175 Kimi corrected the man that the poster was already correcting."""
+        for prompt in (claim_context.RESEARCHER_PROMPT, option_c.OPTION_C_SYSTEM_PROMPT, stage1.PROMPT):
+            self.assertIn("person who posted", prompt)
+        self.assertIn("someone they react to", json.dumps(claim_context.LIST_TOOL))
+
+    def test_a_misheard_word_is_not_the_speakers_mistake(self) -> None:
+        """Parakeet wrote "an adequate" for "inadequate" on clip 100, and Kimi corrected the speaker for it (D149)."""
+        for prompt in (claim_context.RESEARCHER_PROMPT, option_c.OPTION_C_SYSTEM_PROMPT):
+            self.assertIn("misheard", prompt)
+        self.assertIn("same transcript", claim_context.RESEARCHER_PROMPT)
+
+    def test_gray_is_not_for_confirming_a_plain_fact(self) -> None:
+        self.assertIn("Never use defensible to confirm a plain fact", claim_context.RESEARCHER_PROMPT)
 
     def test_it_stops_before_the_next_call_once_the_viewer_has_left(self) -> None:
         # Each number is how many model calls, searches and checks may run before they swipe away.
@@ -265,6 +322,23 @@ class ResearcherTests(unittest.TestCase):
                     _call("submit_claim_context", **_draft(takeaway="One.\\nTwo.")))["claim_context"]
         self.assertEqual(note.takeaway, "• One.\n• Two.")
 
+    def test_a_claim_with_a_catch_is_asked_about_once(self) -> None:
+        """It wrote that a sign was "nonspecific", and still showed nothing (D155)."""
+        search = _call("web_search", query="q")
+        catch = [{"number": 1, "found": "Can be a sign, but is not specific to it", "result": "partly"}]
+        quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=catch))
+        gray = _call("submit_claim_context", **_draft(decision="defensible", still_stands="yes", claims=catch))
+        self.assertEqual(_run(search, quiet, gray)["claim_context"].finding, "defensible")
+        self.assertEqual(_run(search, quiet, quiet)["outcome"], "checks_out")  # It looked again: nothing viewers need.
+
+    def test_a_video_with_only_opinions_shows_nothing(self) -> None:
+        """The owner wants no badge there, not even a tie (D157)."""
+        search, view = _call("web_search", query="q"), {"number": 2, "found": "A view", "result": "opinion"}
+        for claims, outcome in (([*SOUND, view], "checks_out"), ([{**view, "number": 1}], "checks_out")):
+            with self.subTest(claims=len(claims)):
+                quiet = _call("submit_claim_context", **_draft(decision="no_note_needed", claims=claims))
+                self.assertEqual(_run(search, quiet)["outcome"], outcome)
+
     def test_it_says_when_everything_checks_out(self) -> None:
         search = _call("web_search", query="q")
         mixed = [*SOUND, {"number": 2, "found": "Mixed", "result": "unclear"}]
@@ -306,7 +380,8 @@ class ResearcherTests(unittest.TestCase):
             asked.update(options)
             return _approve()
 
-        good = _draft(decision="defensible", still_stands="yes", wrong_impression=None, badge="Short walks help too")
+        good = _draft(decision="defensible", still_stands="yes", wrong_impression=None, badge="Short walks help too",
+                      claims=SOUND)
         result = _run(_call("web_search", query="q"), _call("submit_claim_context", **good), verify_fn=verify)
         self.assertEqual((result["outcome"], result["claim_context"].finding), ("defensible", "defensible"))
         self.assertIs(asked["defensible"], True)
@@ -380,7 +455,7 @@ class ResearcherTests(unittest.TestCase):
     def test_searches_are_limited_and_registries_are_not_offered(self) -> None:
         searched: list[str] = []
         script = _Script(*[_call("web_search", query=f"q{i}") for i in range(claim_context.MAX_SEARCHES + 2)],
-                         _call("submit_claim_context", **_draft(decision="not_enough_evidence")))
+                         _call("submit_claim_context", **_draft(decision="not_enough_evidence", claims=SOUND)))
         claim_context.run_claim_context(_triage(), ask=script, search=lambda q: searched.append(q) or [PAGE])
         self.assertEqual(len(searched), claim_context.MAX_SEARCHES)
         self.assertEqual(script.tools, ["web_search", "submit_claim_context"])
@@ -583,6 +658,13 @@ class MergeTests(unittest.TestCase):
         broken = self.merge(RuntimeError("x"), _note("checks_out"))  # The tie would not have been shown anyway.
         self.assertEqual((broken.level, [e for e in broken.validation_errors if e.startswith("stage2_error:")]), (0, []))
 
+    def test_a_true_claim_still_shows_the_tie_if_they_recommend_what_they_earn_from(self) -> None:
+        """The stay-silent rule also hid "buy my protein powder", which the owner never meant it to (D147)."""
+        for recommends, strength, level in ((True, "direct", 3), (True, "background", 0), (False, "direct", 0), ("yes", "direct", 0), (None, "direct", 0)):
+            with self.subTest(recommends=recommends, strength=strength):
+                verdict = self.merge({**TIE, "draft": {"recommends_it": recommends}}, _note("checks_out"), strength=strength)
+                self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (level, None, []))
+
     def test_the_four_outcomes(self) -> None:
         for tie, note, level, has_note in ((TIE, _note(), 3, True), (TIE, _note("no_note_needed"), 3, False),
                                            (NO_TIE, _note(), 0, True), (NO_TIE, _note("no_note_needed"), 0, False)):
@@ -689,51 +771,23 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         self.assertIn("does not have to mention or sell anything", prompt)
 
-    def test_a_paid_run_rates_ties_with_the_model_it_named(self) -> None:
+    def test_the_model_that_does_the_lookup_rates_ties_too(self) -> None:
         reply = 'Here you go: ```json\n{"strength": "direct"}\n```'
-        with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask, \
-                patch("option_c.run_option_c", lambda *_, **__: TIE), \
-                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
-            verdict = combined.run_stage2_combined(
-                _triage(), allow_backup=False, verifier_provider="openrouter", verifier_model="maker/model")
-        self.assertEqual((verdict.level, ask.call_args.args[:2]), (3, ("openrouter", "maker/model")))
-        with patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask:
-            combined.is_direct_tie(_triage(), "Founder", "x", provider="openrouter")
-        self.assertEqual(ask.call_args.args[0], "gemini")  # No model named, so never a paid guess.
+        for options, asked in (({"llm_provider": "openrouter"}, ("openrouter", llm.KIMI)), ({}, ("gemini", "gemini-3.5-flash-lite")),
+                               ({"verifier_provider": "openrouter", "verifier_model": "maker/model"}, ("openrouter", "maker/model"))):
+            with self.subTest(asked), patch("llm.has_key", return_value=True), patch("llm.chat_json", return_value=reply) as ask, \
+                    patch("option_c.run_option_c", lambda *_, **__: TIE), \
+                    patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
+                verdict = combined.run_stage2_combined(_triage(), **options)
+                self.assertEqual((verdict.level, [call.args[:2] for call in ask.call_args_list]), (3, [asked]))
 
-    def test_the_live_app_rates_ties_with_deepseek_then_the_free_models(self) -> None:
-        direct, loose = '{"strength": "direct"}', '{"strength": "background"}'
-        slow = threading.Event()
-        self.addCleanup(slow.set)
-
-        def hangs(provider: str, *_: Any, **__: Any) -> str:
-            if provider == "openrouter":
-                slow.wait(5)
-            return direct
-
-        cases = (("answers", [loose], True, False, ["openrouter"]),
-                 ("fails", [llm.QuotaError("x"), direct], True, True, ["openrouter", "gemini"]),
-                 ("no use", ["{}", direct], True, True, ["openrouter", "gemini"]),
-                 ("no backup", [llm.QuotaError("x")], False, False, ["openrouter"]),
-                 ("too slow", hangs, True, True, ["openrouter", "gemini"]))
-        for name, answers, backup, expected, asked in cases:
-            with self.subTest(name), patch("llm.has_key", return_value=True), \
-                    patch("llm.chat_json", side_effect=answers) as ask, patch.object(combined, "RATER_SEC", 0.1):
-                self.assertIs(combined.is_direct_tie(
-                    _triage(), "Founder", "Founded Celery Co.", paid_rater=True, allow_backup=backup), expected)
-                self.assertEqual([call.args[0] for call in ask.call_args_list], asked)
-                self.assertEqual(ask.call_args_list[0].args[1], combined.RATER[1])
-                self.assertEqual(ask.call_args_list[0].kwargs["extra_body"]["reasoning"], {"enabled": False})
-
-    def test_a_tie_is_never_rated_by_a_paid_model_unless_asked(self) -> None:
-        with patch("llm.has_key", return_value=True), \
-                patch("llm.chat_json", return_value='{"strength": "direct"}') as ask, \
-                patch("option_c.run_option_c", lambda *_, **__: TIE), \
-                patch("claim_context.run_claim_context", lambda *_, **__: _note("no_note_needed")):
-            combined.run_stage2_combined(_triage())
-            self.assertEqual(ask.call_args.args[0], "gemini")
-            combined.run_stage2_combined(_triage(), paid_rater=True)
-            self.assertEqual(ask.call_args.args[0], "openrouter")
+    def test_without_a_verifier_only_pages_from_a_search_count_as_sources(self) -> None:
+        pages = {"https://www.acme.com/team/": "Founder", "http://plain.com": "x"}
+        for cited, kept in ((["https://acme.com/team", "https://made-up.com"], ["https://acme.com/team"]),
+                            (["https://made-up.com", "http://plain.com"], [])):
+            result = verifier.no_verifier(badge="B", cited_urls=cited, cached_pages=pages)
+            self.assertEqual((result.supported, result.verified_urls), (bool(kept), kept))
+            self.assertEqual(result.status, "approved" if kept else "unverified_source")
 
     def test_a_tie_is_rated_against_every_claim(self) -> None:
         two = _triage(claims=["Celery juice cures thyroid disease", "Doctors hide it"])

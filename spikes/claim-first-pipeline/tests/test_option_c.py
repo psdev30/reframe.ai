@@ -523,7 +523,7 @@ class OptionCTests(unittest.TestCase):
         self.assertTrue(r1["shown"])
         self.assertFalse(r2["shown"])
         self.assertEqual(len(seen_prompts), 2)
-        self.assertIn("Previously verified public ties", seen_prompts[1])
+        self.assertIn("Public ties found earlier", seen_prompts[1])
         self.assertIn("Function Health", seen_prompts[1])
 
     def test_stage2_cache_never_caches_errors_and_respects_ttl_and_disable(self) -> None:

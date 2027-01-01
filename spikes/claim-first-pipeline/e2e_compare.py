@@ -121,10 +121,6 @@ def with_setup(request: dict[str, Any], model: str) -> dict[str, Any]:
     return {**request, "extra_body": extra}
 
 
-def approve(*, cited_urls: list[str], **_: Any) -> verifier.VerificationResult:
-    """Stands in for the verifier when there is none."""
-    return verifier.VerificationResult(supported=True, status="approved", reason="No verifier.", verified_urls=cited_urls)
-
 
 def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, checker: str | None = None,
             claims_model: str | None = None, rater: str | None = None,
@@ -228,7 +224,7 @@ def look_up(model: str, clip: dict[str, Any], pace: Pace | None = None, *, check
                 mock.patch.object(llm, "_complete", complete), mock.patch.object(web_search, "search", search), \
                 mock.patch.object(option_c, "_research_with_backup", researched("tie")), \
                 mock.patch.object(claim_context, "_research", researched("claim")), \
-                mock.patch.object(verifier, "verify_finding", approve if checker == NO_VERIFIER else verifier.verify_finding), \
+                mock.patch.object(verifier, "verify_finding", verifier.no_verifier if checker == NO_VERIFIER else verifier.verify_finding), \
                 mock.patch.object(option_c, "run_option_c", keep("tie", real_ties)), \
                 mock.patch.object(claim_context, "run_claim_context", keep("claim", real_claim)), \
                 mock.patch.object(combined, "is_direct_tie", rate), mock.patch.object(time, "sleep", sleep), \

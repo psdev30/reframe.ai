@@ -21,7 +21,9 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 | A stated fact is clearly wrong, but the main point still holds (D140) | The right fact. Any tie goes in the description | Gray |
 | Nothing misleading, and real evidence for it | What the evidence shows. Any tie goes in the description | Gray |
 | The data itself is mixed, or there is no note on the claim, and there is a strong tie | The tie | Blue |
-| Every claim checks out (D143) | None, not even a tie | |
+| A plain fact is true, but they left out something that changes its meaning (D146) | What was left out. Any tie goes in the description | Gray, or amber if their main point falls apart |
+| Every claim checks out, and they recommend something they earn from without saying so (D147, D150) | The tie | Blue |
+| Every claim checks out otherwise (D143) | None, not even a tie | |
 | Anything else | None | |
 
 **A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.
@@ -60,10 +62,12 @@ The finished rules ran live in the model comparison (D104). What still fails the
 | Stage 0 | Fixed rules (Instagram's own ads, approved news outlets, no words) | On phone or Mac | Free |
 | Stage 1 (speech, Mac only) | Parakeet | On Mac | Free |
 | Stage 1 (claim check) | DeepSeek V4.1 Flash on OpenRouter, no thinking (backups: DeepSeek at a second company, then Qwen4 35B) | Server (`stage1.py`) | About $0.07 per 1,000 Reels |
-| Researcher | Gemini 3.5 Flash-Lite (Groq `120b` backup) with `web_search` (Exa) + optional `lookup_registry` tool | Server (`option_c.py`) | Free plans |
-| Verifier Agent | Accuracy-only LLM judge (Gemini -> Groq `20b` backup) that is handed every cited page, opened together before it starts (D131). Exa's text stands in for a page that is blocked, slow, a PDF or nearly empty (D130) | Server (`verifier.py`) | Free plans |
-| Claim Context | Lists up to 4 claims in the Reel (D138), researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties | Server (`claim_context.py`) | Free plans |
-| Tie rating | One small question: does the creator gain if viewers agree with any of the claims (D126)? DeepSeek V4.1 Flash on OpenRouter, then Gemini and Groq if it fails (D125) | Server (`combined.py`) | About $0.02 per 1,000 ties |
+| Researcher | Kimi K3.2 Flash on OpenRouter, no backup (D148), with `web_search` (Exa) + optional `lookup_registry` tool. Also says if they recommend something they earn from without saying so (D147, D150) | Server (`option_c.py`) | Paid, see below |
+| Verifier Agent | **Off** unless the server runs with `--verify` (D148). A source must still be a page that a search returned | Server (`verifier.py`) | |
+| Claim Context | Lists up to 4 claims in the Reel (D138), researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties. Kimi too (D148) | Server (`claim_context.py`) | Paid, see below |
+| Tie rating | One small question to Kimi: does the creator gain if viewers agree with any of the claims (D126, D148)? | Server (`combined.py`) | Paid, see below |
+
+**DeepSeek does Stage 1 and Kimi does all of Stage 2 (D148).** A lookup costs about 2 cents, most of it Exa searches. If Kimi fails, nothing shows.
 
 **Next step**
 
@@ -166,7 +170,7 @@ The fixed checks for these (`amounts.py`, the word lists and the quote matching)
 
 - **Works:** editing, and all the test commands in `AGENTS.md`. They need no keys, but the Python ones need `python3 -m pip install -r mvp/server/requirements.txt` first. The Android tests need a JDK but not the Android SDK. The Mac tests need a virtual display: `xvfb-run -a npm test`.
 - **Gemini fails here for now (PRA-99).** In the `reframe.ai` cloud environment its key is sent in a form that Reframe's Gemini address does not read, so Groq does the whole lookup. The key itself works on Google's own address. The owner's Mac is not affected.
-- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `GEMINI_API_KEY` or `GROQ_API_KEY` in the cloud environment's settings. **If `OPENROUTER_API_KEY` is set to anything, even a dummy, the live server's claim check is paid,** because the cloud's proxy fills in the real key. Without it, the claim check fails, because there are no free backups (D117). Also paid are `stage1_compare.py` and `e2e_compare.py` on paid models. Ask the owner first, with the cost, even for a fraction of a cent.
+- **Needs keys:** live lookups. `~/.reframe.env` exists only on the owner's Mac, so set `EXA_API_KEY` and `OPENROUTER_API_KEY` in the cloud environment's settings. **If `OPENROUTER_API_KEY` is set to anything, even a dummy, the live server's claim check and lookups are paid,** because the cloud's proxy fills in the real key. Without it, the claim check fails, because there are no free backups (D117). Also paid are `stage1_compare.py` and `e2e_compare.py` on paid models. Ask the owner first, with the cost, even for a fraction of a cent.
 - **Mark test data in Langfuse:** set `LANGFUSE_TRACING_ENVIRONMENT=test` before a made-up run.
 - **Start from `main`.** Older threads started from `claude/cool-hypatia-vknlyu`, which was moved up to `main` on Dec 30 and will fall behind again.
 - **The Mac app runs here too**, on real Instagram without a login (about four Reels a visit): `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bash mvp/mac/run.sh`. Its tests need the same two settings. The environment must allow Instagram, `cdninstagram.com` and Hugging Face.
@@ -176,8 +180,8 @@ The fixed checks for these (`amounts.py`, the word lists and the quote matching)
 
 - **No keywords.** A model decides whether there is a claim. The Stage 2 model decides what to search for. `search.py`, its keyword lists and the Serper, Perplexity and Exa options are deleted (still in git history).
 - **Our code runs the searches, through Exa.** Groq's built-in browser used 7,000–58,000 tokens a lookup, and one misnamed tool lost the whole request. Now a lookup with one search uses about 4,500 tokens, and a wrong tool name is corrected.
-- **Gemini goes first, Groq is the backup.** One free allowance was not enough.
-- **The model is not trusted.** In testing it made up links, quotes and years. The verifier now has to confirm each finding on the cited page (D29). Details: [pipeline README](../spikes/claim-first-pipeline/README.md).
+- **Gemini goes first, Groq is the backup.** One free allowance was not enough. *Replaced by Kimi alone (D148).*
+- **The model is not trusted.** In testing it made up links, quotes and years. The verifier had to confirm each finding on the cited page (D29). *It is off since D148.* Details: [pipeline README](../spikes/claim-first-pipeline/README.md).
 - **Test with new people**, not the ones in our datasets.
 
 ### What we saw
