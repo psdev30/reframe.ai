@@ -62,6 +62,16 @@ The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed i
 
 Android only updates an app signed with the same key. Each checkout makes its own key unless `~/.reframe-debug.keystore` exists, so if an install fails with `UPDATE_INCOMPATIBLE`, copy the key from the checkout that installed Reframe: `cp -i mvp/android/build/debug.keystore ~/.reframe-debug.keystore`. `run_emulator.sh` stops in that case. Never pass it `--delete-app` unless the owner asks.
 
+## Langfuse from Claude Code
+
+Claude Code can read our Langfuse data through Langfuse's own MCP server (`.mcp.json`), and has Langfuse's own skill (`.claude/skills/langfuse`). Just ask, for example "which step was slowest in the last benchmark?". The tools are named `mcp__langfuse__*`. If a session has none, it started before this was added, or is a thread inside a claude.ai project, which ignores `.mcp.json`.
+
+- **Key:** nothing to set up. On the Mac it is read from `~/.reframe.env` once you trust the folder. In the cloud the environment adds it.
+- **Reading needs no approval. Anything that writes asks the owner first, every time.** Tools that run paid models, now or on a schedule, are blocked in `.claude/settings.json`. Do not get around either with the Langfuse CLI or `curl`.
+- **Our rules win over the skill.** It tells you to record full inputs and outputs, prefer the wrapper that copies prompts, and move prompts into Langfuse. We never send captions, speech or prompts there (D127). It also suggests labelling sessions, which are on hold (D161).
+- **The data names real creators and what was looked up about them.** Do not paste it into pull requests or other public places.
+- **To update the skill,** copy it again from [langfuse/skills](https://github.com/langfuse/skills), read what changed, and take out its `allowed-tools` list, which would skip approvals.
+
 ## Test
 
 ```bash
