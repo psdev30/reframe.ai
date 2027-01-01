@@ -2360,3 +2360,33 @@ In the wider comparison under the D140 rules, Haiku, Muse and Luna were too stri
 **Cost.** Its Reels still use a Stage 1 call each. Plain news reports like clip 56 should be skipped there (D73), whoever posts them.
 
 **A known miss we accept (owner, Dec 31).** Looked up by hand, clip 56 does contain an error. It says a man was the first person to catch a fungal disease from a plant. He was the [first known case of one fungus](https://vice.com/en/article/wxj8ny/pandoras-box-doctors-warn-of-rising-plant-fungus-infections-in-people-after-first-of-its-kind-case), and people already [catch others from plants](https://www.cdc.gov/sporotrichosis/about/index.html). Stage 1 cannot know that before a lookup. The owner chose to let it go: it is "not a huge miss", and looking up every news report would cost many more calls, most likely for little. So D73 stays. Look again if news reports turn out to carry seriously misleading claims.
+
+### D145. Kimi alone on 33 more clips: good notes, but 16 of 17 was flattering (PRA-152)
+
+**Why.** The owner is leaning towards Kimi with no verifier. The 16 of 17 in D143 came from clips that the rules were tuned on.
+
+**Test (Jan 1).** The owner labelled 77 more clips. 33 went in: 25 that need a badge and 8 that need none. Six of them (162, 163, 171, 175, 176, 195) had been in an earlier comparison (D104), so only 27 are new. Clips 83 and 189 were left out because they had shaped rules, and 110 because its label is "unsure". The code was frozen, and each clip ran once. Kimi also ran on the clips that Stage 1 skips, so that its own work could be judged.
+
+**Kimi's answers, without Stage 1's skips**
+
+| | Clips |
+|---|---|
+| Clearly right | 18 of 33: 11 badges, 7 silent |
+| Probably right, but the label has no note to compare with | 3 (162, 163, 175) |
+| Partly right | 4 (67, 82, 92, 104) |
+| Wrong badge | 3 (88, 96, 100) |
+| No badge where one is wanted | 4 (87, 102, 176, 205) |
+| Unwanted badge | 1 (171) |
+
+On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
+
+**Stage 1 loses more than any one Stage 2 fault.** Asked three times through the app's own code, it skipped 7 of the 25 clips that need a badge: 84, 87, 93, 104, 105 and 112 every time, and 85 twice. Five of them it called openly an ad. Kimi got 5 of those 7 right when it was given them. With those skips, 14 of 33 are clearly right from start to finish.
+
+**Why Kimi missed**
+- **"Stay silent" hid a wanted tie** on 87 and 205, because the claims were true (D143). This was the known cost.
+- **The main point was not listed as a claim** on 67, 96 and 102, so it was never checked.
+- **The transcript was wrong** on 100. It has "an adequate" where the speaker almost certainly said "inadequate", and Kimi corrected him for it.
+
+**Speed and cost.** Typically 7 seconds a clip, 15 at most, so all within the app's 18. About $0.63: $0.16 for models and 117 searches at about $0.47.
+
+**Limits.** One run each. The grader is an AI that could see which model it was grading, and the owner has not checked the grades. The owner could see suggested badges while labelling. Nothing was changed because of these clips. Once a rule is, they stop being a fair test of it.
