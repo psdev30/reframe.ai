@@ -161,7 +161,9 @@ def _complete(
         try:
             with monitoring.step("generation", "model call", model=request["model"], provider=provider,
                                  prompt=monitoring.prompt_version(request["messages"])) as step:
+                step.call(request)
                 reply = client.chat.completions.create(**request, timeout=CHAT_TIMEOUT_SEC)
+                step.call(request, reply)
                 step.tokens(getattr(reply, "usage", None))
         except openai.APIStatusError as exc:
             status, body = exc.status_code, exc.response.text
