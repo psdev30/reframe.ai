@@ -22,7 +22,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). This part looks for the creator's ties: it searches via Exa, optionally checks public registries, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, Kimi checks up to 4 claims and drafts a neutral sourced note, whoever made them. `combined.py` decides what leads |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup, grouped by a random ID for each viewing: the creator, claims, searches, pages, drafts, badges, reasons, timings and tokens. Never the caption or speech, or a prompt, which holds them (D127) |
-| Verifier (off) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
+| Sandbox mode | Server, `sandbox.py` | `REFRAME_MODE=sandbox` in `~/.reframe.env`. Every model step uses free Gemini, then Groq, with the verifier on. Never OpenRouter. Stops at 50 Reels or 200 Exa searches until the owner allows more. The default is `live`, which is everything else in this table (D162) |
+| Verifier (off in live) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
 - `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
@@ -33,7 +34,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 
 - **No keyword lists or regex policing of model English.** Fixed rules are only for Stage 0 and safety invariants (privacy, SSRF/HTTPS, fail-closed parsing).
 - **Captions and speech go only to our server (`/v1/claim`, `/v1/investigate`) and the models behind it.** Stage 2 gets the whole transcript, never a summary (D90). Never log, store or monitor captions or speech, and never put them in a web search.
-- **Ask before anything that costs money,** even a fraction of a cent: say what it should cost and wait for a yes. The live server is paid: every claim check and lookup uses OpenRouter and Exa.
+- **Ask before anything that costs money,** even a fraction of a cent: say what it should cost and wait for a yes. The live server is paid: every claim check and lookup uses OpenRouter and Exa. Sandbox mode is free but uses up the Exa credit, so ask before running it too.
+- **Only the owner allows more sandbox use.** Never run `mvp/server/more_sandbox.py`, type its phrase, raise the caps, or edit or delete `~/.reframe-sandbox.json` (D162).
 - **Accuracy tuning is done for now** (owner, Jan 1, D161). Do not start more, and do not ask the owner to label Reels, unless they bring it up.
 - **Never commit or print the API keys.** They are in `~/.reframe.env`, outside the repo.
 - Write a failing test before changing behavior.

@@ -18,6 +18,10 @@ while (( $# )); do
     shift
 done
 
+# shellcheck source=../server/mode.sh
+source "$SCRIPT_DIR/../server/mode.sh"
+REFRAME_MODE_CHOSEN="$(chosen_mode)"  # Before the file below is loaded, which could replace it.
+
 # The API keys, if they are where AGENTS.md says. Only the lookup server uses them.
 if [[ -f "$HOME/.reframe.env" ]]; then
     set -a
@@ -32,12 +36,12 @@ bash "$SCRIPT_DIR/../server/check_packages.sh"
 
 if [[ -n "$MOCK" ]]; then
     export REFRAME_SERVER_MODE=mock
-elif [[ -n "${EXA_API_KEY:-}" && -n "${OPENROUTER_API_KEY:-}" ]]; then
-    export REFRAME_SERVER_MODE=live
 else
-    export REFRAME_SERVER_MODE=offline
-    echo "Live lookups need EXA_API_KEY and OPENROUTER_API_KEY. Set both and restart."
+    REFRAME_SERVER_MODE="$(server_mode "$REFRAME_MODE_CHOSEN")"
+    export REFRAME_SERVER_MODE
 fi
+export REFRAME_MODE="$REFRAME_MODE_CHOSEN"
+no_other_mode "$REFRAME_MODE"
 
 bash "$SCRIPT_DIR/build_engine.sh"
 cd "$SCRIPT_DIR"

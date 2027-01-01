@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 from exa_py import Exa
 
 import monitoring
+import sandbox
 
 RESULTS_PER_SEARCH = 5
 MAX_CHARS_PER_PAGE = 1200
@@ -50,6 +51,7 @@ def search(query: str) -> list[dict[str, str]]:
     api_key = os.environ.get("EXA_API_KEY", "").strip()
     if not api_key:
         raise SearchError("EXA_API_KEY is not set; live lookups need it to search the web.")
+    sandbox.take_search()
     try:
         found = Exa(api_key=api_key).search(
             query,

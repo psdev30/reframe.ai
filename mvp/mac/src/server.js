@@ -26,7 +26,7 @@ async function checkServices() {
   }
 }
 
-/** Resolves to the server's mode ("live", "offline" or "mock"), or null if it did not start. */
+/** Resolves to the server's mode ("live", "sandbox", "offline" or "mock"), or null if it did not start. */
 async function startServer(mode) {
   const running = await health();
   if (running) return { mode: running, stop() {} };

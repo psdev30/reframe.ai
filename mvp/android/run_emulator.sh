@@ -32,6 +32,10 @@ EMULATOR="$ANDROID_HOME/emulator/emulator"
 adb_emu() { "$ADB" -e "$@"; }
 
 bash "$SCRIPT_DIR/../server/check_packages.sh"
+# shellcheck source=../server/mode.sh
+source "$SCRIPT_DIR/../server/mode.sh"
+CHOSEN_MODE="$(chosen_mode)"
+no_other_mode "$CHOSEN_MODE"
 
 bash "$SCRIPT_DIR/build.sh"
 
@@ -98,12 +102,7 @@ adb_emu shell settings put secure accessibility_enabled 1
 adb_emu reverse tcp:8765 tcp:8765
 adb_emu shell am start -n com.reframe.app/.MainActivity >/dev/null
 
-MODE=offline
-if [[ -n "${EXA_API_KEY:-}" && -n "${OPENROUTER_API_KEY:-}" ]]; then
-    MODE=live
-else
-    echo "Live lookups need EXA_API_KEY and OPENROUTER_API_KEY. Set both and restart."
-fi
+MODE="$(server_mode "$CHOSEN_MODE")"
 echo
 echo "Reframe is installed and on. Open Instagram in the emulator. Keep this window open, because"
 echo "Reframe cannot spot claims without this server. Press Ctrl+C to stop it."

@@ -21,6 +21,8 @@ bash mvp/mac/run.sh
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`. It needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, and **live use costs money** (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.
 
+**Sandbox mode** uses only free models and stops at 50 Reels or 200 web searches. Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. The strip then says `Lookups: sandbox, free models`, and says so when a cap is reached. Answers are worse than live, and captions and speech go to Google and Groq. Read [Live or sandbox](../server/README.md#live-or-sandbox) first.
+
 ## What you see
 
 - **Edge mark** at the top right of the video: click it to check this creator.

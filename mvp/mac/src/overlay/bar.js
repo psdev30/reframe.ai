@@ -3,6 +3,7 @@
 const LOOKUPS = {
   starting: "starting",
   live: "on",
+  sandbox: "sandbox, free models",
   offline: "off, keys needed",
   mock: "sample findings",
   failed: "off",
@@ -34,7 +35,7 @@ reframe.on("status", ({ download, speech, server, reel, words, step, detail, loo
   }
   document.getElementById("parts").replaceChildren(
     part("Speech", speech, speech === "on"),
-    part("Lookups", lookupProblem?.text || LOOKUPS[server], ["live", "mock"].includes(server) && !lookupProblem, lookupProblem?.detail),
+    part("Lookups", lookupProblem?.text || LOOKUPS[server], ["live", "sandbox", "mock"].includes(server) && !lookupProblem, lookupProblem?.detail),
   );
 });
 document.getElementById("download").addEventListener("click", () => reframe.send("download"));

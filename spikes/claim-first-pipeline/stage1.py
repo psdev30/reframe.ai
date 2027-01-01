@@ -17,6 +17,7 @@ from typing import Any, get_args
 
 import llm
 import monitoring
+import sandbox
 # Safety limits far above any Reel, the same as for lookups, so the model reads all of it.
 from schemas import MAX_CAPTION_CHARS, MAX_CLAIMS, MAX_SPEECH_CHARS, DomainType
 
@@ -32,6 +33,12 @@ MODELS: tuple[tuple[llm.LLMProvider, str, dict[str, Any]], ...] = (
     ("openrouter", "deepseek/deepseek-v4.1-flash-1214", _at("deepinfra")),
     ("openrouter", "qwen/qwen4-35b-a3b", _at("primeintellect/fp8")),
 )
+
+
+def models() -> tuple[tuple[llm.LLMProvider, str, dict[str, Any]], ...]:
+    return MODELS if sandbox.session is None else sandbox.STAGE1_MODELS
+
+
 TRY_SEC = 2.5  # Then the next one is asked. The last gets whatever is left of TOTAL_SEC.
 TOTAL_SEC = 7.5  # The apps stop waiting after 8 (CLAIM_TIMEOUT_MS).
 DOMAINS = tuple(d for d in get_args(DomainType) if d != "none")
@@ -113,7 +120,7 @@ def judge(handle: str, name: str, caption: str, speech: str, *, allow_backup: bo
                                     f"\nSpeech: {speech[:MAX_SPEECH_CHARS]}"},
     ]
     error: Exception = llm.KeyRefusedError("No key for the claim check.")
-    tries = MODELS if allow_backup else MODELS[:1]
+    tries = models() if allow_backup else models()[:1]
     give_up = time.monotonic() + TOTAL_SEC
     # In threads, because a call's own timeout starts again with every byte that a slow host sends.
     pool = ThreadPoolExecutor(max_workers=len(tries))
