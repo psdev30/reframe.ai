@@ -331,6 +331,12 @@ class ResearcherTests(unittest.TestCase):
         self.assertEqual(_run(search, quiet, gray)["claim_context"].finding, "defensible")
         self.assertEqual(_run(search, quiet, quiet)["outcome"], "checks_out")  # It looked again: nothing viewers need.
 
+    def test_the_factual_part_of_an_opinion_is_still_listed(self) -> None:
+        """A claim with an opinion and a fact in it was set aside whole, and nothing was looked up (D156)."""
+        self.assertIn("list the factual part on its own", claim_context.RESEARCHER_PROMPT)
+        opinions = claim_context.LIST_TOOL["function"]["parameters"]["properties"]["opinions"]["description"]
+        self.assertIn("no factual part", opinions)
+
     def test_opinions_do_not_count_as_true(self) -> None:
         """Four opinions were called true, which also hid the tie (D155)."""
         search, view = _call("web_search", query="q"), {"number": 2, "found": "A view", "result": "opinion"}

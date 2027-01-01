@@ -2577,3 +2577,11 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Plain true facts stay silent.** The owner answered "yes" to "stay silent or show a gray badge?", after we had recommended silence. We read that as silence, which fits the rule they gave before. Clips 23 and 92 then count as right, and the D154 score is 26 of 37, against 22 before.
 
 **Cost:** one more question to Kimi on videos with a "partly", so those checks are slower. It may also bring back gray badges that the owner does not want. **Not tested on real clips.**
+
+### D156. The factual part of a mixed claim is listed on its own (PRA-156)
+
+**Problem.** The owner asked why clip 96 showed nothing when each claim is meant to be checked separately. The claims were separate, but the fourth held an opinion and facts together: the party "enabled Trump's corruption and healthcare cuts, and is finished". Kimi set all four aside as opinions, so its claim check did not search for anything. Of the 37 clips, 85 and 97 also had no claim search.
+
+**Built.** If a claim mixes opinion and fact, Kimi must list the factual part on its own. Only a claim with no factual part may be set aside.
+
+**Cost:** probably a few more searches, and maybe more notes on political videos. **Not tested on real clips.**
