@@ -8,7 +8,7 @@ Background for work we have deliberately put off. The status of each item is in 
 
 **Not now.** The owner thinks it could be very useful, but it is a second step. Reframe has to work without it first. The ticket is [PRA-118](https://linear.app/prateekjukalkar/issue/PRA-118).
 
-**Pick this up when** the basic tie lookup works reliably on real Reels.
+**Pick this up when** the owner wants to work on accuracy again. It is paused since Jan 1, 2027 (D161).
 
 **Problem:** Every creator gets the same search instructions, and a real tie shows up on some runs but not others.
 
@@ -20,9 +20,9 @@ Background for work we have deliberately put off. The status of each item is in 
 
 ### Remember findings instead of researching a creator again
 
-**Pick this up when** more than one person uses Reframe, or a free allowance gets in the way of testing.
+**Pick this up when** more than one person uses Reframe, or cost or speed gets in the way.
 
-**Problem:** A new claim starts new web searches, even for a creator we looked up a minute ago. Today the server keeps tie answers for 7 days, or until it restarts, and shows the tie lookup what it already found for that creator. Claim notes are never kept, and the free allowances are limited.
+**Problem:** A new claim starts new web searches, even for a creator we looked up a minute ago. Today the server keeps tie answers for 7 days, or until it restarts, and shows the tie lookup what it already found for that creator. Claim notes are never kept, and every lookup costs money.
 
 **Idea:** save what we find about a creator for a week or so, then only decide whether it matters to the new claim.
 
@@ -30,7 +30,7 @@ Background for work we have deliberately put off. The status of each item is in 
 
 **Not now.** The owner asked for this to go on the roadmap on 2026-12-30. The ticket is [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136).
 
-**Pick this up when** the badges are good enough to show other people. The extension would use the same research step as the apps, so it would miss the same badges until that improves ([PRA-120](https://linear.app/prateekjukalkar/issue/PRA-120)). Other people also need the server to run somewhere other than a laptop (below).
+**Pick this up when** the badges are good enough to show other people. The extension would use the same research step as the apps, so it would miss the same badges: about 4 in 10 of the ones the owner wants (D161). Other people also need the server to run somewhere other than a laptop (below).
 
 **Problem:** The Mac app opens Instagram in its own window and starts from a script. That is fine for working on the engine, but not something most people would use.
 
