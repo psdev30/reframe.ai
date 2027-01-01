@@ -2595,3 +2595,25 @@ On the 27 new clips alone: 17 clearly right, 4 partly right and 6 wrong.
 **Still shows a tie:** a video that recommends something its maker earns from without saying so (D147).
 
 **Cost:** if Kimi wrongly calls a checkable claim an opinion, nothing shows at all. On 96 the label now agrees with the silence that D154 counted as a miss. **Not tested on real clips.**
+
+### D158. Rerun with "partly" and "opinion": better, so it goes live (PRA-156, PRA-150)
+
+**Approved:** 25 cents on OpenRouter. **Spent:** 18 cents, plus 145 searches from Exa's free monthly credit. All 37 clips ran with no errors. Half of them took 8.7 seconds or less.
+
+**Right kind of badge, 37 clips, one run each**
+
+| | In the app before | D154 | Now |
+|---|---|---|---|
+| Labels as they are now | 23 | 27 | **29** |
+| Labels before 23, 92 and 96 became "no badge" | 25 | 24 | **27** |
+
+The first column is 23, not the 22 written in D155: it now counts 96 as "no badge", and 175 by its kind of badge only. On the 17 clips that should show nothing: 10, then 15, now 14.
+
+- **"partly" did its job.** 104 now says "Tongue signs aren't specific". 31, 88, 162 and 175 also show a claim badge. 10 is back to a gray badge.
+- **Still wrong:** 84, 163, 171 and 200.
+- **New misses:** 85, 92, 102 and 206. On 85 the D157 rule hides a tie that the owner wants: everything said is advice, and Kimi did not say that he recommends something he sells. On 92 the network's own name showed as a tie. On 102 Kimi found limits twice and still chose to show nothing. 206 got a gray badge it should not have.
+- **Weak notes that count as right:** 196 (who coined a term) and 175 ("Her account supports delay").
+
+**Read this with care.** These clips were mostly picked because they had gone wrong, the fixes were written for several of them, and the same clip can change between runs. It shows that the fixes help, not how often the app is right on ordinary Reels.
+
+**Decision.** Merge: it beats the old version with either set of labels.
