@@ -2677,7 +2677,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **If this is picked up again, start here:** Stage 1 wording the same Reel differently each time, and Kimi calling a claim true when it has found a catch.
 
-### D162. Claude Code reads Langfuse through Langfuse's own MCP server, and writes only when the owner agrees (PRA-162)
+### D163. Claude Code reads Langfuse through Langfuse's own MCP server, and writes only when the owner agrees (PRA-162)
 
 **Goal (owner, Jan 1).** Any Claude Code session on this repo can answer questions about our Langfuse data, using the official setup.
 
