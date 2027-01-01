@@ -130,6 +130,8 @@ Off by default. It shows every step of a lookup: what it was given, what it foun
 | `sdk-experiment` | Benchmarks. Langfuse adds this label itself |
 | `default` | Live use from before D165, and early tests |
 
+In a benchmark, each `whole lookup` starts with a `claim check` step: what Stage 1 read, its answer and the claims it picked. `answer_from` says if the answer was `saved earlier`. Then it took no time in that run. Benchmarks from before D166 do not have this step.
+
 Before running the live server only as a test, set `LANGFUSE_TRACING_ENVIRONMENT=test` to keep it out of `live`.
 
 **To see how its mind changed during one Reel, open Sessions in Langfuse.** A session is one viewing: every claim check in order, with its time and reason, then the lookup if there was one. `seconds_in`, in the metadata, says how long the Reel had been on screen by then. Every check is recorded, even when the answer stays the same. The app makes the session's ID at random, and coming back to a Reel starts a new one. Reels skipped on the device (Instagram's own ads, approved news, no words) never reach the server, so they are not there.
