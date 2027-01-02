@@ -3009,3 +3009,11 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Not tested:** Comet, a Mac, a logged-in account, scrolling real Reels, a caption longer than its first line on real Instagram, or a live lookup.
 
 **Source:** `mvp/extension/test/` and the PRA-136 pull request.
+
+### D180. A slightly darker violet, in every app (PRA-183, changes a color in D175 and D178)
+
+**Decision (owner, Jan 2).** After seeing the violet in both apps, they asked for a slightly darker one. It goes from `#d5baff` to `#bf98ff`. That is the next step down in the same Material palette (tone 80 to tone 70).
+
+**Where.** The tie badge, and the small violet parts of the card: links, buttons and the "Checking…" shape. The browser extension shares the Mac's `badge.css`, so it changes too.
+
+**Cost.** The dark words on the badge have a contrast of 5.7 instead of 7.7. The least allowed for small text is 4.5. Links on the card have at least 6.2.

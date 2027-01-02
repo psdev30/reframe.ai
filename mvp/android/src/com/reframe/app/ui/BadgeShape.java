@@ -14,7 +14,7 @@ public final class BadgeShape {
     public static final int TEXT = 0xFFE6E6E6;
     public static final int TEXT_2 = 0xFFC4C7C5;
     public static final int MUTED = 0xFFA2A6A9;
-    public static final int LINK = 0xFFD5BAFF;
+    public static final int LINK = 0xFFBF98FF;
     public static final int GOOD = 0xFF6DD58C;
     public static final int BAD = 0xFFF2B8B5;
 
@@ -35,7 +35,7 @@ public final class BadgeShape {
 
     /** The fill. Color shows how serious the finding is, not which kind it is. */
     public static int fill(String severity) {
-        return "high".equals(severity) ? 0xFFE37100 : "low".equals(severity) ? 0xFFC9CCCB : 0xFFD5BAFF;
+        return "high".equals(severity) ? 0xFFE37100 : "low".equals(severity) ? 0xFFC9CCCB : 0xFFBF98FF;
     }
 
     /** The color of the words on that fill. */

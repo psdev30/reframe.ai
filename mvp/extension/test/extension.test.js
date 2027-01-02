@@ -5,7 +5,7 @@ const { after, afterEach, before, beforeEach, test } = require("node:test");
 const { badgeOn, pause, pretendLookups, start, until } = require("./browser");
 const { serve } = require("./stand-in-instagram");
 
-const VIOLET = "rgb(213, 186, 255)";
+const VIOLET = "rgb(191, 152, 255)";
 const REELS = [
   { handle: "maker", shown: "Celery juice fixed my", whole: "Celery juice fixed my thyroid\n\nDrink it daily.", audio: true },
   { handle: "sponsor", shown: "Buy our new shoes today", whole: "Buy our new shoes today", ad: true, audio: true },
