@@ -1,26 +1,45 @@
-# The live or sandbox setting, for both launchers (PRA-161). Source this file, then call the functions.
+# Sample, sandbox or live, for all three launchers (PRA-161, PRA-189). Source this file, then call the functions.
 
-# Prints "live" or "sandbox" from REFRAME_MODE, in ~/.reframe.env or in the shell. If either says sandbox, it is
-# sandbox, so that an old value can never start the paid mode. Call this before loading ~/.reframe.env.
-chosen_mode() {
-    local in_shell="${REFRAME_MODE:-}" in_file="" value mode=live
-    if [[ -f "$HOME/.reframe.env" ]]; then
-        # shellcheck disable=SC1091
-        in_file="$(set +eu; unset REFRAME_MODE; source "$HOME/.reframe.env" >/dev/null 2>&1; printf '%s' "${REFRAME_MODE:-}")"
-    fi
-    for value in "$in_shell" "$in_file"; do
-        case "$value" in
-            ""|live) ;;
-            sandbox) mode=sandbox ;;
-            *) echo "REFRAME_MODE must be live or sandbox, not '$value'. Nothing was started." >&2; return 1 ;;
-        esac
-    done
-    echo "$mode"
+REFRAME_ASKED=""
+
+# Takes one option, such as --live. Fails if it is not about the mode. Stops the launch if two modes are asked for.
+mode_option() {
+    case "$1" in
+        --sample|--sandbox|--live)
+            if [[ -n "$REFRAME_ASKED" && "$REFRAME_ASKED" != "${1#--}" ]]; then
+                echo "Choose one of --sample, --sandbox and --live. Nothing was started." >&2
+                exit 2
+            fi
+            REFRAME_ASKED="${1#--}" ;;
+        --mock) echo "--mock is now called --sample. Nothing was started." >&2; exit 2 ;;
+        *) return 1 ;;
+    esac
 }
 
-# Prints the server's mode: the chosen one, or "offline" if its keys are missing.
+# Prints the mode that was asked for, or "sample", which is free. Call this before loading ~/.reframe.env.
+# REFRAME_MODE used to pick sandbox, also with --live. If it still does, --live would now cost money, so it stops.
+asked_mode() {
+    local in_file=""
+    if [[ "$REFRAME_ASKED" == live ]]; then
+        if [[ -f "$HOME/.reframe.env" ]]; then
+            # shellcheck disable=SC1091
+            in_file="$(set +eu; unset REFRAME_MODE; source "$HOME/.reframe.env" >/dev/null 2>&1; printf '%s' "${REFRAME_MODE:-}")"
+        fi
+        if [[ "$in_file" == sandbox || "${REFRAME_MODE:-}" == sandbox ]]; then
+            echo "Your old setting REFRAME_MODE says sandbox, but --live costs money. Nothing was started." >&2
+            echo "For the free models, use --sandbox. For live, first remove REFRAME_MODE from ~/.reframe.env." >&2
+            return 1
+        fi
+    fi
+    echo "${REFRAME_ASKED:-sample}"
+}
+
+# Prints the server's --mode: "mock" for samples, and "offline" if the keys are missing.
 server_mode() {
-    if [[ "$1" == sandbox ]]; then
+    if [[ "$1" == sample ]]; then
+        echo mock
+        return
+    elif [[ "$1" == sandbox ]]; then
         if [[ -n "${EXA_API_KEY:-}" && -n "${GEMINI_LIVE_API_KEY:-}${GEMINI_API_KEY:-}${GROQ_API_KEY:-}" ]]; then
             echo sandbox
             return
@@ -36,17 +55,18 @@ server_mode() {
     echo offline
 }
 
-# All apps share a server that is already running. Stops if it is in the other mode, or sandbox could use paid models.
-# Pass "mock" for sample findings, which must be free: then any server that looks things up is the wrong one.
+# All apps share a server that is already running. Stops if it is in another mode: samples must be free, sandbox must
+# never use paid models, and real lookups must not turn out to be samples.
 no_other_mode() {
-    local running
+    local running found=""
     running="$(curl -s --noproxy '*' --max-time 2 "${2:-http://127.0.0.1:8765}/health" 2>/dev/null || true)"
-    case "$1:$running" in
-        sandbox:*'"mode": "live"'*|live:*'"mode": "sandbox"'*)
-            echo "A Reframe server is already running in the other mode. Close it, then start again in $1." >&2
-            return 1 ;;
-        mock:*'"mode": "live"'*|mock:*'"mode": "sandbox"'*)
-            echo "A Reframe server that looks things up is already running, so sample findings would not be free. Close it, then start again." >&2
-            return 1 ;;
+    case "$running" in
+        *'"mode": "live"'*) found=live ;;
+        *'"mode": "sandbox"'*) found=sandbox ;;
+        *'"mode": "mock"'*) found=sample ;;
     esac
+    if [[ -n "$found" && "$found" != "$1" ]]; then
+        echo "A Reframe server is already running in $found mode. Close it, then start again in $1." >&2
+        return 1
+    fi
 }

@@ -263,13 +263,11 @@ class Approval(_SandboxTest):
 
 
 class Setting(_SandboxTest):
-    def test_the_server_reads_the_setting(self) -> None:
-        self.assertEqual(server_app.parse_args([]).mode, "live")
-        for value, mode in (("sandbox", "sandbox"), ("live", "live"), ("", "live")):
-            with patch.dict(os.environ, REFRAME_MODE=value):
-                self.assertEqual(server_app.parse_args([]).mode, mode)
-        with patch.dict(os.environ, REFRAME_MODE="sandbx"), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            server_app.parse_args([])
+    def test_the_server_is_free_unless_told_otherwise(self) -> None:
+        for old_setting in ("", "live", "sandbox"):
+            with patch.dict(os.environ, REFRAME_MODE=old_setting):
+                self.assertEqual(server_app.parse_args([]).mode, "mock")
+                self.assertEqual(server_app.parse_args(["--mode", "live"]).mode, "live")
 
     def test_each_mode_has_its_own_label_in_langfuse(self) -> None:
         import langfuse
@@ -284,22 +282,31 @@ class Setting(_SandboxTest):
         return subprocess.run(["bash", "-c", f'set -euo pipefail; source "{_SERVER_DIR}/mode.sh"; {script}'],
                               env={"PATH": os.environ["PATH"], "HOME": home, **env}, capture_output=True, text=True, timeout=30)
 
-    def test_the_launchers_pick_the_mode(self) -> None:
+    def test_one_option_picks_the_mode_and_sample_is_the_default(self) -> None:
+        for options, expected in (
+                ("", "sample"), ("--sample", "sample"), ("--sandbox", "sandbox"), ("--live", "live"), ("--live --live", "live"),
+                ("--live --sandbox", None), ("--sample --live", None), ("--mock", None)):
+            ran = self.bash(f'for option in {options}; do mode_option "$option"; done; asked_mode', "/nonexistent")
+            with self.subTest(options=options):
+                self.assertEqual((ran.returncode == 0, ran.stdout.strip()), (expected is not None, expected or ""))
+                self.assertTrue(expected or "Nothing was started" in ran.stderr)
+        self.assertNotEqual(self.bash("mode_option --log", "/nonexistent").returncode, 0)
+
+    def test_an_old_sandbox_setting_never_turns_into_paid_lookups(self) -> None:
         with tempfile.TemporaryDirectory() as home:
             settings = Path(home) / ".reframe.env"
-            for in_file, in_shell, expected in (
-                    (None, None, "live"), ("sandbox", None, "sandbox"), (None, "sandbox", "sandbox"),
-                    ("live", "sandbox", "sandbox"), ("sandbox", "live", "sandbox"), ("live", None, "live"),
-                    ("sandbx", None, None), (None, "Live ", None)):
-                settings.unlink(missing_ok=True)
-                if in_file:
-                    settings.write_text(f"export REFRAME_MODE={in_file}\n")
-                ran = self.bash("chosen_mode", home, **({"REFRAME_MODE": in_shell} if in_shell else {}))
-                with self.subTest(in_file=in_file, in_shell=in_shell):
-                    self.assertEqual((ran.returncode == 0, ran.stdout.strip()), (expected is not None, expected or ""))
+            for in_file, in_shell, option, fine in (
+                    ("sandbox", None, "--live", False), (None, "sandbox", "--live", False), ("live", None, "--live", True),
+                    (None, None, "--live", True), ("sandbox", None, "--sandbox", True), ("sandbox", None, "--sample", True)):
+                settings.write_text(f"export REFRAME_MODE={in_file}\n" if in_file else "")
+                ran = self.bash(f"mode_option {option}; asked_mode", home, **({"REFRAME_MODE": in_shell} if in_shell else {}))
+                with self.subTest(in_file=in_file, in_shell=in_shell, option=option):
+                    self.assertEqual(ran.returncode == 0, fine, ran.stderr)
+                    self.assertTrue(fine or "REFRAME_MODE" in ran.stderr)
 
     def test_each_mode_needs_its_own_keys(self) -> None:
         for mode, keys, expected in (
+                ("sample", set(), "mock"),
                 ("live", {"EXA_API_KEY", "OPENROUTER_API_KEY"}, "live"), ("live", {"EXA_API_KEY", "GEMINI_API_KEY"}, "offline"),
                 ("sandbox", {"EXA_API_KEY", "GROQ_API_KEY"}, "sandbox"), ("sandbox", {"EXA_API_KEY", "GEMINI_API_KEY"}, "sandbox"),
                 ("sandbox", {"EXA_API_KEY", "OPENROUTER_API_KEY"}, "offline"), ("sandbox", {"GROQ_API_KEY"}, "offline")):
@@ -324,8 +331,9 @@ class Setting(_SandboxTest):
         self.addCleanup(running.shutdown)
         url = f"http://127.0.0.1:{running.server_address[1]}"
         for asked, found, fine in (("sandbox", "live", False), ("live", "sandbox", False), ("sandbox", "sandbox", True),
-                                   ("live", "live", True), ("sandbox", "mock", True), ("mock", "mock", True), ("mock", "offline", True),
-                                   ("mock", "live", False), ("mock", "sandbox", False)):
+                                   ("live", "live", True), ("live", "mock", False), ("sandbox", "mock", False),
+                                   ("sample", "mock", True), ("sample", "offline", True),
+                                   ("sample", "live", False), ("sample", "sandbox", False)):
             running.mode = found
             self.assertEqual(self.bash(f"no_other_mode {asked} {url}", "/nonexistent").returncode == 0, fine, (asked, found))
         self.assertEqual(self.bash("no_other_mode sandbox http://127.0.0.1:9", "/nonexistent").returncode, 0)

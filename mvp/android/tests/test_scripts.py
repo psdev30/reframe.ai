@@ -75,16 +75,17 @@ class RunEmulatorTest(ScriptTest):
         self.assertIn("server started", result.stdout)
         self.assertNotIn("uninstall", self.adb_calls())
 
-    def test_the_setting_picks_the_mode(self):
+    def test_the_options_pick_the_mode(self):
         keys = {"EXA_API_KEY": "e", "OPENROUTER_API_KEY": "o", "GEMINI_API_KEY": "g"}
-        self.assertIn("server started --mode live", self.run_emulator(**keys).stdout)
-        (self.home / ".reframe.env").write_text("export REFRAME_MODE=sandbox\n")
-        self.assertIn("server started --mode sandbox", self.run_emulator(**keys).stdout)
+        for options, started in (([], "mock --sample-everyone"), (["--sample"], "mock --sample-everyone"),
+                                 (["--sandbox"], "sandbox"), (["--live", "reframe_ig_test"], "live")):
+            with self.subTest(options=options):
+                self.assertIn(f"server started --mode {started}\n", self.run_emulator(*options, **keys).stdout)
 
-    def test_a_misspelled_setting_or_a_live_server_stops_before_touching_the_emulator(self):
+    def test_a_wrong_option_or_a_live_server_stops_before_touching_the_emulator(self):
         self.stub(self.root / "bin/curl", """#!/usr/bin/env bash\necho '{"ok": true, "mode": "live"}'\n""")
-        for setting in ("sandbx", "sandbox"):
-            result = self.run_emulator(REFRAME_MODE=setting)
+        for options in (["--sandbx"], ["--live", "--sandbox"], ["--sandbox"], []):
+            result = self.run_emulator(*options)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(self.adb_calls(), "")
 

@@ -1,17 +1,24 @@
 #!/usr/bin/env bash
 # Starts the Android emulator, installs Reframe, turns it on, and runs the lookup server.
-# Usage: run_emulator.sh [--delete-app] [AVD_NAME]     (default: reframe_ig_test)
+# Usage: run_emulator.sh [--sample | --sandbox | --live] [--delete-app] [AVD_NAME]     (default: reframe_ig_test)
+#   --sample    made-up findings, free. The default
+#   --sandbox   real lookups with free models. Uses Exa credit
+#   --live      real lookups with the best models. COSTS MONEY
 # It never uninstalls Reframe, which would delete its settings, unless given that option.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../server/mode.sh
+source "$SCRIPT_DIR/../server/mode.sh"
 AVD=""
 MAY_UNINSTALL=false
 for arg in "$@"; do
     if [[ "$arg" == --delete-app ]]; then
         MAY_UNINSTALL=true
+    elif mode_option "$arg"; then
+        :
     elif [[ "$arg" == -* || -n "$AVD" ]]; then
-        echo "Usage: run_emulator.sh [--delete-app] [AVD_NAME]" >&2
+        echo "Usage: run_emulator.sh [--sample | --sandbox | --live] [--delete-app] [AVD_NAME]" >&2
         exit 2
     else
         AVD="$arg"
@@ -32,9 +39,7 @@ EMULATOR="$ANDROID_HOME/emulator/emulator"
 adb_emu() { "$ADB" -e "$@"; }
 
 bash "$SCRIPT_DIR/../server/check_packages.sh"
-# shellcheck source=../server/mode.sh
-source "$SCRIPT_DIR/../server/mode.sh"
-CHOSEN_MODE="$(chosen_mode)"
+CHOSEN_MODE="$(asked_mode)"
 no_other_mode "$CHOSEN_MODE"
 
 bash "$SCRIPT_DIR/build.sh"
@@ -107,4 +112,6 @@ echo
 echo "Reframe is installed and on. Open Instagram in the emulator. Keep this window open, because"
 echo "Reframe cannot spot claims without this server. Press Ctrl+C to stop it."
 echo
-exec python3 "$SCRIPT_DIR/../server/app.py" --mode "$MODE"
+SAMPLES=()
+[[ "$MODE" != mock ]] || SAMPLES=(--sample-everyone)
+exec python3 "$SCRIPT_DIR/../server/app.py" --mode "$MODE" ${SAMPLES[@]+"${SAMPLES[@]}"}

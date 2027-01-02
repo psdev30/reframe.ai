@@ -492,17 +492,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Local Stage 2 HTTP bridge for Reframe (Option C + Verifier Agent)."
     )
-    setting = os.getenv("REFRAME_MODE", "").strip() or "live"
-    if setting not in LOOKS_UP:
-        parser.error("Set REFRAME_MODE to live or sandbox")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
     parser.add_argument(
         "--mode",
         choices=("live", "sandbox", "offline", "mock"),
-        default=setting,
-        help="live (paid models), sandbox (free models only, with caps), offline (silent L0), or mock. "
-             "Default: REFRAME_MODE, or live",
+        default="mock",
+        help="live (paid models), sandbox (free models only, with caps), offline (silent L0), or mock "
+             "(made-up samples, free). Default: mock",
     )
     parser.add_argument(
         "--llm-provider",
@@ -523,7 +520,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--verify", action="store_true", default=env_flag(parser, "REFRAME_VERIFY", "false"),
                         help="Have a second model check each draft against its sources")
     parser.add_argument("--sample-everyone", action="store_true",
-                        help="With --mode mock: show a made-up sample for every creator, not only the few it knows")
+                        help="With --mode mock: show a made-up sample for every creator, not only the few it knows. The launchers use it")
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
     args = parse_role_args(parser, argv)

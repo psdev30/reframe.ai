@@ -2,23 +2,30 @@
 
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
-const { copyFileSync, mkdtempSync, rmSync, writeFileSync } = require("node:fs");
+const { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { after, test } = require("node:test");
 
 const folder = mkdtempSync(join(tmpdir(), "reframe-mac-run-"));
-copyFileSync(join(__dirname, "..", "run.sh"), join(folder, "run.sh"));
-writeFileSync(join(folder, "setup.sh"), 'echo "lookups=${MOCK:+samples}"; exit 0\n');
+for (const name of ["mac", "server"]) mkdirSync(join(folder, name));
+copyFileSync(join(__dirname, "..", "run.sh"), join(folder, "mac", "run.sh"));
+copyFileSync(join(__dirname, "..", "..", "server", "mode.sh"), join(folder, "server", "mode.sh"));
+writeFileSync(join(folder, "mac", "setup.sh"), 'echo "mode=$(asked_mode) log=${REFRAME_LOG:+on}"; exit 0\n');
 after(() => rmSync(folder, { recursive: true, force: true }));
 
 function run(...options) {
-  const { status, stdout, stderr } = spawnSync("bash", [join(folder, "run.sh"), ...options], { encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync("bash", [join(folder, "mac", "run.sh"), ...options], {
+    encoding: "utf8", env: { PATH: process.env.PATH, HOME: folder },
+  });
   return status === 0 ? stdout.trim() : stderr.trim();
 }
 
-test("--sample shows samples, under the same name as in the browser extension", () => {
-  assert.equal(run("--sample"), "lookups=samples");
-  assert.equal(run(), "lookups=");
-  assert.match(run("--mock"), /--mock is now called --sample/);
+test("takes the same modes as the browser extension, and is free unless asked otherwise", () => {
+  assert.equal(run(), "mode=sample log=");
+  assert.equal(run("--sample"), "mode=sample log=");
+  assert.equal(run("--sandbox"), "mode=sandbox log=");
+  assert.equal(run("--live", "--log"), "mode=live log=on");
+  assert.match(run("--live", "--sample"), /Choose one of --sample, --sandbox and --live/);
+  assert.match(run("--lvie"), /Unknown option/);
 });

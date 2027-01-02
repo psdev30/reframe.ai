@@ -117,7 +117,7 @@ async function startHelper({ port, version, serverUrl, mode, modelFolder, log, d
 
   const alive = setInterval(() => send({ type: "alive" }), ALIVE_MS);
   session.startModels();
-  const lookups = await server.startServer(mode, mode === "mock" ? ["--sample-everyone"] : []);
+  const lookups = await server.startServer(mode);
 
   const stop = () => {
     clearInterval(alive);
