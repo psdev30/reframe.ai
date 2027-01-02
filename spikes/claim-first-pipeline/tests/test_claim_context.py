@@ -755,6 +755,16 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context.finding), (3, False, "detail"))
         self.assertEqual(self.merge(RuntimeError("x"), _note(finding="detail")).claim_context.finding, "detail")
 
+    def test_a_tie_to_what_they_recommend_takes_a_gray_badge(self) -> None:
+        """Praise for a partner's bed was hidden under "Sleep advice has support" (D175)."""
+        for finding, recommends, strength, tie_leads in (
+                ("defensible", True, "direct", True), ("detail", True, "direct", True),
+                ("defensible", True, "background", False), ("defensible", False, "direct", False), ("defensible", None, "direct", False),
+                ("corrected", True, "direct", False)):  # A misleading claim keeps its half of the badge (D135).
+            with self.subTest(finding=finding, recommends=recommends, strength=strength):
+                verdict = self.merge({**TIE, "draft": {"recommends_it": recommends}}, _note(finding=finding), strength=strength)
+                self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context.finding), (3, tie_leads, finding))
+
     def test_a_defensible_claim_waits_for_the_tie_lookup(self) -> None:
         verdict = self.merge(lambda: time.sleep(0.4) or TIE, DEFENSIBLE, soft=0.1, hard=3)
         self.assertEqual((verdict.level, verdict.gate2_relevant), (3, False))
