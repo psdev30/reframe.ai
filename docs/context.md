@@ -98,7 +98,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 | Claim Context | Lists up to 4 claims in the Reel (D138), researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties. Kimi too (D148) | Server (`claim_context.py`) | Paid, see below |
 | Tie rating | One small question to Kimi: does the creator gain if viewers agree with any of the claims (D126, D148)? | Server (`combined.py`) | Paid, see below |
 
-**Cost of a lookup:** about half a cent for Kimi, plus about 4 Exa searches at $4 per 1,000. Exa's first $10 a month is free, about 2,500 searches or 580 lookups (D119). After that a lookup costs about 2 cents.
+**Cost of a lookup:** about half a cent for Kimi, plus about 4 Exa searches at $4 per 1,000. Exa's first $10 a month is free, about 2,500 searches or 580 lookups (D119). After that a lookup costs about 2 cents. In the final test, that made about 1.7 cents per right answer, and benchmarks now work this out themselves (D186).
 
 **Next step**
 

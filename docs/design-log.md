@@ -3079,3 +3079,30 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **What changed.** Both launchers, the extension's and the Mac app's, now take `--sample`. `--mock` starts nothing and says what to type, so only one name is in use.
 
 **Not changed.** Inside the code and in the server's own `--mode mock`, the name is still "mock". The two apps' users never type it.
+
+### D186. Benchmarks show the cost per right answer (PRA-191)
+
+**Decision (owner, Jan 2).** When a benchmark of whole lookups ends, it says how many clips were right, what the run cost, and the two divided.
+
+**Why.** The price per token says little by itself. A cheap model that is often wrong, or searches more, can cost more for each right answer. In live use on Jan 1 and 2, searches were about 75% of what a lookup cost and Kimi about 25%, so comparing model prices alone misses most of it.
+
+**Where.** The last line in the terminal, and three scores on the run in Langfuse: `right answers`, `total cost ($)` and `cost per right answer ($)`. **Rejected:** a new Langfuse dashboard. The owner does not want more of them.
+
+**What counts as cost**
+
+- **Searches,** at Exa's own estimate for each one (D167). Before, only their number was saved.
+- **Tries that failed.** Otherwise an unreliable model looks cheap.
+- **Saved Stage 1 answers and research,** at what they cost when they were made. They are saved to avoid paying twice, but a real lookup pays for them.
+- **If any cost is missing, it says "unknown"** instead of a number that is too low. That includes results saved before this change.
+
+**What counts as right.** The right kind of badge led, or rightly none, as in D161. The older `badge or silence` grade does not look at the kind, and stays as it was.
+
+**Starting point.** The final test (D161) comes to 1.7 cents: 66 of 87 right for about $1.13. Its search part is an estimate, 216 searches at $0.004.
+
+**Limits**
+
+- **Read it next to the number right.** A model that never shows anything costs almost nothing and is right about every clip that needs nothing, 47 of the 87.
+- It needs labels, so it cannot be known for live use. There, look at the cost of a lookup.
+- Exa's free $10 a month is not taken off.
+
+**Tested:** made-up runs, through Langfuse's real package, and the saved results of the final test, which gave the same 66 clips. **Not tested:** a real benchmark, because it costs money, or how Langfuse's page shows the scores.
