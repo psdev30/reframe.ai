@@ -172,7 +172,7 @@ test("reads videos in the home feed, and keeps reading one while it moves", asyn
   assert.equal(session.status.reel, "walker");
 });
 
-test("adds nothing to the page while it stays silent, unless started for testing", async () => {
+test("with --no-dev, adds nothing to the page while it stays silent", async () => {
   await helper();
   const { badge, next } = await open();
   await next();
@@ -181,7 +181,7 @@ test("adds nothing to the page while it stays silent, unless started for testing
   assert.deepEqual([look.dev, look.parts], [null, 1]);
 });
 
-test("with --dev, a line on the page says what Reframe is doing, also when it stays silent", async () => {
+test("the test line on the page says what Reframe is doing, also when it stays silent", async () => {
   const { session } = await helper({ dev: true });
   const { page, badge, mode, next } = await open();
   const says = (pattern) => until(`the line to say ${pattern}`, async () => pattern.test((await badge.look()).dev));
