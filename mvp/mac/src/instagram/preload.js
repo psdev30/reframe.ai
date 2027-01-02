@@ -119,14 +119,17 @@ let nextId = 1;
 let lastArea = "";
 let lastSource = "";
 let decoding = false;
-let unreadTicks = 0;
+let unreadTicks = 0; // How long the same problem has lasted.
+let lastProblem = "";
 let download = null; // Stops the download when the Reel goes off screen.
 
 function tick() {
   const read = () => readReel((code) => captions.byCode(code));
   let reel = read();
-  unreadTicks = reel ? 0 : unreadTicks + 1;
-  if (unreadTicks === UNREAD_TICKS) ipcRenderer.send("unread", problem());
+  const nowProblem = reel ? "" : problem();
+  unreadTicks = !nowProblem ? 0 : nowProblem === lastProblem ? unreadTicks + 1 : 1;
+  lastProblem = nowProblem;
+  if (unreadTicks === UNREAD_TICKS) ipcRenderer.send("unread", nowProblem);
   const same = reel && current && reel.video === current.video
     && reel.video.src === current.address && reel.handle === current.handle;
   if (!same) {
