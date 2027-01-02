@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
 # Builds and opens Reframe for the Mac.
-# Usage: run.sh [--demo] [--sample] [--log]
+# Usage: run.sh [--sample | --sandbox | --live] [--log], or run.sh --demo
+#   --sample    made-up findings, free. The default
+#   --sandbox   real lookups with free models. Uses Exa credit
+#   --live      real lookups with the best models. COSTS MONEY
 #   --demo      show the badge on made-up Reels. Needs only Node: no Instagram, server or keys
-#   --sample    show sample findings instead of looking anything up
 #   --log       save each Reel's handle, steps and times to a new file in mvp/mac/logs
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-MOCK=""
+# shellcheck source=../server/mode.sh
+source "$SCRIPT_DIR/../server/mode.sh"
 DEMO=""
 unset REFRAME_DEMO
 unset REFRAME_LOG
 while (( $# )); do
     case "$1" in
         --demo) DEMO=1 ;;
-        --sample) MOCK=1 ;;
-        --mock) echo "--mock is now called --sample. Nothing was started." >&2; exit 2 ;;
         --log) export REFRAME_LOG="$SCRIPT_DIR/logs" ;;
-        *) echo "Unknown option: $1" >&2; exit 2 ;;
+        *) mode_option "$1" || { echo "Unknown option: $1" >&2; exit 2; } ;;
     esac
     shift
 done

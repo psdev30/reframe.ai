@@ -22,7 +22,7 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Stage 2 | Server (`mvp/server/`), Option C (`option_c.py`) | Kimi K3.2 Flash on OpenRouter (paid) does all of Stage 2, with no backup (D148). This part looks for the creator's ties: it searches via Exa, optionally checks public registries, and drafts a specific badge + takeaway |
 | Claim Context | Server, `claim_context.py`, joined by `combined.py` | At the same time as ties, Kimi checks up to 4 claims and drafts a neutral sourced note, whoever made them. `combined.py` decides what leads |
 | Monitoring (optional) | Server, `monitoring.py` | Sends Langfuse every step of a check or lookup in full, grouped by a random ID for each viewing: the caption, speech, every prompt and answer, searches, pages, drafts, badges, reasons, timings and tokens. Never keys or error messages (D164) |
-| Sandbox mode | Server, `sandbox.py` | `REFRAME_MODE=sandbox` in `~/.reframe.env`. Every model step uses free Gemini, then Groq, with the verifier on. Never OpenRouter. Stops at 50 Reels or 200 Exa searches until the owner allows more. The default is `live`, which is everything else in this table (D162) |
+| Sandbox mode | Server, `sandbox.py` | Start with `--sandbox`. Every model step uses free Gemini, then Groq, with the verifier on. Never OpenRouter. Stops at 50 Reels or 200 Exa searches until the owner allows more. `--live` is everything else in this table. With neither, the apps start in `--sample` mode: made-up findings, free (D162, D186) |
 | Verifier (off in live) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
@@ -56,10 +56,10 @@ export PATH="$JAVA_HOME/bin:$PATH"
 unset CLASSPATH           # leftover entries break the Java tests
 python3 -m pip install -r mvp/server/requirements.txt   # once, with Python 3.10 or newer
 
-bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server
+bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server. Free samples
 ```
 
-For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)). For the browser extension it is `bash mvp/extension/run.sh` (see its [README](mvp/extension/README.md)). The Mac app is paid unless you add `--sample`. The extension is free unless you add `--live`.
+For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)). For the browser extension it is `bash mvp/extension/run.sh` (see its [README](mvp/extension/README.md)). All three start free, with made-up samples. `--sandbox` uses free models and Exa credit, and `--live` costs money.
 
 The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 

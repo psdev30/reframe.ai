@@ -9,22 +9,32 @@ python3 -m pip install -r mvp/server/requirements.txt
 ## Quick Start
 
 ```bash
-# Mock mode (deterministic L3/L2/L1/L0 fixtures, zero network/LLM keys)
+# Mock mode (default. What the apps call sample mode: deterministic L3/L2/L1/L0 fixtures, zero network/LLM keys)
 python3 mvp/server/app.py --mode mock
 
 # Offline mode (silent L0 when API keys are missing)
 python3 mvp/server/app.py --mode offline
 
-# Live mode (default). Paid: needs Exa and OpenRouter keys.
+# Live mode. Paid: needs Exa and OpenRouter keys.
 python3 mvp/server/app.py --mode live
 
 # Sandbox mode. Free models only, with caps: needs Exa, and Gemini or Groq keys.
 python3 mvp/server/app.py --mode sandbox
 ```
 
-## Live or sandbox
+## Sample, sandbox or live
 
-Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. All the launchers read it, and so does the server when it gets no `--mode`. Without it, the mode is `live`. A misspelled value stops the launch. If the file or the shell says sandbox, the launchers use sandbox. They also stop if a server in the other mode is already running, because they all share one.
+All the launchers take one of three options: the [Mac app](../mac/README.md), the [browser extension](../extension/README.md) and the [Android emulator](../android/README.md).
+
+| Option | Findings | Cost |
+|---|---|---|
+| `--sample` (the default) | Made up. Each says so | Free |
+| `--sandbox` | Real, from free models | Uses Exa credit. Has caps |
+| `--live` | Real, from the best models | Costs money |
+
+You pick one each time. Nothing is saved. All apps share one server, so a launcher stops if one is already running in another mode. `REFRAME_MODE` is no longer used. If an old line in `~/.reframe.env` still says sandbox, `--live` stops and says so, because that used to be free.
+
+How sandbox and live differ:
 
 | | Live | Sandbox |
 |---|---|---|
@@ -67,9 +77,9 @@ A website open in your browser can send requests to this computer, and a lookup 
 
 - `--host` (default `127.0.0.1`)
 - `--port` (default `8765`)
-- `--mode live|sandbox|offline|mock` (default: `REFRAME_MODE`, or `live`)
+- `--mode live|sandbox|offline|mock` (default: `mock`)
 - `--llm-provider gemini|groq|openrouter` (default `openrouter`, which is Kimi): shared default when a role has no provider override.
-- `--sample-everyone`: with `--mode mock`, show a made-up sample for every creator, not only the few it knows. The browser extension's free mode uses it.
+- `--sample-everyone`: with `--mode mock`, show a made-up sample for every creator, not only the few it knows. The apps use it in sample mode.
 - `--verify` (or `REFRAME_VERIFY=true`): have a second model check each draft against its sources. Off by default (D148).
 - `--no-claim-context` (or `REFRAME_CLAIM_CONTEXT=false`): look up creator ties only.
 - `--no-cache` — disable registry disk cache.
@@ -90,7 +100,7 @@ Claim Context takes the same four settings with `claim` in the name: `--claim-re
 For example, use free Gemini for research and Groq's 120B model for verification.
 
 ```bash
-python3 mvp/server/app.py --verify --research-provider gemini \
+python3 mvp/server/app.py --mode live --verify --research-provider gemini \
   --verifier-provider groq --verifier-model openai/gpt-oss-120b
 ```
 
@@ -113,7 +123,7 @@ export REFRAME_VERIFIER_PROVIDER=openrouter
 export REFRAME_VERIFIER_MODEL="vendor/verification-model"
 ```
 
-Restart the lookup server after any change. OpenRouter never runs as an automatic backup for the free models. For isolated comparisons, use `python3 mvp/server/app.py --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
+Restart the lookup server after any change. OpenRouter never runs as an automatic backup for the free models. For isolated comparisons, use `python3 mvp/server/app.py --mode live --no-backup` or the standalone evaluation CLI. The service probe uses [GET /api/v1/key](https://openrouter.ai/docs/api/reference/limits) to check access without requesting a completion. It does not test the model's tool support.
 
 ## Monitoring with Langfuse
 

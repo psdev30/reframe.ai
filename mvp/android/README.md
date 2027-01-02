@@ -10,7 +10,7 @@ Only `android.permission.INTERNET` is requested — no `SYSTEM_ALERT_WINDOW`, no
 bash mvp/android/run_emulator.sh
 ```
 
-Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. Load `OPENROUTER_API_KEY` and `EXA_API_KEY` first for full lookups, which cost money, or use [sandbox mode](../server/README.md#live-or-sandbox), which has free models and caps. When a cap is reached, only the Terminal window says so. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md).
+Builds and installs Reframe on the `reframe_ig_test` emulator (pass another name to override), turns it on, and runs the lookup server. It starts with made-up samples, which are free. For real lookups, load the keys and add `--sandbox` or `--live`, which costs money ([what they do](../server/README.md#sample-sandbox-or-live)). In sandbox mode, when a cap is reached, only the Terminal window says so. Setup commands for a Mac are in [`AGENTS.md`](../../AGENTS.md).
 
 If the installed Reframe was signed with another key, the script stops and says how to share the key. It uninstalls Reframe, which deletes its settings, only if you pass `--delete-app`, and only from the emulator you named.
 
