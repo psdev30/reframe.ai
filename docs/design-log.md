@@ -2923,3 +2923,41 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Cost.** It adds a font file of 35 KB (Roboto Flex, free license). Android and the Mac now look different. Android's badge is not a web page, so it would need its own version: the new colors are a small change, and the growing would be a new animation written in Java. Not started, because the owner has not asked for it.
 
 **Tested:** the real app window on Linux, filmed at 60 frames a second with made-up Reels. Through opening, closing and turning around, the badge was in every frame and its corner stayed within one pixel. The tests now run the real badge page and the real window instead of stand-ins. **Not tested:** watched on the owner's Mac, over Instagram's real video, or with a screen reader.
+
+### D176. A tie to what they recommend takes the badge from a gray note (PRA-178, changes D99 and D140, extends D147)
+
+**Problem.** On a real Reel, a creator gives health advice and praises a partner's product without mentioning the partnership. The app found the tie, rated it direct and noted that they recommend the product. The badge still said that the advice has support, with the tie only in the panel. The owner asked why it did not show.
+
+**Cause.** Two rules had never been put together. A gray note keeps the badge over any tie (D99, D140). A tie shows on an undisclosed plug even when everything said is true (D147), but that was built only for when there is no note. So the tie was the badge if the advice was fully true, and hidden if it was only mostly supported.
+
+**Decision (owner, Jan 2):** "Make the tie the badge." The evidence goes in the panel.
+
+**Not chosen:** a split badge with both. It is more to read, and half of it would only say that the advice is fine.
+
+**Not changed.** An amber correction keeps its half of the badge (D135). A gray note keeps the badge when they are not recommending something they earn from, or the tie is loose (D177 changes the loose part).
+
+**Cost.**
+
+- It trusts the researcher's own answer on whether the video recommends what they earn from. A wrong yes puts a tie where the evidence should be.
+- A note about a wrong detail is sent before the tie is ready (D133), so that badge can change from gray to the tie while someone looks at it.
+- No extra model calls.
+
+**Tested:** unit tests on the merge. **Not tested:** on a live lookup. The benchmark was not rerun, because it costs money.
+
+### D177. Recommending what they earn from is a strong tie by itself (PRA-179, fixes D176)
+
+**Problem.** The owner opened the same Reel again after D176, and the claim note still had the badge. The lookup had noted that the creator recommends the product, but the tie was rated loose, and a loose tie never takes the badge.
+
+**Cause.** The rating (D83) sees only the list of claims and the tie. The list changes from run to run. This time it held one piece of advice and left out the praise for the product, so the rating judged the tie against the wrong thing.
+
+**Change.** If the lookup says that the video recommends something they earn from without telling viewers, the tie counts as strong and the rating is skipped. All other ties are rated as before.
+
+**Evidence.** In 143 saved lookups from Jan 1 and 2, the answer was yes 15 times. The rating called 13 strong and 2 loose: this Reel, and labelled clip 10.
+
+**Cost.**
+
+- **It can go against the owner's label on clip 10,** which says that the claim should lead. The creator mentions a product type that his own store sells. The lookup called that a recommendation in 1 of 3 runs, so the badge there would sometimes be the tie.
+- It now rests on one answer from the researcher, with no second opinion.
+- It saves one model call when it applies.
+
+**Tested:** unit tests. **Not tested:** on a live lookup, or on the benchmark, because both cost money.

@@ -30,6 +30,7 @@ Results move from run to run, so a change of a few clips means little. Many fixe
 |---|---|---|
 | One misleading claim | What is wrong with it. Any tie goes in the description, and a strong one also turns half the badge violet | Orange, or orange and violet |
 | Several misleading claims | `Several claims need context`. The description has one bullet for each, then any tie. A strong tie also turns half the badge violet (D103) | Orange, or orange and violet |
+| They recommend something they earn from without saying so, and the claim would get a gray badge (D176) | The tie. What the evidence shows goes in the description | Violet |
 | A stated fact is clearly wrong, but the main point still holds (D140) | The right fact. Any tie goes in the description | Gray |
 | A claim is only partly true, or has real evidence but is not settled (D155). Never used to confirm a plain fact (D146) | What the evidence shows, or the limit. Any tie goes in the description | Gray |
 | A plain fact is true, but they left out something that changes its meaning (D146) | What was left out. Any tie goes in the description | Gray, or orange if their main point falls apart |
