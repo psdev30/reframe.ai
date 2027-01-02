@@ -660,7 +660,7 @@ class MergeTests(unittest.TestCase):
 
     def test_a_true_claim_still_shows_the_tie_if_they_recommend_what_they_earn_from(self) -> None:
         """The stay-silent rule also hid "buy my protein powder", which the owner never meant it to (D147)."""
-        for recommends, strength, level in ((True, "direct", 3), (True, "background", 0), (False, "direct", 0), ("yes", "direct", 0), (None, "direct", 0)):
+        for recommends, strength, level in ((True, "direct", 3), (True, "background", 3), (False, "direct", 0), ("yes", "direct", 0), (None, "direct", 0)):
             with self.subTest(recommends=recommends, strength=strength):
                 verdict = self.merge({**TIE, "draft": {"recommends_it": recommends}}, _note("checks_out"), strength=strength)
                 self.assertEqual((verdict.level, verdict.claim_context, verdict.validation_errors), (level, None, []))
@@ -756,14 +756,23 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(self.merge(RuntimeError("x"), _note(finding="detail")).claim_context.finding, "detail")
 
     def test_a_tie_to_what_they_recommend_takes_a_gray_badge(self) -> None:
-        """Praise for a partner's bed was hidden under "Sleep advice has support" (D176)."""
+        """Praise for a partner's product was hidden under a note that the advice has support (D176)."""
         for finding, recommends, strength, tie_leads in (
                 ("defensible", True, "direct", True), ("detail", True, "direct", True),
-                ("defensible", True, "background", False), ("defensible", False, "direct", False), ("defensible", None, "direct", False),
+                ("defensible", True, "background", True), ("defensible", False, "direct", False), ("defensible", None, "direct", False),
                 ("corrected", True, "direct", False)):  # A misleading claim keeps its half of the badge (D135).
             with self.subTest(finding=finding, recommends=recommends, strength=strength):
                 verdict = self.merge({**TIE, "draft": {"recommends_it": recommends}}, _note(finding=finding), strength=strength)
                 self.assertEqual((verdict.level, verdict.gate2_relevant, verdict.claim_context.finding), (3, tie_leads, finding))
+
+    def test_a_tie_to_what_they_recommend_is_never_rated_loose(self) -> None:
+        """The rating sees only the claims. With the praise for the product not listed, it called the tie loose (D177)."""
+        with patch("option_c.run_option_c", return_value={**TIE, "draft": {"recommends_it": True}}), \
+                patch("claim_context.run_claim_context", return_value=DEFENSIBLE), \
+                patch.object(combined, "is_direct_tie", return_value=False) as rating:
+            verdict = combined.run_stage2_combined(_triage())
+        rating.assert_not_called()
+        self.assertEqual((verdict.gate2_relevant, verdict.tie_is_strong), (True, True))
 
     def test_a_defensible_claim_waits_for_the_tie_lookup(self) -> None:
         verdict = self.merge(lambda: time.sleep(0.4) or TIE, DEFENSIBLE, soft=0.1, hard=3)

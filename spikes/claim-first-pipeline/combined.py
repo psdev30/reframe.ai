@@ -106,14 +106,17 @@ def run_stage2_combined(
         def run(*args: Any, **kwargs: Any) -> dict[str, Any]:
             result = option_c.run_option_c(*args, **kwargs)
             outcome = str(result.get("outcome"))
+            recommends = (result.get("draft") or {}).get("recommends_it") is True
             # On a tap without a claim there is no note to support, and they asked about the creator.
-            if outcome == "shown" and claim_context.has_claim(triage) and not is_direct_tie(
+            # Recommending what they earn from is a strong tie by itself. The rating sees only the claims, and the praise
+            # may not be one of them (D177).
+            if outcome == "shown" and not recommends and claim_context.has_claim(triage) and not is_direct_tie(
                     triage, str(result.get("badge") or ""), str(result.get("takeaway") or ""),
                     provider=tie_options.get("verifier_provider") or llm_provider, model=tie_options.get("verifier_model"),
                     allow_backup=allow_backup, wait_for_quota=wait_for_quota):
                 outcome = "background"
             outcomes.append(outcome)
-            plugs.append((result.get("draft") or {}).get("recommends_it") is True)
+            plugs.append(recommends)
             leads.append((result.get("draft") or {}).get("advice_leads_to_it") is True)
             return result
 
