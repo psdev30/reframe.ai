@@ -44,6 +44,8 @@ const page = (reels) => `<!doctype html><html lang="en"><meta charset="utf-8"><t
   video, .player { position: absolute; inset: 0; width: 100%; height: 100%; background: none; }
   .info { position: absolute; left: 16px; right: 16px; bottom: 16px; background: none; }
   .info a, .info .caption { color: #fff; background: none; }
+  /* The real page does this in a wide window. */
+  @media (min-width: 1200px) { .info { left: -290px; right: auto; width: 270px; } .info a, .info .caption { color: #000; } }
 </style>
 <main></main>
 <template><div class="reel"><video playsinline muted></video><div class="player"><div class="info"><div class="byline"><a></a></div>

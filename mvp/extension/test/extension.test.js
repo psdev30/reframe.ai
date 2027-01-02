@@ -89,6 +89,19 @@ test("shows the badge over the Reel, opens it, and closes it", async () => {
   assert.equal(await browser.toolbar(), "");
 });
 
+test("reads the Reel in a wide window, with the name and caption beside the video", async () => {
+  await helper();
+  const { page, badge, mode, next, settle } = await open();
+  await page.setViewportSize({ width: 1265, height: 820 });
+  await mode("pill");
+  await settle();
+  assert.deepEqual([lookups.checks[0].handle, lookups.checks[0].caption], ["maker", REELS[0].whole]);
+  const video = await page.evaluate(() => document.querySelector("video").getBoundingClientRect().right);
+  assert.ok(Math.abs((await badge.look()).pill.right - (video - 16)) <= 1);
+  await next();
+  await until("the ad to be skipped", () => browser.now.session.status.step === "Already labelled as an ad");
+});
+
 test("opens a source in its own tab", async () => {
   await helper();
   const { page, badge, mode, settle } = await open();

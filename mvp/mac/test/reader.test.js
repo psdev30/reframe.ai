@@ -40,6 +40,24 @@ const CASES = {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Paid partnership with nobody"),
     want: { caption: "Paid partnership with nobody", sponsorLabel: "" },
   },
+  "a wide window, with the name and caption beside the video": {
+    page: "wide", path: "/reels/abc/", byline: byline("maker", "second.maker"), caption: caption('Seed oils are bad for you, says <a href="/friend/">@friend</a>'),
+    want: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you, says @friend", isAd: false, sponsorLabel: "" },
+  },
+  "an ad in a wide window": {
+    page: "wide", path: "/reels/abc/", byline: byline("brand") + "<span>Sponsored</span>", caption: caption("Buy it now"),
+    want: { handle: "brand", caption: "Buy it now", isAd: true },
+  },
+  "a paid partnership in a wide window": {
+    page: "wide", path: "/reels/abc/", byline: byline("maker") + "<div>Paid partnership with <a href='/brand/'>brand</a></div>", caption: caption("My routine"),
+    want: { handle: "maker", caption: "My routine", isAd: false, sponsorLabel: "Paid partnership with brand" },
+  },
+  "a wide window without a readable name never takes a commenter's or the viewer's": {
+    page: "wide", path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name found",
+  },
+  "the only Reel on the page, without a readable name": {
+    page: "wide", path: "/reels/abc/", byline: "", caption: caption("Hello there"), alone: true, want: null, problem: "no creator name found",
+  },
   "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "no Reel open, on an account" },
   "a Reel opened from an account, known from the page's data": {
     page: "opened", path: "/maker/reel/abc/", byline: byline("maker"), caption: "",

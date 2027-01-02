@@ -3021,3 +3021,15 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Cost.** Black is a step away from Material's style, and a little harsher. Links on the card have a contrast of at least 6.2. The least allowed for small text is 4.5.
 
 **Not tested:** on an Android screen. A test checks that Android uses the same colors as the Mac.
+
+### D181. In a wide window, the name is beside the video (PRA-185)
+
+**Problem.** On the first try in Comet, no Reel in the Reels tab was read. The log said "no creator name found".
+
+**Why.** Instagram has two layouts. In a narrow window the name and caption are drawn on the video. In a wide one they are to its left. The reader only looked on the video. The Mac app's window is 1180 wide, so it always got the first layout. My tests for the extension used 1,000 and 1,200, so they missed it too.
+
+**What changed.** In the Reels tab, the reader looks at the video and everything to its left, inside that Reel's own part of the page. Ad and sponsor labels use the same area. Comments open on the right, so a commenter is never taken for the creator, and the menu is never read.
+
+**Tested:** the real page, logged out, at 1000, 1265 and 1512 wide: the name and caption were read in all 12 reads. The Mac app shares the fix. **Not tested:** logged in, or a real ad in a wide window.
+
+**Lesson.** Try a web page at the window size people really use.

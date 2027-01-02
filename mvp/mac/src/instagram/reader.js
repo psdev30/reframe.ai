@@ -2,8 +2,9 @@
 // captions.js finds the rest of the caption.
 //
 // Instagram's class names are generated and change often, so nothing here uses them. It relies on
-// layout instead: in the Reels tab, a Reel's name and caption are drawn on top of its video. A Reel
-// opened from search or someone's account has them beside the video, with the comments below.
+// layout instead: in the Reels tab, a Reel's name and caption are drawn on top of its video, or to the left
+// of it in a wide window. A Reel opened from search or someone's account has them on the right, with the
+// comments below.
 
 (() => {
   // First path parts that are Instagram pages, not people.
@@ -36,10 +37,10 @@
     });
   }
 
-  /** The largest part of the page that holds this video and no other. */
+  /** The largest part of the page's main content that holds this video and no other. Menus are outside it. */
   function reelRoot(video) {
     let root = video;
-    while (root.parentElement && root.parentElement.querySelectorAll("video").length === 1) {
+    while (root.parentElement && !root.parentElement.matches("main, [role=main]") && root.parentElement.querySelectorAll("video").length === 1) {
       root = root.parentElement;
     }
     return root;
@@ -75,7 +76,7 @@
     return copy.textContent.trim();
   }
 
-  /** The element on top of the video, outside the caption, whose own text matches. */
+  /** The element in this area, outside the caption, whose own text matches. */
   function findLabel(pattern, root, area, caption) {
     const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
@@ -133,7 +134,8 @@
     const video = currentVideo();
     if (!video) return null;
     if (opened) return readOpenedReel(video, findPost(opened[1]));
-    const area = video.getBoundingClientRect();
+    const { top, bottom, right } = video.getBoundingClientRect();
+    const area = { left: -Infinity, right, top, bottom }; // Comments open on the right.
     const root = reelRoot(video);
     const [handle, ...coHandles] = handles(root, area);
     if (!handle) return null;
