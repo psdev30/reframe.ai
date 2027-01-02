@@ -5,7 +5,8 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { PAGE_SCRIPTS } = require("../src/instagram/page-scripts.js");
 
-const PAGE = readFileSync(join(__dirname, "reels.html"), "utf8");
+const page = (name) => readFileSync(join(__dirname, name), "utf8");
+const PAGES = { feed: page("reels.html"), opened: page("opened-reel.html") };
 const cases = JSON.parse(process.env.PAGE_CASES);
 
 /** Loads the page's data the way the case says, then draws the Reel, as Instagram does. */
@@ -32,13 +33,13 @@ app.whenReady().then(async () => {
   pages.protocol.handle("https", ({ url }) => {
     if (url.endsWith("/graphql/query")) return new Response(current.data, { headers: { "content-type": "text/javascript; charset=utf-8" } });
     const embedded = current.by === "page" ? `<script type="application/json">${current.data}</script>` : "";
-    return new Response(PAGE.replace("<main>", `${embedded}<main>`), { headers: { "content-type": "text/html" } });
+    return new Response(PAGES[current.page || "feed"].replace("<main>", `${embedded}<main>`), { headers: { "content-type": "text/html" } });
   });
   const window = new BrowserWindow({ show: false, width: 1000, height: 800, webPreferences: { session: pages, backgroundThrottling: false } });
   const results = {};
   for (const [name, reel] of Object.entries(cases)) {
     current = reel;
-    await window.loadURL("https://www.instagram.com/reels/abc/");
+    await window.loadURL(`https://www.instagram.com${reel.path || "/reels/abc/"}`);
     const sent = new Promise((done) => ipcMain.once("reel", (_event, message) => done(message)));
     await window.webContents.executeJavaScript(`(${load})(${JSON.stringify(reel)})`);
     results[name] = await sent;

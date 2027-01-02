@@ -40,8 +40,32 @@ const CASES = {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Paid partnership with nobody"),
     want: { caption: "Paid partnership with nobody", sponsorLabel: "" },
   },
-  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "not on the Reels page" },
-  "a Reel without a readable name": { path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name on the video" },
+  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "no Reel open" },
+  "a Reel opened from an account, known from the page's data": {
+    page: "opened", path: "/maker/reel/abc/", byline: byline("maker"), caption: "",
+    posts: { abc: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you" } },
+    want: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you", wholeCaption: true, isAd: false, sponsorLabel: "" },
+  },
+  "a Reel opened from an account the creator only worked with": {
+    page: "opened", path: "/friend/reel/abc/", byline: byline("maker"), caption: "",
+    posts: { abc: { handle: "maker", coHandles: [], caption: "Hi" } }, want: { handle: "maker" },
+  },
+  "an opened Reel the page's data does not have": {
+    page: "opened", path: "/maker/reel/abc/", byline: byline("maker", "second.maker"), caption: "",
+    posts: { other: { handle: "someone", coHandles: [], caption: "Not this one" } },
+    want: { handle: "maker", coHandles: ["second.maker"], caption: "", isAd: false },
+  },
+  "an opened Reel with no account in its address": {
+    page: "opened", path: "/reel/abc/", byline: byline("maker"), caption: "", want: { handle: "maker", coHandles: [] },
+  },
+  "an opened paid partnership": {
+    page: "opened", path: "/maker/reel/abc/", byline: byline("maker") + "<div>Paid partnership with <a href='/brand/'>brand</a></div>", caption: "",
+    want: { handle: "maker", coHandles: [], isAd: false, sponsorLabel: "Paid partnership with brand" },
+  },
+  "an account's list of Reels": {
+    page: "opened", path: "/maker/reels/", byline: byline("maker"), caption: "", want: null, problem: "no Reel open",
+  },
+  "a Reel without a readable name": { path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name found" },
 };
 
 test("reads the Reel in the middle of the window", { timeout: 30000 }, () => {

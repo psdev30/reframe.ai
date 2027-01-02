@@ -71,3 +71,21 @@ test("forgets the oldest captions", () => {
   captions.add(page(post("maker", FULL), post("a", "one"), post("b", "two")));
   assert.equal(captions.whole("maker", "Wall sits lower blood pressure"), null);
 });
+
+test("finds a Reel by the ID in its address, with everyone who posted it", () => {
+  const shared = { ...post("Maker", FULL), coauthor_producers: [{ username: "Second.Maker" }] };
+  captions.add(page({ ...post("other", "Something else entirely"), code: "xyz" }, shared));
+  assert.deepEqual(captions.byCode("abc"), { handle: "Maker", coHandles: ["Second.Maker"], caption: FULL });
+  assert.equal(captions.byCode("nope"), null);
+});
+
+test("finds a Reel that has no caption", () => {
+  captions.add(page({ code: "abc", user: { username: "maker" }, caption: null }));
+  assert.deepEqual(captions.byCode("abc"), { handle: "maker", coHandles: [], caption: "" });
+});
+
+test("a later copy without co-authors does not lose them", () => {
+  captions.add(page({ ...post("maker", FULL), coauthor_producers: [{ username: "second" }] }));
+  captions.add(page(post("maker", FULL)));
+  assert.deepEqual(captions.byCode("abc").coHandles, ["second"]);
+});

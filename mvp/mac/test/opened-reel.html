@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- A stand-in for a Reel opened from someone's account (instagram.com/maker/reel/abc/), with the
+     structure recorded from the real page on 2027-01-02 (logged out) and made-up people. The name,
+     caption and comments are beside the video, not on top of it. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Stand-in</title>
+<style>
+  body { margin: 0; font: 14px sans-serif; }
+  .post { position: absolute; left: 150px; top: 90px; width: 700px; height: 600px; }
+  video { position: absolute; left: 0; top: 0; width: 340px; height: 600px; }
+  .panel { position: absolute; left: 350px; top: 14px; width: 330px; }
+  .panel img { display: inline-block; width: 32px; height: 32px; overflow: hidden; }
+  .panel > div { margin-bottom: 16px; }
+</style>
+<nav><a href="/the_viewer/">the_viewer</a></nav>
+<main></main>
+<template>
+  <div class="post">
+    <div><video playsinline></video></div>
+    <div class="panel">
+      <div><div class="byline"></div><div><a href="/reels/audio/1/"><span dir="auto">Original audio</span></a></div></div>
+      <div><a href="/maker/"><span dir="auto">maker</span></a> <time>6h</time><div class="caption"></div></div>
+      <div><a href="/a_commenter/"><span dir="auto">a_commenter</span></a> <time>21m</time><span dir="auto">Sponsored</span></div>
+      <div><a href="/b_commenter/"><span dir="auto">b_commenter</span></a> <time>27m</time><span dir="auto">A comment much longer than any caption on this page.</span></div>
+    </div>
+  </div>
+</template>
+</html>
