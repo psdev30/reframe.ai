@@ -3,7 +3,7 @@
 No third model blends them: it would add delay and could invent a motive that links the two.
 
 If a clear fact corrects the claim, such as an overstated cure, that is the badge and any tie goes in the
-description. A strong tie also turns one end of the badge blue. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
+description. A strong tie also turns one end of the badge violet. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
 the badge when the creator gains from viewers agreeing. A defensible claim keeps the badge, and even a strong tie
 then goes in the description. So does a claim that is right but for a detail. In both cases the tie is the
 badge instead if they recommend something they earn from without saying so. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
