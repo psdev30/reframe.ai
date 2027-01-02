@@ -2842,3 +2842,19 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Cost of the choice:** old logs pile up until someone deletes them. They are small text files.
 
 **Tested:** the Mac tests, and the app opened once with sample findings. **Not tested:** on the owner's Mac.
+
+### D171. The Mac app looks for the whole caption in the page's own data (PRA-155)
+
+**2027-01-01.** Built and tested on a stand-in page. Not yet tried on real Instagram.
+
+**What was wrong.** Instagram shows one line of a caption until someone clicks "more", and the Mac app read only that line. Our test clips have full captions. In run 7 one badge told viewers something the creator's full caption already said (PRA-41).
+
+**What changed.** The app already listens to what the page downloads, to get the audio. Now it also looks there for captions. It uses one only if it is by the same creator, starts with the words on screen, and is the only one that fits. Otherwise it keeps the first line, as before.
+
+**Why this way.** Clicking "more" would break the rule that the app only reads. Asking Instagram for the caption would be an extra request. This is neither.
+
+**Cost.**
+
+- It relies on Instagram's data having a user's name next to a caption. If that changes, the app goes back to the first line. The log says `Caption: whole` or `Caption: only what the page shows` for each Reel.
+- More text goes to the models, so each check costs slightly more. Not measured.
+- Test scores do not change, because the test clips already had full captions. Android is not changed.

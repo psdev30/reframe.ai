@@ -127,7 +127,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 - A creator tie or the two-color badge from a real Reel. Claim notes with Kimi have now worked there (run 7).
 - Android on real Instagram since its claim check moved to the server.
-- What the apps read of a long caption. The Mac app gets only the first line, as run 7 showed, while our test clips have all of it ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)). Android is not checked.
+- What the apps read of a long caption. In run 7 the Mac app got only the first line, while our test clips have all of it. It now looks for the rest in the data the page loads (D171), which has not been tried on real Instagram ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)). Android is not checked.
 - The claim check's Langfuse reasons, sessions and seconds (PRA-122, PRA-125) on the owner's Mac or in the full Android app. No live session has shown a changing reason or a lookup yet.
 - How the longer badge and the bullets look on a real screen. Android was seen only on an emulator with made-up Reels (D106).
 - The strip's "blocked" warning on a Mac whose network is really blocked. It was seen only on Linux, with a stand-in server.

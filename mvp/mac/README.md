@@ -17,7 +17,7 @@ bash mvp/mac/run.sh
 | Option | What it does |
 |---|---|
 | `--mock` | Shows sample findings instead of looking anything up |
-| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
+| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, whether the whole caption was found, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`. It needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, and **live use costs money** (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.
 
@@ -33,7 +33,7 @@ It starts the lookup server itself, or shares one that is already running for th
 
 ```text
 Instagram's page
-  │  src/instagram/   reads the name, first caption line, ad label and the Reel's audio
+  │  src/instagram/   reads the name, caption, ad label and the Reel's audio
   ▼
 src/speech.js         turns the audio into text, on this Mac
   ▼
@@ -53,6 +53,8 @@ src/overlay/          the badge and the evidence panel
 **Why speech to text?** Instagram's website has no closed captions. The app takes the audio Instagram has already sent to the page and turns it into text with NVIDIA's [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) model (CC-BY-4.0, English only). It does not use the microphone or record the screen.
 
 **How does it know what is said later?** The page downloads only about 30 seconds ahead. When a Reel appears, the app asks for its whole audio file from the same address, once. A lookup waits until all of it is text, however long the Reel is. It stops waiting only if no new words come for 8 seconds.
+
+**How does it get the whole caption?** The page shows only the first line, but Instagram has usually sent the rest already, for its "more" button. The app looks for it in the data the page loads, and uses it only if it is by the same creator and starts with the words on screen. Otherwise it uses the first line. It asks Instagram for nothing extra. **Not yet tried on the real website** ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)).
 
 **What stays on the Mac:** the audio.
 
