@@ -288,7 +288,7 @@ app.on("will-quit", () => {
 });
 
 app.whenReady().then(async () => {
-  if (process.env.REFRAME_LOG) log = new ResultsLog(join(app.getPath("userData"), "results.log"));
+  if (process.env.REFRAME_LOG) log = new ResultsLog(process.env.REFRAME_LOG);
   engine = new Engine(SERVER_URL);
   engine.on("message", onEngine);
   createWindow();

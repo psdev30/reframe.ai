@@ -2830,3 +2830,15 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Tested:** pretend refusals, the strip's color and words, and all four test suites. **Not tested:** a real refusal in the app, because that means running out of credit on purpose.
 
 **Source:** OpenRouter's [error codes](https://openrouter.ai/docs/api_reference/errors) and [limits](https://openrouter.ai/docs/features/limits).
+
+### D170. The Mac log is saved in the project folder, one file for each launch (PRA-170)
+
+**Decision (owner, Jan 1).** `run.sh --log` now saves to `mvp/mac/logs/`, in a new file named after the launch time.
+
+**Why.** The log was in the app's own data folder, which Claude cannot open. So after the Jan 1 run, one box on PRA-41 had to wait for the owner to copy the file. Each launch also wiped the last log, so a restart could lose a run.
+
+**Risk.** This repo is public, and a log names real creators and what was found about them. Git ignores the folder, and a test fails if it ever stops doing so. What a log holds did not change: never captions, speech or the claim.
+
+**Cost of the choice:** old logs pile up until someone deletes them. They are small text files.
+
+**Tested:** the Mac tests, and the app opened once with sample findings. **Not tested:** on the owner's Mac.

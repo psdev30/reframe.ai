@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
-const { mkdtempSync, readFileSync, rmSync, statSync } = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { afterEach, beforeEach, test } = require("node:test");
@@ -9,8 +10,8 @@ const STATUS = { reel: "maker", words: 0, step: "", detail: "", speech: "on", se
 let folder, path, log;
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), "reframe-log-"));
-  path = join(folder, "results.log");
-  log = new ResultsLog(path, () => new Date("2026-01-02T03:04:05.678Z"));
+  log = new ResultsLog(join(folder, "logs"), () => new Date("2026-01-02T03:04:05.678Z"));
+  path = log.path;
 });
 afterEach(() => rmSync(folder, { recursive: true }));
 const lines = () => readFileSync(path, "utf8").trim().split("\n").map((line) => line.replace(/^\S+ /, ""));
@@ -45,11 +46,23 @@ test("saves a step again for the next Reel", () => {
   assert.deepEqual(lines().slice(1), ["@maker Listening", "@other Listening"]);
 });
 
-test("starts over at each launch, and only this user can read it", () => {
+test("each launch gets its own file, and leaves the older ones alone", () => {
   log.note("from the last run");
-  log = new ResultsLog(path);
-  assert.equal(readFileSync(path, "utf8"), "");
+  const next = new ResultsLog(join(folder, "logs"), () => new Date("2026-01-02T04:00:00.000Z"));
+  next.note("from this run");
+  assert.deepEqual(readdirSync(join(folder, "logs")), ["2026-01-02T03-04-05Z.log", "2026-01-02T04-00-00Z.log"]);
+  assert.deepEqual(lines(), ["- from the last run"]);
+});
+
+test("only this user can read the logs", () => {
   assert.equal(statSync(path).mode & 0o777, 0o600);
+  assert.equal(statSync(join(folder, "logs")).mode & 0o777, 0o700);
+});
+
+test("git ignores the folder that run.sh saves to, because this repo is public", () => {
+  const mac = join(__dirname, "..");
+  assert.match(readFileSync(join(mac, "run.sh"), "utf8"), /REFRAME_LOG="\$SCRIPT_DIR\/logs"/);
+  assert.equal(spawnSync("git", ["check-ignore", "-q", "logs/any.log"], { cwd: mac }).status, 0);
 });
 
 test("writes nothing when it is off", () => {

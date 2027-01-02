@@ -3,19 +3,20 @@
 // It never holds captions, speech or the claim. It does hold what a finding says and its sources, so a
 // finding can be checked later. That can hint at what the Reel was about.
 
-const { appendFileSync, rmSync, writeFileSync } = require("node:fs");
+const { appendFileSync, mkdirSync } = require("node:fs");
+const { join } = require("node:path");
 
 class ResultsLog {
-  /** Starts over at each launch. Without a path, it writes nothing. */
-  constructor(path, now = () => new Date()) {
-    this.path = path;
+  /** Starts a new file in this folder, named after the time. Without a folder, it writes nothing. */
+  constructor(folder, now = () => new Date()) {
+    this.path = folder && join(folder, `${now().toISOString().slice(0, 19).replaceAll(":", "-")}Z.log`);
     this.now = now;
     this.parts = "";
     this.last = "";
     this.findings = new Set(); // Already saved for the Reel on screen. The second finding comes with the first.
-    if (!path) return;
-    rmSync(path, { force: true }); // So the new file is always readable by this user only.
-    writeFileSync(path, "", { mode: 0o600 });
+    if (!folder) return;
+    mkdirSync(folder, { recursive: true, mode: 0o700 }); // Only this user can read the logs.
+    appendFileSync(this.path, "", { mode: 0o600 });
   }
 
   /** Saves what is new in the strip. `status.detail` can say what a claim was about, so it is left out. */
