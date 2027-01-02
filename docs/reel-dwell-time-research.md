@@ -58,5 +58,5 @@
 | **`3.0–5.0s`** | ~35%–40% pass 3s cliff; spoken hook front-loaded | **Primary Stage 1 Gate** on first 1–2 CC chunks (~10–20 words). Don't wait 10–15s for full Reel transcript. |
 | **`5.0–7.0s`** | ~70%–85% of >3s viewers still watching (Lumen 3–9s peak attention) | **Fast/warm SLA:** cached creator (`<0.2s`) + Wikidata/FARA/NPI/LDA (`1–2s`). |
 | **`7.0–10.5s`** | ~55%–70% of >3s viewers still on 30–90s talking-head Reels | **Cold SLA:** grounded web search + OpenFEC (`3–6s`), streaming enriched receipts onto the badge. |
-| **`9s` & `15s`** | Committed viewers (likely 20–45s+) | Incremental **late-hook re-check** if Stage 1 was silent at `4.5s`. |
+| **`9s` & `15s`** | Committed viewers (likely 20–45s+) | Incremental **late-hook re-check** if Stage 1 was silent at `4s` (`4.5s` until D173). |
 | **`onSwipeAway`** | User leaves Reel | Cancel UI attachment immediately so stale badges never flash onto the next Reel. |

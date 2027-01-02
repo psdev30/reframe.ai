@@ -84,6 +84,7 @@ The hard parts are deciding when to stay silent, finding ties using only free so
 - **Why:** 60.5–65.5% of views end within 3 seconds, so earlier lookups are mostly wasted.
 - **Cost:** with the model and lookup time added, a badge is unlikely before about 5 seconds, even for viewers who would have stayed.
 - **Changed Dec 29 (D92):** the checks no longer stop at 15 seconds.
+- **Changed Jan 1 (D173):** the 4.5 second check now comes at 4 seconds.
 - **Source:** [`reel-dwell-time-research.md`](reel-dwell-time-research.md). The 3-second figure is measured. The later points on the curve are estimates.
 
 ### D7. Keep the transcript on the phone
@@ -2874,3 +2875,17 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Tested:** a test runs the app's real page script with a download that finishes at the worst moment. It failed before the fix. The speech step alone heard all of 800 seconds of made-up speech on the owner's Mac. **Not tested:** a long Reel on real Instagram.
 
 **Also corrected:** run 7 had eight lookups, not seven. One was swiped away.
+
+### D173. The first claim check comes at 4 seconds, not 4.5 (PRA-174)
+
+**Decision (owner, Jan 1).** "Let's make it 4 seconds." It applies to both apps, which share this code.
+
+**Before.** After 3 seconds, the next new line starts the check. If none comes, it ran at 4.5 seconds. The 3 seconds is measured: 60.5 to 65.5% of views end by then (D6). No reason for exactly 4.5 was ever written down.
+
+**Why.** The Mac often has the speech within a second or two, so no new line comes after 3 seconds and it just waited. A badge can now come up to half a second sooner.
+
+**Cost.** One more paid claim check for each Reel someone leaves between 4 and 4.5 seconds. How many that is has not been measured. On the phone, a check at 4 seconds can have slightly fewer words to read. If it finds nothing, the check at 9 seconds still reads the rest.
+
+**Not changed:** nothing runs in the first 3 seconds, and later checks still come at 9 seconds and then every 6.
+
+**Tested:** the engine and Mac tests. **Not tested:** on real Instagram.

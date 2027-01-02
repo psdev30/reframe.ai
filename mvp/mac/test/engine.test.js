@@ -271,7 +271,7 @@ test("a failed claim check says what went wrong, and is not taken for no claim",
 test("never checks a Reel that is already labelled as an ad", async () => {
   engine.showReel({ ...REEL, isAd: true });
   await until("settled");
-  await pause(5000); // Past the 4.5 second check.
+  await pause(5000); // Past the 4 second check.
   assert.equal(checks.length, 0);
   assert.deepEqual(seen.map((message) => message.type), ["ready", "cleared", "settled"]);
 });
@@ -279,7 +279,7 @@ test("never checks a Reel that is already labelled as an ad", async () => {
 test("never checks an approved news outlet, and says so", async () => {
   engine.showReel({ ...REEL, handle: "reuters" });
   assert.equal((await until("settled")).news, true);
-  await pause(5000); // Past the 4.5 second check.
+  await pause(5000); // Past the 4 second check.
   assert.equal(checks.length, 0);
 });
 

@@ -807,7 +807,7 @@ public final class CoreTestRunner {
     }
 
     private static void testDwellStage0InstantAndCaptionClaimWaits() {
-        runTest("ReelDwellController Stage 0 stays silent; caption claim waits for 4.5s gate", new Runnable() {
+        runTest("ReelDwellController Stage 0 stays silent; caption claim waits for 4s gate", new Runnable() {
             @Override
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
@@ -820,16 +820,16 @@ public final class CoreTestRunner {
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "ig_ad stays silent");
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "0 Stage 2 calls");
 
-                // Non-Stage-0 caption claim must NOT emit L0 at settle; must call Stage 2 at 4.5s.
+                // Non-Stage-0 caption claim must NOT emit L0 at settle; must call Stage 2 at 4s.
                 ReelSnapshot claimCap = new ReelSnapshot("drdrewpinsky", null, "Dr. Drew", false,
                         "Why I talk to patients about GLP-1 weight loss drugs");
                 ctrl.onTreeObserved(claimCap);
                 fs.advanceBy(400);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.verdicts.size()), "no premature Stage 0 verdict");
-                fs.advanceBy(4499);
-                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held before 4.5s");
+                fs.advanceBy(3999);
+                assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held before 4s");
                 fs.advanceBy(1);
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "fires at 4.5s gate");
+                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "fires at 4s gate");
                 assertEquals("claim_detected", l.stage2Requests.get(0).triggerReason, "claim_detected");
             }
         });
@@ -848,14 +848,14 @@ public final class CoreTestRunner {
                 fs.advanceBy(1100);
                 ctrl.onCaptionText("This clip is sponsored by BetterHelp.");
                 ctrl.onCaptionText("Congress passed a tax bill");
-                fs.advanceBy(3400); // Past the 4.5 second check.
+                fs.advanceBy(2900); // Past the 4 second check.
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "looked up");
             }
         });
     }
 
     private static void testDwellHoldUntil3sAndPrimaryGate() {
-        runTest("ReelDwellController holds Stage 2 until >=3s and fires at 4.5s", new Runnable() {
+        runTest("ReelDwellController holds Stage 2 until >=3s and fires at 4s", new Runnable() {
             @Override
             public void run() {
                 FakeScheduler fs = new FakeScheduler();
@@ -871,11 +871,11 @@ public final class CoreTestRunner {
                 fs.advanceBy(2199); // t = 2999ms
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held at 2.999s");
 
-                // Fires at 4.5s primary gate when no new chunk arrives after 3s
-                fs.advanceBy(1501); // t = 4500ms
-                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "fired at 4.5s");
+                // Fires at 4s primary gate when no new chunk arrives after 3s
+                fs.advanceBy(1001); // t = 4000ms
+                assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "fired at 4s");
 
-                // Chunk arriving at 3.2s triggers immediately without waiting for 4.5s
+                // Chunk arriving at 3.2s triggers immediately without waiting for 4s
                 FakeScheduler fs2 = new FakeScheduler();
                 RecordingListener l2 = new RecordingListener();
                 ReelDwellController ctrl2 = new ReelDwellController(fs2, fs2, l2, stubModel());
@@ -967,11 +967,11 @@ public final class CoreTestRunner {
                 fs.advanceBy(400);
                 fs.advanceBy(1000);
                 ctrl.onCaptionText("Just hanging out in the studio");
-                fs.advanceBy(3500); // t = 4500ms primary gate
-                assertEquals(Integer.valueOf(1), Integer.valueOf(classifyCalls[0]), "worker stage1 called at 4.5s");
+                fs.advanceBy(3000); // t = 4000ms primary gate
+                assertEquals(Integer.valueOf(1), Integer.valueOf(classifyCalls[0]), "worker stage1 called at 4s");
 
                 // No new chunk before 9s -> silent (no wasted call)
-                fs.advanceBy(4500); // t = 9000ms
+                fs.advanceBy(5000); // t = 9000ms
                 assertEquals(Integer.valueOf(1), Integer.valueOf(classifyCalls[0]), "no duplicate call without new CC");
 
                 // New chunk arrives at 10s while worker-backed mode active; waits for 15s recheck
@@ -1307,7 +1307,7 @@ public final class CoreTestRunner {
                 fs.advanceBy(400);
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "stale result dropped");
 
-                // Many captions on one Reel cost at most four inferences (3s, 4.5s, 9s, 15s).
+                // Many captions on one Reel cost at most four inferences (3s, 4s, 9s, 15s).
                 calls[0] = 0;
                 for (int i = 0; i < 40; i++) {
                     fs.advanceBy(500);
@@ -1340,7 +1340,7 @@ public final class CoreTestRunner {
     }
 
     private static void testDwellCustomStage1Classifier() {
-        runTest("ReelDwellController invokes plugged-in Stage1Classifier at 4.5s gate", new Runnable() {
+        runTest("ReelDwellController invokes plugged-in Stage1Classifier at 4s gate", new Runnable() {
             @Override
             public void run() {
                 final int[] calls = new int[]{0};
@@ -1380,7 +1380,7 @@ public final class CoreTestRunner {
                 ctrl.onCaptionText("City council tabled the upzoning ordinance again");
                 assertEquals(Integer.valueOf(0), Integer.valueOf(l.stage2Requests.size()), "held before 3s");
 
-                fs.advanceBy(3500); // t=4500ms -> primary gate invokes custom classifier with CC chunk
+                fs.advanceBy(3000); // t=4000ms -> primary gate invokes custom classifier with CC chunk
                 assertEquals(Integer.valueOf(1), Integer.valueOf(calls[0]), "Stage 0 is deterministic; classifier runs only at the gate");
                 assertEquals(Integer.valueOf(1), Integer.valueOf(l.stage2Requests.size()), "Stage 2 fired from custom classifier");
                 assertEquals("zoning ordinance housing policy", l.stage2Requests.get(0).claimQuery, "custom query forwarded");
