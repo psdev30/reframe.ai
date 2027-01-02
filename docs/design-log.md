@@ -2902,6 +2902,8 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Cost.** More Reels are checked, so a little more is spent. It relies on Instagram's data keeping the ID next to the name.
 
-**Not changed:** videos playing in the home feed are still ignored, and so are videos at a `/p/` address. Android was not looked at.
+**Not changed:** videos playing in the home feed are still ignored. Android was not looked at.
+
+**Extended the same day (PRA-177).** The owner opened a Reel from search and the app still missed it. Search most likely opens posts at `/p/ID/`, so the app now reads those too. They have the same layout. Photos have no video, so they stay ignored. The log also now says why nothing is read each time the reason changes, with the kind of page but never whose it is or what was searched for. Before, it said so only once, so it could not show what went wrong here. **Not proven:** that `/p/` was the cause, because search needs a login.
 
 **Tested:** the Mac tests, on a stand-in page copied from the real layout. The reader alone also got the right creator and whole caption from one real public Reel, logged out. **Not tested:** logged in, where Instagram may open the Reel in a popup over the account.

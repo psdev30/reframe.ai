@@ -40,7 +40,7 @@ const CASES = {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Paid partnership with nobody"),
     want: { caption: "Paid partnership with nobody", sponsorLabel: "" },
   },
-  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "no Reel open" },
+  "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "no Reel open, on an account" },
   "a Reel opened from an account, known from the page's data": {
     page: "opened", path: "/maker/reel/abc/", byline: byline("maker"), caption: "",
     posts: { abc: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you" } },
@@ -63,8 +63,18 @@ const CASES = {
     want: { handle: "maker", coHandles: [], isAd: false, sponsorLabel: "Paid partnership with brand" },
   },
   "an account's list of Reels": {
-    page: "opened", path: "/maker/reels/", byline: byline("maker"), caption: "", want: null, problem: "no Reel open",
+    page: "opened", path: "/maker/reels/", byline: byline("maker"), caption: "", want: null, problem: "no Reel open, on an account",
   },
+  "a Reel opened from search": {
+    page: "opened", path: "/p/abc/", byline: byline("maker"), caption: "",
+    posts: { abc: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you" } },
+    want: { handle: "maker", caption: "Seed oils are bad for you", wholeCaption: true },
+  },
+  "a post opened from an account": { page: "opened", path: "/maker/p/abc/", byline: byline("maker"), caption: "", want: { handle: "maker" } },
+  "the search page": {
+    page: "opened", path: "/explore/search/keyword/?q=sleep", byline: byline("maker"), caption: "", want: null, problem: "no Reel open, on /explore/",
+  },
+  "the home feed": { page: "opened", path: "/", byline: byline("maker"), caption: "", want: null, problem: "no Reel open, on the home feed" },
   "a Reel without a readable name": { path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name found" },
 };
 

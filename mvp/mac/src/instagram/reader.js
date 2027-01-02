@@ -3,7 +3,7 @@
 //
 // Instagram's class names are generated and change often, so nothing here uses them. It relies on
 // layout instead: in the Reels tab, a Reel's name and caption are drawn on top of its video. A Reel
-// opened from someone's account has them beside the video, with the comments below.
+// opened from search or someone's account has them beside the video, with the comments below.
 
 (() => {
   // First path parts that are Instagram pages, not people.
@@ -12,7 +12,7 @@
   ]);
   const PERSON_PATH = /^\/([A-Za-z0-9._]{1,30})\/?(?:reels\/?)?$/;
   const REELS_TAB = /^\/reels(\/|$)/;
-  const OPENED_REEL = /^\/(?:[A-Za-z0-9._]{1,30}\/)?reel\/([A-Za-z0-9_-]+)\/?$/; // With or without the account.
+  const OPENED_REEL = /^\/(?:[A-Za-z0-9._]{1,30}\/)?(?:reel|p)\/([A-Za-z0-9_-]+)\/?$/; // With or without the account.
   const AD_LABEL = /^(?:ad|sponsored)$/i;
   const SPONSOR_LABEL = /^paid partnership\b/i; // Not an ad by itself. The claim check decides.
   const MAX_LABEL_CHARS = 80;
@@ -141,9 +141,16 @@
     return { video, handle, coHandles, caption: captionText(caption), ...labels(root, area, caption) };
   }
 
+  /** What kind of page this is. Never whose, or what was searched for. */
+  function place() {
+    const [first] = location.pathname.split("/").filter(Boolean);
+    if (!first) return "the home feed";
+    return NOT_PEOPLE.has(first.toLowerCase()) ? `/${first}/` : "an account";
+  }
+
   /** Why readReel found nothing, in plain words. */
   function problem() {
-    if (!REELS_TAB.test(location.pathname) && !OPENED_REEL.test(location.pathname)) return "no Reel open";
+    if (!REELS_TAB.test(location.pathname) && !OPENED_REEL.test(location.pathname)) return `no Reel open, on ${place()}`;
     return currentVideo() ? "no creator name found" : "no video in the middle of the window";
   }
 
