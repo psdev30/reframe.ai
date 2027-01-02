@@ -3033,3 +3033,27 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Tested:** the real page, logged out, at 1000, 1265 and 1512 wide: the name and caption were read in all 12 reads. The Mac app shares the fix. **Not tested:** logged in, or a real ad in a wide window.
 
 **Lesson.** Try a web page at the window size people really use.
+
+### D182. Videos in the home feed count too (PRA-184, ends the limit in D174)
+
+**Decision (owner, Jan 2).** "We shouldn't be ignoring stuff from the home feed just because it's not in the Reels tab." It was ignored because the reader was first written for the Reels tab, where one Reel fills the screen. Nobody had chosen that.
+
+**What is different there.** Several posts are on screen at once, with photos between them. The name is at the top of the video and the caption below it.
+
+**Which video.** The one with the most in view, if at least half of it is. It stays the current one until another has more in view. Otherwise small scrolls would start the same video over, and pay for the same check twice.
+
+**Who posted it** is always the name the page shows. The link around the post's date has its ID, and the page's data uses that ID for the whole caption (as in D174). If the data names someone else, it is not used.
+
+**Cost.** Each video costs the same as a Reel: about $0.07 per 1,000 claim checks, and about half a cent plus searches when there is a claim. Nothing is checked before a video has been the current one for 4 seconds, so scrolling past costs nothing. Opening a video from the feed counts as watching it again. So the cost grows only with the videos really watched.
+
+**Not proven.** The home feed needs a login, so the test page follows one screenshot and how Instagram has long built it, not a recording. To check on the owner's Mac: the name, the whole caption, ads, and whether the badge covers a button at the top right of the post.
+
+### D183. A test line on the page, off unless asked for (PRA-186)
+
+**Decision (owner, Jan 2).** While testing, silence could mean no video was seen, nothing was worth showing, or something broke. The owner wanted a sign on the page, in test mode only.
+
+**What changed.** `bash mvp/extension/run.sh --dev` adds one small line at the bottom of Instagram with the same words as the popup. Clicks go through it, and its dashed box looks nothing like a badge. Without `--dev` the page is never sent this information, and a test checks that nothing is added.
+
+**Why the helper has the switch, not the extension.** It is one word when starting, the extension stays the same, and nobody can leave it on by accident.
+
+**Also:** the popup and the Mac's strip now say why nothing is read, such as "no creator name found". Before, they said "Open a Reel to begin" even with a Reel on screen. The count of words heard could also be reset to 0 after counting. That is fixed.

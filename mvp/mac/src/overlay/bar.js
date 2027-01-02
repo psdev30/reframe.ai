@@ -17,10 +17,9 @@ function part(name, value, good, detail = "") {
   return made;
 }
 
-reframe.on("status", ({ download, speech, server, reel, words, step, detail, lookupProblem }) => {
-  document.getElementById("now").textContent = reel
-    ? [`@${reel}`, words ? `${words} words heard` : "", [step, detail].filter(Boolean).join(": ")].filter(Boolean).join(" · ")
-    : step || "Open a Reel to begin";
+reframe.on("status", (status) => {
+  const { download, speech, server, lookupProblem } = status;
+  document.getElementById("now").textContent = reframeStatusText(status);
 
   const button = document.getElementById("download");
   button.hidden = !download;

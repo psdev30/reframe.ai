@@ -10,7 +10,7 @@ const pages = new Set(); // Instagram tabs.
 const popups = new Set();
 let onTurn = null; // The tab whose Reel the helper has.
 let socket = null;
-let helper = null; // { status, version } while it runs.
+let helper = null; // { status, version, dev } while it runs.
 let retry = null;
 
 const toHelper = (message) => helper && socket.send(JSON.stringify(message));
@@ -22,8 +22,8 @@ function connect() {
   mine.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.type === "hello") {
-      helper = { status: message.status, version: message.version };
-      for (const page of pages) page.postMessage({ type: "helper", runs: true });
+      helper = { status: message.status, version: message.version, dev: message.dev };
+      for (const page of pages) page.postMessage({ type: "helper", runs: true, dev: helper.dev });
       report();
     } else if (message.type === "status") {
       helper.status = message.status;
@@ -62,6 +62,7 @@ function statusNow() {
 function report() {
   const status = statusNow();
   for (const popup of popups) popup.postMessage(status);
+  if (helper?.dev) for (const page of pages) page.postMessage({ type: "status", status });
   const fine = helper && ["live", "sandbox", "mock", "starting"].includes(status.server) && !status.lookupProblem
     && ["on", "loading"].includes(status.speech);
   chrome.action.setBadgeText({ text: fine ? "" : "!" });
@@ -81,7 +82,7 @@ chrome.runtime.onConnect.addListener((port) => {
     report();
     rest();
   });
-  if (group === pages && helper) port.postMessage({ type: "helper", runs: true });
+  if (group === pages && helper) port.postMessage({ type: "helper", runs: true, dev: helper.dev });
   connect();
   report();
 });

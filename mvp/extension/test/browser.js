@@ -123,6 +123,7 @@ async function badgeOn(page) {
         details: seen($(".details")) ? $(".scroll").innerText : null,
         color: getComputedStyle($(".head")).backgroundColor,
         font: getComputedStyle($(".label")).fontFamily, spacing: getComputedStyle($(".label")).letterSpacing,
+        dev: this.querySelector("#dev")?.textContent ?? null, parts: this.childElementCount,
         fontReady: document.fonts.check('560 13px "Roboto Flex"'),
         video: box(this.querySelector("#video")), pill: box($(".words")), close: box($(".close")), at: box(root),
       };

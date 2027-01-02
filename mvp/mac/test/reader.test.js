@@ -10,6 +10,7 @@ const byline = (...names) =>
   names.map((name) => `<a href="/${name}/reels/"><span><img alt="${name}'s profile picture"></span></a>
     <a href="/${name}/reels/"><span dir="auto">${name}</span></a>`).join(" and ") + "<button>Follow</button>";
 const caption = (html) => `<div dir="auto"><span>${html}</span><span aria-hidden="true">… <b>more</b></span></div>`;
+const homeCaption = (name, text) => `<span><a href="/${name}/"><span dir="auto">${name}</span></a></span> <span dir="auto">${text}<span>… </span><div role="button"><span>more</span></div></span>`;
 
 const CASES = {
   "a plain Reel": {
@@ -61,16 +62,16 @@ const CASES = {
   "a page that is not Reels": { path: "/maker/", byline: byline("maker"), caption: caption("Hello there"), want: null, problem: "no Reel open, on an account" },
   "a Reel opened from an account, known from the page's data": {
     page: "opened", path: "/maker/reel/abc/", byline: byline("maker"), caption: "",
-    posts: { abc: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you" } },
+    data: { abc: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you" } },
     want: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you", wholeCaption: true, isAd: false, sponsorLabel: "" },
   },
   "a Reel opened from an account the creator only worked with": {
     page: "opened", path: "/friend/reel/abc/", byline: byline("maker"), caption: "",
-    posts: { abc: { handle: "maker", coHandles: [], caption: "Hi" } }, want: { handle: "maker" },
+    data: { abc: { handle: "maker", coHandles: [], caption: "Hi" } }, want: { handle: "maker" },
   },
   "an opened Reel the page's data does not have": {
     page: "opened", path: "/maker/reel/abc/", byline: byline("maker", "second.maker"), caption: "",
-    posts: { other: { handle: "someone", coHandles: [], caption: "Not this one" } },
+    data: { other: { handle: "someone", coHandles: [], caption: "Not this one" } },
     want: { handle: "maker", coHandles: ["second.maker"], caption: "", isAd: false },
   },
   "an opened Reel with no account in its address": {
@@ -85,14 +86,52 @@ const CASES = {
   },
   "a Reel opened from search": {
     page: "opened", path: "/p/abc/", byline: byline("maker"), caption: "",
-    posts: { abc: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you" } },
+    data: { abc: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you" } },
     want: { handle: "maker", caption: "Seed oils are bad for you", wholeCaption: true },
   },
   "a post opened from an account": { page: "opened", path: "/maker/p/abc/", byline: byline("maker"), caption: "", want: { handle: "maker" } },
   "the search page": {
     page: "opened", path: "/explore/search/keyword/?q=sleep", byline: byline("maker"), caption: "", want: null, problem: "no Reel open, on /explore/",
   },
-  "the home feed": { page: "opened", path: "/", byline: byline("maker"), caption: "", want: null, problem: "no Reel open, on the home feed" },
+  "a video in the home feed, known from the page's data": {
+    page: "home", path: "/", posts: [{ byline: byline("maker"), caption: homeCaption("maker", "Seed oils are"), code: "abc" }],
+    data: { abc: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you" } },
+    want: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you", wholeCaption: true, isAd: false, sponsorLabel: "" },
+  },
+  "a video in the home feed that the page's data does not have": {
+    page: "home", path: "/", posts: [{ byline: byline("maker", "second.maker"), caption: homeCaption("maker", "Seed oils are"), code: "abc" }],
+    want: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are", wholeCaption: false, isAd: false },
+  },
+  "a video in the home feed without a link to its post or a caption": {
+    page: "home", path: "/", posts: [{ byline: byline("maker") }], want: { handle: "maker", coHandles: [], caption: "", wholeCaption: false },
+  },
+  "data about someone else's post is not used in the home feed": {
+    page: "home", path: "/", posts: [{ byline: byline("maker"), caption: homeCaption("maker", "My day"), code: "abc" }],
+    data: { abc: { handle: "someone", coHandles: [], caption: "Not this one" } }, want: { handle: "maker", caption: "My day" },
+  },
+  "the second of two videos in the home feed": {
+    page: "home", path: "/", scroll: 560, posts: [
+      { byline: byline("first"), caption: homeCaption("first", "One"), code: "one" }, { byline: byline("maker"), caption: homeCaption("maker", "Two"), code: "two" },
+    ],
+    data: { one: { handle: "first", coHandles: [], caption: "One" }, two: { handle: "maker", coHandles: [], caption: "Two" } },
+    want: { handle: "maker", caption: "Two", wholeCaption: true },
+  },
+  "a photo in the home feed, with a video mostly out of view": {
+    page: "home", path: "/", scroll: 420, posts: [{ byline: byline("first"), code: "one" }, { byline: byline("maker"), video: false, code: "two" }],
+    want: null, problem: "no video in view, on the home feed",
+  },
+  "an ad in the home feed": {
+    page: "home", path: "/", posts: [{ byline: byline("brand") + "<span>Sponsored</span>", caption: homeCaption("brand", "Buy it now") }],
+    want: { handle: "brand", caption: "Buy it now", isAd: true },
+  },
+  "a paid partnership in the home feed": {
+    page: "home", path: "/", posts: [{ byline: byline("maker") + "<div>Paid partnership with <a href='/brand/'>brand</a></div>", caption: homeCaption("maker", "My routine"), code: "abc" }],
+    want: { handle: "maker", coHandles: [], isAd: false, sponsorLabel: "Paid partnership with brand" },
+  },
+  "a video in the home feed without a readable name never takes a friend's or a commenter's": {
+    page: "home", path: "/", posts: [{ byline: "", caption: "", code: "abc" }], want: null, problem: "no creator name found",
+  },
+  "the home feed without videos": { page: "home", path: "/", posts: [], want: null, problem: "no video in view, on the home feed" },
   "a Reel without a readable name": { path: "/reels/abc/", byline: "", caption: caption("Hello there"), want: null, problem: "no creator name found" },
 };
 

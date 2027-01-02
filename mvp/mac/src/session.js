@@ -34,6 +34,7 @@ class Session {
       reel: "",
       words: 0,
       step: "",
+      unread: "", // Why the page has nothing to check. Empty while there is a Reel.
       detail: "", // Can say what a claim was about, so it is only ever shown, never saved.
     };
     engine.on("message", (message) => this.onEngine(message));
@@ -58,11 +59,11 @@ class Session {
         this.setStatus({ step: "" });
         return this.show({ mode: "hidden" });
       case "settled":
+        this.setStatus({ words: 0, step: this.reel?.isAd ? REASONS.ig_ad : message.news ? REASONS.news_outlet : "Listening" });
         if (message.handle === this.reel?.handle) {
           this.heard.settle();
-          this.flushSpeech();
+          this.flushSpeech(); // After the count starts at 0.
         }
-        this.setStatus({ words: 0, step: this.reel?.isAd ? REASONS.ig_ad : message.news ? REASONS.news_outlet : "Listening" });
         return this.show({ mode: "mark", handle: message.handle });
       case "checking":
         return this.setStatus({ step: "Checking for a claim…" });
@@ -103,7 +104,7 @@ class Session {
     this.source = "";
     this.show({ mode: "hidden" }); // Now, so the old badge leaves with its Reel.
     this.heard.startReel(next?.id ?? null);
-    this.setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
+    this.setStatus({ reel: next ? next.handle : "", words: 0, step: "", unread: "" });
     this.engine.showReel(next && { ...next, displayName: "", hearing: this.status.speech === "on" });
     this.speech?.postMessage({ type: "reel", id: next?.id ?? null });
   }
@@ -115,6 +116,7 @@ class Session {
 
   unread(problem) {
     this.log.note(`No Reel read: ${problem}`);
+    if (!this.reel) this.setStatus({ unread: problem });
   }
 
   tap() {

@@ -23,6 +23,7 @@ async function main() {
     mode: process.env.REFRAME_SERVER_MODE || "offline",
     modelFolder: join(SETTINGS, "Reframe", "models"),
     log: new ResultsLog(process.env.REFRAME_LOG || null),
+    dev: Boolean(process.env.REFRAME_DEV),
   });
   const { download, server } = helper.session.status;
   console.log(`

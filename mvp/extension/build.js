@@ -30,7 +30,7 @@ function badgeStyle() {
 function build(folder = BUILD, port = PORT) {
   const files = { "badge-style.js": badgeStyle() };
   for (const name of readdirSync(SRC)) files[name] = readFileSync(join(SRC, name));
-  for (const path of [...SHARED_SCRIPTS, ...["badge.js", "bar.js", "tokens.css"].map((name) => join(OVERLAY, name))]) {
+  for (const path of [...SHARED_SCRIPTS, ...["badge.js", "bar.js", "status-text.js", "tokens.css"].map((name) => join(OVERLAY, name))]) {
     files[basename(path)] = readFileSync(path);
   }
   for (const name of ["manifest.json", "background.js"]) files[name] = String(files[name]).replaceAll("__PORT__", port);

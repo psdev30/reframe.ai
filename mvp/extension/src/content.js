@@ -13,6 +13,7 @@
   let helperRuns = false;
   let ourTurn = true; // One tab at a time.
   let reelId = null;
+  let shownHandle = "";
   let sentAudio = null; // What the helper has of this Reel: { start, samples }
   let sending = Promise.resolve();
 
@@ -27,7 +28,10 @@
   style.replaceSync(`${ReframeBadgeStyle.css}
     #video { right: auto; left: 0; pointer-events: none; }
     #video.open { pointer-events: auto; } /* A click beside the details closes them. */
-    .mark, .reframe { pointer-events: auto; }`);
+    .mark, .reframe { pointer-events: auto; }
+    #dev { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); max-width: min(560px, 100% - 24px); box-sizing: border-box;
+      padding: 1px 8px; border: 1px dashed #94a3b8; background: rgba(2, 6, 23, 0.85); color: #e2e8f0; font: 11px/16px ui-monospace, Menlo, monospace;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* Clicks go through it. */`);
   shadow.adoptedStyleSheets = [style];
   const box = document.createElement("div");
   box.id = "video";
@@ -96,6 +100,30 @@
     shadow.querySelector(".close").click();
   }, true);
 
+  // ---- For testing only (run.sh --dev): a line at the bottom of the page that says what Reframe is doing.
+
+  let devLine = null; // Does not exist without --dev.
+  let unread = ""; // Why this page has nothing to check.
+  let status = null;
+
+  function showDev() {
+    if (!devLine) return;
+    const { speech, server, lookupProblem } = status || {};
+    const now = !helperRuns ? "The helper is not running" : !reelId ? reframeStatusText({ unread: unread || "looking for a video" }) : reframeStatusText({ ...status, reel: shownHandle });
+    const broken = helperRuns && status ? [
+      ["on", "loading"].includes(speech) ? "" : `Speech: ${speech}`,
+      lookupProblem ? `Lookups: ${lookupProblem.text}` : ["offline", "failed"].includes(server) ? "Lookups: off" : "",
+    ] : [];
+    devLine.textContent = ["Reframe test", now, ...broken].filter(Boolean).join(" · ");
+  }
+
+  function startDev() {
+    if (devLine) return;
+    devLine = document.createElement("div");
+    devLine.id = "dev";
+    shadow.append(devLine);
+  }
+
   const showBadge = () => host.isConnected || document.documentElement.append(host);
   showBadge();
   document.addEventListener("DOMContentLoaded", showBadge);
@@ -107,13 +135,23 @@
   function onWatcher(channel, value) {
     if (channel === "reel") {
       reelId = value && `${visiting}:${value.id}`;
+      shownHandle = value?.handle;
+      unread = "";
+      status = null; // It is about the last Reel.
+      showDev();
       sentAudio = null;
       badge.show({ mode: "hidden" }); // Now, so the old badge leaves with its Reel.
       tell({ type: "reel", reel: value && { ...value, id: reelId } });
     } else if (channel === "audio") {
       const id = reelId;
       sending = sending.then(() => sendAudio(id, value)).catch(() => {});
-    } else if (channel !== "area") tell({ type: channel, value });
+    } else if (channel !== "area") {
+      if (channel === "unread") {
+        unread = value;
+        showDev();
+      }
+      tell({ type: channel, value });
+    }
   }
 
   /** Sends only what the helper does not have yet, as 16-bit samples. */
@@ -159,8 +197,14 @@
     line.onMessage.addListener((message) => {
       if (message.type === "helper") {
         helperRuns = message.runs;
+        if (message.dev) startDev();
+        else if (message.runs) devLine = devLine?.remove() ?? null; // Started again without it.
         if (helperRuns) watcher.again();
         else badge.show({ mode: "hidden" });
+        showDev();
+      } else if (message.type === "status") {
+        if (message.status.reel === shownHandle || !message.status.reel) status = message.status;
+        showDev();
       } else if (message.type === "other-tab") {
         ourTurn = false;
         reelId = null;
@@ -171,6 +215,7 @@
       line = null;
       helperRuns = false;
       badge.show({ mode: "hidden" });
+      showDev();
       setTimeout(connect, RETRY_MS);
     });
   }
