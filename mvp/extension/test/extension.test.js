@@ -285,6 +285,70 @@ test("another website in the same browser gets nothing from the helper or the lo
   }
 });
 
+/** One swipe on a trackpad, as the browser gets it from the computer. Positive goes down the page. */
+async function swipe(page, [x, y], distance = 600) {
+  const tools = await page.context().newCDPSession(page);
+  await tools.send("Input.synthesizeScrollGesture", { x, y, yDistance: -distance, speed: 2500, gestureSourceType: "mouse", preventFling: true });
+  await pause(900); // The page settles on a Reel.
+}
+const reelAt = (page) => page.evaluate(() => Math.round(document.querySelector("main").scrollTop / document.querySelector(".reel").offsetHeight));
+const openBadge = async ({ page, badge, mode, settle }) => {
+  await mode("pill");
+  await settle();
+  const closed = await badge.look();
+  await page.mouse.click(...middle(closed.pill));
+  await mode("open");
+  await settle();
+  return badge.look();
+};
+
+test("a swipe on the open badge goes to the next Reel and takes the badge along", async () => {
+  await helper();
+  for (const spot of ["title", "text", "beside"]) {
+    const reels = await open();
+    const { at, video } = await openBadge(reels);
+    const where = { title: [at.left + 90, at.top + 25], text: [at.left + 90, at.top + 90], beside: [video.left + 30, video.bottom - 30] }[spot];
+    const gaps = reels.badge.ask(async function () { // How far the card gets from its own Reel, while it can be seen.
+      const card = this.querySelector(".reframe"), reel = document.querySelector("video"), gaps = [];
+      for (const end = performance.now() + 1200; performance.now() < end; await new Promise(requestAnimationFrame)) {
+        if (getComputedStyle(card).visibility === "visible") gaps.push(Math.abs(card.getBoundingClientRect().top - reel.getBoundingClientRect().top - 16));
+      }
+      return gaps;
+    });
+    await swipe(reels.page, where);
+    assert.ok(Math.max(...await gaps) < 60, `${spot}: the card must leave with its Reel, not stay behind`);
+    assert.equal(await reelAt(reels.page), 1, spot);
+    assert.notEqual((await reels.badge.look()).mode, "open", spot);
+    await reels.page.close();
+  }
+});
+
+test("after a swipe too small to change the Reel, the open badge still works", async () => {
+  await helper();
+  const reels = await open();
+  const { at, close } = await openBadge(reels);
+  await swipe(reels.page, [at.left + 90, at.top + 90], 60);
+  assert.equal(await reelAt(reels.page), 0);
+  assert.equal((await reels.badge.look()).mode, "open");
+  await reels.page.mouse.click(...middle(close));
+  await reels.mode("pill");
+});
+
+test("a swipe on long details reads them first, and the next one changes the Reel", async () => {
+  lookups.stop();
+  const long = { ...verdict({ handle: "maker" }), takeaway: "Founded it, and here is how we know. ".repeat(60) };
+  lookups = await pretendLookups({ claim: () => CLAIM, verdict: () => long });
+  await helper();
+  const reels = await open();
+  const { at } = await openBadge(reels);
+  const left = () => reels.badge.ask(function () { const { scrollTop, scrollHeight, clientHeight } = this.querySelector(".scroll"); return Math.round(scrollHeight - clientHeight - scrollTop); });
+  assert.ok(await left() > 100, "the details must be long for this test");
+  await swipe(reels.page, [at.left + 90, at.top + 120], 3000); // Far past the end.
+  assert.deepEqual([await left(), await reelAt(reels.page), (await reels.badge.look()).mode], [0, 0, "open"]);
+  await swipe(reels.page, [at.left + 90, at.top + 120]);
+  assert.equal(await reelAt(reels.page), 1);
+});
+
 /** mvp/server with sample findings. */
 async function realServer() {
   const { spawn } = require("node:child_process");
