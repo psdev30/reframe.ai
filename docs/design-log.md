@@ -2907,3 +2907,23 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Extended the same day (PRA-177).** The owner opened a Reel from search and the app still missed it. Search most likely opens posts at `/p/ID/`, so the app now reads those too. They have the same layout. Photos have no video, so they stay ignored. The log also now says why nothing is read each time the reason changes, with the kind of page but never whose it is or what was searched for. Before, it said so only once, so it could not show what went wrong here. **Not proven:** that `/p/` was the cause, because search needs a login.
 
 **Tested:** the Mac tests, on a stand-in page copied from the real layout. The reader alone also got the right creator and whole caption from one real public Reel, logged out. **Not tested:** logged in, where Instagram may open the Reel in a popup over the account.
+
+### D176. A tie to what they recommend takes the badge from a gray note (PRA-178, changes D99 and D140, extends D147)
+
+**Problem.** On a real Reel, Bryan Johnson gives sleep advice and praises his Eight Sleep bed. He never mentions their partnership. The app found the tie, rated it direct and noted that he recommends the product. The badge still said `Sleep advice has support`, with the tie only in the panel. The owner asked why it did not show.
+
+**Cause.** Two rules had never been put together. A gray note keeps the badge over any tie (D99, D140). A tie shows on an undisclosed plug even when everything said is true (D147), but that was built only for when there is no note. So the tie was the badge if the advice was fully true, and hidden if it was only mostly supported.
+
+**Decision (owner, Jan 2):** "Make the tie the badge." The evidence goes in the panel.
+
+**Not chosen:** a split badge with both. It is more to read, and half of it would only say that the advice is fine.
+
+**Not changed.** An amber correction keeps its half of the badge (D135). A gray note keeps the badge when they are not recommending something they earn from, or the tie is loose.
+
+**Cost.**
+
+- It trusts the researcher's own answer on whether the video recommends what they earn from. A wrong yes puts a tie where the evidence should be.
+- A note about a wrong detail is sent before the tie is ready (D133), so that badge can change from gray to the tie while someone looks at it.
+- No extra model calls.
+
+**Tested:** unit tests on the merge. **Not tested:** on a live lookup. The benchmark was not rerun, because it costs money.

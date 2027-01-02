@@ -5,7 +5,8 @@ No third model blends them: it would add delay and could invent a motive that li
 If a clear fact corrects the claim, such as an overstated cure, that is the badge and any tie goes in the
 description. A strong tie also turns one end of the badge blue. If the claim is strong language that no single fact settles, or there is no claim note, a tie is
 the badge when the creator gains from viewers agreeing. A defensible claim keeps the badge, and even a strong tie
-then goes in the description. So does a claim that is right but for a detail. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
+then goes in the description. So does a claim that is right but for a detail. In both cases the tie is the
+badge instead if they recommend something they earn from without saying so. If the evidence is split, a strong tie is the badge and the description says so. A tie only in the same field never shows on its own.
 If every claim checks out, nothing is shown, not even a strong tie, unless they recommend something they earn from.
 """
 
@@ -195,7 +196,9 @@ def run_stage2_combined(
         # True or not, viewers should know when someone earns from what they recommend. Advice that is only their
         # opinion counts even if they never mention what they sell (D159).
         checks_out = False
-    claim_leads = note is not None and (background or note.finding != "arguable")
+    # A gray note mostly backs what they say, so it must not hide that they earn from what they recommend (D176).
+    gray = note is not None and note.finding in ("defensible", "detail")
+    claim_leads = note is not None and (background or (note.finding != "arguable" and not (gray and any(plugs))))
     if first:
         timing["first_ms"] = first
         monitoring.note(first_finding="claim")
