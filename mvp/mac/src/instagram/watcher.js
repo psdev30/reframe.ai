@@ -36,6 +36,7 @@
     let current = null; // The Reel on screen: { id, video, address, handle, sentVersion, unreadable }
     let before = null; // The Reel to send again, so that it keeps its ID.
     let nextId = 1;
+    let lastCode = null; // The ID in the address while the last Reel was on screen.
     let lastArea = "";
     let lastSource = "";
     let decoding = false;
@@ -52,6 +53,7 @@
       if (unreadTicks === UNREAD_TICKS) send("unread", nowProblem);
       const sameAs = (known) => reel && known && reel.video === known.video
         && reel.video.src === known.address && reel.handle === known.handle;
+      const code = reel?.code && (reel.code !== lastCode || sameAs(before)) ? reel.code : null; // Or it may be the last Reel's.
       if (!sameAs(current)) {
         if (!reel && !current) return;
         if (reel) {
@@ -64,13 +66,14 @@
         download = null;
         library.onScreen = current && current.address;
         lastArea = lastSource = "";
-        const whole = reel && (reel.wholeCaption ? reel.caption : captions.whole(reel.handle, reel.caption));
+        const { caption, why } = !reel ? {} : reel.wholeCaption ? reel : captions.match(reel.handle, reel.caption, code);
         send("reel", current && {
-          id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: whole ?? reel.caption,
-          wholeCaption: whole !== null, isAd: reel.isAd, sponsorLabel: reel.sponsorLabel,
+          id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: caption ?? reel.caption,
+          captionNote: why ? `only what the page shows (${why})` : caption ? "whole" : "none", isAd: reel.isAd, sponsorLabel: reel.sponsorLabel,
         });
         if (!current) return;
       }
+      lastCode = reel.code ?? lastCode;
       const { left, top, width, height } = current.video.getBoundingClientRect();
       const area = [left, top, width, height].map(Math.round);
       if (area.join() !== lastArea) {

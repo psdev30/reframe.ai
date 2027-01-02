@@ -12,7 +12,7 @@
     "reels", "reel", "p", "tv", "explore", "accounts", "direct", "stories", "about", "legal", "web",
   ]);
   const PERSON_PATH = /^\/([A-Za-z0-9._]{1,30})\/?(?:reels\/?)?$/;
-  const REELS_TAB = /^\/reels(\/|$)/;
+  const REELS_TAB = /^\/reels(?:\/([A-Za-z0-9_-]+))?(?:\/|$)/;
   const OPENED_REEL = /^\/(?:[A-Za-z0-9._]{1,30}\/)?(?:reel|p)\/([A-Za-z0-9_-]+)\/?$/; // With or without the account.
   const POST_LINK = /^\/(?:[A-Za-z0-9._]{1,30}\/)?(?:reel|p|tv)\/([A-Za-z0-9_-]+)(?:\/|$)/; // Also to its likes or comments.
   const AD_LABEL = /^(?:ad|sponsored)$/i;
@@ -76,10 +76,14 @@
     return [...new Set(names.filter(Boolean))];
   }
 
+  /** The longest text in this area. What is beside the creator's name, such as the Follow button, is not the caption. */
   function captionElement(root, area) {
+    const names = [...root.querySelectorAll("a[href]")].filter((link) => linkedHandle(link) && isOver(link, area)).map((link) => link.getBoundingClientRect());
     let best = null;
     for (const element of root.querySelectorAll("[dir=auto]")) {
       if (element.closest("a, button") || !isOver(element, area)) continue;
+      const { top, height } = element.getBoundingClientRect(), middle = top + height / 2;
+      if (names.some((name) => middle >= name.top && middle <= name.bottom)) continue;
       if (!best || element.textContent.length > best.textContent.length) best = element;
     }
     return best;
@@ -198,7 +202,8 @@
   function readReel(findPost = () => null, was = null) {
     if (onHomeFeed()) return readFeedVideo(findPost, was);
     const opened = location.pathname.match(OPENED_REEL);
-    if (!opened && !REELS_TAB.test(location.pathname)) return null;
+    const inTab = location.pathname.match(REELS_TAB);
+    if (!opened && !inTab) return null;
     const video = currentVideo();
     if (!video) return null;
     if (opened) return readOpenedReel(video, findPost(opened[1]));
@@ -208,7 +213,8 @@
     const [handle, ...coHandles] = handles(root, area);
     if (!handle) return null;
     const caption = captionElement(root, area);
-    return { video, handle, coHandles, caption: captionText(caption), ...labels(root, area, caption) };
+    // After a swipe, the address keeps the last Reel's ID for up to a quarter of a second.
+    return { video, handle, coHandles, code: inTab[1] ?? null, caption: captionText(caption), ...labels(root, area, caption) };
   }
 
   /** What kind of page this is. Never whose, or what was searched for. */

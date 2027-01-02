@@ -125,7 +125,7 @@ class Session {
 
   noteSound() {
     if (!this.reel) return;
-    this.log.note(`${this.heard.summary()}. Video: ${this.source}. Caption: ${this.reel.wholeCaption ? "whole" : "only what the page shows"}`, this.reel.handle);
+    this.log.note(`${this.heard.summary()}. Video: ${this.source}. Caption: ${this.reel.captionNote}`, this.reel.handle);
   }
 
   flushSpeech() {

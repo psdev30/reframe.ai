@@ -7,7 +7,8 @@
 (() => {
   const MIN_CHARS = 10; // Fewer could be the start of many captions, such as "." or an emoji.
 
-  const tidy = (text) => text.replace(/\s+/g, " ").trim();
+  /** Without any spaces, because the page can show two lines with nothing between them. */
+  const bare = (text) => text.replace(/\s+/g, "");
 
   function parse(text) {
     try {
@@ -67,15 +68,25 @@
       return this.byId.get(code) || null;
     }
 
-    /** The whole caption that starts with the words on screen, or null unless exactly one fits. */
-    whole(handle, shown) {
-      const start = tidy(shown).replace(/\s*(?:…|\.\.\.)$/, "");
-      const own = [...this.posts.values()].filter((post) => post.handle === handle.toLowerCase());
-      const exact = own.find((post) => start && tidy(post.caption) === start);
-      if (exact) return exact.caption;
-      if (start.length < MIN_CHARS) return null;
-      const fitting = own.filter((post) => tidy(post.caption).startsWith(start));
-      return fitting.length === 1 ? fitting[0].caption : null;
+    /**
+     * The whole caption of the Reel that shows these words: { caption }, or { why } there is none, in plain words.
+     * `code` is the Reel's ID, if it is known. Without it, exactly one caption by this creator has to fit.
+     */
+    match(handle, shown, code = null) {
+      const creator = handle.toLowerCase();
+      const start = bare(shown).replace(/(?:…|\.\.\.)$/, "");
+      const known = code && this.byCode(code);
+      const post = known && [known.handle, ...known.coHandles].some((name) => name.toLowerCase() === creator) ? known : null;
+      if (!start) return post?.caption === "" ? { caption: "" } : { why: "none shown" };
+      if (post && bare(post.caption).startsWith(start)) return { caption: post.caption };
+      const own = [...this.posts.values()].filter((other) => other.handle === creator);
+      const exact = own.find((other) => bare(other.caption) === start);
+      if (exact) return { caption: exact.caption };
+      if (!own.length) return { why: "no caption by this creator in the page's data" };
+      if (start.length < MIN_CHARS) return { why: "too short to match" };
+      const fitting = own.filter((other) => bare(other.caption).startsWith(start));
+      if (fitting.length === 1) return { caption: fitting[0].caption };
+      return { why: fitting.length ? "fits more than one post" : "different from the page's data" };
     }
   }
 
