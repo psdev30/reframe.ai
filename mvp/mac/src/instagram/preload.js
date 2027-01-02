@@ -188,7 +188,7 @@ async function sendAudio(reel) {
   const file = track.file();
   if (!file) return;
   decoding = true;
-  const version = track.version;
+  const { version, whole } = track; // Read now: the whole file can arrive while this part is decoded.
   try {
     const decoder = new OfflineAudioContext(1, 1, SPEECH_RATE);
     const audio = await decoder.decodeAudioData(file.bytes.buffer);
@@ -196,7 +196,7 @@ async function sendAudio(reel) {
     const end = file.start + audio.duration;
     reel.sentVersion = version;
     if (reel === current) {
-      ipcRenderer.send("audio", { id: reel.id, start: file.start, samples, done: track.whole || end >= reel.video.duration - 0.5 });
+      ipcRenderer.send("audio", { id: reel.id, start: file.start, samples, done: whole || end >= reel.video.duration - 0.5 });
     }
   } catch {
     reel.sentVersion = version; // Unreadable: wait for more.

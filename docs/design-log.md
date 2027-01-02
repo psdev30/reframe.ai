@@ -2858,3 +2858,19 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 - It relies on Instagram's data having a user's name next to a caption. If that changes, the app goes back to the first line. The log says `Caption: whole` or `Caption: only what the page shows` for each Reel.
 - More text goes to the models, so each check costs slightly more. Not measured.
 - Test scores do not change, because the test clips already had full captions. Android is not changed.
+
+### D172. Long Reels were cut off at about 30 seconds on the Mac (PRA-172)
+
+**2027-01-02.** Found by reading the log of run 7 (PRA-41), fixed the same day.
+
+**What was wrong.** When a Reel opens, the app reads the first 30 seconds or so that the player already has, and downloads the whole audio at the same time. It checked whether it had the whole file only after reading the first part. If the download finished in between, those 30 seconds were marked as the whole Reel, and the speech step ignored the rest. The log even said "all heard".
+
+**What it did to results.** All three Reels over 2.5 minutes that were watched in run 7 gave 5 or 6 phrases. One of 82 seconds gave 20. So their lookups judged only the start, and two of the four badges came from them. D90 says the whole Reel is sent. It depends on timing, so shorter Reels could be hit too.
+
+**What changed.** The app now notes whether the file is whole before it starts reading. No extra requests.
+
+**Cost.** Long Reels now send more words, so their checks cost slightly more. Turning speech into text takes about 1 second for every 17 seconds of audio, so a 13-minute Reel needs about 50 seconds. The claim check does not wait for that.
+
+**Tested:** a test runs the app's real page script with a download that finishes at the worst moment. It failed before the fix. The speech step alone heard all of 800 seconds of made-up speech on the owner's Mac. **Not tested:** a long Reel on real Instagram.
+
+**Also corrected:** run 7 had eight lookups, not seven. One was swiped away.
