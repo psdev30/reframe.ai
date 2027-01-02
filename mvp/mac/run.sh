@@ -2,7 +2,7 @@
 # Builds and opens Reframe for the Mac.
 # Usage: run.sh [--mock] [--log]
 #   --mock      show sample findings instead of looking anything up
-#   --log       save each Reel's handle, steps and times to results.log in the app's data folder
+#   --log       save each Reel's handle, steps and times to a new file in mvp/mac/logs
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,7 +12,7 @@ unset REFRAME_LOG
 while (( $# )); do
     case "$1" in
         --mock) MOCK=1 ;;
-        --log) export REFRAME_LOG=1 ;;
+        --log) export REFRAME_LOG="$SCRIPT_DIR/logs" ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
     shift

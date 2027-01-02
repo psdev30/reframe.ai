@@ -110,7 +110,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 2. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: on`. "Blocked on this network" or "may fail" usually means a VPN is on.
 3. Run `bash mvp/mac/run.sh --log`. The Instagram login and the speech model are already on that Mac.
 4. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
-5. Read `~/Library/Application Support/Reframe/results.log` before opening the app again, because each launch starts it over. Look for `Finding L2: ...` and `Source: ...`.
+5. Read the newest file in `mvp/mac/logs/`. Each launch adds one and keeps the old ones. Never commit them or paste them in public: they name real creators. Look for `Finding L2: ...` and `Source: ...`.
 6. Open the source and check that it proves the finding. Then update [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41).
 
 **All signed-in runs so far**

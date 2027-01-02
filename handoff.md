@@ -300,7 +300,7 @@ bash mvp/mac/build_engine.sh && (cd mvp/mac && npm test)                # 44 pas
    - Refresh a free-tier Gemini key in `~/.reframe.env` if needed.
    - Pull `pra-56/verifier-fetch-url` on the Mac, confirm the strip shows `Lookups: live`, and run `bash mvp/mac/run.sh --log`.
    - Owner scrolls 15–20+ Reels by hand (never automate scrolling).
-   - Hand-verify every `Finding` and cited URL in `~/Library/Application Support/Reframe/results.log` and log results in `docs/design-log.md` before merging to `main`.
+   - Hand-verify every `Finding` and cited URL in the newest file in `mvp/mac/logs/` and log results in `docs/design-log.md` before merging to `main`.
 4. **Expand `@reframe_ai_test` follows (owner / signed-in session):**
    - Follow more varied public accounts (bold-claim creators in health/finance/politics plus harmless/comedy accounts).
 5. **Linear updates (Linear was unreachable from the cloud VM):**
