@@ -100,9 +100,9 @@
     shadow.querySelector(".close").click();
   }, true);
 
-  // ---- For testing only (run.sh --dev): a line at the bottom of the page that says what Reframe is doing.
+  // ---- For testing (run.sh leaves it out with --no-dev): a line at the bottom of the page that says what Reframe is doing.
 
-  let devLine = null; // Does not exist without --dev.
+  let devLine = null; // Does not exist with --no-dev.
   let unread = ""; // Why this page has nothing to check.
   let status = null;
 

@@ -16,10 +16,12 @@ Needs what the [Mac app](../mac/README.md#run-it) needs: a Mac with Apple silico
 **1. Start the helper,** and keep its window open:
 
 ```bash
-bash mvp/extension/run.sh --mock
+bash mvp/extension/run.sh
 ```
 
-`--mock` is free: it shows made-up samples and looks nothing up. **Without it, live use costs money,** like the Mac app: about half a cent a lookup, plus searches. [Sandbox mode](../server/README.md#live-or-sandbox) works here too.
+**This is free.** It shows made-up samples and looks nothing up. A test line at the bottom of Instagram says what Reframe is doing.
+
+To look things up for real, add `--live`. **That costs money,** like the Mac app: about half a cent a lookup, plus searches. With [sandbox mode](../server/README.md#live-or-sandbox) set, `--live` uses the free models instead, and your Exa credit.
 
 **2. Load the extension.** Only the first time:
 
@@ -35,9 +37,14 @@ Click the Reframe icon in the toolbar to see what it is doing, why it stayed sil
 
 | Option | What it does |
 |---|---|
-| `--mock` | Made-up samples on every Reel that gets that far. Each says that it is made up. It refuses to start if a live or sandbox server is already running |
-| `--dev` | For testing. Adds a small line at the bottom of Instagram that says what Reframe is doing, also when it stays silent: no video found and why, listening, skipped, nothing found, or something broken. Clicks go through it. Without this option the page shows nothing when there is no finding. After changing it, start the helper again. No reload is needed |
+| none | Made-up samples on every Reel that gets that far, and the test line. Each sample says that it is made up. It refuses to start if a live or sandbox server is already running |
+| `--live` | Real lookups. Costs money, unless sandbox mode is set |
+| `--no-dev` | Leaves out the test line, so the page shows nothing when there is no finding, as a real user would see it |
 | `--log` | Saves the same things as the Mac app's `--log`, to `mvp/extension/logs/`. Never captions or speech |
+
+**The test line** says what Reframe is doing, also when it stays silent: no video found and why, listening, skipped, nothing found, or something broken. Clicks go through it. To turn it on or off, start the helper again. No reload is needed.
+
+`--mock` and `--dev` still work, but they are the defaults now.
 
 ## How it works
 

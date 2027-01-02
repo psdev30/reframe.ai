@@ -1,24 +1,33 @@
 #!/usr/bin/env bash
 # Starts what the browser extension needs on this computer: the engine, speech to text and the lookup server.
-# Usage: run.sh [--mock] [--dev] [--log]
-#   --mock      show sample findings instead of looking anything up. Free
-#   --dev       for testing: a line at the bottom of Instagram says what Reframe is doing, also when it stays silent
+# Without options it is free: it shows sample findings and looks nothing up. A test line at the bottom of Instagram
+# says what Reframe is doing, also when it stays silent.
+# Usage: run.sh [--live] [--no-dev] [--log]
+#   --live      look things up for real. COSTS MONEY, unless REFRAME_MODE is sandbox
+#   --no-dev    leave out the test line, as a real user would see it
 #   --log       save each Reel's handle, steps and times to a new file in mvp/extension/logs
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-MOCK=""
-unset REFRAME_LOG REFRAME_DEV
+ASKED=""
+export REFRAME_DEV=1
+unset REFRAME_LOG
 while (( $# )); do
     case "$1" in
-        --mock) MOCK=1 ;;
+        --live|--mock)
+            [[ -z "$ASKED" || "$ASKED" == "$1" ]] || { echo "Choose --mock or --live, not both. Nothing was started." >&2; exit 2; }
+            ASKED="$1" ;;
         --dev) export REFRAME_DEV=1 ;;
+        --no-dev) unset REFRAME_DEV ;;
         --log) export REFRAME_LOG="$SCRIPT_DIR/logs" ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
     shift
 done
+
+MOCK=1
+[[ "$ASKED" != --live ]] || MOCK=""
 
 command -v npm >/dev/null || { echo "Node 22 or newer is needed: brew install node" >&2; exit 1; }
 

@@ -3048,7 +3048,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Not proven.** The home feed needs a login, so the test page follows one screenshot and how Instagram has long built it, not a recording. To check on the owner's Mac: the name, the whole caption, ads, and whether the badge covers a button at the top right of the post.
 
-### D183. A test line on the page, off unless asked for (PRA-186)
+### D183. A test line on the page, off unless asked for (PRA-186, the default changed in D184)
 
 **Decision (owner, Jan 2).** While testing, silence could mean no video was seen, nothing was worth showing, or something broke. The owner wanted a sign on the page, in test mode only.
 
@@ -3057,3 +3057,17 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Why the helper has the switch, not the extension.** It is one word when starting, the extension stays the same, and nobody can leave it on by accident.
 
 **Also:** the popup and the Mac's strip now say why nothing is read, such as "no creator name found". Before, they said "Open a Reel to begin" even with a Reel on screen. The count of words heard could also be reset to 0 after counting. That is fixed.
+
+### D184. The extension starts free, with the test line (PRA-187, changes the defaults in D179 and D183)
+
+**Decision (owner, Jan 2).** "Make mock and dev the defaults."
+
+**Before.** A plain `run.sh` was live and paid. Forgetting `--mock` could spend money.
+
+**What changed.** A plain start shows free samples and the test line. Real lookups need `--live`, and `--no-dev` leaves out the test line. Asking for `--mock` and `--live` together starts nothing.
+
+**The cost.** In this mode nearly every video gets a made-up badge, so it says nothing about how good the real ones are. That needs `--live`.
+
+**Not changed.** The Mac app still starts live, and has no test line, because it has its strip. `REFRAME_MODE` still picks live or sandbox, and counts only with `--live`.
+
+**Tested:** `mvp/extension/test/run.test.js` checks what each option starts, and that only `--live` looks things up.

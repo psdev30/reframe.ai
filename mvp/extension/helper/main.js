@@ -12,7 +12,7 @@ const SETTINGS = process.platform === "darwin" ? join(homedir(), "Library", "App
 const LOOKUPS = {
   live: "on. Every claim check and lookup costs a little",
   sandbox: "sandbox, free models",
-  mock: "sample findings, free. Nothing is really looked up",
+  mock: "sample findings, free. Nothing is really looked up. For real ones, which cost money, add --live",
   offline: "off, because a key is missing (see above)",
 };
 
@@ -30,6 +30,7 @@ async function main() {
 Reframe's helper is running. Keep this window open, and press Ctrl+C to stop.
   Lookups: ${LOOKUPS[server] || "off, because the lookup server did not start"}
   Speech:  ${download ? `off until you download the models (${download.gigabytes} GB). Click the Reframe icon in the browser` : "on"}
+  Test line on Instagram: ${process.env.REFRAME_DEV ? "on. To leave it out, add --no-dev" : "off"}
   First time? Load this folder on the browser's extensions page: ${folder}
 `);
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
