@@ -59,7 +59,7 @@ python3 -m pip install -r mvp/server/requirements.txt   # once, with Python 3.10
 bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server
 ```
 
-For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)). For the browser extension it is `bash mvp/extension/run.sh` (see its [README](mvp/extension/README.md)). The Mac app is paid unless you add `--mock`. The extension is free unless you add `--live`.
+For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)). For the browser extension it is `bash mvp/extension/run.sh` (see its [README](mvp/extension/README.md)). The Mac app is paid unless you add `--sample`. The extension is free unless you add `--live`.
 
 The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 

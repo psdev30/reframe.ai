@@ -3058,7 +3058,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Also:** the popup and the Mac's strip now say why nothing is read, such as "no creator name found". Before, they said "Open a Reel to begin" even with a Reel on screen. The count of words heard could also be reset to 0 after counting. That is fixed.
 
-### D184. The extension starts free, with the test line (PRA-187, changes the defaults in D179 and D183)
+### D184. The extension starts free, with the test line (PRA-187, changes the defaults in D179 and D183, `--mock` renamed in D185)
 
 **Decision (owner, Jan 2).** "Make mock and dev the defaults."
 
@@ -3071,3 +3071,11 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Not changed.** The Mac app still starts live, and has no test line, because it has its strip. `REFRAME_MODE` still picks live or sandbox, and counts only with `--live`.
 
 **Tested:** `mvp/extension/test/run.test.js` checks what each option starts, and that only `--live` looks things up.
+
+### D185. `--mock` is now `--sample` (PRA-188)
+
+**Decision (owner, Jan 2).** The popup, the badges and the README all say "sample", but the option was `--mock`. "Why are you using a different name to create confusion?"
+
+**What changed.** Both launchers, the extension's and the Mac app's, now take `--sample`. `--mock` starts nothing and says what to type, so only one name is in use.
+
+**Not changed.** Inside the code and in the server's own `--mode mock`, the name is still "mock". The two apps' users never type it.

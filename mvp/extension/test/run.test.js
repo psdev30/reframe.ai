@@ -31,8 +31,9 @@ test("only --live looks things up, and it keeps the test line", () => {
   assert.equal(run("--live", "--no-dev"), "lookups= line= log=");
 });
 
-test("the old options still work, and never cost money by mistake", () => {
-  assert.equal(run("--mock", "--dev", "--log"), "lookups=samples line=on log=on");
-  for (const both of [["--mock", "--live"], ["--live", "--mock"]]) assert.match(run(...both), /Choose --mock or --live/);
+test("the defaults can be asked for by name, and a mistake starts nothing", () => {
+  assert.equal(run("--sample", "--dev", "--log"), "lookups=samples line=on log=on");
+  for (const both of [["--sample", "--live"], ["--live", "--sample"]]) assert.match(run(...both), /Choose --sample or --live/);
+  assert.match(run("--mock"), /--mock is now called --sample/);
   assert.match(run("--lvie"), /Unknown option/);
 });
