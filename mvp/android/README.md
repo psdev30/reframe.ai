@@ -86,7 +86,10 @@ With `python3 mvp/server/app.py --mode mock`, Reel 2 shows a claim note and Reel
 Preview overlays directly (works inside the Reframe app or over Instagram once the Accessibility Service is enabled):
 
 ```bash
-# Built-in presets: l3 | l2 | l1 | l0 | clear
+# Made-up findings, to see how the badge looks and moves: claim | tie | both | gray | several | checking
+adb shell am broadcast -p com.reframe.app -a com.reframe.app.INJECT_VERDICT --es preset both
+
+# Older presets: l3 | l2 | l1 | l0 | clear
 adb shell am broadcast -p com.reframe.app -a com.reframe.app.INJECT_VERDICT --es preset l3
 adb shell am broadcast -p com.reframe.app -a com.reframe.app.INJECT_VERDICT --es preset l2
 adb shell am broadcast -p com.reframe.app -a com.reframe.app.INJECT_VERDICT --es preset l1

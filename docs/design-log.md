@@ -2961,3 +2961,21 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 - It saves one model call when it applies.
 
 **Tested:** unit tests. **Not tested:** on a live lookup, or on the benchmark, because both cost money.
+
+### D178. Android's badge looks and moves like the Mac's (PRA-181, extends D175, ends D98)
+
+**Decision (owner, Jan 2).** "Do same for Android", with the same rounded shape.
+
+**Before.** Amber and blue badges. A tap opened a separate panel at the bottom of the screen at once, over a darkened video.
+
+**What changed.** The badge grows into the details from where it is, and shrinks back. The colors, rounding, sizes and timing are the Mac's. The video is no longer darkened. What the badge says and when it shows are the same.
+
+**How.** Android's badge is not a web page, so this is new Java. Every frame is drawn from one number between 0 (the badge) and 1 (the card), so turning around halfway carries on from where it is.
+
+**Two windows, not one that changes size.** A window over Instagram catches every touch inside it, so the badge's window is only as big as the badge. Changing a window's size can flicker. So a tap adds a second window as big as the screen, which draws the same badge exactly on top and then grows. As soon as it starts to close, touches go to Instagram again.
+
+**Staying the same as the Mac.** The colors and shape are in `BadgeShape.java`, which needs no phone. Its test reads the Mac's `badge.css` and fails if they differ.
+
+**Small differences.** Android uses the phone's own Roboto font, so a long badge is a few points narrower. A new badge fades in where it is, instead of sliding in from the edge. With the phone's animations off, it opens at once, without the Mac's fade.
+
+**Tested:** on an Android 11 emulator, with made-up Reels and the free mock server. Animations were slowed to look at the moments in between, and turned around halfway. Also larger text, sideways, a second finding while reading, and swiping on. **Not tested:** at full speed on a real phone, over real Instagram, or with TalkBack. The emulator here is too slow to judge smoothness.

@@ -109,7 +109,7 @@ public final class Stage2Verdict {
         return hasTie() && (gate2Relevant || !hasClaimContext());
     }
 
-    /** True if the badge is half amber, half blue: a clear fact corrects the claim, and there is a strong tie. */
+    /** True if the badge is half orange, half violet: a clear fact corrects the claim, and there is a strong tie. */
     public boolean showsBoth() {
         return hasTie() && tieIsStrong && "high".equals(severity());
     }

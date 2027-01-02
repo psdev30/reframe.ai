@@ -26,6 +26,7 @@ import com.reframe.app.core.Stage0Rules;
 import com.reframe.app.core.Stage1Classifier;
 import com.reframe.app.core.Stage1TriageOutput;
 import com.reframe.app.core.Stage2Verdict;
+import com.reframe.app.ui.BadgeSamples;
 import com.reframe.app.ui.OverlayController;
 
 import java.util.ArrayList;
@@ -275,7 +276,7 @@ public class ReframeAccessibilityService extends AccessibilityService {
             dwellController.onLeaveInstagram();
         }
         if (overlay != null) {
-            overlay.hideAll();
+            overlay.removeAll();
         }
         if (pipelineClient != null) {
             pipelineClient.shutdown();
@@ -523,6 +524,15 @@ public class ReframeAccessibilityService extends AccessibilityService {
             String key = preset.trim().toLowerCase();
             if ("clear".equals(key)) {
                 overlay.hideAll();
+                return;
+            }
+            if ("checking".equals(key)) {
+                overlay.showChecking("demo_creator");
+                return;
+            }
+            Stage2Verdict sample = BadgeSamples.named(key);
+            if (sample != null) {
+                overlay.showVerdict("demo_creator", sample, false, null, () -> {});
                 return;
             }
             if ("l3".equals(key)) {
