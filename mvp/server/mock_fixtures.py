@@ -6,6 +6,8 @@ and wire tests get predictable L3/L2/L1/L0 responses with zero network or API sp
 
 from __future__ import annotations
 
+from zlib import crc32
+
 from schemas import (
     MANUAL_TAP_EMPTY_TAKEAWAY,
     ClaimContext,
@@ -225,6 +227,25 @@ _DOMAIN_GATES: dict[str, set[str]] = {
     "rudolph2mason": {"politics_policy"},
 }
 
+_SAMPLE_SOURCE = Receipt(title="Made-up source", source_type="web", url="https://example.com/sample", date="2026",
+                         detail="Shows what a source looks like.")
+_SAMPLE_NOTE = "This is a made-up example. Nothing about this Reel or its creator was looked up."
+
+
+def _sample_claim(badge: str, finding: str) -> ClaimContext:
+    return ClaimContext(badge=badge, takeaway=_SAMPLE_NOTE, finding=finding, receipts=[_SAMPLE_SOURCE])
+
+
+_SAMPLE_TIE = {"level": 3, "badge": "Sample tie", "takeaway": _SAMPLE_NOTE, "receipts": [_SAMPLE_SOURCE],
+               "tie_category": "ownership_equity", "identity_resolved": True, "timing_ms": _ZERO_TIMING}
+# One of each color. They can show next to a real creator's name, so each says that it is made up.
+SAMPLES: tuple[Stage2Verdict, ...] = (
+    Stage2Verdict(level=0, claim_context=_sample_claim("Sample claim note", "corrected"), timing_ms=_ZERO_TIMING),
+    Stage2Verdict(level=0, claim_context=_sample_claim("Sample gray note", "defensible"), timing_ms=_ZERO_TIMING),
+    Stage2Verdict(**_SAMPLE_TIE),
+    Stage2Verdict(**_SAMPLE_TIE, tie_is_strong=True, claim_context=_sample_claim("Sample claim", "corrected")),
+)
+
 
 def make_empty_verdict(*, manual_tap: bool, identity_resolved: bool = False) -> Stage2Verdict:
     """Return a clean Level 0 verdict with exact disclaimer only on manual tap."""
@@ -240,8 +261,10 @@ def make_empty_verdict(*, manual_tap: bool, identity_resolved: bool = False) -> 
     )
 
 
-def lookup_mock_verdict(triage: Stage1TriageOutput) -> Stage2Verdict:
-    """Look up a fresh copy of the mock Stage2Verdict for a Stage1TriageOutput."""
+def lookup_mock_verdict(triage: Stage1TriageOutput, sample_everyone: bool = False) -> Stage2Verdict:
+    """Look up a fresh copy of the mock Stage2Verdict for a Stage1TriageOutput.
+
+    `sample_everyone`: a creator without one gets a sample instead of nothing, always the same one."""
     if not triage.should_investigate:
         return make_empty_verdict(manual_tap=False, identity_resolved=False)
 
@@ -290,4 +313,6 @@ def lookup_mock_verdict(triage: Stage1TriageOutput) -> Stage2Verdict:
             timing_ms=dict(_ZERO_TIMING),
         )
 
+    if sample_everyone:
+        return SAMPLES[crc32(handle_key.encode()) % len(SAMPLES)].model_copy(deep=True)
     return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)

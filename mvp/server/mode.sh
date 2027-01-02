@@ -36,13 +36,17 @@ server_mode() {
     echo offline
 }
 
-# Both apps share a server that is already running. Stops if it is in the other mode, or sandbox could use paid models.
+# All apps share a server that is already running. Stops if it is in the other mode, or sandbox could use paid models.
+# Pass "mock" for sample findings, which must be free: then any server that looks things up is the wrong one.
 no_other_mode() {
     local running
     running="$(curl -s --noproxy '*' --max-time 2 "${2:-http://127.0.0.1:8765}/health" 2>/dev/null || true)"
     case "$1:$running" in
         sandbox:*'"mode": "live"'*|live:*'"mode": "sandbox"'*)
             echo "A Reframe server is already running in the other mode. Close it, then start again in $1." >&2
+            return 1 ;;
+        mock:*'"mode": "live"'*|mock:*'"mode": "sandbox"'*)
+            echo "A Reframe server that looks things up is already running, so sample findings would not be free. Close it, then start again." >&2
             return 1 ;;
     esac
 }

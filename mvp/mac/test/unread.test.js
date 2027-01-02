@@ -23,7 +23,7 @@ test("says why it reads nothing once, and again when the reason changes", () => 
   vm.runInContext(source("audio-track.js"), page);
   vm.runInContext(source("captions.js"), page);
   page.ReframeReader = { problem: () => problem, readReel: () => null };
-  vm.runInContext(source("preload.js"), page);
+  for (const name of ["page-hooks.js", "watcher.js", "preload.js"]) vm.runInContext(source(name), page);
   const wait = (ticks) => { for (let i = 0; i < ticks; i++) tick(); };
 
   wait(7);

@@ -324,7 +324,8 @@ class Setting(_SandboxTest):
         self.addCleanup(running.shutdown)
         url = f"http://127.0.0.1:{running.server_address[1]}"
         for asked, found, fine in (("sandbox", "live", False), ("live", "sandbox", False), ("sandbox", "sandbox", True),
-                                   ("live", "live", True), ("sandbox", "mock", True)):
+                                   ("live", "live", True), ("sandbox", "mock", True), ("mock", "mock", True), ("mock", "offline", True),
+                                   ("mock", "live", False), ("mock", "sandbox", False)):
             running.mode = found
             self.assertEqual(self.bash(f"no_other_mode {asked} {url}", "/nonexistent").returncode == 0, fine, (asked, found))
         self.assertEqual(self.bash("no_other_mode sandbox http://127.0.0.1:9", "/nonexistent").returncode, 0)

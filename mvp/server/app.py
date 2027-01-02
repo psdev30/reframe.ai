@@ -27,6 +27,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
@@ -98,6 +99,7 @@ class ServerConfig:
     claim_research_model: str | None = None
     claim_verifier_provider: LLMProvider | None = None
     claim_verifier_model: str | None = None
+    sample_everyone: bool = False
 
     def unverified(self) -> dict[str, Any]:
         return {} if self.verify else {"verify_fn": verifier.no_verifier}
@@ -181,7 +183,7 @@ def _investigate(
     manual_tap = triage.trigger_reason == "manual_tap"
     try:
         if config.mode == "mock":
-            return lookup_mock_verdict(triage)
+            return lookup_mock_verdict(triage, config.sample_everyone)
         if config.mode == "offline":
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         _admit(triage.visit)
@@ -251,6 +253,20 @@ def _check_services(config: ServerConfig) -> dict[str, str]:
         return dict(zip(providers, pool.map(llm.check_service, providers)))
 
 
+def _from_a_website(headers: Any) -> bool:
+    """Whether a web page sent this. Any site open in a browser can reach this computer, and lookups can cost money.
+
+    Browsers say which site asks (Origin). Our apps never send that. A site can also point its own name at this computer,
+    which makes the browser think that we are the site, so only a number address or localhost is accepted as our name."""
+    if headers.get("Origin") is not None:
+        return True
+    try:
+        name = urlsplit(f"//{headers.get('Host', '')}").hostname or ""
+        return name != "localhost" and not ip_address(name)
+    except ValueError:
+        return True
+
+
 class _BridgeHandler(BaseHTTPRequestHandler):
     server: _ReframeHTTPServer  # type: ignore[assignment]
 
@@ -274,6 +290,10 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    def _refuse_website(self) -> int:
+        self._send_json(403, {"error": "not_for_websites"}, close=True)
+        return 403
 
     def _read_json_object(self) -> tuple[dict[str, Any] | None, tuple[int, dict[str, Any]] | None]:
         raw_len = self.headers.get("Content-Length")
@@ -306,7 +326,9 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         status = 404
         try:
-            if path == "/health":
+            if _from_a_website(self.headers):
+                status = self._refuse_website()
+            elif path == "/health":
                 cfg = self.server.config
                 status = 200
                 self._send_json(
@@ -334,7 +356,9 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         status = 404
         try:
-            if path == "/v1/investigate":
+            if _from_a_website(self.headers):
+                status = self._refuse_website()
+            elif path == "/v1/investigate":
                 status = self._handle_investigate()
             elif path == "/v1/claim":
                 status = self._handle_claim()
@@ -423,6 +447,8 @@ def create_server(
     **claim_settings: Any,
 ) -> ThreadingHTTPServer:
     """Create a configured ThreadingHTTPServer ready to serve or test."""
+    if claim_settings.get("sample_everyone") and mode != "mock":
+        raise ValueError("Samples are only for mock mode")
     if mode == "sandbox":
         # Its models are fixed, so settings meant for live cannot lead to a paid one. The free models were only ever
         # tested with a verifier (D148).
@@ -496,6 +522,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Only look for creator ties, which uses about half the free allowance")
     parser.add_argument("--verify", action="store_true", default=env_flag(parser, "REFRAME_VERIFY", "false"),
                         help="Have a second model check each draft against its sources")
+    parser.add_argument("--sample-everyone", action="store_true",
+                        help="With --mode mock: show a made-up sample for every creator, not only the few it knows")
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
     args = parse_role_args(parser, argv)

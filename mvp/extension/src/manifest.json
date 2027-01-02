@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Reframe",
+  "version": "0.1.0",
+  "description": "Shows who and what is behind the claims in Instagram Reels. Needs its helper running on this computer.",
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3BeFbQ4Di68VdmNEmrH8xYrhxwT1pvna6yvEbGgQ13i7Z+lREQyrL8K1ONUKJMivdsEXjz32hzRbkQCD7AHoCJb6hdUoSIpRClhog15OZKredqhWCP1r1ATecLMyJTU+tUecCjuZACOVbiFn/en6R7qrEO8Ayql8s5+z0lD/3MWm5Gxve8WB6q3lHbr1JGY2mY07qJezc+cQ6XTSkjnOluL52OTGXuTzyBXjncAUWxSuer5qkfDW2ttAYpJT87IED8HXhd/P2cbThtKxG2ac9LLtrm8hzjAZQoQ/riZVBdijmVyRBUQg1x9O9S0VmJydwI5vrCca1r54bvMgLRpCuQIDAQAB",
+  "icons": { "128": "icon.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Reframe", "default_icon": "icon.png" },
+  "background": { "service_worker": "background.js" },
+  "host_permissions": ["http://127.0.0.1:__PORT__/*"],
+  "content_scripts": [
+    { "matches": ["https://www.instagram.com/*"], "js": ["page-hooks.js", "page.js"], "run_at": "document_start", "world": "MAIN" },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["audio-track.js", "captions.js", "reader.js", "watcher.js", "badge-style.js", "badge.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
