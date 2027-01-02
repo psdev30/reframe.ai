@@ -14,7 +14,7 @@ import java.util.concurrent.Executor;
 public final class ReelDwellController {
     public static final long SETTLE_DEBOUNCE_MS = 400L;
     public static final long HOLD_STAGE2_MS = 3000L;
-    public static final long PRIMARY_GATE_MS = 4500L;
+    public static final long PRIMARY_GATE_MS = 4000L;
     /** Then every RECHECK_EVERY_MS until a claim is found or they swipe, if something new was said. */
     public static final long FIRST_RECHECK_MS = 9000L;
     public static final long RECHECK_EVERY_MS = 6000L;
