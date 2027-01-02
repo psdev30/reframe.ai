@@ -40,7 +40,7 @@ Results move from run to run, so a change of a few clips means little. Many fixe
 | The data itself is mixed, or a claim stays unclear, and there is a strong tie | The tie | Violet |
 | Anything else | None | |
 
-**These colors are the Mac app's (D175). Android still shows amber for orange and blue for violet.** On the Mac the badge also grows into the details. `bash mvp/mac/run.sh --demo` shows it on made-up Reels.
+**The badge looks and moves the same on the Mac (D175) and Android (D178):** it grows into the details. To see it with made-up findings, run `bash mvp/mac/run.sh --demo`, or use the presets in the [Android README](../mvp/android/README.md).
 
 **A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.
 
