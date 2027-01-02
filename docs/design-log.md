@@ -3095,3 +3095,21 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **The cost.** You type `--sandbox` each time. A Mac test run now needs `--live`, or its findings are made up.
 
 **Also.** The Mac app and Android now show a sample for every creator, as the extension did. Before, only a few known creators got one.
+
+### D187. A swipe on the open badge goes to the next Reel (PRA-190)
+
+**Problem (owner, Jan 2).** In the browser, a swipe did nothing while the badge was open. You had to close it first.
+
+**Why.** Instagram's Reels scroll inside one box on the page. The badge is drawn on top, outside that box. Open, it covers the whole video, so that a click beside the details closes them. A swipe there had nothing to scroll. Seen on the real page, logged out.
+
+**What changed.** When a swipe starts on the badge, the badge stops catching the pointer until the swipe ends. So the viewer's own swipe reaches Instagram, and the badge leaves with its Reel. While open, the card now stays at its place on the video, where before it stuck to the top of the window.
+
+**Not chosen: scrolling the page from our code.** That is what the "never scroll Instagram for the owner" rule is about, and it would fight the page's own snapping.
+
+**The cost.**
+- If the details have more text that way, the swipe reads it first. The next swipe changes the Reel.
+- The first 40 thousandths of a second of a swipe are dropped. On a mouse with a clicking wheel, that is the first click.
+
+**Not fixed:** the Mac app, where the badge is a separate layer (PRA-192).
+
+**Tested:** the real extension, on the stand-in and on real Instagram logged out, with swipes made by the browser's test tools. **Not tested:** a real trackpad in Comet.
