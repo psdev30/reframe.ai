@@ -77,6 +77,14 @@ class QuotaError(RuntimeError):
     """The provider refused because our allowance is used up for now."""
 
 
+class CreditError(QuotaError):
+    """A paid provider refused because the account is out of credit, or the key reached its own spending limit."""
+
+
+class RateLimitError(QuotaError):
+    """A paid provider refused because we sent too many requests in a short time."""
+
+
 class NetworkRefusedError(RuntimeError):
     """The provider does not serve the network we are on. A VPN can cause this."""
 
@@ -89,8 +97,21 @@ class KeyRefusedError(RuntimeError):
     """The provider does not accept our key."""
 
 
-def _error_type(status: int, body: str) -> type[RuntimeError]:
+def _hit_spending_limit(body: str) -> bool:
+    """OpenRouter also answers 403 once a key's limit is spent, and then names the limit in `limit_source`."""
+    try:
+        return bool(json.loads(body)["error"]["metadata"]["limit_source"])
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return False
+
+
+def _error_type(provider: LLMProvider, status: int, body: str) -> type[RuntimeError]:
     text = body.lower()
+    if provider == "openrouter":
+        if status == 402 or (status == 403 and _hit_spending_limit(body)):
+            return CreditError
+        if status == 429:
+            return RateLimitError
     if status in {402, 429}:
         return QuotaError
     if status == 403 and "network" in text:
@@ -191,7 +212,7 @@ def _complete(
                     asked_wait = 0.0
                 time.sleep(max(backoffs[attempt], asked_wait))
             else:
-                raise _error_type(status, body)(f"{label} HTTP {status}: {body[:350]}") from exc
+                raise _error_type(provider, status, body)(f"{label} HTTP {status}: {body[:350]}") from exc
         except openai.APIConnectionError as exc:  # Includes timeouts.
             if not can_wait:
                 kind = TimeoutError if isinstance(exc, openai.APITimeoutError) else ConnectionError
@@ -250,8 +271,10 @@ def check_service(provider: LLMProvider, timeout: float = 5.0) -> str:
         return "no_answer"
     if response.is_success:
         return "reachable"
-    kind = _error_type(response.status_code, response.text)
-    return {NetworkRefusedError: "network_refused", KeyRefusedError: "key_refused", QuotaError: "reachable"}.get(kind, "no_answer")
+    kind = _error_type(provider, response.status_code, response.text)
+    if issubclass(kind, QuotaError):
+        return "reachable"
+    return {NetworkRefusedError: "network_refused", KeyRefusedError: "key_refused"}.get(kind, "no_answer")
 
 
 def chat_with_tools(

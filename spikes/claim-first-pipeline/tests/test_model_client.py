@@ -97,6 +97,22 @@ class ModelClientTests(unittest.TestCase):
             self.assertEqual(len(self.sent), 1)
             self.sleep.assert_not_called()
 
+    def test_a_paid_refusal_says_if_it_is_credit_or_a_rate_limit(self):
+        for status, kind in ((402, "CreditError"), (429, "RateLimitError")):
+            with self.assertRaises(llm.QuotaError) as caught:  # So callers that wait for any of these still do.
+                self.chat((status, {}), provider="openrouter")
+            self.assertEqual(type(caught.exception).__name__, kind)
+            with self.assertRaises(llm.QuotaError) as caught:  # Free services have an allowance, not credit.
+                self.chat((status, {}))
+            self.assertEqual(type(caught.exception).__name__, "QuotaError")
+
+    def test_a_spent_key_limit_is_not_taken_for_a_refused_key(self):
+        spent = {"error": {"code": 403, "metadata": {"limit_source": "openrouter_key_limit"}}}
+        for body, kind in ((spent, llm.CreditError), ({"error": {"code": 403}}, llm.KeyRefusedError),
+                           ("not JSON", llm.KeyRefusedError)):
+            with self.assertRaises(kind):
+                self.chat((403, body), provider="openrouter")
+
     def test_the_time_limit_can_change_while_running(self):
         # grade_clips.py --patient raises it after earlier calls may have made the client.
         self.chat(OK)

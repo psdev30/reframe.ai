@@ -6,9 +6,19 @@ const PROBLEMS = {
   key_refused: { text: "key refused", detail: "refuses the key." },
   no_answer: { text: "no answer", detail: "does not answer." },
 };
+/** Failures that will hit every Reel until someone fixes them or waits. Others can be one Reel's bad luck. */
+const LASTING = {
+  CreditError: { text: "out of credit", detail: "OpenRouter is out of credit, or the key reached its spending limit." },
+  RateLimitError: { text: "too many requests", detail: "OpenRouter had too many requests at once. Try again in a minute." },
+  QuotaError: { text: "out of free allowance", detail: "The free allowance is used up for now." },
+  KeyRefusedError: { text: "key refused", detail: "A service refuses the key." },
+  NetworkRefusedError: { text: "blocked on this network", detail: "A service refuses this network. A VPN can cause this." },
+};
 const FAILURES = {
   NetworkRefusedError: "this network is blocked",
   KeyRefusedError: "a key was refused",
+  CreditError: "OpenRouter is out of credit, or the key reached its spending limit",
+  RateLimitError: "too many requests at once. Try again in a minute",
   QuotaError: "out of free allowance",
   SearchError: "web search failed",
   TimeoutError: "took too long",
@@ -42,9 +52,26 @@ function problemWith(services) {
   };
 }
 
+/** The server's name for the failure, without which lookup it was. */
+const kindOf = (error) => String(error).replace(/^(stage2|tie|claim_context)_error:/, "");
+
 /** Only the kinds we know. Anything else could contain what was looked up. */
 function failureReason(error) {
-  return FAILURES[String(error).replace(/^(stage2|tie|claim_context)_error:/, "")] || "";
+  return FAILURES[kindOf(error)] || "";
+}
+
+/** What a failed check or lookup says about the next ones. Null if they may still work. */
+function problemAfter(error) {
+  return LASTING[kindOf(error)] || null;
+}
+
+/**
+ * The problem with lookups after a claim check, which uses the same service. `why` is only there when the
+ * server answered, so a check without one, such as on a Reel with no words, changes nothing.
+ */
+function problemAfterCheck({ why, error }, before) {
+  if (error) return problemAfter(error) || before;
+  return why ? null : before;
 }
 
 /** Adds why: the server's own fixed words, such as "not serious", or what went wrong. */
@@ -54,4 +81,4 @@ function checkedStep({ reason, why, error }) {
   return REASONS[reason] + (more ? `: ${more}` : "");
 }
 
-module.exports = { REASONS, checkedStep, failureReason, problemWith };
+module.exports = { REASONS, checkedStep, failureReason, problemAfter, problemAfterCheck, problemWith };

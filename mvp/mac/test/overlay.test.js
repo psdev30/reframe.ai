@@ -3,6 +3,7 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { test } = require("node:test");
 const vm = require("node:vm");
+const { problemAfter } = require("../src/lookups.js");
 
 function makeElement(id) {
   return {
@@ -201,4 +202,20 @@ test("badge.html marks loading pill as progressbar and main.js triggers it on au
   const lookupBlock = mainJs.match(/case "lookup":[\s\S]*?case "lookup_done":/);
   assert.ok(lookupBlock, "lookup handler exists");
   assert.match(lookupBlock[0], /show\(\{\s*mode:\s*"loading"/);
+});
+
+test("the strip turns red while lookups have a problem, and green again after", () => {
+  const elements = Object.fromEntries(["now", "download", "parts"].map((id) => [id, makeElement(id)]));
+  let onStatus = null;
+  vm.runInNewContext(readFileSync(join(__dirname, "../src/overlay/bar.js"), "utf8"), {
+    document: { getElementById: (id) => elements[id], createElement: (tag) => makeElement(tag) },
+    reframe: { on: (_event, fn) => (onStatus = fn), send: () => {} },
+  });
+  const lookups = (lookupProblem) => {
+    onStatus({ download: null, speech: "on", server: "live", reel: "", words: 0, step: "", detail: "", lookupProblem });
+    const { textContent, className } = elements.parts.children[1];
+    return [textContent, className];
+  };
+  assert.deepEqual(lookups(problemAfter("CreditError")), ["Lookups: out of credit", "bad"]);
+  assert.deepEqual(lookups(null), ["Lookups: on", "good"]);
 });

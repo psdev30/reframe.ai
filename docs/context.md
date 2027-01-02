@@ -97,7 +97,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 **Next step**
 
-1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **No badge from a real Reel has been confirmed yet.**
+1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **The Jan 1 run confirmed the first correct badge from a real Reel.** Still to see: a creator tie, Instagram's "Paid partnership" label, and a sponsored Reel that also makes a separate claim.
 2. Check the costs Langfuse shows after one real run against OpenRouter's usage page ([PRA-160](https://linear.app/prateekjukalkar/issue/PRA-160)). Each model call and search now records its own cost (D167). Figures from before that are guesses, and far too low.
 3. Use the times from that run to decide if speed needs work ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).
 4. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
@@ -107,7 +107,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 **How to do a test run on the Mac**
 
 1. Update `~/Projects/reframe.ai` to the latest `main`, and install the server's packages once (see above). `~/.reframe.env` needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, or nothing is looked up. A run of 30 Reels costs roughly 5 to 15 cents, depending on how many get a lookup: **the owner has to say yes first.**
-2. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: live`. "Blocked on this network" or "may fail" usually means a VPN is on.
+2. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: on`. "Blocked on this network" or "may fail" usually means a VPN is on.
 3. Run `bash mvp/mac/run.sh --log`. The Instagram login and the speech model are already on that Mac.
 4. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
 5. Read `~/Library/Application Support/Reframe/results.log` before opening the app again, because each launch starts it over. Look for `Finding L2: ...` and `Source: ...`.
@@ -121,10 +121,11 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 | 4, Dec 23 | 23 | Audio on all. One claim gave a documented tie for `@allhailbball`, but the log did not save its text then. A later lookup by handle alone found nothing, so **it was never confirmed** |
 | 5, Dec 23 | About 30 | Audio on all. Three claims, and all three lookups failed: Groq refused the network and Gemini had no credits |
 | 6, Dec 24 | 1 | With the network fixed, a `@jackgordonyt` claim was looked up in 1.7 seconds. Nothing documented |
+| 7, Jan 1 | 30, and 5 more whose check failed | On the test account. Five lookups, three badges, 5.2 to 9.9 seconds each. One badge is confirmed correct, one is doubtful and one unconfirmed. The key reached its own spending limit partway (D169). It cost 3.1 cents on OpenRouter |
 
 **Not tested**
 
-- A lookup from a real Reel on the owner's Mac since Dec 24: claim notes, the two-color badge, the whole transcript. The owner has seen the claim check skip a real Reel there (D111), but no badge or lookup is on record. Nothing merged since Dec 30 is known to have run there, Kimi included.
+- A creator tie or the two-color badge from a real Reel. Claim notes with Kimi have now worked there (run 7).
 - Android on real Instagram since its claim check moved to the server.
 - What the apps read of a long caption. They may get only the first line, while our test clips have all of it ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)).
 - The claim check's Langfuse reasons, sessions and seconds (PRA-122, PRA-125) on the owner's Mac or in the full Android app. No live session has shown a changing reason or a lookup yet.
@@ -149,7 +150,10 @@ Start from the latest `main`: `git fetch origin`, then make a new branch from `o
 | What you see | Likely cause | Where to look |
 |---|---|---|
 | `Lookup failed: this network is blocked` | The model's service refuses the network, often because of a VPN | `mvp/mac/src/lookups.js`, `check_service` in `llm.py` |
-| `Lookup failed: out of free allowance` | OpenRouter or Exa is out of credit | Your OpenRouter and Exa accounts |
+| `Lookups: out of credit`, in red | OpenRouter is out of credit, or the key reached its own spending limit | Your OpenRouter credits, and the limit on the key's page. Raising it works without a restart |
+| `Lookups: too many requests`, in red | OpenRouter's rate limit | Wait a minute |
+| `Lookup failed: out of free allowance` | Sandbox mode only: Gemini or Groq is used up for now | Wait, or use live mode |
+| `Lookup failed: web search failed` | Exa is out of credit or not answering | Your Exa account |
 | No names in the strip | Instagram changed its page | `mvp/mac/src/instagram/reader.js` |
 | Every claim check fails, and the server answers 400 | The app is newer than the server. Update both together | `mvp/server/app.py` refuses fields it does not know |
 | Names, but never any words | The Reel's audio was missed | `mvp/mac/src/instagram/audio-track.js`, `heard.js`, and the `Audio:` lines in the log |
