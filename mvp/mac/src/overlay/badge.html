@@ -6,36 +6,8 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="badge.css">
 
-<button id="mark" hidden></button>
-<div id="loading" class="pill" role="progressbar" aria-label="Checking context" hidden>Checking…</div>
-<button id="pill" class="pill" hidden><span id="label"></span><em id="plus" hidden></em></button>
-
-<div id="scrim" hidden>
-  <section id="card" role="dialog" aria-labelledby="handle">
-    <header>
-      <h1 id="handle"></h1>
-      <span id="level"></span>
-      <button id="close" aria-label="Close evidence panel">×</button>
-    </header>
-    <div id="body">
-      <section id="context" hidden>
-        <h2>CLAIM CONTEXT</h2>
-        <p id="context-takeaway" class="takeaway"></p>
-        <div id="context-receipts"></div>
-      </section>
-      <section id="tie">
-        <h2 id="tie-heading">WHO’S BEHIND THIS</h2>
-        <p id="takeaway" class="takeaway"></p>
-        <h2 id="sources">SOURCES</h2>
-        <div id="receipts"></div>
-      </section>
-    </div>
-    <p id="note" role="status"></p>
-    <footer>
-      <button id="dispute">Flag / Dispute</button>
-      <button id="recheck">Re-check</button>
-    </footer>
-  </section>
-</div>
+<!-- As big as the video, whatever the size of this layer. The layer shows only its top right part. -->
+<div id="video"></div>
 <script src="badge.js"></script>
+<script src="badge-layer.js"></script>
 </html>

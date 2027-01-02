@@ -40,7 +40,7 @@
    - The panel always explains the claim first, then the tie.
    - Sharing a field is a loose tie, such as a clinic founder saying food is healthy. It only goes in the panel, under a note about the claim.
 
-7. **Badge color shows how serious the finding is.** Amber: a clear fact corrects the claim. Blue: a tie, or strong language that no single fact settles. Gray: very reasonably defensible. There is some real evidence, though not conclusive, and the broader idea is sound. Also gray: a stated fact is clearly wrong, but the main point still holds (D140). A wrong claim with a strong tie is a two-color capsule: the claim on the amber left half, the tie on the blue right half. Never rely on color alone: the words must say it too.
+7. **Badge color shows how serious the finding is.** Orange: a clear fact corrects the claim. Violet: a tie, or strong language that no single fact settles. Gray: very reasonably defensible. There is some real evidence, though not conclusive, and the broader idea is sound. Also gray: a stated fact is clearly wrong, but the main point still holds (D140). A wrong claim with a strong tie is a two-color capsule: the claim on the orange left half, the tie on the violet right half. Android still shows amber and blue (D175). Never rely on color alone: the words must say it too.
 
 ## Claim Context
 

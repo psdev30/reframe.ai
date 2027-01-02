@@ -20,8 +20,7 @@ const { URL: SERVER_URL, checkServices, startServer } = require("./server");
 const HOME = "https://www.instagram.com/reels/";
 const STAYS_IN_APP = /(^|\.)(instagram|facebook)\.com$/; // Facebook is one way to log in.
 const BAR_HEIGHT = 34;
-const BADGE_MARGIN = 16;
-const TAP_AREA_HEIGHT = 48;
+const DEMO = Boolean(process.env.REFRAME_DEMO); // Stand-in Reels and sample findings. No Instagram, server or keys.
 
 let window, instagram, overlay, bar, engine, speech, server;
 let reel = null; // What the page reader sent for the Reel on screen.
@@ -29,7 +28,8 @@ let area = null; // Where its video is.
 let source = ""; // How the page delivers its video.
 const heard = new Heard();
 let log = new ResultsLog(null);
-let badge = { mode: "hidden", width: 0, height: 0 };
+let badge = { mode: "hidden", width: 0, height: 0 }; // How much of the video's top right corner the badge needs.
+let videoSize = ""; // The size the badge last heard.
 
 const status = {
   download: null, // null, or { state: "needed" | "running" | "failed", ... }
@@ -61,8 +61,8 @@ function openInBrowser(address) {
 function createWindow() {
   window = new BaseWindow({ width: 1180, height: 940, minWidth: 720, minHeight: 600, title: "Reframe", autoHideMenuBar: true });
 
-  const pages = session.fromPartition("persist:instagram"); // Keeps the login between launches.
-  for (const filePath of PAGE_SCRIPTS) pages.registerPreloadScript({ type: "frame", filePath });
+  const pages = session.fromPartition(DEMO ? "demo" : "persist:instagram"); // Keeps the login between launches.
+  for (const filePath of DEMO ? [join(__dirname, "demo", "preload.js")] : PAGE_SCRIPTS) pages.registerPreloadScript({ type: "frame", filePath });
   pages.setPermissionRequestHandler((_page, _permission, answer) => answer(false));
   instagram = new WebContentsView({ webPreferences: { session: pages } });
   // Instagram turns away browsers it does not know. This is Chrome's engine, so say so.
@@ -79,14 +79,15 @@ function createWindow() {
   });
 
   const own = { preload: join(__dirname, "overlay", "preload.js") };
-  overlay = new WebContentsView({ webPreferences: own });
+  overlay = new WebContentsView({ webPreferences: { ...own, backgroundThrottling: false } }); // It has to answer while nothing shows.
   overlay.setBackgroundColor("#00000000");
   bar = new WebContentsView({ webPreferences: own });
 
   for (const view of [instagram, bar, overlay]) window.contentView.addChildView(view);
   overlay.webContents.loadFile(join(__dirname, "overlay", "badge.html"));
   bar.webContents.loadFile(join(__dirname, "overlay", "bar.html"));
-  instagram.webContents.loadURL(HOME).catch(() => setStatus({ step: "Instagram did not load. Check your connection." }));
+  if (DEMO) instagram.webContents.loadFile(join(__dirname, "demo", "reels.html"));
+  else instagram.webContents.loadURL(HOME).catch(() => setStatus({ step: "Instagram did not load. Check your connection." }));
   window.on("resize", layout);
   layout();
 }
@@ -98,24 +99,23 @@ function layout() {
   placeBadge();
 }
 
-/** Keeps the badge in the video's top right corner. The open panel covers the whole video. */
+/**
+ * Puts the badge's layer in the video's top right corner. It covers the whole video only while the details show,
+ * because a layer also catches the clicks and scrolling meant for Instagram.
+ */
 function placeBadge() {
+  if (badge.mode === "leaving") return; // Let it fade where it is.
   const visible = Boolean(reel && area && badge.mode !== "hidden");
-  overlay.setVisible(visible);
-  if (!visible) return;
-  const zoom = instagram.webContents.getZoomFactor();
-  const [left, top, width, height] = area.map((value) => value * zoom);
-  const page = instagram.getBounds();
-  const y = Math.max(top, 0);
-  let box;
-  if (badge.mode === "panel") {
-    box = { x: left, y, width, height: Math.min(top + height, page.height) - y };
-  } else if (badge.mode === "mark") {
-    box = { x: left + width - badge.width, y: y + BADGE_MARGIN, width: badge.width, height: TAP_AREA_HEIGHT };
-  } else {
-    box = { x: left + width - badge.width - BADGE_MARGIN, y: y + BADGE_MARGIN, width: badge.width, height: badge.height };
+  if (area) {
+    const zoom = instagram.webContents.getZoomFactor();
+    const [left, top, width, height] = area.map((value) => value * zoom);
+    const y = Math.max(top, 0);
+    const video = { width: Math.round(width), height: Math.max(0, Math.round(Math.min(top + height, instagram.getBounds().height) - y)) };
+    if (videoSize !== (videoSize = JSON.stringify(video))) overlay.webContents.send("video", video);
+    const size = badge.mode === "open" ? video : { width: Math.min(badge.width, video.width), height: Math.min(badge.height, video.height) };
+    if (visible) overlay.setBounds({ x: Math.round(left + width) - size.width, y: Math.round(y), ...size });
   }
-  overlay.setBounds(Object.fromEntries(Object.entries(box).map(([key, value]) => [key, Math.max(0, Math.round(value))])));
+  overlay.setVisible(visible);
 }
 
 function show(message) {
@@ -203,6 +203,7 @@ function connect() {
     reel = next;
     source = "";
     area = null;
+    show({ mode: "hidden" }); // Now, so the old badge leaves with its Reel.
     heard.startReel(next?.id ?? null);
     setStatus({ reel: next ? next.handle : "", words: 0, step: "" });
     startReel();
@@ -220,10 +221,13 @@ function connect() {
   });
 
   listen("badge", overlay, (next) => {
-    const closedPanel = badge.mode === "panel" && next.mode !== "panel";
     badge = next;
     placeBadge();
-    if (closedPanel) instagram.webContents.focus(); // So the arrow keys move to the next Reel.
+  });
+  listen("closed", overlay, () => instagram.webContents.focus()); // So the arrow keys move to the next Reel.
+  overlay.webContents.on("did-finish-load", () => {
+    videoSize = ""; // It may have missed the first one.
+    placeBadge();
   });
   listen("tap", overlay, () => engine.send({ type: "tap" }));
   listen("open", overlay, openInBrowser);
@@ -279,6 +283,7 @@ function startModels() {
   });
 }
 
+if (DEMO) app.setPath("userData", join(app.getPath("temp"), "reframe-demo")); // So it can run next to the real one.
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => window?.focus());
 app.on("window-all-closed", () => app.quit());
@@ -289,10 +294,11 @@ app.on("will-quit", () => {
 
 app.whenReady().then(async () => {
   if (process.env.REFRAME_LOG) log = new ResultsLog(process.env.REFRAME_LOG);
-  engine = new Engine(SERVER_URL);
+  engine = DEMO ? new (require("./demo/engine").DemoEngine)() : new Engine(SERVER_URL);
   engine.on("message", onEngine);
   createWindow();
   connect();
+  if (DEMO) return setStatus({ speech: "on", server: "mock" });
   startModels();
   server = await startServer(process.env.REFRAME_SERVER_MODE || "offline");
   setStatus({ server: server.mode || "failed" });

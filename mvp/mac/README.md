@@ -16,6 +16,7 @@ bash mvp/mac/run.sh
 
 | Option | What it does |
 |---|---|
+| `--demo` | Shows the badge on made-up Reels, to see how it looks and moves. Needs only Node: no Instagram, server, keys or download of the models. Costs nothing |
 | `--mock` | Shows sample findings instead of looking anything up |
 | `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, whether the whole caption was found, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
 
@@ -26,7 +27,7 @@ It starts the lookup server itself, or shares one that is already running for th
 ## What you see
 
 - **Edge mark** at the top right of the video: click it to check this creator.
-- **Badge:** a claim needs context (amber or gray), the creator has a tie that matters (blue), or both. Click it for the evidence.
+- **Badge:** a claim needs context (orange or gray), the creator has a tie that matters (violet), or both. Click it and it grows into the evidence. Click it again, the video, × or Escape to close it.
 - **Strip along the bottom:** what Reframe is doing with this Reel and why it stayed silent. The Android app only has this in its log.
 
 ## How it works
@@ -41,7 +42,7 @@ engine/               the Android app's own Java: timing, Stage 0 rules, server 
   ▼
 mvp/server/           the same lookup server
   ▼
-src/overlay/          the badge and the evidence panel
+src/overlay/          the badge, which grows into the evidence
 ```
 
 | Same code as Android | Only on the Mac |
@@ -59,6 +60,8 @@ src/overlay/          the badge and the evidence panel
 **What stays on the Mac:** the audio.
 
 **It only reads.** It never clicks, types or sends anything to Instagram.
+
+**Could a browser extension use the same badge?** Yes: `badge.js`, `badge.css` and the font are plain web files that know nothing about the app. `badge-layer.js` is the only part that connects them to it. An extension would have to put them in a shadow root, so Instagram's styles and the badge's do not mix. Not tried yet.
 
 ## Test
 

@@ -1,28 +1,14 @@
-/* The same colours and sizes as the Android app: see ReframeTokens.java. */
+/* Shared by Reframe's own pages. The badge has its own colors, in badge.css. */
 :root {
   --surface: #1e293b;
-  --card: rgba(17, 24, 39, 0.94);
-  --row: #1a2332;
-  --border: rgba(255, 255, 255, 0.2);
   --text: #f8fafc;
   --text-2: #cbd5e1;
   --muted: #94a3b8;
   --link: #38bdf8;
   --good: #34d399;
   --bad: #f87171;
-  /* Badge colors, top to bottom. The middle one is the plain color. */
-  --high: #be4403;
-  --high-gel: linear-gradient(#d55d0d, #be4403 50%, #a03410);
   --medium: #293986;
-  --medium-gel: linear-gradient(#374f9d, #293986 50%, #1f2867);
-  --low-gel: linear-gradient(#5f636d, #494d56 50%, #343840);
   --badge-text: #ffffff;
-  --l1: rgba(17, 24, 39, 0.8);
-  --l1-text: #e2e8f0;
-  --context: #c4b5fd;
-  --context-text: #1e1b4b;
-  --context-border: rgba(167, 139, 250, 0.45);
-  --context-surface: rgba(167, 139, 250, 0.12);
 }
 * { box-sizing: border-box; margin: 0; }
 body {

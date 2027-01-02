@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Stand-in Reels for run.sh --demo. Everything here is made up. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'">
+<title>Reframe demo</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html { height: 100%; scroll-snap-type: y mandatory; scrollbar-width: none; background: #0b0b0c; }
+body { color: #fff; font: 14px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.slot { height: 100vh; padding: 20px 0; display: grid; place-items: center; scroll-snap-align: start; scroll-snap-stop: always; }
+.reel { position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 94vw; border-radius: 10px; overflow: hidden; }
+.reel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cap { position: absolute; inset: auto 0 0; padding: 70px 18px 20px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72)); }
+.cap b { display: block; margin-bottom: 3px; }
+.help { position: fixed; left: 24px; top: 24px; width: 190px; color: #a1a1aa; }
+@media (max-width: 1000px) { .help { display: none; } }
+.bob{animation:bob 2.4s ease-in-out infinite alternate}.spin{animation:spin 16s linear infinite}.drift{animation:drift 7s linear infinite}.rise{animation:rise 3.2s linear infinite}
+.bob,.spin,.rise{transform-box:fill-box;transform-origin:center}
+@keyframes run{from{transform:scaleX(0)}}@keyframes bob{from{transform:translateY(-12px)}to{transform:translateY(12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes drift{to{transform:translateX(-90px)}}@keyframes rise{from{transform:translateY(40px);opacity:0}40%{opacity:.9}to{transform:translateY(-130px);opacity:0}}
+</style>
+<p class="help">Made-up Reels. Scroll or use the arrow keys, and click the badge.</p>
+<script src="reels.js"></script>
+</html>
