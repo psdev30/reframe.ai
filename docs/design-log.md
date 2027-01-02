@@ -3112,7 +3112,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Not fixed:** the Mac app, where the badge is a separate layer (PRA-192).
 
-**Tested:** the real extension, on the stand-in and on real Instagram logged out, with swipes made by the browser's test tools. **Not tested:** a real trackpad in Comet.
+**Tested:** the real extension, on the stand-in and on real Instagram logged out, with swipes made by the browser's test tools. The owner then tried a real trackpad in Comet, logged in, in the Reels tab and the home feed: it works. **Not tested there:** long details.
 
 ### D188. Why most captions in the browser were not "whole" (PRA-193, builds on D171)
 
@@ -3134,4 +3134,8 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Not chosen: waiting for the address to change.** It would delay every Reel, for a few with very short first lines.
 
-**Not tested:** the home feed, which needs a login. The log of the next run will say why, if captions are missing there.
+**In Comet, logged in, the same day** (the owner's run, free samples):
+- Reels tab: 15 of 15 viewings whole. Home feed: 18 of 26.
+- The other 8 showed no caption. All were by four creators whose posts Reframe labelled as ads in that run, and ads are skipped.
+
+**Not tested:** the Mac app, which shares the code. The log does not keep captions, so those from Comet were not compared word for word.
