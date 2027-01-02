@@ -57,7 +57,7 @@ src/overlay/          the badge, which grows into the evidence
 
 **How does it know what is said later?** The page downloads only about 30 seconds ahead. When a Reel appears, the app asks for its whole audio file from the same address, once. A lookup waits until all of it is text, however long the Reel is. It stops waiting only if no new words come for 8 seconds.
 
-**How does it get the whole caption?** The page shows only the first line, but Instagram has usually sent the rest already, for its "more" button. The app looks for it in the data the page loads, and uses it only if it is by the same creator and starts with the words on screen. In the Reels tab, the ID in the address says which post it is. Otherwise it uses what the page shows, and the log says why. It asks Instagram for nothing extra. Tried on the real website logged out, not in the home feed, which needs a login.
+**How does it get the whole caption?** The page shows only the first line, but Instagram has usually sent the rest already, for its "more" button. The app looks for it in the data the page loads, and uses it only if it is by the same creator and starts with the words on screen. In the Reels tab, the ID in the address says which post it is. Otherwise it uses what the page shows, and the log says why. It asks Instagram for nothing extra. Tried on the real website in the browser extension, which shares this code.
 
 **What stays on the Mac:** the audio.
 
