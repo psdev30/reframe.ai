@@ -196,7 +196,7 @@ def run_stage2_combined(
         # True or not, viewers should know when someone earns from what they recommend. Advice that is only their
         # opinion counts even if they never mention what they sell (D159).
         checks_out = False
-    # A gray note mostly backs what they say, so it must not hide that they earn from what they recommend (D175).
+    # A gray note mostly backs what they say, so it must not hide that they earn from what they recommend (D176).
     gray = note is not None and note.finding in ("defensible", "detail")
     claim_leads = note is not None and (background or (note.finding != "arguable" and not (gray and any(plugs))))
     if first:

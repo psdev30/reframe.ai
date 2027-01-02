@@ -756,7 +756,7 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(self.merge(RuntimeError("x"), _note(finding="detail")).claim_context.finding, "detail")
 
     def test_a_tie_to_what_they_recommend_takes_a_gray_badge(self) -> None:
-        """Praise for a partner's bed was hidden under "Sleep advice has support" (D175)."""
+        """Praise for a partner's bed was hidden under "Sleep advice has support" (D176)."""
         for finding, recommends, strength, tie_leads in (
                 ("defensible", True, "direct", True), ("detail", True, "direct", True),
                 ("defensible", True, "background", False), ("defensible", False, "direct", False), ("defensible", None, "direct", False),

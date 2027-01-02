@@ -2908,7 +2908,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Tested:** the Mac tests, on a stand-in page copied from the real layout. The reader alone also got the right creator and whole caption from one real public Reel, logged out. **Not tested:** logged in, where Instagram may open the Reel in a popup over the account.
 
-### D175. A tie to what they recommend takes the badge from a gray note (PRA-178, changes D99 and D140, extends D147)
+### D176. A tie to what they recommend takes the badge from a gray note (PRA-178, changes D99 and D140, extends D147)
 
 **Problem.** On a real Reel, Bryan Johnson gives sleep advice and praises his Eight Sleep bed. He never mentions their partnership. The app found the tie, rated it direct and noted that he recommends the product. The badge still said `Sleep advice has support`, with the tie only in the panel. The owner asked why it did not show.
 
