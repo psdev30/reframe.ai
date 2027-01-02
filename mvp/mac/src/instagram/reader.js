@@ -2,7 +2,8 @@
 // captions.js finds the rest of the caption.
 //
 // Instagram's class names are generated and change often, so nothing here uses them. It relies on
-// layout instead: a Reel's name and caption are drawn on top of its video.
+// layout instead: in the Reels tab, a Reel's name and caption are drawn on top of its video. A Reel
+// opened from someone's account has them beside the video, with the comments below.
 
 (() => {
   // First path parts that are Instagram pages, not people.
@@ -10,6 +11,8 @@
     "reels", "reel", "p", "tv", "explore", "accounts", "direct", "stories", "about", "legal", "web",
   ]);
   const PERSON_PATH = /^\/([A-Za-z0-9._]{1,30})\/?(?:reels\/?)?$/;
+  const REELS_TAB = /^\/reels(\/|$)/;
+  const OPENED_REEL = /^\/(?:[A-Za-z0-9._]{1,30}\/)?reel\/([A-Za-z0-9_-]+)\/?$/; // With or without the account.
   const AD_LABEL = /^(?:ad|sponsored)$/i;
   const SPONSOR_LABEL = /^paid partnership\b/i; // Not an ad by itself. The claim check decides.
   const MAX_LABEL_CHARS = 80;
@@ -26,7 +29,8 @@
   /** The video covering the middle of the window, if any. */
   function currentVideo() {
     const middle = innerHeight / 2;
-    return [...document.querySelectorAll("video")].find((video) => {
+    const popup = [...document.querySelectorAll("[role=dialog]")].find((dialog) => dialog.querySelector("video"));
+    return [...(popup || document).querySelectorAll("video")].find((video) => {
       const box = video.getBoundingClientRect();
       return box.width > 0 && box.top <= middle && box.bottom >= middle;
     });
@@ -41,16 +45,17 @@
     return root;
   }
 
+  /** The handle a link shows, or "" if it is not a person's name. */
+  function linkedHandle(link) {
+    const match = new URL(link.href).pathname.match(PERSON_PATH);
+    if (!match || NOT_PEOPLE.has(match[1].toLowerCase())) return "";
+    // The byline shows the bare handle. People tagged in the caption are shown as "@handle".
+    return link.textContent.trim().toLowerCase() === match[1].toLowerCase() ? match[1] : "";
+  }
+
   function handles(root, area) {
-    const names = [];
-    for (const link of root.querySelectorAll("a[href]")) {
-      const match = new URL(link.href).pathname.match(PERSON_PATH);
-      if (!match || NOT_PEOPLE.has(match[1].toLowerCase()) || !isOver(link, area)) continue;
-      // The byline shows the bare handle. People tagged in the caption are shown as "@handle".
-      if (link.textContent.trim().toLowerCase() !== match[1].toLowerCase()) continue;
-      if (!names.includes(match[1])) names.push(match[1]);
-    }
-    return names;
+    const names = [...root.querySelectorAll("a[href]")].filter((link) => isOver(link, area)).map(linkedHandle);
+    return [...new Set(names.filter(Boolean))];
   }
 
   function captionElement(root, area) {
@@ -81,28 +86,65 @@
     return null;
   }
 
-  /** The Reel in the middle of the window, or null when there is none or its creator is unreadable. */
-  function readReel() {
-    if (!/^\/reels(\/|$)/.test(location.pathname)) return null;
+  /** The line of names beside an opened Reel, and the part of the page above its caption and comments. */
+  function openedHeader(video, area) {
+    const beside = (link) => {
+      const box = link.getBoundingClientRect();
+      return box.width > 0 && box.left >= area.right && box.top >= area.top && box.top <= area.bottom;
+    };
+    const links = [...(video.closest("[role=dialog]") || document).querySelectorAll("a[href]")]
+      .filter((link) => linkedHandle(link) && beside(link));
+    if (!links.length) return { names: [], header: null };
+    const line = links[0].getBoundingClientRect();
+    const names = links.filter((link) => Math.abs(link.getBoundingClientRect().top - line.top) < line.height / 2).map(linkedHandle);
+    let header = links[0];
+    // The caption and every comment show when they were posted. The names at the top do not.
+    while (header.parentElement && !header.parentElement.querySelector("time, video")) header = header.parentElement;
+    return { names: [...new Set(names)], header };
+  }
+
+  /** A Reel opened on its own. The page's data knows it by its ID. What the page shows is the backup. */
+  function readOpenedReel(video, post) {
+    const { names, header } = openedHeader(video, video.getBoundingClientRect());
+    const [handle, ...coHandles] = post ? [post.handle, ...post.coHandles] : names;
+    if (!handle) return null;
+    const everywhere = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+    return {
+      video, handle, coHandles, caption: post?.caption || "", wholeCaption: Boolean(post),
+      ...labels(header, everywhere, null),
+    };
+  }
+
+  function labels(root, area, caption) {
+    const sponsor = root && findLabel(SPONSOR_LABEL, root, area, caption);
+    return {
+      isAd: Boolean(root && findLabel(AD_LABEL, root, area, caption)),
+      sponsorLabel: sponsor ? sponsor.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_LABEL_CHARS) : "",
+    };
+  }
+
+  /**
+   * The Reel in the middle of the window, or null when there is none or its creator is unreadable.
+   * `findPost` looks up an opened Reel in the page's data by the ID in its address.
+   */
+  function readReel(findPost = () => null) {
+    const opened = location.pathname.match(OPENED_REEL);
+    if (!opened && !REELS_TAB.test(location.pathname)) return null;
     const video = currentVideo();
     if (!video) return null;
+    if (opened) return readOpenedReel(video, findPost(opened[1]));
     const area = video.getBoundingClientRect();
     const root = reelRoot(video);
     const [handle, ...coHandles] = handles(root, area);
     if (!handle) return null;
     const caption = captionElement(root, area);
-    const sponsor = findLabel(SPONSOR_LABEL, root, area, caption);
-    return {
-      video, handle, coHandles, caption: captionText(caption),
-      isAd: Boolean(findLabel(AD_LABEL, root, area, caption)),
-      sponsorLabel: sponsor ? sponsor.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_LABEL_CHARS) : "",
-    };
+    return { video, handle, coHandles, caption: captionText(caption), ...labels(root, area, caption) };
   }
 
   /** Why readReel found nothing, in plain words. */
   function problem() {
-    if (!/^\/reels(\/|$)/.test(location.pathname)) return "not on the Reels page";
-    return currentVideo() ? "no creator name on the video" : "no video in the middle of the window";
+    if (!REELS_TAB.test(location.pathname) && !OPENED_REEL.test(location.pathname)) return "no Reel open";
+    return currentVideo() ? "no creator name found" : "no video in the middle of the window";
   }
 
   globalThis.ReframeReader = { problem, readReel };

@@ -2889,3 +2889,19 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Not changed:** nothing runs in the first 3 seconds, and later checks still come at 9 seconds and then every 6.
 
 **Tested:** the engine and Mac tests. **Not tested:** on real Instagram.
+
+### D174. The Mac app also reads Reels opened from someone's account (PRA-176)
+
+**Decision (owner, Jan 2).** "I'm still watching a reel even if I'm clicking on it from their account. That should be accounted for." It replaces the old limit that only the Reels tab counted.
+
+**Before.** The app read a Reel only at an address starting with `/reels/`. One opened from an account is at `/name/reel/ID/`. Its name and caption are beside the video, with the comments below, and the app only looked on top of the video.
+
+**What changed.** The data the page has already loaded ties the ID in the address to the creator and the whole caption (D171 reads the same data). The app uses that first. If the ID is not there, it reads the names at the top of the panel, and goes without the caption. Ad and partnership labels are looked for only in that top part, so a comment saying "Sponsored" cannot silence a Reel.
+
+**Why not take the name from the address.** It is the account that was opened, which can be someone who only worked on the Reel.
+
+**Cost.** More Reels are checked, so a little more is spent. It relies on Instagram's data keeping the ID next to the name.
+
+**Not changed:** videos playing in the home feed are still ignored, and so are videos at a `/p/` address. Android was not looked at.
+
+**Tested:** the Mac tests, on a stand-in page copied from the real layout. The reader alone also got the right creator and whole caption from one real public Reel, logged out. **Not tested:** logged in, where Instagram may open the Reel in a popup over the account.

@@ -123,20 +123,24 @@ let unreadTicks = 0;
 let download = null; // Stops the download when the Reel goes off screen.
 
 function tick() {
-  const reel = readReel();
+  const read = () => readReel((code) => captions.byCode(code));
+  let reel = read();
   unreadTicks = reel ? 0 : unreadTicks + 1;
   if (unreadTicks === UNREAD_TICKS) ipcRenderer.send("unread", problem());
   const same = reel && current && reel.video === current.video
     && reel.video.src === current.address && reel.handle === current.handle;
   if (!same) {
     if (!reel && !current) return;
+    if (reel) {
+      readPageData();
+      reel = read() || reel; // Its data may only have been found now.
+    }
     current = reel && { id: nextId++, video: reel.video, address: reel.video.src, handle: reel.handle, sentVersion: 0, unreadable: 0 };
     download?.abort();
     download = null;
     library.onScreen = current && current.address;
     lastArea = lastSource = "";
-    if (reel) readPageData();
-    const whole = reel && captions.whole(reel.handle, reel.caption);
+    const whole = reel && (reel.wholeCaption ? reel.caption : captions.whole(reel.handle, reel.caption));
     ipcRenderer.send("reel", current && {
       id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: whole ?? reel.caption,
       wholeCaption: whole !== null, isAd: reel.isAd, sponsorLabel: reel.sponsorLabel,

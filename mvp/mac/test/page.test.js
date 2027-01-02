@@ -11,12 +11,16 @@ const reel = {
   byline: '<a href="/maker/reels/"><span dir="auto">maker</span></a>',
   caption: '<div dir="auto"><span>Wall sits lower blood pressure</span><span aria-hidden="true">… more</span></div>',
 };
-const data = (username) => JSON.stringify({ data: { items: [{ media: { user: { username }, caption: { text: FULL } } }] } });
+const data = (username) => JSON.stringify({ data: { items: [{ media: { code: "abc", user: { username }, caption: { text: FULL } } }] } });
 
 const CASES = {
   "the page asks with XMLHttpRequest": { by: "xhr", data: data("maker"), reel, want: { caption: FULL, wholeCaption: true } },
   "the page asks with fetch": { by: "fetch", data: data("maker"), reel, want: { caption: FULL, wholeCaption: true } },
   "the data came inside the page": { by: "page", data: data("maker"), reel, want: { caption: FULL, wholeCaption: true } },
+  "a Reel opened from someone's account": {
+    page: "opened", path: "/maker/reel/abc/", by: "xhr", data: data("maker"), reel: { ...reel, caption: "" },
+    want: { handle: "maker", caption: FULL, wholeCaption: true },
+  },
   "only another creator's caption was loaded": {
     by: "xhr", data: data("other"), reel, want: { caption: "Wall sits lower blood pressure", wholeCaption: false },
   },
