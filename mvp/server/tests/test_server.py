@@ -87,6 +87,32 @@ class _LiveServerMixin:
             conn.close()
 
 
+
+class WebsitesAreRefusedTests(_LiveServerMixin, unittest.TestCase):
+    """Any website open in a browser on this computer can send requests to it. Ours can cost money (PRA-136)."""
+
+    PATHS = (("GET", "/health", None), ("GET", "/v1/services", None),
+             ("POST", "/v1/claim", {"handle": "a", "name": "", "caption": "c", "speech": ""}),
+             ("POST", "/v1/investigate", _make_triage()))
+
+    def test_a_browser_page_cannot_use_it(self) -> None:
+        _, port = self.start_server(mode="mock")
+        for origin in ("https://evil.example", "https://www.instagram.com", "null", "chrome-extension://abc",
+                       f"http://127.0.0.1:{port}"):
+            for method, path, body in self.PATHS:
+                # text/plain is what a page can send without asking first.
+                status, answer = self.request_json(port, method, path, body, {"Origin": origin, "Content-Type": "text/plain"})
+                self.assertEqual((status, answer), (403, {"error": "not_for_websites"}), (origin, path))
+
+    def test_a_website_name_that_points_here_cannot_use_it(self) -> None:
+        _, port = self.start_server(mode="mock")
+        for host, fine in (("evil.example", False), (f"evil.example:{port}", False), ("127.0.0.1.evil.example", False), ("", False),
+                           (f"127.0.0.1:{port}", True), (f"localhost:{port}", True), ("10.0.2.2:8765", True), ("[::1]:8765", True)):
+            for method, path, body in self.PATHS:
+                status, _ = self.request_json(port, method, path, body, {"Host": host})
+                self.assertEqual(status, 200 if fine else 403, (host, path))
+
+
 class TestClaimContextOverHttp(_LiveServerMixin, unittest.TestCase):
     def test_mock_fixtures_carry_the_claim(self) -> None:
         _, port = self.start_server(mode="mock")

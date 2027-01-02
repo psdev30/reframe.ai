@@ -27,6 +27,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
@@ -251,6 +252,20 @@ def _check_services(config: ServerConfig) -> dict[str, str]:
         return dict(zip(providers, pool.map(llm.check_service, providers)))
 
 
+def _from_a_website(headers: Any) -> bool:
+    """Whether a web page sent this. Any site open in a browser can reach this computer, and lookups can cost money.
+
+    Browsers say which site asks (Origin). Our apps never send that. A site can also point its own name at this computer,
+    which makes the browser think that we are the site, so only a number address or localhost is accepted as our name."""
+    if headers.get("Origin") is not None:
+        return True
+    try:
+        name = urlsplit(f"//{headers.get('Host', '')}").hostname or ""
+        return name != "localhost" and not ip_address(name)
+    except ValueError:
+        return True
+
+
 class _BridgeHandler(BaseHTTPRequestHandler):
     server: _ReframeHTTPServer  # type: ignore[assignment]
 
@@ -274,6 +289,10 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    def _refuse_website(self) -> int:
+        self._send_json(403, {"error": "not_for_websites"}, close=True)
+        return 403
 
     def _read_json_object(self) -> tuple[dict[str, Any] | None, tuple[int, dict[str, Any]] | None]:
         raw_len = self.headers.get("Content-Length")
@@ -306,7 +325,9 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         status = 404
         try:
-            if path == "/health":
+            if _from_a_website(self.headers):
+                status = self._refuse_website()
+            elif path == "/health":
                 cfg = self.server.config
                 status = 200
                 self._send_json(
@@ -334,7 +355,9 @@ class _BridgeHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         status = 404
         try:
-            if path == "/v1/investigate":
+            if _from_a_website(self.headers):
+                status = self._refuse_website()
+            elif path == "/v1/investigate":
                 status = self._handle_investigate()
             elif path == "/v1/claim":
                 status = self._handle_claim()

@@ -162,8 +162,8 @@ test("the layer over Instagram is only as big as the badge, except while the det
 
 test("an automatic lookup shows Checking…", () => {
   assert.match(readFileSync(join(__dirname, "../src/overlay/badge.js"), "utf8"), /class="checking" role="progressbar"/);
-  const lookup = readFileSync(join(__dirname, "../src/main.js"), "utf8").match(/case "lookup":[\s\S]*?case "lookup_done":/);
-  assert.match(lookup[0], /show\(\{\s*mode:\s*"loading"/);
+  const lookup = readFileSync(join(__dirname, "../src/session.js"), "utf8").match(/case "lookup":[\s\S]*?case "lookup_done":/);
+  assert.match(lookup[0], /this\.show\(\{\s*mode:\s*"loading"/);
 });
 
 function makeElement(id) {

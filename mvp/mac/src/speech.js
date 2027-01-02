@@ -4,6 +4,13 @@
 const { join } = require("node:path");
 const sherpa = require("sherpa-onnx-node");
 
+// The Mac app starts this with Electron, the browser extension's helper with plain Node.
+const parent = process.parentPort || {
+  postMessage: (message) => process.send(message),
+  on: (event, handler) => process.on(event, (data) => handler({ data })),
+};
+if (!process.parentPort) process.on("disconnect", () => process.exit()); // The helper is gone.
+
 const RATE = 16000;
 const WINDOW = 512; // Samples the speech finder looks at in one go.
 
@@ -82,20 +89,20 @@ async function write() {
     stream.acceptWaveform({ sampleRate: RATE, samples });
     recognizer.decode(stream);
     const text = recognizer.getResult(stream).text.trim();
-    if (text) process.parentPort.postMessage({ type: "text", id, start, text });
+    if (text) parent.postMessage({ type: "text", id, start, text });
     await new Promise(setImmediate); // Lets a swipe to the next Reel in.
   }
   working = false;
   if (reel?.done && !reel.told) {
     reel.told = true;
-    process.parentPort.postMessage({ type: "end", id: reel.id });
+    parent.postMessage({ type: "end", id: reel.id });
   }
 }
 
-process.parentPort.on("message", ({ data }) => {
+parent.on("message", ({ data }) => {
   if (data.type === "load") {
     load(data.folder);
-    process.parentPort.postMessage({ type: "ready" });
+    parent.postMessage({ type: "ready" });
   } else if (data.type === "reel") {
     startReel(data.id);
   } else if (data.type === "audio") {

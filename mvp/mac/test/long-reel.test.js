@@ -59,7 +59,7 @@ test("does not call a long Reel finished when its download ends while the first 
   vm.runInContext(source("audio-track.js"), page);
   vm.runInContext(source("captions.js"), page);
   page.ReframeReader = { problem: () => "", readReel: () => ({ video, handle: "maker", coHandles: [], caption: "", isAd: false }) };
-  vm.runInContext(source("preload.js"), page);
+  for (const name of ["page-hooks.js", "watcher.js", "preload.js"]) vm.runInContext(source(name), page);
   const [onAudio, , onFile] = shared[0];
 
   onAudio(ADDRESS, new Uint8Array(reelFile(30))); // The player stays about 30 seconds ahead.

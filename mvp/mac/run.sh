@@ -34,29 +34,6 @@ if [[ -n "$DEMO" ]]; then
     start
 fi
 
-# shellcheck source=../server/mode.sh
-source "$SCRIPT_DIR/../server/mode.sh"
-REFRAME_MODE_CHOSEN="$(chosen_mode)"  # Before the file below is loaded, which could replace it.
-
-# The API keys, if they are where AGENTS.md says. Only the lookup server uses them.
-if [[ -f "$HOME/.reframe.env" ]]; then
-    set -a
-    # shellcheck disable=SC1091
-    source "$HOME/.reframe.env"
-    set +a
-fi
-# shellcheck source=java.sh
-source "$SCRIPT_DIR/java.sh"
-bash "$SCRIPT_DIR/../server/check_packages.sh"
-
-if [[ -n "$MOCK" ]]; then
-    export REFRAME_SERVER_MODE=mock
-else
-    REFRAME_SERVER_MODE="$(server_mode "$REFRAME_MODE_CHOSEN")"
-    export REFRAME_SERVER_MODE
-fi
-export REFRAME_MODE="$REFRAME_MODE_CHOSEN"
-no_other_mode "$REFRAME_MODE"
-
-bash "$SCRIPT_DIR/build_engine.sh"
+# shellcheck source=setup.sh
+source "$SCRIPT_DIR/setup.sh"
 start
