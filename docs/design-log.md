@@ -2907,3 +2907,19 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Extended the same day (PRA-177).** The owner opened a Reel from search and the app still missed it. Search most likely opens posts at `/p/ID/`, so the app now reads those too. They have the same layout. Photos have no video, so they stay ignored. The log also now says why nothing is read each time the reason changes, with the kind of page but never whose it is or what was searched for. Before, it said so only once, so it could not show what went wrong here. **Not proven:** that `/p/` was the cause, because search needs a login.
 
 **Tested:** the Mac tests, on a stand-in page copied from the real layout. The reader alone also got the right creator and whole caption from one real public Reel, logged out. **Not tested:** logged in, where Instagram may open the Reel in a popup over the account.
+
+### D175. On the Mac, the badge grows into its details, in Google's Material style, with orange and violet (PRA-175, replaces the look in D98 there)
+
+**Decision (owner, Jan 2).** They asked for the badge to expand "in a very smooth way", as it would in a browser extension. They approved the motion and the Material style on a page with made-up Reels, then chose the colors: deep orange `#e37100` for a wrong claim and violet `#d5baff` for a tie. Gray stays gray, and what each color means (D96) has not changed.
+
+**Before.** Clicking hid the badge and showed a separate panel at once. Nothing moved.
+
+**How it moves.** The badge and the details are one surface. It is always laid out at its full size, and we only change how much of it can be seen. The browser therefore never has to lay the text out again while it grows. Everything else moves or fades. These are CSS transitions, because the browser can turn one around halfway: a click while it is opening closes it from where it is. With Reduce motion on, it only fades.
+
+**How the colors were chosen.** The owner did not like amber with blue. Both new colors are exact values from Angular Material's palettes (orange tone 60, violet tone 80). Words on them have a contrast of 5.4 and 7.7. The least allowed for small text is 4.5. A darker orange with white words had 4.46, just under.
+
+**The layer over Instagram.** The Mac app draws the badge in a see-through layer on top of the page, and that layer catches clicks. So it covers the whole video only while the details are open or moving. Otherwise it is about the size of the badge. Its top right corner never moves, so the badge does not jump when the layer changes size.
+
+**Cost.** It adds a font file of 35 KB (Roboto Flex, free license). Android and the Mac now look different. Android's badge is not a web page, so it would need its own version: the new colors are a small change, and the growing would be a new animation written in Java. Not started, because the owner has not asked for it.
+
+**Tested:** the real app window on Linux, filmed at 60 frames a second with made-up Reels. Through opening, closing and turning around, the badge was in every frame and its corner stayed within one pixel. The tests now run the real badge page and the real window instead of stand-ins. **Not tested:** watched on the owner's Mac, over Instagram's real video, or with a screen reader.

@@ -1,78 +1,131 @@
-body { width: max-content; }
-body[data-mode="panel"] { width: auto; }
+@font-face { font-family: "Roboto Flex"; src: url("fonts/roboto-flex.woff2") format("woff2"); font-weight: 100 1000; }
 
-#mark { display: block; width: 28px; height: 48px; padding: 0 2px 0 0; }
-#mark::after {
-  content: ""; display: block; width: 4px; height: 32px; margin-left: auto;
-  border-radius: 99px; background: rgba(203, 213, 225, 0.6);
-}
-#mark:hover::after { background: var(--text); }
+#video { position: absolute; top: 0; right: 0; }
 
-.pill {
-  display: flex; align-items: center; gap: 6px; max-width: 260px; padding: 7px 12px 7px 10px;
-  border-radius: 99px; font-weight: 700; font-size: 12px; line-height: 16px; white-space: nowrap;
-}
-.pill span { overflow: hidden; text-overflow: ellipsis; }
-#loading { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.4); color: var(--l1-text); }
+/* The badge, in the style of Google's Material Design. Colors are from Angular Material's orange and violet
+   palettes (owner, PRA-175). See badge.js for how it works.
 
-.pill em { flex: none; padding: 0 6px; border-radius: 99px; font-size: 10px; font-style: normal; }
-.pill em.context { background: var(--context); color: var(--context-text); }
+   One surface does everything: "Checking…", the badge and the details are the same element.
+   It is always laid out at its full open size. What changes is how much of it is cut away (clip-path),
+   so opening never re-lays out the text. Everything else only moves or fades. */
+.reframe {
+  /* Each finding has a fill and the color of the words on it. Color shows how serious it is, not which kind it is. */
+  --card: #1e1f20; --row: #2a2b2e; --line: rgba(255, 255, 255, 0.12); --text: #e6e6e6; --text-2: #c4c7c5; --muted: #a2a6a9; --link: #d5baff; --good: #6dd58c;
+  --high: #e37100; --on-high: #311300; --medium: #d5baff; --on-medium: #42008a; --low: #c9cccb; --on-low: #2d2f31;
+  --closed: 40px; --head: 54px; --gap: 16px;
+  --grow: 460ms; --grow-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: absolute; top: var(--gap); right: var(--gap); width: min(348px, 100% - 2 * var(--gap)); height: var(--most);
+  font: 400 13px/1.45 "Roboto Flex", -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--text); text-align: left;
+  border-radius: 20px; background: var(--card); overflow: hidden; user-select: none;
+  /* --w: the badge's width. --h: the open card's height. badge.js measures both. */
+  clip-path: inset(0 0 calc(100% - var(--closed)) calc(100% - var(--w)) round 20px);
+  transition: clip-path var(--grow) var(--grow-ease), opacity 200ms, transform 320ms var(--grow-ease), visibility 0s 320ms;
+}
+.reframe * { box-sizing: border-box; margin: 0; }
+.reframe button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.reframe [hidden] { display: none !important; }
 
-/* How serious the finding is, not which kind it is. */
-.severity-high { background-image: var(--high-gel); }
-.severity-low { background-image: var(--low-gel); }
-.severity-medium { background-image: var(--medium-gel); }
+.reframe svg { display: block; }
 
-/* Every badge is shaped like a gel capsule: a thin bright edge, and a soft light from above behind the words. */
-#pill {
-  position: relative; isolation: isolate; justify-content: center; min-width: 150px; min-height: 40px; padding: 5px 19px;
-  color: var(--badge-text); font-weight: 600; letter-spacing: 0.1px; line-height: 15px; text-align: center;
-  text-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.3);
-}
-#pill::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(70% 70% at 50% -12%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
-  box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.2), inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(0, 0, 0, 0.2);
-}
-/* A wrong claim and a strong tie: two equal halves, claim then tie. The left half casts a small shadow on the right. */
-#pill.both {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: none; padding: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3) 1px, rgba(0, 0, 0, 0.4) 1px, rgba(0, 0, 0, 0)) 50% 0 / 8px 100% no-repeat,
-    var(--high-gel) 0 0 / 50% 100% no-repeat, var(--medium-gel) 100% 0 / 50% 100% no-repeat;
-  background-position: calc(50% + 4px) 0, 0 0, 100% 0;
-}
-.both span, .both em {
-  max-width: 124px; padding: 5px 12px; font-size: 12px; white-space: normal; text-wrap: balance;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-}
-.pill em.tie { font-size: 12px; }
+/* A small mark on the video's edge when there is nothing to say. Click it to ask about this creator. */
+.mark { appearance: none; box-sizing: border-box; margin: 0; background: none; border: 0; cursor: pointer; position: absolute; top: 16px; right: 0; width: 28px; height: 48px; padding: 0 3px 0 0; opacity: 0; visibility: hidden; transition: opacity 200ms, visibility 0s 200ms; }
+.mark.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.mark::after { content: ""; display: block; width: 4px; height: 32px; margin-left: auto; border-radius: 99px; background: rgba(203, 213, 225, 0.6); }
+.mark:hover::after { background: #f8fafc; }
 
-#scrim { height: 100vh; display: flex; align-items: flex-end; padding: 12px; background: rgba(0, 0, 0, 0.5); border-radius: 4px; }
-#card {
-  display: flex; flex-direction: column; width: 100%; max-height: 70%; padding: 16px 18px;
-  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-}
-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-h1 { flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#level { padding: 3px 8px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 700; }
-#close { width: 34px; height: 34px; margin-right: -8px; font-size: 22px; line-height: 1; color: var(--muted); }
-#body { overflow-y: auto; }
-#context { padding: 12px 12px 4px; margin-bottom: 14px; border: 1px solid var(--context-border); border-radius: 14px; background: var(--context-surface); }
-#context h2 { color: var(--context); }
-.takeaway { white-space: pre-line; font-size: 14px; margin-bottom: 12px; }
-h2 { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+/* Arriving and leaving: it slides in a little from the video's edge. */
+.reframe[data-mode="hidden"] { opacity: 0; visibility: hidden; transform: translateX(14px); pointer-events: none; }
+.reframe:not([data-mode="hidden"]) { transition-delay: 0s; }
+.reframe[data-mode="open"] { clip-path: inset(0 0 calc(100% - var(--h)) 0 round 28px); }
+.reframe[data-instant], .reframe[data-instant] * { transition: none !important; }
 
-.receipt {
-  display: block; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left;
-  background: var(--row); border: 1px solid var(--border); border-radius: 12px;
+/* The color. It is the badge's whole face, and becomes the top of the card. */
+.head { position: absolute; inset: 0 0 auto; height: var(--head); overflow: hidden; transform-origin: top; transform: scaleY(calc(40 / 54)); transition: transform var(--grow) var(--grow-ease), opacity 260ms; }
+.high { --fill: var(--high); --on: var(--on-high); }
+.medium { --fill: var(--medium); --on: var(--on-medium); }
+.low { --fill: var(--low); --on: var(--on-low); }
+.head { background: var(--fill); }
+.reframe[data-mode="loading"] .head, .reframe[data-mode="hidden"] .head { opacity: 0; }
+.reframe[data-mode="open"] .head { transform: none; }
+.half { display: none; position: absolute; inset: 0; background: var(--medium); border-left: 3px solid var(--card); transform: translateX(calc(100% - var(--w) / 2 - 1.5px)); transition: transform var(--grow) var(--grow-ease); }
+.both .half { display: block; }
+.both[data-mode="open"] .half { transform: translateX(50%); }
+
+/* Press feedback, as Material does it: a soft circle from where the finger or pointer landed. */
+.ripple { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: var(--on); opacity: 0; pointer-events: none; }
+.edge, .ring { position: absolute; pointer-events: none; transition: opacity 180ms; }
+.edge { top: 0; right: 0; width: var(--w); height: var(--closed); border-radius: 20px; background: var(--on, #fff); opacity: 0; transition: opacity 120ms; }
+.pill:hover ~ .edge { opacity: 0.08; }
+.ring { inset: 0 0 auto; height: var(--h); border-radius: 28px; opacity: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.reframe[data-mode="open"] .edge, .reframe[data-mode="loading"] .edge { opacity: 0; }
+.reframe[data-mode="open"] .ring { opacity: 1; transition-delay: 160ms; }
+
+/* The words. The same words slide from the badge to the top of the card. */
+.pill { position: absolute; inset: 0 0 auto; height: var(--closed); width: 100%; }
+.reframe[data-mode="open"] .pill { height: var(--head); }
+.pill:focus-visible { outline: none; }
+.pill:focus-visible ~ .edge { opacity: 1; background: none; box-shadow: inset 0 0 0 3px var(--on); }
+.reframe[data-mode="open"] .pill:focus-visible { outline: 3px solid var(--on); outline-offset: -6px; border-radius: 26px; }
+.words {
+  position: absolute; top: 0; right: 0; height: 40px; min-width: 150px; padding: 0 19px; width: max-content;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: var(--on); font-weight: 560; font-size: 13px; letter-spacing: 0.1px; line-height: 16px; text-align: center; white-space: nowrap;
 }
-.receipt b { display: block; }
-.receipt small { display: block; font-size: 11px; color: var(--muted); }
+/* A finding with no color: nothing was found, and they asked. */
+.reframe:not(.high, .medium, .low) { --on: var(--text); --fill: transparent; }
+.word { transform-origin: 0 50%; transition: transform var(--grow) var(--grow-ease), opacity 200ms; }
+.reframe[data-mode="open"] .word { transform: translate(var(--x), 7px) scale(var(--s)); }
+.plus { padding: 0 6px; border-radius: 99px; font-size: 11px; background: var(--on); color: var(--fill); }
+.both .second { color: var(--on-medium); }
+.both .words { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; }
+.both .word { justify-self: center; max-width: 112px; margin: 0 12px; white-space: normal; text-wrap: balance; }
+.checking { position: absolute; top: 0; right: 0; height: 40px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; color: var(--text); opacity: 0; visibility: hidden; transition: opacity 160ms, visibility 0s 160ms; pointer-events: none; }
+.reframe[data-mode="loading"] .checking { opacity: 1; visibility: inherit; transition-delay: 0s; }
+.reframe[data-mode="loading"] .pill { visibility: hidden; }
+.checking svg { fill: var(--link); }
+.reframe[data-mode="loading"] .checking svg { animation: turn 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.reframe[data-mode="loading"] .word, .reframe[data-mode="hidden"] .word { opacity: 0; }
+@keyframes turn { 50% { transform: rotate(180deg) scale(0.78); } to { transform: rotate(360deg); } }
+
+.close { position: absolute; top: 9px; right: 11px; color: var(--on) !important; width: 36px; height: 36px; border-radius: 99px; opacity: 0; visibility: hidden; transition: opacity 120ms, background 120ms, visibility 0s 120ms; }
+.close svg { display: block; margin: auto; }
+.reframe .close:hover { background: color-mix(in srgb, var(--on) 12%, transparent); }
+.both .close { color: var(--on-medium) !important; }
+.close:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.reframe[data-mode="open"] .close { opacity: 1; visibility: inherit; transition-delay: 140ms, 0s, 0s; }
+
+/* The details. Each part settles in just behind the edge that uncovers it. */
+.details { position: absolute; inset: var(--head) 0 auto; max-height: calc(var(--most) - var(--head)); display: flex; flex-direction: column; visibility: hidden; outline: none; transition: visibility 0s 200ms; }
+.reframe[data-mode="open"] .details { visibility: inherit; transition-delay: 0s; }
+.scroll { overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px 14px; margin-bottom: -6px; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); scrollbar-width: thin; scrollbar-color: #475569 transparent; }
+.part { opacity: 0; transform: translateY(-10px); transition: opacity 180ms, transform 280ms var(--grow-ease); }
+.reframe[data-mode="open"] .part { opacity: 1; transform: none; transition: opacity 200ms, transform var(--grow) var(--grow-ease); transition-delay: calc(20ms + var(--i) * 16ms); }
+.who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text-2); font-weight: 500; }
+.level { padding: 2px 8px; border-radius: 99px; background: var(--row); font-size: 11px; }
+.details h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+.take { font-size: 14px; line-height: 1.45; margin-bottom: 12px; user-select: text; }
+.take.point { padding-left: 14px; text-indent: -14px; margin-bottom: 8px; }
+.take.point::before { content: "•"; display: inline-block; width: 14px; text-indent: 0; color: var(--muted); }
+.point + .receipt { margin-top: 12px; }
+.reframe .receipt { display: block; width: 100%; padding: 10px 12px; margin-bottom: 3px; text-align: left; background: var(--row); border-radius: 6px; transition: background 120ms; }
+.reframe .receipt:hover { background: color-mix(in srgb, var(--row), var(--text) 8%); }
+/* Sources next to each other read as one group: round outside, nearly square between. */
+.reframe :not(.receipt) + .receipt { border-top-left-radius: 18px; border-top-right-radius: 18px; }
+.reframe .receipt:not(:has(+ .receipt)) { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; margin-bottom: 10px; }
+.receipt b { display: block; font-weight: 560; }
+.receipt small { display: block; color: var(--muted); font-size: 11px; }
 .receipt p { margin-top: 4px; font-size: 12px; color: var(--text-2); }
-.receipt em { display: block; margin-top: 5px; font-size: 11px; font-style: normal; color: var(--link); }
+.receipt em { display: block; margin-top: 4px; font-size: 11px; font-style: normal; color: var(--link); }
+.details h2.next { margin-top: 18px; }
+.foot { display: flex; align-items: center; gap: 10px; padding: 8px 18px 16px; }
+.reframe .foot button { padding: 9px 16px; border-radius: 99px; background: var(--row); color: var(--link); font-size: 13px; font-weight: 500; }
+.note { font-size: 11px; color: var(--good); }
+.receipt:focus-visible, .foot button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 
-#note { font-size: 11px; color: var(--good); }
-footer { display: flex; gap: 10px; margin-top: 8px; }
-footer button { flex: 1; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-#dispute { background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
-#recheck { border: 1px solid var(--link); color: var(--link); }
+/* Reduce motion: nothing moves or grows. Things only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .reframe, .head, .half, .word, .edge { transition: opacity 160ms !important; transition-delay: 0s !important; }
+  .reframe[data-mode="hidden"] { transform: none; }
+  .part, .reframe[data-mode="open"] .part { transform: none; transition: opacity 160ms !important; transition-delay: 0s !important; }
+  .checking svg { animation: none !important; }
+}
