@@ -40,7 +40,7 @@ public final class BadgeShape {
 
     /** The color of the words on that fill. */
     public static int on(String severity) {
-        return "high".equals(severity) ? 0xFF311300 : "low".equals(severity) ? 0xFF2D2F31 : 0xFF42008A;
+        return "low".equals(severity) ? 0xFF2D2F31 : 0xFF000000;
     }
 
     public float left(float open) {

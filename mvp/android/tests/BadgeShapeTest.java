@@ -50,6 +50,9 @@ public final class BadgeShapeTest {
     }
 
     private static void wordsCanBeRead() {
+        for (String severity : new String[]{"high", "medium"}) { // The owner's choice (D180). The Mac must match, above.
+            check(BadgeShape.on(severity) == 0xFF000000, severity + " words are not black");
+        }
         for (String severity : new String[]{"high", "medium", "low"}) {
             check(contrast(BadgeShape.fill(severity), BadgeShape.on(severity)) >= 4.5, severity + " words are hard to read");
         }

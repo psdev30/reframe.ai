@@ -11,7 +11,7 @@
 .reframe {
   /* Each finding has a fill and the color of the words on it. Color shows how serious it is, not which kind it is. */
   --card: #1e1f20; --row: #2a2b2e; --line: rgba(255, 255, 255, 0.12); --text: #e6e6e6; --text-2: #c4c7c5; --muted: #a2a6a9; --link: #bf98ff; --good: #6dd58c;
-  --high: #e37100; --on-high: #311300; --medium: #bf98ff; --on-medium: #42008a; --low: #c9cccb; --on-low: #2d2f31;
+  --high: #e37100; --on-high: #000000; --medium: #bf98ff; --on-medium: #000000; --low: #c9cccb; --on-low: #2d2f31;
   --closed: 40px; --head: 54px; --gap: 16px;
   --grow: 460ms; --grow-ease: cubic-bezier(0.32, 0.72, 0, 1);
   position: absolute; top: var(--gap); right: var(--gap); width: min(348px, 100% - 2 * var(--gap)); height: var(--most);
