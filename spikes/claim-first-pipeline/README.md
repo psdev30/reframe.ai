@@ -43,7 +43,7 @@ Run `python3 review_clips.py` from this directory on your own computer. Open the
 
 ## Researcher and verifier pairs (current)
 
-This is the Stage 2 comparison for PRA-58, on the owner's labelled clips, through the app's own code with real searches. `e2e_compare.py` runs the pairs and `stage2_pairs.py` grades and compares them. The steps are at the top of each file. **Every live step costs money, so ask the owner first.** Each run ends with the number right and the cost per right answer (D186). The last result is [`datasets/baseline_2027-01-01.json`](datasets/baseline_2027-01-01.json): 66 of 87 right (D161). Accuracy tuning is paused, so do not start a new run unless the owner asks. The older evaluations below cover creator ties only.
+This is the Stage 2 comparison for PRA-58, on the owner's labelled clips, through the app's own code with real searches. `e2e_compare.py` runs the pairs and `stage2_pairs.py` grades and compares them. The steps are at the top of each file. **Every live step costs money, so ask the owner first.** Each run ends with the number right and the cost per right answer (D187). The last result is [`datasets/baseline_2027-01-01.json`](datasets/baseline_2027-01-01.json): 66 of 87 right (D161). Accuracy tuning is paused, so do not start a new run unless the owner asks. The older evaluations below cover creator ties only.
 
 ## Paired development evaluation
 

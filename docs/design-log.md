@@ -2680,7 +2680,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **If this is picked up again, start here:** Stage 1 wording the same Reel differently each time, and Kimi calling a claim true when it has found a catch.
 
-### D162. Two modes: live, and a sandbox with free models and caps (PRA-161)
+### D162. Two modes: live, and a sandbox with free models and caps (PRA-161, the setting became options in D186)
 
 **Decision (owner, Jan 1).** One setting picks live or sandbox. Live does not change. Sandbox never uses OpenRouter, keeps its Exa use small even though it is on free credit, and stops at 50 Reels until the owner approves more. The owner left the search cap to us and accepted the recommendations below ("Build as recommended").
 
@@ -3080,7 +3080,23 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Not changed.** Inside the code and in the server's own `--mode mock`, the name is still "mock". The two apps' users never type it.
 
-### D186. Benchmarks show the cost per right answer (PRA-191)
+### D186. Options pick the mode, and nothing is saved (PRA-189, ends `REFRAME_MODE` from D162)
+
+**Decision (owner, Jan 2).** "There's no reason to have a save setting. Both can just be options, right, like sample, live, and sandbox." Before, sandbox was a saved line in `~/.reframe.env`, so in the extension you got it by typing `--live`.
+
+**What changed.** The extension, the Mac app and the Android launcher take `--sample`, `--sandbox` or `--live`. Two at once start nothing.
+
+**Free by default everywhere (agent's call).** With no saved setting, something has to happen when no option is given. The extension was already free (D184). Now the Mac app, the Android launcher and the server by itself are too.
+
+**Two guards.**
+- An old line that says sandbox stops `--live`. That pair used to be free, and would now cost money.
+- A launcher stops if a server is running in any other mode. Otherwise `--live` could quietly show samples from a server left open.
+
+**The cost.** You type `--sandbox` each time. A Mac test run now needs `--live`, or its findings are made up.
+
+**Also.** The Mac app and Android now show a sample for every creator, as the extension did. Before, only a few known creators got one.
+
+### D187. Benchmarks show the cost per right answer (PRA-191)
 
 **Decision (owner, Jan 2).** When a benchmark of whole lookups ends, it says how many clips were right, what the run cost, and the two divided.
 

@@ -281,7 +281,7 @@ class TestClaimContextConfig(unittest.TestCase):
              patch("option_c.run_option_c", return_value={"shown": False}), \
              patch("claim_context.run_claim_context",
                    return_value={"outcome": "no_note_needed", "claim_context": None}) as claim:
-            cfg = server_app.create_server(**vars(server_app.parse_args(argv)))
+            cfg = server_app.create_server(**vars(server_app.parse_args(["--mode", "live", *argv])))
             server_app._investigate(Stage1TriageOutput(**_make_triage(**triage)), cfg)
             return claim.call_args.kwargs if claim.called else None
 
@@ -311,7 +311,7 @@ class TestRoleConfig(unittest.TestCase):
         with patch.dict("os.environ", env or {}, clear=True), \
              patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg), \
              patch("option_c.run_option_c", return_value={"shown": False}) as runner:
-            cfg = server_app.create_server(**vars(server_app.parse_args(argv)))
+            cfg = server_app.create_server(**vars(server_app.parse_args(["--mode", "live", *argv])))
             server_app._investigate(Stage1TriageOutput(**_make_triage()), cfg)
             runner.assert_called_once()
             return runner.call_args.kwargs
@@ -320,7 +320,7 @@ class TestRoleConfig(unittest.TestCase):
         with patch.dict("os.environ", {}, clear=True), patch.object(server_app, "run_stage2_combined") as lookup, \
                 patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg):
             for args, checked in (([], False), (["--verify"], True)):
-                config = server_app.create_server(**vars(server_app.parse_args(args)))
+                config = server_app.create_server(**vars(server_app.parse_args(["--mode", "live", *args])))
                 server_app._investigate(Stage1TriageOutput(**_make_triage()), config)
                 ties, claims = lookup.call_args.kwargs, lookup.call_args.kwargs["claim_options"]
                 self.assertEqual({ties["llm_provider"], claims["research_provider"], claims["verifier_provider"]}, {"openrouter"})
@@ -362,7 +362,7 @@ class TestRoleConfig(unittest.TestCase):
         with patch.dict("os.environ", {}, clear=True), \
              patch.object(server_app, "_ReframeHTTPServer", side_effect=lambda addr, handler, cfg: cfg), \
              patch("option_c.run_option_c", return_value={"shown": False}) as runner:
-            cfg = server_app.create_server(**vars(server_app.parse_args(["--no-cache"])))
+            cfg = server_app.create_server(**vars(server_app.parse_args(["--mode", "live", "--no-cache"])))
             triage = Stage1TriageOutput(**_make_triage())
             server_app._investigate(triage, cfg)
             server_app._investigate(triage, cfg)

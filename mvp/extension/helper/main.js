@@ -11,8 +11,8 @@ const { startHelper } = require("./helper");
 const SETTINGS = process.platform === "darwin" ? join(homedir(), "Library", "Application Support") : process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
 const LOOKUPS = {
   live: "on. Every claim check and lookup costs a little",
-  sandbox: "sandbox, free models",
-  mock: "sample findings, free. Nothing is really looked up. For real ones, which cost money, add --live",
+  sandbox: "sandbox, free models. Uses Exa credit",
+  mock: "sample findings, free. Nothing is really looked up. For real ones, add --sandbox (free models, uses Exa credit) or --live (costs money)",
   offline: "off, because a key is missing (see above)",
 };
 

@@ -17,12 +17,14 @@ bash mvp/mac/run.sh
 | Option | What it does |
 |---|---|
 | `--demo` | Shows the badge on made-up Reels, to see how it looks and moves. Needs only Node: no Instagram, server, keys or download of the models. Costs nothing |
-| `--sample` | Shows sample findings instead of looking anything up. It refuses to start if a live or sandbox server is already running |
+| `--sample` | The default. Made-up findings, free. Each says that it is made up |
+| `--sandbox` | Real lookups with free models. Uses Exa credit, and stops at 50 Reels or 200 web searches |
+| `--live` | Real lookups with the best models. **Costs money** |
 | `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, whether the whole caption was found, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
 
-It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`. It needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, and **live use costs money** (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.
+It starts the lookup server itself, or shares one that is already running for the Android emulator. It stops if that one is in another mode. API keys are read from `~/.reframe.env`. `--live` needs `OPENROUTER_API_KEY` and `EXA_API_KEY` (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.
 
-**Sandbox mode** uses only free models and stops at 50 Reels or 200 web searches. Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. The strip then says `Lookups: sandbox, free models`, and says so when a cap is reached. Answers are worse than live, and captions and speech go to Google and Groq. Read [Live or sandbox](../server/README.md#live-or-sandbox) first.
+**In sandbox mode** the strip says `Lookups: sandbox, free models`, and says so when a cap is reached. Answers are worse than live, and captions and speech go to Google and Groq. Read [Sample, sandbox or live](../server/README.md#sample-sandbox-or-live) first.
 
 ## What you see
 

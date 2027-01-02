@@ -42,7 +42,7 @@ Results move from run to run, so a change of a few clips means little. Many fixe
 
 **The badge looks and moves the same on the Mac (D175) and Android (D178):** it grows into the details. To see it with made-up findings, run `bash mvp/mac/run.sh --demo`, or use the presets in the [Android README](../mvp/android/README.md).
 
-**Reframe also runs in the browser (PRA-136, D179).** An extension draws the same badge over Reels on instagram.com, in Chrome or Comet. A helper on the Mac runs the Mac app's own engine, speech to text and server, so the decisions are the same. `bash mvp/extension/run.sh` starts it with free samples and a test line on the page. Real lookups need `--live`, which costs money (D184). It reads the Reels tab, opened Reels and the home feed (D182), and so does the Mac app. See its [README](../mvp/extension/README.md). On Jan 2 it was loaded in Comet but read no Reel, because the window was wide (fixed, D181). Not seen working yet: a logged-in page, the home feed, or a live lookup.
+**Reframe also runs in the browser (PRA-136, D179).** An extension draws the same badge over Reels on instagram.com, in Chrome or Comet. A helper on the Mac runs the Mac app's own engine, speech to text and server, so the decisions are the same. `bash mvp/extension/run.sh` starts it with free samples and a test line on the page. Real lookups need `--sandbox` or `--live` (D184, D186). It reads the Reels tab, opened Reels and the home feed (D182), and so does the Mac app. See its [README](../mvp/extension/README.md). On Jan 2 it was loaded in Comet but read no Reel, because the window was wide (fixed, D181). Not seen working yet: a logged-in page, the home feed, or a live lookup.
 
 **A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.
 
@@ -50,7 +50,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 **Two more rules.** In a reaction video, Reframe checks the person who posted it, not the one they react to (D152). On an organization's own account, the badge says what it is, such as `Progressive media company`, not only its name (D160).
 
-**There are two modes (PRA-161, D162).** `REFRAME_MODE` in `~/.reframe.env` picks `live` (the default, with the paid models below) or `sandbox`.
+**There are three modes, picked with an option each time (PRA-161, PRA-189, D162, D186).** `--sample` is the default: made-up findings, free. `--sandbox` looks things up with free models. `--live` uses the paid models below. The Mac app, the extension and the Android launcher all take them. There is no saved setting any more.
 
 - **Sandbox never uses OpenRouter.** Free Gemini does every step, with Groq as backup and the verifier on. Expect worse answers than live, so it is for testing the app, not its accuracy.
 - **It stops at 50 Reels or 200 Exa searches.** Restarting or waiting a day does not reset that. Only the owner does, with `python3 mvp/server/more_sandbox.py`.
@@ -98,7 +98,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 | Claim Context | Lists up to 4 claims in the Reel (D138), researches each one, and leads with the one that most needs context (D100). Runs at the same time as ties. Kimi too (D148) | Server (`claim_context.py`) | Paid, see below |
 | Tie rating | One small question to Kimi: does the creator gain if viewers agree with any of the claims (D126, D148)? | Server (`combined.py`) | Paid, see below |
 
-**Cost of a lookup:** about half a cent for Kimi, plus about 4 Exa searches at $4 per 1,000. Exa's first $10 a month is free, about 2,500 searches or 580 lookups (D119). After that a lookup costs about 2 cents. In the final test, that made about 1.7 cents per right answer, and benchmarks now work this out themselves (D186).
+**Cost of a lookup:** about half a cent for Kimi, plus about 4 Exa searches at $4 per 1,000. Exa's first $10 a month is free, about 2,500 searches or 580 lookups (D119). After that a lookup costs about 2 cents. In the final test, that made about 1.7 cents per right answer, and benchmarks now work this out themselves (D187).
 
 **Next step**
 
@@ -113,7 +113,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 1. Update `~/Projects/reframe.ai` to the latest `main`, and install the server's packages once (see above). `~/.reframe.env` needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, or nothing is looked up. A run of 30 Reels costs roughly 5 to 15 cents, depending on how many get a lookup: **the owner has to say yes first.**
 2. Check that lookups can work **before** asking the owner to scroll. A 30-Reel run was wasted because nobody did. The strip must say `Lookups: on`. "Blocked on this network" or "may fail" usually means a VPN is on.
-3. Run `bash mvp/mac/run.sh --log`. The Instagram login and the speech model are already on that Mac.
+3. Run `bash mvp/mac/run.sh --live --log`. Without `--live` the findings are made up. The Instagram login and the speech model are already on that Mac.
 4. **The owner scrolls by hand.** Never automate scrolling on their account. Reels about health, money or politics are the most likely to give a badge.
 5. Read the newest file in `mvp/mac/logs/`. Each launch adds one and keeps the old ones. Never commit them or paste them in public: they name real creators. Look for `Finding L2: ...` and `Source: ...`.
 6. Open the source and check that it proves the finding. Then update [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41).
