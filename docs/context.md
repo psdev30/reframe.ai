@@ -121,13 +121,13 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 | 4, Dec 23 | 23 | Audio on all. One claim gave a documented tie for `@allhailbball`, but the log did not save its text then. A later lookup by handle alone found nothing, so **it was never confirmed** |
 | 5, Dec 23 | About 30 | Audio on all. Three claims, and all three lookups failed: Groq refused the network and Gemini had no credits |
 | 6, Dec 24 | 1 | With the network fixed, a `@jackgordonyt` claim was looked up in 1.7 seconds. Nothing documented |
-| 7, Jan 1 | 30, and 5 more whose check failed | On the test account. Five lookups, three badges, 5.2 to 9.9 seconds each. One badge is confirmed correct, one is doubtful and one unconfirmed. The key reached its own spending limit partway (D169). It cost 3.1 cents on OpenRouter |
+| 7, Jan 1 | 30, and 5 more whose check failed | On the test account. Five lookups, three badges, 5.2 to 9.9 seconds each. One badge is confirmed correct. The other two answer something the creator really said, going by the speech in Langfuse, but one repeats what her full caption already says, which the app did not read (PRA-155). The key reached its own spending limit partway (D169). It cost 3.1 cents on OpenRouter |
 
 **Not tested**
 
 - A creator tie or the two-color badge from a real Reel. Claim notes with Kimi have now worked there (run 7).
 - Android on real Instagram since its claim check moved to the server.
-- What the apps read of a long caption. They may get only the first line, while our test clips have all of it ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)).
+- What the apps read of a long caption. The Mac app gets only the first line, as run 7 showed, while our test clips have all of it ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)). Android is not checked.
 - The claim check's Langfuse reasons, sessions and seconds (PRA-122, PRA-125) on the owner's Mac or in the full Android app. No live session has shown a changing reason or a lookup yet.
 - How the longer badge and the bullets look on a real screen. Android was seen only on an emulator with made-up Reels (D106).
 - The strip's "blocked" warning on a Mac whose network is really blocked. It was seen only on Linux, with a stand-in server.
