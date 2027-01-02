@@ -1,9 +1,10 @@
 // Runs beside Instagram's page, out of its reach. It never clicks, types or sends anything to
 // Instagram. It asks for one thing: the audio file of the Reel on screen, all of it at once, where the
-// page asks for it bit by bit.
+// page asks for it bit by bit. It also listens to the data the page loads, to find the whole caption.
 
 const { contextBridge, ipcRenderer } = require("electron");
 const { AudioLibrary, describeSource } = globalThis.ReframeAudio;
+const { CaptionLibrary } = globalThis.ReframeCaptions;
 const { problem, readReel } = globalThis.ReframeReader;
 
 const TICK_MS = 250;
@@ -11,6 +12,8 @@ const SPEECH_RATE = 16000; // What the speech model expects.
 const UNREAD_TICKS = 8; // Two seconds without a Reel is more than a swipe.
 
 const library = new AudioLibrary();
+const captions = new CaptionLibrary();
+const readTags = new WeakSet(); // Data tags already searched for captions.
 
 function onPlayerAudio(address, bytes) {
   if (bytes) library.append(address, bytes);
@@ -73,6 +76,44 @@ function copyPlayerAudio(onAudio, onBuffer, onFile) {
 
 contextBridge.executeInMainWorld({ func: copyPlayerAudio, args: [onPlayerAudio, onPlayerBuffer, onPageFile] });
 
+/** Runs inside the page: copies the data Instagram loads about its Reels. */
+function copyPageData(onData) {
+  const DATA = /\/graphql\b|\/api\//;
+  const take = (text) => {
+    try {
+      if (text.includes('"caption"')) onData(text);
+    } catch {
+      // Never let Reframe break the page.
+    }
+  };
+  const { fetch } = window;
+  window.fetch = function (...args) {
+    const answer = fetch.apply(this, args);
+    answer.then((response) => DATA.test(response.url) && response.clone().text().then(take)).catch(() => {});
+    return answer;
+  };
+  const { send } = XMLHttpRequest.prototype;
+  XMLHttpRequest.prototype.send = function (...args) {
+    this.addEventListener("load", () => {
+      if (DATA.test(this.responseURL) && ["", "text"].includes(this.responseType)) take(this.responseText);
+    });
+    return send.apply(this, args);
+  };
+}
+
+contextBridge.executeInMainWorld({ func: copyPageData, args: [(text) => captions.add(text)] });
+
+/** The first Reels come inside the page itself. */
+function readPageData() {
+  for (const tag of document.querySelectorAll('script[type="application/json"]')) {
+    if (readTags.has(tag)) continue;
+    readTags.add(tag);
+    captions.add(tag.textContent);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", readPageData);
+
 let current = null; // The Reel on screen: { id, video, address, handle, sentVersion, sentDone }
 let nextId = 1;
 let lastArea = "";
@@ -94,9 +135,11 @@ function tick() {
     download = null;
     library.onScreen = current && current.address;
     lastArea = lastSource = "";
+    if (reel) readPageData();
+    const whole = reel && captions.whole(reel.handle, reel.caption);
     ipcRenderer.send("reel", current && {
-      id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: reel.caption, isAd: reel.isAd,
-      sponsorLabel: reel.sponsorLabel,
+      id: current.id, handle: reel.handle, coHandles: reel.coHandles, caption: whole ?? reel.caption,
+      wholeCaption: whole !== null, isAd: reel.isAd, sponsorLabel: reel.sponsorLabel,
     });
     if (!current) return;
   }

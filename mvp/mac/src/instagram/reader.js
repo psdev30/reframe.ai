@@ -1,4 +1,5 @@
 // Reads the Reel on screen: who posted it, the first caption line, and any ad or sponsor label.
+// captions.js finds the rest of the caption.
 //
 // Instagram's class names are generated and change often, so nothing here uses them. It relies on
 // layout instead: a Reel's name and caption are drawn on top of its video.

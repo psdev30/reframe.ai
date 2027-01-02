@@ -12,6 +12,7 @@ const { join } = require("node:path");
 const { downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
+const { PAGE_SCRIPTS } = require("./instagram/page-scripts");
 const { REASONS, checkedStep, failureReason, problemAfter, problemAfterCheck, problemWith } = require("./lookups");
 const { ResultsLog } = require("./results-log");
 const { URL: SERVER_URL, checkServices, startServer } = require("./server");
@@ -61,9 +62,7 @@ function createWindow() {
   window = new BaseWindow({ width: 1180, height: 940, minWidth: 720, minHeight: 600, title: "Reframe", autoHideMenuBar: true });
 
   const pages = session.fromPartition("persist:instagram"); // Keeps the login between launches.
-  for (const file of ["audio-track.js", "reader.js", "preload.js"]) {
-    pages.registerPreloadScript({ type: "frame", filePath: join(__dirname, "instagram", file) });
-  }
+  for (const filePath of PAGE_SCRIPTS) pages.registerPreloadScript({ type: "frame", filePath });
   pages.setPermissionRequestHandler((_page, _permission, answer) => answer(false));
   instagram = new WebContentsView({ webPreferences: { session: pages } });
   // Instagram turns away browsers it does not know. This is Chrome's engine, so say so.
@@ -178,7 +177,8 @@ function startReel() {
 }
 
 function noteSound() {
-  if (reel) log.note(`${heard.summary()}. Video: ${source}`, reel.handle);
+  if (!reel) return;
+  log.note(`${heard.summary()}. Video: ${source}. Caption: ${reel.wholeCaption ? "whole" : "only what the page shows"}`, reel.handle);
 }
 
 function flushSpeech() {
