@@ -23,7 +23,7 @@ async function load({ by, data, reel }) {
   const made = document.querySelector("template").content.cloneNode(true);
   made.querySelector(".byline").innerHTML = reel.byline;
   made.querySelector(".caption").innerHTML = reel.caption;
-  document.querySelector("main").append(made);
+  document.querySelector("main").replaceChildren(made);
 }
 
 app.whenReady().then(async () => {
@@ -40,9 +40,14 @@ app.whenReady().then(async () => {
   for (const [name, reel] of Object.entries(cases)) {
     current = reel;
     await window.loadURL(`https://www.instagram.com${reel.path || "/reels/abc/"}`);
-    const sent = new Promise((done) => ipcMain.once("reel", (_event, message) => done(message)));
-    await window.webContents.executeJavaScript(`(${load})(${JSON.stringify(reel)})`);
-    results[name] = await sent;
+    for (const shown of [reel, ...(reel.next ? [{ reel: reel.next }] : [])]) {
+      const sent = new Promise((done) => {
+        ipcMain.removeAllListeners("reel");
+        ipcMain.on("reel", (_event, message) => message && done(message));
+      });
+      await window.webContents.executeJavaScript(`(${load})(${JSON.stringify(shown)})`);
+      results[name] = await sent;
+    }
   }
   console.log(`RESULTS ${JSON.stringify(results)}`);
   app.quit();

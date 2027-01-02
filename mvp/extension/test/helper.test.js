@@ -12,7 +12,7 @@ const { build } = require("../build");
 const { ALLOWED, startHelper } = require("../helper/helper");
 const { pause, pretendLookups, pretendModels, until } = require("./browser");
 
-const REEL = { id: "tab:1", handle: "maker", coHandles: [], caption: "Celery cures everything", wholeCaption: true, isAd: false, sponsorLabel: "" };
+const REEL = { id: "tab:1", handle: "maker", coHandles: [], caption: "Celery cures everything", captionNote: "whole", isAd: false, sponsorLabel: "" };
 const CLAIM = { should_investigate: true, why: "makes a claim", domain: "health_pharma", claim_query: "celery", claims: ["celery"], transcript_summary: "", mentioned_entities: [] };
 const TIE = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", tie_category: "ownership", receipts: [{ title: "About", source_type: "company", url: "https://example.com/", date: "2026", detail: "" }] };
 const models = pretendModels();

@@ -13,16 +13,25 @@ const reel = {
 };
 const data = (username) => JSON.stringify({ data: { items: [{ media: { code: "abc", user: { username }, caption: { text: FULL } } }] } });
 
+const shown = (text) => ({ ...reel, caption: `<div dir="auto"><span>${text}</span></div>` });
+
 const CASES = {
-  "the page asks with XMLHttpRequest": { by: "xhr", data: data("maker"), reel, want: { caption: FULL, wholeCaption: true } },
-  "the page asks with fetch": { by: "fetch", data: data("maker"), reel, want: { caption: FULL, wholeCaption: true } },
-  "the data came inside the page": { by: "page", data: data("maker"), reel, want: { caption: FULL, wholeCaption: true } },
+  "the page asks with XMLHttpRequest": { by: "xhr", data: data("maker"), reel, want: { caption: FULL, captionNote: "whole" } },
+  "the page asks with fetch": { by: "fetch", data: data("maker"), reel, want: { caption: FULL, captionNote: "whole" } },
+  "the data came inside the page": { by: "page", data: data("maker"), reel, want: { caption: FULL, captionNote: "whole" } },
   "a Reel opened from someone's account": {
     page: "opened", path: "/maker/reel/abc/", by: "xhr", data: data("maker"), reel: { ...reel, caption: "" },
-    want: { handle: "maker", caption: FULL, wholeCaption: true },
+    want: { handle: "maker", caption: FULL, captionNote: "whole" },
   },
+  "a first line too short to match, on a Reel whose ID is in the address": {
+    by: "xhr", data: data("maker"), reel: shown("Wall"), want: { caption: FULL, captionNote: "whole" },
+  },
+  "the next Reel, while the address still has the last one's ID": {
+    by: "xhr", data: data("maker"), reel, next: shown("Wall"), want: { caption: "Wall", captionNote: "only what the page shows (too short to match)" },
+  },
+  "a Reel without a caption": { by: "xhr", data: data("maker").replace(JSON.stringify(FULL), '""'), reel: shown(""), want: { caption: "", captionNote: "none" } },
   "only another creator's caption was loaded": {
-    by: "xhr", data: data("other"), reel, want: { caption: "Wall sits lower blood pressure", wholeCaption: false },
+    by: "xhr", data: data("other"), reel, want: { caption: "Wall sits lower blood pressure", captionNote: "only what the page shows (no caption by this creator in the page's data)" },
   },
 };
 

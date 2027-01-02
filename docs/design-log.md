@@ -3113,3 +3113,25 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Not fixed:** the Mac app, where the badge is a separate layer (PRA-192).
 
 **Tested:** the real extension, on the stand-in and on real Instagram logged out, with swipes made by the browser's test tools. **Not tested:** a real trackpad in Comet.
+
+### D188. Why most captions in the browser were not "whole" (PRA-193, builds on D171)
+
+**Seen.** In the owner's test in Comet on Jan 2, the log said `Caption: whole` on 11 of 34 viewings.
+
+**Why.** Checked on the real page, logged out, with about 60 Reels at three window widths:
+- **No caption at all.** Nothing was missing, but the log could not say so.
+- **Lost line breaks.** A wide window shows more of the caption, and its lines run together without a space. So it did not match the stored one.
+- **The Follow button.** In a wide window, a Reel without a caption was sent with the caption "Follow". It then no longer counts as a Reel without words, so a paid check could start.
+- **A first line under 10 characters,** which is too short to match.
+
+**What changed.**
+- Captions are compared without any spaces.
+- What is beside the creator's name is not read as the caption.
+- In the Reels tab, the ID in the address picks the post. The creator and the words must still agree. The address changes up to a quarter of a second after the video, so the last Reel's ID is not used.
+- The log says `none`, or why a caption is not whole. Never its words.
+
+**Result.** With the fix, 48 of 48 captions sent were the same as the stored ones, on the real page, logged out.
+
+**Not chosen: waiting for the address to change.** It would delay every Reel, for a few with very short first lines.
+
+**Not tested:** the home feed, which needs a login. The log of the next run will say why, if captions are missing there.

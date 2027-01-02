@@ -20,7 +20,7 @@ bash mvp/mac/run.sh
 | `--sample` | The default. Made-up findings, free. Each says that it is made up |
 | `--sandbox` | Real lookups with free models. Uses Exa credit, and stops at 50 Reels or 200 web searches |
 | `--live` | Real lookups with the best models. **Costs money** |
-| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, whether the whole caption was found, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
+| `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, whether the whole caption was found and if not why, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. It stops if that one is in another mode. API keys are read from `~/.reframe.env`. `--live` needs `OPENROUTER_API_KEY` and `EXA_API_KEY` (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.
 
@@ -57,7 +57,7 @@ src/overlay/          the badge, which grows into the evidence
 
 **How does it know what is said later?** The page downloads only about 30 seconds ahead. When a Reel appears, the app asks for its whole audio file from the same address, once. A lookup waits until all of it is text, however long the Reel is. It stops waiting only if no new words come for 8 seconds.
 
-**How does it get the whole caption?** The page shows only the first line, but Instagram has usually sent the rest already, for its "more" button. The app looks for it in the data the page loads, and uses it only if it is by the same creator and starts with the words on screen. Otherwise it uses the first line. It asks Instagram for nothing extra. **Not yet tried on the real website** ([PRA-155](https://linear.app/prateekjukalkar/issue/PRA-155)).
+**How does it get the whole caption?** The page shows only the first line, but Instagram has usually sent the rest already, for its "more" button. The app looks for it in the data the page loads, and uses it only if it is by the same creator and starts with the words on screen. In the Reels tab, the ID in the address says which post it is. Otherwise it uses what the page shows, and the log says why. It asks Instagram for nothing extra. Tried on the real website logged out, not in the home feed, which needs a login.
 
 **What stays on the Mac:** the audio.
 
