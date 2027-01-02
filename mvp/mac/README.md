@@ -80,6 +80,6 @@ The tests need no key, no model and no Instagram.
 - **Run on one Mac so far**, an M1 Pro. Since the claim check moved to the server, it has skipped a real Reel there, but no lookup or badge is on record.
 - **Logged-in pages have had four short tests**, of 9 to 23 Reels. Every name was read. If the strip stops showing names, Instagram has probably changed its page and `src/instagram/reader.js` needs a fix.
 - **No display names.** The website shows only the handle, so lookups have a little less to go on than on Android.
-- **Reels only,** in the Reels tab or opened from search or someone's account. Videos playing in the home feed are ignored.
+- **Where it works:** videos in the Reels tab, in the home feed, or opened from search or someone's account. The home feed was built from one screenshot, because that page needs a login. It has not been seen working on the real one yet. Stories are ignored.
 - **Ad labels** are matched by their English text, and we have seen only one on the website so far.
 - It starts from a script. There is no app to double-click yet.

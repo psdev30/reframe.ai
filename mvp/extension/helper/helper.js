@@ -50,9 +50,10 @@ function speechProcess(file) {
 /**
  * Resolves when the extension can connect. Fails if the port is taken, which usually means it runs already.
  * version: the extension folder's, to notice when the browser still has an older one.
+ * dev: show on the page what Reframe is doing, for testing.
  * serverUrl, mode: the lookup server's. An asked-for "mock" never uses a server that could cost money.
  */
-async function startHelper({ port, version, serverUrl, mode, modelFolder, log, speechFile = require.resolve("../../mac/src/speech.js"), goneMs = GONE_MS }) {
+async function startHelper({ port, version, serverUrl, mode, modelFolder, log, dev = false, speechFile = require.resolve("../../mac/src/speech.js"), goneMs = GONE_MS }) {
   let socket = null, audio = new Audio(), shown = null, gone = null, speech = null;
   const send = (message) => socket?.send(JSON.stringify(message));
 
@@ -92,7 +93,7 @@ async function startHelper({ port, version, serverUrl, mode, modelFolder, log, s
       socket = null;
       gone = setTimeout(() => session.reel && session.newReel(null), goneMs);
     });
-    send({ type: "hello", version, status: session.status });
+    send({ type: "hello", version, dev, status: session.status });
   }
 
   function receive(message) {

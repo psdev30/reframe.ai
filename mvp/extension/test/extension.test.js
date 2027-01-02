@@ -10,6 +10,7 @@ const REELS = [
   { handle: "maker", shown: "Celery juice fixed my", whole: "Celery juice fixed my thyroid\n\nDrink it daily.", audio: true },
   { handle: "sponsor", shown: "Buy our new shoes today", whole: "Buy our new shoes today", ad: true, audio: true },
   { handle: "joker", shown: "When the cat sees the cucumber", whole: "When the cat sees the cucumber", audio: true },
+  { handle: "painter", shown: "A photo of my garden", whole: "A photo of my garden" },
   { handle: "walker", shown: "Three short walks beat one", whole: "Three short walks beat one long one", audio: true },
 ];
 const CLAIM = { should_investigate: true, why: "makes a claim", domain: "health_pharma", claim_query: "celery", claims: ["celery"], transcript_summary: "", mentioned_entities: [] };
@@ -35,9 +36,9 @@ afterEach(async () => {
 });
 
 const helper = async (options) => (browser.now = await browser.helper({ serverUrl: lookups.url, ...options }));
-async function open() {
+async function open(path = "/reels/") {
   const page = await browser.context.newPage();
-  await page.goto("https://www.instagram.com/reels/");
+  await page.goto(`https://www.instagram.com${path}`);
   const badge = await badgeOn(page);
   const mode = (wanted) => until(`the badge to be ${wanted}`, async () => (await badge.look()).mode === wanted);
   return { page, badge, mode, settle: () => pause(700), next: () => page.evaluate(() => document.querySelector("main").scrollBy({ top: innerHeight, behavior: "smooth" })) };
@@ -141,6 +142,69 @@ test("the edge mark looks up this creator when clicked", async () => {
   await page.mouse.click(...await badge.ask(function () { const { left, top, width, height } = this.querySelector(".mark").getBoundingClientRect(); return [left + width / 2, top + height / 2]; }));
   await mode("pill");
   assert.equal(lookups.lookups.at(-1).trigger_reason, "manual_tap");
+});
+
+test("reads videos in the home feed, and keeps reading one while it moves", async () => {
+  const { session } = await helper();
+  const { page, badge, mode } = await open("/");
+  const scrollTo = (top) => page.evaluate((y) => document.querySelector("main").scrollTo(0, y), top);
+  await mode("pill");
+  assert.deepEqual([lookups.checks[0].handle, lookups.checks[0].caption, lookups.checks[0].speech], ["maker", REELS[0].whole, "heard 40 seconds of sound"]);
+  await scrollTo(150); // The next video is half in view now.
+  await pause(700);
+  const { pill, badge: words } = await badge.look();
+  assert.deepEqual(words, ["Celery Co founder"]);
+  assert.ok(Math.abs(pill.top - 16) <= 1); // Still on the part of the video in view.
+  await scrollTo(0);
+  await pause(5000);
+  assert.equal(lookups.checks.length, 1); // Not checked, or paid for, again.
+
+  const photo = await page.evaluate(() => [...document.querySelectorAll("article")].find((post) => !post.querySelector("video")).offsetTop);
+  await scrollTo(photo + 20);
+  await mode("hidden");
+  const popup = await browser.popup();
+  await until("the reason", async () => /Nothing to check: no video in view, on the home feed/.test(await popup.innerText("#now")));
+  await popup.close();
+  await page.bringToFront();
+  await scrollTo(99999);
+  await until("the next finding", async () => (await badge.look()).badge?.[0] === "Sells walking shoes");
+  assert.deepEqual(lookups.checks.map(({ handle }) => handle), ["maker", "walker"]);
+  assert.equal(session.status.reel, "walker");
+});
+
+test("adds nothing to the page while it stays silent, unless started for testing", async () => {
+  await helper();
+  const { badge, next } = await open();
+  await next();
+  await until("the ad to be skipped", () => browser.now.session.status.step === "Already labelled as an ad");
+  const look = await badge.look();
+  assert.deepEqual([look.dev, look.parts], [null, 1]);
+});
+
+test("with --dev, a line on the page says what Reframe is doing, also when it stays silent", async () => {
+  const { session } = await helper({ dev: true });
+  const { page, badge, mode, next } = await open();
+  const says = (pattern) => until(`the line to say ${pattern}`, async () => pattern.test((await badge.look()).dev));
+  await says(/^Reframe test · @maker .*Listening/);
+  await mode("pill");
+  await says(/@maker · 5 words heard · Found a documented tie/);
+  await next();
+  await says(/@sponsor .*Already labelled as an ad/);
+  await next();
+  await says(/@joker .*Skipped: not serious/);
+  session.setStatus({ server: "offline" });
+  await says(/@joker .*Lookups: off$/);
+  // It catches no clicks.
+  const at = await badge.ask(function () { const { left, top, width, height } = this.querySelector("#dev").getBoundingClientRect(); return [left + width / 2, top + height / 2]; });
+  await page.mouse.click(...at);
+  assert.ok((await page.evaluate(() => window.got)).includes("click"));
+
+  await page.evaluate(() => { history.pushState({}, "", "/explore/"); });
+  await says(/^Reframe test · Nothing to check: no Reel open, on \/explore\//);
+  browser.now.stop();
+  await says(/^Reframe test · The helper is not running/);
+  await helper(); // Started again without it.
+  await until("no line", async () => (await badge.look()).dev === null);
 });
 
 test("says when the helper is not running, and starts working when it is", async () => {

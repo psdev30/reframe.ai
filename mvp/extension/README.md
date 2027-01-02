@@ -36,6 +36,7 @@ Click the Reframe icon in the toolbar to see what it is doing, why it stayed sil
 | Option | What it does |
 |---|---|
 | `--mock` | Made-up samples on every Reel that gets that far. Each says that it is made up. It refuses to start if a live or sandbox server is already running |
+| `--dev` | For testing. Adds a small line at the bottom of Instagram that says what Reframe is doing, also when it stays silent: no video found and why, listening, skipped, nothing found, or something broken. Clicks go through it. Without this option the page shows nothing when there is no finding. After changing it, start the helper again. No reload is needed |
 | `--log` | Saves the same things as the Mac app's `--log`, to `mvp/extension/logs/`. Never captions or speech |
 
 ## How it works
@@ -79,4 +80,4 @@ They run the real extension, helper and engine in a real browser, on a stand-in 
 
 - **Real Instagram was tried only logged out**, in two short visits without scrolling, on Linux. The whole audio, the speech and the badge worked. Not tried yet: a logged-in page, scrolling through many Reels, or a live lookup.
 - **Not in the Chrome Web Store.** It has to be loaded by hand, and it is for one person's computer: the helper and the keys are there.
-- The [Mac app's limits](../mac/README.md#limits) on what it can read apply here too, such as English only and no videos in the home feed.
+- The [Mac app's limits](../mac/README.md#limits) on what it can read apply here too, such as English only, and a home feed that is not proven on the real page yet.

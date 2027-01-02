@@ -188,7 +188,7 @@ function makeElement(id) {
 test("the strip turns red while lookups have a problem, and green again after", () => {
   const elements = Object.fromEntries(["now", "download", "parts"].map((id) => [id, makeElement(id)]));
   let onStatus = null;
-  vm.runInNewContext(readFileSync(join(__dirname, "../src/overlay/bar.js"), "utf8"), {
+  vm.runInNewContext(["status-text.js", "bar.js"].map((name) => readFileSync(join(__dirname, "../src/overlay", name), "utf8")).join("\n"), {
     document: { getElementById: (id) => elements[id], createElement: (tag) => makeElement(tag) },
     reframe: { on: (_event, fn) => (onStatus = fn), send: () => {} },
   });
@@ -199,4 +199,7 @@ test("the strip turns red while lookups have a problem, and green again after", 
   };
   assert.deepEqual(lookups(problemAfter("CreditError")), ["Lookups: out of credit", "bad"]);
   assert.deepEqual(lookups(null), ["Lookups: on", "good"]);
+  assert.equal(elements.now.textContent, "Open a Reel to begin");
+  onStatus({ download: null, speech: "on", server: "live", reel: "", step: "", unread: "no creator name found", lookupProblem: null });
+  assert.equal(elements.now.textContent, "Nothing to check: no creator name found");
 });

@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- A stand-in for the home feed (instagram.com/), with made-up people. It needs a login, so it was NOT recorded
+     from the real page. It follows one screenshot (2027-01-02): the name over the top of the video, the
+     caption below it. The link to the post around its date is how Instagram has long done it. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Stand-in</title>
+<style>
+  body { margin: 0; font: 14px sans-serif; }
+  nav { position: absolute; left: 0; top: 300px; }
+  article { position: relative; width: 470px; margin: 0 auto 24px 300px; }
+  .media { height: 560px; background: #222; }
+  .top { position: absolute; left: 12px; top: 12px; color: #fff; }
+  video { width: 470px; height: 560px; }
+  .top img, .byline img { display: inline-block; width: 32px; height: 32px; overflow: hidden; }
+</style>
+<nav><a href="/the_viewer/">the_viewer</a></nav>
+<main></main>
+<template>
+  <article>
+    <div class="top"><div class="byline"></div><div><a href="/reels/audio/1/"><span dir="auto">Original audio</span></a></div></div>
+    <div class="media"></div>
+    <div><span role="button">Like</span></div>
+    <div>Liked by <a href="/a_friend/"><span dir="auto">a_friend</span></a> and <span>others</span></div>
+    <div class="caption"></div>
+    <div><a href="/p/abc/comments/"><span dir="auto">View all 12 comments</span></a></div>
+    <div><a href="/a_commenter/"><span dir="auto">a_commenter</span></a> <span dir="auto">Sponsored, and a comment much longer than any caption on this page.</span></div>
+    <div class="date"></div>
+  </article>
+</template>
+</html>

@@ -44,7 +44,7 @@
     let download = null; // Stops the download when the Reel goes off screen.
 
     function tick() {
-      const read = () => readReel((code) => captions.byCode(code));
+      const read = () => readReel((code) => captions.byCode(code), (current ?? before)?.video);
       let reel = read();
       const nowProblem = reel ? "" : problem();
       unreadTicks = !nowProblem ? 0 : nowProblem === lastProblem ? unreadTicks + 1 : 1;
@@ -154,6 +154,7 @@
       video: () => current?.video ?? null,
       /** Sends the Reel on screen again, with all of its audio. For when nobody heard the first time. */
       again() {
+        unreadTicks = 0;
         before = current ?? before;
         current = null;
       },

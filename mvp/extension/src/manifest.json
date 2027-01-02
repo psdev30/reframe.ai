@@ -13,7 +13,7 @@
     { "matches": ["https://www.instagram.com/*"], "js": ["page-hooks.js", "page.js"], "run_at": "document_start", "world": "MAIN" },
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["audio-track.js", "captions.js", "reader.js", "watcher.js", "badge-style.js", "badge.js", "content.js"],
+      "js": ["audio-track.js", "captions.js", "reader.js", "watcher.js", "badge-style.js", "badge.js", "status-text.js", "content.js"],
       "run_at": "document_start"
     }
   ]
