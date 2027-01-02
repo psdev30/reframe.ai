@@ -165,7 +165,7 @@ class Stage2Verdict(BaseModel):
     receipts: list[Receipt] = Field(default_factory=list)
     tie_category: TieCategory = "none"
     gate2_relevant: bool = False
-    tie_is_strong: bool = False  # Stays true when a wrong claim takes the badge, which is then half amber, half blue.
+    tie_is_strong: bool = False  # Stays true when a wrong claim takes the badge, which is then half orange, half violet.
     identity_resolved: bool = False
     timing_ms: dict[str, float] = Field(default_factory=dict)
     validation_errors: list[str] = Field(default_factory=list)

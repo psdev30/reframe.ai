@@ -709,7 +709,7 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((alone.level, alone.gate2_relevant), (3, True))
 
     def test_it_says_if_the_tie_under_a_wrong_claim_is_strong(self) -> None:
-        # The badge is then half amber, half blue. A loose tie stays in the panel.
+        # The badge is then half orange, half violet. A loose tie stays in the panel.
         self.assertTrue(self.merge(TIE, _note()).tie_is_strong)
         self.assertFalse(self.merge(TIE, _note(), strength="background").tie_is_strong)
         self.assertFalse(self.merge(NO_TIE, _note()).tie_is_strong)
@@ -723,7 +723,7 @@ class MergeTests(unittest.TestCase):
                 verdict = self.merge(TIE, note, strength=strength)
                 self.assertEqual((verdict.claim_context, verdict.gate2_relevant), (note["claim_context"], False))
                 self.assertEqual((verdict.level, verdict.badge, verdict.takeaway), (3, TIE["badge"], TIE["takeaway"]))
-                self.assertIs(verdict.tie_is_strong, strength == "direct")  # Turns half of the badge blue.
+                self.assertIs(verdict.tie_is_strong, strength == "direct")  # Turns half of the badge violet.
 
     def test_a_viewer_who_left_stops_the_claim_check_but_not_the_tie(self) -> None:
         verdict = self.merge(TIE, claim_context.ViewerLeft())

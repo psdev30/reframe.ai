@@ -3009,3 +3009,15 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Not tested:** Comet, a Mac, a logged-in account, scrolling real Reels, a caption longer than its first line on real Instagram, or a live lookup.
 
 **Source:** `mvp/extension/test/` and the PRA-136 pull request.
+
+### D180. A slightly darker violet, and black words, in every app (PRA-183, changes colors in D175 and D178)
+
+**Decision (owner, Jan 2).** After seeing the violet in both apps, they asked for a slightly darker one. It goes from `#d5baff` to `#bf98ff`. That is the next step down in the same Material palette (tone 80 to tone 70).
+
+**Where.** The tie badge, and the small violet parts of the card: links, buttons and the "Checking…" shape. The browser extension shares the Mac's `badge.css`, so it changes too.
+
+**Black words.** The words were dark purple on violet and dark brown on orange, because Material uses a very dark shade of the badge's own color. On the darker violet the purple words stood out less (a contrast of 5.7, down from 7.7). The owner asked why they were not black, saw three versions, and chose black over near-black purple (7.5). Black has 9.1 on violet and 6.6 on orange. The orange side changed too, so the two halves match. Gray badges keep their dark gray words.
+
+**Cost.** Black is a step away from Material's style, and a little harsher. Links on the card have a contrast of at least 6.2. The least allowed for small text is 4.5.
+
+**Not tested:** on an Android screen. A test checks that Android uses the same colors as the Mac.

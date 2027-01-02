@@ -9,7 +9,7 @@ const vm = require("node:vm");
 const electron = require("electron");
 const { problemAfter } = require("../src/lookups.js");
 
-const ORANGE = "rgb(227, 113, 0)", VIOLET = "rgb(213, 186, 255)", GRAY = "rgb(201, 204, 203)";
+const ORANGE = "rgb(227, 113, 0)", VIOLET = "rgb(191, 152, 255)", GRAY = "rgb(201, 204, 203)";
 const CONTEXT = { badge: "No thyroid trials", takeaway: "No trials show it.", receipts: [{ title: "NIH", url: "https://nih.gov/a" }] };
 const TIE = { level: 3, badge: "Celery Co founder", takeaway: "Founded it.", receipts: [], tie_leads: true, severity: "medium" };
 const NOTHING = { level: 0, badge: null, takeaway: "Nothing documented found.", receipts: [] };
