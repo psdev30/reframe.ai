@@ -40,11 +40,16 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(json.loads(task.attributes["langfuse.observation.output"])["lead"], "tie")
         self.assertEqual(json.loads(task.attributes["langfuse.observation.metadata.model"]), "m")  # Which setup was asked for.
         self.assertEqual(row["trace"], format(task.context.trace_id, "032x"))
-        is_graded_on_its_task(self, spans, grades, {"stage 1": "right", "badge or silence": "right"})
+        of_the_clip = [g for g in grades if "trace_id" in g.kwargs]
+        is_graded_on_its_task(self, spans, of_the_clip, {"stage 1": "right", "badge or silence": "right"})
+        of_the_run = {g.kwargs["name"]: g.kwargs["value"] for g in grades if "trace_id" not in g.kwargs}
+        self.assertEqual(of_the_run, {"right answers": "1 of 1", "total cost ($)": 0.01, "cost per right answer ($)": 0.01})
 
     def test_a_crash_is_graded_as_a_failure_without_its_message(self):
-        spans, grades, _ = self._benchmark(side_effect=RuntimeError("private caption"))
-        is_graded_on_its_task(self, spans, grades, {"stage 1": "wrong", "badge or silence": "failed"})
+        spans, grades, row = self._benchmark(side_effect=RuntimeError("private caption"))
+        self.assertEqual(row["cost"], 0.01)  # Stage 1 was paid for before the crash.
+        of_the_clip = [g for g in grades if "trace_id" in g.kwargs]
+        is_graded_on_its_task(self, spans, of_the_clip, {"stage 1": "wrong", "badge or silence": "failed"})
         self.assertNotIn("private caption", str(spans["experiment-item-task"].attributes) + str(spans["experiment-item-run"].attributes))
 
     def test_uses_the_models_own_thinking_setting_and_host(self):
@@ -130,6 +135,113 @@ class EndToEndTests(unittest.TestCase):
                 mock.patch.object(combined, "run_stage2_combined", side_effect=lookup):
             result = e2e.look_up("m", CLIP)
         self.assertEqual((result["shown"], result["searches"], result["search_retries"]), ("nothing", 1, 1))
+
+    def _costs(self, lookup, **given):
+        with mock.patch.object(stage1_compare, "ask", return_value=YES), mock.patch.object(e2e, "REAL_SLEEP"), \
+                mock.patch.object(combined, "run_stage2_combined", side_effect=lookup):
+            return e2e.look_up("m", CLIP, **given)
+
+    def test_adds_up_what_exa_says_each_search_cost(self):
+        def lookup(*args, **kwargs):
+            for _ in range(2):
+                e2e.web_search.search("q")
+            return Stage2Verdict(level=0)
+
+        def searched(price):
+            reply = mock.Mock(results=[], cost_dollars=price)
+            with mock.patch.dict("os.environ", {"EXA_API_KEY": "x"}), mock.patch.object(e2e.web_search.Exa, "search", return_value=reply):
+                return self._costs(lookup)
+
+        row = searched(mock.Mock(total=0.004))
+        self.assertAlmostEqual(row["search_cost"], 0.008)
+        self.assertAlmostEqual(row["cost"], 0.01)  # Models only, as before.
+        self.assertIsNone(searched(None)["search_cost"])  # Unknown, which is not the same as free.
+
+    def test_a_failed_call_that_was_charged_counts(self):
+        def complete(provider, request, label, wait_for_quota=True, usage=None):
+            usage += [{"cost": 0.02}, {}]
+            raise RuntimeError("HTTP 502")
+
+        def lookup(*args, **kwargs):
+            with self.assertRaises(RuntimeError):
+                llm.chat_json("openrouter", "m", [])
+            return Stage2Verdict(level=0)
+
+        with mock.patch.object(llm, "_complete", complete):
+            self.assertAlmostEqual(self._costs(lookup)["cost"], 0.03)
+
+    def test_research_cost_is_kept_for_each_half_and_counted_again_when_reused(self):
+        url = "https://a.gov/x"
+
+        def ties(*args, **kwargs):
+            llm.chat_json("openrouter", "m", [])
+            e2e.web_search.search("tie")
+            return {"level": 0, "receipts": []}, {}, {}, "openrouter", []
+
+        def claims(ask, search, *args):
+            from concurrent.futures import ThreadPoolExecutor
+            llm.chat_json("openrouter", "m", [])
+            with ThreadPoolExecutor() as pool:  # As the app does.
+                list(pool.map(search, ["a", "b", "c"]))
+            return {"decision": "no_note_needed", "claims": []}, {url: "text"}
+
+        reply = {"choices": [{"message": {"content": "{}"}}], "usage": {"cost": 0.02}}
+        found = mock.Mock(results=[], cost_dollars=mock.Mock(total=0.004))
+        with mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "x", "EXA_API_KEY": "x"}), \
+                mock.patch.object(llm, "_complete", return_value=reply), \
+                mock.patch.object(e2e.web_search.Exa, "search", return_value=found), \
+                mock.patch.object(e2e.option_c, "_research_with_backup", side_effect=ties), \
+                mock.patch.object(e2e.claim_context, "_research", side_effect=claims):
+            first = e2e.look_up("A", CLIP, checker="none", first=YES)
+            drafts = e2e.join_drafts({"a": first}, None, "A", "A")["a"]
+            again = e2e.look_up("A", CLIP, checker="B", first=YES, research=drafts)
+        self.assertAlmostEqual(first["research_cost"]["tie"], 0.024)
+        self.assertAlmostEqual(first["research_cost"]["claim"], 0.032)
+        self.assertAlmostEqual(first["reused_cost"], 0.01)  # The saved Stage 1 answer.
+        self.assertEqual((again["cost"], again["search_cost"]), (0.0, 0.0))
+        self.assertAlmostEqual(again["reused_cost"], 0.01 + 0.024 + 0.032)
+
+    def test_research_saved_before_costs_were_kept_has_no_known_cost(self):
+        drafts = self._pair("none")[0]["research"]
+        self.assertIsNone(self._pair("B", drafts)[0]["reused_cost"])
+
+    def test_right_means_the_right_kind_of_badge(self):
+        def right(lead, errors=(), **label):
+            return e2e.is_right({"lead": lead, "errors": list(errors)}, label)
+        self.assertTrue(right("none", badge="no"))
+        self.assertFalse(right("claim", badge="no"))
+        self.assertTrue(right("tie", badge="yes"))  # The label does not say which kind.
+        self.assertFalse(right("none", badge="yes"))
+        self.assertTrue(right("tie", badge="yes", tie="yes", claim="no"))
+        self.assertFalse(right("claim", badge="yes", tie="yes", claim="no"))
+        self.assertFalse(right("tie", badge="yes", tie="yes", claim="yes"))  # The claim should lead.
+        self.assertFalse(right("none", ["claim_context_error:QuotaError"], badge="no"))  # Broken, not silent.
+
+    def test_cost_per_right_answer(self):
+        def row(clip, lead, cost, search_cost, reused=0.01, errors=()):
+            return {"clip": clip, "lead": lead, "cost": cost, "search_cost": search_cost, "reused_cost": reused, "searches": 1,
+                    "errors": list(errors)}
+        labels = {"a": {"badge": "yes"}, "b": {"badge": "no"}, "c": {"badge": "yes"}, "d": {"badge": "unknown"}}
+        rows = [row("a", "none", 0.10, 0.02, errors=["tie_error:QuotaError"]), row("a", "tie", 0.20, 0.03), row("b", "none", 0.05, 0.0),
+                row("c", "none", 0.06, 0.02), row("d", "tie", 9.0, 9.0)]  # Nobody said what d should show.
+        found = e2e.summary(rows, labels)
+        self.assertEqual((found["right"], found["of"]), (2, 3))
+        # The failed try of a counts, but what it reused is counted once for each clip.
+        self.assertAlmostEqual(found["total"], 0.41 + 0.07 + 0.03)
+        self.assertAlmostEqual(found["per_right"], 0.51 / 2)
+        self.assertEqual(e2e.in_words(found), "2 of 3 right. $0.51 in total ($0.41 models, $0.07 searches, $0.03 reused from earlier "
+                                              "runs), 25.5 cents per right answer.")
+
+        none_right = e2e.summary(rows[3:4], labels)
+        self.assertIsNone(none_right["per_right"])
+        self.assertIn("0 of 1 right", e2e.in_words(none_right))
+
+        old = {k: v for k, v in rows[1].items() if k not in ("search_cost", "reused_cost")}  # Saved before this was recorded.
+        unknown = e2e.summary([old, rows[2]], labels)
+        self.assertEqual((unknown["right"], unknown["total"], unknown["per_right"]), (2, None, None))
+        self.assertIn("unknown", e2e.in_words(unknown))
+        self.assertEqual([s.name for s in e2e.run_scores(unknown)], ["right answers"])
+        self.assertEqual(e2e.run_scores(e2e.summary([], labels)), [])
 
     def test_paces_calls_and_records_the_wait(self):
         pace = e2e.Pace(60)
@@ -225,12 +337,12 @@ class EndToEndTests(unittest.TestCase):
                 "verifier_provider": "openrouter", "timing_ms": {}}
 
     def test_ties_and_claims_can_come_from_different_saved_runs(self):
-        saved = {"A": {"x": {"model": "A", "research": {"tie": 1, "claim": 2}}, "y": {"model": "A", "research": {"tie": 5, "claim": 6}}},
+        saved = {"A": {"x": {"model": "A", "research": {"tie": 1, "claim": 2}, "research_cost": {"tie": 0.5, "claim": 0.6}}, "y": {"model": "A", "research": {"tie": 5, "claim": 6}}},
                  "C": {"x": {"model": "Z", "claims_model": "C", "research": {"tie": 3, "claim": 4}}}}
-        self.assertEqual(e2e.join_drafts(saved["A"], saved["C"], "A", "C"), {"x": {"tie": 1, "claim": 4}})
-        self.assertEqual(e2e.join_drafts(saved["A"], None, "A", "A")["y"], {"tie": 5, "claim": 6})
+        self.assertEqual(e2e.join_drafts(saved["A"], saved["C"], "A", "C"), {"x": {"tie": 1, "claim": 4, "cost": {"tie": 0.5, "claim": None}}})
+        self.assertEqual(e2e.join_drafts(saved["A"], None, "A", "A")["y"], {"tie": 5, "claim": 6, "cost": {"tie": None, "claim": None}})
         half = {"x": {"model": "A", "research": {"tie": 1}}}
-        self.assertEqual(e2e.join_drafts(half, None, "A", "A"), {"x": {"tie": 1}})  # So look_up calls it a failure.
+        self.assertEqual(e2e.join_drafts(half, None, "A", "A"), {"x": {"tie": 1, "cost": {"tie": None}}})  # So look_up calls it a failure.
         with self.assertRaisesRegex(ValueError, "claims"):
             e2e.join_drafts(saved["A"], None, "A", "C")
 
