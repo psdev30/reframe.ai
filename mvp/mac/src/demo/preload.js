@@ -14,7 +14,7 @@ function read() {
     current = reel;
     lastArea = "";
     const { handle } = reel.dataset;
-    ipcRenderer.send("reel", { id: handle, handle, coHandles: [], caption: "", wholeCaption: true, isAd: false });
+    ipcRenderer.send("reel", { id: handle, handle, coHandles: [], caption: "", captionNote: "none", isAd: false });
   }
   if (current) {
     const { left, top, width, height } = current.getBoundingClientRect();

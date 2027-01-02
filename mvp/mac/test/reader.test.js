@@ -8,14 +8,14 @@ const electron = require("electron");
 
 const byline = (...names) =>
   names.map((name) => `<a href="/${name}/reels/"><span><img alt="${name}'s profile picture"></span></a>
-    <a href="/${name}/reels/"><span dir="auto">${name}</span></a>`).join(" and ") + "<button>Follow</button>";
+    <a href="/${name}/reels/"><span dir="auto">${name}</span></a>`).join(" and ") + '<div role="button" tabindex="0" style="display: inline"><span dir="auto">Follow</span></div>';
 const caption = (html) => `<div dir="auto"><span>${html}</span><span aria-hidden="true">… <b>more</b></span></div>`;
 const homeCaption = (name, text) => `<span><a href="/${name}/"><span dir="auto">${name}</span></a></span> <span dir="auto">${text}<span>… </span><div role="button"><span>more</span></div></span>`;
 
 const CASES = {
   "a plain Reel": {
     path: "/reels/abc/", byline: byline("maker"), caption: caption("Seed oils are bad for you"),
-    want: { handle: "maker", coHandles: [], caption: "Seed oils are bad for you", isAd: false, sponsorLabel: "" },
+    want: { handle: "maker", code: "abc", coHandles: [], caption: "Seed oils are bad for you", isAd: false, sponsorLabel: "" },
   },
   "a Reel by two people": {
     path: "/reels/abc/", byline: byline("maker", "second.maker"), caption: "",
@@ -44,6 +44,12 @@ const CASES = {
   "a wide window, with the name and caption beside the video": {
     page: "wide", path: "/reels/abc/", byline: byline("maker", "second.maker"), caption: caption('Seed oils are bad for you, says <a href="/friend/">@friend</a>'),
     want: { handle: "maker", coHandles: ["second.maker"], caption: "Seed oils are bad for you, says @friend", isAd: false, sponsorLabel: "" },
+  },
+  "a wide window and no caption: the Follow button is not one": {
+    page: "wide", path: "/reels/abc/", byline: byline("maker"), caption: "", want: { handle: "maker", caption: "" },
+  },
+  "a caption shorter than the Follow button": {
+    page: "wide", path: "/reels/abc/", byline: byline("maker"), caption: caption("Hm"), want: { handle: "maker", caption: "Hm" },
   },
   "an ad in a wide window": {
     page: "wide", path: "/reels/abc/", byline: byline("brand") + "<span>Sponsored</span>", caption: caption("Buy it now"),
