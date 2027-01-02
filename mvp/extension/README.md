@@ -44,7 +44,7 @@ Click the Reframe icon in the toolbar to see what it is doing, why it stayed sil
 
 **The test line** says what Reframe is doing, also when it stays silent: no video found and why, listening, skipped, nothing found, or something broken. Clicks go through it. To turn it on or off, start the helper again. No reload is needed.
 
-`--mock` and `--dev` still work, but they are the defaults now.
+`--sample` and `--dev` are the defaults, so you can leave them out.
 
 ## How it works
 

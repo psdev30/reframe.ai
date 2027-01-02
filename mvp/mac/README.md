@@ -17,7 +17,7 @@ bash mvp/mac/run.sh
 | Option | What it does |
 |---|---|
 | `--demo` | Shows the badge on made-up Reels, to see how it looks and moves. Needs only Node: no Instagram, server, keys or download of the models. Costs nothing |
-| `--mock` | Shows sample findings instead of looking anything up. It refuses to start if a live or sandbox server is already running |
+| `--sample` | Shows sample findings instead of looking anything up. It refuses to start if a live or sandbox server is already running |
 | `--log` | Saves each Reel's handle, the steps in the strip, their times, how much audio and speech was found, how the page delivers each video, whether the whole caption was found, and what each finding says with its sources to a new file in `mvp/mac/logs/`. It also says why lookups cannot work or why one failed. It never saves captions, speech, the claim or a video's address. A finding can hint at what the Reel was about. The logs stay on this Mac: git ignores the folder. Each launch adds a file and keeps the old ones, so delete them when you like |
 
 It starts the lookup server itself, or shares one that is already running for the Android emulator. API keys are read from `~/.reframe.env`. It needs `OPENROUTER_API_KEY` and `EXA_API_KEY`, and **live use costs money** (see the [server README](../server/README.md#openrouter)). Without both, lookups are off.

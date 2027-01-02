@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds and opens Reframe for the Mac.
-# Usage: run.sh [--demo] [--mock] [--log]
+# Usage: run.sh [--demo] [--sample] [--log]
 #   --demo      show the badge on made-up Reels. Needs only Node: no Instagram, server or keys
-#   --mock      show sample findings instead of looking anything up
+#   --sample    show sample findings instead of looking anything up
 #   --log       save each Reel's handle, steps and times to a new file in mvp/mac/logs
 set -euo pipefail
 
@@ -15,7 +15,8 @@ unset REFRAME_LOG
 while (( $# )); do
     case "$1" in
         --demo) DEMO=1 ;;
-        --mock) MOCK=1 ;;
+        --sample) MOCK=1 ;;
+        --mock) echo "--mock is now called --sample. Nothing was started." >&2; exit 2 ;;
         --log) export REFRAME_LOG="$SCRIPT_DIR/logs" ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
