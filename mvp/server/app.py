@@ -99,6 +99,7 @@ class ServerConfig:
     claim_research_model: str | None = None
     claim_verifier_provider: LLMProvider | None = None
     claim_verifier_model: str | None = None
+    sample_everyone: bool = False
 
     def unverified(self) -> dict[str, Any]:
         return {} if self.verify else {"verify_fn": verifier.no_verifier}
@@ -182,7 +183,7 @@ def _investigate(
     manual_tap = triage.trigger_reason == "manual_tap"
     try:
         if config.mode == "mock":
-            return lookup_mock_verdict(triage)
+            return lookup_mock_verdict(triage, config.sample_everyone)
         if config.mode == "offline":
             return make_empty_verdict(manual_tap=manual_tap, identity_resolved=False)
         _admit(triage.visit)
@@ -446,6 +447,8 @@ def create_server(
     **claim_settings: Any,
 ) -> ThreadingHTTPServer:
     """Create a configured ThreadingHTTPServer ready to serve or test."""
+    if claim_settings.get("sample_everyone") and mode != "mock":
+        raise ValueError("Samples are only for mock mode")
     if mode == "sandbox":
         # Its models are fixed, so settings meant for live cannot lead to a paid one. The free models were only ever
         # tested with a verifier (D148).
@@ -519,6 +522,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Only look for creator ties, which uses about half the free allowance")
     parser.add_argument("--verify", action="store_true", default=env_flag(parser, "REFRAME_VERIFY", "false"),
                         help="Have a second model check each draft against its sources")
+    parser.add_argument("--sample-everyone", action="store_true",
+                        help="With --mode mock: show a made-up sample for every creator, not only the few it knows")
     parser.add_argument("--no-backup", dest="allow_backup", action="store_false",
                         help="Disable provider failover for controlled comparisons")
     args = parse_role_args(parser, argv)

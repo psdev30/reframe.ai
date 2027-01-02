@@ -1,12 +1,12 @@
 # Reframe — Working Context
 
-**As of:** 2027-01-01  
+**As of:** 2027-01-02  
 **Phase:** Exploration. The claim check and every lookup are paid (D117, D148). Ask before anything that costs money  
 **Purpose:** Living anchor document for every thread. High-level product direction, principles, lessons learned, and workstream ownership — not implementation details.
 
 ---
 
-## Current state (2027-01-01, `main`)
+## Current state (2027-01-02, `main`)
 
 Read this first. Where older sections below disagree with it, this is newer. Setup and rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
@@ -22,7 +22,7 @@ Read this first. Where older sections below disagree with it, this is newer. Set
 
 Results move from run to run, so a change of a few clips means little. Many fixes were written for these same clips, so new Reels may score lower. Clip by clip: [`baseline_2027-01-01.json`](../spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json).
 
-**None of this has been tried in the Mac or phone app.** That is the next step ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)).
+**The first real run on the Mac is done** ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)). Android has not been tried on real Instagram since these changes.
 
 **What the badge says (D99 to D103, D140 to D160).** Reframe looks into up to 4 claims in the Reel. Then it asks why they might be saying it. The first row that fits wins.
 
@@ -41,6 +41,8 @@ Results move from run to run, so a change of a few clips means little. Many fixe
 | Anything else | None | |
 
 **The badge looks and moves the same on the Mac (D175) and Android (D178):** it grows into the details. To see it with made-up findings, run `bash mvp/mac/run.sh --demo`, or use the presets in the [Android README](../mvp/android/README.md).
+
+**Reframe also runs in the browser (PRA-136, D179).** An extension draws the same badge over Reels on instagram.com, in Chrome or Comet. A helper on the Mac runs the Mac app's own engine, speech to text and server, so the decisions are the same. Start it with `bash mvp/extension/run.sh`, or add `--mock` for free samples. See its [README](../mvp/extension/README.md). Not tried yet: a logged-in account, scrolling real Reels, or a live lookup.
 
 **A claim correction is shown at once (D133). A tie waits for the claim check (D143).** The two checks run together. If everything they say checks out, no tie is shown, so showing one early could make a badge vanish. If the claim check is not done after 18 seconds, a strong tie is shown. Not yet timed live or seen on a phone.
 
@@ -100,7 +102,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 
 **Next step**
 
-1. One hand-scrolled run on the owner's Mac. [PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41) has the checklist. **The Jan 1 run confirmed the first correct badge from a real Reel.** Still to see: a creator tie, Instagram's "Paid partnership" label, and a sponsored Reel that also makes a separate claim.
+1. One hand-scrolled run with the browser extension (D179). **The Jan 1 run of the Mac app confirmed the first correct badge from a real Reel** ([PRA-41](https://linear.app/prateekjukalkar/issue/PRA-41)). Still to see: a creator tie, Instagram's "Paid partnership" label, and a sponsored Reel that also makes a separate claim.
 2. Check the costs Langfuse shows after one real run against OpenRouter's usage page ([PRA-160](https://linear.app/prateekjukalkar/issue/PRA-160)). Each model call and search now records its own cost (D167). Figures from before that are guesses, and far too low.
 3. Use the times from that run to decide if speed needs work ([PRA-143](https://linear.app/prateekjukalkar/issue/PRA-143)).
 4. Try Android on real Instagram ([PRA-37](https://linear.app/prateekjukalkar/issue/PRA-37)).
@@ -293,7 +295,7 @@ Reframe covers documented context behind a voice across multiple categories:
 - **Android first:** The only platform where a true overlay over another app is possible, where the live experience can be proven, and where development is faster.
 - **Mac app alongside it (2026-12-23):** Not because people watch Reels on a computer, but because it is simpler to build on, so work can go into the engine. Android continues in parallel.
 - **iOS later:** Apple doesn't allow overlays. Closest equivalent is screen broadcast with findings surfaced in the Dynamic Island, plus a share-sheet fallback.
-- **Browser extension later:** The old one was dropped, because scrolling happens on the phone. A new one with live badges is on the [roadmap](roadmap.md) for later, as an easier way to use Reframe on a computer than the Mac app (owner, 2026-12-30, [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136)).
+- **Browser extension (2027-01-02):** The old one was dropped, because scrolling happens on the phone. The new one shows live badges, as an easier way to use Reframe on a computer than the Mac app ([PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136), D179). Making it work for other people is on the [roadmap](roadmap.md).
 
 ---
 

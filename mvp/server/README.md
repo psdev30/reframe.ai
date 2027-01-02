@@ -24,7 +24,7 @@ python3 mvp/server/app.py --mode sandbox
 
 ## Live or sandbox
 
-Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. Both launchers read it, and so does the server when it gets no `--mode`. Without it, the mode is `live`. A misspelled value stops the launch. If the file or the shell says sandbox, the launchers use sandbox. They also stop if a server in the other mode is already running, because both apps share one.
+Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. All the launchers read it, and so does the server when it gets no `--mode`. Without it, the mode is `live`. A misspelled value stops the launch. If the file or the shell says sandbox, the launchers use sandbox. They also stop if a server in the other mode is already running, because they all share one.
 
 | | Live | Sandbox |
 |---|---|---|
@@ -47,6 +47,10 @@ Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. Both launcher
 - **USB Phone:** run `adb reverse tcp:8765 tcp:8765`, keep `--host 127.0.0.1 --port 8765`, and point the app to `http://127.0.0.1:8765`.
 - **LAN Wi-Fi:** start with `--host 0.0.0.0 --port 8765` and point the app to `http://<your-computer-lan-ip>:8765`.
 
+## Websites are refused
+
+A website open in your browser can send requests to this computer, and a lookup costs money. So any request that says it comes from a web page (an `Origin` header), or that uses a name instead of a number address or `localhost`, gets `403 {"error": "not_for_websites"}`. The apps and the extension's helper send neither.
+
 ## Endpoints
 
 - `GET /health` — returns `{"ok": true, "mode", "llm_provider"}`.
@@ -65,6 +69,7 @@ Put `export REFRAME_MODE=sandbox` in `~/.reframe.env` and restart. Both launcher
 - `--port` (default `8765`)
 - `--mode live|sandbox|offline|mock` (default: `REFRAME_MODE`, or `live`)
 - `--llm-provider gemini|groq|openrouter` (default `openrouter`, which is Kimi): shared default when a role has no provider override.
+- `--sample-everyone`: with `--mode mock`, show a made-up sample for every creator, not only the few it knows. The browser extension's free mode uses it.
 - `--verify` (or `REFRAME_VERIFY=true`): have a second model check each draft against its sources. Off by default (D148).
 - `--no-claim-context` (or `REFRAME_CLAIM_CONTEXT=false`): look up creator ties only.
 - `--no-cache` — disable registry disk cache.

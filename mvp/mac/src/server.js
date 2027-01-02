@@ -28,10 +28,10 @@ function serverAt(url) {
   }
 
   /** Resolves to the server's mode ("live", "sandbox", "offline" or "mock"), or null if it did not start. */
-  async function startServer(mode) {
+  async function startServer(mode, options = []) {
     const running = await health();
     if (running) return { mode: running, stop() {} };
-    const child = spawn("python3", [APP, "--mode", mode, "--port", new globalThis.URL(url).port], { stdio: ["ignore", "inherit", "inherit"] });
+    const child = spawn("python3", [APP, "--mode", mode, "--port", new globalThis.URL(url).port, ...options], { stdio: ["ignore", "inherit", "inherit"] });
     let ended = false;
     child.on("error", () => (ended = true));
     child.on("exit", () => (ended = true));

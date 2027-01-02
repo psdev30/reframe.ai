@@ -26,7 +26,8 @@ For any coding agent (Antigravity, Claude Code, Codex and others) picking up thi
 | Verifier (off in live) | Server, `verifier.py` (LLM judge) | Only runs with `--verify`. Opens every cited page at once, then checks that they loaded (Exa fallback on bot-block, slow page, PDF or missing text, never 404/410) and confirm every fact; fails closed to silence |
 
 - `mvp/android/`: the Android app. Built with a shell script, no Gradle. Its `core/` folder is the engine.
-- `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps**. Run both sets of tests.
+- `mvp/mac/`: the Mac app. It runs the same engine, so **a change to `mvp/android/src/com/reframe/app/core/` changes both apps and the extension**. Run all their tests.
+- `mvp/extension/`: the browser extension for instagram.com, and the helper it needs on the same computer. It uses the same engine, and the page reader, badge and speech in `mvp/mac/src`, so **a change there changes both**. Never edit the copies in its `build/` folder.
 - `mvp/server/`: a small local server calling `combined.run_stage2_combined`.
 - `spikes/claim-first-pipeline/`: the active Stage 2 modules (`schemas.py`, `llm.py`, `stage1.py`, `registries.py`, `web_search.py`, `research.py`, `verifier.py`, `option_c.py`, `claim_context.py`, `combined.py`) plus `pra55-reels.json` and offline unit tests.
 
@@ -58,7 +59,7 @@ python3 -m pip install -r mvp/server/requirements.txt   # once, with Python 3.10
 bash mvp/android/run_emulator.sh   # builds, starts the emulator, turns Reframe on, runs the server
 ```
 
-For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)).
+For the Mac app, `bash mvp/mac/run.sh` is enough (see its [README](mvp/mac/README.md)). For the browser extension it is `bash mvp/extension/run.sh` (see its [README](mvp/extension/README.md)). Both are paid unless you add `--mock`.
 
 The `reframe_ig_test` emulator on the owner's Mac already has Instagram signed in. **Do not wipe it or uninstall Reframe.** To update the app, turn its accessibility service off, install with `adb install -r`, wait a few seconds, then turn it back on. Otherwise Android marks it as crashed and it gets no events.
 
@@ -81,6 +82,7 @@ python3 -m unittest discover -s spikes/claim-first-pipeline/tests
 python3 -m unittest discover -s mvp/server/tests
 bash mvp/android/test.sh
 bash mvp/mac/build_engine.sh && (cd mvp/mac && npm ci && npm test)
+(cd mvp/extension && npm ci && npx playwright install chromium && npm test)   # after build_engine.sh
 ```
 
 GitHub runs all of these on every pull request ([`tests.yml`](.github/workflows/tests.yml)). Do not merge while one is failing, and never add an API key there.

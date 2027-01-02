@@ -26,23 +26,19 @@ Background for work we have deliberately put off. The status of each item is in 
 
 **Idea:** save what we find about a creator for a week or so, then only decide whether it matters to the new claim.
 
-### Build a Chrome extension
+### Let other people use the browser extension
 
-**Not now.** The owner asked for this to go on the roadmap on 2026-12-30. The ticket is [PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136).
+**The extension itself is built** ([PRA-136](https://linear.app/prateekjukalkar/issue/PRA-136), D179, [README](../mvp/extension/README.md)). It works only on a computer that also runs its helper, from a Terminal window.
 
-**Pick this up when** the badges are good enough to show other people. The extension would use the same research step as the apps, so it would miss the same badges: about 4 in 10 of the ones the owner wants (D161). Other people also need the server to run somewhere other than a laptop (below).
+**Pick this up when** the badges are good enough to show other people. It misses the same badges as the apps: about 4 in 10 of the ones the owner wants (D161).
 
-**Problem:** The Mac app opens Instagram in its own window and starts from a script. That is fine for working on the engine, but not something most people would use.
-
-**Goal:** Open instagram.com in Chrome as usual and see the badge on the Reel.
-
-**Could be reused:** the code in `mvp/mac/src/instagram/` that reads the page, the badge and panel in `mvp/mac/src/overlay/`, and the server. They would need changes to run inside Chrome.
+**Problem:** Someone else would need Java, Node, Python, a 0.7 GB speech model and API keys.
 
 **To work out:**
 
-1. **Speech to text.** The Mac app runs Parakeet on the Mac. An extension needs a model that runs in the browser, a small helper app, or a cloud service, which may cost money.
-2. **The engine.** The timing and Stage 0 rules are Java, shared with Android. An extension cannot run Java directly, so they move to the server or get rewritten. A rewrite could drift from the apps.
-3. **Getting the audio.** The Mac app controls its whole window. Check early that an extension can get a Reel's audio too.
+1. **The server** has to run somewhere other than a laptop (below).
+2. **The engine and speech to text** have to move to that server, or into an app that people can install. Sending audio to a server changes what we promise about privacy.
+3. **The Chrome Web Store** has its own review and privacy rules.
 
 **Keep:** it only reads the page. It never scrolls, clicks or types on Instagram.
 

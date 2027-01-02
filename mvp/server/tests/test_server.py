@@ -501,6 +501,26 @@ class TestBridgeServer(_LiveServerMixin, unittest.TestCase):
                 self.assertEqual(verdict.gate2_relevant, exp_rel)
                 self.assertEqual(verdict.validation_errors, [])
 
+    def test_samples_for_everyone_are_plainly_made_up(self) -> None:
+        _, port = self.start_server(mode="mock", sample_everyone=True)
+        looks = set()
+        for n in range(40):
+            _, answer = self.request_json(port, "POST", "/v1/investigate", _make_triage(handle=f"someone_real_{n}"))
+            self.assertEqual(answer, self.request_json(port, "POST", "/v1/investigate", _make_triage(handle=f"someone_real_{n}"))[1])
+            context = answer["claim_context"]
+            shown = [part for part in (answer if answer["level"] else None, context) if part]
+            self.assertTrue(shown)
+            for part in shown:  # It is next to a real person's name, so nothing may read as a fact about them.
+                self.assertRegex(part["badge"], r"^Sample\b")
+                self.assertIn("made-up", part["takeaway"])
+                self.assertTrue(all(r["url"].startswith("https://example.com/") for r in part["receipts"]))
+            looks.add((answer["level"], context and context["finding"]))
+        self.assertEqual(len(looks), 4)  # Orange, gray, violet, and orange with violet.
+        _, known = self.request_json(port, "POST", "/v1/investigate", _make_triage(handle="demo_claim_only"))
+        self.assertEqual(known["claim_context"]["badge"], "Little detox research")
+        with self.assertRaises(ValueError):
+            server_app.create_server("127.0.0.1", 0, mode="live", sample_everyone=True)
+
     def test_mock_mode_l0_cases(self) -> None:
         _, port = self.start_server(mode="mock")
 

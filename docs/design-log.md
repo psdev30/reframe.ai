@@ -2979,3 +2979,33 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Small differences.** Android uses the phone's own Roboto font, so a long badge is a few points narrower. A new badge fades in where it is, instead of sliding in from the edge. With the phone's animations off, it opens at once, without the Mac's fade.
 
 **Tested:** on an Android 11 emulator, with made-up Reels and the free mock server. Animations were slowed to look at the moments in between, and turned around halfway. Also larger text, sideways, a second finding while reading, and swiping on. **Not tested:** at full speed on a real phone, over real Instagram, or with TalkBack. The emulator here is too slow to judge smoothness.
+
+### D179. The browser extension talks to a helper that runs the Mac app's engine (PRA-136)
+
+**Decision (owner, Jan 2).** Build the Chrome extension now, with the same engine as the Mac and Android apps, and install it in Comet. This moves it up from "not now" on the roadmap. The badge is drawn over the Reel on instagram.com, as in both apps. The toolbar popup only says what Reframe is doing.
+
+**Main choice: a helper on the computer.** An extension cannot run Java. So a small program does what the Mac app does behind its window: the same Java engine, speech to text and lookup server. The extension reads the page and draws the badge.
+
+| Other way | Why not |
+|---|---|
+| Rewrite the rules in JavaScript | Two versions of the same rules, which drift apart |
+| Turn the Java into JavaScript or WebAssembly | A new build step to keep working, and speech to text would still need a 0.7 GB model in the browser |
+| Let the browser start the helper (native messaging) | It needs a file in Comet's own profile folder, and could start the paid server without the owner noticing |
+
+**The cost:** a Terminal window has to stay open, and it only works on a computer that is set up for it. Other people could not use it as it is.
+
+**Shared, not copied.** The Mac app's page reader, and the part that runs a Reel from start to badge, were tied to Electron. They now stand alone (`watcher.js`, `page-hooks.js`, `session.js`) and both apps use them. All 108 Mac tests passed before and after.
+
+**A hole this turned up.** Any website open in a browser on the owner's Mac could send a request to the lookup server and start a paid lookup. It could not read the answer, but it could spend money. The server now refuses every request that comes from a website. The helper lets in only our extension, by the ID the browser reports.
+
+**Another one.** `--mock` is meant to be free, but it quietly used a live server if one was already running. Both launchers now refuse.
+
+**Not paying twice.** If the line between the browser and the helper drops for a moment, the Reel carries on where it was. Only the tab being looked at is checked.
+
+**Samples for everyone.** The mock server knew only a few creators, so real Reels showed nothing in the free mode. For the extension it now shows a sample on any Reel that gets that far. They can appear next to a real person's name, so every one says it is made up.
+
+**Tested:** 21 tests with the real extension, helper and engine in Chromium 159, on a stand-in for Instagram. On real Instagram, logged out, on Linux, with free samples: all 23.9 seconds of a Reel's audio arrived, 67 words were heard by the real speech model, and the badge showed. While it opened, no frame took longer than 17 ms. No paid calls.
+
+**Not tested:** Comet, a Mac, a logged-in account, scrolling real Reels, a caption longer than its first line on real Instagram, or a live lookup.
+
+**Source:** `mvp/extension/test/` and the PRA-136 pull request.
