@@ -34,12 +34,21 @@ async function openPage() {
   await page.loadFile(PAGE);
   const run = (code) => page.webContents.executeJavaScript(code);
   const send = (channel, value) => page.webContents.send(channel, value);
-  send("video", { width: 400, height: 700 });
-  return { page, run, send, look: () => run(`(${look})()`), sent: () => run("reframe.sent()") };
+  page.webContents.debugger.attach();
+  const motion = (value) => page.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+  await motion("no-preference"); // The computer's own setting may be on, as it is on GitHub's Macs.
+  send("video", await run("({ width: innerWidth, height: innerHeight })")); // A small screen can make the window smaller than asked.
+  return { page, run, send, motion, lookNow: () => run(`(${look})()`), sent: () => run("reframe.sent()") };
+}
+
+/** Waits for everything that ends to end, however slow the computer is. Gives up after 5 seconds. Runs inside the page. */
+function settled() {
+  const ending = document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime !== Infinity);
+  return Promise.race([Promise.allSettled(ending.map((a) => a.finished)).then(() => {}), new Promise((done) => setTimeout(done, 5000))]);
 }
 
 async function badgePage(cases) {
-  const { page, run, send, look, sent } = await openPage();
+  const { page, run, send, motion, lookNow, sent } = await openPage();
   const results = {};
   for (const [name, steps] of Object.entries(cases)) {
     send("show", { mode: "hidden" });
@@ -51,7 +60,8 @@ async function badgePage(cases) {
       if (step.click) await run(`document.querySelector(${JSON.stringify(step.click)}).click()`);
       if (step.key) for (const type of ["keyDown", "keyUp"]) page.webContents.sendInputEvent({ type, keyCode: step.key });
       await wait(step.wait ?? 650);
-      if (step.look) seen.push(await look());
+      if (step.wait === undefined) await run(`(${settled})()`);
+      if (step.look) seen.push(await lookNow());
     }
     results[name] = { seen, sent: (await sent()).slice(from) };
   }
@@ -64,7 +74,7 @@ async function badgePage(cases) {
     await wait(step.wait ?? 0);
   }
   await wait(600);
-  results.earlyEnd = await look();
+  results.earlyEnd = await lookNow();
   await run(`document.querySelector(".close").click()`);
   await wait(600);
 
@@ -73,17 +83,21 @@ async function badgePage(cases) {
     const root = document.querySelector(".reframe"), cut = () => getComputedStyle(root).clipPath, wait = (ms) => new Promise((done) => setTimeout(done, ms));
     const click = () => document.querySelector(".pill").click(), turns = [];
     for (const ms of [60, 140, 240]) {
-      click(); await wait(ms);
+      click();
+      while (root.dataset.mode !== "open") await wait(1);
+      await wait(ms);
       const before = cut(); click(); const after = cut();
       turns.push({ before, after }); await wait(700);
     }
     return turns;
   })()`);
 
-  page.webContents.debugger.attach();
-  await page.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await run(`document.querySelector(".pill").click()`);
-  results.reduced = await look();
+  await motion("reduce");
+  results.reduced = await run(`(async () => {
+    document.querySelector(".pill").click();
+    while (document.querySelector(".reframe").dataset.mode !== "open") await new Promise((done) => setTimeout(done, 1)); // It may wait for room first.
+    return (${look})();
+  })()`);
   page.destroy();
   return results;
 }
