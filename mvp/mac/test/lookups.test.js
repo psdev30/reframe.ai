@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { checkedStep, failureReason, problemWith } = require("../src/lookups.js");
+const { checkedStep, failureReason, problemAfter, problemAfterCheck, problemWith } = require("../src/lookups.js");
 
 test("says when every service refuses this network", () => {
   assert.deepEqual(problemWith({ groq: "network_refused" }), {
@@ -66,4 +66,33 @@ test("a claim check that found a claim or failed still says so", () => {
   assert.equal(checkedStep({ reason: "claim_detected", why: "makes a claim" }), "Claim found: makes a claim");
   assert.equal(checkedStep({ reason: "silent_model_error", why: "", error: "TimeoutError" }), "The claim check failed: took too long");
   assert.equal(checkedStep({ reason: "silent_model_error", error: "secret words" }), "The claim check failed");
+});
+
+test("says what a paid service refused for", () => {
+  assert.equal(failureReason("stage2_error:CreditError"), "OpenRouter is out of credit, or the key reached its spending limit");
+  assert.equal(failureReason("tie_error:RateLimitError"), "too many requests at once. Try again in a minute");
+});
+
+test("a failure that will hit every Reel is a problem with lookups, until one works", () => {
+  assert.deepEqual(problemAfter("CreditError"), {
+    text: "out of credit",
+    detail: "OpenRouter is out of credit, or the key reached its spending limit.",
+  });
+  assert.equal(problemAfter("stage2_error:RateLimitError").text, "too many requests");
+  assert.equal(problemAfter("QuotaError").text, "out of free allowance");
+  assert.equal(problemAfter("KeyRefusedError").text, "key refused");
+  assert.equal(problemAfter("NetworkRefusedError").text, "blocked on this network");
+});
+
+test("a failure that may be this Reel's alone is not", () => {
+  for (const error of ["TimeoutError", "tie_error:verify_error", "secret words", "", undefined]) assert.equal(problemAfter(error), null);
+});
+
+test("a claim check sets the problem when it is refused, and clears it when the server answers", () => {
+  const refused = problemAfterCheck({ why: "", error: "CreditError" }, null);
+  assert.equal(refused.text, "out of credit");
+  assert.equal(problemAfterCheck({ why: "", error: "TimeoutError" }, refused), refused);
+  assert.equal(problemAfterCheck({ why: "", error: "TimeoutError" }, null), null);
+  assert.equal(problemAfterCheck({ why: "", error: "" }, refused), refused); // It never reached the server.
+  assert.equal(problemAfterCheck({ why: "no claim", error: "" }, refused), null);
 });

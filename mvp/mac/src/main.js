@@ -12,7 +12,7 @@ const { join } = require("node:path");
 const { downloadAll, missing } = require("./downloads");
 const { Engine } = require("./engine");
 const { Heard } = require("./heard");
-const { REASONS, checkedStep, failureReason, problemWith } = require("./lookups");
+const { REASONS, checkedStep, failureReason, problemAfter, problemAfterCheck, problemWith } = require("./lookups");
 const { ResultsLog } = require("./results-log");
 const { URL: SERVER_URL, checkServices, startServer } = require("./server");
 
@@ -149,7 +149,7 @@ function onEngine(message) {
     case "checking":
       return setStatus({ step: "Checking for a claim…" });
     case "checked":
-      return setStatus({ step: checkedStep(message) + seconds });
+      return setStatus({ lookupProblem: problemAfterCheck(message, status.lookupProblem), step: checkedStep(message) + seconds });
     case "loading":
       return show({ mode: "loading", handle: message.handle });
     case "lookup":
@@ -158,16 +158,18 @@ function onEngine(message) {
     case "lookup_done":
       return setStatus({ lookupProblem: null, step: foundStep(message) + seconds });
     case "lookup_failed":
-      return onLookupFailed(failureReason(message.reason), seconds);
+      return onLookupFailed(message.reason, seconds);
     case "verdict":
       log.finding(message);
       return show({ ...message, mode: "verdict" });
   }
 }
 
-async function onLookupFailed(reason, seconds) {
+async function onLookupFailed(error, seconds) {
+  const reason = failureReason(error);
   setStatus({ step: `Lookup failed${reason && `: ${reason}`}${seconds}` });
-  setStatus({ lookupProblem: problemWith(await checkServices()) }); // The network can change while the app is open.
+  // The network can change while the app is open. A service can also be reached and still refuse every lookup.
+  setStatus({ lookupProblem: problemWith(await checkServices()) || problemAfter(error) });
 }
 
 /** Tells the engine about the Reel on screen. It starts from nothing, even if it saw this one before. */

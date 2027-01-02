@@ -2812,3 +2812,21 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 **Cost.** We now depend on sending grades the way Langfuse's package does, so an update to it could change where they should go. A test checks that they land on `experiment-item-task`. Filters on `whole lookup` find only older runs.
 
 **Tested:** both benchmark programs through Langfuse's real package, with pretend answers. **Not tested:** the page that compares runs, with a real benchmark, because that costs money.
+
+### D169. The strip turns red when every check is being refused (PRA-169)
+
+**Problem.** In the Jan 1 run, the OpenRouter key reached its own $5 spending limit. Every claim check failed, but the strip kept a green "Lookups: on". The message blamed a "free allowance", though the live models are paid and the account still had credit.
+
+**Decision.** A failure that will hit every Reel (no credit, rate limit, refused key or network) now turns the strip red and says why. It turns green again at the next check the server answers. A timeout does not turn it red, because that can be one Reel's bad luck.
+
+**Two paid failures now have their own names.** `CreditError` is no credit or a spent key limit. `RateLimitError` is too many requests. Both are still kinds of `QuotaError`, so code that handles that did not change. Gemini and Groq keep "out of free allowance", so sandbox mode does too.
+
+**A spent key limit can also come back as `403`,** by OpenRouter's documentation. We would have called that "a key was refused". Now the limit named in the answer decides. In our run it did not come back as `403`.
+
+**Limit of this:** the message cannot say which it is, no credit or the key's limit, so it names both.
+
+**Cost of the run:** 4.5 cents on OpenRouter for 34 claim checks and 7 lookups, plus one that was swiped away, added up from its own log. Exa searches came from the free monthly credit.
+
+**Tested:** pretend refusals, the strip's color and words, and all four test suites. **Not tested:** a real refusal in the app, because that means running out of credit on purpose.
+
+**Source:** OpenRouter's [error codes](https://openrouter.ai/docs/api_reference/errors) and [limits](https://openrouter.ai/docs/features/limits).
