@@ -2825,7 +2825,7 @@ Clip by clip: `spikes/claim-first-pipeline/datasets/baseline_2027-01-01.json`.
 
 **Limit of this:** the message cannot say which it is, no credit or the key's limit, so it names both.
 
-**Cost of the run:** 3.1 cents on OpenRouter for 32 claim checks and 5 lookups, plus one that was swiped away, added up from its own log. Exa searches came from the free monthly credit.
+**Cost of the run:** 4.5 cents on OpenRouter for 34 claim checks and 7 lookups, plus one that was swiped away, added up from its own log. Exa searches came from the free monthly credit.
 
 **Tested:** pretend refusals, the strip's color and words, and all four test suites. **Not tested:** a real refusal in the app, because that means running out of credit on purpose.
 

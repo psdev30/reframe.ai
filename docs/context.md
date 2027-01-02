@@ -121,7 +121,7 @@ If data contradicts a claim, Reframe corrects it even when people argue about th
 | 4, Dec 23 | 23 | Audio on all. One claim gave a documented tie for `@allhailbball`, but the log did not save its text then. A later lookup by handle alone found nothing, so **it was never confirmed** |
 | 5, Dec 23 | About 30 | Audio on all. Three claims, and all three lookups failed: Groq refused the network and Gemini had no credits |
 | 6, Dec 24 | 1 | With the network fixed, a `@jackgordonyt` claim was looked up in 1.7 seconds. Nothing documented |
-| 7, Jan 1 | 30, and 5 more whose check failed | On the test account. Five lookups, three badges, 5.2 to 9.9 seconds each. One badge is confirmed correct. The other two answer something the creator really said, going by the speech in Langfuse, but one repeats what her full caption already says, which the app did not read (PRA-155). The key reached its own spending limit partway (D169). It cost 3.1 cents on OpenRouter |
+| 7, Jan 1 | 32, and 5 more whose check failed | On the test account. Seven lookups, four badges, 5.2 to 12.4 seconds each. Two badges match their main source (oats and PFAS, home sales). The other two answer something the creator really said, going by the speech in Langfuse, but one repeats what her full caption already says, which the app did not read (PRA-155). The key reached its own spending limit partway (D169). It cost 4.5 cents on OpenRouter |
 
 **Not tested**
 
